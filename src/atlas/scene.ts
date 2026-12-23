@@ -1316,6 +1316,7 @@ export function start(
     terrain.visible = !land
     // The depth of the water is read from today's shore, so an earlier shore is given open water.
     water.coast(terrain.visible)
+    water.today(today)
     town.visible = today
     around.group.visible = surveyed(view.year)
     // Measured today, so shown today and in no earlier year.
@@ -1404,7 +1405,8 @@ export function start(
     greenery = undergrowth(data, water.shore, yard?.covered, grounds && [...hedgerows(grounds.barriers), ...courtPlants])
     town.add(greenery.group)
     if (grown) {
-      trees = flora(grove(grown))
+      // Of the thousands of surveyed trees, those little over a pixel across are not drawn over the whole island.
+      trees = flora(grove(grown), 0.5, 0.0028)
       trees.group.name = 'Trees'
       town.add(trees.group)
     }

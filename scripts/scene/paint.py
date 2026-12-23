@@ -77,7 +77,11 @@ def sheet(x0, z0, size, window):
     hue = np.minimum(g[..., 0], g[..., 1]) - g[..., 2]
     hue = hue - cv2.morphologyEx(hue, cv2.MORPH_OPEN, disc(0.42))
     yellow = np.clip((hue / np.maximum(light, 60) - 0.06) / 0.12, 0, 1) * (rise > 0.04)
-    seen = np.clip((rise - 0.07) / 0.14, 0, 1)
+    # Worn yellow is hardly lighter than the road, but it still lacks blue and still sends the pulse back.
+    worn = np.clip((hue / np.maximum(light, 60) - 0.035) / 0.045, 0, 1) * np.clip((i - base - 7) / 12, 0, 1) * there
+    worn = np.max([cv2.morphologyEx(worn.astype(np.float32), cv2.MORPH_OPEN, b) for b in WORN], axis=0)
+    yellow = np.maximum(yellow, worn)
+    seen = np.maximum(np.clip((rise - 0.07) / 0.14, 0, 1), worn)
 
     # Shade, with the flecks of sun in it that look like paint, and cars, broad as no line is.
     small = cv2.resize(asphalt, None, fx=0.05, fy=0.05, interpolation=cv2.INTER_AREA)
@@ -125,6 +129,7 @@ def bar_of(turn, size):
 
 TURNS = np.radians(np.arange(0, 180, 7.5))
 BARS = [bar_of(t, 0.95) for t in TURNS]
+WORN = [bar_of(t, 0.6) for t in np.radians(np.arange(0, 180, 11.25))]
 
 
 def rectangles(cells, least=0.6):
@@ -649,6 +654,219 @@ def along_streets(marks, courses, grounds, sheets, plain):
     return lines, [m for i, m in enumerate(marks) if i not in used]
 
 
+# ---------------------------------------------------------------- worn center lines
+
+
+def risen(h, step=0.05, near=0.45, far=0.8):
+    """What stands above both sides of it, across the columns: a line does, the edge of a patch does not."""
+    a, b = int(round(near / step)), int(round(far / step))
+    side = nd.uniform_filter1d(h, b - a + 1, axis=1, mode='nearest')
+    k = (a + b) // 2
+    return nd.uniform_filter1d(h, 3, axis=1, mode='nearest') - np.maximum(np.roll(side, k, 1), np.roll(side, -k, 1))
+
+
+def steady_path(gain, bend=0.3):
+    """The way down the rows that gathers most, moving one column a row at the most."""
+    n, m = gain.shape
+    best, back = gain[0].astype(float), np.zeros((n, m), np.int8)
+    for r in range(1, n):
+        left, right = np.roll(best, 1) - bend, np.roll(best, -1) - bend
+        left[0] = right[-1] = -1e9
+        three = np.stack([best, left, right])
+        k = three.argmax(0)
+        back[r] = np.array([0, -1, 1])[k]
+        best = three.max(0) + gain[r]
+    out = np.zeros(n, int)
+    out[-1] = int(best.argmax())
+    for r in range(n - 1, 0, -1):
+        out[r - 1] = out[r] + back[r, out[r]]
+    return out
+
+
+def golden(course, off_left, off_right, oneway, sheets, photo, lidar):
+    """The yellow lines along one street, also those so worn that they are hardly lighter than the
+    road. They still lack blue against the asphalt on both sides, and still send the lidar back: a
+    ridge that has both, for ten metres and more, is a yellow line and nothing else is."""
+    long, ds, dd = course.line.length, 0.2, 0.05
+    s = np.arange(0.3, long - 0.2, ds)
+    if len(s) < 40:
+        return []
+    at = np.clip(np.round(s * course.scale).astype(int), 0, len(course.p) - 1)
+    # In the middle third of a street with two directions, by the left edge of one with a single one: nearer
+    # the curb a yellow ridge is a white edge line under leaves.
+    least = np.maximum(2.8, 0.3 * (off_left + off_right)[at])
+    lo, hi = -off_left[at] + (0.3 if oneway else least), off_right[at] - (3.0 if oneway else least)
+    hi = np.maximum(hi, lo + 0.2)
+    o = np.arange(lo.min() - 0.9, hi.max() + 0.95, dd)
+    hue, laser, clear = [], [], []
+    for part in np.array_split(np.arange(len(s)), max(1, len(s) // 300)):
+        q = course.at(np.repeat(s[part], len(o)), np.tile(o, len(part))).reshape(len(part), len(o), 2)
+        f = photo(q).astype(np.float32)
+        light = np.maximum(nd.uniform_filter1d(f.mean(2), 31, axis=1, mode='nearest'), 60)
+        hue.append((np.minimum(f[..., 0], f[..., 1]) - f[..., 2]) / light)
+        laser.append(lidar('i', q).astype(np.float32))
+        clear.append(sheets(('clear',), q)[0])
+    hue, laser, clear = np.concatenate(hue), np.concatenate(laser), np.concatenate(clear)
+    blind = np.isnan(laser)
+    run = lambda a, k: nd.uniform_filter1d(a, k, axis=0, mode='nearest')  # noqa: E731
+    h = run(risen(hue), 7)
+    p = run(risen(np.where(blind, 105, laser)), 7)
+    shown = clear > 0.6
+    gold = np.where(shown, np.minimum(h / 0.055, np.where(blind, 0.7, p / 12)), 0.3 * np.clip(p / 16, 0, 1)).clip(0, 1)
+    inside = (o[None] > lo[:, None]) & (o[None] < hi[:, None])
+    gold = np.where(inside, gold, 0)
+    sure = np.where(shown & inside, np.minimum(h / 0.055, np.where(blind, 0.7, p / 12)).clip(0, 1), 0)
+    found = []
+    for _ in range(9):
+        path = steady_path(gold - 0.25)
+        row = np.arange(len(s))
+        have = nd.uniform_filter1d(gold[row, path], 25, mode='nearest')
+        on = have > 0.42
+        for a, b in runs_of(~on):  # over a worn spot, a side street or a tree
+            if a > 0 and b < len(s) and (b - a) * ds < (45 if shown[row[a:b], path[a:b]].mean() < 0.5 else 6):
+                on[a:b] = True
+        some = False
+        for a, b in runs_of(on):
+            good = gold[row[a:b], path[a:b]] > 0.4
+            if not good.any():
+                continue
+            a, b = a + int(np.flatnonzero(good)[0]), a + int(np.flatnonzero(good)[-1]) + 1
+            seen = shown[row[a:b], path[a:b]].sum() * ds
+            firm = (sure[row[a:b], path[a:b]] > 0.6).sum() * ds
+            if (b - a) * ds < 9 or firm < max(6, 0.55 * seen) or seen < 0.3 * (b - a) * ds:
+                for r, c in zip(range(a, b), path[a:b]):  # flecks: not to be met again
+                    gold[r, max(c - 5, 0):c + 6] = 0
+                some = True
+                continue
+            some = True
+            k = path[a:b]
+            w = gold[row[a:b], k] + 0.02
+            d = nd.median_filter(o[k], 31, mode='nearest')
+            d = nd.gaussian_filter1d(d * w, 14, mode='nearest') / nd.gaussian_filter1d(w, 14, mode='nearest')
+            found.append((s[a:b], d))
+            for r, c in zip(range(a, b), k):
+                gold[r, max(c - 11, 0):c + 12] = 0
+        if not some:
+            break
+    return found
+
+
+def relined(course, s, d, sheets, photo):
+    """A yellow line found by `golden` drawn as it is painted: single or double, whole or in dashes."""
+    t = np.arange(s[0], s[-1], 0.1)
+    d = np.interp(t, s, d)
+    side = np.arange(-0.6, 0.601, 0.03)
+    k = np.clip(np.round(t * course.scale).astype(int), 0, len(course.p) - 1)
+    for again in (0, 1):
+        q = course.at(np.repeat(t, len(side)), (d[:, None] + side[None]).ravel()).reshape(len(t), len(side), 2)
+        f = photo(q).astype(np.float32)
+        light = np.maximum(np.percentile(f.mean(2), 40, axis=1), 60)[:, None]
+        lack = (np.minimum(f[..., 0], f[..., 1]) - f[..., 2]) / light + 0.5 * f.mean(2) / light
+        rise = lack - np.percentile(lack[:, np.abs(side) > 0.36], 50, axis=1)[:, None]
+        clear = sheets(('clear',), q)[0].mean(1)
+        rise = np.where(clear[:, None] > 0.6, rise, 0).clip(-0.05, 0.4)
+        if again:
+            break
+        # The middle of the whole mark, over fifteen metres at a time.
+        w = np.exp(-(side / 0.3) ** 2)[None] * rise.clip(0)
+        num, den = nd.gaussian_filter1d((w * side).sum(1), 50, mode='nearest'), nd.gaussian_filter1d(w.sum(1), 50, mode='nearest')
+        d = d + np.where(den > 0.05, num / (den + 1e-6), 0)
+    out = []
+    size = 400  # a line may be double for a while and single after
+    for a in range(0, len(t), size):
+        b = len(t) if len(t) - a < 1.5 * size else a + size
+        lit = clear[a:b] > 0.6
+        prof = rise[a:b][lit].mean(0) if lit.sum() > 20 else np.zeros(len(side))
+        prof = nd.gaussian_filter1d(prof, 0.7)
+        tops = [j for j in range(8, len(side) - 8) if prof[j] == prof[j - 2:j + 3].max() and prof[j] > max(0.2 * prof.max(), 0.01)]
+        first = max(tops, key=lambda j: prof[j], default=None)
+        other = [j for j in tops if first is not None and 0.17 < abs(side[j] - side[first]) < 0.42 and prof[min(j, first):max(j, first)].min() < 0.85 * prof[j]]
+        if other:
+            j = max(other, key=lambda j: prof[j])
+            middle, half = float(side[first] + side[j]) / 2, 0.14
+            pairs = [middle - half, middle + half]
+        elif first is None or breadth_of(side, prof) > 0.3:
+            pairs = [-0.14, 0.14]
+        else:
+            pairs = [float(side[first])]
+        level = [nd.uniform_filter1d(rise[a:b][:, np.abs(side - c) < 0.08].mean(1), 7, mode='nearest') for c in pairs]
+        usual = max(max(float(np.percentile(v[lit], 70)) for v in level), 0.02) if lit.sum() > 20 else None
+        for c, v in zip(pairs, level):
+            # Beside a whole line the photograph blurs a little of it over to the other.
+            weak = usual is not None and v[lit].mean() < 0.75 * max(w[lit].mean() for w in level)
+            share = 1.0 if usual is None else float((v[lit] > (0.62 if weak else 0.4) * usual).mean())
+            wide = 0.12 if len(pairs) > 1 else 0.15
+            if share > 0.5:  # a whole line, worn or not
+                at = [a, *(a + i for i in np.flatnonzero(np.diff(lit.astype(int))) + 1), b]
+                parts = []
+                for i, j in zip(at[:-1], at[1:]):
+                    kind = lit[i - a] or j - i < 25
+                    if parts and parts[-1][2] == kind:
+                        parts[-1][1] = j
+                    else:
+                        parts.append([i, j, kind])
+                for i, j, kind in parts:
+                    out += drawn_line(course, t[a:b], d[a:b] + c, t[i], t[min(j, len(t) - 1)], wide, 'yellow', 'measured' if kind else 'interpreted')
+            elif share > 0.08:
+                got = one_track(course, t[a:b], d[a:b] + c, np.clip(v / (0.8 * usual), 0, 1), clear[a:b], wide, 'yellow')
+                if len(got) > 2 and sum(length(m['p']) for m in got) > 0.1 * (b - a) * 0.1:
+                    out += got
+        if b == len(t):
+            break
+    return out
+
+
+def breadth_of(side, prof):
+    over = side[prof > 0.5 * prof.max()] if prof.max() > 0 else side[:0]
+    return float(np.ptp(over)) if len(over) else 0.0
+
+
+def gilded(rows, courses, offs, sheets, photo, lidar, plain_at):
+    """The rows with the yellow lines along the streets read again by `golden`, whatever ran there before left out."""
+    fresh, tree, seen = [], None, []
+    for course, (left, right, oneway) in zip(courses, offs):
+        for s, d in golden(course, left, right, oneway, sheets, photo, lidar):
+            q = course.at(s, d)
+            line = LineString(q[::5]) if len(q) > 10 else LineString(q)
+            if seen and shapely.distance(np.array(seen, object), line).min() < 0.4:  # the same line met from the next street
+                line = line.difference(unary([g.buffer(0.45) for g in seen]))
+                if line.length < 9:
+                    continue
+                ends = [course.of(np.array(g.coords))[0] for g in getattr(line, 'geoms', [line]) if g.length > 9]
+                parts = [(s[(s >= e.min()) & (s <= e.max())], d[(s >= e.min()) & (s <= e.max())]) for e in ends]
+            else:
+                parts = [(s, d)]
+            for a, b in parts:
+                if len(a) > 30:
+                    seen.append(LineString(course.at(a, b)))
+                    fresh += relined(course, a, b, sheets, photo)
+    if not seen:
+        return rows
+    tree = shapely.STRtree(seen)
+    kept = []
+    for m in rows:
+        mid = Point(*m['p'].mean(0))
+        k = tree.query(mid.buffer(0.55), predicate='intersects')
+        if m['w'] < 0.7 and any(ran_with(m, seen[int(j)]) for j in k):
+            continue
+        # On a street of houses only a long yellow line is one, and those are read by now.
+        if m['kind'] == 'line' and m['color'] == 'yellow' and plain_at(m['p'].mean(0)):
+            continue
+        kept.append(m)
+    return kept + fresh
+
+
+def ran_with(m, line):
+    far = shapely.distance(shapely.points(m['p']), line)
+    a = line.project(Point(*m['p'].mean(0)))
+    u, v = line.interpolate(max(a - 0.6, 0)), line.interpolate(a + 0.6)
+    return far.max() < 0.75 and off(heading(m['p']), math.degrees(math.atan2(v.y - u.y, v.x - u.x)) % 180) < 14
+
+
+def unary(shapes):
+    return shapely.union_all(np.array(shapes, object))
+
+
 # ---------------------------------------------------------------- hatching, bays, bars
 
 
@@ -864,3 +1082,21 @@ def proved(rows, plain_at, lidar, photo, edge):
     sure = [LineString(m['p']) for m in kept if m['sure'] == 'measured']
     tree = shapely.STRtree(sure)
     return [m for m in kept if m['sure'] == 'measured' or not plain_at(m['p'].mean(0)) or len(tree.query(LineString(m['p']).buffer(1.0), predicate='intersects'))]
+
+
+def agreed(rows):
+    """The bars of one crossing or one buffer have one color, whatever a tinge makes of one of them."""
+    marks = [i for i, m in enumerate(rows) if m['kind'] == 'mark']
+    mids = np.array([rows[i]['p'].mean(0) for i in marks])
+    if not len(mids):
+        return rows
+    tree = shapely.STRtree(shapely.points(mids))
+    out = list(rows)
+    for n, i in enumerate(marks):
+        m = rows[i]
+        by = [rows[marks[k]] for k in tree.query(Point(*mids[n]).buffer(3.2), predicate='intersects') if k != n]
+        by = [o['color'] for o in by if off(heading(o['p']), heading(m['p'])) < 12 and 0.6 < length(o['p']) / length(m['p']) < 1.7]
+        other = 'white' if m['color'] == 'yellow' else 'yellow'
+        if by.count(other) >= 2 and by.count(other) > 2 * by.count(m['color']):
+            out[i] = {**m, 'color': other}
+    return out

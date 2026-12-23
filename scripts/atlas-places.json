@@ -1,0 +1,17 @@
+[
+  { "key": "villa-de-leon", "name": "Villa de Leon and its street", "at": [-163, -1497], "side": 90, "near": [34, 150, 48] },
+  { "key": "mirasol", "name": "The Mirasol", "at": [91, -1061], "side": 110, "near": [28, 20, 48] },
+  { "key": "townhomes", "name": "The eight townhomes", "at": [521, -530], "side": 100, "near": [32, 60, 48] },
+  { "key": "220-east", "name": "220 East Davis", "at": [414, -498], "side": 100, "near": [30, 24, 50] },
+  { "key": "tennis", "name": "The tennis complex", "at": [250, -1285], "side": 200, "near": [15, 30, 48] },
+  { "key": "ball-field", "name": "The ball field", "at": [480, -775], "side": 200, "near": [15, 30, 48] },
+  { "key": "bridge-north", "name": "The north bridge", "at": [-320, -1760], "side": 280, "near": [10, 320, 52] },
+  { "key": "bridge-south", "name": "The south bridge", "at": [-400, -1740], "side": 340, "near": [9, 240, 52] },
+  { "key": "terminal", "name": "The airport terminal", "at": [800, 1050], "side": 180, "near": [18, 320, 48] },
+  { "key": "boat-ramp", "name": "The boat ramp", "at": [1100, 1215], "side": 260, "near": [12, 200, 48] },
+  { "key": "dog-beach", "name": "The dog beach", "at": [1157, 1100], "side": 180, "near": [16, 270, 48] },
+  { "key": "yacht-club", "name": "The yacht club gate", "at": [752, 1530], "side": 200, "near": [15, 340, 48] },
+  { "key": "street-ladoga", "name": "A residential street by Ladoga Avenue", "at": [-260, 330], "side": 220, "near": [11, 40, 50] },
+  { "key": "street-canal", "name": "A residential street by the canal", "at": [-376, 520], "side": 200, "near": [15, 200, 48] },
+  { "key": "street-middle", "name": "A residential street in the middle of the island", "at": [757, 206], "side": 200, "near": [15, 20, 48] }
+]

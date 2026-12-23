@@ -27,6 +27,7 @@ Source ids: `usgs-lidar-2025`, `county-aerial-2023`, `county-record-2026` (Prope
 | File | Script | What it holds |
 | --- | --- | --- |
 | `roofs-2026.json` | `roofs.py` | The real shape of every roof: its planes, levels, towers, dormers, plant and chimneys |
+| `helipads-2026.json` | by eye from `cloud.py` | The two rooftop helipads of the hospital: place, height, size and bearing |
 | `trees-2026.json` | `trees.py` | Every tree and large shrub on the island: place, height, crown, kind |
 | `looks-2026.json` | `looks.py` | Colour, material, windows' era, storeys, balconies, porches, garages of every building |
 | `features-2026.json` | `features.py` | What OpenStreetMap maps: roads with bridge and layer, courts, barriers, parking, beaches, piers |
@@ -49,7 +50,8 @@ Source ids: `usgs-lidar-2025`, `county-aerial-2023`, `county-record-2026` (Prope
 `ground` (NAVD88) at each corner. Neighbouring faces share corners. Where two faces that touch differ
 in height the wall between them is implied. A face reaches the roof's own edge, eaves included. `facing` is the
 compass bearing downhill. `turn` is the compass bearing of the unit's long side. `kind` is `plant`, `chimney`, `vent`,
-`skylight`, `solar`, `hatch` or `other`. `fit` is the median distance of the returns from the faces, `cover` the
+`skylight`, `solar`, `hatch` or `other`. A face can have a `kind` too: `parapet` for the raised rim of a
+flat roof, `screen` for the screen over a pool or the bars of a pergola, which is no roof. `fit` is the median distance of the returns from the faces, `cover` the
 share of the roof's returns that lie within 0.15 m of one.
 
 ### trees-2026.json
@@ -121,10 +123,67 @@ its own, field by field, so nothing needs to read both files for a colour. Only 
 `stalls`: painted lines, `{"line": [[lon, lat], [lon, lat]], "color"}`.
 `docks`: `{"id", "ring", "height", "kind": "dock|boathouse|lift|gangway|pile", ...}`.
 `lawns`: a mean colour a parcel-sized cell, where grass was read, for a lawn that is not one green.
+Rings are open and never cross themselves, and `holes` are planted islands or beds inside a piece of paving.
+Curbs and sidewalks are in `streets-2026.json`. `grounds.py` reads that file and ends the drives at its curbs, so it is run
+after `streets.py`. Without it the script writes `sidewalks` and `kerbs` of its own here, which are coarser.
+
+Order of drawing, from the ground up: lawns, paving, pools, sidewalks, carriageways. Paving never overlaps
+paving or a pool. It runs up to a metre in under the eaves. A driveway crosses the sidewalk and ends 0.25 m inside the
+carriageway, so no strip of grass shows at the kerb.
+
+Every record of every list carries its own `source`, `date` and `confidence`. Nothing stands at the head of a list. `sources` at
+the head of the file says what each `source` is and how it was read. `date` is that of the lidar (`2025-01`) or of the
+photograph (`2022-12`), and `2026-12` for what was copied from OpenStreetMap. A record with `source` `default` has no `date`.
+
+- Pools: `shape` is the kind of fitted form (`rectangle`, `round end`, `round`, `angular`, `free`), `spa` marks a small
+  basin beside a larger one, and `cage.height` is that of the screen's top above the ground. `caged` without a
+  `cage` is a pool under a roof or a screen whose outline was not read. `area` is in square metres.
+  `lift` is how far a pool stands above the ground: the public pool is on the roof of a low building, as is its deck.
+  `deep` is the photograph's color of the bluest part in the sun, which is pale, as the photograph is bright.
+  Under a screen it is dulled by the mesh. `colorFrom: "default"` where no water color could be read.
+- Paving: `colorFrom: "default"` where the colour is a default for the surface. `wood` marks planking. `edge` is the
+  colour round a court. `ref` is the OpenStreetMap element of a court or an alley. `joints` are
+  strips of grass, gravel or another stone inside one piece: `{"color", "width", "lines"}`. `lift` is how far a parking
+  deck stands above the ground at its two ends, and `climb` the line it climbs along.
+- A paving record with `source` `default` is a rim one metre wide round a pool whose deck could not be read.
+- Docks: `height` is above the water. `top` is the top of a boathouse or a lifted boat, `rise` how far a gangway climbs,
+  and `lost` a dock that stands in the photograph of 2022 and not in the lidar of 2025.
+- Lawns: `turf` marks the outline of artificial grass. Every other record is the outline of a lot with the mean colour
+  of its sunlit grass, and `area` is how much grass was seen.
+- Stalls: lines on the ground only. Those on the roofs of the parking garages are not in the file.
+- `estimated` paving lies mostly under crowns or was hard to tell from bare ground. A drive of a house that shows only
+  in gaps between crowns is drawn as the best straight way from the street to the house, and is `estimated` too.
+- A pool whose `source` is `usgs-lidar-2025` was dug after the photograph or lies dark in it. The County counts it and the
+  lidar has a hole of its shape.
+- A lot that had a house in the photograph and stood empty in January 2025 keeps only the mouth of its drive.
 
 ### barriers-2026.json
 
 `barriers`: `{"id", "line": [[lon, lat], ...], "kind": "fence|wall|hedge|rail|gate|net|backstop|seawall", "material": "chain-link|windscreen|picket|stucco|iron|wood|vinyl|block|hedge|balustrade", "height": 1.8, "width": 0.1, "color", ...}`.
+
+`height` is in metres above the ground beside the thing, `width` its thickness. A hedge's `width` and `height` are both
+measured. Ids come from the middle of the line, so a line that is read again may get a new one.
+
+- `colorFrom: "default"`: the color could not be read and is the usual one for the material.
+- `note`: what a line read by hand is. `ref`: the OpenStreetMap element that confirms it.
+- Fences: `screen` is `[low, high]`, the band of windscreen cloth on a chain-link fence in metres above the ground. `cap` is
+  the color of a top rail. `wet` marks a fence that runs on into the water.
+- Walls: `cap` is the color of a coping. `inside` is the height on the inner side where it differs. `use` names a practice wall.
+- `piers` is the number of equal bays between piers, so there is one pier more than that; `pierColor` is their color.
+- Gates: a gate is its own record between two pieces of fence. `leaf` is its height where the fence goes on above it.
+  `open` marks one that stood open. A gate marked `estimated` is a judgment from a gap or a drive.
+- Nets: `middle` is the height at the center of a tennis net. `roofed` marks a cage with a net over it.
+- `kind: "seawall"` is the island's edge, whatever it is made of: `shore` is `seawall`, `seawall with riprap`, `riprap`,
+  `bank`, `sand`. `height` runs from the water (0.05 m under NAVD88 zero on the day of the lidar) to the top, `top` is the
+  same top in NAVD88, `out` how far rock or sand runs out from the line. The line is the lidar's edge, which lies up to
+  some metres from the shore drawn in `public/atlas.json`.
+
+`lamps`: `{"at", "height", "lamps"}`, the floodlights of the courts and fields, with how many lamps each carries.
+`posts`: `{"line", "every", "height", "width", "material", "color"}`, a row of short posts and the metres between them.
+`counts` gives the records and the metres of each kind, by confidence.
+
+Black iron and black chain-link hardly answer the lidar. Those round the public places and in front of some houses were
+traced by hand from the aerial; others in gardens are missing.
 
 ### outbuildings-2026.json
 

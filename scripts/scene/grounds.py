@@ -10,7 +10,7 @@
   python scripts/scene/grounds.py                put it together, write data/scene/grounds-2026.json
   python scripts/scene/grounds.py look x0 z0 x1 z1 scale name     draw the result over photograph and lidar
 
-`layers`, `classes` and `lots` share the work between two processes. Everything on the way is kept in
+`layers`, `classes`, `lots`, `stalls` and `docks` share the work between two processes. Everything on the way is kept in
 .local/grounds, which Git ignores.
 
 How it is read. A cell of 0.2 m gets a class (grass, artificial turf, bare earth, concrete or pavers,
@@ -22,13 +22,17 @@ on a few hundred patches picked by eye (`PATCHES`) and on the blocks traced by h
 crown the strength alone decides (`sharpened`). A curb is where the hard ground of a street ends, and the sidewalk
 is the steadiest paved band beyond it. An apron must cross the whole verge from the curb to the
 sidewalk. The County's record says how many pools a lot has, and no more are believed unless they cannot
-be mistaken. A pool under a screen is a hole in the returns from below the screen.
+be mistaken. A pool under a screen is a hole in the returns from below the screen, and one that the County
+counts and the photograph does not show is the cleanest hole in the returns from the ground. A house whose drive is
+hidden gets the best straight way from the curb to its front, if enough of that way is seen to be hard
+(`drive_sought`).
 
 The cells of a lot are then turned into shapes: a pool is fitted with a rectangle, a rectangle with round ends, an
 angular or a free form, whichever covers it best, and paving becomes a polygon with few corners whose
 sides are straight and square to each other where they nearly are. Where the photograph and the lidar
 disagree the lidar is the newer by two years and two hurricanes, and it is followed: a lot that was
-cleared since has no drive here, though the photograph shows one.
+cleared since keeps only the mouth of its drive, though the photograph shows a house. The drives end at the
+curbs of data/scene/streets-2026.json where that file is there, so run streets.py first.
 """
 import json
 import math
@@ -55,7 +59,7 @@ import aerial  # noqa: E402
 import cloud as K  # noqa: E402
 import common as C  # noqa: E402
 
-WORK = Path('.local/grounds')
+WORK, CURBS = Path('.local/grounds'), C.DATA / 'streets-2026.json'
 LAYERS, MOSAIC, READ = WORK / 'layers', WORK / 'mosaic', WORK / 'read'
 CELL, PAD, SIDE = 0.2, 8, 100                       # metres: a cell, the margin round a square, a square
 N, RIM, SPAN = int((SIDE + 2 * PAD) / CELL), int(PAD / CELL), int(SIDE / CELL)
@@ -226,6 +230,11 @@ PATCHES = {
 # photograph is empty here but for its two aprons, and the drives and artificial turf laid after it
 # are drawn from the lidar alone.
 BY_HAND = [
+    # The open lot south of Villa de Leon, where cars stand.
+    ('poly', 'parking', 'concrete', '-181.5,-1481.2 -172.2,-1480.5 -165.7,-1476.9 -160.9,-1470.2 -158.7,-1462.7 -158.7,-1458 -185.6,-1458.4 -185.8,-1461 -184.5,-1473.2', {}),
+    ('poly', 'driveway', 'concrete', '-181.5,-1481.2 -187.9,-1480.8 -189.1,-1473.6 -184.5,-1473.2', {}),
+    # The deck of the public pool. It is the roof of a low building, so it and the pools stand 3.35 m above the street.
+    ('poly', 'pool-deck', 'concrete', '313.2,-831.3 348,-803.9 348.1,-798 339.6,-786.4 335.5,-783.2 298.3,-812.7 300.6,-815.3 311.2,-828.3', {'lift': [3.35, 3.35]}),
     # The round drive at the avenue, east of the residential block.
     ('poly', 'driveway', 'concrete', '-122.2,262.8 -121.2,260.1 -125.9,257.8 -128.7,258.4 -130.6,257.3 -135,259.7 -139,258.8 -145.3,259.7 -147.5,263.4 -149,266 -147.5,271.1 -146,270.6 -139.4,280 -137.2,281 -136.2,283 -130.7,284.5 -130.1,281.2 -135,279.9 -136.5,278.8 -137.2,276.6 -140.6,272.2 -141.9,268.8 -141.9,265.3 -140.1,263.1 -135,261.6 -129,261.4 -127.5,260.5', {}),
     # The way into the garage across the avenue from Villa de Leon.
@@ -343,6 +352,30 @@ BY_HAND = [
     ('poly', 'parking', 'asphalt', '-242.73,-1623.09 -234.09,-1622.91 -234.36,-1615.64 -235.64,-1598.36 -238.18,-1587.27 -234.09,-1584.73 -235.91,-1567.91 -230.45,-1563.36 -232.00,-1552.91 -242.73,-1553.82 -250.91,-1556.09 -250.73,-1563.36 -249.55,-1571.09 -247.27,-1594.73 -244.55,-1611.09', {'learn': True}),
 ]
 POOLS_BY_HAND = [
+    ('poly', '572.5,231 578,236.6 576,239.1 570.6,234.1', {}),      # dark water in a planked deck
+    # Pools plain in the photograph that neither the classifier nor the lidar gave. `hidden`: a part lies under trees.
+    ('spline', '153.9,-814.6 154.6,-814.5 155.5,-813.5 156.2,-812.8 156.9,-812 156.5,-811 155.5,-810.9 154.6,-811.5 153.4,-811.7 152.3,-811.3 151.3,-811.5 150.7,-812.2 150.8,-812.9 151.7,-813.3 153,-813.7', {}),
+    ('disc', '152.3,-814.6', {'radius': 0.9, 'spa': 1}),
+    ('spline', '-240.1,-802.7 -238.2,-803.8 -235.8,-803.5 -235.5,-802.7 -236.4,-802.2 -237.8,-801.6 -238.5,-800.6 -239.7,-800.2 -241,-800.4 -240.8,-801.3', {}),
+    ('spline', '-215.2,719.3 -214,719.5 -213.3,720.3 -213.2,721.6 -213.5,722.8 -213.4,724.1 -213,725.7 -213.1,727.2 -213.6,728.4 -215,728.8 -216.5,728.4 -217.5,727 -217.7,725.5 -217.2,723.8 -216.9,722.4 -217.3,721.1 -216.9,719.9 -216.2,719.5', {}),
+    ('poly', '311.5,411 317.5,408 318,408.9 319,409.6 319.9,410.2 319.9,410.8 313.1,414.3 311.9,413.3 311.4,412.2', {}),
+    ('disc', '319.2,408.4', {'radius': 0.85, 'spa': 1}),
+    ('spline', '324.2,309.9 325.2,309.2 326.7,308.6 327.8,308.2 329.6,308.6 331.3,309.2 331.7,309.7 330.3,310.4 329.4,310.9 328.6,310.1 327.4,310.2 327,311.2 325.9,311.5 324.8,311.5 324.1,310.9', {}),
+    ('disc', '328.2,311.3', {'radius': 0.85, 'spa': 1}),
+    ('spline', '697.5,-106 699.1,-107.6 701.4,-108.2 703.7,-107.8 705.3,-105.8 705.5,-103.9 704.1,-102.4 702,-102.6 699.5,-103.5 698.2,-104.7', {'hidden': 1}),
+    ('poly', '617.3,-271.5 619.1,-272.2 621.8,-265.6 619.9,-265', {'hidden': 1}),
+    ('spline', '75.1,-70.4 76.1,-71.1 77.4,-71 78.8,-70.2 79.7,-69.5 80.1,-68.1 80.6,-66.6 80.6,-64.6 80.1,-63.6 78.6,-63.3 77.6,-63.9 77,-65.2 76.5,-66.6 75.5,-67.7 74.7,-68.9', {}),
+    ('disc', '81.8,-66.4', {'radius': 0.9, 'spa': 1}),
+    ('spline', '74.5,-138.2 76.7,-138.9 79,-138 79.3,-136.6 78.4,-134.7 78.2,-133 77.4,-131.8 76.5,-131.5 75.5,-132.2 75.1,-133.9 74.5,-136.2', {'hidden': 1}),
+    ('poly', '380.1,918.7 382.4,918.5 386,918.5 386.6,920.3 384.5,922.5 380.1,921.1', {}),
+    ('disc', '381.3,917.4', {'radius': 0.85, 'spa': 1}),
+    ('spline', '384,1006.7 385.3,1006.3 386.5,1006.8 387.1,1007.6 386.6,1008.6 385.5,1009.2 385,1010.2 384.9,1011.5 384.1,1012.8 382.8,1014.2 381.5,1014.6 380.1,1014 379.2,1012.8 379.3,1011.7 380.1,1010.3 381.3,1008.8 382.6,1007.5', {}),
+    ('poly', '732.3,378.2 734.2,379.9 742.8,371.6 740.8,369.3', {}),
+    ('poly', '602.6,481.9 605.3,483.8 609.9,479 608.1,476.9', {'hidden': 1}),
+    ('poly', '635.8,-233.6 637.4,-235 640.7,-228.5 638.7,-227.7', {'caged': 1, 'cage': ['635.3,-238.1 638.2,-239.6 646.4,-222.9 639.7,-223.1 634.1,-234.6', 3.7]}),
+    # The public pool: lanes, and the leisure pool with its steps in two corners.
+    ('poly', '324,-817.3 340.5,-801.6 341,-800.9 341,-800 334.7,-791.9 333.7,-791.3 332.5,-791.8 318.6,-803.1 317.7,-802.6 314.7,-805', {'lift': 3.35}),
+    ('poly', '311.5,-823.7 314.4,-821 315,-821.7 316,-821.9 317,-821.4 320.2,-818.9 320.8,-818 320.6,-817.1 313.8,-808.6 313,-808.2 312.1,-808.6 308.4,-811.8 308.8,-813.8 304.8,-816.8', {'lift': 3.35}),
     ('roman', '-298.35,265.4 -294.05,265.4 -294,273.2 -298.3,273.2', {'end': 's', 'bulge': 1.1}, 'learn'),
     ('disc', '-299.4,274.2', {'radius': 0.7, 'spa': 1}, 'learn'),
     ('poly', '-272.7,367.4 -267.8,366.5 -265.4,376.9 -270.1,377.8', {'caged': 1}, 'learn'),
@@ -363,8 +396,9 @@ POOLS_BY_HAND = [
     ('poly', '-158.47,-1451.17 -154.80,-1450.73 -155.47,-1442.90 -159.60,-1443.57', {}, 'learn'),
 ]
 
-# What the reading got wrong, by a point inside it: seen on the photograph and the lidar, and left out.
-WRONG = {'pool': '', 'sidewalk': '178,1158 183,1130 178,1142', 'paving': '-133,-1538 -120,-1526 -128.5,-1531 -112.5,-1519 -145.5,-1548.5 -143,-1546 -137.5,-1537', 'dock': ''}
+# What the reading got wrong, by a point inside it: seen on the photograph and the lidar, and left out. `soil` is
+# the bare ground of a building site, of which only the drive's mouth at the street is kept.
+WRONG = {'pool': '', 'soil': '-208,1461 -279,1442 -3,1452 -355,-256 -210,1503 134,1185 -211,-825', 'sidewalk': '178,1158 183,1130 178,1142', 'paving': '-133,-1538 -120,-1526 -128.5,-1531 -112.5,-1519 -145.5,-1548.5 -143,-1546 -137.5,-1537', 'dock': ''}
 
 
 def pairs(text):
@@ -1119,6 +1153,18 @@ def sunlit(w, m):
     return np.median(c, 0) if len(c) >= 8 else None
 
 
+def deep_water(w, m):
+    """The color of a pool: of the half in the sun, the half that is bluest against its red. What stands over
+    the water, the steps and the glare on a pale floor are left out so."""
+    c = w.rgb[m].astype(float)
+    if len(c) < 12:
+        return None
+    c = c[c.sum(1) >= np.percentile(c.sum(1), 40)]
+    tint = c[:, 1:].mean(1) - c[:, 0]
+    c = np.median(c[tint >= np.median(tint)], 0)
+    return hexed(c) if c[1:].mean() > c[0] + 3 else None
+
+
 def hexed(c):
     return '#%02x%02x%02x' % tuple(int(round(max(0, min(255, v)))) for v in c)
 
@@ -1218,17 +1264,23 @@ def screened(w, mine, said, grid, built):
     solid = opened((w.roof > 0.5) & (share < 0.02), 1.0)
     water = label(opened(closed((smooth(w.pool, 1) > 0.5) & mine & closed(sheet, 0.6), 0.5), 0.6), connectivity=1)
     out = np.zeros(w.size, bool)
+    def open_part(q):
+        """Without what lies on a mapped building and has a roof's color: a tight roof is a hole in the returns too."""
+        on = q & built
+        c = np.median(w.rgb[on].astype(float), 0) if on.sum() > 0.15 * q.sum() else [0, 99, 99]
+        return q if (c[1] + c[2]) / 2 - c[0] > 4 else opened(q & ~grown(built, 0.4), 0.6)
+
     for part in range(1, water.max() + 1):
-        q = water == part
+        q = open_part(water == part)
         if q.sum() * CELL**2 > 5 and thin[grown(q, 1.4) & ~q].mean() > (0.12 if said.get('screen') else 0.35):
             out |= q
     # Water under a screen is a clean hole in the returns from below, with deck all round it.
     holes, basin = label(opened(mine & (share < 0.04), 0.7), connectivity=1), np.zeros(w.size, bool)
     for part in range(1, holes.max() + 1):
-        q = holes == part
-        ring = grown(q, 1.2) & ~q
-        if built[q].mean() > 0.4 and w.pool[q].mean() < 0.4:
+        q = open_part(holes == part)
+        if not q.any() or built[q].mean() > 0.4 and w.pool[q].mean() < 0.4:
             continue                                # the roof of the house, whose eaves let some of the beam by
+        ring = grown(q, 1.2) & ~q
         if 7 < q.sum() * CELL**2 < 160 and (share > 0.06)[ring].mean() > 0.75 and (sheet & (share > 0.06))[ring].mean() > 0.4:
             basin |= q
     out |= basin
@@ -1290,6 +1342,23 @@ def slender(g):
     c = np.array(g.minimum_rotated_rectangle.exterior.coords)[:3]
     sides = np.linalg.norm(np.diff(c, axis=0), axis=1)
     return sides.max() / max(sides.min(), 0.1)
+
+
+def unseen_pool(w, open_):
+    """A pool the County counts and the photograph does not show, because it was dug since, or lies dark or
+    under trees: the cleanest hole of a pool's size in the returns from the ground."""
+    holes, found = label(opened(~closed(w.echo > 12, 0.25) & open_ & (w.top < 0.5), 0.6), connectivity=1), []
+    for k in range(1, holes.max() + 1):
+        q = holes == k
+        rim, area = grown(q, 0.9) & ~grown(q, 0.3), q.sum() * CELL**2
+        if not 8.5 < area < 110:
+            continue
+        red, _, blue = np.median(w.rgb[q].astype(float), 0)
+        ring, over = (w.echo[rim] > 90).mean(), (w.top[rim] > 2.5).mean()
+        p = fit_pool(grown(q, 0.15), w.x0, w.z0) if ring > 0.62 or blue > red + 13 else None
+        if p and p['fit'] > 0.86:
+            found.append((p['fit'] + ring - over + min(area, 30) / 60, {**p, 'seen': 0.0, 'silent': 1.0, 'unseen': True, 'cage': None, 'deep': deep_water(w, w.draw(p['ground'].buffer(-0.4)))}))
+    return [max(found, key=lambda f: f[0])[1]] if found else []
 
 
 def believed(pools, said):
@@ -1467,6 +1536,12 @@ def read_lot(lot, around, road, walks, houses, said):
     parts, pools = label(opened(closed(wet, 0.4), 0.6)), []
     for k in range(1, parts.max() + 1):
         q = parts == k
+        # A pale deck round a pool passes for water in the photograph. The water is what sends no beam back.
+        if q.sum() * CELL**2 > 12 and silent[q].mean() < 0.8 and not (screen & q).any():
+            core = label(opened(closed(q & silent, 0.4), 0.7), connectivity=1)
+            size = np.bincount(core.ravel())[1:] * CELL**2
+            if len(size) and size.max() > 9 and q.sum() * CELL**2 > (1.7 if q.sum() * CELL**2 > 45 else 2.3) * size.max():
+                q = grown(core == size.argmax() + 1, 0.3) & q
         seen = float((water[q] > 0.5).mean())
         red, green, blue = np.median(w.rgb[q], 0)
         drained = said.get('pool') and seen > 0.9 and green > red + 12 and q.sum() * CELL**2 > 9
@@ -1475,11 +1550,11 @@ def read_lot(lot, around, road, walks, houses, said):
         p = fit_pool(q, w.x0, w.z0)
         if p:
             p.update(seen=round(seen, 2), silent=round(float(silent[q].mean()), 2), cage=next((c for c in cages if c['ground'].intersection(p['ground']).area > 0.6 * p['ground'].area), None))
-            inner = w.draw(p['ground'].buffer(-0.5)) & (w.pool > 0.4)
-            c = w.rgb[inner].astype(float)
-            p['deep'] = hexed(np.median(c[c.sum(1) >= np.median(c.sum(1))], 0)) if len(c) > 10 else None
+            p['deep'] = deep_water(w, w.draw(p['ground'].buffer(-0.4)))
             pools.append(p)
     pools, basin = believed(pools, said), np.zeros(w.size, bool)
+    if said.get('pool') and not any(p['ground'].area > 9 for p in pools):
+        pools = unseen_pool(w, mine & ~grown(roof | built, 0.3)) or pools
     for p in pools:
         basin |= w.draw(p['ground'])
 
@@ -1562,7 +1637,7 @@ def read_lot(lot, around, road, walks, houses, said):
         length, joined, covered = sum(s[0].length for s in net), sum(s[4] for s in net), max(s[5] for s in net)
         if max(s[0].length for s in net) < 2.6 or length < (6 if covered > 0.4 else 4) or joined < (2 if length < 5 else 1):
             continue
-        good = [s for s in net if s[0].length > 1.5 and s[2] >= 0.72 and (s[3] >= 12 or s[2] >= 0.9) and not (covered > 0.4 and s[3] < 18) and not (joined < 2 and (s[3] < 22 or covered > 0.2))]
+        good = [s for s in net if s[0].length > 1.5 and Point(s[0].coords[0]).distance(Point(s[0].coords[-1])) > (0.6 if s[0].length > 8 else 0.88) * s[0].length and s[2] >= 0.72 and (s[3] >= 12 or s[2] >= 0.9) and not (covered > 0.4 and s[3] < 18) and not (joined < 2 and (s[3] < 22 or covered > 0.2))]
         for ground in parts_of(unary_union([drawn_out(s[0], body, lambda at: roof[w.cells(at)]).buffer(s[1] / 2, cap_style=2, join_style=2) for s in good]).buffer(0.3, join_style=2).buffer(-0.3, join_style=2)):
             if ground.area > 2.5:
                 paving.append({'ground': ground, 'strip': True, 'certain': round(min(s[2] for s in good), 2), 'hidden': round(covered, 2)})
@@ -1575,6 +1650,8 @@ def read_lot(lot, around, road, walks, houses, said):
     if lot['code'].startswith('01'):
         for again in (False, True):
             paving = drives_joined(drive_sought(w, paving, hard, roof, zone | roof, road, g, again))
+        near = grown(built | roof & mine, 1.6)      # a scrap of paving deep under the trees that leads nowhere is left out
+        paving = [p for p in paving if p['hidden'] < 0.6 or p['ground'].area > 30 or 'strip' in p or (w.draw(p['ground']) & near).any()]
     # What lies wholly in the street's own ground is an apron only if it is concrete and leads to the sidewalk or the lot.
     paving = [p for p in paving if p['ground'].intersection(g).area > 2.5 or (p['asphalt'] < 0.3 and p['certain'] > 0.85 and slender(p['ground']) < 3 and min(p['ground'].distance(g), 9 if walks.is_empty else p['ground'].distance(walks)) < 1.0)]
 
@@ -1616,7 +1693,7 @@ def lots_in(area=None):
         x0, z0, x1, z1 = g.bounds
         for x in np.arange(x0, x1, 140):
             for z in np.arange(z0, z1, 140):
-                every += [{**lot, 'key': f'{lot["key"]} {x:.0f} {z:.0f}', 'ground': p} for p in parts_of(clip_by_rect(g, x, z, x + 140, z + 140))]
+                every += [{**lot, 'key': f'{lot["key"]} {x:.0f} {z:.0f}.{n}', 'ground': p} for n, p in enumerate(parts_of(clip_by_rect(g, x, z, x + 140, z + 140)))]
     every = [p for p in every if p['ground'].area > 60]
     tree = STRtree([p['ground'] for p in every])
     for k, lot in enumerate(every):
@@ -2101,6 +2178,15 @@ def to_street(g, road, reach=2.8):
     return whole(unary_union(out).difference(near.buffer(-0.25))) if len(out) > 1 else g
 
 
+def carriageways(read_here):
+    """The ground of the public streets that the drives must meet: that of streets-2026.json, whose curbs are
+    drawn, or without that file the reading made here on the way."""
+    if not CURBS.exists():
+        return read_here
+    rows = json.loads(CURBS.read_text())['roads']['rows']
+    return unary_union([Polygon(C.metres(r['ring']), [C.metres(h) for h in r.get('holes', [])]).buffer(0.01) for r in rows])
+
+
 def alleys():
     """The ways behind the lots that lie in public ground: a ribbon along the mapped middle, as wide as
     the paving is, eight metres at a time."""
@@ -2128,6 +2214,28 @@ def alleys():
     return found
 
 
+def between(read_here, road, paving):
+    """Paved ground that the reading of the streets made here counts as street and streets-2026.json does not:
+    the parking behind a row of apartments, the lane before a row of townhouses. Without this it would lie in neither
+    file. What is smaller is left out: most of it is planted medians and verges that this reading took for street."""
+    built = [p for p in map(C.shape, C.buildings()) if p.intersects(read_here)]
+    rest = read_here.difference(unary_union([road.buffer(-0.25)] + [p['ground'].buffer(0.05) for p in paving] + built))
+    for g in parts_of(rest.buffer(-1.1).buffer(1.1).simplify(0.15)):
+        w = Window(*g.bounds)
+        on = w.draw(g) & (w.roof < 0.4)
+        if g.area < 150 or not on.any() or (np.clip(w.paved + w.asphalt, 0, 1)[on] > 0.5).mean() < 0.85:
+            continue
+        c = sunlit(w, on)
+        yield {'ground': g, 'use': 'parking', 'surface': 'asphalt' if (w.asphalt[on] > w.paved[on]).mean() > 0.4 else 'concrete',
+               'color': None if c is None else hexed(c), 'whole': None, 'certain': 0.9, 'hidden': 0}
+
+
+def painted_there():
+    """The strokes of paint that streets-2026.json has."""
+    rows = json.loads(CURBS.read_text())['paint']['rows'] if CURBS.exists() else []
+    return [LineString(C.metres(r['line'])) for r in rows if len(r.get('line', ())) > 1]
+
+
 def by_hand():
     """What was traced by hand, with its colors read from the photograph."""
     paving, pools = [], []
@@ -2141,9 +2249,8 @@ def by_hand():
         g = made(kind, points, more)
         b = g.bounds
         w = Window(b[0] - 9, b[1] - 9, b[2] + 9, b[3] + 9)
-        c = w.rgb[w.draw(g.buffer(-0.4)) & (w.top < 1.2) | w.draw(g.buffer(-0.4)) & bool(more.get('caged'))].astype(float)
-        p = {'ground': g, 'shape': {'roman': 'round end', 'spline': 'free', 'disc': 'round'}.get(kind, 'rectangle' if len(points.split()) == 4 else 'angular'), 'hand': True, 'spa': bool(more.get('spa')),
-             'deep': hexed(np.median(c[c.sum(1) >= np.median(c.sum(1))], 0)) if len(c) > 10 else None, 'cage': None, 'caged': bool(more.get('caged'))}
+        p = {'ground': g, 'shape': {'roman': 'round end', 'spline': 'free', 'disc': 'round'}.get(kind, 'rectangle' if len(points.split()) == 4 else 'angular'), 'hand': True, 'spa': bool(more.get('spa')), 'lift': more.get('lift'), 'hidden': bool(more.get('hidden')),
+             'deep': deep_water(w, w.draw(g.buffer(-0.4))), 'cage': {'ground': Polygon(pairs(more['cage'][0])), 'height': more['cage'][1]} if more.get('cage') else None, 'caged': bool(more.get('caged'))}
         pools.append(p)
     return paving, pools
 
@@ -2243,16 +2350,34 @@ def bays(stalls):
     return unary_union(found)
 
 
+def cleared():
+    """The lots for houses that stand empty: no building on the map and none in the lidar. What the photograph
+    shows there is gone, and bare soil sends the beam back as concrete does."""
+    houses = [p for p in map(C.shape, C.buildings()) if p.area > 12]
+    near, found = STRtree(houses), set()
+    for lot, _, _ in lots_in():
+        g = lot['ground']
+        if lot['code'][:2] in ('00', '01') and lot['key'].count(' ') < 2 and sum(g.intersection(houses[j]).area for j in near.query(g, 'intersects')) < 40:
+            w = Window(*g.bounds)
+            if ((w.roof > 0.5) & w.draw(g)).sum() * CELL**2 < 100:
+                found.add(lot['key'])
+    return found
+
+
 def assemble():
     """Everything read, checked against the lists by hand, as data/scene/grounds-2026.json."""
     lots, street = pickle.loads((READ / 'lots.pkl').read_bytes()), pickle.loads((READ / 'streets.pkl').read_bytes())
     known = {lot['key']: (lot, said) for lot, _, said in lots_in()}
     traced, wrong = [Polygon(pairs(r)) for r in TRACED], [(Point(x, z), kind) for kind, text in WRONG.items() for x, z in pairs(text)]
+    road = carriageways(street['road'])
     paving, pools = by_hand()
     turf = [p for p in paving if p['use'] == 'lawn']
     paving = [p for p in paving if p['use'] != 'lawn']
     for p in paving + pools:
         p['whole'] = None
+        if p.get('use') in ('driveway', 'parking'):
+            p['ground'] = to_street(p['ground'], road, 2.0)
+    empty, verge = cleared(), road.buffer(7)
     mine, basins = STRtree([p['ground'] for p in paving]), unary_union([p['ground'].buffer(0.8) for p in pools])
     parking = [Polygon(at) for f, at in mapped('parking') if f['shape'] == 'area']
     lawns = []
@@ -2264,12 +2389,18 @@ def assemble():
         ground = lot['ground'].simplify(0.3)
         if r['lawn']:
             lawns.append({'ground': ground, 'color': r['lawn']['color'], 'area': r['lawn']['area']})
+        if r['key'] in empty:                       # the drive's mouth at the street is what is left
+            r = {**r, 'turf': [], 'pools': [], 'paving': [{**p, 'ground': g} for p in r['paving'] for g in parts_of(p['ground'].intersection(verge)) if p['to_road'] < 2.8 and g.distance(road) < 2.8 and g.area > 8]}
         if by_eye:                                  # but the cage over a traced pool is read here
             for p in r['pools']:
                 over = next((o for o in pools if o['ground'].intersection(p['ground']).area > 0.5 * p['ground'].area), None)
                 if over and over.get('caged') and p['cage']:
                     over['cage'] = p['cage']
+            if not any(p.get('hand') and p['use'] == 'driveway' and p['ground'].intersection(lot['ground']).area > 5 for p in paving):
+                paving += [{**p, 'use': 'driveway', 'surface': 'concrete', 'whole': None} for p in r['paving'] if p['to_road'] < 2.8 and 'strip' not in p]
             continue
+        soil = [at for at, k in wrong if k == 'soil']
+        r['paving'] = [{**p, 'ground': g} for p in r['paving'] for g in (parts_of(p['ground'].intersection(verge)) if any(p['ground'].contains(at) for at in soil) else [p['ground']]) if g.area > 4]
         turf += r['turf']
         for p in r['pools']:
             if not p['ground'].intersects(basins) and not any(k == 'pool' and p['ground'].buffer(0.6).contains(at) for at, k in wrong):
@@ -2280,7 +2411,7 @@ def assemble():
                 continue
             use, surface = use_and_surface(p, lot, said, parking)
             if use in ('driveway', 'parking', 'service') or (use == 'pool-deck' and p['to_road'] < 2.8):
-                p = {**p, 'ground': to_street(p['ground'], street['road'])}
+                p = {**p, 'ground': to_street(p['ground'], road)}
             shared_ground = lot['code'][:2] not in ('00', '01', '04', '08') and use in ('parking', 'plaza', 'service', 'driveway')
             paving.append({**p, 'use': 'parking' if shared_ground and use == 'driveway' and p['ground'].area > 120 else use, 'surface': surface, 'whole': lot['key'].rsplit(' ', 2)[0] if lot['key'].count(' ') > 1 else 'open' if shared_ground else None})
     banks = unary_union([LineString(pairs(line)).buffer(width / 2) for line, width in ROCKS] + [Polygon(at).buffer(5) for f, at in mapped('beach') if f['shape'] == 'area'])
@@ -2295,20 +2426,25 @@ def assemble():
     courts = [{**c, 'use': 'court', 'surface': 'asphalt', 'whole': None, 'certain': 0.8, 'hidden': 0} for c in court_shapes()]
     lanes = [{**a, 'use': 'service', 'whole': None, 'certain': 0.8, 'hidden': 0} for a in alleys()]
     paving = courts + [p for p in paving if p.get('hand')] + lanes + sorted(welded([p for p in paving if not p.get('hand')]), key=lambda p: -p['ground'].area)
+    paving += list(between(street['road'], road, paving))
     pools = mended(pools)
     pools = cut([p for p in pools if p['ground'].area > 9] + [p for p in pools if p['ground'].area <= 9])
     paving += list(coped(pools, paving))
     paving = cut([{'ground': p['ground'], 'pool': True} for p in pools] + paving)
     paving = [{**p, 'ground': settled(p['ground'])} for p in paving if not p.get('pool')]
-    pools = [{**p, 'ground': settled(p['ground'])} for p in pools]
+    pools = [{**p, 'ground': settled(p['ground'])} for p in pools if p['ground'].area > 4 or p.get('spa')]
     paving, pools = [p for p in paving if p['ground'].area > (1.5 if p.get('hand') else 4)], [p for p in pools if p['ground'].area > 1.5]
-    name, out = Names(), {'pools': [], 'paving': [], 'stalls': [], 'docks': [], 'lawns': [], 'sidewalks': [], 'kerbs': []}
+    name, out = Names(), {'pools': [], 'paving': [], 'stalls': [], 'docks': [], 'lawns': []}
     decks = STRtree([p['ground'] for p in paving])
     for p in sorted(pools, key=lambda p: (p['ground'].centroid.x, p['ground'].centroid.y)):
         g = p['ground']
         rec = {'id': name('poo', g), 'ring': outline(g.exterior.coords), 'deep': p['deep'] or '#5f9298', 'area': round(g.area, 1), 'shape': p['shape']}
+        if not p['deep']:
+            rec['colorFrom'] = 'default'
         if p['spa']:
             rec['spa'] = True
+        if p.get('lift'):
+            rec['lift'] = p['lift']
         if p.get('cage'):
             rec.update(caged=True, cage={'ring': outline(settled(p['cage']['ground']).exterior.coords), 'height': p['cage']['height']})
         elif p.get('caged'):
@@ -2316,14 +2452,14 @@ def assemble():
         round_ = [paving[j] for j in decks.query(g.buffer(0.6), 'intersects') if paving[j].get('color')]
         if round_:
             rec['deck'] = max(round_, key=lambda o: o['ground'].intersection(g.buffer(1.5)).area)['color']
-        sure = p.get('hand') or (p['seen'] > 0.6 and p['silent'] > 0.25)
-        out['pools'].append({**rec, **PHOTO, 'confidence': 'measured' if sure else 'estimated'})
+        sure = not p['hidden'] if p.get('hand') else (p['seen'] > 0.6 and p['silent'] > 0.25) or p.get('unseen')
+        out['pools'].append({**rec, **(LIDAR if p.get('unseen') else PHOTO), 'confidence': 'measured' if sure else 'estimated'})
     for p in sorted(paving, key=lambda p: (p['ground'].centroid.x, p['ground'].centroid.y)):
         g, more = p['ground'], p.get('more', {})
         rec = {'id': name('pav', g), 'ring': outline(g.exterior.coords)}
         if g.interiors:
             rec['holes'] = [outline(h.coords)[::-1] for h in g.interiors]
-        rec.update(use=p['use'], surface=p['surface'], color=p['color'] or PLAIN[p['surface']], area=round(g.area, 1))
+        rec.update(use=p['use'], surface=p['surface'], color=p['color'] or PLAIN[p['surface']])
         if not p['color']:
             rec['colorFrom'] = 'default'
         if p.get('edge'):
@@ -2345,8 +2481,12 @@ def assemble():
             rec.update(LIDAR, confidence='measured' if p.get('hand') or (p['certain'] >= 0.85 and p['hidden'] < 0.5) else 'estimated')
         out['paving'].append(rec)
     hard = unary_union([p['ground'] for p in paving if p['use'] in ('parking', 'plaza', 'service', 'driveway')]).buffer(0.3)
+    there = painted_there()
+    near = STRtree(there)
     for s in painted:
         line = LineString(s['line'])
+        if sum(there[j].intersection(line.buffer(0.35)).length for j in near.query(line.buffer(0.35), 'intersects')) > 0.5 * line.length:
+            continue
         if line.intersection(hard).length < 0.6 * line.length or (not s['row'] and line.length < 3.5 and line.intersection(places).length > 0.6 * line.length):
             continue                                # paint on a roof or a street, and the trim of a parked car
         out['stalls'].append({'line': C.lonlat(s['line']), 'color': s['color'], **LIDAR, 'confidence': 'measured' if s['read'] else 'estimated'})
@@ -2370,7 +2510,9 @@ def assemble():
         for p in sorted(grass, key=lambda p: (p['ground'].centroid.x, p['ground'].centroid.y)):
             rec = {'id': name('tur' if fake else 'law', p['ground']), 'ring': outline(settled(p['ground']).exterior.coords), 'color': p['color'] or '#5e6b45'}
             out['lawns'].append({**rec, **({'turf': True, **LIDAR} if fake else {'area': p['area'], **PHOTO}), 'confidence': 'measured'})
-    for kind, prefix, found in (('sidewalks', 'sid', street['walks']), ('kerbs', 'ker', street['curbs'])):
+    # The curbs and sidewalks stand in streets-2026.json, read more closely. Without that file they are given here.
+    for kind, prefix, found in () if CURBS.exists() else (('sidewalks', 'sid', street['walks']), ('kerbs', 'ker', street['curbs'])):
+        out[kind] = []
         for s in found:
             line = s['line'].simplify(0.08)
             if any(kind == 'sidewalks' and k == 'sidewalk' and line.distance(at) < 3 for at, k in wrong):
@@ -2406,11 +2548,12 @@ def tally_of(records, field):
 
 NOTE = (
     'What lies on the ground of every lot on Davis Islands. Present day only. Pools are fitted shapes, not traced pixels; `spa` marks a small basin beside a larger one. '
-    'Paving never overlaps paving or a pool, but it runs about a metre in under the eaves, and sidewalks and kerbs are given apart: a driveway runs across the sidewalk to the kerb. '
+    'Paving never overlaps paving or a pool, but it runs about a metre in under the eaves. A driveway runs across the sidewalk to the curb of streets-2026.json. '
     '`joints` are strips of grass, gravel or another stone inside one piece of paving. `lift` is how far a parking deck stands above the ground at its two ends and `climb` the line it climbs along. '
     '`edge` is the color round a court. The height of a dock is above the water. `lost` is a dock in the photograph of 2022 that the lidar of January 2025 no longer has. '
     'A lawn is the outline of a lot with the mean color of its sunlit grass; with `turf` it is the outline of artificial grass. '
-    'The photograph is two years older than the lidar: where they differ the lidar was followed, and colors come from the photograph. `estimated` paving lies mostly under crowns, or was hard to tell from bare ground.')
+    'The photograph is two years older than the lidar: where they differ the lidar was followed, and colors come from the photograph. `estimated` paving lies mostly under crowns, or was hard to tell from bare ground. '
+    'Paving with the source `default` is a rim of one metre round a pool whose deck could not be read. Every record carries its own source, date and confidence.')
 
 
 def look(x0, z0, x1, z1, scale, name):
@@ -2427,9 +2570,9 @@ def look(x0, z0, x1, z1, scale, name):
             for sheet in sheets:
                 cv2.polylines(sheet, [q], closed_, color, width, cv2.LINE_AA, 4)
 
-    for r in data['sidewalks']:
+    for r in data.get('sidewalks', []):
         draw(r['line'], (120, 200, 255), False)
-    for r in data['kerbs']:
+    for r in data.get('kerbs', []):
         draw(r['line'], (255, 255, 255), False, 1)
     for r in data['lawns']:
         if r.get('turf'):

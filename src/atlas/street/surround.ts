@@ -572,7 +572,7 @@ export function mass(t: Tools, b: SceneBuilding, far = false, slack = 0.6, tones
     raise(t, real, b.open ? [] : tones === plain ? [ring, ...holes] : standing(b), { wall, slope, deck, trim: rim, ...(b.look?.roof2 ? {} : { crown: slope }) }, foot, grade(b), eave)
     if (b.open) pillars(t, b, real.faces, rim)
     else if (tones !== plain) posts(t, real.faces, standing(b), grade(b), rim)
-    if (tones !== plain && b.look?.cover !== 'metal-seam') caps(t, real.faces.filter((f) => f.pitch >= pitchedFrom), grade(b), shaded(slope, b.look?.cover === 'barrel-tile' ? -0.1 : -0.06), b.look?.cover === 'barrel-tile' ? 0.17 : 0.13, b.look?.cover === 'barrel-tile' ? 0.08 : 0.03)
+    if (tones !== plain && b.look?.cover !== 'metal-seam') caps(t, real.faces.filter((f) => f.pitch >= pitchedFrom), grade(b), ridgeTone(slope, b.look?.cover), b.look?.cover === 'barrel-tile' ? 0.17 : 0.13, b.look?.cover === 'barrel-tile' ? 0.04 : 0.03)
     return 'measured planes'
   }
   if (b.id === mainComplex.id && !pitched) return complex(t, b, far, slack, tones)
@@ -698,6 +698,20 @@ export function sunlit(color: string) {
   return out
 }
 /**
+ * A wall's color read off a photograph, brought up to daylight as `sunlit` does but as one tone: painted
+ * stucco keeps its hue in the sun, and the film's curve would wash a rose wall to buff.
+ */
+export function aired(color: string) {
+  const back = [1, 3, 5].map((at) => {
+    const v = parseInt(color.slice(at, at + 2), 16) / 255
+    return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4
+  })
+  const light = back[0] * 0.21 + back[1] * 0.72 + back[2] * 0.07
+  const k = Math.min((1 - Math.exp(-2.1 * light)) / light, 0.86 / Math.max(...back))
+  const shown = back.map((v) => (v * k <= 0.0031308 ? v * k * 12.92 : 1.055 * (v * k) ** (1 / 2.4) - 0.055))
+  return '#' + shown.map((v) => Math.round(v * 255).toString(16).padStart(2, '0')).join('')
+}
+/**
  * The colours a building is drawn in: its own, where they are known (data/scene/looks-2026.json),
  * and a believable default for whichever is not.
  */
@@ -710,7 +724,7 @@ export function dress(b: SceneBuilding): Tones {
   const pitched = crownOf(b)?.faces.some((f) => f.pitch >= pitchedFrom) ?? (b.roof.type === 'hip' || b.roof.type === 'gable')
   return {
     // Brick is laid in a darker pattern of courses, which takes back what the curve gives it.
-    wall: ((own.made === 'brick' || own.shot) && own.wall ? sunlit(own.wall) : own.wall) ?? rest.wall,
+    wall: (own.wall && own.made === 'brick' ? sunlit(own.wall) : own.wall && own.shot ? aired(own.wall) : own.wall) ?? rest.wall,
     slope: roof ?? roof2 ?? rest.slope,
     deck: roof2 ?? (pitched ? rest.deck : (roof ?? rest.deck)),
     rim: own.trim ?? rest.rim,
@@ -735,18 +749,21 @@ export function likely(b: SceneBuilding): Tones {
   const slope = pick(h < tile ? tints.tile : h < shingle ? tints.shingle : h < shake ? tints.shake : tints.seam, 5)
   return { wall, deck: pick(tints.membrane, 6), slope, rim: '#f0ebdf' }
 }
+/** The caps along a roof's ridges and hips: the roof's own color, a shade deeper. */
+export const ridgeTone = (slope: string, cover?: string) => shaded(slope, cover === 'barrel-tile' ? -0.1 : -0.06)
 /** Whether a building is large enough for its storeys to read: three or more, or tall and broad. */
 export const glazed = (b: SceneBuilding) => b.storeys >= 3 || (b.height.value >= 9 && b.area >= 300)
 /**
  * Whether a building's plain walls show lit windows after dark, drawn by the wall's shader: the
  * buildings whose windows are not modelled, large enough to be lived or worked in. A garage, a
- * hangar and the hospital show what they are instead, and a shed stays dark. Scene dressing: it
- * records nothing about any building, and nothing of it is drawn by day.
+ * hangar and the hospital show what they are instead, and a shed stays dark. A house on record has
+ * windows of its own near to, and only from `far` are its walls lit so. Scene dressing: it records
+ * nothing about any building, and nothing of it is drawn by day.
  */
-export const lamplit = (b: SceneBuilding) => !glazed(b) && !b.look && !garages.has(b.id) && !hangars.has(b.id) && b.id !== mainComplex.id && b.area >= 45
+export const lamplit = (b: SceneBuilding, far: boolean) => !glazed(b) && (far || !b.look) && !garages.has(b.id) && !hangars.has(b.id) && b.id !== mainComplex.id && b.area >= 45
 /** Marks a building's part so. */
-const windows = (t: Tools, b: SceneBuilding) => {
-  if (lamplit(b)) t.part.bays = { floor: t.point(0, 0, floor)[1] }
+const windows = (t: Tools, b: SceneBuilding, far: boolean) => {
+  if (lamplit(b, far)) t.part.bays = { floor: t.point(0, 0, floor)[1] }
 }
 /** Rows of windows along one wall, a row a storey, standing just proud of it. */
 function glaze(t: Tools, a: XY, b: XY, out: XY, low: number, high: number) {
@@ -989,7 +1006,11 @@ const dressing: Provenance = {
  */
 export function adorn(model: Model, b: SceneBuilding, massing: Massing, id = 0, against?: (p: XY) => boolean) {
   if (massing === 'stepped by mapped wing') return adornCampus(model, b, id)
-  if (massing === 'measured planes') return fitOut(model, b, id, against)
+  if (massing === 'measured planes') {
+    fitOut(model, b, id, against)
+    if (b.id === mainComplex.id) helidecks(model, b, id)
+    return
+  }
   const pitched = massing === 'hip' || massing === 'gable' || massing === 'pitched, schematic'
   const ring = outline(b.ring)
   const holes = (b.holes ?? []).map((h) => outline(h).reverse())
@@ -1156,7 +1177,7 @@ export function island(model: Model, buildings: (SceneBuilding & { mapped?: numb
       return { building: b, massing: 'by hand' as const }
     }
     const massing = mass(t, b, far, distant, dressed ? dress(b) : plain)
-    if (dressed) windows(t, b)
+    if (dressed) windows(t, b, far)
     if (dressed && !far) adorn(model, b, massing, b.mapped ?? 0, others!(b))
     return { building: b, massing }
   })
@@ -1185,7 +1206,7 @@ export function surroundings(model: Model, detail: Detail = 'all', dressed = fal
     t.part.from = sourceOf(b)
     const far = detail === 'far, plain'
     const massing = mass(t, b, far, undefined, dressed ? dress(b) : plain)
-    if (dressed) windows(t, b)
+    if (dressed) windows(t, b, far)
     if (dressed && !far) adorn(model, b, massing, 0, others!(b))
     return { building: b, massing }
   })

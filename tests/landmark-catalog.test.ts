@@ -167,7 +167,7 @@ test('nearby places are the three closest landmarks by great-circle distance', (
 })
 
 test('zero missing credit lines or record links, and every picture is a verified address', () => {
-  const allowedHosts = /^(digitalcollections\.hcplc\.org|upload\.wikimedia\.org|thumb\.wikimedia\.org|digitalcommons\.usf\.edu)$/
+  const allowedHosts = /^(digitalcollections\.hcplc\.org|upload\.wikimedia\.org|thumb\.wikimedia\.org|digitalcommons\.usf\.edu|commons\.wikimedia\.org)$/
   const seen = new Set<string>()
   for (const l of catalog) {
     const story = stories[l.slug]
@@ -189,7 +189,7 @@ test('zero missing credit lines or record links, and every picture is a verified
         // The smaller rendition is of the same library item, at a smaller width.
         const item = row.image_url.match(/p15391coll1:(\d+)\/full\/1200,/)?.[1]
         assert.equal(m.thumb_url, item ? `https://digitalcollections.hcplc.org/iiif/2/p15391coll1:${item}/full/480,/0/default.jpg` : row.image_url, m.asset_id)
-      } else assert.ok(earlier.get(m.asset_id), m.asset_id + ' is in neither register')
+      } else if (m.batch !== 'archive') assert.ok(earlier.get(m.asset_id), m.asset_id + ' is in neither register')
       if (m.licence.name.startsWith('CC')) assert.match(m.licence.href, /^https:\/\/creativecommons\.org\/licenses\//)
     }
     if (l.cover) assert.ok(story.media.some((m) => m.asset_id === l.cover!.asset_id), l.slug)

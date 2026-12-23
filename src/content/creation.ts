@@ -496,8 +496,8 @@ export const chapters: Chapter[] = [
     lead: ['ast-2204'],
     era: '1924',
     related: [
-      { href: '/stories/first-land-sale', label: 'Sold twice before the land was dry' },
-      { href: '/stories/1954-city-auction', label: 'The park Tampa sold by the lot' },
+      { href: '/stories/first-land-sale', label: 'The first Davis Islands land sale' },
+      { href: '/stories/1954-city-auction', label: 'Tampa auctions lots from an unbuilt park' },
     ],
     blocks: [
       {
@@ -568,8 +568,8 @@ export const chapters: Chapter[] = [
     lead: ['ast-9903', 'ast-9904', 'ast-9905', 'ast-9906', 'ast-9907'],
     era: '1925',
     related: [
-      { href: '/stories/two-hotel-sites', label: 'The hotel that vanished from the picture' },
-      { href: '/stories/davis-islands-coliseum', label: 'The last crowd at the Davis Islands Coliseum' },
+      { href: '/stories/two-hotel-sites', label: 'The Davis Arms Hotel and the Mirasol Hotel' },
+      { href: '/stories/davis-islands-coliseum', label: 'The Davis Islands Coliseum, from opening to fire' },
     ],
     blocks: [
       {
@@ -701,8 +701,8 @@ export const chapters: Chapter[] = [
     lead: ['ast-9908'],
     era: '1926',
     related: [
-      { href: '/stories/disappearance-of-d-p-davis', label: 'The disappearance of D. P. Davis' },
-      { href: '/stories/1926-real-estate-bust', label: 'The year Davis Islands ran out of buyers' },
+      { href: '/stories/disappearance-of-d-p-davis', label: 'The disappearance of developer D. P. Davis' },
+      { href: '/stories/1926-real-estate-bust', label: 'When Davis Islands ran out of buyers' },
     ],
     blocks: [
       {

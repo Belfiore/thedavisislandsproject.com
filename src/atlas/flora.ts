@@ -293,7 +293,7 @@ export const oakLeaves = ['#334830', '#3d5932', '#4c6935', '#607b3c', '#6f8b43',
 /** The greens of each kind, from the shade under the crown to the leaves in the sun. */
 const greens = {
   // Live oaks are the dark grey-green of the aerial.
-  oak: ['#2f3c31', '#3a4b38', '#495d41', '#5b714d', '#70865b', '#89a06f'],
+  oak: ['#2d3d2b', '#3a5033', '#4a653a', '#5d7b47', '#749155', '#8eaa69'],
   broadleaf: ['#33432b', '#405432', '#53693c', '#687f47', '#809656', '#9aac6a'],
   crape: ['#33472b', '#445e33', '#5a773d', '#738f4b', '#8ba55c', '#a3b873'],
   mangrove: ['#26392a', '#304a33', '#3d5c3a', '#4f7042', '#66884f', '#87a467'],
@@ -879,7 +879,7 @@ function hedge(near: boolean) {
  * A tree in the view of the whole island, where a crown is a few pixels across: twenty triangles,
  * with no trunk. A crown is one uneven mass of its kind's greens and a palm is a star of fronds.
  */
-function mass(at: V, radii: V, tones: string[], seed: number, tall: number, shade = 0.56, shoulder = 0.5) {
+function mass(at: V, radii: V, tones: string[], seed: number, tall: number, shade = 0.7, shoulder = 0.5) {
   const form = new Form()
   const range = tones.map(hex)
   const h = (i: number, k: number) => chance(seed, i, 690 + k)
@@ -1547,14 +1547,62 @@ function inFlower(p: Plant, tint: T.Color) {
 }
 
 /**
+ * What the single masses are drawn with: boughs of light and shade a few metres across, and an outline
+ * with leaves missing from it, so that a crown seen from high up is a tree's and not a polished stone.
+ */
+function clumped() {
+  const material = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide })
+  material.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vBough;\nvarying float vEdge;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvBough = (instanceMatrix * vec4(position, 1.0)).xyz;')
+      .replace('#include <project_vertex>', '#include <project_vertex>\nvEdge = abs(normalize(transformedNormal).z);')
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+varying vec3 vBough;
+varying float vEdge;
+float boughHash(vec3 p) {
+  p = fract(p * vec3(0.1031, 0.1137, 0.0973));
+  p += dot(p, p.zyx + 31.32);
+  return fract((p.x + p.y) * p.z);
+}
+float bough(vec3 p) {
+  vec3 i = floor(p), f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  vec2 e = vec2(0.0, 1.0);
+  return mix(
+    mix(mix(boughHash(i), boughHash(i + e.yxx), f.x), mix(boughHash(i + e.xyx), boughHash(i + e.yyx), f.x), f.y),
+    mix(mix(boughHash(i + e.xxy), boughHash(i + e.yxy), f.x), mix(boughHash(i + e.xyy), boughHash(i + 1.0), f.x), f.y), f.z);
+}`,
+      )
+      .replace(
+        '#include <color_fragment>',
+        `#include <color_fragment>
+vec3 boughAt = vBough + vec3(4000.0, 40.0, 4000.0);
+float boughFine = 1.0 - smoothstep(0.7, 2.2, max(length(dFdx(vBough.xz)), length(dFdy(vBough.xz))));
+float boughBig = bough(boughAt / 2.6), boughSmall = mix(0.5, bough(boughAt / 0.9), boughFine);
+if (vEdge < 0.42 * boughSmall) discard;
+diffuseColor.rgb *= 0.42 + 0.72 * boughBig + 0.5 * boughSmall;
+diffuseColor.g *= 1.0 + 0.06 * (boughBig - 0.5);`,
+      )
+  }
+  material.customProgramCacheKey = () => 'atlas-boughs'
+  return material
+}
+
+/**
  * The greenery as drawn: for each form one mesh of detailed plants near the middle of the view and
  * one of plain ones for the rest, and for each kind one of masses for the whole island. Plants are
- * moved between them as the view moves. A form with no plants has no mesh.
+ * moved between them as the view moves. A form with no plants has no mesh. From high up, a crown
+ * narrower than `least` of the view's half width is left out.
  */
-export function flora(plants: Plant[], ground = 0.5) {
+export function flora(plants: Plant[], ground = 0.5, least = 0) {
   const group = new T.Group()
   group.name = 'Greenery'
   const plain = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide })
+  const clumps = clumped()
   const leafy = foliage(leafSheet())
   const shadow = foliageShadow()
   type Set = { kind: Kind; of: Plant[]; matrices: Float32Array; tints: Float32Array; stands: Float32Array; near?: T.InstancedMesh; far?: T.InstancedMesh; dot?: T.InstancedMesh }
@@ -1601,6 +1649,7 @@ export function flora(plants: Plant[], ground = 0.5) {
     // The plants of a kind are spread over the whole island, so the mesh is always in view.
     m.frustumCulled = false
     m.name = kind
+    m.userData.form = name.split(' ').at(-1)
     group.add(m)
     return m
   }
@@ -1626,7 +1675,7 @@ export function flora(plants: Plant[], ground = 0.5) {
     const each = all.flatMap(({ of, matrices, tints }) =>
       of.map((p, i) => ({ p, matrix: matrices.subarray(i * 16, i * 16 + 16), tint: kind === 'flowering' ? inFlower(p, new T.Color().fromArray(tints, i * 3)).toArray() : tints.subarray(i * 3, i * 3 + 3) })),
     )
-    const m = (first.dot = mesh(kind, `${kind} dot`, dot, each.length, plain))
+    const m = (first.dot = mesh(kind, `${kind} dot`, dot, each.length, palms.has(kind) ? plain : clumps))
     // The view of the whole island shows them all and nothing moves in it, so they are set down once for it.
     let held: Which = 'none'
     masses.push((which) => {
@@ -1723,7 +1772,7 @@ export function flora(plants: Plant[], ground = 0.5) {
         fill(set.near, set, close, frame && ((i) => set.of[i].x * Math.sin(turn) - set.of[i].z * Math.cos(turn)))
         fill(set.far, set, (i) => next !== 'dot' && !(next === 'trees' && set.kind === 'shrub') && measured(set.of[i]) && seen(i) && !close(i) && !(street && away(i) > massOff))
       }
-      for (const show of masses) show(next === 'dot' ? 'all' : street ? (p) => Math.hypot(p.x - centre.x, p.z - centre.z) > Math.max(massOff, wanted) && Math.hypot(p.x - centre.x, p.z - centre.z) < lostOff : 'none')
+      for (const show of masses) show(next === 'dot' ? (least ? (p) => extent(p).radius * 2 >= least * radius : 'all') : street ? (p) => Math.hypot(p.x - centre.x, p.z - centre.z) > Math.max(massOff, wanted) && Math.hypot(p.x - centre.x, p.z - centre.z) < lostOff : 'none')
       return true
     },
     /**
@@ -1742,6 +1791,7 @@ export function flora(plants: Plant[], ground = 0.5) {
           mesh?.geometry.dispose()
           mesh?.dispose()
         }
+      clumps.dispose()
       plain.dispose()
       leafy.dispose()
       shadow.dispose()

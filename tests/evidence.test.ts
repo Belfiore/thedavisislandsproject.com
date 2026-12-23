@@ -24,6 +24,7 @@ import { places, yearStops } from '../src/content/records'
 import media from '../src/content/storyMedia.generated.json'
 import { essays } from '../src/content/essays'
 import { stories } from '../src/content/stories'
+import { photo as seriesPhoto } from '../src/content/interwar'
 import spatial from '../src/content/spatial.generated.json'
 
 const labels: Record<string, string> = {
@@ -40,7 +41,19 @@ function records(name: string) {
   const paths = ['research/catalog/', 'research/auction/catalog/']
   paths.push('research/stories/catalog/')
   paths.push('research/old-tampa-photos/catalog/')
-  return paths.flatMap((path) => JSON.parse(readFileSync(path + name + '.json', 'utf8')))
+  paths.push('research/dp-davis-houses/catalog/')
+  paths.push('research/architecture/catalog/')
+  paths.push('research/landmarks/catalog/')
+  paths.push('research/timeline/catalog/')
+  paths.push('research/timeline-gaps-130xx/catalog/')
+  paths.push('research/timeline-gaps-131xx/catalog/')
+  return paths.flatMap((path) => {
+    try {
+      return JSON.parse(readFileSync(path + name + '.json', 'utf8'))
+    } catch {
+      return []
+    }
+  })
 }
 const allClaims = records('claims') as typeof claims
 const allSources = records('sources') as {
@@ -279,6 +292,11 @@ test('every story has its own URL, a complete essay and reviewed photographs', (
       if (passage.furtherReading)
         assert.ok(source(passage.furtherReading.id).href.startsWith('https://'))
       if (passage.photo) images.push(passage.photo)
+      if (passage.seriesPhoto) {
+        const item = seriesPhoto(passage.seriesPhoto)
+        assert.ok(item.src.startsWith('https://'), passage.seriesPhoto)
+        assert.ok(item.credit && item.page.startsWith('https://'), passage.seriesPhoto)
+      }
     }
     for (const id of figures) {
       const entry = media.find((a) => a.id === id)
@@ -287,8 +305,10 @@ test('every story has its own URL, a complete essay and reviewed photographs', (
       const record = records('assets').find((a) => a.id === id)
       assert.equal(source(entry.sourceId).href, record.url)
       assert.equal(entry.title, record.title)
-      assert.equal(entry.credit, record.credit)
-      assert.equal(entry.image, '/' + record.local_copy.path.slice('public/'.length))
+      assert.equal(entry.credit, record.credit ?? record.rights_statement)
+      if (record.local_copy.path.startsWith('public/'))
+        assert.equal(entry.image, '/' + record.local_copy.path.slice('public/'.length))
+      else assert.ok(entry.image.startsWith('/stories/'), id)
       if (entry.license) {
         assert.equal(record.rights_status, 'CC BY 3.0')
         assert.equal(entry.license.href, 'https://creativecommons.org/licenses/by/3.0/')

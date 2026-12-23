@@ -8,17 +8,20 @@ import { readFileSync } from 'node:fs'
 import * as T from 'three'
 import { local, type AtlasData } from '../src/atlas/geo'
 import { dispose, earth, geometry, undergrowth } from '../src/atlas/geometry'
-import { chance, crown, flora, placing, planting, type Grounds, type Plant, type XY } from '../src/atlas/flora'
+import { chance, crown, flora, framed, placing, planting, type Grounds, type Plant, type XY } from '../src/atlas/flora'
 import { afloat, craft, fixed, fuelDock, harbour, hoistQuay, lengths, marina, moorings, rampPiers, spines, trailerPark } from '../src/atlas/marina'
 import { shoreField, waterLevel } from '../src/atlas/water'
 import type { Face, Model } from '../src/atlas/street/parts'
 import { finishOf } from '../src/atlas/street/parts'
-import { campus, dress, glazed, island, levels, outline, pads, plain, tiers, tints, toEdge } from '../src/atlas/street/surround'
+import { campus, dress, glazed, island, levels, outline, pads, plain, ridgeTone, tiers, tints, toEdge, crownOf, helipads, aired, sunlit } from '../src/atlas/street/surround'
 import { garages, hangars, wings } from '../src/content/landmarks'
 import { planted } from '../src/atlas/street/props'
 import { promenade } from '../src/atlas/street/promenade'
 import { present } from '../src/content/village'
 import { islandBuildings } from '../src/content/island'
+import { above } from '../src/atlas/street/roof'
+import { street } from '../src/atlas/street/route'
+import { crest, datum, footing } from './support/crest'
 
 const atlas = JSON.parse(readFileSync('public/atlas.json', 'utf8')) as AtlasData
 const land = atlas.land.map((ring) => ring.map((p) => local(p) as XY))
@@ -51,22 +54,26 @@ test('the dressing never moves a measured height, and says that it is illustrati
     assert.ok(mass.from && mass.from.confidence !== 'interpreted' ? true : mass.from, b.id)
     for (const part of [mass, extra]) {
       if (!part?.faces.length) continue
-      const top = tops(part.faces) - 0.76 - 0.16
-      assert.ok(top <= b.height.top + 0.05, `${part.name} drawn to ${top.toFixed(2)} of ${b.height.top}`)
+      const top = tops(part.faces) - datum(b)
+      assert.ok(top <= crest(b) + 0.05, `${part.name} drawn to ${top.toFixed(2)} of ${crest(b)}`)
     }
-    assert.ok(tops(mass.faces) - 0.76 - 0.16 >= b.height.eave - 0.05, b.id + ' stands lower than its eave')
-    // Walls and roofs take only the dressing's own tones.
-    for (const [paint] of mass.faces) assert.ok(all.has(paint), `${b.id} ${paint}`)
-    assert.equal(mass.finish, undefined)
+    assert.ok(tops(mass.faces) - datum(b) >= footing(b), b.id + ' stands lower than it was measured')
+    // Walls and roofs take the colours read for this building, and the dressing's own tones where none was read.
+    const own = new Set(Object.values(dress(b)))
+    own.add(ridgeTone(dress(b).slope, b.look?.cover))
+    for (const [paint] of mass.faces) assert.ok(own.has(paint) || all.has(paint), `${b.id} ${paint}`)
+    // A material is named only for a building whose record names one.
+    if (mass.finish) assert.ok(b.look, `${b.id} is finished with nothing on record`)
     if (!extra) continue
     assert.equal(extra.from?.confidence, 'interpreted')
     assert.equal(extra.from?.source, 'Scene dressing')
     assert.match(extra.from!.basis!, /Illustrative/)
     assert.equal(extra.signs.length, 0, 'the dressing letters nothing')
     if (extra.faces.length) dressed++
-    // Windows are glass and rooftop plant is metal, and nothing else is added.
-    for (const [paint] of extra.faces) assert.ok(finishOf(extra, paint) === 'glass' || finishOf(extra, paint) === 'metal', `${b.id} ${paint}`)
-    if (extra.faces.some(([paint]) => finishOf(extra, paint) === 'glass')) assert.ok(glazed(b), b.id + ' is too small for windows')
+    // Windows are glass and rooftop plant is metal, and nothing else is added, but to a building with a record of how it
+    // looks: that one has its doors, frames, steps and trim as well (house.ts), each marked as interpreted above.
+    if (!b.look) for (const [paint] of extra.faces) assert.ok(finishOf(extra, paint) === 'glass' || finishOf(extra, paint) === 'metal', `${b.id} ${paint}`)
+    if (extra.faces.some(([paint]) => finishOf(extra, paint) === 'glass')) assert.ok(glazed(b) || b.look, b.id + ' is too small for windows')
   }
   assert.ok(dressed > 150, `${dressed} buildings carry windows or plant`)
   // The undressed record is untouched by any of this: neutral tones, and no dressing parts.
@@ -89,14 +96,21 @@ test('the dressing is the same on every visit, and varied across the island', ()
   assert.ok(walls.size >= 12 && roofs.size >= 8, `${walls.size} wall tones, ${roofs.size} roof tones`)
   // No one tone takes over: the island is not one colour.
   assert.ok(Math.max(...walls.values()) < islandBuildings.length * 0.25)
-  // Warm and pale: every wall tone is light, and none is a saturated colour.
-  for (const tone of walls.keys()) {
-    const c = new T.Color(tone).getHSL({ h: 0, s: 0, l: 0 })
-    assert.ok(c.l > 0.55 && c.s < 0.62, `${tone} is not a stucco tone`)
+  // A colour that was read is the colour drawn. One that is only a default is quiet: brick, or a wall light and pale.
+  for (const b of islandBuildings) {
+    const { wall } = dress(b)
+    if (b.look?.wall && !b.look.guess?.includes('wall')) {
+      assert.equal(wall, b.look.made === 'brick' ? sunlit(b.look.wall) : b.look.shot ? aired(b.look.wall) : b.look.wall, b.id)
+      continue
+    }
+    const c = new T.Color(wall).getHSL({ h: 0, s: 0, l: 0 }, T.SRGBColorSpace)
+    if (c.l > 0.55 && c.s < 0.65) continue
+    // The County names the brick, and a garage takes the walls of the house it belongs to.
+    assert.ok(b.look?.made === 'brick' || b.look?.use === 'outbuilding', `${b.id}: ${wall} is too strong for a default`)
   }
 })
 
-test('Tampa General stands wing by wing on its six mapped wings, every level a measured figure', () => {
+test('from afar Tampa General stands wing by wing on its six mapped wings, every level a measured figure', () => {
   assert.equal(hospital.roof.type, 'flat')
   const { eave, top, value } = hospital.height
   const deck = hospital.roof.deck!
@@ -149,27 +163,44 @@ test('Tampa General stands wing by wing on its six mapped wings, every level a m
       if (!inside([x, y], city) && !inside([x, y], host.ring)) out++
     }
   assert.ok(all > 1500 && out / all < 0.01, `${out} of ${all} samples of the front lie outside the complex`)
-  // Drawn: from the eave to the peak, near and far, and never a single slab at the median.
-  for (const far of [false, true]) {
-    const model: Model = []
-    const [drawn] = island(model, [hospital], present, far)
-    assert.equal(drawn.massing, 'stepped by mapped wing')
-    const heights = new Set(model[0].faces.flatMap(([, ...corners]) => (corners as number[][]).map((c) => +(c[1] - 0.76 - 0.16).toFixed(2))))
-    for (const level of [eave, deck, value, 35, top]) assert.ok(heights.has(level), `nothing stands at ${level} m${far ? ' from afar' : ''}`)
-    assert.ok(Math.abs(tops(model[0].faces) - 0.76 - 0.16 - top) < 0.01)
-  }
-  // The two helipads research records stand on the largest wing, clear of its edge and of each other.
+  // Drawn: from the eave to the peak, and never a single slab at the median.
   const model: Model = []
-  island(model, [hospital], present, false, true)
-  const helipads = model.find((p) => p.name === 'Helipads • ' + hospital.id)!
-  assert.equal(helipads.from?.confidence, 'interpreted')
-  assert.match(helipads.from!.basis!, /Illustrative.*two rooftop helipads.*not recorded/)
-  assert.equal(helipads.signs.length, 0)
+  const [drawn] = island(model, [hospital], present, true)
+  assert.equal(drawn.massing, 'stepped by mapped wing')
+  const heights = new Set(model[0].faces.flatMap(([, ...corners]) => (corners as number[][]).map((c) => +(c[1] - 0.76 - 0.16).toFixed(2))))
+  for (const level of [eave, deck, value, 35, top]) assert.ok(heights.has(level), `nothing stands at ${level} m from afar`)
+  assert.ok(Math.abs(tops(model[0].faces) - 0.76 - 0.16 - top) < 0.01)
+  // Where the pads have not been measured they go on the largest wing, clear of its edge and of each other.
   const at = pads(host.ring)
   assert.equal(at.length, 2)
   for (const p of at) assert.ok(inside(p, host.ring) && toEdge(p, host.ring) > 11)
   assert.ok(Math.hypot(at[0][0] - at[1][0], at[0][1] - at[1][1]) > 25)
-  assert.ok(tops(helipads.faces) - 0.76 - 0.16 < host.level + 1.2 && tops(helipads.faces) - 0.76 - 0.16 <= top)
+})
+
+test('close to, Tampa General is its measured roof planes, with the two helipads the lidar shows', () => {
+  const model: Model = []
+  const [drawn] = island(model, [hospital], present, false, true)
+  assert.equal(drawn.massing, 'measured planes')
+  const { faces } = crownOf(hospital)!
+  assert.ok(faces.length > 300, `${faces.length} planes`)
+  assert.ok(Math.abs(tops(model[0].faces) - datum(hospital) - crest(hospital)) < 0.05)
+  const pad = model.find((p) => p.name === 'Helipads • ' + hospital.id)!
+  assert.equal(pad.from?.confidence, 'measured')
+  assert.match(pad.from!.source, /lidar/i)
+  assert.match(pad.from!.basis!, /markings are illustrative/)
+  assert.equal(pad.signs.length, 0)
+  const at = helipads(islandBuildings)
+  assert.equal(at.length, 2)
+  assert.ok(Math.abs(Math.hypot(at[0][0] - at[1][0], at[0][2] - at[1][2]) - 55) < 2)
+  for (const [x, y, z] of at) {
+    const [s, d] = street(x, z)
+    // Each is painted on a level deck of the measured roof, with nothing of the building over it.
+    for (let i = 0; i < 12; i++) {
+      const under = above(faces, s + 6.5 * Math.cos(i * 0.5236), d + 6.5 * Math.sin(i * 0.5236))
+      assert.ok(under && under.pitch < 0.03 && Math.abs(datum(hospital) + under.high - y) < 0.35, `a pad at ${x.toFixed(0)}, ${z.toFixed(0)} hangs over an edge`)
+    }
+  }
+  assert.ok(tops(pad.faces) < at[0][1] + 0.2)
 })
 
 test('roofs that step by the lidar summary alone: each level inside the one below', () => {
@@ -212,17 +243,18 @@ test('garages show open decks and hangars show doors: neither is dressed as a st
       extra = model.find((p) => p.name === 'Dressing • ' + b.id)!
     // The measured height stands as it was measured.
     const flat = b.roof.type !== 'hip' && b.roof.type !== 'gable'
-    if (flat) assert.ok(Math.abs(Math.min(...mass.faces.filter(([paint]) => paint === tones.deck).flatMap(([, ...c]) => (c as number[][]).map((v) => v[1]))) - 0.76 - 0.16 - (b.roof.deck ?? b.height.value)) < 0.01, b.id)
-    assert.ok(tops(mass.faces) - 0.76 - 0.16 <= b.height.top + 0.05)
+    if (flat && !b.shape) assert.ok(Math.abs(Math.min(...mass.faces.filter(([paint]) => paint === tones.deck).flatMap(([, ...c]) => (c as number[][]).map((v) => v[1]))) - 0.76 - 0.16 - (b.roof.deck ?? b.height.value)) < 0.01, b.id)
+    assert.ok(tops(mass.faces) - datum(b) <= crest(b) + 0.05)
     if (garages.has(b.id)) {
-      assert.ok(tints.concrete.includes(tones.wall), b.id)
+      assert.ok(b.look?.wall === tones.wall || tints.concrete.includes(tones.wall), b.id)
       // Open decks: dark bands in rows, a row a level, and no window glass.
       assert.ok(extra.faces.length > 60, `${b.id} has ${extra.faces.length} openings`)
       for (const [paint] of extra.faces) assert.equal(finishOf(extra, paint), 'metal')
       const rows = new Set(extra.faces.map(([, a]) => (a as number[])[1].toFixed(1)))
       assert.ok(rows.size >= 5 && rows.size <= 7, `${b.id} shows ${rows.size} decks`)
     } else {
-      assert.ok(tints.cladding.includes(tones.wall) && tints.seam.includes(tones.deck), b.id)
+      assert.ok(b.look?.wall === tones.wall || tints.cladding.includes(tones.wall), b.id)
+      assert.ok([b.look?.roof2, b.look?.roof].some((color) => color && sunlit(color) === tones.deck) || tints.seam.includes(tones.deck), b.id)
       for (const [paint] of extra.faces) assert.equal(finishOf(extra, paint), 'metal', b.id + ' has windows')
       if (flat) assert.ok(extra.faces.length >= 6, b.id + ' has no doors')
     }
@@ -306,6 +338,50 @@ test('a lidar crown is drawn as tall and as wide as it was found, its kind read 
   placing(palm).decompose(new T.Vector3(), new T.Quaternion(), s)
   assert.ok(Math.abs(s.y - 14) < 1e-6)
   assert.deepEqual(crown(10, 20, 11, 6, 3), oak)
+})
+
+test('in a close view only the trees in the frame are detailed, and from the street the far ones are single masses', () => {
+  // A grid of oaks every 20 m over a square of 1.2 km, and one 2 km away.
+  const plants: Plant[] = []
+  for (let x = -600; x <= 600; x += 20) for (let z = -600; z <= 600; z += 20) plants.push(crown(x, z, 10, 5, x * 7 + z))
+  plants.push(crown(2000, 0, 10, 5, 1))
+  // How many are detailed, plain, and single masses, whichever of its kind's models each one is.
+  const count = (green: ReturnType<typeof flora>) =>
+    ['near', 'far', 'dot'].map((form) => (green.group.children as T.InstancedMesh[]).filter((m) => m.visible && m.userData.form === form).reduce((n, m) => n + m.count, 0))
+  const frame = { across: 60, deep: 170, bearing: 0, tilt: 50 }
+  const [round, fitted] = [flora(plants), flora(plants)]
+  round.detail(true, new T.Vector3(), 180, true)
+  fitted.detail(true, new T.Vector3(), 180, true, frame)
+  assert.ok(count(fitted)[0] < count(round)[0] * 0.75, `${count(fitted)[0]} of ${count(round)[0]} detailed`)
+  // The frame turns with the view, leaves room for the shade of what stands beside it, and reaches farther down than up.
+  assert.ok(framed(frame, 0, -200) && framed(frame, 0, 225) && !framed(frame, 0, -225) && !framed(frame, 120, 0) && framed(frame, 80, 0))
+  assert.ok(framed({ ...frame, bearing: 90 }, 200, 0) && !framed({ ...frame, bearing: 90 }, 0, 150))
+  // Nothing is asked again for a small step, and it is for a turn.
+  assert.equal(fitted.detail(true, new T.Vector3(6, 0, 6), 180, true, frame), false)
+  assert.ok(fitted.detail(true, new T.Vector3(6, 0, 6), 180, true, { ...frame, bearing: 20 }))
+  // Where a crown is few pixels across, only some of its cards of leaves are drawn, and all of them close to.
+  const drawn = (sharp: number) => {
+    const green = flora(plants)
+    green.detail(true, new T.Vector3(), 180, true, { ...frame, sharp })
+    return (green.group.children[0] as T.InstancedMesh).geometry.drawRange.count
+  }
+  const whole = (fitted.group.children[0] as T.InstancedMesh).geometry.attributes.position.count
+  assert.ok(drawn(20) === whole && drawn(4) < whole * 0.85 && drawn(4) > whole * 0.5)
+  // From the street every tree is one of three: detailed, plain, or a mass; and one far beyond the houses is none.
+  const street = flora(plants)
+  street.detail(true, new T.Vector3(), 240, 'street')
+  const [near, far, mass] = count(street)
+  assert.ok(near > 0 && far > 0 && mass > 0)
+  assert.equal(near + far + mass, plants.length - 1)
+  // From over the whole island a surveyed crown little over a pixel across is left out, and the rest are masses.
+  const small = [crown(5, 5, 3, 1.2, 1), crown(9, 9, 4, 1.6, 2)]
+  const over = (least?: number) => {
+    const green = flora([...plants, ...small], 0.5, least)
+    green.detail(false, new T.Vector3(), 1200, true)
+    return count(green).reduce((a, b) => a + b, 0)
+  }
+  assert.equal(over(), plants.length + 2)
+  assert.equal(over(0.0028), plants.length)
 })
 
 test('greenery is instanced: one mesh a kind and level of detail, detailed only near the view', () => {

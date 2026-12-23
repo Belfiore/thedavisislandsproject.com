@@ -8,6 +8,7 @@
 //   --at fixed                   the light: `fixed`, or a time in Tampa such as 2026-12-19T21:00
 //   --level 0                    the rung of the quality ladder
 //   --cam x,z,zoom,bearing,tilt --name villa    one picture of any pose instead
+//   --places [a,b]              the places of scripts/atlas-places.json: each from above and close to
 //   --size 1200x1200 --scale 1.65  the window, and device pixels to the CSS pixel (the scene draws no more than 1.65)
 //
 // The window is square, so a top-down picture at zoom 6 is exactly the 400 m square.
@@ -47,7 +48,12 @@ function squares() {
 const kinds = { top: [6, 0, 6], ne: [8, 40, 50], sw: [8, 220, 50] }
 const cam = flag('cam')
 const wanted = flag('squares') ? flag('squares').split(',').map((s) => s.split(':').map(Number)) : squares()
-const views = cam
+// The places every pull request shows: from above at the size of their own piece of ground, and close to.
+const chosen = argv.includes('--places') && (flag('places') ?? '')
+const places = chosen === false ? undefined : JSON.parse(readFileSync('scripts/atlas-places.json', 'utf8')).filter(({ key }) => !chosen || chosen.startsWith('--') || chosen.split(',').includes(key))
+const views = places
+  ? places.flatMap(({ key, at, side, near }) => [{ name: key + '-top', cam: [...at, 2400 / side, 0, 6].join(',') }, { name: key + '-near', cam: [...at, ...near].join(',') }])
+  : cam
   ? [{ name: flag('name', 'view'), cam }]
   : wanted.flatMap(([i, j]) => flag('views', 'top,ne,sw').split(',').map((k) => ({ name: `${i}_${j}-${k}`, cam: [(i + 0.5) * side, (j + 0.5) * side, ...kinds[k]].join(',') })))
 if (argv.includes('--list')) {

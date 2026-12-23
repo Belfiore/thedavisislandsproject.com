@@ -1914,7 +1914,8 @@ def make_paint(area=None):
     plain = lambda q: not contains_xy(painted, *q)  # noqa: E731
     rest = paint.tidied(rest, lines, plain, sheets)
     rows = paint.cleared(lines + rest, d['full'].boundary)
-    return paint.proved(rows, plain, lidar_at, photo_at, d['full'].boundary)
+    rows = paint.agreed(paint.proved(rows, plain, lidar_at, photo_at, d['full'].boundary))
+    return paint.gilded(rows, courses, [(*s['off'], bool(s['oneway'])) for s in streets], sheets, photo_at, lidar_at, plain)
 
 
 # ---------------------------------------------------------------- the file

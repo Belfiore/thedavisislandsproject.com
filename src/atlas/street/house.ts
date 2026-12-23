@@ -316,7 +316,7 @@ export function furnish(t: Tools, b: SceneBuilding, stretches: Stretch[], f: Fit
     }
   }
   // The front door: on the street side, on a wall set back from the garage if there is one.
-  const fronts = (faced.length ? faced : walls.filter((w) => !w.shut)).filter((w) => w.s.long > 1.5)
+  const fronts = (faced.length ? faced : walls.filter((w) => !w.shut)).filter((w) => w.s.long > 1.5 && w.high - floor > 2.45)
   if (fronts.length && !(shed && counts.garages)) {
     const worth = (w: (typeof walls)[number]) => Math.min(w.s.long, 9) * 0.45 - (w === bay ? 6 : 0) - Math.max(0, most - w.ahead - 6) * 0.25 + roll(8, w.i)
     const w = fronts.sort((p, q) => worth(q) - worth(p))[0]

@@ -24,6 +24,7 @@ const open = (flat: Flat): XY[] => {
   for (let i = 0; i + 1 < flat.length; i += 2) out.push([flat[i] / 10, flat[i + 1] / 10])
   return out
 }
+const clamp = (v: number, low: number, high: number) => Math.min(high, Math.max(low, v))
 const area = (ring: XY[]) => ring.reduce((n, [x, y], i) => n + x * ring[(i + 1) % ring.length][1] - ring[(i + 1) % ring.length][0] * y, 0) / 2
 /** The outline moved inward by `by` metres (outward where that is negative), corner by corner. */
 export function inward(ring: XY[], by: number): XY[] {
@@ -99,7 +100,12 @@ class Sheet {
     })
     for (let i = 0; i + 1 < sides.length; i++) {
       const [[a, b], [c, d]] = [sides[i], sides[i + 1]]
-      this.quad([a[0], y, a[1]], [b[0], y, b[1]], [d[0], y, d[1]], [c[0], y, c[1]], hex, made)
+      // Round a tight bend the band folds on itself: each half is turned face up on its own.
+      for (const three of [[a, b, d], [a, d, c]]) {
+        if (Math.abs(area(three)) < 1e-4) continue
+        if (area(three) > 0) three.reverse()
+        this.tri([three[0][0], y, three[0][1]], [three[1][0], y, three[1][1]], [three[2][0], y, three[2][1]], hex, made)
+      }
     }
   }
   /** An upright band along a line, from one height to another. */
@@ -154,7 +160,8 @@ function pool(s: Sheet, p: Pool) {
   const lip = 0.7,
     level = 0.645
   const rim = inward(ring, -0.32)
-  const coping = '#e6ddcb'
+  const coping = '#dcd7cb',
+    water = poolTone(p.c)
   s.flat(rim, [ring], lip, p.d ? lighter(p.d, 0.3) : coping, number('concrete'))
   s.band(rim, lawn, lip, '#cfc5b2')
   // The water shows its floor: pale over the steps at the edge, its own colour in the middle.
@@ -162,9 +169,9 @@ function pool(s: Sheet, p: Pool) {
   const shelf = inward(ring, Math.min(0.55, Math.sqrt(Math.abs(area(ring))) * 0.12))
   const good = Math.abs(area(shelf)) > Math.abs(area(ring)) * 0.35 && Math.sign(area(shelf)) === Math.sign(area(ring))
   if (good) {
-    s.flat(ring, [shelf], level, lighter(p.c, 0.22), number('pool'))
-    s.flat(shelf, [], level, p.c, number('pool'))
-  } else s.flat(ring, [], level, p.c, number('pool'))
+    s.flat(ring, [shelf], level, lighter(water, 0.28), number('pool'))
+    s.flat(shelf, [], level, water, number('pool'))
+  } else s.flat(ring, [], level, water, number('pool'))
 }
 const alloy = '#565149'
 /** The screened cage over a pool: its posts and beams, and the screen between them on a sheet of its own. */
@@ -341,6 +348,8 @@ function cut(ring: XY[], holes: XY[][]) {
   )) {
     const three = [all[i], all[j], all[k]]
     const [x, z] = [0, 1].map((n) => Math.floor((three[0][n] + three[1][n] + three[2][n]) / 3 / square))
+    // A sliver thinner than a hair has no side to speak of.
+    if (Math.abs(area(three)) < 1e-4) continue
     // Wound so that the upper side is the front.
     if (area(three) > 0) three.reverse()
     out.set(x + ':' + z, [...(out.get(x + ':' + z) ?? []), three])
@@ -349,6 +358,28 @@ function cut(ring: XY[], holes: XY[][]) {
 }
 /** The square a thing belongs to, by its first corner. */
 const seat = (flat: Flat) => Math.floor(flat[0] / 10 / square) + ':' + Math.floor(flat[1] / 10 / square)
+/**
+ * Paving as it is drawn. The aerial's warm light is taken out of the reading, for the sun here adds its
+ * own, and what was read in the shade of a building or a tree is no darker than the same thing is in the
+ * sun: asphalt a gray, concrete a paler one, and brick and pavers their own color, deeper.
+ */
+export function laidAs(s: Paved, hex: string) {
+  const rgb = [0, 1, 2].map((i) => part(hex, i))
+  const grey = rgb[0] * 0.3 + rgb[1] * 0.59 + rgb[2] * 0.11
+  const spread = Math.max(...rgb) - Math.min(...rgb)
+  const [dim, low, high, own] = s === 'asphalt' ? [0.94, 84, 164, 0.3] : (s === 'brick' || s === 'paver') && spread > 24 ? [0.8, 70, 170, 1.15] : s === 'wood' || s === 'clay' || s === 'turf' || s === 'sand' ? [0.95, 70, 215, 1] : [0.93, 134, 206, 0.5]
+  const light = clamp(grey * dim, low, high)
+  // Under this sun a true gray looks a little pink: green is given back.
+  const lean = [1, 1.008, 0.985]
+  return '#' + rgb.map((v, i) => Math.round(clamp((light + (v - grey) * own * (light / Math.max(grey, 40))) * lean[i], 0, 255)).toString(16).padStart(2, '0')).join('')
+}
+/** The water of a pool: a reading washed out by the glare on it is brought back toward blue-green. */
+export function poolTone(hex: string) {
+  const [r, g, b] = [0, 1, 2].map((i) => part(hex, i))
+  const pale = clamp((r * 0.3 + g * 0.59 + b * 0.11 - 90) / 110, 0, 1)
+  const k = 0.35 + 0.4 * pale
+  return '#' + [r, g, b].map((v, i) => Math.round(v * (1 - k) + [74, 158, 166][i] * k).toString(16).padStart(2, '0')).join('')
+}
 /**
  * The ground's meshes, a set to each square of the island: `lie` what lies flat, `stand` what
  * stands up from it (fences, walls, cages), drawn only in a close view.
@@ -361,31 +392,26 @@ export function yards(data: Grounds) {
   const lie = (key: string) => lying.get(key) ?? (lying.set(key, new Sheet()), lying.get(key)!)
   const up = (key: string) => standing.get(key) ?? (standing.set(key, { frame: new Sheet(), panels: new Panels(), screens: new Sheet() }), standing.get(key)!)
   // The streets: asphalt from curb to curb, a gutter and a curb along it, and the walk behind.
-  for (const { c, s, r, h } of data.roads) for (const [key, part] of cut(open(r), (h ?? []).map(open))) for (const [a, b, d] of part) lie(key).tri([a[0], levels.road, a[1]], [b[0], levels.road, b[1]], [d[0], levels.road, d[1]], c, number(made[s] ?? 'asphalt'))
+  for (const { c, s, r, h } of data.roads) for (const [key, part] of cut(open(r), (h ?? []).map(open))) for (const [a, b, d] of part) lie(key).tri([a[0], levels.road, a[1]], [b[0], levels.road, b[1]], [d[0], levels.road, d[1]], laidAs(s, c), number(made[s] ?? 'asphalt'))
   for (const line of data.kerbs) {
     const points = open(line)
     const s = lie(seat(line))
-    s.ribbon(points, 0.62, levels.road + 0.008, '#c3beb1', number('concrete'))
-    s.ribbon(points, 0.17, levels.road + 0.09, '#d8d3c6', number('concrete'))
+    s.ribbon(points, 0.62, levels.road + 0.008, '#b9b7ad', number('concrete'))
+    s.ribbon(points, 0.17, levels.road + 0.09, '#c9c6bc', number('concrete'))
   }
-  for (const { w, c, p } of data.walks) lie(seat(p)).ribbon(open(p), w / 10, levels.walk, c ?? '#cfcabd', number('concrete'))
+  for (const { w, c, p } of data.walks) lie(seat(p)).ribbon(open(p), w / 10, levels.walk, laidAs('concrete', c ?? '#cdc9be'), number('concrete'))
   for (const { c, p } of data.marks)
     for (let i = 0; i + 4 < p.length; i += 5) {
       const [x, z, dx, dz, w] = p.slice(i, i + 5).map((v) => v / 100)
       lie(Math.floor(x / square) + ':' + Math.floor(z / square)).ribbon([[x, z], [x + dx, z + dz]], w, levels.road + 0.016, c)
     }
-  for (const { u, s, c, r, h } of data.paving) lie(seat(r)).flat(open(r), (h ?? []).map(open), levels[u] ?? 0.58, c, number(made[s] ?? 'concrete'))
+  for (const { u, s, c, r, h } of data.paving) lie(seat(r)).flat(open(r), (h ?? []).map(open), levels[u] ?? 0.58, laidAs(s, c), number(made[s] ?? 'concrete'))
   for (const p of data.pools) {
     pool(lie(seat(p.r)), p)
     if (p.g) cage(up(seat(p.r)).frame, up(seat(p.r)).screens, p.g)
   }
   for (const { c, p } of data.stalls)
-    for (const [x0, z0, x1, z1] of p) {
-      const long = Math.hypot(x1 - x0, z1 - z0) || 1
-      const [ox, oz] = [((z1 - z0) / long) * 0.055, ((x0 - x1) / long) * 0.055]
-      const [a, b]: XY[] = [[x0 / 10, z0 / 10], [x1 / 10, z1 / 10]]
-      lie(seat([x0, z0])).quad([a[0] - ox, 0.6, a[1] - oz], [a[0] + ox, 0.6, a[1] + oz], [b[0] + ox, 0.6, b[1] + oz], [b[0] - ox, 0.6, b[1] - oz], c)
-    }
+    for (const [x0, z0, x1, z1] of p) lie(seat([x0, z0])).ribbon([[x0 / 10, z0 / 10], [x1 / 10, z1 / 10]], 0.11, 0.6, c)
   for (const b of data.barriers) if (b.k !== 'hedge' && b.k !== 'seawall' && b.p.length >= 4) stand(up(seat(b.p)).frame, up(seat(b.p)).panels, b)
 
   for (let i = 0, cars = data.cars ?? []; i + 4 < cars.length; i += 5) {
@@ -508,9 +534,19 @@ export function lawnTones(lawns: NonNullable<Grounds['lawns']>, base: string) {
       values.set([r, g, b], i * 3)
     }
   }
+  // The photograph was taken in January, when the grass is dun. What it tells is how each lawn differs from
+  // the next: a lawn is drawn in the map's own green, moved toward dry, dark or lush as it was from the usual.
+  const usual = [0, 1, 2].map((k) => {
+    let sum = 0,
+      count = 0
+    for (let i = 0; i < n; i++) if (known[i]) (sum += values[i * 3 + k]), count++
+    return count ? sum / count : 1
+  })
   const data = new Uint8Array(n * 4)
   for (let i = 0; i < n; i++) {
-    for (let k = 0; k < 3; k++) data[i * 4 + k] = known[i] ? values[i * 3 + k] : usualTone[k]
+    const ratio = [0, 1, 2].map((k) => (known[i] ? values[i * 3 + k] / usual[k] : 1))
+    const light = Math.pow((ratio[0] + ratio[1] + ratio[2]) / 3, 0.55)
+    for (let k = 0; k < 3; k++) data[i * 4 + k] = clamp(Math.round(usualTone[k] * clamp(light * Math.pow(ratio[k] / Math.pow(light, 1 / 0.55), 0.9), 0.62, 1.3)), 0, 255)
     data[i * 4 + 3] = 255
   }
   const map = new T.DataTexture(data, across, down, T.RGBAFormat, T.UnsignedByteType)
@@ -520,25 +556,49 @@ export function lawnTones(lawns: NonNullable<Grounds['lawns']>, base: string) {
   return map
 }
 
+/** The grain of the grass, about 1: three sizes of soft spots, the coarse ones also a little drier or greener. */
+const turf = /* glsl */ `
+float lawnHash(vec2 p) {
+  p = fract(p * vec2(0.1031, 0.1137));
+  p += dot(p, p.yx + 33.33);
+  return fract((p.x + p.y) * p.x);
+}
+float lawnSpot(vec2 p) {
+  vec2 i = floor(p), f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(lawnHash(i), lawnHash(i + vec2(1.0, 0.0)), f.x), mix(lawnHash(i + vec2(0.0, 1.0)), lawnHash(i + 1.0), f.x), f.y) - 0.5;
+}
+vec3 turf(vec2 at) {
+  float pixel = max(length(dFdx(at)), length(dFdy(at)));
+  vec2 p = at + 4000.0;
+  float patches = lawnSpot(p / 7.3) * (1.0 - smoothstep(1.5, 5.0, pixel));
+  float tufts = lawnSpot(p.yx / 1.1 + p * 0.21) * (1.0 - smoothstep(0.25, 0.8, pixel));
+  float blades = lawnSpot(p * mat2(0.8, 0.6, -0.6, 0.8) / 0.22) * (1.0 - smoothstep(0.05, 0.18, pixel));
+  float light = 1.0 + 0.16 * patches + 0.2 * tufts + 0.26 * blades;
+  return vec3(1.0 + 0.16 * patches, 1.0, 1.0 - 0.1 * patches) * light;
+}
+`
+
 /**
  * Lays the surveyed greens over the land: the grass takes the tone of its own part of the island,
- * and keeps the mottle it is drawn with. The seawall and its cap are left as they are. Earlier
+ * and keeps the mottle it is drawn with. Close to, it has the grain of turf: blades, tufts and worn patches, each let go of
+ * as it grows finer than a pixel, so that nothing shimmers. The seawall and its cap are left as they are. Earlier
  * years draw their own land, so this is today's grass only.
  */
 export function lawned(terrain: T.Mesh, lawns: NonNullable<Grounds['lawns']>) {
-  const tones = { value: lawnTones(lawns, '#a9b67c') }
+  const tones = { value: lawnTones(lawns, '#8fa362') }
   const frame = { value: new T.Vector4(lawns.west, lawns.north, 1 / (lawns.size * lawns.across), 1 / (lawns.size * lawns.down)) }
   const material = terrain.material as T.MeshLambertMaterial
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, { lawnTones: tones, lawnFrame: frame })
     shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vLawn;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvLawn = position;')
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vLawn;\nuniform sampler2D lawnTones;\nuniform vec4 lawnFrame;')
+      .replace('#include <common>', '#include <common>\nvarying vec3 vLawn;\nuniform sampler2D lawnTones;\nuniform vec4 lawnFrame;\n' + turf)
       .replace(
         '#include <color_fragment>',
         `float lawnGrass = step(abs(vLawn.y - 0.5), 0.004);
 vec3 lawnTone = texture2D(lawnTones, (vLawn.xz - lawnFrame.xy) * lawnFrame.zw).rgb;
-diffuseColor.rgb *= mix(vColor.rgb, lawnTone, lawnGrass);`,
+diffuseColor.rgb *= mix(vColor.rgb, lawnTone * turf(vLawn.xz), lawnGrass);`,
       )
   }
   material.customProgramCacheKey = () => 'atlas-lawns'

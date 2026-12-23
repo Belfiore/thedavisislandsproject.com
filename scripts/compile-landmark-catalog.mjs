@@ -19,6 +19,7 @@ const indexOut = process.env.LANDMARK_INDEX_OUT ?? 'src/content/landmark-index.g
 const storiesOut = process.env.LANDMARK_STORIES_OUT ?? 'src/content/landmark-stories.generated.json'
 const dir = root + 'datasets/landmarks/'
 const research = JSON.parse(readFileSync(dir + 'landmarks.json', 'utf8'))
+const extraArchive = JSON.parse(readFileSync(process.env.PHOTO_ARCHIVE_OUT ?? 'src/content/photo-archive.generated.json', 'utf8')).photos
 const geojson = JSON.parse(readFileSync(dir + 'landmarks.geojson', 'utf8'))
 const catalog = [
   ...JSON.parse(readFileSync(root + 'landmarks/catalog/sources.json', 'utf8')),
@@ -110,7 +111,7 @@ const libraryImage = /^https:\/\/digitalcollections\.hcplc\.org\/iiif\/2\/p15391
 const libraryRecord = /^https:\/\/digitalcollections\.hcplc\.org\/digital\/collection\/p15391coll1\/id\/(\d+)\/?$/
 /** The library's own rendition of one item at a given width: the rule compile-catalog.mjs uses. */
 const rendition = (item, width) => `https://digitalcollections.hcplc.org/iiif/2/p15391coll1:${item}/full/${width},/0/default.jpg`
-const pictureHosts = /^(digitalcollections\.hcplc\.org|upload\.wikimedia\.org|thumb\.wikimedia\.org|digitalcommons\.usf\.edu)$/
+const pictureHosts = /^(digitalcollections\.hcplc\.org|upload\.wikimedia\.org|thumb\.wikimedia\.org|digitalcommons\.usf\.edu|commons\.wikimedia\.org)$/
 const pictureFile = /\.(jpe?g|png|webp)$/i
 
 /** The licence a rights status stands for. A CC licence takes its version from the credit line. */
@@ -275,6 +276,38 @@ const compiled = L.map((l) => {
   }
   const ids = [...new Set([...l.media_ids, ...(wf?.media ?? []).map((p) => p.asset_id), ...(extraMedia.get(l.id) ?? [])])]
   const media = ids.map((id) => merged(id, at)).sort((a, b) => a.sort.localeCompare(b.sort) || a.asset_id.localeCompare(b.asset_id))
+  const seen = new Set(media.map((p) => p.asset_id))
+  const seenImages = new Set(media.map((p) => p.image_url.replace(/\?.*$/, '')))
+  for (const extra of extraArchive.filter((p) => p.landmark_slugs.includes(l.slug))) {
+    if (photos.has(extra.asset_id) || earlier.has(extra.asset_id)) continue
+    if (seen.has(extra.asset_id) || seenImages.has(extra.image_url.replace(/\?.*$/, ''))) continue
+    const status =
+      extra.rights_status === 'credited_link'
+        ? 'credited_link'
+        : extra.licence.name.startsWith('CC BY-SA')
+          ? 'cc_by_sa'
+          : extra.licence.name.startsWith('CC BY')
+            ? 'cc_by'
+            : 'public_domain'
+    media.push({
+      asset_id: extra.asset_id,
+      year: extra.year ?? 0,
+      date: extra.year ? extra.date || String(extra.year) : extra.date ? extra.date + ' (catalog date)' : 'Date not given',
+      sort: extra.year ? String(extra.year).padStart(4, '0') + '-' + (extra.date || '') : '9998',
+      caption: extra.title,
+      creator: extra.creator || extra.repository,
+      repository: extra.repository,
+      rights_status: status,
+      licence: extra.licence,
+      credit_line: extra.credit_line,
+      image_url: extra.image_url,
+      thumb_url: extra.thumb_url,
+      source_url: extra.source_url,
+      batch: 'archive',
+    })
+    seen.add(extra.asset_id)
+  }
+  media.sort((a, b) => a.sort.localeCompare(b.sort) || a.asset_id.localeCompare(b.asset_id))
   if (l.primary_photo_id) assert.ok(ids.includes(l.primary_photo_id), at + ': its lead photograph is not among its own')
   const lead = media.find((p) => p.asset_id === l.primary_photo_id) ?? media[0]
   const paragraphs = l.story_markdown.split(/\n{2,}/).map((p) => p.trim()).filter(Boolean)
