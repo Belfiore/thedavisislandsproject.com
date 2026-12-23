@@ -29,7 +29,7 @@ export const daylight = {
   // Today's island is looked at beside its photographs, where the shade on a street is half as light as the street, and the
   // map's own is seven tenths. More of the same light comes from the sun here and less from the sky, so a surface in the open
   // keeps its colour and its shade is deeper and a little cooler. What the sunlit ground throws back keeps shaded walls light.
-  today: { sun: '#ffeed3', direct: 3.2, sky: '#e9f1fb', ground: '#fff0d6', ambient: 1.02, haze: '#cfe2e6', backdrop: '#cfe2e6', blur: 1.3 },
+  today: { sun: '#fff1df', direct: 3.2, sky: '#e9f1fb', ground: '#fff0d6', ambient: 1.02, haze: '#cfe2e6', backdrop: '#cfe2e6', blur: 1.3 },
   walk: { sun: '#ffe6bf', direct: 2.3, sky: '#eef4ff', ground: '#f6ead4', ambient: 2.2, haze: '#d5e7e6', backdrop: '#adcfe4', blur: 2.6 },
 }
 /** The water's colours by day, as written (water.ts). */
