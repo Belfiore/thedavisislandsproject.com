@@ -96,7 +96,12 @@ function DirectoryList({ rows, categories, initial }: { rows: Row[]; categories:
   const counts = useMemo(() => chipCounts(searched, f.status), [searched, f.status])
   // Categories with nothing in them at all are not offered.
   const offered = categories.filter((c) => rows.some((r) => inCategory(r, c.key)))
-  const shown = searched.filter((r) => inStatus(r, f.status) && inCategory(r, f.category))
+  // A search also reads other names and addresses, so a place whose own name matches is listed first.
+  const named = (r: Row) => words.length > 0 && words.every((w) => fold(r.name).includes(w))
+  const namedFirst = (a: boolean, b: boolean) => Number(b) - Number(a)
+  const shown = searched
+    .filter((r) => inStatus(r, f.status) && inCategory(r, f.category))
+    .sort((a, b) => namedFirst(named(a), named(b)))
   const groups =
     f.category === 'lost'
       ? [{ key: 'lost' as CategoryKey, label: 'Lost places', rows: shown }]
@@ -104,6 +109,7 @@ function DirectoryList({ rows, categories, initial }: { rows: Row[]; categories:
           .filter((c) => c.key !== 'lost')
           .map((c) => ({ ...c, rows: shown.filter((r) => r.category === c.key) }))
           .filter((g) => g.rows.length)
+          .sort((a, b) => namedFirst(a.rows.some(named), b.rows.some(named)))
   const filtered = !!f.q.trim() || f.category !== 'all' || f.status !== 'all'
   return (
     <div className="placesDirectory">
