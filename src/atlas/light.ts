@@ -28,8 +28,9 @@ export const daylight = {
   map: { sun: '#ffeed3', direct: 2.45, sky: '#f3f7fb', ground: '#e8dcc3', ambient: 1.5, haze: '#cfe2e6', backdrop: '#cfe2e6', blur: 1.5 },
   // Today's island is looked at beside its photographs, where the shade on a street is half as light as the street, and the
   // map's own is seven tenths. More of the same light comes from the sun here and less from the sky, so a surface in the open
-  // keeps its colour and its shade is deeper and a little cooler. What the sunlit ground throws back keeps shaded walls light.
-  today: { sun: '#fff1df', direct: 3.2, sky: '#e9f1fb', ground: '#fff0d6', ambient: 1.02, haze: '#cfe2e6', backdrop: '#cfe2e6', blur: 1.3 },
+  // keeps its colour and its shade is deeper and a little cooler. `bounce` is how much more than the sky's share a wall is
+  // given from below: what sunlit paving throws back, which keeps a shaded wall light over dark shade on the ground.
+  today: { sun: '#fff1df', direct: 3.2, sky: '#e9f1fb', ground: '#fff0d6', ambient: 1.02, bounce: 1.7, haze: '#cfe2e6', backdrop: '#cfe2e6', blur: 1.3 },
   walk: { sun: '#ffe6bf', direct: 2.3, sky: '#eef4ff', ground: '#f6ead4', ambient: 2.2, haze: '#d5e7e6', backdrop: '#adcfe4', blur: 2.6 },
 }
 /** The water's colours by day, as written (water.ts). */
@@ -121,7 +122,7 @@ export function rig(sun: Sun, stage: Stage = 'map'): Rig {
   return {
     toward: sunVector({ azimuth: sun.azimuth, elevation: Math.max(e, lowestLight) }),
     sun: { colour: sunColour, strength: noon.direct * direct },
-    sky: { colour: skyColour, ground: blend(linear(night.ground), linear(noon.ground), day), strength: mix(night.ambient, mix(low.ambient, noon.ambient, smooth(4, 30, e)), day) },
+    sky: { colour: skyColour, ground: scaled(blend(linear(night.ground), linear(noon.ground), day), 'bounce' in noon ? mix(1, noon.bounce, day * smooth(4, 30, e)) : 1), strength: mix(night.ambient, mix(low.ambient, noon.ambient, smooth(4, 30, e)), day) },
     haze,
     reach: 1 - 0.22 * air.low,
     backdrop,

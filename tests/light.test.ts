@@ -35,7 +35,8 @@ test('under the fixed sun the rig gives exactly the light the atlas had', () => 
     assert.deepEqual(r.sun.colour, linear(was.sun))
     assert.equal(r.sun.strength, was.direct)
     assert.deepEqual(r.sky.colour, linear(was.sky))
-    assert.deepEqual(r.sky.ground, linear(was.ground))
+    const bounce = 'bounce' in was ? was.bounce : 1
+    assert.deepEqual(r.sky.ground, linear(was.ground).map((c) => c * bounce))
     assert.equal(r.sky.strength, was.ambient)
     assert.deepEqual(r.haze, linear(was.haze))
     assert.deepEqual(r.backdrop, linear(was.backdrop))
@@ -160,7 +161,9 @@ test('today is as light as the map in the open, and its shade is deeper, cooler 
   assert.ok(shade(today)[2] / shade(today)[0] > shade(map)[2] / shade(map)[0])
   // A wall the sun does not reach takes half its light from the ground.
   const wall = (r: Rig) => r.sky.colour.map((c, i) => ((c + r.sky.ground[i]) / 2) * r.sky.strength)
-  assert.ok(seen(wall(today)) > seen(shade(today)) * 0.97)
+  assert.ok(seen(wall(today)) > seen(shade(today)) * 1.1 && seen(wall(today)) < seen(shade(today)) * 1.3)
+  // Only sunlit ground throws light back: none of it is left by night.
+  assert.deepEqual(rig({ elevation: -20, azimuth: 0 }, 'today').sky.ground, rig({ elevation: -20, azimuth: 0 }, 'map').sky.ground)
   // As the sun sinks the sky's light comes back, so the land does not go gray while it is still day; and at dusk the bay mirrors the sky overhead, not the red at its edge.
   const at = (elevation: number, stage: Stage) => rig({ elevation, azimuth: 235 }, stage)
   assert.ok(Math.abs(at(4, 'today').sky.strength - at(4, 'map').sky.strength) < 1e-9)

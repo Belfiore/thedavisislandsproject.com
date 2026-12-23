@@ -7,7 +7,7 @@ import { islandBuildings } from '../src/content/island'
 import { islandTrees } from '../src/content/trees'
 import { grove } from '../src/atlas/flora'
 import { dress } from '../src/atlas/street/surround'
-import { atGate, courtEaves, courtPlants, drawVillaDeLeon, inside, paints, patio, terrace, villaDeLeon, walks } from '../src/atlas/street/villa-de-leon'
+import { courtEaves, courtPlants, drawVillaDeLeon, inside, paints, patio, terrace, villaDeLeon, walks } from '../src/atlas/street/villa-de-leon'
 import type { Face, Model } from '../src/atlas/street/parts'
 
 /** The most triangles the model may have. */
@@ -114,8 +114,8 @@ test('the walks, the gate and its piers are clear of what grows, and the bush by
   assert.ok(low.length > 45, `${low.length} low shrubs`)
   // The four small plants of the lidar list that the bush and low cover stand for are left out, and the oaks stay.
   const near = grove(islandTrees).filter((p) => p.x > -176 && p.x < -154 && p.z > -1520 && p.z < -1488)
-  assert.equal(near.filter(atGate).length, 4)
-  assert.equal(near.filter((p) => p.kind === 'oak' && !atGate(p)).length, 2)
+  assert.equal(near.filter((p) => p.kind === 'oak').length, 2)
+  for (const [x, z] of [[-167.7, -1518.2], [-165.5, -1511.7], [-164, -1516.9], [-173.1, -1515.8]]) assert.ok(!near.some((p) => p.kind !== 'oak' && Math.hypot(p.x - x, p.z - z) < 0.3), `${x}, ${z} is drawn twice`)
 })
 const away = (p: number[], a: number[], b: number[]) => {
   const [u, v] = [b[0] - a[0], b[1] - a[1]]

@@ -2,7 +2,7 @@
 //
 // Plan and heights: USGS lidar of 2025 (every mass read on its own) and the County aerial of
 // January 2023. The court front, its windows, loggia, tower and fountain: two photographs on
-// Wikimedia Commons, of 2006 and 2013 (Spanish_apartments_davis_island.jpg, CC BY-SA 3.0, and
+// Wikimedia Commons, of 2006 and 2013 (Spanish_apartments_davis_island.jpg, CC BY 2.5, and
 // Villa_de_Leon.jpg). The street sides: Burgert Brothers views of 1926 and 1931 (Hillsborough
 // County Public Library, hcplc-4270 and hcplc-9047). Rose pink with white trim: the owner,
 // December 2026, and the photographs. The photographs were looked at, and are not in the map.
@@ -50,14 +50,14 @@ const panes = { low: '#1d1622', high: '#262534', curtain: '#8e9196', depth: '#43
  * The pink, as shares of the tone read from the photographs, channel by channel. The photographs show
  * shade as a colder and deeper pink (2006: #b77189 to #c185a2) and not as a gray one, and sun as a pale
  * rose (#d5a9ac to #e6a3a9), so a wall is painted by how far it is turned to the map's fixed sun: `sun`
- * and `shade` are to be nudged here when the scene's light changes. On screen they give #e6a2a9 and
- * #ab727f: red is at its limit in the shade, so a lighter shade is the light's to give.
+ * and `shade` are to be nudged here when the scene's light changes. On screen they give about #e8a5ae and
+ * #ab7180: red is at its limit in the shade, so a lighter shade is the light's to give.
  * `low` is the warm light that lawn and paving throw on the foot of a wall: up to each height, in metres
  * above the sidewalk, that share more of each channel. `reveal` is the side and head of an opening.
  */
 export const rose = {
-  sun: [1.025, 1.045, 1.115] as Rgb,
-  shade: [1.067, 1.01, 1.105] as Rgb,
+  sun: [0.97, 0.985, 1.05] as Rgb,
+  shade: [1.067, 1.03, 1.13] as Rgb,
   low: [[1.35, [1.012, 1.034, 1]], [2.6, [1.006, 1.016, 1]]] as [number, Rgb][],
   reveal: -0.24,
 }
@@ -1394,16 +1394,6 @@ export const courtPlants: Plant[] = [
   ...([[-165.7, 1512.4, 0.62, 0.9], [-165.4, 1513.8, 0.8, 1], [-164.3, 1514.5, 0.85, 1.1], [-166.2, 1514.9, 0.62, 0.8], [-165.3, 1515.7, 0.8, 1], [-166.5, 1516.4, 0.6, 0.75], [-165.6, 1517, 0.55, 0.8]] as const),
   ...([[-170.2, 1510.9, 0.75, 1], [-170.9, 1512.1, 0.6, 0.9], [-170, 1512.4, 0.6, 0.7], [-171, 1510, 0.65, 0.8], [-169.7, 1509.6, 0.65, 0.7]] as const),
 ].map(([x, y, size, tall], i) => ({ kind: 'shrub', x, z: -y, size, tall: tall + terrace, turn: i * 1.9, tone: (i * 0.37) % 1 }))
-
-/**
- * Two small trees (6.5 and 6.9 m) and two shrubs which the lidar list of 2025 has at the gate, its kinds
- * no better than guesses (0.37 to 0.63 sure). The scene leaves them out of the island's trees and draws
- * `courtPlants` there, a broad bush and low cover as in the photograph of 2006. That is a reading and no
- * measurement: they may be low boughs of the oaks and the garden wall, or may have been planted since. The
- * aerial of 2023 has the oaks over all four. East and south in the scene; take a row out to have it back.
- */
-const atTheGate: XY[] = [[-167.7, -1518.2], [-165.5, -1511.7], [-164, -1516.9], [-173.1, -1515.8]]
-export const atGate = (p: Plant) => p.kind !== 'oak' && atTheGate.some(([x, z]) => Math.hypot(p.x - x, p.z - z) < 0.3)
 
 /**
  * The cars at the curb of the side street and one on the forecourt, as the aerial of winter
