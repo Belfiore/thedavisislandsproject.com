@@ -25,7 +25,7 @@ import { farShore, farTop, type FarShore } from './far-shore'
 import { helipads } from './street/surround'
 import { governor, levels, paceFor, startLevel } from './quality'
 import { covers, extentFor, type Cast } from './shadow-frame'
-import { bared, disposeSurfaces, grained, shared as surfaces } from './surface'
+import { bared, disposeSurfaces, grained, shared as surfaces, nowadays } from './surface'
 import { breeze, flora, grove, leavesNight, leavesReady } from './flora'
 import { shoulderGLSL } from './tone'
 import { figureMesh, islandMesh, selectedMesh, signLight, streetMesh, surroundMesh } from './street/mesh'
@@ -1317,6 +1317,7 @@ export function start(
     // The depth of the water is read from today's shore, so an earlier shore is given open water.
     water.coast(terrain.visible)
     water.today(today)
+    nowadays(today)
     town.visible = today
     around.group.visible = surveyed(view.year)
     // Measured today, so shown today and in no earlier year.

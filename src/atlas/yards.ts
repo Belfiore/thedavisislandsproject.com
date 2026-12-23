@@ -367,10 +367,10 @@ export function laidAs(s: Paved, hex: string) {
   const rgb = [0, 1, 2].map((i) => part(hex, i))
   const grey = rgb[0] * 0.3 + rgb[1] * 0.59 + rgb[2] * 0.11
   const spread = Math.max(...rgb) - Math.min(...rgb)
-  const [dim, low, high, own] = s === 'asphalt' ? [0.94, 84, 164, 0.3] : (s === 'brick' || s === 'paver') && spread > 24 ? [0.8, 70, 170, 1.15] : s === 'wood' || s === 'clay' || s === 'turf' || s === 'sand' ? [0.95, 70, 215, 1] : [0.93, 134, 206, 0.5]
+  const [dim, low, high, own] = s === 'asphalt' ? [0.98, 92, 178, 0.45] : (s === 'brick' || s === 'paver') && spread > 24 ? [0.8, 70, 170, 1.15] : s === 'wood' || s === 'clay' || s === 'turf' || s === 'sand' ? [0.95, 70, 215, 1] : [0.98, 146, 226, 0.7]
   const light = clamp(grey * dim, low, high)
-  // Under this sun a true gray looks a little pink: green is given back.
-  const lean = [1, 1.008, 0.985]
+  // The sun here is a little warm already, so a little of the photograph's yellow is taken out.
+  const lean = [1.004, 1, 1]
   return '#' + rgb.map((v, i) => Math.round(clamp((light + (v - grey) * own * (light / Math.max(grey, 40))) * lean[i], 0, 255)).toString(16).padStart(2, '0')).join('')
 }
 /** The water of a pool: a reading washed out by the glare on it is brought back toward blue-green. */
@@ -586,7 +586,7 @@ vec3 turf(vec2 at) {
  * years draw their own land, so this is today's grass only.
  */
 export function lawned(terrain: T.Mesh, lawns: NonNullable<Grounds['lawns']>) {
-  const tones = { value: lawnTones(lawns, '#8fa362') }
+  const tones = { value: lawnTones(lawns, '#8e9b60') }
   const frame = { value: new T.Vector4(lawns.west, lawns.north, 1 / (lawns.size * lawns.across), 1 / (lawns.size * lawns.down)) }
   const material = terrain.material as T.MeshLambertMaterial
   material.onBeforeCompile = (shader) => {

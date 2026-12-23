@@ -162,6 +162,8 @@ export const shared = {
   /** The share of a home's windows lit, 0 to 1: for walls whose windows are not modelled (`baysOf`). */
   atlasHomes: { value: 0 },
   atlasGround: { value: groundLevel },
+  /** 1 in the present day, when walls of a known make are drawn as they are now; 0 in every earlier year. */
+  atlasToday: { value: 0 },
 }
 function grainTexture() {
   if (shared.atlasGrain.value) return shared.atlasGrain.value
@@ -267,6 +269,7 @@ varying vec3 atlasNormal;
 varying float atlasStuff;
 uniform sampler2D atlasGrain;
 uniform float atlasGround;
+uniform float atlasToday;
 float atlasHash(vec2 p) {
   vec3 q = fract(vec3(p.xyx) * 0.1031);
   q += dot(q, q.yzx + 33.33);
@@ -325,8 +328,10 @@ const fragmentBody = /* glsl */ `
       vec2 broadAt = upright ? vec2(along * 0.55, atlasWorld.y * 0.045) : atlasWorld.xz * 0.019;
       vec3 fine = texture2D(atlasGrain, fineAt * 0.43).rgb;
       vec3 broad = texture2D(atlasGrain, broadAt).rgb;
-      float tone = 1.0 + (fine.r - 0.5) * ${strength.grain.toFixed(3)};
       int made = int(atlasStuff + 0.5);
+      // Today's stucco is trowelled: a soft mottle with no up or down to it, where an older wall is streaked by rain.
+      if (upright && made > 0 && atlasToday > 0.5) broad.b = mix(0.5, texture2D(atlasGrain, fineAt * 0.061).g, 0.8);
+      float tone = 1.0 + (fine.r - 0.5) * ${strength.grain.toFixed(3)};
       if (upright) {
         tone += (broad.b - 0.5) * ${strength.streaks.toFixed(3)};
         float low = 1.0 - smoothstep(0.0, ${strength.footHeight.toFixed(2)}, atlasWorld.y - atlasGround);
@@ -351,7 +356,7 @@ const fragmentBody = /* glsl */ `
           // The light on the floor of a pool.
           float a = texture2D(atlasGrain, atlasWorld.xz * 0.21).g, b = texture2D(atlasGrain, atlasWorld.zx * 0.17 + 0.37).g;
           float web = 1.0 - min(abs(a - b) * 4.0, 1.0);
-          tone += web * web * web * 0.3 - 0.1;
+          tone += atlasToday > 0.5 ? web * web * web * 0.09 - 0.03 : web * web * web * 0.3 - 0.1;
         } else if (made > 1) {
           vec3 loose = vec3(0.0);
           ${looseGLSL}
@@ -447,6 +452,7 @@ function dress(material: Surfaced) {
       shader.uniforms.atlasGlow = shared.atlasGlow
       shader.uniforms.atlasHomes = shared.atlasHomes
       shader.uniforms.atlasGround = shared.atlasGround
+      shader.uniforms.atlasToday = shared.atlasToday
       if (grain) grainTexture()
       shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>' + vertexHead).replace('#include <project_vertex>', '#include <project_vertex>' + vertexBody)
       shader.fragmentShader = shader.fragmentShader
@@ -471,6 +477,10 @@ export function surfaced<M extends Surfaced>(material: M, { grain = true, glass 
   material.addEventListener('dispose', () => patched.delete(material))
   dress(material)
   return material
+}
+/** Whether the year drawn is the present one. */
+export function nowadays(on: boolean) {
+  shared.atlasToday.value = on ? 1 : 0
 }
 /** Turns the grain on or off for every patched material: a level of the picture for a slow machine leaves it out. */
 export function grained(on: boolean) {

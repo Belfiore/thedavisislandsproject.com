@@ -292,24 +292,24 @@ class Form {
 export const oakLeaves = ['#334830', '#3d5932', '#4c6935', '#607b3c', '#6f8b43', '#80954b']
 /** The greens of each kind, from the shade under the crown to the leaves in the sun. */
 const greens = {
-  // Live oaks are the dark grey-green of the aerial.
-  oak: ['#2d3d2b', '#3a5033', '#4a653a', '#5d7b47', '#749155', '#8eaa69'],
-  broadleaf: ['#33432b', '#405432', '#53693c', '#687f47', '#809656', '#9aac6a'],
+  // Live oaks are the grey olive of the aerial, no darker under the crown than its shade there.
+  oak: ['#38442f', '#455537', '#55683f', '#697c48', '#7f8f56', '#98a56a'],
+  broadleaf: ['#3c4830', '#4a5936', '#5d6c3e', '#748149', '#8c9658', '#a5ab6d'],
   crape: ['#33472b', '#445e33', '#5a773d', '#738f4b', '#8ba55c', '#a3b873'],
   mangrove: ['#26392a', '#304a33', '#3d5c3a', '#4f7042', '#66884f', '#87a467'],
   flowering: ['#364a2d', '#455d35', '#58733e', '#6d8948', '#839f56', '#9ab36b'],
   cypress: ['#26392b', '#314a34', '#3f5c3d', '#506f49', '#628256', '#779566'],
   norfolk: ['#1f3428', '#2b4934', '#3a5f40', '#4d754c', '#648a5b', '#7d9f6e'],
-  shrub: ['#354b2e', '#445e36', '#58743f', '#6d8a4b', '#839f5a', '#9cb46f'],
-  hedge: ['#30472e', '#3d5733', '#4e6b3b', '#618046', '#759352', '#8ca763'],
-  sabal: ['#24391f', '#435c30', '#688645', '#97ae62'],
+  shrub: ['#3a4a2f', '#495c37', '#5d7040', '#73854b', '#8a995a', '#a2ad6f'],
+  hedge: ['#33452e', '#405434', '#52673c', '#667b46', '#7c8e54', '#94a266'],
+  sabal: ['#24361f', '#3e532f', '#5b7143', '#7c8e58'],
   royal: ['#254023', '#3d6234', '#578142', '#84a65f'],
-  coconut: ['#3a5628', '#547233', '#769245', '#9dad5a'],
+  coconut: ['#364d29', '#4c6533', '#698045', '#8c9b5a'],
   queen: ['#2a4024', '#456030', '#637f42', '#8ca35b'],
   date: ['#33493a', '#4b6349', '#69805c', '#92a578'],
-  fan: ['#2c4022', '#4f6832', '#78934a', '#a9bb68'],
+  fan: ['#2b3d23', '#485d32', '#697f47', '#8d9d60'],
 }
-const bark = { oak: '#67645a', smooth: '#85827a', crape: '#9c917f', root: '#625a4d', sabal: '#7f7867', royal: '#c8c6b9', palm: '#8c887c', date: '#75685a', conifer: '#5c564a', thatch: '#8c7a5c' }
+const bark = { oak: '#67645a', smooth: '#85827a', crape: '#9c917f', root: '#625a4d', sabal: '#7f7867', royal: '#c8c6b9', palm: '#8c887c', date: '#75685a', conifer: '#5c564a', thatch: '#86795f' }
 /** The flowers a flowering tree may carry, one form each: royal poinciana, golden tabebuia, and the pinks of tabebuia and bougainvillea. */
 const flowers = [
   ['#b8381f', '#d9502b', '#ea7440'],
@@ -438,7 +438,7 @@ function dress(form: Form, crown: Crown, near: boolean) {
     const height = clamp((c[1] - crown.low) / (top - crown.low), 0, 1)
     // One card in eight is a hollow where the shade inside the crown shows through.
     const grain = chance(seed + lobe, Math.round(key * 9973), 8)
-    const light = (near ? 0.14 : 0.2) + 0.42 * height + 0.32 * Math.max(0, ny) - 0.55 * Math.min(0.8, crowded) + 0.3 * (grain - 0.35) - (grain < 0.12 ? 0.22 : 0) + 0.14 * (chance(seed, lobe, 9) - 0.5)
+    const light = (near ? 0.24 : 0.28) + 0.33 * height + 0.28 * Math.max(0, ny) - 0.55 * Math.min(0.8, crowded) + 0.3 * (grain - 0.35) - (grain < 0.12 ? 0.22 : 0) + 0.14 * (chance(seed, lobe, 9) - 0.5)
     const spin = key * 71,
       bough = Math.floor(chance(seed + lobe, Math.round(key * 9973), 5) * 3)
     const wide = size * (0.82 + 0.36 * chance(seed + lobe, Math.round(key * 9973), 6))
@@ -1509,9 +1509,13 @@ function foliage(map: T.Texture) {
     'atlas-foliage',
   )
 }
-/** The same plants for the shadow pass, which draws no cards. */
-const foliageShadow = () =>
-  keeping(new T.MeshDepthMaterial(), (shader) => (shader.vertexShader = shader.vertexShader.replace('#include <common>', pars).replace('#include <begin_vertex>', '#include <begin_vertex>' + rise)), 'atlas-foliage-shadow')
+/** The same plants for the shadow pass: the cards face the sun there, and their leaves let light through between them. */
+const foliageShadow = (map: T.Texture) =>
+  keeping(
+    new T.MeshDepthMaterial({ map, alphaTest: 0.5, side: T.DoubleSide }),
+    (shader) => (shader.vertexShader = shader.vertexShader.replace('#include <common>', pars).replace('#include <begin_vertex>', '#include <begin_vertex>' + rise).replace('#include <project_vertex>', 'float hedgeLeaf = 0.0;' + spread)),
+    'atlas-foliage-shadow',
+  )
 
 /** The forms already drawn, by name. Drawing one takes a millisecond or so, and every set of greenery on the page uses the same ones. */
 const drawnForms = new Map<string, { attributes: Record<string, T.BufferAttribute>; solid?: number }>()
@@ -1603,8 +1607,9 @@ export function flora(plants: Plant[], ground = 0.5, least = 0) {
   group.name = 'Greenery'
   const plain = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide })
   const clumps = clumped()
-  const leafy = foliage(leafSheet())
-  const shadow = foliageShadow()
+  const leaves = leafSheet()
+  const leafy = foliage(leaves)
+  const shadow = foliageShadow(leaves)
   type Set = { kind: Kind; of: Plant[]; matrices: Float32Array; tints: Float32Array; stands: Float32Array; near?: T.InstancedMesh; far?: T.InstancedMesh; dot?: T.InstancedMesh }
   const sets: Set[] = []
   /** Which of a kind's single masses are drawn: every one, none, or those a rule picks. */
@@ -1628,10 +1633,11 @@ export function flora(plants: Plant[], ground = 0.5, least = 0) {
     const solid: number | undefined = geometry.userData.solid
     const m = new T.InstancedMesh(geometry, material, count)
     if (solid !== undefined) {
-      // The shadow is cast by the trunk, limbs and hearts alone: the cards would only fray its edge.
-      m.onBeforeShadow = () => geometry.setDrawRange(0, solid)
+      // The shadow is cast by the trunk, the limbs, the hearts and the highest of the cards:
+      // they are what makes the shade under a tree leafy and not a blot.
       // A hedge is a thin row of them, and keeps them all; so does a plain crown, which has few.
       const few = kind === 'hedge' || !name.endsWith('near')
+      m.onBeforeShadow = () => geometry.setDrawRange(0, solid + (kind === 'hedge' ? 0 : Math.round(((geometry.attributes.position.count - solid) / 6) * (few ? 1 : 0.6)) * 6))
       const trim = () => geometry.setDrawRange(0, solid + Math.round(((geometry.attributes.position.count - solid) / 6) * (few ? 1 : share)) * 6)
       m.onAfterShadow = trim
       trims.push(trim)
