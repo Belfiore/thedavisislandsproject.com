@@ -118,6 +118,14 @@ test('the sun sets, the lamps come on, and the shadow light never lies on the gr
   assert.ok(bright(night.haze) < 0.02 && bright(noon.haze) > 0.6)
   // Shadows soften as the sun goes down.
   assert.ok(sunset.blur > noon.blur * 2)
+  // Computed sunset is a little under the horizon. The map still has a warm sun, a shadow, and
+  // atlas water and haze: blue in the sky of the water, not the storm horizon's brown.
+  const set = rig({ elevation: -0.833, azimuth: 244 })
+  assert.ok(set.sun.strength > noon.sun.strength * 0.05 && set.sun.strength < noon.sun.strength * 0.2, `${set.sun.strength}`)
+  assert.ok(set.casts, 'sunset still casts a shadow')
+  assert.ok(set.water.sky[2] > set.water.sky[0], 'the sky in the water stays blue at sunset')
+  assert.ok(set.haze[2] > set.haze[0] * 0.9, 'sunset haze is not brown')
+  assert.ok(set.backdrop[2] > set.backdrop[0] * 0.9, 'sunset backdrop is not brown')
   for (const e of [-60, -5, 0, 2, lowestLight]) {
     const v = rig({ elevation: e, azimuth: 250 }).toward
     assert.ok(near(Math.hypot(...v), 1, 1e-9))

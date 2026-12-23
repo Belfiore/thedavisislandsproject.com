@@ -29,7 +29,7 @@
 //   4. In the `visibilitychange` handler call `loop.hide()` or `loop.show()`; in the scene's
 //      `dispose` call `loop.dispose()` in place of `cancelAnimationFrame(frame)`. Where the scene
 //      drew at once after a resize, call `loop.draw(now)`.
-//   5. For the slider, a quick pick, a day step or a link: `clock.hold(ms)` and then the scene's
+//   5. For the slider or a link: `clock.hold(ms)` and then the scene's
 //      `request()`. For "Now": `clock.resume()` and then `request()`. Nothing else.
 //   6. Add no other `requestAnimationFrame`, `setInterval` or `setTimeout` for the time of day.
 import type { Clock } from './clock'

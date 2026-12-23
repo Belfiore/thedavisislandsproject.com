@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test'
+import { toRecord } from './timeline'
 
 test.beforeEach(async ({ page }) => {
   await page.route('https://digitalcollections.hcplc.org/iiif/**', (route) =>
@@ -46,7 +47,7 @@ test('filter the collection, inspect a print and return to its evidence year', a
   // A link to a photograph still opens with it featured, in the year it belongs to.
   await page.goto('/explore?year=1952&place=bay-isle-building&photo=7768')
   await expect(image).toHaveAttribute('src', /p15391coll1:7768\/full/)
-  await page.getByRole('button', { name: '1926', exact: true }).click()
+  await toRecord(page, '1926')
   await expect(image).toHaveAttribute('src', /p15391coll1:4245\/full/)
   await page.goto('/explore?year=1926&place=bay-isle-building&photo=7769')
   await expect(image).toHaveAttribute('src', /p15391coll1:4245\/full/)

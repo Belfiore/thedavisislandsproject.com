@@ -254,5 +254,21 @@
     "rights": "CC BY 3.0 / CC BY-SA 3.0 / CC BY-SA 4.0 as credited per asset.",
     "retrieved_on": "2026-12-17",
     "examined_scope": "4 modern photographs verified HTTP 200 via Commons API imageinfo."
+  },
+  {
+    "id": "src-9317",
+    "title": "TGH Fact Sheet",
+    "creator": "Tampa General Hospital",
+    "publisher": "Tampa General Hospital",
+    "date_published": "2025",
+    "source_type": "institutional_fact_sheet",
+    "kind": "primary",
+    "tier": "A",
+    "url": "https://www.tgh.org/about-tgh/tgh-fact-sheet",
+    "repository": "Tampa General Hospital website",
+    "access_status": "examined",
+    "rights": "Copyright Tampa General Hospital; facts extracted, link only.",
+    "retrieved_on": "2026-12-22",
+    "examined_scope": "Main hospital campus on Davis Islands licensed for 982 beds. Fiscal year ended September 30, 2025. System total licensed beds 1,354 includes facilities off the island."
   }
 ]

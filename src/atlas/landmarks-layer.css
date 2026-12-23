@@ -505,7 +505,8 @@
     grid-row: span 2;
   }
 }
-/* On a phone the directory folds to a pill over the map. */
+/* The list folded to a pill over the map. Since 2026-12-22 a phone has it in the Places sheet, and phone.css
+   hides the pill, so it is shown at no width. */
 @media (max-width: 740px) {
   .lmDirectory.panel-variant {
     display: none;

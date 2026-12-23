@@ -814,7 +814,7 @@
    "status": "present",
    "lost_note": null,
    "years": {
-    "label": "1935-present",
+    "label": "1930s-present",
     "start": "1935",
     "end": null,
     "precision": "unknown"
@@ -3091,7 +3091,7 @@
    "status": "present",
    "lost_note": null,
    "years": {
-    "label": "Opened 1958",
+    "label": "Opened 1958 or April 1959",
     "start": "1958",
     "end": null,
     "precision": "unknown"
@@ -3101,7 +3101,7 @@
    "lat": 27.921617,
    "coordinate_precision": "parcel_centroid",
    "coordinate_method": "Reused from landmark pin lm-9517 (research/datasets/landmarks/landmarks.json).",
-   "description": "Fire Station No. 17, opened in 1958, serves Davis Islands from 601 E Davis Blvd.",
+   "description": "Fire Station No. 17 serves Davis Islands from 601 E Davis Blvd. Kite-Powell dates the opening to 1958. Old Tampa Photos dates the dedication and opening to April 1959.",
    "claim_ids": [],
    "evidence_classes": [],
    "sources": [
@@ -3314,8 +3314,8 @@
    "status": "present",
    "lost_note": null,
    "years": {
-    "label": "1935-present",
-    "start": "1935",
+    "label": "1930s-present",
+    "start": "1934",
     "end": null,
     "precision": "unknown"
    },
@@ -3324,7 +3324,7 @@
    "lat": 27.9154444,
    "coordinate_precision": "faa_arp",
    "coordinate_method": "Reused from landmark pin lm-9305 (research/datasets/landmarks/landmarks.json).",
-   "description": "Peter O. Knight Airport, opened in 1935 at the south end of the island, is Tampa's downtown general aviation airport.",
+   "description": "Peter O. Knight Airport, at the south end of the island, is Tampa's downtown general aviation airport. Construction began in June 1934. The opening year is not settled.",
    "claim_ids": [],
    "evidence_classes": [],
    "sources": [

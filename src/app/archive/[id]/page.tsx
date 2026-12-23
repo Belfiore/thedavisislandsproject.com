@@ -19,7 +19,7 @@ export async function generateMetadata(props: Props) {
   const item = await get(props)
   return {
     title: photos[item.id][0],
-    description: item.credit,
+    description: [photos[item.id][0], photos[item.id][1], item.credit].filter(Boolean).join('. '),
     alternates: { canonical: '/archive/' + item.id },
   }
 }

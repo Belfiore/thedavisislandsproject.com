@@ -1,4 +1,5 @@
 import { test, expect, type Locator, type Page } from '@playwright/test'
+import { toRecord } from './timeline'
 
 // Archival images are served from their repositories, which a test browser may not reach. The
 // tests check the address, credit and record link of each photograph and the plate that stands in
@@ -202,7 +203,7 @@ test('pins follow the year: unbuilt landmarks stand aside and lost ones stand un
   await expect(pin('davis-islands-country-club')).toHaveAttribute('data-state', 'standing')
   await expect(pin('tampa-fire-station-17')).toHaveAttribute('data-state', 'unbuilt')
   await expect(pin('tampa-fire-station-17')).toBeHidden()
-  await page.getByRole('button', { name: 'Today', exact: true }).click()
+  await toRecord(page, 'Today')
   for (const slug of ['davis-islands-coliseum', 'venetian-apartments', 'davis-islands-country-club'])
     await expect(pin(slug)).toHaveAttribute('data-state', 'lost')
   await expect(pin('tampa-fire-station-17')).toHaveAttribute('data-state', 'standing')
@@ -239,7 +240,7 @@ test('on a phone the story is a bottom sheet that leaves the map above it free',
   await expect(drawer.getByRole('button', { name: 'Show less of the record' })).toHaveAttribute('aria-expanded', 'true')
   await drawer.getByRole('button', { name: 'Close landmark story' }).click()
   await expect(page).toHaveURL(/\/explore\?year=1926$/)
-  await expect(page.locator('.lmDirectory.floating').getByRole('button', { name: '120 places' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Places', exact: true })).toBeVisible()
   // On the homepage, too, the story rises from the bottom.
   await page.goto('/')
   await page.locator('[data-hero-pin="peter-o-knight-airport"]').click()

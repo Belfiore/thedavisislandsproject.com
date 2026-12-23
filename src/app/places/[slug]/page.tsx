@@ -29,6 +29,11 @@ type Props = { params: Promise<{ slug: string }> }
 async function get({ params }: Props) {
   return entryBySlug((await params).slug) ?? notFound()
 }
+/** A public description. Research gaps that start "Unknown" stay on the page, not in search results. */
+function placeDescription(e: DirectoryEntry) {
+  if (e.address) return e.name + ', ' + e.address + ', on Davis Islands in Tampa.'
+  return e.name + ' on Davis Islands in Tampa.'
+}
 export const generateStaticParams = () => directory.map(({ slug }) => ({ slug }))
 export const dynamicParams = false
 // Static, with resident stories from a shared cache that every publish, change or withdrawal
@@ -38,7 +43,7 @@ export async function generateMetadata(props: Props) {
   const e = await get(props)
   return {
     title: e.name,
-    description: e.description ?? e.place?.gap,
+    description: e.description ?? placeDescription(e),
     alternates: { canonical: '/places/' + e.slug },
   }
 }
@@ -233,7 +238,7 @@ export default async function PlacePage(props: Props) {
               ? 'What do photographs and architectural records tell us about the arcade?'
               : 'Explore this location on the modern map.'}
           </p>
-          {p.researchId && <small>{p.researchId}</small>}
+          {p.researchId && <small className="researchId">{p.researchId}</small>}
           <div className="actions">
             <Link className="primary" href={mapUrl(p)}>
               <Compass size={20} />

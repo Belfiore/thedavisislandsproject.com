@@ -197,9 +197,13 @@ export function MapLayers({
           }
           title="Island Stories"
           detail={
-            told
-              ? `${told} ${yearText(year)}, each beside the place where it is set`
-              : `None set at a place on the map by ${year}`
+            year === 1926
+              ? told
+                ? `${told} ${yearText(year)} beside a place, and Helen Wainwright drawn swimming around the islands`
+                : 'Helen Wainwright drawn swimming around the islands, an illustration'
+              : told
+                ? `${told} ${yearText(year)}, each beside the place where it is set`
+                : `None set at a place on the map by ${year}`
           }
           on={layers.stories}
           onChange={(on) => onLayer('stories', on)}
