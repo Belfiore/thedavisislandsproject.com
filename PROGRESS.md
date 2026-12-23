@@ -1,3 +1,9 @@
+# Island Story titles: Olympian, airport, and jet · December 23, 2026
+
+Branch `cursor/editorial-polish-stories-photos-a8fd`, following Seb’s review of the titles on pull request #86. Not merged and not deployed. `/timeline` is untouched.
+
+S010 is now “Olympian Helen Wainwright swims around Davis Islands.” The same rule was applied to the other Island Story titles: a reader who does not already know a person’s name, a local place, or an aircraft code should get the hook from the title. Changed titles: S008 “The disappearance of developer D. P. Davis”; S004 “An Air Force C-17 lands at Peter O. Knight Airport by mistake”; S003 “The storefronts of East Davis Boulevard”; S005 “The Davis Arms Hotel and the Mirasol Hotel”; S013 “The 1966 F-4C fighter jet crash on Geneva Place.” Related labels and tests that named those titles were updated. The other seven Island Story titles already said what they were about.
+
 # Island Stories editorial and photo pass · December 23, 2026
 
 Branch `cursor/editorial-polish-stories-photos-a8fd`, from main at `4122c0d`. Not merged and not deployed. `/timeline` is untouched. Nothing under `research/` changed.

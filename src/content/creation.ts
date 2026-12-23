@@ -568,7 +568,7 @@ export const chapters: Chapter[] = [
     lead: ['ast-9903', 'ast-9904', 'ast-9905', 'ast-9906', 'ast-9907'],
     era: '1925',
     related: [
-      { href: '/stories/two-hotel-sites', label: 'The Davis Arms Hotel and the Mirasol' },
+      { href: '/stories/two-hotel-sites', label: 'The Davis Arms Hotel and the Mirasol Hotel' },
       { href: '/stories/davis-islands-coliseum', label: 'The Davis Islands Coliseum, from opening to fire' },
     ],
     blocks: [
@@ -701,7 +701,7 @@ export const chapters: Chapter[] = [
     lead: ['ast-9908'],
     era: '1926',
     related: [
-      { href: '/stories/disappearance-of-d-p-davis', label: 'The disappearance of D. P. Davis' },
+      { href: '/stories/disappearance-of-d-p-davis', label: 'The disappearance of developer D. P. Davis' },
       { href: '/stories/1926-real-estate-bust', label: 'When Davis Islands ran out of buyers' },
     ],
     blocks: [

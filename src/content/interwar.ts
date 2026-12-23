@@ -466,7 +466,7 @@ export const chapters: Chapter[] = [
     lead: ['ast-9318', 'ast-9319'],
     era: '1930s',
     related: [
-      { href: '/stories/an-airport-on-the-bay', label: 'A C-17 lands at Peter O. Knight by mistake' },
+      { href: '/stories/an-airport-on-the-bay', label: 'An Air Force C-17 lands at Peter O. Knight Airport by mistake' },
       { href: '/places/peter-o-knight-airport', label: 'The airport on the map' },
     ],
     blocks: [
@@ -577,7 +577,7 @@ export const chapters: Chapter[] = [
     era: 'war',
     related: [
       { href: '/stories/1954-city-auction', label: 'Tampa auctions lots from an unbuilt park' },
-      { href: '/stories/two-hotel-sites', label: 'The Davis Arms Hotel and the Mirasol' },
+      { href: '/stories/two-hotel-sites', label: 'The Davis Arms Hotel and the Mirasol Hotel' },
     ],
     blocks: [
       {

@@ -776,7 +776,7 @@ export const chapters: Chapter[] = [
     lead: ['ast-9527'],
     related: [
       { href: '/stories/1954-city-auction', label: 'Tampa auctions lots from an unbuilt park' },
-      { href: '/stories/east-davis-boulevard', label: 'The storefronts of East Davis' },
+      { href: '/stories/east-davis-boulevard', label: 'The storefronts of East Davis Boulevard' },
     ],
     blocks: [
       {
@@ -985,7 +985,7 @@ export const chapters: Chapter[] = [
     period: '1964 to 1990',
     deck: 'Bernie Little bought a hotel on East Davis and turned the lounge into the island’s night spot.',
     lead: ['ast-9515'],
-    related: [{ href: '/stories/two-hotel-sites', label: 'The Davis Arms Hotel and the Mirasol' }],
+    related: [{ href: '/stories/two-hotel-sites', label: 'The Davis Arms Hotel and the Mirasol Hotel' }],
     blocks: [
       {
         kind: 'text',
@@ -1135,7 +1135,7 @@ export const chapters: Chapter[] = [
     period: 'June 12, 2006, and January 2007',
     deck: 'A King Air missed the runway, crossed the airport edge, and hit 629 E. Davis Blvd. A television show rebuilt the house.',
     lead: [],
-    related: [{ href: '/stories/f-4c-phantom-crash', label: 'The F-4C crash on Geneva Place' }],
+    related: [{ href: '/stories/f-4c-phantom-crash', label: 'The 1966 F-4C fighter jet crash on Geneva Place' }],
     blocks: [
       {
         kind: 'text',
@@ -1174,7 +1174,7 @@ export const chapters: Chapter[] = [
     period: 'January 2026',
     deck: 'After storm damage, the owners asked to turn the apartments back into a hotel. Council voted no.',
     lead: ['ast-9511'],
-    related: [{ href: '/stories/two-hotel-sites', label: 'The Davis Arms Hotel and the Mirasol' }],
+    related: [{ href: '/stories/two-hotel-sites', label: 'The Davis Arms Hotel and the Mirasol Hotel' }],
     blocks: [
       {
         kind: 'text',

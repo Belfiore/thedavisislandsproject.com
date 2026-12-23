@@ -23,7 +23,7 @@ test('the C-17 event panel shows the landing videos and the existing story', asy
     'href',
     'https://www.youtube.com/watch?v=805M1svwp_8',
   )
-  await expect(page.getByRole('link', { name: /Read the story: A C-17 lands at Peter O. Knight/ })).toHaveAttribute(
+  await expect(page.getByRole('link', { name: /Read the story: An Air Force C-17 lands at Peter O. Knight Airport/ })).toHaveAttribute(
     'href',
     '/stories/an-airport-on-the-bay',
   )

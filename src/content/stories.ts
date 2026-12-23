@@ -37,7 +37,7 @@ export const stories: Story[] = [
   {
     id: 'S008',
     slug: 'disappearance-of-d-p-davis',
-    title: 'The disappearance of D. P. Davis',
+    title: 'The disappearance of developer D. P. Davis',
     topic: 'Lost at sea',
     cover: 'ast-8218',
     deck: 'The developer of Davis Islands went overboard from the Majestic on a crossing to Europe. The ship turned back to search, and his body was never found.',
@@ -45,7 +45,7 @@ export const stories: Story[] = [
   {
     id: 'S004',
     slug: 'an-airport-on-the-bay',
-    title: 'A C-17 lands at Peter O. Knight by mistake',
+    title: 'An Air Force C-17 lands at Peter O. Knight Airport by mistake',
     topic: 'Aviation',
     cover: 'ast-8281',
     place: airport,
@@ -79,7 +79,7 @@ export const stories: Story[] = [
   {
     id: 'S010',
     slug: 'helen-wainwright',
-    title: 'Helen Wainwright swims around Davis Islands',
+    title: 'Olympian Helen Wainwright swims around Davis Islands',
     topic: 'Open water',
     cover: 'ast-8261',
     deck: 'D. P. Davis hired an Olympic swimmer to circle his new islands. A newspaper later reported the distance, the time, and the weather.',
@@ -104,7 +104,7 @@ export const stories: Story[] = [
   {
     id: 'S003',
     slug: 'east-davis-boulevard',
-    title: 'The storefronts of East Davis',
+    title: 'The storefronts of East Davis Boulevard',
     topic: 'The Village',
     photo: print('ast-0041'),
     place: bay,
@@ -122,7 +122,7 @@ export const stories: Story[] = [
   {
     id: 'S005',
     slug: 'two-hotel-sites',
-    title: 'The Davis Arms Hotel and the Mirasol',
+    title: 'The Davis Arms Hotel and the Mirasol Hotel',
     topic: 'Hotels',
     photo: print('ast-0043'),
     deck: 'One account says the Davis Arms became the Mirasol. Photographs of the two sites leave that identification unsettled.',
@@ -139,7 +139,7 @@ export const stories: Story[] = [
   {
     id: 'S013',
     slug: 'f-4c-phantom-crash',
-    title: 'The F-4C crash on Geneva Place',
+    title: 'The 1966 F-4C fighter jet crash on Geneva Place',
     topic: 'Aviation',
     illustration: 'crash',
     eventPlace: 'f-4c-phantom-crash-1966',
