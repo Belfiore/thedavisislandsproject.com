@@ -19,6 +19,7 @@ import { SiteNav } from './site-nav'
 import { AccountArea, NavAccount } from './resident-stories/account'
 import { ResidentSearchResults, useResidentSearch } from './resident-stories/search-results'
 import { findPlaces, mapUrl, photos } from '@/content/records'
+import { photoDate } from '@/content/photographs'
 import { stories } from '@/content/stories'
 import { chapterHref, chapters, series } from '@/content/creation'
 import { chapterHref as interwarHref, chapters as interwarChapters, series as interwar } from '@/content/interwar'
@@ -250,21 +251,20 @@ export function Header() {
             ))}
             <ResidentSearchResults found={residents} term={term} onNavigate={close} />
             {prints.length > 0 && <p className="eyebrow">Photographs</p>}
-            {prints.map(({ id, assetId }) => (
+            {prints.map(({ id }) => (
               <Link key={id} href={'/archive/' + id} onClick={close}>
                 <Images size={18} />
                 <span>
                   {photos[id][0]}
                   <small>
-                    {assetId === 'ast-0036' ? 'Disputed date · ' : 'Catalog · '}
-                    {photos[id][1]}
+                    {photoDate(id)}
                   </small>
                 </span>
                 <ArrowUpRight />
               </Link>
             ))}
             {!matches.length && !businesses.length && !reads.length && !seriesReads.length && !prints.length && !residents?.stories.length && !moments.length && (
-              <p>No matches in this small collection yet. Try “pool” or “East Davis”.</p>
+              <p>No matches. Try “pool” or “East Davis”.</p>
             )}
           </div>
         </div>

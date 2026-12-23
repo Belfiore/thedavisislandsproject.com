@@ -102,5 +102,9 @@ test('unreviewed prints are not served and a failed preview keeps its citation',
     'href',
     /hcplc.org.*\/id\/6428$/,
   )
-  await expect(page.getByText(/Disputed catalog date/)).toBeVisible()
+  // The library's date for this print is given as the library's; the disagreement is in the sources.
+  await expect(page.getByText('Library date: July 10, 1928')).toBeVisible()
+  await expect(page.locator('.archiveSources .statement').first()).toBeHidden()
+  await page.locator('.archiveSources > summary').click()
+  await expect(page.locator('.archiveSources .statement').first()).toBeVisible()
 })

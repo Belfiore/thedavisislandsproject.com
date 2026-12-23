@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { ArrowUpRight } from 'lucide-react'
-import { photos, photograph } from '@/content/photographs'
+import { photoDate, photos, photograph } from '@/content/photographs'
 import type { Story } from '@/content/stories'
 import media from '@/content/storyMedia.generated.json'
 import { required, source } from '@/content/evidence'
@@ -10,10 +10,13 @@ export function Photo({
   id,
   compact = false,
   linked = !compact,
+  plain = false,
 }: {
   id: number
   compact?: boolean
   linked?: boolean
+  /** Title and date only, for pages outside the stories. */
+  plain?: boolean
 }) {
   const item = photograph(id)
   const picture = <ArchiveImage id={id} />
@@ -36,8 +39,14 @@ export function Photo({
         {!compact && (
           <>
             <span>
-              {item.assetId === 'ast-0036' ? 'Disputed catalog date' : 'Catalog'} · {item.title} ·{' '}
-              {photos[id][1]}
+              {plain ? (
+                item.title + ' · ' + photoDate(id)
+              ) : (
+                <>
+                  {item.assetId === 'ast-0036' ? 'Disputed catalog date' : 'Catalog'} · {item.title} ·{' '}
+                  {photos[id][1]}
+                </>
+              )}
             </span>
             <br />
           </>

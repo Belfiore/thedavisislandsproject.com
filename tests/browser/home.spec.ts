@@ -86,7 +86,7 @@ test('the footer has three groups of links and keeps the map credit', async ({ p
   const footer = page.locator('footer.siteFooter')
   await expect(footer.locator('.brand img')).toHaveAttribute('src', '/brand/logo-header-inverse.svg')
   await expect(footer.locator('.footBrand p')).toHaveText(
-    'A living atlas of the people, places, and stories that shaped Davis Islands.',
+    'The history of Davis Islands in old photographs, maps and stories.',
   )
   const nav = footer.getByRole('navigation', { name: 'Footer' })
   await expect(nav.getByRole('heading', { level: 2 })).toHaveText(['Explore', 'Stories and archive', 'The project'])

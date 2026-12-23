@@ -17,7 +17,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? 'https://davisislandsproject.com'),
   title: { default: title, template: '%s · ' + title },
   description:
-    'An atlas of Davis Islands in Tampa, Florida: historic photographs on a 3D map, researched stories, residents’ memories, property values and the storm record.',
+    'The history of Davis Islands in Tampa, Florida: old photographs, a 3D map, stories, residents’ memories, property values and storms.',
   // The share image, favicon, Apple icon and manifest are the island identity's own files, by
   // Next's file conventions in this folder: opengraph-image.png, twitter-image.png, favicon.ico,
   // icon.svg, apple-icon.png and manifest.ts.
@@ -72,7 +72,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           <div className="footTop">
             <div className="footBrand">
               <Brand inverse />
-              <p>A living atlas of the people, places, and stories that shaped Davis Islands.</p>
+              <p>The history of Davis Islands in old photographs, maps and stories.</p>
             </div>
             <nav className="footNav" aria-label="Footer">
               {footerGroups.map(([title, links]) => (

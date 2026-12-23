@@ -98,8 +98,8 @@ export function Contribute({
         <p className="eyebrow">Community archive</p>
         <h1>Submissions are closed</h1>
         <p className="deck">
-          Memories and corrections are available for local review only. You can still explore the
-          photographs and place records.
+          You can’t send memories or corrections here yet. You can still look through the photographs
+          and places.
         </p>
         <div className="actions">
           <Link className="primary" href="/archive">
@@ -128,10 +128,10 @@ export function Contribute({
           {done ? (
             <div className="receipt" role="status">
               <Check size={32} />
-              <p className="deck">Thank you for adding to the record of {place?.name}.</p>
+              <p className="deck">Thank you for telling us about {place?.name}.</p>
               <p>
                 {correction
-                  ? 'An editor can review your evidence privately. Suggestions never change a date automatically.'
+                  ? 'An editor will look at what you sent. Nothing changes on the site until they do.'
                   : 'Your memory stays private until an editor approves it.'}{' '}
                 You can make changes or withdraw it below in this browser.
               </p>

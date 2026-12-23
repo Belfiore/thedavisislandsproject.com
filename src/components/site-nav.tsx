@@ -21,9 +21,9 @@ type Current = 'page' | 'true' | undefined
 const within = (route: string, path: string) => route === path || route.startsWith(path + '/')
 
 export const exploreLinks = [
-  { title: 'The 3D map', href: '/explore', note: 'The island from the 1879 chart to today, with its landmarks and events' },
-  { title: 'The Village', href: '/village', note: 'East Davis Boulevard building by building, from 1925' },
-  { title: 'Every place, as a list', href: '/places', note: 'All the places in one list, with or without the map' },
+  { title: 'The 3D map', href: '/explore', note: 'The island in 3D, from 1879 to today' },
+  { title: 'The Village', href: '/village', note: 'The shops on East Davis Boulevard, from 1925 to today' },
+  { title: 'Every place, as a list', href: '/places', note: 'All the places in one list' },
 ] as const
 
 export const storyLinks = [

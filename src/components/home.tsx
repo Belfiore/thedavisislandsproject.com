@@ -14,13 +14,11 @@ export function HomeAbout() {
       <h2 id="home-about">About the project</h2>
       <div className="homeAboutText">
         <p className="homeAboutLede">
-          The history of Davis Islands is getting harder to find. The Davis Islands Project is bringing it together in
-          one place, while we still can.
+          We’re collecting the history of Davis Islands and putting it in one place where anyone can find it.
         </p>
         <p>
-          Old photographs sit on a map beside their dates and the buildings that stand there today. Island Stories show
-          the records they rest on, and Resident Stories is for memories in the words of the people who lived them.
-          More is added as new pictures, addresses and dates turn up.
+          Look through old photographs, see how the island looked in different years on the map, and read stories about
+          the people who built it and lived here. We keep adding to it.
         </p>
         <Link className="homeAboutLink" href="/about">
           Read about the project <ArrowRight size={18} aria-hidden />
@@ -36,26 +34,26 @@ const ways: Way[] = [
   {
     title: '3D Map',
     href: '/explore',
-    text: 'Move through the island from 1879 to today, with its landmarks, events and buildings.',
+    text: 'See the island in 3D, from 1879 to today.',
     image: '/home/explore.webp',
   },
   {
     title: 'Stories',
     href: '/stories',
-    text: 'Researched histories of the island, and memories from the people who lived here.',
+    text: 'Histories of the island, and memories from the people who lived here.',
     image: '/stories/swim/trio.jpg',
     credit: 'Aileen Riggin, Gertrude Ederle and Helen Wainwright, June 17, 1925 · Bain News Service · Library of Congress',
   },
   {
     title: 'Property Values',
     href: '/values',
-    text: 'Every parcel’s 2026 county value on one map, ninety years of recorded sales, and the record of any address.',
+    text: 'What every property is worth, what homes have sold for, and value by street.',
     image: '/home/values.webp',
   },
   {
     title: 'Storms',
     href: '/storms',
-    text: 'A century of storms near the island, and how far Helene’s water reached in 2024.',
+    text: 'How far Helene’s water reached in 2024, and a century of storms near the island.',
     image: '/home/storms.webp',
   },
 ]

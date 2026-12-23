@@ -1,17 +1,17 @@
 import Link from 'next/link'
 import { Suspense } from 'react'
-import { ArrowUpRight } from 'lucide-react'
 import { exhibit, garageSign, item, record, roofSign } from '@/content/branding'
 import { Archive } from '@/components/branding/archive'
 import { ExhibitProvider, ItemLink, Viewer } from '@/components/branding/exhibit'
 import { Piece } from '@/components/branding/piece'
+import { ViewSources } from '@/components/reveal'
 import { MovedIdentityLinks } from '@/components/branding/moved'
 import './branding.css'
 
 export const metadata = {
   title: 'Historical branding: Selling the Dream, 1924 to the 1940s',
   description:
-    'How D. P. Davis Properties sold Davis Islands in Suniland advertisements, signs and sales photographs, and how postcards pictured the islands into the 1940s. Every item links to the library or archive that holds it.',
+    'Ads, signs, photographs and postcards of Davis Islands, from 1924 to the 1940s.',
   alternates: { canonical: '/branding' },
 }
 
@@ -44,11 +44,11 @@ function Wordmark({ boxed }: { boxed?: boolean }) {
 }
 
 const adNotes: Record<string, string> = {
-  'ast-9746': 'All type. No wordmark yet.',
-  'ast-9747': 'Wordmark appears, under a wading-bird emblem.',
-  'ast-9748': 'Wordmark in an ornamental cartouche.',
-  'ast-9749': 'Boxed wordmark; round seal at lower right.',
-  'ast-9750': 'Boxed wordmark; one huge display word.',
+  'ast-9746': 'All words. No logo yet.',
+  'ast-9747': 'The logo appears, under a picture of a wading bird.',
+  'ast-9748': 'The logo in a decorated frame.',
+  'ast-9749': 'The logo in a box, with a round seal at lower right.',
+  'ast-9750': 'The logo in a box, and one huge word.',
 }
 
 export default function BrandingPage() {
@@ -70,24 +70,22 @@ export default function BrandingPage() {
               Selling <i>the Dream</i>
             </h1>
             <p className="brandLede">
-              In 1924 D. P. Davis Properties began pumping islands up from the floor of Hillsborough Bay and selling
-              them, before the fill had settled, as a Mediterranean resort “in the bay”. Here are the advertisements,
-              signs, sales photographs and postcards that sold the islands and pictured them into the 1940s, each linked
-              to the library or archive that holds it.
+              In 1924, D. P. Davis Properties started selling lots on islands that were still being pumped up out of
+              Hillsborough Bay. These are the ads, signs, photographs and postcards, from 1924 to the 1940s.
             </p>
             <nav className="brandHeroLinks" aria-label="On this page">
               <a className="textlink" href="#brand-system">
-                The 1924–1925 brand system
+                The ads
               </a>
               <a className="textlink" href="#dredge-to-postcard">
-                From dredge to postcard
+                Signs, photographs and postcards
               </a>
               <a className="textlink" href="#archive">
                 All {record.counts.total} pieces
               </a>
             </nav>
             <p className="brandAcross">
-              The Davis Islands Project’s own logo, colours and downloads are on{' '}
+              For this project’s own logo, colors and downloads, see{' '}
               <Link href="/about/branding">The Project’s Visual Identity</Link>.
             </p>
           </div>
@@ -99,13 +97,11 @@ export default function BrandingPage() {
 
         <section className="chapter" id="brand-system" aria-labelledby="systemTitle">
           <header className="chapterHead">
-            <p className="chapterNumber">Chapter one</p>
-            <h2 id="systemTitle">The 1924–1925 brand system</h2>
+            <h2 id="systemTitle">The ads, 1924 and 1925</h2>
             <p>
-              Five full pages in <i>Suniland</i>, the Florida magazine, from October 1924 to March
-              1925. Read in order, they show a developer finding a house style: the first is all
-              words; by November the name has become a wordmark; by February it sits in a box with a
-              seal.
+              Five full-page ads ran in <i>Suniland</i>, a Florida magazine, from October 1924 to
+              March 1925. The first is all words. By November the island has a logo, and by February
+              the logo sits in a box beside a seal.
             </p>
           </header>
 
@@ -123,7 +119,7 @@ export default function BrandingPage() {
 
           <div className="anatomy">
             <div className="anatomyItem">
-              <p className="anatomyLabel">The wordmark</p>
+              <p className="anatomyLabel">The logo</p>
               <div className="wordmarks">
                 <figure>
                   <Wordmark />
@@ -135,42 +131,36 @@ export default function BrandingPage() {
                 </figure>
               </div>
               <p>
-                “DAVIS ISLANDS” in heavy stylised capitals, with “TAMPA” and “IN THE BAY” set small
-                beneath. In 1925 a thin rule boxes it in. Drawn here in the site’s type to show its
-                structure; open the ads for the real lettering.
+                “DAVIS ISLANDS” in heavy capitals, with “TAMPA” and “IN THE BAY” small underneath. In
+                1925 a thin box goes around it. This is our own sketch of the layout. Open the ads to
+                see the real lettering.
               </p>
             </div>
             <div className="anatomyItem">
-              <p className="anatomyLabel">The emblem</p>
+              <p className="anatomyLabel">The bird</p>
               <p>
-                November 1924 crowns the wordmark with a round emblem: a wading bird, perhaps an
-                egret or a heron, standing in reeds.{' '}
+                In November 1924 the logo sits under a round picture of a wading bird in reeds. It
+                looks like an egret or a heron.{' '}
                 <ItemLink id={exhibit.emblem} sequence={exhibit.ads} className="textlink">
                   See it on the page
                 </ItemLink>
                 .
               </p>
-              <p className="interpretation">
-                The bird is identified by eye from the scan: an interpretation.
-              </p>
             </div>
             <div className="anatomyItem">
               <p className="anatomyLabel">The seal</p>
               <p>
-                February 1925 adds a small round seal at lower right, its letters intertwined. They
-                appear to read DPD, for D. P. Davis.{' '}
+                In February 1925 a small round seal appears at lower right. The letters look like DPD,
+                for D. P. Davis.{' '}
                 <ItemLink id={exhibit.seal} sequence={exhibit.ads} className="textlink">
                   See it on the page
                 </ItemLink>
                 .
               </p>
-              <p className="interpretation">
-                The reading of the monogram is an interpretation from the scan.
-              </p>
             </div>
           </div>
 
-          <div className="copyWall" aria-label="The copy, quoted exactly">
+          <div className="copyWall" aria-label="Lines from the ads">
             {exhibit.quotes.map((q) => (
               <Quote key={q.text} id={q.id} text={q.text} />
             ))}
@@ -179,12 +169,10 @@ export default function BrandingPage() {
 
         <section className="chapter" id="dredge-to-postcard" aria-labelledby="dredgeTitle">
           <header className="chapterHead">
-            <p className="chapterNumber">Chapter two</p>
-            <h2 id="dredgeTitle">From dredge to postcard</h2>
+            <h2 id="dredgeTitle">Signs, photographs and postcards</h2>
             <p>
-              The sale began before the land existed, so the brand had to live in the street as well
-              as on the page. Then the islands were built, and the promise became a picture you
-              could mail home.
+              The company also advertised on rooftops, on buses and in staged photographs. Later, the
+              finished island turned up on postcards.
             </p>
           </header>
 
@@ -198,8 +186,8 @@ export default function BrandingPage() {
             <div className="movementText">
               <h3>Pumped up from the bottom of the bay</h3>
               <p>
-                A Curteich card, catalogued in 1924, tells the whole sales story in four panels, and
-                in its own capitals:
+                This postcard, cataloged in 1924, tells the sales story in four pictures with these
+                captions:
               </p>
               <ol className="panels">
                 {exhibit.panels.map((p) => (
@@ -214,9 +202,9 @@ export default function BrandingPage() {
             <div className="movementText narrow">
               <h3>The name on the roof</h3>
               <p>
-                The sales office of D. P. Davis Properties, at 502 South Franklin Street on the corner of Madison
-                Street, carried the name on its roof in open-frame letters: DAVIS above ISLANDS. The Burgert Brothers
-                photographed it by day on January 14, 1925, and from above at dusk the next day, with the sign lit.
+                The D. P. Davis Properties sales office stood at 502 South Franklin Street, on the corner of Madison
+                Street, with DAVIS ISLANDS in big letters on the roof. The Burgert Brothers photographed it on January
+                14, 1925, and again at dusk the next day with the sign lit.
               </p>
             </div>
             <div className="signPair">
@@ -227,11 +215,11 @@ export default function BrandingPage() {
 
           <div className="movement">
             <div className="movementText narrow">
-              <h3>The brand in the street</h3>
+              <h3>Around Tampa</h3>
               <p>
-                Buses to tour prospective buyers. A fountain lit at night at the entrance of the Hillsborough River.
-                Models, a dog and an open car posed outside the Coliseum for an advertising photograph. And on the
-                islands, by March 1927, a corner sign on the Davis Islands Garage at 6 Columbia Drive.
+                Company buses took buyers on tours. A fountain at the mouth of the Hillsborough River was lit up at
+                night. Models, a dog and an open car posed outside the Coliseum for an ad. By March 1927 the Davis
+                Islands Garage at 6 Columbia Drive had a neon sign on its corner.
               </p>
             </div>
             <div className="streetGrid">
@@ -243,13 +231,11 @@ export default function BrandingPage() {
 
           <div className="movement linenMovement">
             <div className="movementText narrow">
-              <h3>The promise, then the postcard</h3>
+              <h3>The plan and the postcards</h3>
               <p>
-                First a drawing of what might be built: a “magnificent bathing pool and casino”,
-                arcades and a tower on a long axis of water. It shows a design, not proof that it
-                was built as drawn. Later the Tichnor linen cards of the 1930s and 1940s sold a
-                settled resort in saturated colour: Davis Boulevard under blue sky, the Tampa
-                skyline across the water.
+                The drawing is a plan for a “magnificent bathing pool and casino”, with arcades and a
+                tower beside a long pool. The color postcards came later, in the 1930s and 1940s, and
+                show Davis Boulevard under a blue sky and the Tampa skyline across the water.
               </p>
             </div>
             <div className="linenGrid">
@@ -267,29 +253,32 @@ export default function BrandingPage() {
 
         <section className="chapter archive" id="archive" aria-labelledby="archiveTitle">
           <header className="chapterHead">
-            <p className="chapterNumber">The complete archive</p>
-            <h2 id="archiveTitle">Every piece, {record.counts.total} in all</h2>
+            <h2 id="archiveTitle">See all {record.counts.total} pieces</h2>
             <p>
-              Advertisements, postcards, street photographs, maps and a brochure. Open any one for
-              its printed words, design notes, credit and the library record.
+              Ads, postcards, photographs, maps and a brochure. Open any one for a closer look and to
+              see where it comes from.
             </p>
           </header>
           <Archive />
         </section>
 
         <div className="colophon">
-          <p>
-            Nothing here is copied. Each picture loads from the library or archive that holds it,
-            with its credit: the University of South Florida, the Tampa-Hillsborough County Public
-            Library, the Boston Public Library and the Internet Archive. {record.counts.link_only}{' '}
-            items whose rights are undetermined, unstated or reserved are shown by link only.
-            Printed words are quoted only where research read them on the item. The slogans “Dream
-            Islands Come True” and “Tampa’s Own Venice” were not found on any item examined, so they
-            are not quoted here.
-          </p>
-          <Link className="textlink" href="/sources">
-            The project’s source register <ArrowUpRight size={15} aria-hidden />
-          </Link>
+          <ViewSources
+            items={[{ id: 'sources', title: 'All the sources used on this website', href: '/sources' }]}
+          >
+            <p>
+              The pictures load straight from the libraries and archives that hold them: the University
+              of South Florida, the Tampa-Hillsborough County Public Library, the Boston Public Library
+              and the Internet Archive. {record.counts.link_only} pieces are links only, because their
+              copyright is unclear or reserved.
+            </p>
+            <p>
+              The bathing pool and casino drawing shows a design. It does not prove the pool was built
+              that way. The bird and the letters on the seal are our reading of the scans. The slogans
+              “Dream Islands Come True” and “Tampa’s Own Venice” are not on any piece we looked at, so
+              we left them out.
+            </p>
+          </ViewSources>
         </div>
       </article>
       <Suspense fallback={null}>

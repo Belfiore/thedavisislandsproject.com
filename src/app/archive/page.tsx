@@ -1,12 +1,12 @@
 import Link from 'next/link'
 import { ArrowUpRight, ArrowDownWideNarrow } from 'lucide-react'
 import { Photo } from '@/components/archive'
-import { collection } from '@/content/photographs'
+import { collection, photoDate } from '@/content/photographs'
 import { photos } from '@/content/records'
 import './gallery.css'
 export const metadata = {
   title: 'Photo archive',
-  description: 'Burgert Brothers photographs of Davis Islands, by subject and by date, each with its catalog record.',
+  description: 'Old photographs of Davis Islands by the Burgert Brothers, by subject and by date.',
   alternates: { canonical: '/archive' },
 }
 export default async function Archive({
@@ -51,12 +51,11 @@ export default async function Archive({
         </Link>
       </div>
       <div className="printGrid">
-        {matching.map(({ id, print, assetId }) => (
+        {matching.map(({ id, print }) => (
           <article key={id}>
             <Photo id={id} compact />
             <p className="eyebrow">
-              {assetId === 'ast-0036' ? 'Disputed date · ' : 'Catalog · '}
-              {photos[id][1]} <span>{print}</span>
+              {photoDate(id)} <span>{print}</span>
             </p>
             <h3>
               <Link href={'/archive/' + id}>

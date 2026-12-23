@@ -41,7 +41,7 @@ export default function Home() {
             <i>Through Time</i>
           </h1>
           <p className="desc">
-            A living atlas of the people, places, and stories that shaped Davis Islands.
+            The history of Davis Islands in old photographs, maps and stories.
           </p>
           <div className="actions">
             <Link className="primary" href="/explore">

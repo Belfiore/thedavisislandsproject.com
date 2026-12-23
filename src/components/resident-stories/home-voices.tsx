@@ -75,7 +75,7 @@ function VoicesOff() {
       </div>
       <div className="rsHomeEmpty">
         <p>Memories from people who live here, lived here, or grew up hearing about it.</p>
-        <p className="rsMuted">Story sharing opens soon. Reading the researched Island Stories is open now.</p>
+        <p className="rsMuted">You’ll be able to share your own story here soon.</p>
       </div>
     </section>
   )

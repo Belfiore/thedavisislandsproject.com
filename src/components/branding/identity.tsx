@@ -103,14 +103,13 @@ export function Palette() {
         ))}
       </ul>
       <p className="idNote">
-        Forest green on warm ivory has a contrast ratio of {contrast} to 1, above the 7 to 1 that WCAG asks of body text
-        (AAA). The logo uses these two colours and no others.
+        The logo uses only these two colors. Green on ivory has a contrast of {contrast} to 1, so it is easy to read.
       </p>
-      <ul className="idAccents" aria-label="Interface colours">
+      <ul className="idAccents" aria-label="Other website colors">
         {interfaceColours.map((c) => (
           <li key={c.hex}>
             <span className="idDot" style={{ background: c.hex }} aria-hidden="true" />
-            <b>{c.name}</b> <code>{c.hex}</code> <span>{c.use}. Interface only, never in the logo.</span>
+            <b>{c.name}</b> <code>{c.hex}</code> <span>{c.use}. Website only.</span>
           </li>
         ))}
       </ul>
@@ -140,12 +139,11 @@ export function Typography() {
         ))}
       </ul>
       <p className="idNote">
-        Both are open-source typefaces under the{' '}
+        Both are modern, with no connection to the 1920s ads, and free to use under the{' '}
         <a className="textlink" href="https://openfontlicense.org">
           SIL Open Font License 1.1
         </a>
-        , served from this website rather than from a font service. They are modern typefaces with no connection to the
-        1920s advertising. The logo’s lettering is drawn, not set in either of them.
+        . The logo’s lettering was drawn for the logo and is not a font.
       </p>
     </>
   )
@@ -240,8 +238,8 @@ export function Usage() {
         <ul>
           <li>Use the SVG files on screen. Use the PNG copies only where SVG is not accepted.</li>
           <li>Size the logo by its height and keep its proportions. On the website it is 56 px tall on a desktop, 52 px on a tablet and 46 px on a phone; the single-line logo is never under 24 px tall.</li>
-          <li>Keep clear space on every side of at least a quarter of the logo’s height, free of text and edges.</li>
-          <li>Use the green logo on ivory or white, and the ivory logo on forest green or a dark, quiet photograph.</li>
+          <li>Leave empty space on every side, at least a quarter of the logo’s height.</li>
+          <li>Use the green logo on ivory or white, and the ivory logo on green or a dark photograph.</li>
           <li>Where the whole logo would be too small to read, use the island emblem alone.</li>
         </ul>
       </div>
@@ -250,8 +248,8 @@ export function Usage() {
         <ul>
           <li>Redraw, retype or respace the lettering, or set the name in another typeface beside the emblem.</li>
           <li>Stretch, squash, rotate, outline or add shadows to the logo.</li>
-          <li>Recolour it in anything but forest green or warm ivory, or put the green version on a dark or busy ground.</li>
-          <li>Present the lettering or the emblem as a 1920s logo. They are a modern reconstruction (see “Where it comes from”).</li>
+          <li>Change its color, or put the green version on a dark or busy background.</li>
+          <li>Call it a 1920s logo. It is a new design based on the old ads.</li>
         </ul>
       </div>
     </div>

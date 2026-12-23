@@ -23,10 +23,10 @@ test('the branding exhibit is in the nav, in three parts, with the full archive'
   await expect(
     page.locator('.brandAcross').getByRole('link', { name: 'The Project’s Visual Identity' }),
   ).toHaveAttribute('href', '/about/branding')
-  await expect(page.getByRole('heading', { name: 'The 1924–1925 brand system' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'The ads, 1924 and 1925' })).toBeVisible()
   await expect(page.locator('.adRun li')).toHaveCount(5)
   await expect(page.locator('.copyText')).toHaveCount(4)
-  await expect(page.getByRole('heading', { name: 'From dredge to postcard' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Signs, photographs and postcards' })).toBeVisible()
   // The rooftop sign at 502 South Franklin Street, by day and lit at dusk, then the street.
   await expect(page.getByRole('heading', { name: 'The name on the roof' })).toBeVisible()
   await expect(page.locator('.signPair [data-item]')).toHaveCount(2)
@@ -116,7 +116,10 @@ test('a shared link opens its item, and a link-only item opens at its source', a
     'https://www.oldtampaphotos.com/davis-islands-sales-brochure-1924',
   )
   await expect(viewer.locator('.rightsPill')).toHaveText('All rights reserved · link only')
-  await expect(viewer.locator('.evidencePill')).toHaveText('Unverified · secondary source')
+  // Where a statement comes from is in the sources, which open on a click.
+  await expect(viewer.locator('.evidencePill')).toBeHidden()
+  await viewer.locator('.viewerSources > summary').click()
+  await expect(viewer.locator('.evidencePill')).toHaveText('From another website')
   await expect(viewer.locator('img')).toHaveCount(0)
   await viewer.getByRole('button', { name: /Close viewer/ }).click()
   await expect(viewer).toBeHidden()
