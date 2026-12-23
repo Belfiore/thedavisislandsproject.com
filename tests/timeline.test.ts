@@ -26,9 +26,11 @@ import {
   eraOfSortKey,
   milestoneBySlug,
   milestones,
+  plainSourceNames,
   rows,
   seriesChapters,
   sourceById,
+  sourceName,
   storyLink,
   timelineData,
   timelineEras,
@@ -49,7 +51,7 @@ const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 /** Text as React writes it into HTML. */
 const escapeHtml = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#x27;')
-/** The disputes a card's How we know gives: the ones it shows, then the ones it waives. */
+/** The disputes a card's View sources gives: the ones it shows, then the ones it waives. */
 const disputes = (m: (typeof milestones)[number]) => [...m.conflicts, ...m.waived.map((w) => w.id).filter((id) => !m.conflicts.includes(id))]
 const landmarkSlugs = new Set((json('src/content/landmark-index.generated.json').landmarks as { slug: string }[]).map((l) => l.slug))
 const otp = json('src/content/old-tampa-photos.generated.json') as { events: { id: string; slug: string }[] }
@@ -94,7 +96,7 @@ test('25 cards in date order, each in its era, with unique slugs', () => {
   assert.equal(timelineData.intro.h1, 'Davis Islands, 1874 to today')
   assert.equal(
     timelineData.intro.lede,
-    "The island's story in 25 moments, from two small islands in Hillsborough Bay to today.",
+    'The 25 main events on the island, from the two small islands that were here first to the repairs after Hurricane Helene.',
   )
   assert.match(timelineData.asOf, /^\d{4}-\d{2}-\d{2}$/)
 })
@@ -136,7 +138,7 @@ test('each card carries the label of its most cautious cited claim, and Accounts
     assert.equal(m.accountsDiffer, differ, m.slug)
     assert.equal(m.accountsDiffer, m.conflicts.some((id) => conflictById(id).open), m.slug)
   }
-  // A resolved conflict is still shown in How we know, without Accounts differ.
+  // A resolved conflict is still shown in View sources, without Accounts differ.
   const burns = milestoneBySlug('1967-01-26-coliseum-burns')!
   assert.ok(burns.conflicts.includes('cfl-0040'))
   assert.equal(conflictById('cfl-0040').open, false)
@@ -244,7 +246,7 @@ test('every cited claim, conflict and source is in the file, and every card link
   assert.equal(milestoneBySlug('2024-11-teardowns')!.links.map, '/explore?year=2024&layer=houses&house=32-aegean-ave')
   assert.equal(milestoneBySlug('1934-06-airport')!.photo!.archive, null)
   assert.equal(milestoneBySlug('1925-mediterranean-revival')!.photo!.archive, '/archive/4242')
-  // The file carries exactly the claims How we know shows (cited, or members of a conflict the card
+  // The file carries exactly the claims View sources shows (cited, or members of a conflict the card
   // shows or waives) and the sources those claims cite, nothing more.
   const shown = new Set([
     ...milestones.flatMap((m) => m.claims),
@@ -256,27 +258,34 @@ test('every cited claim, conflict and source is in the file, and every card link
   assert.deepEqual(Object.keys(timelineData.conflicts).sort(), [...new Set(milestones.flatMap(disputes))].sort())
 })
 
-test("How we know gives every side of a dispute whose claim the card quotes, and only a shown one marks the card", () => {
+test('View sources gives every side of a dispute whose claim the card quotes, and the card itself says nothing of it', () => {
   // The Coliseum opens card quotes clm-9502 (90 Chesapeake Avenue), one side of cfl-9502, which the
-  // card waives: How we know gives the other sides too, with the reason, and no Accounts differ mark.
+  // card waives: View sources gives the other sides too, and no Accounts differ mark.
   const opens = milestoneBySlug('1925-12-15-coliseum-opens')!
   assert.ok(opens.claims.includes('clm-9502'))
   assert.deepEqual(opens.waived.map((w) => w.id), ['cfl-9502'])
   assert.equal(opens.accountsDiffer, false)
-  const html = renderToStaticMarkup(createElement(Card, { m: opens, first: false, write: false }))
+  const html = renderToStaticMarkup(createElement(Card, { m: opens, first: false }))
   const know = html.slice(html.indexOf('<details data-how-we-know'))
   const dispute = know.slice(know.indexOf('data-conflict="cfl-9502"'))
-  assert.ok(dispute.length < know.length, 'cfl-9502 is in How we know')
+  assert.ok(dispute.length < know.length, 'cfl-9502 is in View sources')
   assert.ok(know.includes(escapeHtml(conflictById('cfl-9502').title)))
   for (const id of conflictById('cfl-9502').members) assert.ok(know.includes(escapeHtml(claimById(id).value)), id)
-  assert.ok(dispute.includes('Not marked “Accounts differ” on this card: ' + escapeHtml(opens.waived[0].reason)))
+  assert.match(dispute, /^data-conflict="cfl-9502" data-waived=""/)
   assert.ok(!html.includes('data-accounts-differ'))
-  // Every card: each dispute it shows or waives is in its How we know once, and the mark follows only
-  // the shown ones.
+  // Every card: each dispute it shows or waives is in its View sources once, the mark follows only the
+  // shown ones, and every claim the card cites is quoted there. None of it is on the card's surface:
+  // no evidence word, no mark, and no note about a photograph that is missing.
   for (const m of milestones) {
-    const page = renderToStaticMarkup(createElement(Card, { m, first: false, write: false }))
+    const page = renderToStaticMarkup(createElement(Card, { m, first: false }))
     for (const id of disputes(m)) assert.equal(page.split(`data-conflict="${id}"`).length - 1, 1, m.slug + ' ' + id)
     assert.equal(page.includes('data-accounts-differ'), m.accountsDiffer, m.slug)
+    const [surface, sources] = page.split('<details data-how-we-know')
+    assert.ok(sources.includes('>View sources</summary>'), m.slug)
+    for (const id of m.claims) assert.ok(sources.includes(escapeHtml(claimById(id).value)), m.slug + ' ' + id)
+    assert.ok(sources.includes(`data-evidence="${m.evidence}"`), m.slug)
+    assert.ok(!/data-evidence|data-accounts-differ|Accounts differ|a photograph of this yet/.test(surface), m.slug)
+    assert.ok(!new RegExp(`>(?:${Object.values(evidenceText).join('|')})<`).test(surface), m.slug)
   }
 })
 
@@ -335,16 +344,20 @@ test('nothing from the owner or an internal project message reaches the timeline
   const register = inputs.register.slice(0, at) + inputs.register.slice(at).replace('Resolved (2026-12-16).', () => `Resolved (2026-12-16). See ${quoted}.`)
   assert.notEqual(register, inputs.register)
   assert.match(parseRegister(register).get('cfl-0040').status, /^Resolved \(2026-12-16\)\. See /)
-  assert.throws(() => compileTimeline({ ...inputs, register }), /The words of private source src-0193 reached the timeline/)
+  // The entry's public wording would replace the quoted status, so this compiles without it.
+  const conflicts = Object.fromEntries(Object.entries(inputs.conflicts).filter(([id]) => id !== 'cfl-0040'))
+  assert.throws(() => compileTimeline({ ...inputs, register, conflicts }), /The words of private source src-0193 reached the timeline/)
 })
 
 test('register text reads without its markdown', () => {
   for (const c of Object.values(timelineData.conflicts))
     for (const k of ['title', 'sides', 'reason', 'status'] as const) assert.ok(!/\*\*|`/.test(c[k]), `${c.id} ${k}`)
-  assert.match(conflictById('cfl-9501').sides, /McKay to 16 May 1928\./)
+  assert.match(conflictById('cfl-9501').sides, /McKay at the dedication is dated May 16, 1928\./)
+  // The register's own words, for a dispute with no public wording, lose their markdown too.
+  assert.ok(!/\*\*|`/.test(parseRegister(inputs.register).get('cfl-9501').sides))
 })
 
-test('How we know quotes research without its research ids', () => {
+test('View sources quotes research without its research ids', () => {
   // In a parenthetical that names an id, the pieces between semicolons, then commas, that name one
   // go; a parenthetical left with nothing goes, with the space before it.
   const cases: [string, string][] = [
@@ -365,9 +378,11 @@ test('How we know quotes research without its research ids', () => {
   for (const [text, shown] of cases) assert.equal(withoutIds(text), shown, text)
   // An id outside a parenthetical stays, for the compile's last check to name.
   assert.equal(withoutIds('Catalog record bld-0002 (src-0003) agrees.'), 'Catalog record bld-0002 agrees.')
-  // The claims How we know quotes. The cards' numbers are still checked against the research's words.
-  assert.match(claimById('clm-9514').value, /McKay \(note: secondary essay dicivic\.org cites 1929\); replaced in 1966/)
-  assert.match(claimById('clm-5202').value, /^1311 parcels read as built, 282 vacant, 393 unclear \(of 1986 parcels/)
+  // The claims View sources quotes. The cards' numbers are still checked against the research's words.
+  // Without the editors' plain words a claim reads as research wrote it, less its ids.
+  const bare = compileTimeline({ ...inputs, claimWords: {} }).generated.claims
+  assert.match(bare['clm-9514'].value, /McKay \(note: secondary essay dicivic\.org cites 1929\); replaced in 1966/)
+  assert.match(bare['clm-5202'].value, /^1311 parcels read as built, 282 vacant, 393 unclear \(of 1986 parcels/)
   assert.match(ctx.claims.get('clm-5202').value, /^snap-1957: 1311 parcels/)
 
   // cleanTitle knows the wider set of ids too. No title a row takes from another page names one of
@@ -386,7 +401,15 @@ test('How we know quotes research without its research ids', () => {
   const note = 'Gandy 08_0972. Approximate year only. This photograph records demolition, not the fire.'
   assert.equal(ctx.assets.get('ast-8244').date_assessment, 'Gandy 08_0972. Approximate year only. Preview of ast-0057. This photograph records demolition, not the fire.')
   assert.equal(dateNoteOf(ctx.assets.get('ast-8244')), note)
-  assert.equal(milestoneBySlug('1967-01-26-coliseum-burns')!.photo!.dateNote, note)
+  // The card gives the editors' plain words for it; without them it gives the note.
+  const coliseum = '1967-01-26-coliseum-burns'
+  assert.equal(milestoneBySlug(coliseum)!.photo!.dateNote, 'The year is approximate. The photograph shows the demolition after the fire.')
+  const unworded = structuredClone(inputs.milestones)
+  delete unworded.find((m: { slug: string }) => m.slug === coliseum).photo.date_note
+  assert.equal(
+    compileTimeline({ ...inputs, milestones: unworded }).generated.milestones.find((m: { slug: string }) => m.slug === coliseum).photo.dateNote,
+    note,
+  )
   assert.equal(dateNoteOf({ date_assessment: 'See ast-0013 (same negative 13107).' }), null)
   assert.equal(dateNoteOf({ date_assessment: 'As cataloged.' }), null)
   const plain = "Stamped 'REC'D DECEMBER, 1924'; no wooden bridge yet (opened Nov. 8, 1924). Taken before October 1924."
@@ -413,7 +436,7 @@ test('conflicts.json words a dispute for readers field by field, and a stale or 
   assert.equal(conflictById('cfl-1211').status, wording['cfl-1211'].status)
   assert.equal(
     conflictById('cfl-1211').sides,
-    'Life on Davis Islands, 2 November 1927: 180 beds, about 90 private. TGH timeline: 186 beds. Kite-Powell and Wikipedia: 250 beds.',
+    'Life on Davis Islands said 180 beds on November 2, 1927, about 90 of them private. Tampa General’s own timeline says 186. Kite-Powell and Wikipedia say 250.',
   )
   // The why is for the editors: it never reaches the file, and a dispute has only the fields it had.
   for (const w of Object.values(wording)) assert.ok(!JSON.stringify(timelineData).includes(String(w.why)))
@@ -439,6 +462,33 @@ test('conflicts.json words a dispute for readers field by field, and a stale or 
   // With no entry, a dispute reads as the register words it.
   const rest = Object.fromEntries(Object.entries(wording).filter(([id]) => id !== 'cfl-0005'))
   assert.equal(compileTimeline({ ...inputs, conflicts: rest }).generated.conflicts['cfl-0005'].status, register.get('cfl-0005').status)
+})
+
+test('claims.json and the titles in rows.json say research plainly, and add nothing to it', () => {
+  type Words = Record<string, { words: string; number_notes?: Record<string, string> }>
+  const words = inputs.claimWords as Words
+  for (const [id, w] of Object.entries(words)) {
+    assert.equal(claimById(id).value, w.words, id)
+    // Only the words change: the class and the sources are the research's own.
+    const c = ctx.claims.get(id) as { evidence_class: string; source_refs: string[] }
+    assert.equal(claimById(id).evidence_class, c.evidence_class, id)
+    assert.deepEqual([...claimById(id).sources].sort(), [...new Set(c.source_refs)].sort(), id)
+  }
+  const claim = (entry: Words) => () => compileTimeline({ ...inputs, claimWords: { ...words, ...entry } })
+  assert.throws(claim({ 'clm-9999': { words: 'A test.' } }), /Timeline claims\.json: clm-9999 is worded, but no card shows it/)
+  assert.throws(claim({ 'clm-9409': { words: 'Built in 1931.' } }), /clm-9409 gives 1931, which the claim does not/)
+  assert.throws(claim({ 'clm-9409': { words: ' ' } }), /clm-9409 needs words/)
+  assert.throws(claim({ 'clm-9409': { words: 'Built in 1925 \u2014 by Davis.' } }), /clm-9409 uses an em dash/)
+  assert.throws(claim({ 'clm-9409': { words: 'Built in 1925.', note: 'x' } as Words[string] }), /clm-9409 has unknown field note/)
+
+  const titles = inputs.rows.titles as Record<string, string>
+  for (const [id, title] of Object.entries(titles)) assert.equal(rows.find((r) => r.id === id)?.title, title, id)
+  const row = (entry: Record<string, string>) => () =>
+    compileTimeline({ ...inputs, rows: { ...inputs.rows, titles: { ...titles, ...entry } } })
+  assert.throws(row({ 'evt-9999': 'A test' }), /titles words evt-9999, which is no row/)
+  assert.throws(row({ 'evt-0007': 'The city buys Little Grassy Island for $26,000' }), /the title of evt-0007 gives 26000, which its record does not/)
+  assert.throws(row({ 'evt-0007': '' }), /the title of evt-0007 is empty/)
+  assert.throws(row({ 'evt-0007': 'A pivotal purchase' }), /the title of evt-0007 uses "pivotal"/)
 })
 
 test('whether a dispute is open comes from the register, never from its public wording', () => {
@@ -474,7 +524,7 @@ test('the compile stops when a research id would reach the page, and names where
   const claims = new Map(inputs.research.claims as Map<string, { value: string }>)
   claims.set('clm-12035', { ...claims.get('clm-12035')!, value: claims.get('clm-12035')!.value + ' Logged as cfl-1211.' })
   assert.throws(
-    () => compileTimeline({ ...inputs, research: { ...inputs.research, claims } }),
+    () => compileTimeline({ ...inputs, claimWords: {}, research: { ...inputs.research, claims } }),
     /Research id cfl-1211 is in the words of claim clm-12035, which the timeline shows\.$/,
   )
   // A card's own words, which no rule cuts.
@@ -494,21 +544,23 @@ test('the compile stops when a research id would reach the page, and names where
   // A date note whose every sentence names an id is no note, not a stop.
   const assets = new Map(inputs.research.assets as Map<string, { date_assessment: string }>)
   assets.set('ast-8244', { ...assets.get('ast-8244')!, date_assessment: 'Preview of ast-0057. Logged as cfl-0040.' })
-  const quiet = compileTimeline({ ...inputs, research: { ...inputs.research, assets } }).generated
+  const plain = structuredClone(inputs.milestones)
+  delete plain.find((m: { slug: string }) => m.slug === '1967-01-26-coliseum-burns').photo.date_note
+  const quiet = compileTimeline({ ...inputs, milestones: plain, research: { ...inputs.research, assets } }).generated
   assert.equal(quiet.milestones.find((m: { slug: string }) => m.slug === '1967-01-26-coliseum-burns').photo.dateNote, null)
 })
 
 test('a dispute field the public wording leaves empty shows nothing on the card', () => {
-  // cfl-0014's wording empties its reason: the airport card shows its title, sides and status only.
+  // cfl-0014's wording empties its reason and status: the airport card shows its title and sides only.
   const airport = milestoneBySlug('1934-06-airport')!
   const fields = () => {
-    const html = renderToStaticMarkup(createElement(Card, { m: airport, first: false, write: false }))
+    const html = renderToStaticMarkup(createElement(Card, { m: airport, first: false }))
     const dispute = html.slice(html.indexOf('data-conflict="cfl-0014"'))
     // The dispute's own paragraphs, before any list of claims and the end of its block.
     return dispute.slice(0, dispute.indexOf('</div>')).split('<ul')[0]
   }
-  assert.equal(fields().split('<p').length - 1, 3)
-  // Wording that empties every field leaves no empty paragraph and no bare "Status:".
+  assert.equal(fields().split('<p').length - 1, 2)
+  // Wording that empties every field leaves no empty paragraph.
   const c = conflictById('cfl-0014')
   const saved = { ...c }
   try {
@@ -571,24 +623,30 @@ test('rows: counts, ids, links, labels and the titles the Village page uses', ()
   assert.equal(row('evt-9410').when.text, '1927 to 1929')
   assert.equal(row('evt-1202').when.text, 'September 18 to 19, 1926')
   assert.equal(row('evt-0017'), undefined, 'a main event is never a row')
-  assert.equal(row('evt-0018').title, 'Bay Circle Section sale ($1,028,200; cumulative $2,711,782)')
-  assert.equal(row('evt-0020').title, 'First Davis Islands plats recorded (PB 10 pp. 52, 54)')
-  assert.equal(row('evt-0030').title, 'Bay Isle Commercial Building complete and photographed')
+  assert.equal(row('evt-0018').title, 'Bay Circle Section lots sell for $1,028,200 on the first day')
+  assert.equal(row('evt-0020').title, 'The first Davis Islands plats are recorded')
+  assert.equal(row('evt-0030').title, 'The Bay Isle Building is finished')
   assert.equal(row('evt-11002').evidence, 'Unverified')
   assert.equal(row('snap-1938-39').when.text, 'November 1938 to January 1939')
-  assert.equal(row('snap-1938-39').title, 'Between 286 and 814 of 1,986 parcels built')
+  assert.equal(row('snap-1938-39').title, 'From the air, 286 to 814 of 1,986 parcels have a building')
   assert.deepEqual(row('wf-tgh-2024').events, ['evt-9312', 'evt-9313'])
   assert.equal(row('wf-tgh-2024').when.text, '2024')
   assert.equal(row('vlg-bld-0005-1925-08/1926-04-construction').when.text, 'August 1925 to April 1926')
   for (const s of timelineData.suppressed) assert.equal(rows.some((r) => r.id === s.id), false, s.id)
 
-  // Every village-change row is titled exactly as the Village page titles the same change.
+  // Every village-change row is a change the Village page shows. It carries the Village's title, or
+  // the plain one rows.json gives it: by id, or for a year the county's records give.
+  const address = new Map(moments.filter((m) => m.building).map((m) => [m.building, m.title.split(':')[0]]))
   const village = rows.filter((r) => r.source === 'village-changes')
   assert.equal(village.length, 21)
   for (const r of village) {
     const [, building, date] = /^vlg-(bld-\d+)-(\d{4}(?:-\d{2}){0,2}(?:\/\d{4}(?:-\d{2}){0,2})?)-[a-z0-9-]+$/.exec(r.id)!
     const twin = moments.filter((m) => m.kind === 'building' && m.building === building && m.date === date)
-    assert.ok(twin.some((m) => m.title === r.title), `${r.id}: "${r.title}" is not the Village title`)
+    assert.ok(twin.length > 0, `${r.id} is not on the Village page`)
+    const plain = r.id.endsWith('-construction-assessor-year')
+      ? `${address.get(building)} built, by county records`
+      : (inputs.rows.titles as Record<string, string>)[r.id]
+    assert.ok(plain ? r.title === plain : twin.some((m) => m.title === r.title), `${r.id}: "${r.title}" is not its title`)
   }
 })
 
@@ -1127,7 +1185,7 @@ test('the timeline copy follows the house rules', (t) => {
   }
 })
 
-test('How we know shows no research id and none of the register notes to its editors', () => {
+test('View sources shows no research id and none of the register notes to its editors', () => {
   // Every form of research id, written out here rather than taken from the compiler, and the working
   // notes the register's own words carried onto the page before conflicts.json.
   const id = /\b(?:cfl|clm|evt|src|ast|bld|bst|unt|biz|occ|per|plc|org|par|lm|snap)-\d{4,}\b|\bA\d{4}\b/
@@ -1137,26 +1195,29 @@ test('How we know shows no research id and none of the register notes to its edi
     assert.ok(!id.test(text), `${where} names ${text.match(id)?.[0]}: "${text}"`)
     if (notes) assert.ok(!note.test(text), `${where} has the working note "${text.match(note)?.[0]}": "${text}"`)
   }
-  // Each card as the page renders it, How we know included, with the words screen readers hear (alt
+  // Each card as the page renders it, View sources included, with the words screen readers hear (alt
   // text and link names), then its photograph's caption in the viewer.
   const said = (html: string) =>
     [decode(html.replace(/<[^>]*>/g, ' ')), ...[...html.matchAll(/\s(?:alt|aria-label)="([^"]*)"/g)].map((m) => decode(m[1]))].join(' ')
   for (const m of milestones) {
-    const page = renderToStaticMarkup(createElement(Card, { m, first: false, write: false }))
+    const page = renderToStaticMarkup(createElement(Card, { m, first: false }))
     assert.ok(page.includes('data-how-we-know'), m.slug)
     check(m.slug, said(page))
     if (m.photo) check(m.slug + ' in the viewer', said(renderToStaticMarkup(createElement(ViewerCaption, { photo: m.photo }))))
   }
   // The same words in the compiled file, with the rest the page shows from research: the sources
-  // and the rows. How we know names a source by its title; the sources page, which lists the rest of
-  // a source's record, is checked here for ids only.
+  // and the rows. View sources names a source by its title or a plain name for it; the sources page,
+  // which lists the rest of a source's record, is checked here for ids only.
   for (const c of Object.values(timelineData.claims)) check(c.id, c.value)
   for (const c of Object.values(timelineData.conflicts))
     for (const k of ['title', 'sides', 'reason', 'status'] as const) check(`${c.id} ${k}`, c[k])
   for (const s of Object.values(timelineData.sources)) {
     check(`${s.id} title`, s.title)
+    check(`${s.id} name`, sourceName(s.id))
+    for (const d of rules.dashes) assert.ok(!sourceName(s.id).includes(d), `${s.id} is shown with a dash`)
     for (const k of ['creator', 'publisher', 'date', 'repository'] as const) check(`${s.id} ${k}`, s[k], false)
   }
+  for (const id of Object.keys(plainSourceNames)) assert.ok(timelineData.sources[id], `${id} is named, but no card cites it`)
   for (const r of rows) check(r.id, r.title)
   // The two disputes whose register words spoke of an earlier website as "the site" no longer do,
   // and two whose ids came out read as they should.
@@ -1164,9 +1225,12 @@ test('How we know shows no research id and none of the register notes to its edi
     const c = conflictById(id)
     assert.ok(!/\bsite\b/i.test([c.title, c.sides, c.reason, c.status].join(' ')), id)
   }
-  assert.equal(conflictById('cfl-4202').sides, 'Sanborn 1931 sheet 808: "Built 1926". Catalog and Kite-Powell: opened 1927.')
-  assert.match(conflictById('cfl-9404').sides, /^NRHP MPS 64500118 \(Sec\. E pp\. 11, 13\) reports 64 building permits/)
-  assert.match(conflictById('cfl-9404').status, /Building Permit Ledgers\.$/)
+  assert.equal(
+    conflictById('cfl-4202').sides,
+    'The 1931 Sanborn insurance map says “Built 1926”. The library catalog and Kite-Powell say it opened in 1927.',
+  )
+  assert.match(conflictById('cfl-9404').sides, /^The National Register form counts 64 building permits/)
+  assert.equal(conflictById('cfl-9404').status, '')
 })
 
 test('nothing lets a reader submit, suggest, vote on or report a timeline event', () => {

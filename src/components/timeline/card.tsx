@@ -1,6 +1,7 @@
-// Server only. One main card on the island timeline: its photograph (or the figure, the link to
-// the holder, or the photo-wanted panel that stands in for one), the date as the record gives it with
-// its evidence word, the title, one or two sentences, its links, and How we know, closed.
+// Server only. One main card on the island timeline: its photograph (or the chart, or the link to the
+// holder, that stands in for one), the date as the record gives it, the title, one or two sentences,
+// its links, and View sources, closed. How well a thing is known, and any dispute, is said inside
+// View sources and nowhere on the card. A card without a photograph starts at its date.
 //
 // Every date is printed exactly as the data writes it (when.text), never worked out again here.
 // No link on the page prefetches: a reader scrolling past 25 cards would otherwise fetch every story
@@ -13,8 +14,9 @@ import { fullResolution } from '@/components/viewer/full-resolution'
 import {
   claimById,
   conflictById,
-  sourceById,
+  sourceName,
   storyLink,
+  type EvidenceClass,
   type Milestone,
   type MilestonePhoto,
   type TimelineClaim,
@@ -32,11 +34,7 @@ export const machineDate = (w: Pick<When, 'start' | 'either'>) =>
  */
 const named = (text: string, title: string) => `${text}: ${title}`
 
-/**
- * `write`: whether story sharing is open (Resident Stories configured and answering). When it is
- * not, the photo-wanted panel does not link to /stories/write, a page that would only say so.
- */
-export function Card({ m, first, write }: { m: Milestone; first: boolean; write: boolean }) {
+export function Card({ m, first }: { m: Milestone; first: boolean }) {
   const story = storyLink(m)
   return (
     <article
@@ -46,11 +44,9 @@ export function Card({ m, first, write }: { m: Milestone; first: boolean; write:
       className="tmCard"
       aria-labelledby={m.slug + '-title'}
     >
-      <Media m={m} first={first} write={write} />
+      <Media m={m} first={first} />
       <p className="tmDateLine">
         <time dateTime={machineDate(m.when)}>{m.when.text}</time>
-        <span data-evidence>{m.evidence}</span>
-        {m.accountsDiffer && <span data-accounts-differ>Accounts differ</span>}
       </p>
       <h3 id={m.slug + '-title'} tabIndex={-1}>
         {m.title}
@@ -94,13 +90,13 @@ export function Card({ m, first, write }: { m: Milestone; first: boolean; write:
         <Share href={'/timeline#' + m.slug} label={m.title} />
         <Save id={'T:' + m.slug} label={m.title} />
       </div>
-      <HowWeKnow m={m} />
+      <CardSources m={m} />
     </article>
   )
 }
 
-/** The photograph, or what stands in for one. */
-function Media({ m, first, write }: { m: Milestone; first: boolean; write: boolean }) {
+/** The photograph, or what stands in for one. A moment nobody has a photograph of shows nothing. */
+function Media({ m, first }: { m: Milestone; first: boolean }) {
   if (m.photoState === 'photo' && m.photo)
     return (
       <div className="tmMedia" data-photo-state="photo">
@@ -112,7 +108,6 @@ function Media({ m, first, write }: { m: Milestone; first: boolean; write: boole
     return (
       <div className="tmMedia" data-photo-state="figure">
         <figure className="tmFigure">
-          <p className="tmFigureLabel">Figure</p>
           {m.figure.kind === 'buildout-1957' ? (
             <BuildoutBar figure={m.figure} id={id} />
           ) : (
@@ -127,30 +122,14 @@ function Media({ m, first, write }: { m: Milestone; first: boolean; write: boole
     return (
       <div className="tmMedia" data-photo-state="link_out">
         <div className="tmPanel tmLinkOut">
-          <p>Photographs of this are held by {m.linkOut.holder}.</p>
           <a href={m.linkOut.href} rel="noopener noreferrer">
-            See them at {m.linkOut.holder}
+            See photographs of this at {m.linkOut.holder}
             <ArrowUpRight size={16} aria-hidden />
           </a>
         </div>
       </div>
     )
-  return (
-    <div className="tmMedia" data-photo-state="wanted">
-      <div className="tmPanel tmWanted">
-        <p className="tmWantedDate" aria-hidden="true">
-          {m.when.text}
-        </p>
-        {write ? (
-          <Link href="/stories/write" prefetch={false}>
-            We don&apos;t have a photograph of this yet. Do you?
-          </Link>
-        ) : (
-          <p className="tmWantedNote">We don&apos;t have a photograph of this yet.</p>
-        )}
-      </div>
-    </div>
-  )
+  return null
 }
 
 /**
@@ -256,12 +235,25 @@ export function ViewerCaption({ photo }: { photo: MilestonePhoto }) {
   )
 }
 
+/** How well a claim is known, in a reader's words. The data keeps the research class. */
+const standing: Record<EvidenceClass, string | null> = {
+  verified_primary_fact: 'From an original record',
+  corroborated_fact: 'Supported by the sources',
+  interpretation: 'Our reading of the sources',
+  estimate: 'An estimate',
+  community_recollection: 'A resident’s memory',
+  unverified_assertion: 'As reported',
+  speculation: 'A theory',
+  unknown: null,
+}
+
 function Claim({ c }: { c: TimelineClaim }) {
+  const known = standing[c.evidence_class]
   return (
     <li className="tmClaim">
       <p className="tmClaimValue">{c.value}</p>
       <p className="tmClaimMeta">
-        <span className="tmClaimEvidence">{c.evidence}</span>
+        {known && <span className="tmClaimEvidence">{known}</span>}
         {c.sources.length > 0 && (
           <span>
             {c.sources.length === 1 ? 'Source: ' : 'Sources: '}
@@ -269,7 +261,7 @@ function Claim({ c }: { c: TimelineClaim }) {
               <span key={id}>
                 {i > 0 && '; '}
                 <Link href={'/sources#' + id} prefetch={false}>
-                  {sourceById(id).title}
+                  {sourceName(id)}
                 </Link>
               </span>
             ))}
@@ -281,14 +273,13 @@ function Claim({ c }: { c: TimelineClaim }) {
 }
 
 /**
- * How we know, closed until opened: the claims the card's words rest on with their sources, any
- * dispute with both accounts and its status, and the photograph's or figure's full record. The
- * disputes are the ones the card shows (marked Accounts differ), then the ones it waives: each of
- * those carries a claim the card quotes, so its other accounts are here too, with the reason the
- * card is not marked. A dispute's words are the editors' public wording where they gave one, and a
- * field that wording leaves empty shows nothing rather than an empty line or a bare "Status:".
+ * View sources, closed until opened: the claims the card's words rest on with their sources, any
+ * dispute with every account of it, and the photograph's or chart's full record. The disputes are the
+ * ones the card shows, then the ones it waives (data-waived): each of those carries a claim the card
+ * quotes, so its other accounts are here too. A dispute's words are the editors' public wording where
+ * they gave one, and a field that wording leaves empty shows nothing.
  */
-function HowWeKnow({ m }: { m: Milestone }) {
+function CardSources({ m }: { m: Milestone }) {
   const shown = new Set(m.claims)
   const disputes = [
     ...m.conflicts.map((id) => ({ id, waived: null as string | null })),
@@ -304,10 +295,10 @@ function HowWeKnow({ m }: { m: Milestone }) {
     return { c, waived, more: more.map(claimById) }
   })
   return (
-    <details data-how-we-know className="tmKnow">
-      <summary>How we know</summary>
+    <details data-how-we-know data-evidence={m.evidence} className="tmKnow">
+      <summary aria-label={named('View sources', m.title)}>View sources</summary>
       <div className="tmKnowBody">
-        <h4>What the record says</h4>
+        <h4>What the sources say</h4>
         <ul className="tmClaims">
           {m.claims.map((id) => (
             <Claim key={id} c={claimById(id)} />
@@ -315,18 +306,18 @@ function HowWeKnow({ m }: { m: Milestone }) {
         </ul>
         {conflicts.length > 0 && (
           <>
-            <h4>Where accounts differ</h4>
+            <h4 data-accounts-differ={m.accountsDiffer ? '' : undefined}>Where accounts differ</h4>
             {conflicts.map(({ c, waived, more }) => (
-              <div className="tmConflict" key={c.id} data-conflict={c.id}>
+              <div
+                className="tmConflict"
+                key={c.id}
+                data-conflict={c.id}
+                data-waived={waived ? '' : undefined}
+              >
                 {c.title && <p className="tmConflictTitle">{c.title}</p>}
                 {c.sides && <p>{c.sides}</p>}
                 {c.reason && <p>{c.reason}</p>}
-                {c.status && <p className="tmConflictStatus">Status: {c.status}</p>}
-                {waived && (
-                  <p className="tmConflictStatus" data-waived>
-                    Not marked “Accounts differ” on this card: {waived}
-                  </p>
-                )}
+                {c.status && <p>{c.status}</p>}
                 {more.length > 0 && (
                   <ul className="tmClaims">
                     {more.map((claim) => (
@@ -368,7 +359,7 @@ function HowWeKnow({ m }: { m: Milestone }) {
         )}
         {m.figure && (
           <>
-            <h4>The figure</h4>
+            <h4>The chart</h4>
             <div className="tmRecord">
               <p>{m.figure.caption}</p>
             </div>

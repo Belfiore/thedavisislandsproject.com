@@ -140,7 +140,7 @@ function itemsByEra(memories: Memories) {
       rank: 0,
       node: (
         <li key={m.slug} className="tmCardItem">
-          <Card m={m} first={i === 0} write={memories.available} />
+          <Card m={m} first={i === 0} />
         </li>
       ),
     }),

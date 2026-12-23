@@ -3,14 +3,17 @@
 //
 // Reads, never writes: every research catalog (claims, events, sources, assets), the conflict
 // register research/reports/conflicts.md, the editorial inputs in src/content/timeline/
-// (milestones.json, eras.json and conflicts.json from the editors, rows.json and copy-rules.json) and
+// (milestones.json, eras.json, conflicts.json and claims.json from the editors, rows.json and
+// copy-rules.json) and
 // the compiled content of the other pages (see loadInputs). Writes only
 // src/content/timeline.generated.json and src/content/timeline-index.generated.json. Runs last in
 // `npm run catalog`.
 //
-// How we know quotes research to readers, so the register's working notes and research ids stay
+// View sources quotes research to readers, so the register's working notes and research ids stay
 // behind: conflicts.json words an entry for readers where the register's words are notes to the
-// researchers, and withoutIds takes the ids out of the rest.
+// researchers, claims.json does the same for a claim, `titles` in rows.json for a row, and withoutIds
+// takes the ids out of the rest. New words for a claim or a row may hold no number that research does
+// not give.
 //
 // It stops the build, naming the record, when a card cites a missing or regraded claim, dates itself
 // differently from its first event, sits in the wrong era, shows a photograph whose rights are not
@@ -236,7 +239,7 @@ export function cleanTitle(title) {
   return out
 }
 /**
- * Register or claim text as How we know shows it, without the research ids that point researchers to
+ * Register or claim text as View sources shows it, without the research ids that point researchers to
  * their records. In a parenthetical that names an id, the pieces between semicolons, then between
  * commas, that name one go and the others stay, so "(ast-0037, ast-0038; identification by massing,
  * interpretation)" keeps "(identification by massing, interpretation)"; a parenthetical left with
@@ -378,6 +381,43 @@ function checkWording(wording, conflictIds, rules) {
   return wording
 }
 
+// ---- Plain words for claims and rows ---------------------------------------------------------------
+/**
+ * The numbers in new words that the record behind them does not give. `notes` explains a number the
+ * record writes another way (00:42 as 12:42).
+ */
+function strayNumbers(text, known, notes = {}) {
+  const have = new Set()
+  for (const k of known)
+    for (const t of allNumbers(String(k ?? ''))) {
+      have.add(t)
+      if (t.includes('.')) have.add(String(Number(t)))
+    }
+  return numberTokens(text).filter((t) => !have.has(t) && !have.has(String(Number(t))) && !Object.hasOwn(notes, t))
+}
+/**
+ * The editors' plain words for a claim View sources quotes (src/content/timeline/claims.json), keyed
+ * by claim id: `words`, and `number_notes` for a number the claim writes another way. The claim's own
+ * value, class and sources stay in research, and the cards' checks read those. Stops on a claim no
+ * card shows, on words that break the copy rules and on a number the claim does not give.
+ */
+function checkClaimWords(wording, claimIds, ctx) {
+  const fail = (message) => {
+    throw new Error('Timeline claims.json: ' + message)
+  }
+  if (!wording || typeof wording !== 'object' || Array.isArray(wording)) fail('must be an object keyed by claim id')
+  for (const [id, entry] of Object.entries(wording)) {
+    if (!claimIds.has(id)) fail(`${id} is worded, but no card shows it; remove the stale entry`)
+    for (const k of Object.keys(entry ?? {})) if (!['words', 'number_notes'].includes(k)) fail(`${id} has unknown field ${k}`)
+    if (typeof entry?.words !== 'string' || !entry.words.trim()) fail(`${id} needs words`)
+    const hits = bannedHits(entry.words, ctx.rules)
+    if (hits.length) fail(`${id} uses ${hits.join(', ')}`)
+    const stray = strayNumbers(entry.words, [ctx.claims.get(id).value], entry.number_notes)
+    if (stray.length) fail(`${id} gives ${stray.join(', ')}, which the claim does not (number_notes can explain it)`)
+  }
+  return wording
+}
+
 // ---- Dates against events --------------------------------------------------------------------------
 const COARSER = ['day', 'month', 'year', 'decade']
 /**
@@ -401,7 +441,7 @@ const landmarkList = (index) => (Array.isArray(index) ? index : index.landmarks)
 export function contextOf(inputs) {
   const { research, compiled } = inputs
   const conflicts = parseRegister(inputs.register)
-  // A conflict's members (the sides How we know shows) are the claims its entry lists, then, in id
+  // A conflict's members (the sides View sources shows) are the claims its entry lists, then, in id
   // order, every claim whose own conflict_refs name it.
   const referring = new Map()
   for (const [id, claim] of research.claims)
@@ -629,7 +669,8 @@ export function checkMilestone(m, ctx) {
         title: credit.title ?? null,
       },
       archive: library && ctx.archiveIds.has(library) ? '/archive/' + library : null,
-      dateNote: dateNoteOf(asset),
+      // The editors' plain words for the photograph's date, else the research note.
+      dateNote: p.date_note ?? dateNoteOf(asset),
     }
   }
 
@@ -647,6 +688,7 @@ export function checkMilestone(m, ctx) {
     ['text', m.text],
     ['photo alt', m.photo?.alt],
     ['photo caption', m.photo?.caption],
+    ['photo date_note', m.photo?.date_note],
     ['figure caption', m.figure?.caption],
     ['figure alt', m.figure?.alt],
     ['link-out holder', m.link_out?.holder],
@@ -1074,7 +1116,11 @@ function buildRows(inputs, ctx, milestones) {
       id,
       category: vc.category,
       when: whenOf(date.start, date.end, date.precision),
-      title: villageTitle(c, buildings.get(c.building)?.address ?? 'Davis Islands Coliseum'),
+      // An assessor's year is the only date for most of these buildings, so the row says whose it is.
+      title:
+        c.type === 'construction (assessor year)'
+          ? `${buildings.get(c.building).address} ${vc.assessorYear}`
+          : villageTitle(c, buildings.get(c.building)?.address ?? 'Davis Islands Coliseum'),
       evidence_class: c.evidence_class,
       evidence: evidenceText[c.evidence_class],
       href: '/village?year=' + date.start.slice(0, 4),
@@ -1113,7 +1159,7 @@ function buildRows(inputs, ctx, milestones) {
       id: snap.id,
       category: bo.category,
       when: whenOf(date.start, date.end, date.precision),
-      title: `Between ${fmt(c.built)} and ${fmt(c.built + c.unclear)} of ${fmt(total)} parcels built`,
+      title: `From the air, ${fmt(c.built)} to ${fmt(c.built + c.unclear)} of ${fmt(total)} parcels have a building`,
       evidence_class: snap.claim.evidence_class,
       evidence: evidenceText[snap.claim.evidence_class],
       href: '/explore?year=' + date.start.slice(0, 4),
@@ -1216,6 +1262,26 @@ function buildRows(inputs, ctx, milestones) {
   for (const r of rows) {
     if (ids.has(r.id)) fail(`row id ${r.id} repeats`)
     ids.add(r.id)
+  }
+
+  // Plain titles for rows whose published title is written for researchers. Research keeps its own
+  // title, and every number in the new one must be in that title, in the row's date or in a claim of
+  // its events.
+  for (const [id, title] of Object.entries(cfg.titles)) {
+    const row = rows.find((r) => r.id === id)
+    if (!row) fail(`titles words ${id}, which is no row`)
+    if (typeof title !== 'string' || !title.trim()) fail(`the title of ${id} is empty`)
+    const hits = bannedHits(title, ctx.rules)
+    if (hits.length) fail(`the title of ${id} uses ${hits.join(', ')}`)
+    const events = row.events.map((e) => ctx.events.get(e))
+    const known = [
+      row.title,
+      row.when.text,
+      ...events.flatMap((e) => [e.title, ...(e.claim_refs ?? []).map((c) => ctx.claims.get(c)?.value)]),
+    ]
+    const stray = strayNumbers(title, known)
+    if (stray.length) fail(`the title of ${id} gives ${stray.join(', ')}, which its record does not`)
+    row.title = title
   }
 
   // Thumbnails, only for rows that show the event itself, only with a known size.
@@ -1353,8 +1419,8 @@ function assertNoResidentStories(value, path = '$') {
 // ---- No research id on the page --------------------------------------------------------------------
 /**
  * Every piece of text the page shows from the compiled file, with where it is: each card's words, its
- * photograph's and figure's (the research's date note among them), the claims and disputes How we
- * know quotes, the sources they cite (listed on the sources page too), the rows and the eras. Ids,
+ * photograph's and figure's (the research's date note among them), the claims and disputes View
+ * sources quotes, the sources they cite (listed on the sources page too), the rows and the eras. Ids,
  * links and the lists the page never shows (held, intake, suppressed) are not text a reader sees.
  */
 function shownText(generated) {
@@ -1413,8 +1479,8 @@ export function compileTimeline(inputs) {
   const { rows, suppressed, held, intake, thumbs } = buildRows(inputs, ctx, milestones)
   if (rows.some((r) => r.category === 'memories')) throw new Error('Timeline rows: memories are never compiled')
 
-  // How we know: the cited claims, the conflicts the cards show and their members, and their sources.
-  // A conflict a card waives is in How we know too, with all its sides: the card quotes one of them
+  // View sources: the cited claims, the conflicts the cards show and their members, and their sources.
+  // A conflict a card waives is in View sources too, with all its sides: the card quotes one of them
   // (a waiver needs a cited claim that carries the conflict), and a reader who sees one account of a
   // dispute sees the others. Only the Accounts differ mark stays off.
   const claimIds = new Set(milestones.flatMap((m) => m.claims))
@@ -1422,6 +1488,7 @@ export function compileTimeline(inputs) {
   // A side that rests on a private source is left out, as the owner's decision that closed cfl-0040.
   for (const id of conflictIds)
     for (const member of ctx.conflicts.get(id).members) if (!isPrivateClaim(ctx.claims.get(member), ctx)) claimIds.add(member)
+  const plain = checkClaimWords(inputs.claimWords, claimIds, ctx)
   const claims = {}
   const sourceIds = new Set()
   for (const id of [...claimIds].sort()) {
@@ -1433,8 +1500,9 @@ export function compileTimeline(inputs) {
       assert.ok(ctx.sources.has(s), `Claim ${id} cites unknown source ${s}`)
       sourceIds.add(s)
     }
-    // The claim's words without research ids. The cards' number check read the research's own words.
-    const value = withoutIds(String(c.value ?? ''))
+    // The editors' plain words for the claim, else its own without research ids. The cards' number
+    // check read the research's own words.
+    const value = Object.hasOwn(plain, id) ? plain[id].words : withoutIds(String(c.value ?? ''))
     claims[id] = { id, value, evidence_class: c.evidence_class, evidence: evidenceText[c.evidence_class], sources }
   }
   // A dispute in the editors' public wording where conflicts.json gives one, field by field, else in
@@ -1468,7 +1536,7 @@ export function compileTimeline(inputs) {
   const firstYear = Number(milestones[0].when.start.slice(0, 4))
   const intro = {
     h1: `Davis Islands, ${firstYear} to today`,
-    lede: `The island's story in ${milestones.length} moments, from two small islands in Hillsborough Bay to today.`,
+    lede: `The ${milestones.length} main events on the island, from the two small islands that were here first to the repairs after Hurricane Helene.`,
   }
   for (const text of Object.values(intro)) {
     const hits = bannedHits(text, ctx.rules)
@@ -1548,6 +1616,8 @@ export function loadInputs() {
     copyRules: read('src/content/timeline/copy-rules.json'),
     // The public wording of register entries (checkWording); the register itself is `register`.
     conflicts: read('src/content/timeline/conflicts.json'),
+    // Plain words for claims written in a researcher's shorthand (checkClaimWords).
+    claimWords: read('src/content/timeline/claims.json'),
     research: {
       claims: everything('claims'),
       events: everything('events'),

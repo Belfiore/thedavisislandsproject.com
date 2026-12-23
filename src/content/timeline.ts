@@ -98,11 +98,11 @@ export type Milestone = {
   text: string
   claims: string[]
   evidence_class: EvidenceClass
-  /** The evidence word, from the most cautious cited claim. */
+  /** The evidence word, from the most cautious cited claim. Kept as data; the card does not print it. */
   evidence: string
   /** True when a conflict the card shows is still open. */
   accountsDiffer: boolean
-  /** The conflicts the card shows in How we know, in order. */
+  /** The conflicts the card shows in View sources, in order. */
   conflicts: string[]
   waived: { id: string; reason: string }[]
   photoState: 'photo' | 'figure' | 'link_out' | 'wanted'
@@ -194,6 +194,76 @@ function required<T>(map: Record<string, T>, id: string, kind: string): T {
 export const claimById = (id: string) => required(timelineData.claims, id, 'claim')
 export const conflictById = (id: string) => required(timelineData.conflicts, id, 'conflict')
 export const sourceById = (id: string) => required(timelineData.sources, id, 'source')
+
+/**
+ * The name a reader would know a source by, where the register's title is written for researchers
+ * (layer names, item numbers, what was examined). The sources page keeps the register's own title.
+ */
+export const plainSourceNames: Record<string, string> = {
+  'src-0009': 'Davis Islands Reaches Historic Milestone, Davis Islands Civic Association, 2004',
+  'src-0011': 'Mediterranean Revival Style Buildings of Davis Islands, National Register form',
+  'src-0012': 'Bay Isle Commercial Building, National Register form',
+  'src-0013': 'State ex rel. Buford v. City of Tampa, Florida Supreme Court, 1924',
+  'src-0020': 'Burgert Brothers Photographic Collection',
+  'src-0027': 'Life on Davis Islands, November 2, 1927',
+  'src-0028': 'City of Tampa building permit ledgers, 1925 to 1932',
+  'src-0031': 'City of Tampa web page on Davis Islands',
+  'src-0095': 'Hillsborough County parcel records, 2026',
+  'src-0099': 'Gandy Photograph Collection',
+  'src-0188': 'Raised on Davis Island, a public Facebook group',
+  'src-0196': 'Davis Islands Coliseum Bowling Demolition, Tampa, photograph, University of South Florida',
+  'src-11001': 'Davis Islands Vintage Photos, Old Tampa Photos',
+  'src-11022': 'Crash of McDonnell Douglas F-4C Phantom II on Davis Islands, Old Tampa Photos',
+  'src-11033': 'McDonnell Douglas F-4C Phantom II crash on Davis Islands, Old Tampa Photos',
+  'src-12001': 'Life on Davis Islands, November 2, 1927',
+  'src-1201': 'Tropical Cyclone Report: Hurricane Helene',
+  'src-12015': 'Davis Islands and the Depression, by Rodney Kite-Powell',
+  'src-12019': 'History of Tampa General Hospital, the hospital’s own timeline',
+  'src-1206': 'Atlantic hurricane database, 1851 to 2025',
+  'src-1207': 'NOAA tide gauge records for Tampa Bay',
+  'src-1213': 'Hillsborough County permit records',
+  'src-1219': 'City of Tampa Vulnerability Assessment Report, 2025',
+  'src-13007': 'D. P. Davis Drowns on Way to Europe, The Evening Star, October 13, 1926',
+  'src-13008': 'Ship reports on D. P. Davis, The Washington Times, October 14, 1926',
+  'src-13101': 'Travel article on Tampa, The Evening Star, October 21, 1925',
+  'src-13102': 'Few Realize How Florida Is Growing, The Evening Star, November 1, 1925',
+  'src-13103': 'Article on D. P. Davis, The Washington Times, December 10, 1925',
+  'src-2201': 'In Search of David Paul Davis, master’s thesis by Rodney Kite-Powell, 2003',
+  'src-2206': 'From Grocery Clerk to Millionaire Developer, Suniland magazine, February 1925',
+  'src-2207': 'Burgert Brothers photographs of the Davis sales office, 1924 to 1926',
+  'src-2208': 'Burgert Brothers photographs of the Davis office and buses',
+  'src-2209': 'Hurst v. D. P. Davis Properties, U.S. Court of Appeals, 1934',
+  'src-4201': 'Aerial photographs of Hillsborough County, 1957, University of Florida',
+  'src-4208': 'U.S. Geological Survey maps of Tampa, 1944 and 1947',
+  'src-4212': 'Sanborn insurance maps of Tampa, 1931',
+  'src-9301': 'History of Tampa General Hospital, the hospital’s own timeline',
+  'src-9302': 'Tampa General Hospital page on the Taneja Tower',
+  'src-9309': 'Peter O. Knight Airport Administration Building, photograph, March 3, 1938',
+  'src-9420': 'Report on the Historic Preservation Commission meeting of July 2025',
+  'src-9421': 'City of Tampa building outlines and addresses',
+  'src-9501': 'Palace of Florence Apartments, National Register form',
+  'src-9504': 'The Davis Islands Coliseum, Tampa Bay History Center essay',
+  'src-9506': 'The Davis Islands Swimming Pool, Tampa Bay History Center essay',
+  'src-9508': 'The Davis Islands Bridge, the Mirasol and the Tennis Courts, Davis Islands Civic Association',
+  'src-9513': 'The Coliseum and the Tennis Club, Old Tampa Photos',
+  'src-9514': 'Burgert Brothers photographs of Davis Islands landmarks',
+  'src-9515': 'Hillsborough County parcel records, 2026',
+  'src-9516': 'City of Tampa list of historic designations',
+  'src-9901': 'State ex rel. Buford v. City of Tampa, Florida Supreme Court, 1924',
+  'src-9902': 'Hurst v. D. P. Davis Properties, U.S. Court of Appeals, 1934',
+  'src-9906': 'Photographs of 1920s buildings on Davis Islands, Wikimedia Commons',
+  'src-9907': 'The Majestic leaving Southampton, September 2, 1925, photograph by Agence Rol',
+  'src-9908': 'Our measurements of the old charts',
+  'src-9909': 'U.S. consumer price index, 1924 to 2026',
+  'src-9910': 'City and real estate web pages that give 875 acres',
+}
+/** A source's name in View sources: the plain one, else the register's title without its dashes. */
+export function sourceName(id: string): string {
+  const { title } = sourceById(id)
+  const house = /^(House at .+) \(National Register/.exec(title)
+  if (house) return house[1] + ', National Register form'
+  return plainSourceNames[id] ?? title.replace(/\s+[\u2013\u2014]\s+/g, ': ')
+}
 export const milestoneBySlug = (slug: string) => milestones.find((m) => m.slug === slug)
 
 /** The era a padded date falls in: start inclusive, end exclusive. */
