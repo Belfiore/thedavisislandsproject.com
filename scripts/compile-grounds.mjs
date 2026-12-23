@@ -7,7 +7,7 @@
 import assert from 'node:assert/strict'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { ShapeUtils, Vector2 } from 'three'
-import { inside, parked } from './parked.mjs'
+import { chance, inside, parked } from './parked.mjs'
 import { planted } from './planted.mjs'
 import { bedded } from './bedded.mjs'
 
@@ -97,6 +97,23 @@ for (const [row, fine] of both('stalls', 'line')) {
   const p = flat(row.line, fine)
   if (p.length === 4) lines.set(c, [...(lines.get(c) ?? []), p])
 }
+/** The bays painted on the roofs of parking decks: where a line runs and how high it lies at either end, in tenths of a decimetre. Between two level ones a car may stand, as dressing. */
+const decks = (byHand?.decks ?? []).map((row) => {
+  vouched(row, 'deck')
+  const p = []
+  const held = []
+  row.bays.forEach((bay, i) => {
+    const [x0, z0, x1, z1] = flat(bay.line, 10)
+    p.push(x0, z0, Math.round(bay.up[0] * 100) / 10, x1, z1, Math.round(bay.up[1] * 100) / 10)
+    const next = row.bays[i + 1]
+    if (next?.row !== bay.row || next.up[0] !== bay.up[1] || bay.up[0] !== bay.up[1]) return
+    const [x2, z2, x3, z3] = flat(next.line, 10)
+    const [x, z] = [(x0 + x1 + x2 + x3) / 4, (z0 + z1 + z2 + z3) / 4].map(Math.round)
+    if (chance(x, z, 21) > 0.4) return
+    held.push(x, z, Math.round((Math.atan2(x1 - x0, z0 - z1) * 180) / Math.PI + (chance(x, z, 22) < 0.8 ? 180 : 0) + 360) % 360, Math.floor(chance(x, z, 23) * 2.4), Math.floor(chance(x, z, 24) * 100), Math.round(bay.up[0] * 10))
+  })
+  return { c: hex(row.color, row.id), p, ...(held.length ? { cars: held } : {}) }
+})
 /** The planted and mulched places round the houses, where they were traced. */
 const beds = (byHand?.beds ?? []).flatMap((row) => {
   vouched(row, 'bed')
@@ -230,6 +247,7 @@ const out = {
   paving: kept(paving, 'pieces of paving'),
   pools: kept(pools, 'pools'),
   stalls: [...lines].map(([c, p]) => ({ c, p })),
+  ...(decks.length ? { decks } : {}),
   ...(lawns ? { lawns } : {}),
   barriers,
   docks,
@@ -244,5 +262,5 @@ const out = {
 writeFileSync('src/content/grounds.generated.json', JSON.stringify(out) + '\n')
 console.log(`Grounds · ${out.roads.length} carriageways · ${kerbs.length} curbs · ${walks.length} sidewalks · ${marks.reduce((n, m) => n + m.p.length / 5, 0)} painted strokes · ${arrows.length} arrows · ${out.paving.length} pieces of paving · ${out.pools.length} pools, ${out.pools.filter((p) => p.g).length} caged · ${barriers.length} fences, walls and hedges · ${docks.length} docks · ${cars.length / 5} cars in the drives`)
 console.log(`Beds · ${planting.strips.length} strips along the fronts of houses, ${planting.shrubs.length} shrubs in them`)
-if (areas.length) console.log(`By hand · ${areas.length} places · ${byHand.paving.length} pieces of paving, ${byHand.pools.length} pools, ${byHand.stalls.length} painted lines · ${beds.length} beds with ${bushes.length} shrubs`)
+if (areas.length) console.log(`By hand · ${areas.length} places · ${byHand.paving.length} pieces of paving, ${byHand.pools.length} pools, ${byHand.stalls.length} painted lines, ${decks.reduce((n, d) => n + d.p.length / 6, 0)} more on the roof of a parking deck · ${beds.length} beds with ${bushes.length} shrubs`)
 console.log(`Lines · ${lamps.reduce((n, l) => n + l.p.length / 4, 0)} street lamps · ${poles.length / 5} utility poles · ${wires.length / 7} spans`)

@@ -41,6 +41,8 @@ export type Grounds = {
   traced?: Flat[]
   /** Painted lines: [east, south, east, south] in decimetres, by colour. */
   stalls: { c: string; p: Flat[] }[]
+  /** The bays painted on the roofs of parking decks, six figures a line: east, south and height over the ground of either end, in decimetres. `cars` are dressing, as those in the drives, with the height they stand at last. */
+  decks?: { c: string; p: number[]; cars?: number[] }[]
   /** The colour of the grass, read off the aerial a cell at a time. Cells run east and then south; `tones` is three characters each, one a channel in 64 steps from "0", or three dots where no grass was read. */
   lawns?: { west: number; north: number; size: number; across: number; down: number; tones: string }
   barriers: Barrier[]

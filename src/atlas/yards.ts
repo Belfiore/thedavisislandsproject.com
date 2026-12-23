@@ -493,6 +493,20 @@ export function yards(data: Grounds) {
   }
   for (const { c, p } of data.stalls)
     for (const [x0, z0, x1, z1] of p) lie(seat([x0, z0])).ribbon([[x0 / 10, z0 / 10], [x1 / 10, z1 / 10]], 0.11, 0.6, c)
+  // A hand over the roof the lidar measured, which rises and falls by as much.
+  for (const { c, p, cars = [] } of data.decks ?? []) {
+    for (let i = 0; i + 5 < p.length; i += 6) {
+      const [x0, z0, h0, x1, z1, h1] = p.slice(i, i + 6).map((v) => v / 10)
+      const long = Math.hypot(x1 - x0, z1 - z0)
+      const [ax, az] = [((z1 - z0) / long) * 0.06, (-(x1 - x0) / long) * 0.06]
+      const [low, high] = [lawn + h0 + 0.08, lawn + h1 + 0.08]
+      up(seat([p[i], p[i + 1]])).frame.quad([x0 - ax, low, z0 - az], [x1 - ax, high, z1 - az], [x1 + ax, high, z1 + az], [x0 + ax, low, z0 + az], c)
+    }
+    for (let i = 0; i + 5 < cars.length; i += 6) {
+      const { frame } = up(seat([cars[i], cars[i + 1]]))
+      standCar((a, b, d, hex) => frame.tri(a, b, d, hex), cars[i] / 10, cars[i + 1] / 10, lawn + cars[i + 5] / 10 + 0.05, cars[i + 2], cars[i + 3], paintOf(cars[i + 4]))
+    }
+  }
   for (const b of data.barriers) if (b.k !== 'hedge' && b.k !== 'seawall' && b.p.length >= 4) stand(up(seat(b.p)).frame, up(seat(b.p)).panels, b)
 
   for (let i = 0, cars = data.cars ?? []; i + 4 < cars.length; i += 5) {

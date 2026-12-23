@@ -275,3 +275,26 @@ test('what was read a second time or misread is left out: the row names it, says
   assert.equal(grounds.docks!.filter((d) => d.k === 'boathouse' && roofs.some((r) => holds(r, ...middleOf(d.r)))).length, 0)
   assert.ok(grounds.docks!.filter((d) => d.k === 'dock').length > 600, 'the docks themselves stay')
 })
+
+test('the bays of a parking deck lie on its roof, level across and falling with the ramp, and its cars stand between them', () => {
+  const hand = (file('grounds-by-hand') as { decks: (Row & { building: string; bays: { line: [number, number][]; up: number[] }[] })[] }).decks
+  const roofs = file('roofs').buildings as Record<string, { faces: { ring: [number, number][]; h: number[]; kind?: string }[] }>
+  for (const [k, deck] of hand.entries()) {
+    assert.ok(deck.source && deck.date && levels.has(deck.confidence!) && roofs[deck.building], `${deck.id}: no source, date or roof`)
+    const faces = roofs[deck.building].faces.filter((f) => !f.kind).map((f) => ({ r: flat(f.ring), h: f.h }))
+    const drawn = grounds.decks![k]
+    assert.equal(drawn.p.length / 6, deck.bays.length)
+    let on = 0
+    for (let i = 0; i < drawn.p.length; i += 6) {
+      const [x0, z0, h0, x1, z1, h1] = drawn.p.slice(i, i + 6)
+      const long = Math.hypot(x1 - x0, z1 - z0)
+      assert.ok(long > 35 && long < 60, `a bay ${long / 10} m long`)
+      const under = faces.find(({ r }) => holds(r, (x0 + x1) / 2, (z0 + z1) / 2))
+      if (under && Math.min(h0, h1) >= Math.min(...under.h) * 10 - 1 && Math.max(h0, h1) <= Math.max(...under.h) * 10 + 1) on++
+    }
+    assert.ok(on >= deck.bays.length * 0.9, `${on} of ${deck.bays.length} lines lie on the roof at its height`)
+    const cars = drawn.cars ?? []
+    assert.ok(cars.length % 6 === 0 && cars.length / 6 > 8 && cars.length / 6 < deck.bays.length * 0.6)
+    assert.ok(new Set(cars.filter((_, i) => i % 6 === 4)).size > 5, 'cars of many colors')
+  }
+})

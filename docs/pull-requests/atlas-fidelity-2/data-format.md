@@ -176,6 +176,9 @@ the planted and mulched places round the houses. They lie on no paving, pool, st
   so, 0.4 to 1.1 m high, as dressing.
 - The court of Villa de Leon and the medallion before its gate are not here. They are drawn with the building.
 
+- `decks`: the bays painted on the roof of a parking deck, `{"id", "building", "color", "bays": [{"row", "line", "up"}]}`. `up` is the
+  height of a line's two ends above the ground beside the building, read off the roof the lidar has there. The cars on the
+  deck are dressing, as in the drives.
 - `misread`: rows of the other files that are left out, each with `why`: what the building's own model already draws, and what the
   photographs show to be something else. `plants` corrects the kind of a single tree.
 
