@@ -97,7 +97,7 @@ const rows = (name) => {
 // The streets: the carriageway as outlines, and the curbs and sidewalks along it as lines.
 const roads = rows('roads').flatMap((row) => {
   const r = ring(row.ring)
-  const holes = (row.holes ?? []).map(ring).filter((h) => h.length >= 6)
+  const holes = (row.holes ?? []).map((r) => ring(r)).filter((h) => h.length >= 6)
   return r.length < 6 ? [] : [{ c: hex(row.color ?? '#8f8a80', 'road'), s: row.surface ?? 'asphalt', r, ...(holes.length ? { h: holes } : {}) }]
 })
 const kerbs = rows('kerbs').map((row) => flat(row.line)).filter((p) => p.length >= 4)

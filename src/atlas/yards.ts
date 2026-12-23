@@ -503,8 +503,8 @@ export function yards(data: Grounds) {
   let near = false
   return {
     group,
-    /** The outlines of all of it, in scene metres: nothing is planted on them. */
-    covered: [...data.paving.filter((p) => p.s !== 'turf').map((p) => open(p.r)), ...data.pools.map((p) => inward(open(p.r), -0.4))],
+    /** The outlines of all of it, in scene metres: nothing is planted on them by rule, nor in the places whose beds were traced. */
+    covered: [...(data.traced ?? []).map(open), ...data.paving.filter((p) => p.s !== 'turf').map((p) => open(p.r)), ...data.pools.map((p) => inward(open(p.r), -0.4))],
     /** Fences, walls and cages are thinner than a pixel over a wide view, and are drawn only in a close one. True when that changed. */
     detail(close: boolean) {
       if (close === near) return false
