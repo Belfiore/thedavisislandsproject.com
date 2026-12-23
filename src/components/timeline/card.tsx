@@ -6,6 +6,7 @@
 // Every date is printed exactly as the data writes it (when.text), never worked out again here.
 // No link on the page prefetches: a reader scrolling past 25 cards would otherwise fetch every story
 // page, with its photographs, before choosing one.
+import { standing } from '@/content/standing'
 import Link from 'next/link'
 import { Archive, ArrowRight, ArrowUpRight, BookOpen, MapPin } from 'lucide-react'
 import { Save } from '@/components/bookmark'
@@ -16,7 +17,6 @@ import {
   conflictById,
   sourceName,
   storyLink,
-  type EvidenceClass,
   type Milestone,
   type MilestonePhoto,
   type TimelineClaim,
@@ -235,17 +235,6 @@ export function ViewerCaption({ photo }: { photo: MilestonePhoto }) {
   )
 }
 
-/** How well a claim is known, in a reader's words. The data keeps the research class. */
-const standing: Record<EvidenceClass, string | null> = {
-  verified_primary_fact: 'From an original record',
-  corroborated_fact: 'Supported by the sources',
-  interpretation: 'Our reading of the sources',
-  estimate: 'An estimate',
-  community_recollection: 'A resident’s memory',
-  unverified_assertion: 'As reported',
-  speculation: 'A theory',
-  unknown: null,
-}
 
 function Claim({ c }: { c: TimelineClaim }) {
   const known = standing[c.evidence_class]

@@ -117,6 +117,7 @@ export default async function ArchiveItem(props: Props) {
           {item.assetId}.
         </p>
         <Evidence
+          plain
           id={
             item.claimId === 'clm-0099' || item.claimId === 'clm-0106'
               ? 'cfl-0011'

@@ -1475,7 +1475,6 @@ dialog::backdrop {
 }
 .businessRecord .businessSite,
 .sightings,
-.recordCodes,
 .unitRow {
   font: 400 15px/1.6 var(--sans);
   color: var(--muted);
@@ -1531,10 +1530,6 @@ dialog::backdrop {
 .commercial .businessRecord > div > p + .statement {
   border-top: 1px solid var(--line);
   padding-top: 16px;
-}
-.recordCodes {
-  font-size: 12px;
-  letter-spacing: 0.045em;
 }
 .villageSnapshot .businessRecord h3 {
   font-size: 23px;

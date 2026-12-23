@@ -25,6 +25,7 @@ import media from '../src/content/storyMedia.generated.json'
 import { essays } from '../src/content/essays'
 import { stories } from '../src/content/stories'
 import spatial from '../src/content/spatial.generated.json'
+import { standing, type Standing } from '../src/content/standing'
 
 const labels: Record<string, string> = {
   verified_primary_fact: '',
@@ -47,11 +48,13 @@ const allSources = records('sources') as {
   id: string
   url?: string
 }[]
-function audit(html: string) {
+/** `plain`: outside the stories, the label is in a reader's words and the claim's number is not printed. */
+function audit(html: string, plain = false) {
+  if (plain) assert.doesNotMatch(html.replace(/<[^>]+>/g, '\n'), /\b(?:clm|cfl|occ|biz|bld)-\d+|Unverified/, 'A research code or grade is printed')
   const parts = html
     .split('class="statement"')
     .slice(1)
-    .map((p) => p.split('<small class="claimKey">')[0])
+    .map((p) => (plain ? p.slice(0, p.indexOf('</span>', p.indexOf('class="sourceLinks"'))) : p.split('<small class="claimKey">')[0]))
   assert.equal(
     parts.length,
     html.split('class="factText"').length - 1,
@@ -74,7 +77,7 @@ function audit(html: string) {
     assert.ok(Object.hasOwn(labels, kind), id + ' unknown class')
     if (labels[kind])
       assert.ok(
-        part.includes('class="evidenceLabel">' + labels[kind] + '</strong>'),
+        part.includes('class="evidenceLabel">' + (plain ? standing[kind as Standing] : labels[kind]) + '</strong>'),
         id + ' missing visible label',
       )
     const links = [...part.matchAll(/data-source-id="(src-\d+)" href="([^"]+)"/g)]
@@ -94,14 +97,18 @@ function audit(html: string) {
     )
   }
 }
-const render = (id: string) => renderToStaticMarkup(createElement(Evidence, { id }))
+const render = (id: string, plain = false) => renderToStaticMarkup(createElement(Evidence, { id, plain }))
 test('publication gate verifies rendered claim IDs, catalog citations and visible confidence labels', () => {
   const sections = [
     ...stories.flatMap((s) => essays[s.id].flatMap((p) => p.references)),
     ...places.flatMap((p) => p.sections),
     ...Object.keys(disputes),
   ]
-  for (const id of new Set(sections)) audit(render(id))
+  // The stories print the record as research has it; every other page says it plainly.
+  for (const id of new Set(sections)) {
+    audit(render(id))
+    audit(render(id, true), true)
+  }
   for (const c of claims) {
     assert.equal(c.value, allClaims.find((r) => r.id === c.id)?.value)
     assert.equal(c.label, labels[c.evidence_class])
@@ -111,10 +118,10 @@ test('publication gate verifies rendered claim IDs, catalog citations and visibl
   }
   for (const year of yearStops) {
     const html = renderToStaticMarkup(createElement(PeriodRecord, { year }))
-    if (html) audit(html)
+    if (html) audit(html, true)
   }
   for (const item of observationsIn())
-    audit(renderToStaticMarkup(createElement(BusinessRecord, { item })))
+    audit(renderToStaticMarkup(createElement(BusinessRecord, { item })), true)
 })
 test('missing claim, missing source and missing interpretation label each fail the gate', () => {
   const html = render('clm-0107')
@@ -201,7 +208,7 @@ test('only cataloged public domain assets use the library image service', () => 
 })
 test('historical overlays use reviewed years and disclose the trimmed preview fit', () => {
   const panel = renderToStaticMarkup(createElement(YearPanel, { year: 1927, compare: false }, createElement(PeriodRecord, { year: 1927 })))
-  for (const term of ['Being dredged', 'A plan is not proof', 'trimmed (70%) ICP', 'Interpretation', 'src-0023', 'data-claim-id="clm-0108"'])
+  for (const term of ['Being dredged', 'A plan is not proof', 'trimmed (70%) ICP', 'Our reading of the sources', 'src-0023', 'data-claim-id="clm-0108"'])
     assert.ok(panel.includes(term), term)
   for (const layer of spatial.layers) {
     assert.ok(layer.start < layer.end)
@@ -227,7 +234,7 @@ test('historical layer notes and commercial cards retain their linked evidence',
   for (const row of observationsIn()) {
     for (const compact of [true, false]) {
       const html = renderToStaticMarkup(createElement(BusinessRecord, { item: row, compact }))
-      audit(html)
+      audit(html, true)
       assert.ok(html.includes('data-claim-id="' + row.claimId + '"'))
       assert.ok(html.includes('data-building="' + row.buildingId + '"'))
       for (const obs of row.observations)
@@ -304,7 +311,7 @@ test('the illustrated About timeline keeps the formal names and cited history', 
   const html = renderToStaticMarkup(createElement(About))
   assert.match(html, new RegExp(directory.length + ' places'))
   const timeline = html.split('class="abTime"')[1].split('</section>')[0]
-  audit(timeline)
+  audit(timeline, true)
   // Six moments in the owner's wording (2026-12-21). The catalog's records of the first two open
   // with the sources; the others link to the chapters that cite theirs.
   for (const id of ['clm-0003', 'clm-0008', 'clm-0055']) {

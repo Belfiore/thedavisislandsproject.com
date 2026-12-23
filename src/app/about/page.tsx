@@ -562,8 +562,8 @@ export default function About() {
           items={references.map(({ id, title, href }) => ({ id, title, href }))}
         >
           <div className="abRecords">
-            <Evidence id="clm-0003" />
-            <Evidence id="clm-0008" />
+            <Evidence id="clm-0003" plain />
+            <Evidence id="clm-0008" plain />
             <Observation id="clm-0055">
               Hyde Park Section · About 300 lots sold in three hours
             </Observation>
