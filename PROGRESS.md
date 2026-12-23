@@ -1,3 +1,21 @@
+# Merge main into the archival photographs branch · December 23, 2026
+
+Branch `cursor/expand-archival-photos-coliseum-club-village-53e9`, with main at `c01ef31` merged in. Not merged and not deployed. `/timeline` is untouched. Nothing under `research/` was edited.
+
+Pull requests #86, #89, #83 and #87 are on main. This merge keeps the polished Island Story titles, openings and photographs of S001–S013, the three new stories S014–S016, and the 132xx archival photo sweep. The rights-cleared photographs, gallery wiring, and 1925 booklet and Old Tampa Photos mappings from this branch stay in place. The photo archive compiler now also reads the 132xx catalog that landed with pull request #89, so `/archive` holds 830 rights-cleared photographs. Landmark drawers grew again where that catalog held more pictures: the Coliseum to 28, the Country Club to 68, the Village to 16, Tampa General to 35, the airport to 48. The booklet pages for Distinguished Homes and the courtyard rendering now also appear on S014; the Business Center and Wide Boulevards pages appear on S016.
+
+**Checks (2026-12-23), after the merge.** `npm run typecheck` clean. `npm test` 572 of 572. `python3 -m unittest discover -s tests -p 'test_*.py'` 11 of 11. `npm run build` passes, 1,088 pages. `tests/browser/archive.spec.ts` 3 of 3. The full e2e suite is left to GitHub Actions.
+
+# Archival photographs: Coliseum, Country Club, Village, landmarks and the 1925 booklet · December 23, 2026
+
+Branch `cursor/expand-archival-photos-coliseum-club-village-53e9`, from main at `0cd757a`. Not merged and not deployed. `/timeline` is untouched. Nothing under `research/` was edited.
+
+The photo archive now compiles 295 rights-cleared photographs from the research catalogs and shows them on `/archive`, landmark drawers, place pages and the matching stories. Landmark drawers grew where the catalogs held more pictures: the Coliseum from 5 to 12, the Country Club from 2 to 8, the Village from 2 to 14, Tampa General from 10 to 28, the airport from 3 to 19.
+
+Old Tampa Photos pages stay link-only. The gallery titled “Davis Islands Sales Brochure 1924” is Chip Weiner’s photographs of the library copy. The cover is *Life on Davis Islands*; the copyright page reads 1925. All 22 gallery images are listed in published order on `/archive`, `/branding`, and the stories and places each page belongs to. The 31 Davis Islands index entries stay linked; entries whose research mapping left the place empty now also appear on Berkeley, the Biscayne Hotel, the Garage, Hardware, Flora Dora, Seddon Channel and the Boulevard Apartments.
+
+**Checks (2026-12-23), on the branch.** `npm run typecheck` clean. `npm test` 570 of 570. `python3 -m unittest discover -s tests -p 'test_*.py'` 11 of 11. `npm run build` passes, 550 pages. Targeted Playwright with system Chrome: `gallery`, `stories`, `stories-overview`, `archive`, `landmarks`, `old-tampa-photos` and `journeys` passed. The full e2e suite is left to GitHub Actions.
+
 # Merge main after pull request #86 · December 23, 2026
 
 Branch `cursor/add-three-missing-island-stories-634a`, with main at `425abcf` merged in. Not merged and not deployed. `/timeline` is untouched. Nothing under `research/` was edited.
@@ -44,6 +62,7 @@ Read all 13 Island Stories and all 21 chapters in Creation & Land Boom, After th
 Photographs added, all already published on the site: `ast-9326` and `ast-12007` on the pool story; `ast-9302` on the hospital story; `ast-0044` and `ast-0045` on the hotel story; `ast-0033` on the making of the islands; `ast-9515` on the Islands Club chapter. No unverified or unlicensed picture was added.
 
 **Checks.** `npm run typecheck` clean. `npm test` 569 of 569. `python3 -m unittest discover -s tests -p 'test_*.py'` 11 of 11. `npm run build` passes, 259 pages. `tests/browser/stories.spec.ts`, `stories-overview.spec.ts` and `after-1945.spec.ts` passed. The county library image host did not return pictures in this environment; captions and archive links still show, and the reused series photographs fall back to “Photograph unavailable here. Open it at its archive.”
+
 
 # Day-clock bar checks: nine atlas views inside CI timing · December 23, 2026
 

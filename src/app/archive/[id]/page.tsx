@@ -5,17 +5,29 @@ import { ArrowLeft, ArrowRight, ArrowUpRight, Compass } from 'lucide-react'
 import { collection } from '@/content/photographs'
 import { places, photos, archiveUrl, mapUrl, yearStops, recordAt } from '@/content/records'
 import { stories } from '@/content/stories'
+import { archivePhotos, photoByAsset } from '@/content/photo-archive'
 import { Share } from '@/components/share'
 import { Save } from '@/components/bookmark'
 import { Zoom } from './zoom'
 import '../gallery.css'
 type Props = { params: Promise<{ id: string }> }
-export const generateStaticParams = () => collection.map((p) => ({ id: String(p.id) }))
+export const generateStaticParams = () => [
+  ...collection.map((p) => ({ id: String(p.id) })),
+  ...archivePhotos.map((p) => ({ id: p.asset_id })),
+]
 async function get({ params }: Props) {
   const { id } = await params
   return collection.find((p) => String(p.id) === id) ?? notFound()
 }
 export async function generateMetadata(props: Props) {
+  const { id } = await props.params
+  const extra = photoByAsset(id)
+  if (extra)
+    return {
+      title: extra.title,
+      description: [extra.title, extra.date, extra.credit_line].filter(Boolean).join('. '),
+      alternates: { canonical: '/archive/' + extra.asset_id },
+    }
   const item = await get(props)
   return {
     title: photos[item.id][0],
@@ -24,6 +36,79 @@ export async function generateMetadata(props: Props) {
   }
 }
 export default async function ArchiveItem(props: Props) {
+  const { id } = await props.params
+  const extra = photoByAsset(id)
+  if (extra) {
+    const index = archivePhotos.indexOf(extra)
+    const prev = archivePhotos[(index + archivePhotos.length - 1) % archivePhotos.length]
+    const next = archivePhotos[(index + 1) % archivePhotos.length]
+    return (
+      <article className="wrap archiveDetail">
+        <div className="printNav">
+          <Link href="/archive">
+            <ArrowLeft size={18} />
+            Photo archive
+          </Link>
+          <div>
+            <Link aria-label="Previous photograph" href={'/archive/' + prev.asset_id}>
+              <ArrowLeft size={19} />
+            </Link>
+            {index + 1} / {archivePhotos.length}
+            <Link aria-label="Next photograph" href={'/archive/' + next.asset_id}>
+              <ArrowRight size={19} />
+            </Link>
+          </div>
+        </div>
+        <div className="printDetail">
+          <figure data-asset-id={extra.asset_id}>
+            <img src={extra.image_url} alt={extra.title} />
+            <figcaption>
+              <a href={extra.source_url} target="_blank" rel="noreferrer">
+                {extra.credit_line} <ArrowUpRight size={14} />
+              </a>
+            </figcaption>
+          </figure>
+          <div>
+            <p className="eyebrow">Catalog date · {extra.date || 'as cataloged'}</p>
+            <h1>{extra.title}</h1>
+            <dl>
+              <dt>Subject</dt>
+              <dd>{extra.subject}</dd>
+              <dt>Record</dt>
+              <dd>{extra.asset_id}</dd>
+              <dt>Rights</dt>
+              <dd>
+                {extra.licence.href ? (
+                  <a href={extra.licence.href} target="_blank" rel="noreferrer">
+                    {extra.licence.name}
+                  </a>
+                ) : (
+                  extra.licence.name
+                )}
+              </dd>
+              <dt>Repository</dt>
+              <dd>{extra.repository}</dd>
+            </dl>
+            <div className="printLinks">
+              {extra.landmark_slugs.map((slug) => (
+                <Link key={slug} href={'/explore?landmark=' + slug}>
+                  {slug.replaceAll('-', ' ')}
+                  <ArrowUpRight size={16} />
+                </Link>
+              ))}
+              <a href={extra.source_url} target="_blank" rel="noreferrer">
+                Library record <ArrowUpRight size={16} />
+              </a>
+            </div>
+            <div className="actions">
+              <Save id={'A' + extra.asset_id} />
+              <Share />
+            </div>
+          </div>
+        </div>
+      </article>
+    )
+  }
   const item = await get(props),
     index = collection.indexOf(item)
   const [title, date] = photos[item.id]
