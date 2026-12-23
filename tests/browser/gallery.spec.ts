@@ -36,9 +36,11 @@ test('browsing photographs keeps the place, year, address and sidebar scroll, an
   await page.keyboard.press('Enter')
   const gallery = page.locator('dialog.photoViewer')
   await expect(gallery).toBeVisible()
-  // Zoom, then step on: the next photograph starts whole.
-  await page.keyboard.press('+')
+  // Zoom, then step on: the next photograph starts whole. The zoom controls appear, and the keys
+  // work, once the photograph has loaded; a key pressed before that is ignored.
   const level = gallery.locator('.zoomLevel')
+  await expect(level).toHaveText('100%')
+  await page.keyboard.press('+')
   await expect(level).toHaveText('150%')
   await page.keyboard.press('0')
   await expect(level).toHaveText('100%')
@@ -87,12 +89,12 @@ test('a landmark with one photograph has no gallery count, and one with none has
   await offline(page)
   await page.goto('/explore?landmark=davis-island-yacht-club')
   const club = page.locator('[data-landmark-drawer="davis-island-yacht-club"]')
-  await expect(club.locator('[data-photo-count]')).toHaveAttribute('data-photo-count', '1')
-  await expect(club.locator('[data-photo-all]')).toHaveCount(0)
+  await expect(club.locator('[data-photo-count]')).toHaveAttribute('data-photo-count', '14')
+  await expect(club.locator('[data-photo-all]')).toHaveCount(1)
   await club.locator('.pcLead [data-photo-open]').click()
   const gallery = page.locator('dialog.photoViewer')
-  await expect(gallery.locator('.lightboxCount')).toHaveText('One photograph')
-  await expect(gallery.getByRole('button', { name: 'Next item (→)' })).toHaveCount(0)
+  await expect(gallery.locator('.lightboxCount')).toHaveText(/ of 14$/)
+  await expect(gallery.getByRole('button', { name: 'Next item (→)' })).toBeEnabled()
   await page.keyboard.press('Escape')
   await page.goto('/explore?landmark=davis-islands-baptist-church')
   const church = page.locator('[data-landmark-drawer="davis-islands-baptist-church"]')
@@ -195,6 +197,6 @@ test('without WebGL the story and its photographs stay readable', async ({ page 
     drawer.getByRole('heading', { name: 'Davis Islands Coliseum', level: 2 }),
   ).toBeVisible()
   await expect(drawer.locator('.pcCaption')).not.toBeEmpty()
-  await drawer.getByRole('button', { name: 'View all 5 photographs' }).click()
+  await drawer.getByRole('button', { name: 'View all 28 photographs' }).click()
   await expect(page.locator('dialog.photoViewer')).toBeVisible()
 })

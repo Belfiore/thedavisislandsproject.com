@@ -1,3 +1,10 @@
+/* Where a narrower and a wider layout meet, both test one bound: (max-width: 740px) for the
+   narrower and its negation, not all and (max-width: 740px), for the wider, with any other bound
+   of the wider nested inside. A window can be a fraction of a pixel wide (740.5 px at 200 percent
+   zoom, 740.8 px at 125 percent scaling), and there (max-width: 740px) and (min-width: 741px) are
+   both false, so it would get neither layout. Written this way it gets the wider one, as it does
+   from the site's other max-width rules. tests/browser/breakpoints.spec.ts checks every query in
+   this file at such widths. */
 :root {
   --paper: #f7f3e8;
   --ink: #114933;
@@ -247,17 +254,19 @@ nav .navGroupPanel a[aria-current]:after {
   padding-left: 2.25vw;
   min-height: 27px;
 }
-@media (min-width: 901px) and (max-width: 1320px) {
-  .header > nav a,
-  .navGroupButton,
-  .searchTrigger {
-    font-size: 14px;
-  }
-  .searchTrigger span {
-    display: none;
-  }
-  .searchTrigger {
-    padding-left: 20px;
+@media not all and (max-width: 900px) {
+  @media (max-width: 1320px) {
+    .header > nav a,
+    .navGroupButton,
+    .searchTrigger {
+      font-size: 14px;
+    }
+    .searchTrigger span {
+      display: none;
+    }
+    .searchTrigger {
+      padding-left: 20px;
+    }
   }
 }
 .menu {
@@ -1054,7 +1063,7 @@ dialog::backdrop {
     scroll-behavior: auto !important;
   }
 }
-@media (min-width: 741px) {
+@media not all and (max-width: 740px) {
   .art:after {
     background:
       radial-gradient(
@@ -1066,17 +1075,17 @@ dialog::backdrop {
       ),
       linear-gradient(90deg, #f8f5e9 0%, rgba(248, 245, 233, 0.92) 6%, transparent 29%);
   }
-}
-@media (min-width: 741px) and (max-width: 1080px) {
-  .art:after {
-    background:
-      radial-gradient(
-        ellipse 52% 70% at 8% 47%,
-        #f8f5e9 20%,
-        rgba(248, 245, 233, 0.95) 45%,
-        transparent 78%
-      ),
-      linear-gradient(90deg, #f8f5e9, transparent 32%);
+  @media (max-width: 1080px) {
+    .art:after {
+      background:
+        radial-gradient(
+          ellipse 52% 70% at 8% 47%,
+          #f8f5e9 20%,
+          rgba(248, 245, 233, 0.95) 45%,
+          transparent 78%
+        ),
+        linear-gradient(90deg, #f8f5e9, transparent 32%);
+    }
   }
 }
 @media (max-width: 740px) {
@@ -1328,12 +1337,14 @@ dialog::backdrop {
   width: 100%;
   margin-bottom: 8px;
 }
-@media (min-width: 901px) and (max-width: 1230px) {
-  .searchTrigger span {
-    display: none;
-  }
-  .savedLink {
-    margin-left: 14px;
+@media not all and (max-width: 900px) {
+  @media (max-width: 1230px) {
+    .searchTrigger span {
+      display: none;
+    }
+    .savedLink {
+      margin-left: 14px;
+    }
   }
 }
 @media (max-width: 900px) {

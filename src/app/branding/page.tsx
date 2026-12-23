@@ -6,6 +6,7 @@ import { Archive } from '@/components/branding/archive'
 import { ExhibitProvider, ItemLink, Viewer } from '@/components/branding/exhibit'
 import { Piece } from '@/components/branding/piece'
 import { MovedIdentityLinks } from '@/components/branding/moved'
+import { BrochurePages } from '@/components/archive-more'
 import './branding.css'
 
 export const metadata = {
@@ -275,6 +276,7 @@ export default function BrandingPage() {
             </p>
           </header>
           <Archive />
+          <BrochurePages />
         </section>
 
         <div className="colophon">

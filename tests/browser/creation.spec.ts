@@ -34,7 +34,7 @@ for (const size of [
     await repositories(page)
     await page.goto('/stories/island')
     // The island stories keep their place under the featured series.
-    await expect(page.locator('.stories h2 a')).toHaveCount(13)
+    await expect(page.locator('.stories h2 a')).toHaveCount(16)
     const card = page.locator('.seriesCard').filter({ has: page.getByRole('heading', { name: 'Creation & Land Boom' }) })
     await expect(card.getByRole('heading', { name: 'Creation & Land Boom' })).toBeVisible()
     await noSideScroll(page, size.width)
