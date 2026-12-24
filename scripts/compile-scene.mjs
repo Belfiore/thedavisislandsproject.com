@@ -6,6 +6,7 @@
 //
 // The buildings of the island outside the Village blocks (island-2026.json) are compiled to a
 // file of their own, which the atlas fetches apart from its first page.
+import { byHand as drawnByHand } from './by-hand.mjs'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { strict as assert } from 'node:assert'
 import { leaning } from './leaning.mjs'
@@ -30,9 +31,9 @@ const isle = read('island-2026.json')
 const sources = { ...(built?.sources ?? {}), ...(street?.sources ?? {}), ...(crowns?.sources ?? {}) }
 const roofs = read('roofs-2026.json')
 // Roofs put right by eye, laid over the ones the lidar's planes gave.
-const redrawn = read('roofs-by-hand-2026.json')
+const redrawn = drawnByHand('roofs', folder)
 const looks = read('looks-2026.json')
-const byHand = read('looks-by-hand-2026.json')
+const byHand = drawnByHand('looks', folder)
 const grown = read('trees-2026.json')
 const landing = read('helipads-2026.json')
 // The roofs that no outline has: each brings its own planes and its own look, read as the others' are.
@@ -326,7 +327,7 @@ if (grown) {
   // Read as plants by the lidar, and seen on the aerial to be the small roofs of outbuildings-2026.json they stand in.
   const roofed = new Set(['tre-1798--10950', 'tre--705--5096', 'tre-1836--3698', 'tre-3526--946', 'tre-3617--84', 'tre--2122-762', 'tre-1623-1982', 'tre-7200-2694'])
   // The kinds and the colors of a few trees, corrected by eye, and what stands in the lidar and was not told apart there.
-  const hand = read('grounds-by-hand-2026.json')
+  const hand = drawnByHand('grounds', folder)
   // Those a photograph shows to be something else, each with its reason. The file has rows of other kinds too.
   const misread = new Set((hand?.misread ?? []).map((row) => row.id))
   const seen = new Map((hand?.plants ?? []).map((row) => (assert.ok(row.why && row.source && levels.includes(row.confidence), `${row.id}: no provenance`), [row.id, { ...(row.kind ? { kind: row.kind } : {}), ...(row.tone ? { tone: row.tone } : {}) }])))

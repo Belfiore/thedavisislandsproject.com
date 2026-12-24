@@ -1,6 +1,6 @@
 // Turns the survey of the ground (data/scene/grounds-2026.json, barriers-2026.json, streets-2026.json, wires-2026.json) into the
 // small file the map draws from: places in whole decimetres of the scene, no provenance. The two places traced by hand
-// (grounds-by-hand-2026.json) replace what the script read there, and keep whole centimetres.
+// (grounds-by-hand-2026.json) and those finished since (places/, by-hand.mjs) replace what the script read there, and keep whole centimetres.
 // The provenance is checked here and stays in the source files.
 //
 //   node scripts/compile-grounds.mjs
@@ -10,9 +10,10 @@ import { ShapeUtils, Vector2 } from 'three'
 import { box, chance, filed, inside, parked } from './parked.mjs'
 import { planted } from './planted.mjs'
 import { bedded } from './bedded.mjs'
+import { byHand as drawnByHand } from './by-hand.mjs'
 
 const read = (name) => (existsSync('data/scene/' + name) ? JSON.parse(readFileSync('data/scene/' + name, 'utf8')) : undefined)
-const [ground, fences, streets, lines26, byHand] = [read('grounds-2026.json'), read('barriers-2026.json'), read('streets-2026.json'), read('wires-2026.json'), read('grounds-by-hand-2026.json')]
+const [ground, fences, streets, lines26, byHand] = [read('grounds-2026.json'), read('barriers-2026.json'), read('streets-2026.json'), read('wires-2026.json'), drawnByHand('grounds')]
 const levels = new Set(['measured', 'estimated', 'interpreted'])
 /** Decimetres east and south of the scene's origin [-82.458, 27.922]: whole ones, or tenths of one (`fine` 10) where a curve was traced by hand. */
 const flat = (line, fine = 1) => {
