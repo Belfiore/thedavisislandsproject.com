@@ -2,7 +2,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import { castInto, inView, patched, slight, sorted, stepFor, steps, thinned, widthOf } from '../src/atlas/patches'
+import { castInto, inView, packed, patched, slight, sorted, stepFor, steps, thinned, widthOf } from '../src/atlas/patches'
 import { welded } from '../src/atlas/weld'
 
 /** Strips of ground, each `wide` across, scattered over a kilometre, with a number on every corner to know it by. */
@@ -151,4 +151,15 @@ test('welding joins like corners only, and draws the same triangles in the same 
   assert.equal(welded(plain).getAttribute('position').count, 8, 'a square has four corners and not six')
   for (const name of ['position', 'mark'])
     for (let i = 0; i < joined.index!.count; i++) assert.equal(joined.getAttribute(name).getX(joined.index!.getX(i)), loose.getAttribute(name).getX(i))
+})
+
+test('a screen that packs its pixels closer draws no more of the hairs than an ordinary one', () => {
+  const at = (sharp: number, pixels: number) => {
+    packed.pixels = pixels
+    const step = steps[stepFor(sharp * pixels)]
+    packed.pixels = 1
+    return step
+  }
+  for (const sharp of [0.4, 2, 6.4, 9, 30]) assert.equal(at(sharp, 1.65), at(sharp, 1))
+  assert.ok(steps[stepFor(6.4)] > 0, 'close to the houses the finest hairs are still left out')
 })

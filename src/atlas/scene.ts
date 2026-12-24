@@ -50,7 +50,7 @@ import { afar, bedding, hedgerows, lawned, yards, type GroundTiles } from './yar
 import { sports } from './fields'
 import { fields } from '@/content/fields'
 import { headsOf, poles } from './poles'
-import { castInto, inView, patched } from './patches'
+import { castInto, inView, packed, patched } from './patches'
 import { courtPlants, kerbside } from './street/villa-de-leon'
 import { eras, type Geography } from './eras'
 import { lotLayer, type LotData } from './lots'
@@ -1302,6 +1302,7 @@ export function start(
     limits.zoom[0] = Math.min(0.45, zoom * 0.75)
     camera.updateProjectionMatrix()
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, level.pixelRatio))
+    packed.pixels = Math.max(1, renderer.getPixelRatio())
     renderer.setSize(width, height, false)
     if (sun.shadow.mapSize.x !== shadowSize()) {
       // A map of another size is made afresh the next time shadows are drawn.
