@@ -755,7 +755,7 @@ class Plot {
     return least
   }
 }
-/** How long the squares that a view has newly come to may keep one frame waiting, in milliseconds. The rest are made in the next. */
+/** How long the squares that a view has newly come to may keep one frame waiting, in milliseconds, where drawing it takes no longer. The rest are made in the next. */
 const patience = 40
 /**
  * The ground's meshes, a set to each square of the island: what lies flat, and what stands up from it (fences, walls,
@@ -1009,14 +1009,15 @@ export function yards(data: Grounds) {
     /**
      * Fences, walls and cages are thinner than a pixel over a wide view, and are drawn only in a close one. Of what lies
      * flat, only what is wide enough to show at `sharp` pixels to the metre is drawn. The squares that `frame` shows round
-     * `centre` are made if they were not yet, as many as a frame has time for: while `waiting` says some are left, ask
-     * again. Without a frame all of them are made at once. True when what throws a shadow changed.
+     * `centre` are made if they were not yet, as many as a frame has time for, the more the longer the last one took (`cost`, in
+     * milliseconds): while `waiting` says some are left, ask again. Without a frame all of them are made at once. True
+     * when what throws a shadow changed.
      */
-    detail(close: boolean, sharp = Infinity, frame?: Frame, centre?: T.Vector3) {
+    detail(close: boolean, sharp = Infinity, frame?: Frame, centre?: T.Vector3, cost = 0) {
       const far = !close && sharp < afar
       if (far) distant ??= spread()
       if (distant) distant.visible = far
-      const more = far ? (waiting = false) : make(close, frame ? patience : Infinity, frame, centre)
+      const more = far ? (waiting = false) : make(close, frame ? Math.max(patience, cost) : Infinity, frame, centre)
       for (const f of flats) {
         ;(close ? f.near : f.whole).userData.thin(sharp)
         f.whole.visible = !close && !far

@@ -686,8 +686,10 @@ export function start(
     // After dark the leaf cards' cut-out edges catch the sky and speckle, so night keeps the plain crowns.
     const fine = level.leaves && landed && light.map.lamps < 0.45 && (!!walk || camera.zoom >= leafy)
     if (around.group.visible && around.detail(!walk && camera.zoom >= 3, fine, walk ? walker.camera.position : target, walk ? 240 : span, walk ? 'street' : true, frame)) fresh = true
-    // The island's roofs are built a square a frame: while some wait, another frame is asked for.
-    if (isle?.group.visible && isle.detail(seenPlain && !walk && camera.zoom >= 3, target, span, false, false, frame)) {
+    // The island's roofs are built a square a frame: while some wait, another frame is asked for. Where a frame takes longer
+    // to draw than a square to build, all of them are built for the next one.
+    const cost = pace.recent().at(-1) ?? 0
+    if (isle?.group.visible && isle.detail(seenPlain && !walk && camera.zoom >= 3, target, span, cost > 200, false, frame)) {
       fresh = true
       request()
     }
@@ -695,7 +697,7 @@ export function start(
     const about = walk ? { across: walker.reach + 20, deep: walker.reach + 20, bearing: 0, tilt: 0 } : camera.zoom >= 5 ? frame : undefined
     const eye = walk ? walker.camera.position : target
     // Fences and pool cages are drawn once they are wider than a hair, and each square of ground is made when the view first reaches it.
-    if (town.visible && yard?.detail(!!walk || (seenPlain && camera.zoom >= 5), seenPlain || walk ? frame?.sharp : 0, about ?? frame, eye)) fresh = true
+    if (town.visible && yard?.detail(!!walk || (seenPlain && camera.zoom >= 5), seenPlain || walk ? frame?.sharp : 0, about ?? frame, eye, cost)) fresh = true
     if (yard?.waiting) request()
     if (lines?.detail(!!walk || camera.zoom >= 5, about, eye)) fresh = true
     // The piles of a dock are hairs until the map is near enough for a dock to be more than a line.
