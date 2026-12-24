@@ -559,8 +559,9 @@ export function airLife(data: AtlasData, ground: (x: number, z: number) => numbe
   // ------------------------------------------------------------------------------------------
   // Helicopters at the hospital's two rooftop pads.
   // ------------------------------------------------------------------------------------------
-  // The ways in and out, as compass bearings: over the water, clear of the towers of the hospital itself.
-  const approaches = [35, 70, 250, 285, 320]
+  // The ways in and out, as compass bearings: over the water, and clear of every roof of the hospital. Those to the
+  // northeast went when the Taneja Tower rose there.
+  const approaches = [10, 190, 250, 285, 320]
   const legsOf = new Map<string, { inbound: Track; outbound: Track }>()
   const padTracks = (pad: [number, number, number], bearing: number) => {
     const key = pad[0].toFixed(0) + ':' + bearing

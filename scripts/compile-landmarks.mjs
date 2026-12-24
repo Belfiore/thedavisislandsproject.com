@@ -266,9 +266,9 @@ const landmarks = [
     ],
     milestones: milestones(tgh.milestones),
     cautions: [
-      `The six wings stand on their mapped outlines. The 2025 survey has one height summary for the whole complex, so the level drawn for each wing is assumed within its measured range of ${m1(main.height_eave_m)} to ${m1(main.height_top_m)} m. Per-wing heights are still to be extracted.`,
-      'The mapped wings and the City outline are two sources and do not agree at the edges: parts of the wings reach past the City outline, most of all the Northeast Wing. The curved bay front that no mapped wing covers stands at the level of the largest roof.',
-      'The Taneja Tower topped out after the 2025 survey flew. No finished height has been measured, so the tower is not drawn.',
+      `Close to, each wing stands at the height and in the shape the lidar of January 2025 gives it, between ${m1(main.height_eave_m)} and ${m1(main.height_top_m)} m. Its windows follow the lidar and three photographs where those show them. The rest are estimated.`,
+      'The mapped wings, the City outline and the lidar do not agree at the edges, by a few meters. The walls are drawn where the lidar has them.',
+      'The Taneja Tower topped out after the 2025 survey flew, and no finished height is published. It is drawn with its thirteen floors on the columns the survey found, at an estimated height, as a frame still being closed in.',
       'Research records two helipads on the Bayshore Pavilion roof but not where on it. Their place, their markings, the windows and the rooftop plant are scene dressing.',
     ],
     media: photos(tgh.media_asset_refs, 'tgh'),

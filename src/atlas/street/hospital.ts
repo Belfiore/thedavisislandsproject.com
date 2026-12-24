@@ -1594,43 +1594,94 @@ function links(model: Model, id: number, o: { ring: string; top: number }) {
   for (const p of grown(ring, -0.4)) column(t, p, 0.4, 0, o.top - 0.45, paint.pier)
 }
 /**
- * The site of the Taneja Tower at the tip, where the old block was pulled down. The lidar of January 2025 has the columns
- * of its open ground floor standing, about 8 m tall on a grid of 9.2 m, two masts for tower cranes, and a mobile crane.
- * The tower was topped out in April 2026 and no height of it is recorded, so what was measured is drawn and no more
- * (DECISIONS.md, "The hospital campus stands on its mapped wings").
+ * The Taneja Tower at the tip, as it stands in 2026: its frame is up and it is being closed in.
+ *
+ * Measured, by the lidar of January 2025: the columns of its ground floor on a grid of 9.2 m, 7.8 m tall, and the masts of
+ * two tower cranes. On record: a plaza floor with twelve floors over it, topped out in April 2026, 534,000 to 565,000
+ * square feet, both cranes still standing in August 2026. Estimated from these: that it goes one bay farther east than the
+ * columns that stood in 2025, which gives it the area on record, and 4.4 m for each of its floors, which puts the roof at
+ * 60.6 m. No height is published and no licensed picture shows it, so the glass is plain and gray, and how far up it has
+ * been closed is a guess (DECISIONS.md, "The hospital is drawn by hand from its lidar").
  */
-const columns = '-92,-1886 -83,-1884 -74,-1883 -65,-1881 -56,-1880 -91,-1896 -82,-1895 -73,-1893.5 -64,-1892 -117.5,-1900 -99,-1898 -71.5,-1901 -62.5,-1900 -116.5,-1908.5 -98.5,-1906 -79.5,-1913 -70,-1912 -61,-1910 -115,-1918.5 -106,-1917 -97,-1916 -114,-1929 -104.5,-1927.5 -95,-1926 -86.5,-1925 -77.5,-1923.5 -68,-1922 -59,-1921 -112.5,-1938 -103,-1937 -94,-1935 -85,-1934 -76,-1932.5 -67,-1931 -58,-1930'
-function site(model: Model, id: number) {
-  const t = group(model, 'Building site • ' + id, id, { ...lidar, basis: 'Columns and masts as the lidar of January 2025 has them. The tower that has risen since is recorded and not measured, and is not drawn.' })
-  // The ground is made up: 0.6 m over the lawns beside it, with heaps on it up to 2.9 m (lidar). What the heaps are of is not known, and they are drawn as earth.
-  const earth = '#b0a38a'
+const [plaza, storey, over, southeast] = [7.8, 4.4, 12, [-56, 1880] as XY]
+export const tanejaTop = plaza + storey * over
+/** A place in the tower: along its grid to the east and across it to the north, from the column at its southeast corner. */
+const inTower = (u: number, v: number): XY => [southeast[0] + u * 0.9864 + v * 0.1644, southeast[1] - u * 0.1644 + v * 0.9864]
+/** Its outline. The southwest corner is left out: a tank shed stood there in 2025, and no column. */
+const plan: XY[] = [[-39, -1.4], [10.6, -1.4], [10.6, 50.6], [-66, 50.6], [-66, 7.6], [-39, 7.6]]
+export const tanejaRing = plan.map(([u, v]) => inTower(u, v))
+function taneja(model: Model, id: number) {
+  const t = group(model, 'Taneja Tower, being built • ' + id, id, { source: 'USGS lidar, FL Hillsborough Pinellas B24', date: '2026', confidence: 'estimated', basis: 'Columns, their grid and the crane masts as measured in January 2025. Thirteen floors and the topping out of April 2026 are on record. Its height, about 61 m, its east edge and its glass are estimated.' })
+  // The ground is made up: 0.6 m over the lawns beside it (lidar), and still a building site.
+  const earth = '#b0a38a', frame = '#c3beb2', edge = '#cbc7bc', inside = '#6d6a64'
   const made = line('-160.6,-1887.6 -167.4,-1899.4 -155.8,-1912 -146.8,-1924.4 -137.8,-1931.4 -127.8,-1943.8 -118.8,-1950.4 -106.9,-1965 -96,-1970.8 -84.2,-1970.4 -72.4,-1963.6 -61.4,-1953.6 -52.4,-1941.6 -41.4,-1930.6 -34.4,-1920.8 -30.2,-1911.8 -29,-1890.2 -30.4,-1876 -55,-1881 -99,-1887 -123,-1889')
   const pad = turnOf(made) > 0 ? made : [...made].reverse()
   hoop(t, shaded(earth, -0.05), pad, 0.07, grown(pad, -3.2), 0.6)
   level(t, earth, grown(pad, -3.2), 0.6)
-  for (const [x, z, long, wide, high, turn] of [[-99.5, -1944.6, 5, 3.4, 2.7, 0.2], [-90.6, -1946.6, 4.4, 3.6, 2.9, 1.1], [-78, -1943.6, 6.4, 3, 2.5, 0.1], [-83.8, -1911.6, 3.4, 2.4, 2.9, 0.6], [-125.6, -1911.4, 4.6, 2.8, 2.3, 1.4], [-39, -1908.4, 3, 4.4, 1.9, 0.2], [-55.6, -1899.6, 3.6, 2.4, 2.4, 0.8]] as const) {
-    const round = (k: number): XY[] => Array.from({ length: 9 }, (_, i) => {
-      const [u, r] = [(i * 2 * Math.PI) / 9, k * (1 + 0.13 * Math.sin(i * 2.4 + x))]
-      const [e, n] = [Math.cos(u) * long * r, Math.sin(u) * wide * r]
-      return [x + e * Math.cos(turn) - n * Math.sin(turn), -z + e * Math.sin(turn) + n * Math.cos(turn)]
-    })
-    hoop(t, shaded(earth, -0.08), round(1), 0.58, round(0.42), high - 0.35)
-    hoop(t, shaded(earth, -0.02), round(0.42), high - 0.35, round(0.05), high)
-    level(t, earth, round(0.05), high)
-  }
-  for (const p of line(columns)) {
-    column(t, p, 0.9, 0, 7.8, '#bdb9ae')
-    level(t, '#bdb9ae', [[p[0] - 0.45, p[1] - 0.45], [p[0] + 0.45, p[1] - 0.45], [p[0] + 0.45, p[1] + 0.45], [p[0] - 0.45, p[1] + 0.45]], 7.8)
-    for (const [dx, dy] of [[-0.3, -0.3], [0.3, 0.3], [-0.3, 0.3], [0.3, -0.3]]) t.rod('#7a5a46', [p[0] + dx, p[1] + dy, 7.8], [p[0] + dx, p[1] + dy, 9], 0.03, 0.03, 3)
-  }
-  for (const [x, z, h] of [[-124, -1907, 17.7], [-27.5, -1899.5, 26.4]] as const) {
-    t.slab('#bdb9ae', [[x - 3, -z - 3], [x + 3, -z - 3], [x + 3, -z + 3], [x - 3, -z + 3]], 0, 0.6)
-    const leg = (k: number): XY => [x + (k === 1 || k === 2 ? 0.95 : -0.95), -z + (k > 1 ? 0.95 : -0.95)]
-    for (let k = 0; k < 4; k++) {
-      t.rod('#d9b53a', [...leg(k), 0.6], [...leg(k), h], 0.12, 0.12, 4)
-      for (let y = 0.6; y + 2.4 < h; y += 2.4) t.rod('#d9b53a', [...leg(k), y], [...leg((k + 1) % 4), y + 2.4], 0.06, 0.06, 3)
+  const ring = turnOf(tanejaRing) > 0 ? tanejaRing : [...tanejaRing].reverse()
+  const back = grown(ring, -1.1)
+  const closed = 8
+  const at = (k: number) => (k ? plaza + storey * (k - 1) : 0)
+  // Floor by floor: the edge of the slab, and under it glass where the front is closed, or the dark between the columns.
+  for (let k = 1; k <= over + 1; k++) {
+    const [foot, top] = [at(k - 1), at(k)]
+    hoop(t, edge, ring, top - 0.42, ring, top)
+    const shut = k > 1 && k <= closed
+    if (shut) for (const [i, a] of ring.entries()) {
+      const s = new Side(t, a, ring[(i + 1) % ring.length])
+      const bays = Math.max(1, Math.round(s.long / 4.6))
+      const wide = s.long / bays
+      s.pane('#8f9896', 0, s.long, foot, top - 0.42, -0.14)
+      for (let m = 0; m < bays; m++) for (const [l, r] of [[0.06, wide / 2 - 0.03], [wide / 2 + 0.03, wide - 0.06]]) s.pane(gray, m * wide + l, m * wide + r, foot + 0.95, top - 0.5, -0.1)
+    }
+    else {
+      hoop(t, inside, grown(ring, -7), foot, grown(ring, -7), top - 0.42)
+      hoop(t, shaded(edge, -0.2), back, top - 0.42, ring, top - 0.42)
+      if (foot) rail(t, grown(ring, -0.3), foot, '#c99b4a', 1.05, false, 4.6)
+      if (foot) hoop(t, shaded(edge, -0.05), ring, foot + 0.004, grown(ring, -7), foot + 0.004)
     }
   }
+  for (const [i, a] of ring.entries()) {
+    const b = ring[(i + 1) % ring.length]
+    const n = Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / 9.2)
+    for (let k = 0; k < n; k++) {
+      const p = between(back[i], back[(i + 1) % ring.length], k / n)
+      column(t, p, 0.9, 0, plaza - 0.42, frame)
+      column(t, p, 0.8, at(closed), tanejaTop - 0.42, frame)
+    }
+  }
+  level(t, '#b7b4aa', ring, tanejaTop)
+  rail(t, grown(ring, -0.3), tanejaTop, '#c99b4a', 1.05, false, 4.6)
+  // The two shafts for stairs and lifts stand a floor over the roof.
+  for (const [u, v, wide, deep] of [[-44, 22, 9, 12], [-12, 24, 12, 9]]) mass(t, { ring: [inTower(u, v), inTower(u + wide, v), inTower(u + wide, v + deep), inTower(u, v + deep)], foot: tanejaTop, deck: tanejaTop + 4.6, top: tanejaTop + 4.9, wall: '#beb9ad', roof: '#aeaba2' })
+  // Two tower cranes on the masts the lidar has. Both are taller than the frame by now, and which way they point is a guess.
+  for (const [x, z, high, way] of [[-124, -1907, tanejaTop + 13, 0.5], [-27.5, -1899.5, tanejaTop + 22, 2.6]] as const) crane(t, [x, -z], high, way)
+}
+/** A tower crane: a mast of lattice, a cab, a jib with its hook, and a short arm with the weight. */
+function crane(t: Tools, [x, y]: XY, high: number, way: number) {
+  const yellow = '#d9b53a'
+  t.slab('#bdb9ae', [[x - 3, y - 3], [x + 3, y - 3], [x + 3, y + 3], [x - 3, y + 3]], 0, 0.6)
+  const leg = (k: number): XY => [x + (k === 1 || k === 2 ? 0.95 : -0.95), y + (k > 1 ? 0.95 : -0.95)]
+  for (let k = 0; k < 4; k++) {
+    t.rod(yellow, [...leg(k), 0.6], [...leg(k), high], 0.13, 0.13, 3)
+    for (let z = 0.6, i = 0; z + 3.6 < high; z += 3.6, i++) t.rod(yellow, [...leg(i % 2 ? (k + 1) % 4 : k), z], [...leg(i % 2 ? k : (k + 1) % 4), z + 3.6], 0.06, 0.06, 3)
+  }
+  const [e, n] = [Math.cos(way), Math.sin(way)]
+  const p = (m: number, side: number, z: number): V => [x + e * m - n * side, y + n * m + e * side, z]
+  const [jib, tail] = [46, -15]
+  // The jib is a beam of three pipes with lacing between them, held by two ties from the head.
+  for (const side of [-0.7, 0.7]) t.rod(yellow, p(tail, side, high), p(jib, side, high), 0.09, 0.09, 3)
+  t.rod(yellow, p(1.5, 0, high + 1.4), p(jib, 0, high + 1.1), 0.09, 0.09, 3)
+  for (let m = 2; m < jib - 2; m += 4) for (const side of [-0.7, 0.7]) {
+    t.rod(yellow, p(m, side, high), p(m + 2, 0, high + 1.35), 0.05, 0.05, 3)
+    t.rod(yellow, p(m + 2, 0, high + 1.35), p(m + 4, side, high), 0.05, 0.05, 3)
+  }
+  t.rod(yellow, p(0, 0, high), p(0, 0, high + 7), 0.35, 0.12, 4)
+  for (const [m, z] of [[jib * 0.62, 1.3], [tail + 1.5, 0.1]]) t.rod('#5b5f60', p(0, 0, high + 6.8), p(m, 0, high + z), 0.045, 0.045, 3)
+  t.box('#8d8a83', x + e * (tail + 2.2), y + n * (tail + 2.2), high - 2.2, 2.2, 2.2, 2.2)
+  t.box('#e4e2da', x - n * 1.7 + e, y + e * 1.7 + n, high - 2.3, 1.5, 1.5, 2.1)
+  t.rod('#5b5f60', p(jib * 0.55, 0, high), p(jib * 0.55, 0, high - 16), 0.04, 0.04, 3)
+  t.box('#3a3d3e', x + e * jib * 0.55, y + n * jib * 0.55, high - 17, 0.6, 0.6, 1)
 }
 
 const none = () => undefined
@@ -1660,5 +1711,5 @@ export const models: Models = {
   'osm-948831492': (model, id) => links(model, id, { ring: '-59.2,-1723.8 -63,-1724.2 -62.4,-1728.6 -65,-1735.4 -61.8,-1736.6 -58.9,-1729.2', top: 4.15 }),
   // The end of the low building on the street, drawn with it.
   'osm-948831488': none,
-  'city-411945': site,
+  'city-411945': taneja,
 }

@@ -126,7 +126,8 @@ test('the facts on the cards are the measured and published figures, and nothing
   // The tower has no surveyed height, and the card gives none.
   const tower = landmark('tgh')!.facts.find(([label]) => label === 'Taneja Tower')![1]
   assert.doesNotMatch(tower, /\d\s?m\b|metres|feet tall|\bft tall/)
-  assert.match(landmark('tgh')!.cautions.join(' '), /not drawn/)
+  // The map draws it from its number of floors since December 2026, and the card says that its height is estimated.
+  assert.match(landmark('tgh')!.cautions.join(' '), /no finished height is published.*estimated height/)
   assert.match(text('marjorie-park'), /32 monthly slips/)
   assert.match(text('airport'), /3,583 × 100 ft/)
   assert.match(text('airport'), /2,687 × 75 ft/)

@@ -99,7 +99,7 @@ export interface SceneBuilding {
   area: number
   outline: { source: SourceId; date: string | null; confidence: Level }
   /** Metres above the ground beside the building. `value` is the median roof return. */
-  height: { value: number; eave: number; top: number; method: 'lidar-median' | 'storeys-estimate' | 'assumed'; source: SourceId; date: string | null; confidence: Level }
+  height: { value: number; eave: number; top: number; method: 'lidar-median' | 'storeys-estimate' | 'floors on record' | 'assumed'; source: SourceId; date: string | null; confidence: Level }
   /** How clearly the lidar shows the form: high, medium or low. */
   roof: { type: RoofForm; confidence: 'high' | 'medium' | 'low'; deck?: number; lip?: number; slope?: number; units?: RoofUnit[] }
   storeys: number

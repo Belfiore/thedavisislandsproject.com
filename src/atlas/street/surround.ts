@@ -534,6 +534,8 @@ export function campus(b: SceneBuilding, far = false, slack = 0.6): Campus | und
   plans.set(key, plan)
   return plan
 }
+/** The wall of each wing from afar, by its name on the map: brick or yellow as it is drawn close to (hospital.ts, `paint`), so that nothing changes color as the map comes near. */
+const wingWalls: Record<string, string> = { 'West/Bayshore': '#d9be8d', 'Central Core': '#ab876d', 'North Wing': '#ab876d', 'Northeast Wing': '#b8936e', 'East Wing': '#a6886c', 'South Wing': '#b8936e' }
 function complex(t: Tools, b: SceneBuilding, far: boolean, slack: number, tones: Tones): Massing {
   const { wall, deck, rim } = tones
   const plan = campus(b, far, slack)!
@@ -544,7 +546,7 @@ function complex(t: Tools, b: SceneBuilding, far: boolean, slack: number, tones:
   // A block on its outline, with the dressing's low rim where the outline can carry one.
   // The dressing tells the levels apart by their roofs: the higher, the paler.
   const roof = (height: number) => (tones === plain ? deck : height >= 30 ? '#dcd7c9' : height >= 19 ? '#cfc9b9' : '#bcbab2')
-  const raise = (ring: XY[], height: number) => {
+  const raise = (ring: XY[], height: number, wall: string) => {
     const deck = roof(height)
     const level = floor + height
     const lip = tones !== plain && !far ? Math.min(0.5, b.height.top - height) : 0
@@ -559,11 +561,12 @@ function complex(t: Tools, b: SceneBuilding, far: boolean, slack: number, tones:
     sides(t, rim, [...inner].reverse(), level, level + lip)
     cap(t, deck, inner, level)
   }
-  if (plan.front) raise(plan.front, plan.frontLevel)
+  if (plan.front) raise(plan.front, plan.frontLevel, tones === plain ? wall : wingWalls['West/Bayshore'])
   for (const w of plan.wings) {
-    raise(w.ring, w.level)
+    const own = tones === plain ? wall : (wingWalls[w.name] ?? wall)
+    raise(w.ring, w.level, own)
     for (const tier of w.crown) {
-      for (const side of tier.walls) t.quad(wall, [...side.a, tier.base], [...side.b, tier.base], [...side.b, tier.top], [...side.a, tier.top])
+      for (const side of tier.walls) t.quad(own, [...side.a, tier.base], [...side.b, tier.base], [...side.b, tier.top], [...side.a, tier.top])
       for (const [p, q, u, v] of tier.roofs) t.quad(roof(b.height.top), [...p, tier.top], [...q, tier.top], [...u, tier.top], [...v, tier.top])
     }
   }

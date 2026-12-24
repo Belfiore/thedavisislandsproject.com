@@ -75,8 +75,10 @@ function corrected(id, roof) {
 }
 /** The planes of a roof with their corners in centimetres from the first of the outline: as measured, with what was drawn by hand in its place. */
 function planesOf(id, ring) {
-  if (!roofs?.buildings[id]?.faces?.length) return
-  const roof = corrected(id, roofs.buildings[id])
+  // A building that rose after the lidar flew has no measured roof, and may have one drawn by hand.
+  const seen = roofs?.buildings[id]
+  if (!seen?.faces?.length && !(seen && redrawn?.buildings[id]?.faces)) return
+  const roof = corrected(id, { ...seen, faces: seen.faces ?? [] })
   const place = from(ring[0])
   const flat = (corners, heights) => {
     assert.equal(corners.length, heights.length, `${id}: a roof corner has no height`)
@@ -294,9 +296,33 @@ const steep = (flat) => {
   }
 }
 
+/**
+ * A building that has risen since the lidar flew stands on the outline and at the height drawn for it by hand, not on
+ * those of the one pulled down in its place. Its record says from what, and that it is estimated.
+ */
+function risen(b, sources) {
+  const hand = redrawn?.buildings[b.id]
+  if (!hand?.faces || !hand.walls || roofs?.buildings[b.id]?.faces?.length) return b
+  const [ring] = hand.walls,
+    top = Math.max(...hand.faces.flatMap((face) => face.h)),
+    source = [hand.source].flat()[0]
+  sources[source] ??= redrawn.sources[source]
+  const plan = ring.map(([lon, lat]) => [(lon - ring[0][0]) * 98432.57, (lat - ring[0][1]) * 110818.18])
+  const area = Math.abs(plan.reduce((n, [x, y], i) => n + x * plan[(i + 1) % plan.length][1] - plan[(i + 1) % plan.length][0] * y, 0)) / 2
+  const from = { source, date: hand.date, confidence: hand.confidence }
+  return {
+    ...b,
+    footprint: { ring: [...ring, ring[0]], area: Math.round(area), ...from },
+    height: { ...b.height, value: top, eave: top, top, method: 'floors on record', ...from },
+    roof: { type: 'flat', confidence: 'low', deck: top },
+    storeys: { ...b.storeys, value: byHand?.buildings?.[b.id]?.storeys?.value ?? b.storeys.value },
+    flags: [hand.why],
+  }
+}
 /** One building as the app reads it: what is drawn, and where each part of it comes from. */
-const compiled = (sources) => (b) => {
-  assert.ok(b.id, 'A building has no id')
+const compiled = (sources) => (found) => {
+  assert.ok(found.id, 'A building has no id')
+  const b = risen(found, sources)
   assert.ok(b.footprint.ring.length >= 4, `${b.id}: an outline needs three corners`)
   b.footprint.ring.forEach((p) => lonLat(p, b.id))
   assert.deepEqual(b.footprint.ring[0], b.footprint.ring.at(-1), `${b.id}: the outline is not closed`)
@@ -505,7 +531,7 @@ console.log(`Island 2026 · ${island.length} buildings, ${extra?.buildings.lengt
   const every = [...buildings, ...island]
   const real = (...fields) => every.filter((b) => fields.some((f) => b.look?.[f] != null && !b.look.guess?.includes(f))).length
   console.log(`Garages with a drive found at the wall: ${every.filter((b) => b.look?.drive).length} of ${every.filter((b) => b.look?.garage?.attached || b.look?.use === 'garage').length}`)
-  console.log(`Looks 2026 · of ${every.length} buildings: roof planes measured ${every.filter((b) => b.shape).length}, roof colour read ${real('roof', 'roof2')}, wall colour read ${real('wall')}, wall material on record ${real('made')}, year built on record ${real('built')}`)
+  console.log(`Looks 2026 · of ${every.length} buildings: roof planes measured ${every.filter((b) => roofs?.buildings[b.id]?.faces?.length && b.shape).length}, roof colour read ${real('roof', 'roof2')}, wall colour read ${real('wall')}, wall material on record ${real('made')}, year built on record ${real('built')}`)
 }
 
 writeFileSync(treesOut, JSON.stringify({ period: 'present', source: 'usgs-lidar-2025', date: grown?.built ?? null, sources: grown?.sources ?? {}, counts: grown?.counts ?? {}, kinds: species, greens, trees: plants.filter((row) => !near(row)) }))

@@ -4,6 +4,13 @@
  "name": "Tampa General Hospital and its campus",
  "note": "The grounds of the hospital, traced by eye in December 2026 on the County aerial of winter 2022/23, with the lidar of January 2025 where that is newer: the drives and planted islands of the two drop-offs, the circle before the entrance, the palm court, the court by the chapel, the garden west of the south tower, the yard of the docks, and the tip, which has been a building site since the photograph was taken. The buildings are drawn in src/atlas/street/hospital.ts. What lies between the wings in the shade is marked estimated. Positions are GeoJSON WGS84 [longitude, latitude].",
  "sources": {
+  "tower-on-record-2026": {
+   "title": "The Taneja Tower as recorded: the project's own research (src-9302 and the building record) and the hospital's page on it",
+   "url": "https://www.tgh.org/taneja-tower",
+   "date": "2026-08",
+   "rights": "Facts only: the number of floors, the area and the dates.",
+   "method": "Thirteen floors, topped out in April 2026. The height is estimated: the open ground floor as measured, 7.8 m, and 4.4 m for each of the twelve floors over it."
+  },
   "county-aerial-2023": {
    "title": "Hillsborough County aerial photograph, 2023 service (flown November 2022 to January 2023)",
    "url": "https://maps.hillsboroughcounty.org/arcgis/rest/services/Aerials/HC_Aerials_2023_WGS/ImageServer",
@@ -7097,5 +7104,7 @@
     "confidence": "measured"
    }
   ]
- }
+ },
+ "roofs": {"buildings": {"city-411945": {"source": ["tower-on-record-2026", "usgs-lidar-2025"], "date": "2026-08", "confidence": "estimated", "why": "The old block was pulled down and the Taneja Tower has risen in its place since the lidar flew. Its columns were measured, its thirteen floors and its area are on record, and its height is worked out from them.", "faces": [{"ring": [[-82.4589621, 27.9390101], [-82.458465, 27.9389365], [-82.4583782, 27.9393994], [-82.4591458, 27.939513], [-82.4592176, 27.9391303], [-82.458947, 27.9390902]], "h": [60.6, 60.6, 60.6, 60.6, 60.6, 60.6], "color": "#b7b4aa"}], "walls": [[[-82.4589621, 27.9390101], [-82.458465, 27.9389365], [-82.4583782, 27.9393994], [-82.4591458, 27.939513], [-82.4592176, 27.9391303], [-82.458947, 27.9390902]]], "edge": 0.1}}},
+ "looks": {"buildings": {"city-411945": {"built": {"value": 2026, "source": "tower-on-record-2026", "date": "2026-08", "confidence": "interpreted", "note": "topped out in April 2026, opening planned for 2028"}, "era": {"value": "institutional", "source": "tower-on-record-2026", "date": "2026-08", "confidence": "interpreted"}, "use": {"value": "hospital", "source": "tower-on-record-2026", "date": "2026-08", "confidence": "measured"}, "storeys": {"value": 13, "source": "tower-on-record-2026", "date": "2026-08", "confidence": "measured"}, "wall": {"value": "#bcbbb4", "source": "tower-on-record-2026", "date": "2026-08", "confidence": "estimated", "note": "bare concrete and plain gray glass while it is being closed in"}, "trim": {"value": "#cbc7bc", "source": "tower-on-record-2026", "date": "2026-08", "confidence": "estimated"}, "wallMaterial": {"value": "concrete", "source": "tower-on-record-2026", "date": "2026-08", "confidence": "interpreted"}, "roof": {"value": "#b7b4aa", "source": "tower-on-record-2026", "date": "2026-08", "confidence": "estimated"}, "roofMaterial": {"value": "membrane", "source": "tower-on-record-2026", "date": "2026-08", "confidence": "estimated"}, "roofForm": {"value": "flat", "source": "tower-on-record-2026", "date": "2026-08", "confidence": "interpreted"}}}}
 }
