@@ -670,19 +670,34 @@ export function mass(t: Tools, b: SceneBuilding, far = false, slack = 0.6, tones
   return 'flat at the median height'
 }
 
+/** A tone as it looks in `light` times the light, through the film's curve (`sunlit`): a dark roof gains much by it and a white one hardly. */
+function exposed(color: string, light: number) {
+  const key = color + light
+  let out = lit.get(key)
+  if (out) return out
+  out = '#' + [1, 3, 5].map((at) => {
+    const v = parseInt(color.slice(at, at + 2), 16) / 255
+    const film = 1 - (1 - (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)) ** light
+    return Math.round(255 * (film <= 0.0031308 ? film * 12.92 : 1.055 * film ** (1 / 2.4) - 0.055)).toString(16).padStart(2, '0')
+  }).join('')
+  lit.set(key, out)
+  return out
+}
 /**
- * How much lighter or darker a slope is than the rest of its roof, for `shaded`. On the photograph of the island, taken in
- * winter, a roof's north side is about half as bright as its mean and its south side a quarter brighter. The map's own
- * sun leaves them nearly alike from above, so a part of that is laid in here. It is light and not the roof's color.
+ * The light a slope is painted in, as a share of the light on a flat. The map's own sun stands in the east and leaves a
+ * pitched roof about a quarter darker than the flat ones beside it, all its sides together. In the photograph of the
+ * island, taken in winter, the mean of a roof is as bright as its record says, its north side two thirds of that and
+ * its south side a quarter more. `slopes` was fitted until some sixty roofs seen from above came out so. It is light
+ * and not the roof's color.
  */
+const slopes = { all: 0.42, south: 0.55, west: 0.15 }
 const facing = (f: Plane) => {
   const [[x, , z], [x1, , z1]] = [world(0, 0), world(-f.b, -f.c)]
-  const south = ((x1 - x) * 0.34 + (z1 - z) * 0.94) / (f.pitch || 1)
-  const k = Math.round(south * Math.min(1, f.pitch / 0.36) * 8) / 8
-  return k < 0 ? k * 0.18 : k * 0.06
+  const [east, south] = [(x1 - x) / (f.pitch || 1), (z1 - z) / (f.pitch || 1)]
+  return 1 + Math.round(16 * Math.min(1, f.pitch / 0.36) * (slopes.all + slopes.south * south - slopes.west * east)) / 16
 }
 /** The colour one plane is drawn in: its own where one was read for it, else that of its roof, by the way it faces. */
-export const toned = (f: Plane, color: string) => (f.own ? sunlit(f.own[0]) : f.pitch >= pitchedFrom ? shaded(color, facing(f)) : color)
+export const toned = (f: Plane, color: string) => (f.own ? sunlit(f.own[0]) : f.pitch >= pitchedFrom ? exposed(color, facing(f)) : color)
 const hashOf = (id: string, salt = 0) => {
   let h = (2166136261 ^ Math.imul(salt + 1, 40503)) | 0
   for (let i = 0; i < id.length; i++) h = Math.imul(h ^ id.charCodeAt(i), 16777619)
@@ -833,7 +848,7 @@ export function likely(b: SceneBuilding): Tones {
   return { wall, deck: pick(tints.membrane, 6), slope, rim: '#f0ebdf' }
 }
 /** The caps along a roof's ridges and hips: the roof's own color, a shade deeper. */
-export const ridgeTone = (slope: string, cover?: string) => shaded(slope, cover === 'barrel-tile' ? -0.1 : -0.06)
+export const ridgeTone = (slope: string, cover?: string) => shaded(exposed(slope, 1 + slopes.all), cover === 'barrel-tile' ? -0.1 : -0.06)
 /** Whether a building is large enough for its storeys to read: three or more, or tall and broad. */
 export const glazed = (b: SceneBuilding) => b.storeys >= 3 || (b.height.value >= 9 && b.area >= 300)
 /**
@@ -1042,13 +1057,15 @@ function doors(t: Tools, ring: XY[], level: number) {
     }
   })
 }
+/** How high a wall between two levels of a roof has to be, in metres, before it is taken for a storey with windows in it. */
+const storeyed = 2.1
 /** The walls that stand between two levels of a roof, each stretch joined with the next in its line. */
 function upper(faces: Plane[], base: number): Stretch[] {
   const out: Stretch[] = []
   for (const { a, b, low } of edges(faces)) {
     if (!low) continue
     const one: Stretch = { a: [a[0], a[1]], b: [b[0], b[1]], low: base + Math.max(...low), high: base + Math.min(a[2], b[2]) }
-    if (one.high - one.low < 1.7) continue
+    if (one.high - one.low < storeyed) continue
     const last = out.at(-1)
     const turn = last && (last.b[0] - last.a[0]) * (one.b[1] - one.a[1]) - (last.b[1] - last.a[1]) * (one.b[0] - one.a[0])
     if (last && Math.hypot(last.b[0] - one.a[0], last.b[1] - one.a[1]) < 0.1 && Math.abs(turn!) < 0.3) {
@@ -1057,7 +1074,7 @@ function upper(faces: Plane[], base: number): Stretch[] {
       last.high = Math.min(last.high, one.high)
     } else out.push(one)
   }
-  return out.filter((w) => w.high - w.low > 1.7 && Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]) > 1.8)
+  return out.filter((w) => w.high - w.low > storeyed && Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]) > 1.8)
 }
 /**
  * What stands on and in a building whose roof was read off the lidar: each unit where the lidar
@@ -1091,7 +1108,7 @@ function fitOut(model: Model, b: SceneBuilding, id: number, against?: (p: XY) =>
   if (b.look) {
     // Every wall under the real roof, and every wall between two of its levels, gets the openings of its age.
     const walls_: Stretch[] = enclosure(real.faces, standing(b), b.height.eave).map((run) => ({ a: run.a, b: run.b, low: base, high: base + Math.min(run.za, run.zb) }))
-    furnish(t, b, walls_, { wall: tones.wall, trim: tones.rim, roof: tones.slope, ground: base, against, drive: b.look.drive && (street(b.look.drive[0] / 10, b.look.drive[1] / 10) as XY), path: b.look.path && (street(b.look.path[0] / 10, b.look.path[1] / 10) as XY), upper: upper(real.faces, base) })
+    furnish(t, b, walls_, { wall: tones.wall, trim: tones.rim, roof: tones.slope, ground: base, against, roofed: true, drive: b.look.drive && (street(b.look.drive[0] / 10, b.look.drive[1] / 10) as XY), path: b.look.path && (street(b.look.path[0] / 10, b.look.path[1] / 10) as XY), upper: upper(real.faces, base) })
     return
   }
   if (!glazed(b)) return

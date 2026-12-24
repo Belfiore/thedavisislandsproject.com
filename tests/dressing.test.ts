@@ -27,7 +27,7 @@ import { crest, datum, footing } from './support/crest'
 const atlas = JSON.parse(readFileSync('public/atlas.json', 'utf8')) as AtlasData
 const land = atlas.land.map((ring) => ring.map((p) => local(p) as XY))
 const shore = shoreField(land)
-const tops = (faces: Face[]) => Math.max(...faces.flatMap(([, ...corners]) => (corners as number[][]).map((c) => c[1])))
+const tops = (faces: Face[]) => faces.reduce((top, [, ...corners]) => Math.max(top, ...(corners as number[][]).map((c) => c[1])), -Infinity)
 const area = (ring: XY[]) => Math.abs(ring.reduce((n, [x, y], i) => n + x * ring[(i + 1) % ring.length][1] - ring[(i + 1) % ring.length][0] * y, 0) / 2)
 const inside = ([x, y]: XY, ring: XY[]) => {
   let hit = false

@@ -5,11 +5,12 @@ import { test } from 'node:test'
 import { islandBuildings } from '../src/content/island'
 import { sceneBuildings } from '../src/content/scene'
 import { adorn, crownOf, dress, island, standing } from '../src/atlas/street/surround'
-import { styleOf } from '../src/atlas/street/house'
+import { furnish, styleOf } from '../src/atlas/street/house'
 import { courtPlants, drawVillaDeLeon, villaDeLeon } from '../src/atlas/street/villa-de-leon'
 import { enclosure } from '../src/atlas/street/roof'
+import { street } from '../src/atlas/street/route'
 import { local } from '../src/atlas/geo'
-import type { Model } from '../src/atlas/street/parts'
+import { Tools, type Model } from '../src/atlas/street/parts'
 
 const every = [...sceneBuildings, ...islandBuildings]
 const fitted = (b: (typeof every)[number]) => {
@@ -42,6 +43,35 @@ test('the openings of a house are those of its age, and the same on every visit'
       }
   }
   assert.ok(bare <= some.length * 0.05, `${bare} of ${some.length} houses have next to nothing on their walls`)
+})
+
+test('no canopy is made up where every roof was measured, no two bays of a side wall are blank, and a tower has windows on each storey', () => {
+  const homes = every.filter((b) => b.look?.use === 'house' && b.look.porch).slice(0, 60)
+  assert.ok(homes.length > 30, `${homes.length} houses with a porch on record`)
+  const box = (long: number, deep: number, high: number) => { const c: [number, number][] = [[0, 0], [long, 0], [long, deep], [0, deep]]; return c.map((a, i) => ({ a, b: c[(i + 1) % 4], low: 0, high })) }
+  const fit = (b: (typeof every)[number], more: object, walls = box(14, 24, 3.4)) => {
+    const model: Model = []
+    const counts = furnish(new Tools(model, 'test'), b, walls, { wall: '#eeeeee', trim: '#ffffff', roof: '#123456', ground: 0, ...more })
+    return { counts, faces: model.flatMap((p) => p.faces) }
+  }
+  // The small roof over a door is laid in the tone of the house's own.
+  const covered = (faces: unknown[][]) => faces.some(([paint]) => paint === '#123456')
+  assert.ok(homes.some((b) => covered(fit(b, {}).faces)), 'a canopy where the roofs are not known')
+  for (const b of homes) assert.ok(!covered(fit(b, { roofed: true }).faces), `${b.id} has a canopy that the lidar did not see`)
+  // On walls of 24 m, along any of them, there is no stretch as long as three bays without an opening.
+  for (const b of homes) {
+    const points = fit(b, { roofed: true }, box(24, 24, 3.4)).faces.flatMap(([, ...c]) => c.filter((p) => p !== undefined)).map((p) => street(p[0], p[2]))
+    const bay = 23.5 / Math.floor(23.3 / styleOf(b).pace)
+    for (const [i, j, side] of [[0, 1, 0], [0, 1, 24], [1, 0, 0], [1, 0, 24]]) {
+      const on = [0, ...points.filter((p) => Math.abs(p[j] - side) < 0.2 && p[i] > 0.3 && p[i] < 23.7).map((p) => p[i]), 24].sort((p, q) => p - q)
+      const gap = Math.max(...on.slice(1).map((m, k) => m - on[k]))
+      assert.ok(gap < 3 * bay, `${b.id}: ${gap.toFixed(1)} m of blank wall`)
+    }
+  }
+  // A wall of nine metres over a lower roof has three rows of windows, and one of three metres a single row.
+  const over = (high: number) => fit(homes[0], { roofed: true, upper: [{ a: [0, 0], b: [20, 0], low: 5, high: 5 + high }] }).counts.windows - fit(homes[0], { roofed: true }).counts.windows
+  assert.ok(over(3) > 0)
+  assert.equal(over(9.8), 3 * over(3))
 })
 
 test('no two neighbours need be alike: the houses of a street differ in their frames, doors and walls', () => {

@@ -249,6 +249,8 @@ export type Fitting = {
   path?: XY
   /** The walls between two levels of its roof, which stand over the lower one. */
   upper?: Stretch[]
+  /** True where every roof of the building was read off the lidar: a small roof over the door would be among them. */
+  roofed?: boolean
   /** The height of the ground, and of the building's floor line, in the street model. */
   ground: number
 }
@@ -338,7 +340,7 @@ export function furnish(t: Tools, b: SceneBuilding, stretches: Stretch[], f: Fit
     const spots = (ended ? [near(w, f.path!).m, w.s.long * 0.5] : [0.5, 0.42, 0.6, 0.3, 0.72, 0.2, 0.82].map((k) => w.s.long * k)).filter((m) => clear(w, m - half, m + half))
     if (spots.length) {
       const m = ended ? spots[0] : spots[Math.floor(roll(10) * Math.min(3, spots.length))]
-      const covered = look.porch && !shop && w.high - floor > 2.6 && clear(w, m - 1.7, m + 1.7)
+      const covered = look.porch && !f.roofed && !shop && w.high - floor > 2.6 && clear(w, m - 1.7, m + 1.7)
       if (covered) portico(w.s, m, floor, f.ground, w.high, { wall: f.wall, trim: frame, roof: f.roof }, style)
       door(w.s, m, floor, f.ground, { leaf: pick(style.doors, 11), frame, arch: style.arch && !shed, double, glazed: shop || (!home && !shed) || style === styles['modern-2010s'], step: shed ? undefined : '#cfc8ba', room: w.high - floor })
       w.taken.push([m - half - (covered ? 0.7 : 0.35), m + half + (covered ? 0.7 : 0.35)])
@@ -369,12 +371,14 @@ export function furnish(t: Tools, b: SceneBuilding, stretches: Stretch[], f: Fit
       flank = !back && !ahead
     const bays = Math.max(1, Math.floor((w.s.long - 0.7) / style.pace))
     const bay_ = (w.s.long - 0.5) / bays
+    let blank = false
     for (let k = 0; k < bays; k++) {
       // Middles wander a little from an even beat, and stay over one another from floor to floor.
       const m = 0.25 + bay_ * (k + 0.5) + (roll(20 + w.i, k) - 0.5) * Math.min(0.7, bay_ - style.size[0] - 0.5)
-      // Which bays are open is decided for the whole height: a side wall has gaps, a front has few.
+      // Which bays are open is decided for the whole height: a side wall has gaps, though never two together, and a front has few.
       const open = roll(60 + w.i, k)
-      if (flank && home && open > 0.68) continue
+      blank = flank && home && open > 0.68 && !blank
+      if (blank) continue
       const small = flank && home && open > 0.46
       for (let level = 0; level < storeys; level++) {
         const z = floor + level * each
@@ -422,15 +426,18 @@ export function furnish(t: Tools, b: SceneBuilding, stretches: Stretch[], f: Fit
     const s = new Side(t, w.a, w.b)
     const room = w.high - w.low
     const n = Math.floor((s.long - 0.5) / (style.pace * 1.15)) || (s.long > 2 ? 1 : 0)
-    for (let k = 0; k < n; k++) {
-      if (n > 1 && roll(140 + i, k) > 0.8) continue
-      const wide = Math.min(style.size[0] * 0.9, s.long / n - 0.6),
-        high = Math.min(style.size[1], room - 0.85)
-      if (wide < 0.5 || high < 0.55) continue
-      const m = (s.long * (k + 0.5)) / n
-      window_(s, m, w.high - high - Math.min(0.42, (room - high) * 0.45), wide, high, { frame, panes: high < 0.8 ? [style.panes[0], 1] : style.panes, border: style.border, blind: roll(150 + i, k) < 0.2 ? 0.4 : 0 })
-      counts.windows++
-    }
+    // A tower over a low wing has a row of them to each of its storeys.
+    const rows = room > 6 ? Math.floor((room - 0.6) / 3) : 1
+    for (let row = 0; row < rows; row++)
+      for (let k = 0; k < n; k++) {
+        if (n > 1 && roll(140 + i, k) > 0.8) continue
+        const wide = Math.min(style.size[0] * 0.9, s.long / n - 0.6),
+          high = Math.min(style.size[1], room - 0.85)
+        if (wide < 0.5 || high < 0.55) continue
+        const m = (s.long * (k + 0.5)) / n
+        window_(s, m, w.high - high - Math.min(0.42, (room - high) * 0.45) - row * 3, wide, high, { frame, panes: high < 0.8 ? [style.panes[0], 1] : style.panes, border: style.border, blind: roll(150 + i, k + row * 40) < 0.2 ? 0.4 : 0 })
+        counts.windows++
+      }
   }
   return counts
 }
