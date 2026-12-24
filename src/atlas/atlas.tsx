@@ -590,7 +590,7 @@ export default function Atlas({ memories }: { memories?: AtlasMemories }) {
     }
     // The island's measured buildings are a large file. It is fetched alongside the map and
     // added when it arrives, so the first view never waits for it.
-    const isle = import('@/content/island')
+    const isle = Promise.all([import('@/content/island'), import('@/content/trees')])
     isle.catch(() => {})
     Promise.all([
       import('./scene'),
@@ -624,9 +624,9 @@ export default function Atlas({ memories }: { memories?: AtlasMemories }) {
           { level: pinnedLevel(location.search), flow: pinnedFlow(location.search), minute: (at, live) => ticked.current(at, live) },
         )
         setStatus('ready')
-        return isle.then((m) => {
+        return isle.then(([m, { islandTrees }]) => {
           if (!live) return
-          engine.current?.island(m.islandBuildings, m.islandFor)
+          engine.current?.island(m.islandBuildings, m.islandFor, islandTrees)
           setMeasured(() => m.islandFor)
         })
       })

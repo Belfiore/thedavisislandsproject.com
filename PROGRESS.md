@@ -1,3 +1,53 @@
+# The map reads the real island: references, looks, roofs and trees · December 23, 2026
+
+Branch `claude/peaceful-mendel-49h9l3`, from main with main at `776bd8f` merged in. Not merged and not deployed. `/timeline` is untouched. Nothing under `research/` was edited. Phase 2 of [docs/atlas-fidelity-2-prompt.md](docs/atlas-fidelity-2-prompt.md): the references, the data and the first audit. Item by item in [the checklist](docs/pull-requests/atlas-fidelity-2/checklist.md).
+
+**What was fetched.** All seven lidar tiles of January 2025 that hold the island, one at a time, each cut to the island and the raw tile deleted. The County's aerials of 2022 and 2023 at 8 cm to the pixel, and the federal aerial of January 2023. The County's building records for every parcel with a building, without owner, folio or address. The City's open data. A new OpenStreetMap extract. 124 photographs, listed with author, license and date in [references.md](docs/pull-requests/atlas-fidelity-2/references.md). None of the photographs or tiles is in Git.
+
+**What it became,** in `data/scene/`, each record with a source, a date and a confidence:
+
+- `roofs-2026.json`: 2,116 roofs as the planes the lidar shows, 26,074 of them, half of each roof's returns within 2.2 cm of its planes at the median, and 1,749 chimneys, vents and pieces of plant where they stand.
+- `trees-2026.json`: 26,875 trees and larger shrubs with height, crown, kind and tone.
+- `looks-2026.json`: what each of 2,132 buildings looks like. `looks-by-hand-2026.json`: 116 of them read by eye from photographs.
+- `helipads-2026.json`: the two pads on the hospital's bay-side pavilion, one with a helicopter on it in the lidar.
+- `features-2026.json`: what OpenStreetMap maps, for the phases to come.
+
+**What the map draws from it, today only.** Every roof with measured planes is drawn as those planes, in its own color and covering. Every tree stands where the lidar found it, and no tree is planted by rule. Years before today are drawn as before.
+
+**What is known and what is a default,** of 2,132 buildings:
+
+| | Read or on record | Believable default, marked |
+|---|---|---|
+| Roof shape | 2,098 | 34 |
+| Roof color | 1,814 measured, 214 estimated from the photograph | 104 |
+| Wall material | 1,831 | 301 |
+| Year built | 1,840 | 292 |
+| Wall color | 43 | 2,089 |
+| Where the windows are | the Village's fronts | the rest |
+
+**The gap that matters most is wall color.** An aerial does not show a wall, and no street-level source could be used: Mapillary needs an account token and its picture host allowed, KartaView failed its security check, and Google's terms do not allow it. So 2,089 walls carry a default chosen from the building's material and age, and none of them is presented as fact.
+
+**What the first audit found** is in [audit.md](docs/pull-requests/atlas-fidelity-2/audit.md), square by square.
+
+It holds 780 findings over 37 squares. Six causes behind them were fixed here:
+
+- Roofs were drawn a third too dark, and white ones yellow. They now go through the photograph's own exposure curve, the one the map's streets are drawn at. The typical roof went from 22 units of CIE Lab away from the photograph to 7.
+- 189 buildings had walls standing round open grass, where an outline takes in a court or a wing that has gone. Walls now follow the measured roof.
+- The hospital's helipads stood on the wrong roof.
+- 21 pool screens and pergolas were drawn as solid roofs.
+- Narrow flat ridges between two slopes were painted as white decks.
+- Default brick came out dark red.
+
+What stays open is listed there with the phase that takes it: mostly streets, driveways and sidewalks, docks, the water and the shore.
+
+**Speed.** With real trees the detailed oaks tripled in the residential view, and that view and the street walk came out 40 to 57% slower. Three changes took it back: detailed trees fill the frame and not a circle round it, a crown is given as many leaf cards as it has pixels for, and from the street a tree past 380 m is a single mass. The land is now drawn after what stands on it. Figures are in the pull request; all of them come from software rendering.
+
+**Side by side.** Fifteen places, each as it was, as it is and in the public-domain aerial, are in [docs/pull-requests/atlas-fidelity-2/phase-2](docs/pull-requests/atlas-fidelity-2/phase-2), made with `scripts/atlas-audit.mjs --places` and `scripts/scene/places.py`.
+
+**A fault found and fixed.** The hospital's garage showed open decks on its lowest 6 m only, once its roof was drawn from the lidar. Its decks now go up as high as the roof over each wall.
+
+**Checks (2026-12-23).** `npm run typecheck` clean. `npm test` 588 of 588. `npm run build` passes. `npm run test:e2e`: 404 tests, run in six shards; 402 passed the first time. The two that failed pass now: the kept picture of the Village's light, which was drawn again because the roofs and trees in it are now the real ones (the light itself is unchanged), and one timeline test that ran out of time while the machine was busy and passes when run again on both screen sizes.
+
 # Merge main into the archival photographs branch · December 23, 2026
 
 Branch `cursor/expand-archival-photos-coliseum-club-village-53e9`, with main at `c01ef31` merged in. Not merged and not deployed. `/timeline` is untouched. Nothing under `research/` was edited.

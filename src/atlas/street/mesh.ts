@@ -9,9 +9,9 @@ import { surveyed } from '../../content/streetscape'
 import { canopy, surroundings as around, type SceneBuilding } from '../../content/scene'
 import { promenade } from './promenade'
 import { island, outline, selection, surroundings, type Detail } from './surround'
-import { chance, crown, flora, type Plant } from '../flora'
+import { chance, flora, grove, type Frame, type Plant } from '../flora'
 import { scaleFigures } from './ground'
-import { Tools, finishOf, type Finish, type Model, type Letters, type Part } from './parts'
+import { Tools, finishOf, stuffs, type Finish, type Model, type Letters, type Part } from './parts'
 import { length, street, world } from './route'
 import { bayBytes, baysOf, bay as bayRule, paneOf, surfaced } from '../surface'
 import { cell, cellWidth, field, fit, inkGLSL, sheetWidth, shelves } from './letters'
@@ -105,14 +105,20 @@ function triangles(parts: Model) {
   const counts = kinds.map(() => 0)
   let faces = 0
   for (const part of parts) faces += part.faces.length
-  const kindsOf = new Uint8Array(faces)
+  const kindsOf = new Uint8Array(faces),
+    stuffOf = new Uint8Array(faces)
   let f = 0
   for (const part of parts) {
     // A part of one finish asks once: most parts are, and the question is not free.
     let last = '',
-      kind = 0
+      kind = 0,
+      made = 0
     for (const face of part.faces) {
-      if (face[0] !== last) kind = kindFor(part, (last = face[0]))
+      if (face[0] !== last) {
+        kind = kindFor(part, (last = face[0]))
+        made = Math.max(0, stuffs.indexOf(finishOf(part, last) ?? 'plain'))
+      }
+      stuffOf[f] = made
       kindsOf[f++] = kind
       counts[kind] += face[4] ? 2 : 1
     }
@@ -130,6 +136,8 @@ function triangles(parts: Model) {
     uvs = new Float32Array(total * 6),
     // One byte a corner: 0, or a window's own number (surface.ts).
     panes = new Uint8Array(total * 3),
+    // And one for what the surface is made of (parts.ts, `stuffs`), so that one material can draw them all.
+    stuff = new Uint8Array(total * 3),
     // Three bytes a corner, only where a part asks for lit windows: along the wall, up it, and the wall's own number.
     bays = parts.some((p) => p.bays) ? new Uint8Array(total * 9) : undefined,
     ids = new Array<number>(total)
@@ -148,7 +156,8 @@ function triangles(parts: Model) {
     for (const [color, a, b, c, d] of part.faces) {
       let tint = palette.get(color)
       if (!tint) palette.set(color, (tint = new T.Color(color)))
-      const kind = kindsOf[f++]
+      const made = stuffOf[f],
+        kind = kindsOf[f++]
       const pane = kind === 2 ? paneOf(part.id, face) : 0
       // A plain wall standing on the ground, of a part that asks: where each corner is in its bays and storeys.
       const lit = bays && part.bays && kind === 0 && d ? wallBays(a, b, c, d, part.bays.floor) : undefined
@@ -191,6 +200,7 @@ function triangles(parts: Model) {
         let at = t * 9,
           uv = t * 6
         if (pane) panes.fill(pane, t * 3, t * 3 + 3)
+        if (made) stuff.fill(made, t * 3, t * 3 + 3)
         for (const corner of [a, b, c]) {
           positions[at] = corner[0]
           positions[at + 1] = corner[1]
@@ -225,6 +235,7 @@ function triangles(parts: Model) {
   geo.setAttribute('uv', new T.BufferAttribute(uvs, 2))
   geo.setAttribute('normal', new T.BufferAttribute(normals, 3))
   geo.setAttribute('glow', new T.BufferAttribute(panes, 1, true))
+  geo.setAttribute('stuff', new T.BufferAttribute(stuff, 1))
   if (bays) geo.setAttribute('bay', new T.BufferAttribute(bays, 3))
   counts.forEach((count, i) => {
     if (count) geo.addGroup(starts[i] * 3, count * 3, i)
@@ -445,20 +456,20 @@ export function surroundMesh() {
     return mesh
   }
   tier('near')
-  // Each crown stands where the lidar found it, as tall and as wide. Its kind is chosen from its shape.
-  const trees = flora((canopy?.trees ?? []).map(([lon, lat, height, radius], i) => crown(...(local([lon, lat]) as [number, number]), height, radius, i)))
+  // Each crown stands where the lidar found it, as tall and as wide. The street's own trees are the survey's.
+  const trees = flora(canopy ? grove(canopy) : [])
   group.add(trees.group)
   let full: T.Mesh | undefined, plain: T.Mesh | undefined
   return {
     group,
     /** How many buildings stand around the Village. */
     count: around.length,
-    detail(close: boolean, fine = close, centre = new T.Vector3(), reach = Infinity) {
+    detail(close: boolean, fine = close, centre = new T.Vector3(), reach = Infinity, only: boolean | 'street' = false, frame?: Frame) {
       if (close) full ??= tier('far, full')
       else plain ??= tier('far, plain')
       if (full) full.visible = close
       if (plain) plain.visible = !close
-      return trees.detail(fine, centre, reach)
+      return trees.detail(fine, centre, reach, only, frame)
     },
     /** Every form of tree is sent to the card from the first frame (flora.ts, `steady`). */
     steady: () => trees.steady(),

@@ -13,6 +13,7 @@ import { islandMesh, selectedMesh, square } from '../src/atlas/street/mesh'
 import { surveyed } from '../src/content/streetscape'
 import { present } from '../src/content/village'
 import { sceneBuilding, sceneBuildings } from '../src/content/scene'
+import { crest, datum, footing } from './support/crest'
 import { islandBuildings, islandCounts, islandFor, islandGaps, islandRemoved, islandSources, islandWaiting, type IslandBuilding } from '../src/content/island'
 
 const atlas = JSON.parse(readFileSync('public/atlas.json', 'utf8')) as AtlasData
@@ -251,7 +252,7 @@ test('no mapped block is drawn at its tagged height: only the pool’s forms and
   assert.ok(!inScope(...(local([-82.4601, 27.9150]) as [number, number])))
 })
 
-test('island buildings are plain masses at their measured heights, each with its source', () => {
+test('undressed, island buildings are plain masses at their measured heights, each with its source', () => {
   for (const far of [true, false]) {
     const model: Model = []
     const drawn = island(model, islandBuildings, present, far)
@@ -265,21 +266,22 @@ test('island buildings are plain masses at their measured heights, each with its
       assert.equal(part.signs.length, 0, b.id + ' carries no lettering')
       assert.equal(part.finish, undefined, b.id + ' carries no finish')
       // Nothing rises above the highest roof return, and the mass reaches at least the eave.
-      const top = tops(part.faces) - 0.76 - 0.16
-      assert.ok(top <= b.height.top + 0.05, `${b.id} drawn to ${top.toFixed(2)} of ${b.height.top}`)
-      assert.ok(top >= b.height.eave - 0.05, `${b.id} drawn to ${top.toFixed(2)}, eave ${b.height.eave}`)
+      const top = tops(part.faces) - datum(b, massing === 'measured planes')
+      assert.ok(top <= crest(b) + 0.05, `${b.id} drawn to ${top.toFixed(2)} of ${crest(b)}`)
+      assert.ok(top >= (far ? b.height.eave - 0.05 : footing(b)), `${b.id} drawn to ${top.toFixed(2)}, eave ${b.height.eave}`)
       if (massing === 'hip' || massing === 'gable') assert.equal(b.roof.type, massing)
       // From afar a top is level, but for a tall or large block whose roof the lidar shows rising in steps.
       // The hospital's main complex alone stands wing by wing, on the wings the map records inside it.
       if (massing === 'stepped by mapped wing') assert.equal(b.id, 'city-392785')
       else if (far) assert.ok(massing === 'flat' || massing === 'flat at the median height' || (massing === 'stepped, schematic' && steps(b).length > 0), b.id + ' has a level top from afar')
       if (massing === 'stepped, schematic') assert.ok(b.roof.type !== 'hip' && b.roof.type !== 'gable' && steps(b).length > 0, b.id + ' steps without a measured level to step to')
-      // Only neutral tones: nothing is known of these buildings' colours.
+      // Undressed they take only neutral tones: their colours come with the dressing (tests/dressing.test.ts).
       for (const [paint] of part.faces) assert.ok(['#e4ddcd', '#cdc8bc', '#a9a297', '#d6cfbf'].includes(paint), `${b.id} ${paint}`)
     })
     // The whole island from afar costs about what the mapped blocks did: some 33,000 triangles.
     // Roofs are only ever built for the squares in a close view; a building with its roof stays light.
-    assert.ok(triangles(model) < (far ? 40000 : islandBuildings.length * 80), `${triangles(model)} triangles, ${far ? 'plain' : 'with roofs'}`)
+    // Measured planes, with their edges and the walls between levels, come to some 190 a building.
+    assert.ok(triangles(model) < (far ? 40000 : islandBuildings.length * 210), `${triangles(model)} triangles, ${far ? 'plain' : 'with roofs'}`)
   }
 })
 

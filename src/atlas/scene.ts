@@ -26,7 +26,7 @@ import { helipads } from './street/surround'
 import { governor, levels, paceFor, startLevel } from './quality'
 import { covers, extentFor, type Cast } from './shadow-frame'
 import { bared, disposeSurfaces, grained, shared as surfaces } from './surface'
-import { breeze, leavesNight, leavesReady } from './flora'
+import { breeze, flora, grove, leavesNight, leavesReady } from './flora'
 import { shoulderGLSL } from './tone'
 import { figureMesh, islandMesh, selectedMesh, signLight, streetMesh, surroundMesh } from './street/mesh'
 import { streetCamera } from './street/camera'
@@ -49,6 +49,7 @@ import { places, pool, bay, inPeriod, release, recordAt, type Place } from '@/co
 import { first } from '@/content/village'
 import { surveyed } from '@/content/streetscape'
 import type { IslandBuilding } from '@/content/island'
+import type { Grove } from '@/content/scene'
 import { bridgesAt, landAt } from '@/content/island-state'
 
 /** The middle of the Village's two blocks of East Davis Boulevard, where the Village view centres. */
@@ -177,6 +178,8 @@ export function start(
   town.add(around.group)
   // The rest of the island, today only, drawn the same way. Its data arrives after the first view.
   let isle: ReturnType<typeof islandMesh> | undefined
+  // And its trees, every one where the lidar found it, which arrive with the buildings.
+  let trees: ReturnType<typeof flora> | undefined
   let measured: ((way: number) => IslandBuilding[]) | undefined
   let figures: ReturnType<typeof figureMesh> | undefined
   let shade: ReturnType<typeof occlusion> | undefined
@@ -291,6 +294,8 @@ export function start(
   // The water is drawn after everything that stands in front of it, so the pixels the land covers
   // are not worked out twice: its surface is the most costly thing in the picture to fill.
   water.mesh.renderOrder = 1
+  // The land lies under everything that stands on it: drawn after that and before the water, the part of it nobody sees is not shaded.
+  terrain.renderOrder = 0.5
   scene.add(water.mesh, sun.target)
   let neighborhood: T.Mesh | undefined
   let landmark: T.Mesh | undefined
@@ -643,6 +648,8 @@ export function start(
     if (neighborhood) neighborhood.visible = camera.zoom >= 6
     // The ground in view: the frame's half-width, and its half-height stretched by the tilt.
     const span = Math.hypot(half * (width / height), half / Math.max(0.2, Math.cos(pose.tilt))) / camera.zoom
+    // The same as a frame on the ground, for what is drawn in detail inside it only.
+    const frame = walk ? undefined : { across: (half * (width / height)) / camera.zoom, deep: half / Math.max(0.2, Math.cos(pose.tilt)) / camera.zoom, bearing: bearing(pose), tilt: (pose.tilt * 180) / Math.PI, sharp: ((height * camera.zoom) / half / 2) * renderer.getPixelRatio() }
     const aim = walk ? walker.pose(width, height, time, reduced.matches) : target
     if (walk && walker.moving) request()
     // A block from the boulevard, roofs are drawn only when the map is close enough to show them.
@@ -651,13 +658,13 @@ export function start(
     // Leaves wait for the first picture to be finished: it is drawn with plain crowns, and the leaves and their shader come in the frame after.
     // After dark the leaf cards' cut-out edges catch the sky and speckle, so night keeps the plain crowns.
     const fine = level.leaves && landed && light.map.lamps < 0.45 && (!!walk || camera.zoom >= leafy)
-    if (around.group.visible && around.detail(!walk && camera.zoom >= 3, fine, walk ? walker.camera.position : target, walk ? 240 : span)) fresh = true
+    if (around.group.visible && around.detail(!walk && camera.zoom >= 3, fine, walk ? walker.camera.position : target, walk ? 240 : span, walk ? 'street' : true, frame)) fresh = true
     // The island's roofs are built a square a frame: while some wait, another frame is asked for.
     if (isle?.group.visible && isle.detail(!walk && camera.zoom >= 3, target, span)) {
       fresh = true
       request()
     }
-    if (greenery.detail(fine, walk ? walker.camera.position : target, walk ? 240 : span)) fresh = true
+    for (const green of [greenery, trees]) if (green?.detail(fine, walk ? walker.camera.position : target, walk ? 240 : span, walk ? 'street' : true, frame)) fresh = true
     // The water is not drawn at all where none can be seen.
     water.mesh.visible = wet()
     const close = view.village
@@ -1361,10 +1368,16 @@ export function start(
     const list = measured?.(b.id) ?? []
     if (list.length) scene.add((selected = selectedMesh(list)))
   }
-  /** The island's measured buildings, once fetched. */
-  function island(buildings: IslandBuilding[], find: (way: number) => IslandBuilding[]) {
+  /** The island's measured buildings and trees, once fetched. */
+  function island(buildings: IslandBuilding[], find: (way: number) => IslandBuilding[], grown?: Grove) {
     if (isle) return
     isle = islandMesh(buildings)
+    if (grown) {
+      // Of the thousands of surveyed trees, those little over a pixel across are not drawn over the whole island.
+      trees = flora(grove(grown), 0.5, 0.0028)
+      trees.group.name = 'Trees'
+      town.add(trees.group)
+    }
     roofPads = helipads(buildings)
     measured = find
     town.add(isle.group)
@@ -1544,6 +1557,7 @@ export function start(
       dispose(scene)
       water.dispose()
       greenery.dispose()
+      trees?.dispose()
       around.dispose()
       docks?.dispose()
       life?.dispose()

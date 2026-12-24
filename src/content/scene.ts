@@ -17,6 +17,47 @@ export type RoofUnit = { s: number; d: number; along: number; across: number; he
 /** The survey's verdict on the wall between two neighbours. `closed` walls are drawn on the lot line. */
 export type SceneWall = { with: string; status: string; research: string; city_gap: number | null; closed: boolean; confidence: Level | null }
 
+/**
+ * The real shape of a roof, read off the 2025 lidar (data/scene/roofs-2026.json). `f` holds its planes: each a list
+ * of rings, the outline first and then any holes, each ring a flat run of [east, south, height] for every corner.
+ * `u` holds what stands on it: [east, south, length, width, bearing of the length, foot, top, kind]. Centimetres,
+ * east and south of the outline's first corner and above the ground, and whole degrees; a kind is its place in
+ * `unitKinds` (src/atlas/street/roof.ts).
+ */
+export type RoofShape = { f: number[][][]; u?: number[][] }
+export type RoofCover = 'barrel-tile' | 'flat-tile' | 'shingle' | 'metal-seam' | 'membrane' | 'gravel' | 'slate' | 'concrete'
+export type WallMaterial = 'stucco' | 'block' | 'brick' | 'siding' | 'stone' | 'glass' | 'metal' | 'concrete'
+/**
+ * What a building looks like (data/scene/looks-2026.json). A field is here only where a source or a measurement
+ * gives it; `guess` names the fields that are a believable default or worked out from something else. The renderer
+ * reads this first and falls back to its own default where a field is missing.
+ */
+export type Look = {
+  wall?: string
+  /** The wall's colour was measured on a photograph: it is what the wall reflects, as a roof's is. */
+  shot?: boolean
+  trim?: string
+  made?: WallMaterial
+  /** The colour and covering of the pitched part of the roof. */
+  roof?: string
+  cover?: RoofCover
+  /** The same for the flat part, or for the whole of a flat roof. */
+  roof2?: string
+  cover2?: RoofCover
+  era?: string
+  built?: number
+  use?: string
+  storeys?: number
+  /** Compass bearing of the side that faces its street. */
+  front?: number
+  garage?: { cars: number; attached: boolean }
+  porch?: boolean
+  balconies?: boolean
+  /** The attached row it belongs to. */
+  group?: string
+  guess?: string[]
+}
+
 export interface SceneBuilding {
   /** A research building (bld-), a City outline (city-), an OpenStreetMap way (osm-) or a roof traced from lidar (lid-). */
   id: string
@@ -40,6 +81,10 @@ export interface SceneBuilding {
   /** Metres between the outline and the roof edges in the lidar, where walls on both sides could be read. */
   off?: number
   walls?: SceneWall[]
+  shape?: RoofShape
+  /** Helipads on its roof, as measured: the middle of each, its height above the ground and its width. */
+  pads?: { at: [number, number]; height: number; wide: number }[]
+  look?: Look
   /** Plain statements of what is weak about this building's data. Empty when nothing is. */
   flags: string[]
 }
@@ -53,7 +98,14 @@ export type Kerb = { gutter: number; kerb: number | null; rise: number | null; s
 /** A straight paint line on the carriageway: both ends and its width in metres. */
 export type PaintLine = [longitude: number, latitude: number, longitude2: number, latitude2: number, width: number]
 export type SectionStation = { s: number; west: Kerb; east: Kerb }
-export type Crown = [longitude: number, latitude: number, height: number, radius: number]
+/**
+ * A tree the lidar found, in whole decimetres of the scene's own frame (src/atlas/geo.ts): east, south, height,
+ * radius of the crown and height of its lowest leaves, then its kind and its colour as places in the lists it
+ * comes with. A kind or a colour of -1 is not known.
+ */
+export type Crown = [east: number, south: number, height: number, radius: number, base: number, kind: number, green: number]
+/** A list of trees, with what their kinds and colours stand for. */
+export type Grove = { kinds: string[]; greens: string[]; trees: Crown[] }
 
 const scene = data as unknown as {
   period: 'present'
@@ -67,7 +119,7 @@ const scene = data as unknown as {
   parking: ParkingSpace[]
   section: { date: string; confidence: Level; source: SourceId; method: string; stations: SectionStation[] } | null
   paint: { source: SourceId; date: string; confidence: Level; method: string; stallAngle: number | null; lines: PaintLine[] } | null
-  canopy: { source: SourceId; date: string; confidence: Level; trees: Crown[] } | null
+  canopy: (Grove & { source: SourceId; date: string; confidence: Level }) | null
 }
 
 export const sceneBuilt = scene.built

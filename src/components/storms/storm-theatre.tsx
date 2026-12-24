@@ -330,13 +330,14 @@ export function StormTheatre() {
           return r.json()
         }),
         import('@/content/island'),
+        import('@/content/trees'),
         loadCells(),
       ])
-        .then(([scene, atlas, isle, cells]) => {
+        .then(([scene, atlas, isle, grown, cells]) => {
           if (!mounted.current || !canvas.current) return
           engine.current = scene.start(
             canvas.current,
-            { atlas, island: isle.islandBuildings, cells, raster: record.flood.raster },
+            { atlas, island: isle.islandBuildings, trees: grown.islandTrees, cells, raster: record.flood.raster },
             {
               tick(seconds) {
                 const now = live.current

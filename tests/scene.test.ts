@@ -1,4 +1,5 @@
 import { test } from 'node:test'
+import { crest, datum, footing } from './support/crest'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { local, centre, type AtlasData } from '../src/atlas/geo'
@@ -6,7 +7,7 @@ import { street, length } from '../src/atlas/street/route'
 import { record } from '../src/atlas/street/record'
 import { measured, met } from '../src/atlas/street/outline'
 import type { Face, Model } from '../src/atlas/street/parts'
-import { box, inScope, inset, levels as steps, mass, outline, replaced, smooth, surroundings, type XY } from '../src/atlas/street/surround'
+import { crownOf, box, inScope, inset, levels as steps, mass, outline, replaced, smooth, surroundings, type XY } from '../src/atlas/street/surround'
 import { Tools } from '../src/atlas/street/parts'
 import { exchange } from '../src/atlas/street/exchange'
 import { surveyed } from '../src/content/streetscape'
@@ -198,12 +199,12 @@ test('the blocks around the Village are plain masses at their measured heights, 
     assert.ok(part.from && part.from.source && part.from.date && levels.includes(part.from.confidence), b.id + ' provenance')
     assert.equal(part.signs.length, 0, b.id + ' carries no lettering')
     // Nothing rises above the highest roof return, and the mass reaches at least the eave.
-    const top = tops(part.faces) - 0.76 - 0.16
-    assert.ok(top <= b.height.top + 0.05, `${b.id} drawn to ${top.toFixed(2)} of ${b.height.top}`)
-    assert.ok(top >= b.height.eave - 0.05, `${b.id} drawn to ${top.toFixed(2)}, eave ${b.height.eave}`)
+    const top = tops(part.faces) - datum(b)
+    assert.ok(top <= crest(b) + 0.05, `${b.id} drawn to ${top.toFixed(2)} of ${crest(b)}`)
+    assert.ok(top >= footing(b), `${b.id} drawn to ${top.toFixed(2)}, eave ${b.height.eave}`)
     if (massing === 'hip' || massing === 'gable') assert.equal(b.roof.type, massing)
     // A flat roof is drawn flat, or in steps where the lidar's levels stand clear of its deck.
-    if (b.roof.type === 'flat') assert.ok(massing === 'flat' || (massing === 'stepped, schematic' && steps(b).length > 0), b.id + ' ' + massing)
+    if (b.roof.type === 'flat') assert.ok(massing === 'flat' || massing === 'measured planes' || (massing === 'stepped, schematic' && steps(b).length > 0), b.id + ' ' + massing)
     // Only neutral tones: nothing is known of these buildings' colours.
     for (const [paint] of part.faces) assert.ok(['#e4ddcd', '#cdc8bc', '#a9a297', '#d6cfbf'].includes(paint), `${b.id} ${paint}`)
   }
@@ -213,7 +214,7 @@ test('the blocks around the Village are plain masses at their measured heights, 
   const copies = model.filter((p) => p.instances)
   assert.ok(copies.length <= 4)
   assert.equal(copies.filter((p) => p.name.startsWith('Tree crown')).reduce((n, p) => n + p.instances!.length, 0), canopy!.trees.length)
-  for (const p of copies) for (const i of p.instances!) assert.ok(i.from.source && i.from.date === '2025' && i.from.confidence === 'estimated')
+  for (const p of copies) for (const i of p.instances!) assert.ok(i.from.source && i.from.date === '2025' && levels.includes(i.from.confidence))
 })
 
 test('the pool landmark keeps its own model, and its buildings are not drawn a second time', () => {
@@ -225,10 +226,12 @@ test('the pool landmark keeps its own model, and its buildings are not drawn a s
 })
 
 test('no tree crown from the lidar stands on the boulevard, where the street survey rules', () => {
-  for (const [lon, lat, height, radius] of canopy!.trees) {
-    const [s, d] = street(...(local([lon, lat]) as [number, number]))
-    assert.ok(!(Math.abs(d) <= 29.5 && s >= -14 && s <= length + 14), `crown at ${s.toFixed(0)}, ${d.toFixed(0)}`)
-    assert.ok(height >= 2.5 && height < 35 && radius >= 1 && radius <= 9)
+  // Whole decimetres of the scene's own frame. The street's trees between the shopfronts are the survey's.
+  for (const [east, south, height, radius] of canopy!.trees) {
+    const [s, d] = street(east / 10, south / 10)
+    assert.ok(!(Math.abs(d) < 18 && s >= -8 && s <= length + 8), `crown at ${s.toFixed(0)}, ${d.toFixed(0)}`)
+    // The smallest are shrubs and hedges a person can look over.
+    assert.ok(height >= 5 && height < 350 && radius >= 2 && radius <= 160, `a crown ${height / 10} m tall and ${radius / 10} m in radius`)
   }
 })
 
@@ -274,10 +277,21 @@ test('the parking spaces and the street section carry their sources', () => {
 })
 
 test('a pitched roof never stands in for a flat one', () => {
-  const flat = around.find((b) => b.roof.type === 'flat') as SceneBuilding
+  // Without measured planes a flat roof is one level at its measured deck.
+  const flat = { ...(around.find((b) => b.roof.type === 'flat') as SceneBuilding), shape: undefined }
   const model: Model = []
   const t = new Tools(model, 'test')
   assert.equal(mass(t, flat), 'flat')
   const top = tops(t.part.faces) - 0.76 - 0.16
   assert.ok(Math.abs(top - (flat.roof.deck ?? flat.height.value)) < 0.01)
+  // With them it is drawn as it was measured, and a survey that calls a roof flat has planes that lie flat.
+  const seen = around.filter((b) => b.roof.type === 'flat' && b.shape)
+  assert.ok(seen.length > 20)
+  let level = 0
+  for (const b of seen) {
+    const part = new Tools(model, 'test ' + b.id)
+    assert.equal(mass(part, b), 'measured planes')
+    if (crownOf(b)!.faces.filter((f) => f.pitch < 0.12).length >= crownOf(b)!.faces.length / 2) level++
+  }
+  assert.ok(level > seen.length * 0.8, `${level} of ${seen.length} flat roofs lie flat`)
 })
