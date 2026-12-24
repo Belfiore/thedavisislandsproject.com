@@ -671,15 +671,17 @@ const stairHouse: Draw = (model, id, tint) => {
   eave(k, [3.95, -7.4, fall(-7.4)], [8.2, -7.4, fall(-7.4)], 0.45, 1.85)
   rake(k, [3.95, -6.4, 6.35], [3.95, -7.4, fall(-7.4)])
   rake(k, [8.2, -7.4, fall(-7.4)], [8.2, -6.4, 6.35])
-  t.slab(cream, rect(4.12, -7.28, 7.98, -5.55), 3.26, 3.46)
+  // A deep white floor. Its rail bellies out along the front only, and its two short ends have fewer bars: seen from its end
+  // a row of bent bars runs together into a tangle.
+  t.slab(white, rect(4.12, -7.28, 7.98, -5.55), 3.04, 3.46)
   const rail: V[] = [[4.18, -5.6, 3.46], [4.18, -7.22, 3.46], [7.92, -7.22, 3.46], [7.92, -5.6, 3.46]]
-  railing(t, rail, 0.95, 0.13, 0.17)
+  railing(t, rail.slice(1, 3), 0.95, 0.13, 0.17)
+  for (const i of [0, 2]) railing(t, rail.slice(i, i + 2), 0.95, 0.27)
   // Black posts hold the rail at its corners and in its middle, and white ones the roof over it.
   for (const [u, v] of [rail[1], rail[2], [6.05, -7.22], rail[0], rail[3]]) t.box(iron, u, v, 3.46, 0.05, 0.05, 1)
   for (const u of [4.24, 7.86]) t.box(white, u, -7.1, 3.46, 0.13, 0.13, 2.36)
   // Big triangles of dark timber carry the floor, as in the photograph: one at the corner, and three along the wall.
-  for (const m of [2.45, 3.62, 4.78, 5.95]) bracket(t, brown, front, m, 3.26, 1.62, 1.3, 0.19)
-  beam(t, brown, [4.12, -7.1, 3.17], [7.98, -7.1, 3.17], 0.18, 0.18)
+  for (const m of [2.45, 3.62, 4.78, 5.95]) bracket(t, brown, front, m, 3.04, 1.7, 1.45, 0.24)
   stack(k, [7.7, -2.45, 8.6, -1], 5.5, 8.65, '#8d6656')
   t.rod('#8d8f8c', [4.3, -1.2, 7.4], [4.3, -1.2, 7.95], 0.1, 0.1, 7)
 
@@ -973,10 +975,11 @@ const frieze: Draw = (model, id, tint) => {
     for (const [half, z0, z1, out] of [[0.54, foot, 0.8, 0.27], [0.5, 0.8, 0.95, 0.23], [0.45, 0.95, 1.08, 0.19], [0.45, 5.34, 5.5, 0.21]]) front.block(lime, m - half, m + half, z0, z1, out)
   }
   // The low white wall round the terrace, 0.75 m high in the lidar: plain, as the aerial has it, and open at the way in.
+  // Its two short arms lie in the shade of the house, where a pure white turns blue, so the wall is a warmer one.
   for (const s of [-1, 1]) {
     const at = (u: number) => (s < 0 ? u : 13.44 - u)
     const line: XY[] = [[0.55, 2.68], [0.55, 0], [5.25, 0], [5.25, 0.32], [0.87, 0.32], [0.87, 2.68]].map(([u, v]): XY => [at(u), v])
-    t.slab(white, s < 0 ? line : line.reverse(), foot, 0.75)
+    t.slab('#f2e8d6', s < 0 ? line : line.reverse(), foot, 0.75)
   }
   const side = face(k, [13.2, 2.95], [13.2, 11.1], 6.5),
     west = face(k, [0, 11.1], [0, 2.95], 6.5)
@@ -1014,11 +1017,14 @@ const frieze: Draw = (model, id, tint) => {
     for (const [a, b] of edges) s > 0 ? eave(w, a, b, 0.53, 0.32) : eave(w, b, a, 0.53, 0.32)
     for (const [a, b] of [[[u, v0, lo], [flatEdge, f0, hi]], [[u, v1, lo], [flatEdge, f1, hi]], [[flatEdge, f0, hi], [flatEdge, f1, hi]], [[flatEdge, f0, hi], [inside, f0, hi]], [[flatEdge, f1, hi], [inside, f1, hi]]] as [V, V][]) ridge(w, a, b, 0.1)
   }
-  // A low roof on posts along the left side, over the way to the back.
-  t.quad('#9aa197', [-5.5, 9.6, 2.5], [-5.5, 3.5, 2.5], [-2.9, 3.5, 3.4], [-2.9, 9.6, 3.4])
-  t.quad(white, [-5.5, 9.6, 2.36], [-5.5, 3.5, 2.36], [-5.5, 3.5, 2.5], [-5.5, 9.6, 2.5])
-  for (const v of [3.5, 9.6]) t.quad(white, [-5.5, v, 2.36], [-2.9, v, 3.26], [-2.9, v, 3.4], [-5.5, v, 2.5])
-  for (const v of [3.6, 6.5, 9.5]) t.box(white, -5.4, v, foot, 0.13, 0.13, 2.4 - foot)
+  // A low roof of gray sheet along the left side, over the way to the back. The aerial shows it and the lidar has it from 2.3 to
+  // 3.3 m; the beam and the posts that carry it, its white edge and its seams are the ordinary make of such a roof, estimated.
+  const patio = (u: number, v: number, by = 0): V => [u, v, 2.5 + ((u + 5.5) * 0.9) / 2.6 + by]
+  t.quad('#9aa197', patio(-5.5, 9.6), patio(-5.5, 3.5), patio(-2.9, 3.5), patio(-2.9, 9.6))
+  t.quad(shaded(white, -0.2), patio(-5.5, 3.5, -0.2), patio(-5.5, 9.6, -0.2), patio(-2.9, 9.6, -0.2), patio(-2.9, 3.5, -0.2))
+  for (let v = 4.11; v < 9.5; v += 0.61) t.quad('#c3c8bf', patio(-5.5, v + 0.03, 0.012), patio(-5.5, v - 0.03, 0.012), patio(-2.9, v - 0.03, 0.012), patio(-2.9, v + 0.03, 0.012))
+  for (const [p, q] of [[[-5.52, 9.62], [-5.52, 3.48]], [[-5.52, 3.48], [-2.9, 3.48]], [[-2.9, 9.62], [-5.52, 9.62]]] as [XY, XY][]) beam(t, white, patio(...p, -0.1), patio(...q, -0.1), 0.09, 0.24)
+  for (const v of [3.65, 6.55, 9.45]) t.box(white, -5.3, v, foot, 0.16, 0.16, 2.4 - foot)
 }
 
 // ---- city-237496: the round tower and the round porch ringed with rock.
