@@ -13,8 +13,8 @@
 // the island is: it is drawn light enough to read the map by.
 import { blend, clearSky, linear, mix, scaled, smooth, sunOf, sunVector, toLinear, type RGB, type Sun } from './sky'
 
-/** The island map from above, or the walk along East Davis. Each has its own daylight. */
-export type Stage = 'map' | 'walk'
+/** The island map from above, that map as it is today, or the walk along East Davis. Each has its own daylight. */
+export type Stage = 'map' | 'today' | 'walk'
 
 /**
  * The sun the atlas is drawn under when it is given no time of day: mid-morning, in the
@@ -26,6 +26,11 @@ export const fixedSun: Sun = sunOf(0.649, 0.743, -0.162)
 /** The light of a clear day on each stage, as written: the atlas's own, from before it had a clock. */
 export const daylight = {
   map: { sun: '#ffeed3', direct: 2.45, sky: '#f3f7fb', ground: '#e8dcc3', ambient: 1.5, haze: '#cfe2e6', backdrop: '#cfe2e6', blur: 1.5 },
+  // Today's island is looked at beside its photographs, where the shade on a street is half as light as the street, and the
+  // map's own is seven tenths. More of the same light comes from the sun here and less from the sky, so a surface in the open
+  // keeps its colour and its shade is deeper and a little cooler. `bounce` is how much more than the sky's share a wall is
+  // given from below: what sunlit paving throws back, which keeps a shaded wall light over dark shade on the ground.
+  today: { sun: '#fff1df', direct: 3.2, sky: '#e9f1fb', ground: '#fff0d6', ambient: 1.02, bounce: 1.7, haze: '#cfe2e6', backdrop: '#cfe2e6', blur: 1.3 },
   walk: { sun: '#ffe6bf', direct: 2.3, sky: '#eef4ff', ground: '#f6ead4', ambient: 2.2, haze: '#d5e7e6', backdrop: '#adcfe4', blur: 2.6 },
 }
 /** The water's colours by day, as written (water.ts). */
@@ -36,6 +41,7 @@ export const waterTones = { shallow: '#63c4b4', coast: '#2f9aa3', deep: '#1c6288
  *  strengths (0.74 and 0.98) the roofs and streets could not be told apart from above. */
 export const nightlight = {
   map: { sky: '#6d83ad', ground: '#343d52', ambient: 1.2 },
+  today: { sky: '#6d83ad', ground: '#343d52', ambient: 1.2 },
   walk: { sky: '#7187b3', ground: '#3a4359', ambient: 1.55 },
   /** What multiplies the water, and the surfaces that take no light, after dark. */
   water: '#2b3a5a',
@@ -88,7 +94,9 @@ const lowSun = linear('#ff9a5a')
 export function rig(sun: Sun, stage: Stage = 'map'): Rig {
   const e = sun.elevation
   const noon = daylight[stage],
-    night = nightlight[stage]
+    night = nightlight[stage],
+    // A low sun lies along the ground and lights little of it, so today's island then has the sky's light the map has always had.
+    low = stage === 'today' ? daylight.map : noon
   const air = clearSky(e)
   // How much of the sun's own light arrives, and how much of the day's sky light.
   // Direct light holds through the computed sunset (the sun 0.833° below the horizon) and is
@@ -114,7 +122,7 @@ export function rig(sun: Sun, stage: Stage = 'map'): Rig {
   return {
     toward: sunVector({ azimuth: sun.azimuth, elevation: Math.max(e, lowestLight) }),
     sun: { colour: sunColour, strength: noon.direct * direct },
-    sky: { colour: skyColour, ground: blend(linear(night.ground), linear(noon.ground), day), strength: mix(night.ambient, noon.ambient, day) },
+    sky: { colour: skyColour, ground: scaled(blend(linear(night.ground), linear(noon.ground), day), 'bounce' in noon ? mix(1, noon.bounce, day * smooth(4, 30, e)) : 1), strength: mix(night.ambient, mix(low.ambient, noon.ambient, smooth(4, 30, e)), day) },
     haze,
     reach: 1 - 0.22 * air.low,
     backdrop,
@@ -122,7 +130,8 @@ export function rig(sun: Sun, stage: Stage = 'map'): Rig {
       shallow: times(sea.shallow, wash),
       shore: times(sea.shore, wash),
       deep: times(sea.deep, wash),
-      sky: blend(scaled(air.horizon, 0.8), sea.sky, atlas),
+      // Looked down on, water mirrors the sky overhead and not the glow at its edge, which alone turns the whole bay maroon at dusk.
+      sky: blend(stage === 'today' ? scaled(blend(air.horizon, air.zenith, 0.88), 0.95) : scaled(air.horizon, 0.8), sea.sky, atlas),
       glint: glow,
       foam: times(sea.foam, wash),
     },

@@ -1,0 +1,212 @@
+// The roofs of the ordinary buildings of today as they are drawn: the walls that stand under them, the corrections
+// laid over the measured planes by hand (data/scene/roofs-by-hand-2026.json), and the tones that tell slope from slope.
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { test } from 'node:test'
+import { Vector3, type Material, type Mesh } from 'three'
+// @ts-expect-error: a plain ES module without types
+import { leaning } from '../scripts/leaning.mjs'
+import { local, type Point } from '../src/atlas/geo'
+import { islandMesh } from '../src/atlas/street/mesh'
+import { Tools, type Face, type Model } from '../src/atlas/street/parts'
+import { above, heightAt, eaveDepth, enclosure, nearest, planes, raise } from '../src/atlas/street/roof'
+import { pergola } from '../src/atlas/street/rooftop'
+import { street, world } from '../src/atlas/street/route'
+import { apart, guessed, contrast, crownOf, dress, island, standing, sunlit, tints, toned } from '../src/atlas/street/surround'
+import { islandBuildings } from '../src/content/island'
+import { sceneBuildings, type RoofShape, type SceneBuilding } from '../src/content/scene'
+
+type Place = [number, number]
+type Hand = { source: string | string[]; date: string; confidence: string; why: string; instead?: Place[]; faces?: { ring: Place[]; h: number[]; kind?: string; color?: string }[]; units?: { at: Place; base: number; top: number; kind: string }[]; tones?: { at: Place; color: string }[]; walls?: Place[][]; edge?: number }
+type Measured = { faces: { ring: Place[]; h: number[]; kind?: string }[]; units?: unknown[] }
+const read = <T>(name: string) => JSON.parse(readFileSync('data/scene/' + name, 'utf8')) as T
+const byHand = read<{ sources: Record<string, unknown>; counts: { buildings: number }; buildings: Record<string, Hand> }>('roofs-by-hand-2026.json')
+const measured = read<{ buildings: Record<string, Measured> }>('roofs-2026.json').buildings
+const all: SceneBuilding[] = [...sceneBuildings, ...islandBuildings]
+const find = (id: string) => all.find((b) => b.id === id)!
+const holds = (ring: Place[], [x, y]: Place) => ring.reduce((hit, [ax, ay], i) => { const [bx, by] = ring[(i + 1) % ring.length]; return ay > y !== by > y && x < ((bx - ax) * (y - ay)) / (by - ay) + ax ? !hit : hit }, false)
+
+const corner: Point = [-82.4605, 27.9195]
+const gable: RoofShape = { f: [[[0, 0, 300, 1000, 0, 300, 1000, 400, 500, 0, 400, 500]], [[0, 400, 500, 1000, 400, 500, 1000, 800, 300, 0, 800, 300]]] }
+const [x0, z0] = local(corner)
+const at = (x: number, z: number) => street(x0 + x, z0 + z) as Place
+
+test('a roof put right by hand says from what, when, how sure and why, and names what it takes away', () => {
+  const entries = Object.entries(byHand.buildings)
+  assert.equal(byHand.counts.buildings, entries.length)
+  for (const [id, r] of entries) {
+    assert.ok(measured[id], `${id} has no measured roof under it`)
+    for (const s of [r.source].flat()) assert.ok(byHand.sources[s], `${id}: ${s} is no source of the file`)
+    assert.ok(r.date && ['measured', 'interpreted', 'estimated'].includes(r.confidence), id)
+    assert.ok(r.why.length > 60, `${id} does not say why`)
+    for (const p of r.instead ?? []) assert.ok(measured[id].faces.some((f) => holds(f.ring, p)), `${id} takes away no plane at ${p}`)
+    for (const f of r.faces ?? []) {
+      assert.equal(f.ring.length, f.h.length, id)
+      // Heights are those of the lidar: none reaches above the highest that was measured, but for the pale rim of a cover.
+      assert.ok(Math.max(...f.h) <= Math.max(...measured[id].faces.flatMap((m) => m.h)) + 0.15, `${id} is drawn higher than it was measured`)
+    }
+    const outline = find(id).ring
+    for (const p of [...(r.faces ?? []).flatMap((f) => f.ring), ...(r.units ?? []).map((u) => u.at), ...(r.walls ?? []).flat()]) {
+      const [x, z] = local(p)
+      assert.ok(outline.some((q) => Math.hypot(local(q)[0] - x, local(q)[1] - z) < 30), `${id}: ${p} lies elsewhere`)
+    }
+  }
+})
+
+test('the corrections reach the map, and the measured file is left as it was', () => {
+  for (const [id, r] of Object.entries(byHand.buildings)) {
+    const { shape } = find(id)
+    const kept = measured[id].faces.filter((f) => f.kind !== 'screen' && !(r.instead ?? []).some((p) => holds(f.ring, p))).length
+    assert.equal(shape!.f.length, kept + (r.faces ?? []).filter((f) => f.kind !== 'pergola').length, `${id}: planes`)
+    assert.equal(shape!.bars?.length ?? 0, (r.faces ?? []).filter((f) => f.kind === 'pergola').length, `${id}: pergolas`)
+    if (r.units) assert.equal(shape!.u?.length ?? 0, r.units.length, `${id}: units`)
+    assert.equal(shape!.walls?.length ?? 0, r.walls?.length ?? 0, `${id}: walls`)
+    // Walls laid by hand stand as they were laid, under the roof.
+    if (!r.walls) continue
+    for (const p of standing(find(id))[0]) assert.ok(above(crownOf(find(id))!.faces, ...p) || nearest(crownOf(find(id))!.faces, ...p).far < 0.05, `${id}: a corner of a wall stands outside the roof`)
+  }
+})
+
+test('an outline that lies to one side of its roof is drawn under it, and one that agrees is left alone', () => {
+  const house = [[0, 0], [1200, 0], [1200, 800], [0, 800]]
+  const moved = (x: number, z: number) => house.map(([a, b]) => [a + x, b + z])
+  assert.equal(leaning([house], house, 600), undefined)
+  const [east, south] = leaning([house], moved(-140, 60), 600) as Place
+  assert.ok(Math.abs(east - 140) <= 25 && Math.abs(south + 60) <= 25, `moved by ${east}, ${south}`)
+  // Farther than a house of that height can lean in a photograph it is the outline of something else.
+  assert.equal(leaning([house], moved(-900, 0), 600), undefined)
+})
+
+test('the walls of the island stand under their roofs, up to them and never through them', () => {
+  const sum = { long: 0, outside: 0, through: 0 }
+  for (const b of islandBuildings) {
+    const real = crownOf(b)
+    if (!real || b.open) continue
+    for (const run of enclosure(real.faces, standing(b), b.height.eave)) {
+      const long = Math.hypot(run.b[0] - run.a[0], run.b[1] - run.a[1]),
+        n = Math.max(1, Math.round(long / 0.5))
+      sum.long += long
+      for (let i = 0; i < n; i++) {
+        const k = (i + 0.5) / n
+        const p: Place = [run.a[0] + (run.b[0] - run.a[0]) * k, run.a[1] + (run.b[1] - run.a[1]) * k]
+        const f = above(real.faces, ...p)
+        if (!f) sum.outside += nearest(real.faces, ...p).far > 0.08 ? long / n : 0
+        else if (run.za + (run.zb - run.za) * k > heightAt(f, ...p) + 0.06) sum.through += long / n
+      }
+    }
+  }
+  // It was one metre in twenty before the outlines were laid under their roofs.
+  assert.ok(sum.outside < sum.long * 0.007, `${sum.outside.toFixed(0)} m of ${sum.long.toFixed(0)} m of wall has no roof over it`)
+  assert.ok(sum.through < sum.long * 0.001, `${sum.through.toFixed(0)} m of wall comes through a roof`)
+})
+
+test('the edge of the eave hangs under the roof and inside it, and the wall ends behind the board', () => {
+  const model: Model = []
+  const { faces } = planes(gable, corner)
+  raise(new Tools(model, 'test'), { faces }, [[at(0.5, 0.5), at(9.5, 0.5), at(9.5, 7.5), at(0.5, 7.5)]], { wall: '#ffffff', slope: '#884433', deck: '#cccccc', trim: '#eeeeee' }, 0, 0, 3)
+  const drawn = model.flatMap((p) => p.faces) as Face[]
+  const up = world(0, 0, 0)[1]
+  const spots = (color: string) => drawn.filter(([c]) => c === color).flatMap(([, ...c]) => c as unknown as [number, number, number][])
+  // Where it shared the edge of the roof the board came through from the far side of the house as a dotted line.
+  for (const [x, y, z] of spots('#eeeeee')) {
+    const p = street(x, z) as Place
+    const over = above(faces, ...p) ?? nearest(faces, ...p).face!
+    assert.ok(above(faces, ...p) || nearest(faces, ...p).far < 0.01, 'the board stands inside the edge')
+    assert.ok(y - up < heightAt(over, ...p) - 0.005, 'and under the roof')
+  }
+  const ends = new Map<string, number>()
+  for (const [x, y, z] of spots('#ffffff')) {
+    const p = street(x, z) as Place
+    const under = heightAt(above(faces, ...p) ?? nearest(faces, ...p).face!, ...p) - (y - up)
+    const key = p.map((v) => v.toFixed(2)).join()
+    ends.set(key, Math.min(ends.get(key) ?? Infinity, under))
+  }
+  assert.ok(ends.size >= 6)
+  for (const under of ends.values()) assert.ok(under > 0.1 && under < eaveDepth, `a wall ends ${under.toFixed(2)} m under its roof`)
+})
+
+test('the faces of today’s buildings are set back in depth by their own slope, so that no wall shows through a roof', () => {
+  const found: Material[] = []
+  islandMesh(islandBuildings.slice(0, 40)).group.traverse((one) => { const m = (one as Mesh).material; if (m && (one as Mesh).castShadow) found.push([m].flat()[0]) })
+  assert.ok(found.length > 0)
+  for (const m of found) assert.deepEqual([m.polygonOffset, m.polygonOffsetFactor, m.polygonOffsetUnits], [true, 1, 0])
+})
+
+test('every slope and every wall of a roof is lit by the way it looks, and only the outside of a wall is set back', () => {
+  const model: Model = []
+  const { faces } = planes(gable, corner)
+  raise(new Tools(model, 'test'), { faces }, [[at(0.5, 7.5), at(9.5, 7.5), at(9.5, 0.5), at(0.5, 0.5)]], { wall: '#111111', deck: '#222222', slope: '#333333', trim: '#444444' }, 0, 0, 3)
+  const [part] = model
+  const mid = world(...at(5, 4), 0)
+  let walls = 0
+  for (const { from, to, way, outer } of part.facings!) {
+    assert.ok(to > from && Math.abs(Math.hypot(...way) - 1) < 1e-9)
+    for (const [paint, ...c] of part.faces.slice(from, to)) {
+      const at_ = (c as (number[] | undefined)[]).filter((p) => p) as number[][]
+      // The slopes look up, and the walls and boards level, away from the middle of the house.
+      if (paint === '#333333') assert.ok(way[1] > 0.8 && !outer)
+      else {
+        assert.ok(outer && Math.abs(way[1]) < 1e-9)
+        assert.ok((at_[0][0] - mid[0]) * way[0] + (at_[0][2] - mid[2]) * way[2] > 0, `${paint} looks into the house`)
+        if (paint === '#111111') walls++
+      }
+    }
+  }
+  assert.ok(walls >= 4)
+  // In the buffers the card is sent, an outer wall is told by a normal of twice the length.
+  const long = new Set<number>()
+  let material: Material | undefined
+  const isle = islandMesh(islandBuildings.slice(0, 40))
+  isle.detail(true, new Vector3(local(islandBuildings[0].ring[0])[0], 0, local(islandBuildings[0].ring[0])[1]), 150, true)
+  isle.group.traverse((one) => {
+    const mesh = one as Mesh
+    if (!mesh.castShadow || !mesh.geometry) return
+    material = [mesh.material].flat()[0]
+    const n = mesh.geometry.getAttribute('normal')
+    for (let i = 0; i < n.count; i++) long.add(Math.round(Math.hypot(n.getX(i), n.getY(i), n.getZ(i))))
+  })
+  assert.deepEqual([...long].sort(), [1, 2])
+  // The shader tells them so, with the atlas's surfaces and without them, and each is a program of its own.
+  const shader = () => { const s = { vertexShader: '#include <beginnormal_vertex>\n#include <project_vertex>', fragmentShader: '', uniforms: {} }; material!.onBeforeCompile(s as never, undefined as never); return s.vertexShader }
+  assert.match(shader(), /dot\(objectNormal, objectNormal\) > 2\.0/)
+  assert.match(material!.customProgramCacheKey(), /walls/)
+})
+
+test('a pergola is bars with the sky between them, on four posts', () => {
+  const model: Model = []
+  const ring = [at(0, 0), at(6, 0), at(6, 3), at(0, 3)].map(([x, y]): [number, number, number] => [x, y, 2.8])
+  pergola(new Tools(model, 'test'), { ring, color: '#ffffff' }, 0, 0)
+  const faces = model.flatMap((p) => p.faces)
+  assert.ok(faces.length > 60 && faces.length < 200, `${faces.length} faces`)
+  const heights = faces.flatMap(([, ...c]) => (c as unknown as number[][]).map((p) => p[1])).map((y) => y - world(0, 0, 0)[1])
+  assert.ok(Math.max(...heights) < 2.85 && Math.min(...heights) < 0.05)
+  // No face of it is a slab: the widest bar is a hand across.
+  const area = (f: unknown[]) => { const [a, b, c] = f.slice(1) as number[][]; const [u, v] = [b.map((n, i) => n - a[i]), c.map((n, i) => n - a[i])]; return Math.hypot(u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]) }
+  assert.ok(Math.max(...faces.map((f) => area(f as unknown[]))) < 1.4)
+  const model2: Model = []
+  island(model2, [find('city-294156')] as typeof islandBuildings, 2026, false, true)
+  assert.ok(model2.some((p) => p.name === 'Pergola • city-294156' && p.from?.confidence))
+})
+
+test('no wall that is only a guess has the tone of the roof over it', () => {
+  let count = 0
+  for (const b of islandBuildings) {
+    if (!guessed(b)) continue
+    count++
+    const tones = dress(b)
+    const pitched = crownOf(b)?.faces.some((f) => f.sloped) ?? (b.roof.type === 'hip' || b.roof.type === 'gable')
+    assert.ok(contrast(tones.wall, pitched ? tones.slope : tones.deck) >= apart, `${b.id}: ${tones.wall} under ${pitched ? tones.slope : tones.deck}`)
+  }
+  assert.ok(count > 1500, `${count} walls no one has seen`)
+  // A wall that was read off a photograph stays as it was read, whatever its roof.
+  for (const b of all) if (b.look?.wall && b.look.made !== 'brick' && !b.look.shot && !b.look.guess?.includes('wall')) assert.equal(dress(b).wall, b.look.wall, b.id)
+  assert.ok(contrast('#000000', '#ffffff') > 0.99 && contrast(tints.stucco[0], tints.stucco[0]) === 0)
+})
+
+test('a slope to the north is darker than one to the south, and a plane with a tone of its own keeps it', () => {
+  const { faces } = planes(gable, corner)
+  const light = (color: string) => [1, 3, 5].reduce((n, i) => n + parseInt(color.slice(i, i + 2), 16), 0)
+  const [north, south] = faces.map((f) => light(toned(f, '#a0a0a0')))
+  assert.ok(north < light('#a0a0a0') && south > light('#a0a0a0'), `north ${north}, south ${south}`)
+  assert.equal(toned(planes({ ...gable, dyed: { 0: ['#74716a'] } }, corner).faces[0], '#a0a0a0'), sunlit('#74716a'))
+})

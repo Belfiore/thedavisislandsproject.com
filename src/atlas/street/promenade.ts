@@ -71,7 +71,8 @@ function junction(road: Tools, s: number, from: Provenance | undefined, bars: (s
     wide = 17.8,
     band = 0.28,
     top = 0.02
-  field.box('#a9634f', s, 0, -0.031, long - band * 2, wide - band * 2, top + 0.031)
+  // Today's is the tone of the aerial of 2023, a worn gray-brown. Earlier years keep the red they were drawn in.
+  field.box(from ? '#ab9080' : '#a9634f', s, 0, -0.031, long - band * 2, wide - band * 2, top + 0.031)
   for (const k of [-1, 1]) {
     edge.box('#cbc4b6', s + k * (long / 2 - band / 2), 0, -0.031, band, wide, top + 0.031)
     edge.box('#cbc4b6', s, k * (wide / 2 - band / 2), -0.031, long - band * 2, band, top + 0.031)

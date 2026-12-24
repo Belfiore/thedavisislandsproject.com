@@ -7,7 +7,7 @@ import { street, world, type V } from './route'
 import { Tools, type Finish, type Model, type Provenance, dark, chalk, bronze } from './parts'
 import { record, type Face, type Front, type Item, type Look } from './record'
 import { appearance, bays, signed, viewDates, type Appearance } from './looks'
-import { lotBlock, meetAt, walls, type XY } from './outline'
+import { deckTone, lotBlock, meetAt, walls, type XY } from './outline'
 import { coloursOf, surveySign, surveyed } from '../../content/streetscape'
 import { sceneBuilding, sourceTitle } from '../../content/scene'
 import { confidenceOf } from './props'
@@ -377,7 +377,7 @@ export function buildings(model: Model, year = present, osm: Building[] = []): D
       h = a.height!.value
     // The roof deck sits below a parapet with a coping, inside the surveyed wall height.
     const deck = h + 0.16 - parapet
-    shell.slab(look.paint, ring, 0, deck, '#bcbab0')
+    shell.slab(look.paint, ring, 0, deck, deckTone)
     for (let i = 0; i < ring.length; i++) {
       const [u, v] = ring[i],
         [U, V] = ring[(i + 1) % ring.length]

@@ -23,8 +23,14 @@ export type SceneWall = { with: string; status: string; research: string; city_g
  * `u` holds what stands on it: [east, south, length, width, bearing of the length, foot, top, kind]. Centimetres,
  * east and south of the outline's first corner and above the ground, and whole degrees; a kind is its place in
  * `unitKinds` (src/atlas/street/roof.ts).
+ * `lean` is how far the outline has to be moved to lie under this roof, in whole centimetres east and south
+ * (scripts/leaning.mjs): the walls are drawn there.
+ *
+ * The rest was corrected by hand (data/scene/roofs-by-hand-2026.json). `dyed` holds the planes with a colour of their
+ * own, by their place in `f`, and `bars` the pergolas: the four corners of each, as in `f`, and its colour. `walls` is
+ * where the walls stand, rings of [east, south], in place of the outline, and `edge` how deep the edge of the roof is.
  */
-export type RoofShape = { f: number[][][]; u?: number[][] }
+export type RoofShape = { f: number[][][]; u?: number[][]; lean?: [east: number, south: number]; dyed?: Record<string, [color: string, cover?: RoofCover]>; bars?: [corners: number[], color: string][]; walls?: number[][]; edge?: number }
 export type RoofCover = 'barrel-tile' | 'flat-tile' | 'shingle' | 'metal-seam' | 'membrane' | 'gravel' | 'slate' | 'concrete'
 export type WallMaterial = 'stucco' | 'block' | 'brick' | 'siding' | 'stone' | 'glass' | 'metal' | 'concrete'
 /**
@@ -51,6 +57,10 @@ export type Look = {
   /** Compass bearing of the side that faces its street. */
   front?: number
   garage?: { cars: number; attached: boolean }
+  /** Where its drive meets its wall, east and south in decimetres of the scene, read off the ground's record. */
+  drive?: [number, number]
+  /** Where a walk meets its wall, likewise: the front door stands there. */
+  path?: [number, number]
   porch?: boolean
   balconies?: boolean
   /** The attached row it belongs to. */
@@ -59,7 +69,7 @@ export type Look = {
 }
 
 export interface SceneBuilding {
-  /** A research building (bld-), a City outline (city-), an OpenStreetMap way (osm-) or a roof traced from lidar (lid-). */
+  /** A research building (bld-), a City outline (city-), an OpenStreetMap way (osm-), a roof traced from lidar (lid-) or a small roof no outline has (out-). */
   id: string
   village: boolean
   /** 0: a Village building, drawn in full from the street record. 1: the blocks next to it. 2: a block away. 3: the rest of the island (src/content/island.ts). */
@@ -85,6 +95,10 @@ export interface SceneBuilding {
   /** Helipads on its roof, as measured: the middle of each, its height above the ground and its width. */
   pads?: { at: [number, number]; height: number; wide: number }[]
   look?: Look
+  /** A roof on posts, with no walls: a boathouse, a shade roof, a pavilion (data/scene/outbuildings-2026.json). */
+  open?: boolean
+  /** It stands over the water, not on the land. */
+  over?: 'water'
   /** Plain statements of what is weak about this building's data. Empty when nothing is. */
   flags: string[]
 }
@@ -103,7 +117,7 @@ export type SectionStation = { s: number; west: Kerb; east: Kerb }
  * radius of the crown and height of its lowest leaves, then its kind and its colour as places in the lists it
  * comes with. A kind or a colour of -1 is not known.
  */
-export type Crown = [east: number, south: number, height: number, radius: number, base: number, kind: number, green: number]
+export type Crown = [east: number, south: number, height: number, radius: number, base: number, kind: number, green: number, footEast?: number, footSouth?: number]
 /** A list of trees, with what their kinds and colours stand for. */
 export type Grove = { kinds: string[]; greens: string[]; trees: Crown[] }
 

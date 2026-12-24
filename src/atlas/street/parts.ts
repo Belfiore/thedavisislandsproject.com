@@ -23,11 +23,11 @@ export type Instance = {
   turn: number
   from: Provenance
   /**
-   * A broadleaf tree's crown radius and height in metres, as placed. The web map draws such a
-   * tree as the island's one oak (flora.ts) at these sizes, in place of the prototype's own
-   * faces, which the exchange still receives.
+   * A tree's crown radius and height in metres, as placed. The web map draws it as the island's
+   * trees are drawn (flora.ts) at these sizes, an oak unless `kind` names a palm, in place of the
+   * prototype's own faces, which the exchange still receives.
    */
-  plant?: { radius: number; height: number }
+  plant?: { radius: number; height: number; kind?: 'sabal' | 'date' }
 }
 // `ref` is the research building. `ghost` marks a mass whose form is unknown for the year drawn.
 // A part with `instances` is a prototype: its faces are local, and each instance places a copy.
@@ -54,6 +54,13 @@ export type Part = {
    * it. Scene dressing for a building whose windows are not modelled. The exchange ignores it.
    */
   bays?: { floor: number }
+  /**
+   * Which way some of the faces look, in the scene's axes, for runs of them in their order: `from` the first of a run
+   * and `to` the one after its last. Corners are kept in whole centimetres, and a long sliver of a roof laid
+   * through three of them leans a degree away from the rest and shows as a band. `outer` marks the outside of a
+   * building's wall, which is never seen from behind.
+   */
+  facings?: { from: number; to: number; way: V; outer?: true }[]
 }
 /**
  * What a surface can be made of, for the renderer: how it takes the light and what is drawn on it
@@ -128,6 +135,14 @@ export class Tools {
     const f: Face = [color, p(...a), p(...b), p(...c)]
     if (d) f.push(p(...d))
     this.part.faces.push(f)
+  }
+  /** Says of the faces drawn since there were `from` of them that they look the way that leads from one place to another. */
+  look(from: number, [x, y, z]: V, [dx, dy, dz]: V, outer = false) {
+    const to = this.part.faces.length
+    if (to === from) return
+    const [p, q] = [this.point(x, y, z), this.point(x + dx, y + dy, z + dz)]
+    const long = Math.hypot(q[0] - p[0], q[1] - p[1], q[2] - p[2]) || 1
+    ;(this.part.facings ??= []).push({ from, to, way: [(q[0] - p[0]) / long, (q[1] - p[1]) / long, (q[2] - p[2]) / long], ...(outer ? { outer } : {}) })
   }
   box(color: string, x: number, y: number, z: number, w: number, depth: number, h: number) {
     const a = x - w / 2,

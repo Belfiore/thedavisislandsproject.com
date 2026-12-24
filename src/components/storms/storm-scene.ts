@@ -14,7 +14,7 @@
 //   The AquaFence line is illustrative: a ring round the hospital's mapped wings, kept on land.
 //   Buildings are today's: City outlines at January 2025 lidar heights. Nothing is backdated.
 import * as T from 'three'
-import { geometry, dispose, Surface } from '@/atlas/geometry'
+import { geometry, dispose, Surface, undergrowth } from '@/atlas/geometry'
 import { shoreField, ripples, tile, waterLevel, cell, type ShoreField } from '@/atlas/water'
 import { marina } from '@/atlas/marina'
 import { waterfront } from '@/atlas/waterfront'
@@ -455,13 +455,14 @@ export function start(
   // ── The island, as the atlas builds it ──
   const shoreline = atlas.land.map((ring) => ring.map(local) as XY[])
   const shore = shoreField(shoreline)
-  const { terrain, town, greenery } = geometry(atlas, shore)
+  const { terrain, town } = geometry(atlas)
+  const greenery = undergrowth(atlas, shore)
   const docks = marina(atlas, shore)
   const shoreside = waterfront(atlas)
   const around = surroundMesh()
   const isle = islandMesh(assets.island)
   const trees = flora(grove(assets.trees))
-  town.add(docks.group, shoreside.ground, shoreside.paint, around.group, isle.group, trees.group)
+  town.add(greenery.group, docks.group, shoreside.ground, shoreside.paint, around.group, isle.group, trees.group)
   scene.add(terrain, town)
 
   // ── The hospital's barrier, and the level at which the bay reaches every place ──

@@ -10,6 +10,7 @@
 // an outline, and it never stands above the highest return the lidar measured.
 //
 // Present day only (research ADR-3202): `surroundings` is called for the survey year alone.
+import { drawVillaDeLeon, villaDeLeon, type Tint } from './villa-de-leon'
 import { ShapeUtils, Vector2 } from 'three'
 import { canopy, sceneScope, sourceTitle, surroundings as around, type SceneBuilding } from '../../content/scene'
 import { surveyed } from '../../content/streetscape'
@@ -17,7 +18,9 @@ import { garages, hangars, mainComplex, wings as mappedWings } from '../../conte
 import { local, type Building } from '../geo'
 import { atPool } from '../pool'
 import { Tools, type Face, type Model, type Provenance } from './parts'
-import { edges, enclosure, pitchedFrom, planes, profile, raise, type Plane, type Unit } from './roof'
+import { edges, enclosure, pitchedFrom, planes, profile, raise, type Pergola, type Plane, type Unit, above, heightAt } from './roof'
+import { pergola, unit } from './rooftop'
+import { caps, furnish, shaded, styleOf, type Stretch } from './house'
 import { street, world, type V } from './route'
 
 export type XY = [number, number]
@@ -37,24 +40,43 @@ const foot = -0.3,
 const lawn = -0.26
 /** The line a building's measured roof is counted from, in the height of the street's model. */
 export const grade = (b: SceneBuilding) => (b.lod === 3 ? lawn : floor)
-const shapes = new WeakMap<SceneBuilding, { faces: Plane[]; units: Unit[] }>()
+const shapes = new WeakMap<SceneBuilding, { faces: Plane[]; units: Unit[]; bars: Pergola[] }>()
 /** The planes of a building's real roof, where the lidar gave them. Worked out once a building. */
 export function crownOf(b: SceneBuilding) {
   if (!b.shape?.f.length) return
   let made = shapes.get(b)
-  if (!made) shapes.set(b, (made = planes(b.shape, b.ring[0])))
+  if (!made) {
+    made = planes(b.shape, b.ring[0])
+    // A scrap of a plane that hangs in the air away from the walls, touching no other, is a branch or a sail.
+    const [walls] = plan(b)
+    const all = made.faces
+    const joined = (f: Plane) => all.some((g) => g !== f && g.west < f.east + 0.4 && g.east > f.west - 0.4 && g.south < f.north + 0.4 && g.north > f.south - 0.4 && f.rings[0].some((p) => g.rings[0].some((q) => Math.hypot(p[0] - q[0], p[1] - q[1]) < 0.4)))
+    const faces = all.filter((f) => Math.abs(area(f.rings[0].map((p): XY => [p[0], p[1]]))) > 12 || joined(f) || f.rings[0].some((p) => outside(walls, [p[0], p[1]]) < 0.6))
+    if (faces.length < all.length) made = { ...made, faces }
+    shapes.set(b, made)
+  }
   return made.faces.length ? made : undefined
 }
 
 const area = (ring: XY[]) => ring.reduce((n, [x, y], i) => n + x * ring[(i + 1) % ring.length][1] - ring[(i + 1) % ring.length][0] * y, 0) / 2
-/** The outline in street metres, open (no repeated corner), counter-clockwise, without stub edges. */
-export function outline(ring: [number, number][]): XY[] {
-  const pts = ring.slice(0, -1).map((p): XY => street(...(local(p) as [number, number])) as XY)
+/** The outline in street metres, open (no repeated corner), counter-clockwise, without stub edges. `lean` moves it, in centimetres. */
+export function outline(ring: [number, number][], lean: [east: number, south: number] = [0, 0]): XY[] {
+  const pts = ring.slice(0, -1).map((p): XY => {
+    const [x, z] = local(p) as [number, number]
+    return street(x + lean[0] / 100, z + lean[1] / 100) as XY
+  })
   const clean = pts.filter(([s, d], i) => {
     const [u, v] = pts[(i + pts.length - 1) % pts.length]
     return Math.hypot(s - u, d - v) > 0.05
   })
   return area(clean) < 0 ? clean.reverse() : clean
+}
+/** The outline a building is drawn on, and its courts: the one laid under its roof, where that was corrected. */
+const plan = (b: SceneBuilding): XY[][] => {
+  const [x0, z0] = local(b.ring[0])
+  const traced = b.shape?.walls?.map((ring) => Array.from({ length: ring.length / 2 }, (_, i) => street(x0 + ring[i * 2] / 100, z0 + ring[i * 2 + 1] / 100) as XY))
+  if (traced) return traced.map((ring, i) => (area(ring) < 0 === (i === 0) ? ring.reverse() : ring))
+  return [outline(b.ring, b.shape?.lean), ...(b.holes ?? []).map((h) => outline(h, b.shape?.lean).reverse())]
 }
 const cross = (a: XY, b: XY, c: XY, d: XY) => {
   const side = (p: XY, q: XY, r: XY) => (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0])
@@ -67,6 +89,82 @@ const simple = (ring: XY[]) => {
       if (cross(ring[i], ring[(i + 1) % ring.length], ring[j], ring[(j + 1) % ring.length])) return false
     }
   return true
+}
+const footprints = new WeakMap<SceneBuilding, XY[][]>()
+/**
+ * Where a building's walls stand. The City drew its outlines from the air, round the edge of the
+ * roof, so under a pitched roof the walls stand back from them by the depth of its eaves: a
+ * default for the age of the house (house.ts), not a measurement. An outline that lies to one side of its
+ * roof is drawn under it (scripts/leaning.mjs), and walls laid down by hand stand where they were laid. The first
+ * ring is the outer one.
+ */
+export function standing(b: SceneBuilding): XY[][] {
+  let made = footprints.get(b)
+  if (made) return made
+  const rings = plan(b)
+  const faces = crownOf(b)?.faces ?? []
+  const pitched = faces.reduce((n, f) => n + (f.pitch >= pitchedFrom ? 1 : 0), 0) > faces.length / 2
+  // An attached unit keeps its party walls where its neighbours have theirs.
+  const by = pitched && !b.look?.group && !b.shape?.walls ? styleOf(b).eave : 0
+  const back = by ? (inset(rings[0], by) ?? inset(smooth(rings[0], 0.7), by) ?? inset(rings[0], by / 2)) : undefined
+  footprints.set(b, (made = back ? [back, ...rings.slice(1)] : rings))
+  return made
+}
+/** How far a point lies outside a closed outline: nothing where it is within. */
+function outside(ring: XY[], [x, y]: XY) {
+  let least = Infinity,
+    hit = false
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const [ax, ay] = ring[j],
+      [bx, by] = ring[i]
+    if (ay > y !== by > y && x < ax + ((y - ay) / (by - ay)) * (bx - ax)) hit = !hit
+    const [dx, dy] = [bx - ax, by - ay]
+    const k = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)))
+    least = Math.min(least, Math.hypot(x - ax - dx * k, y - ay - dy * k))
+  }
+  return hit ? 0 : least
+}
+/** The posts under a roof that reaches well past the walls: a porch, a carport, a covered terrace. */
+function posts(t: Tools, faces: Plane[], rings: XY[][], floor: number, color: string) {
+  const stood: XY[] = [],
+    tall: [at: XY, high: number][] = []
+  const stand = (at: XY, high: number) => t.box(color, at[0], at[1], 0, 0.2, 0.2, high)
+  for (const f of faces) {
+    const ring = f.rings[0]
+    const mid: XY = [ring.reduce((n, p) => n + p[0], 0) / ring.length, ring.reduce((n, p) => n + p[1], 0) / ring.length]
+    for (const [x, y, z] of ring) {
+      if (z < 1.9 || z > 7 || outside(rings[0], [x, y]) < 2.2) continue
+      // A little in from the corner, under the roof it carries.
+      const off = Math.hypot(mid[0] - x, mid[1] - y) || 1
+      const at: XY = [x + ((mid[0] - x) / off) * Math.min(0.3, off), y + ((mid[1] - y) / off) * Math.min(0.3, off)]
+      if (stood.some((p) => Math.hypot(p[0] - at[0], p[1] - at[1]) < 1.7)) continue
+      const under = above(faces, at[0], at[1])
+      if (!under) continue
+      stood.push(at)
+      const high = Math.min(z, heightAt(under, at[0], at[1]))
+      if (high > 4.2) tall.push([at, floor + high - 0.12])
+      else stand(at, floor + high - 0.12)
+    }
+  }
+  // Two storeys up, a corner that reaches out alone is a deep eave: a gallery has its posts in a row.
+  for (const [at, high] of tall) if (tall.some(([p]) => p !== at && Math.hypot(p[0] - at[0], p[1] - at[1]) < 8)) stand(at, high)
+}
+/** The posts of a roof that stands open: at its corners and along its edges, and over the water down into it. */
+function pillars(t: Tools, b: SceneBuilding, faces: Plane[], color: string) {
+  const ring = inset(outline(b.ring), 0.3) ?? outline(b.ring)
+  const low = b.over ? -2.2 : foot
+  const stood: XY[] = []
+  ring.forEach((p, i) => {
+    const q = ring[(i + 1) % ring.length]
+    const n = Math.max(1, Math.round(Math.hypot(q[0] - p[0], q[1] - p[1]) / 4))
+    for (let k = 0; k < n; k++) {
+      const [x, y] = [p[0] + ((q[0] - p[0]) * k) / n, p[1] + ((q[1] - p[1]) * k) / n]
+      const under = above(faces, x, y)
+      if (!under || stood.some((s) => Math.hypot(s[0] - x, s[1] - y) < 1.7)) continue
+      stood.push([x, y])
+      t.box(color, x, y, low, 0.2, 0.2, grade(b) + heightAt(under, x, y) - 0.1 - low)
+    }
+  })
 }
 /** The outline moved inward by `by` metres, or nothing when it would fold over itself. */
 export function inset(ring: XY[], by: number): XY[] | undefined {
@@ -153,7 +251,7 @@ const sides = (t: Tools, color: string, ring: XY[], z: number, top: number) => {
   }
 }
 /** How one building was drawn, for the tests and the scene's notes. */
-export type Massing = 'measured planes' | 'flat' | 'parapet' | 'gable' | 'hip' | 'pitched, schematic' | 'flat at the median height' | 'stepped, schematic' | 'stepped by mapped wing'
+export type Massing = 'measured planes' | 'flat' | 'parapet' | 'gable' | 'hip' | 'pitched, schematic' | 'flat at the median height' | 'stepped, schematic' | 'stepped by mapped wing' | 'by hand'
 
 const within = (p: XY, ring: XY[]) => {
   let inside = false
@@ -489,14 +587,24 @@ export function mass(t: Tools, b: SceneBuilding, far = false, slack = 0.6, tones
     }
   }
   if (real) {
-    raise(t, real, [ring, ...holes], { wall, slope, deck, trim: rim, ...(b.look?.roof2 ? {} : { crown: slope }) }, foot, grade(b), eave)
+    // Each plane in its own tone, and laid in what the rest of its roof is laid in unless it has a covering of its own.
+    const tone = (f: Plane, color: string) => {
+      const shown = toned(f, color)
+      const made = f.own?.[1] ?? t.part.finish?.[color]
+      if (made && shown !== color) t.part.finish = { [shown]: made, ...t.part.finish }
+      return shown
+    }
+    raise(t, real, b.open ? [] : tones === plain ? [ring, ...holes] : standing(b), { wall, slope, deck, trim: rim, ...(b.look?.roof2 ? {} : { crown: slope }), ...(tones === plain ? {} : { tone, edge: b.shape?.edge && b.shape.edge / 100 }) }, foot, grade(b), eave)
+    if (b.open) pillars(t, b, real.faces, rim)
+    else if (tones !== plain) posts(t, real.faces, standing(b), grade(b), rim)
+    if (tones !== plain && b.look?.cover !== 'metal-seam') caps(t, real.faces.filter((f) => f.pitch >= pitchedFrom), grade(b), ridgeTone(slope, b.look?.cover), b.look?.cover === 'barrel-tile' ? 0.17 : 0.13, b.look?.cover === 'barrel-tile' ? 0.04 : 0.03)
     return 'measured planes'
   }
   if (b.id === mainComplex.id && !pitched) return complex(t, b, far, slack, tones)
   if (far) {
     // The same height as the full drawing reaches at its walls: the deck, or the eave under a pitched roof.
     const level = floor + (pitched ? (eave + value) / 2 : (b.roof.deck ?? value))
-    sides(t, wall, ring, foot, level)
+    sides(t, wall, ring, b.open ? level - 0.3 : foot, level)
     cap(t, pitched ? slope : deck, ring, level)
     // A tall block keeps its steps from far off: it is a landmark on the skyline.
     if (!pitched && landmark(b) && step(t, b, ring, [], tones, 22)) return 'stepped, schematic'
@@ -568,6 +676,36 @@ export function mass(t: Tools, b: SceneBuilding, far = false, slack = 0.6, tones
   return 'flat at the median height'
 }
 
+/** A tone as it looks in `light` times the light, through the film's curve (`sunlit`): a dark roof gains much by it and a white one hardly. */
+function exposed(color: string, light: number) {
+  const key = color + light
+  let out = lit.get(key)
+  if (out) return out
+  const [r, g, b] = [1, 3, 5].map((at) => parseInt(color.slice(at, at + 2), 16) / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
+  // The curve lifts the darkest tones more than the photograph does: charcoal shingle came out up to a fifth too light.
+  light *= Math.min(1, ((0.2126 * r + 0.7152 * g + 0.0722 * b) / 0.27) ** 0.24)
+  out = '#' + [r, g, b].map((v) => {
+    const film = 1 - (1 - v) ** light
+    return Math.round(255 * (film <= 0.0031308 ? film * 12.92 : 1.055 * film ** (1 / 2.4) - 0.055)).toString(16).padStart(2, '0')
+  }).join('')
+  lit.set(key, out)
+  return out
+}
+/**
+ * The light a slope is painted in, as a share of the light on a flat. The map's own sun stands in the east and leaves a
+ * pitched roof about a quarter darker than the flat ones beside it, all its sides together. In the photograph of the
+ * island, taken in winter, the mean of a roof is as bright as its record says, its north side two thirds of that and
+ * its south side a quarter more. `slopes` was fitted until some sixty roofs seen from above came out so. It is light
+ * and not the roof's color.
+ */
+const slopes = { all: 0.42, south: 0.55, west: 0.15 }
+const facing = (f: Plane) => {
+  const [[x, , z], [x1, , z1]] = [world(0, 0), world(-f.b, -f.c)]
+  const [east, south] = [(x1 - x) / (f.pitch || 1), (z1 - z) / (f.pitch || 1)]
+  return 1 + Math.round(16 * Math.min(1, f.pitch / 0.36) * (slopes.all + slopes.south * south - slopes.west * east)) / 16
+}
+/** The colour one plane is drawn in: its own where one was read for it, else that of its roof, by the way it faces. */
+export const toned = (f: Plane, color: string) => (f.own ? sunlit(f.own[0]) : f.pitch >= pitchedFrom ? exposed(color, facing(f)) : color)
 const hashOf = (id: string, salt = 0) => {
   let h = (2166136261 ^ Math.imul(salt + 1, 40503)) | 0
   for (let i = 0; i < id.length; i++) h = Math.imul(h ^ id.charCodeAt(i), 16777619)
@@ -578,6 +716,9 @@ const hashOf = (id: string, salt = 0) => {
 export const tints = {
   stucco: ['#efe6d3', '#ead9be', '#e7d0b0', '#eadacb', '#e0d5c0', '#f1ebdc', '#e4dac6', '#dccfb8', '#e6ded2', '#eddcc6', '#e9e2cf', '#e3d3bb'],
   wash: ['#e0c2a3', '#d7d6c8', '#cdd7d4', '#e6cf9f', '#d9c7b4', '#dfe0d2'],
+  // Deeper creams, greiges and grays, for a house whose roof is as pale as the rest of these.
+  quiet: ['#d6c7ae', '#cdc0ab', '#d2c4b4', '#c9c0b2', '#cfcabd', '#c8c9c3', '#d9c3a4', '#d8c9b8', '#c4bdb0', '#d3ccb4', '#f8f5ee', '#f6f0e2', '#d8bb95', '#cbb79a'],
+  brick: ['#9c6550', '#b58a6c', '#c0a184', '#a87058', '#8c4f3f', '#cdb39a', '#7d4a3b'],
   block: ['#e9e4d8', '#dfdcd2', '#e6dfd0', '#d8d6cf', '#ece6d8'],
   tile: ['#b76a4b', '#a95f44', '#c17b56', '#9d5b45', '#b9704c'],
   shingle: ['#6f706c', '#62676a', '#7c7a73', '#59606a'],
@@ -610,9 +751,36 @@ export function sunlit(color: string) {
     const film = 1 - Math.exp(-gain[i] * back)
     return film <= 0.0031308 ? film * 12.92 : 1.055 * film ** (1 / 2.4) - 0.055
   })
+  // Gray stays gray and white stays white: the light they are drawn under is warm already, and would turn them to khaki and cream.
+  const gray = Math.max(0, 1 - (Math.max(...shown) - Math.min(...shown)) / 0.12)
+  shown[0] *= 1 - 0.02 * gray
+  shown[2] *= 1 + 0.045 * gray
+  const white = Math.max(0, Math.min(1, (Math.min(...shown) - 0.76) / 0.12))
+  shown[0] *= 1 - 0.006 * white
+  shown[2] = Math.min(1, shown[2] * (1 - 0.006 * white))
   out = '#' + shown.map((v) => Math.round(v * 255).toString(16).padStart(2, '0')).join('')
   lit.set(color, out)
   return out
+}
+/**
+ * A wall's color read off a photograph, brought up to daylight as `sunlit` does but as one tone: painted
+ * stucco keeps its hue in the sun, and the film's curve would wash a rose wall to buff.
+ */
+export function aired(color: string) {
+  const back = [1, 3, 5].map((at) => {
+    const v = parseInt(color.slice(at, at + 2), 16) / 255
+    return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4
+  })
+  const light = back[0] * 0.21 + back[1] * 0.72 + back[2] * 0.07
+  const k = Math.min((1 - Math.exp(-2.1 * light)) / light, 0.86 / Math.max(...back))
+  const shown = back.map((v) => (v * k <= 0.0031308 ? v * k * 12.92 : 1.055 * (v * k) ** (1 / 2.4) - 0.055))
+  return '#' + shown.map((v) => Math.round(v * 255).toString(16).padStart(2, '0')).join('')
+}
+/** Brick whose color no one has read, in the sun: the film's curve, held back in color, since the joints between the bricks are gray. */
+const brick = (color: string) => {
+  const c = [1, 3, 5].map((at) => parseInt(sunlit(color).slice(at, at + 2), 16))
+  const gray = c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11
+  return '#' + c.map((v) => Math.round((v + (gray - v) * 0.34) * 0.94).toString(16).padStart(2, '0')).join('')
 }
 /**
  * The colours a building is drawn in: its own, where they are known (data/scene/looks-2026.json),
@@ -621,17 +789,59 @@ export function sunlit(color: string) {
 export function dress(b: SceneBuilding): Tones {
   const own = b.look,
     rest = likely(b)
-  if (!own) return rest
+  if (!own) return clear(b, rest)
   const [roof, roof2] = [own.roof, own.roof2].map((color) => color && sunlit(color))
   // A roof read as pitched that turns out to have no slope is one thing, and has that one colour.
   const pitched = crownOf(b)?.faces.some((f) => f.pitch >= pitchedFrom) ?? (b.roof.type === 'hip' || b.roof.type === 'gable')
-  return {
+  return clear(b, {
     // Brick is laid in a darker pattern of courses, which takes back what the curve gives it.
-    wall: ((own.made === 'brick' || own.shot) && own.wall ? sunlit(own.wall) : own.wall) ?? rest.wall,
+    wall: (own.wall && own.made === 'brick' ? (own.guess?.includes('wall') ? brick(own.wall) : sunlit(own.wall)) : own.wall && own.shot ? aired(own.wall) : own.wall) ?? rest.wall,
     slope: roof ?? roof2 ?? rest.slope,
     deck: roof2 ?? (pitched ? rest.deck : (roof ?? rest.deck)),
     rim: own.trim ?? rest.rim,
-  }
+  })
+}
+/** The least a wall no one has seen differs from the roof over it: a step the eye takes in at once, as a distance in OKLab. */
+export const apart = 0.08
+const placed = new Map<string, [number, number, number]>()
+/** A colour's place in OKLab, worked out once: the houses share a few hundred. */
+function labOf(color: string) {
+  const known = placed.get(color)
+  if (known) return known
+  const [red, green, blue] = [1, 3, 5].map((at) => {
+    const v = parseInt(color.slice(at, at + 2), 16) / 255
+    return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4
+  })
+  const l = Math.cbrt(0.4122 * red + 0.5363 * green + 0.0515 * blue),
+    m = Math.cbrt(0.2119 * red + 0.6807 * green + 0.1074 * blue),
+    s = Math.cbrt(0.0883 * red + 0.2817 * green + 0.63 * blue)
+  const lab: [number, number, number] = [0.2105 * l + 0.7936 * m - 0.0041 * s, 1.978 * l - 2.4286 * m + 0.4506 * s, 0.0259 * l + 0.7828 * m - 0.8087 * s]
+  placed.set(color, lab)
+  return lab
+}
+/** How far apart two colours look: their distance in OKLab, where equal steps look equal. */
+export function contrast(one: string, other: string) {
+  const [a, b] = [labOf(one), labOf(other)]
+  return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2])
+}
+/** Whether the tone of a building's walls is a guess that may give way: no photograph, no record and no research has it. */
+export const guessed = (b: SceneBuilding) => !(b.look?.wall && (b.look.shot || !b.look.guess?.includes('wall'))) && !garages.has(b.id) && !hangars.has(b.id) && b.id !== mainComplex.id
+/**
+ * A house whose walls match its roof reads as one lump. Where no one has seen the walls, and the default falls beside
+ * the tone of the roof, they get one of the nearest of the quiet defaults that do not. It is as much a guess as before.
+ */
+function clear(b: SceneBuilding, tones: Tones): Tones {
+  if (!guessed(b)) return tones
+  const pitched = crownOf(b)?.faces.some((f) => f.sloped) ?? (b.roof.type === 'hip' || b.roof.type === 'gable')
+  const roof = pitched ? tones.slope : tones.deck
+  if (contrast(tones.wall, roof) >= apart) return tones
+  const others = (b.look?.made === 'brick' ? tints.brick.map(brick) : [...tints.stucco, ...tints.block, ...tints.quiet])
+    .filter((color) => contrast(color, roof) >= apart)
+    .map((color) => ({ color, far: contrast(color, tones.wall) }))
+    .sort((p, q) => p.far - q.far)
+  // The nearest few, in an order fixed by the id, so that two such houses side by side are seldom alike.
+  const few = others.filter(({ far }) => far < others[0].far + 0.02)
+  return few.length ? { ...tones, wall: few[Math.floor(hashOf(b.id, 11) * few.length)].color } : tones
 }
 /**
  * The default: the same building always gets the same tones, from its id. Homes under pitched
@@ -652,18 +862,21 @@ export function likely(b: SceneBuilding): Tones {
   const slope = pick(h < tile ? tints.tile : h < shingle ? tints.shingle : h < shake ? tints.shake : tints.seam, 5)
   return { wall, deck: pick(tints.membrane, 6), slope, rim: '#f0ebdf' }
 }
+/** The caps along a roof's ridges and hips: the roof's own color, a shade deeper. */
+export const ridgeTone = (slope: string, cover?: string) => shaded(exposed(slope, 1 + slopes.all), cover === 'barrel-tile' ? -0.1 : -0.06)
 /** Whether a building is large enough for its storeys to read: three or more, or tall and broad. */
 export const glazed = (b: SceneBuilding) => b.storeys >= 3 || (b.height.value >= 9 && b.area >= 300)
 /**
  * Whether a building's plain walls show lit windows after dark, drawn by the wall's shader: the
  * buildings whose windows are not modelled, large enough to be lived or worked in. A garage, a
- * hangar and the hospital show what they are instead, and a shed stays dark. Scene dressing: it
- * records nothing about any building, and nothing of it is drawn by day.
+ * hangar and the hospital show what they are instead, and a shed stays dark. A house on record has
+ * windows of its own near to, and only from `far` are its walls lit so. Scene dressing: it records
+ * nothing about any building, and nothing of it is drawn by day.
  */
-export const lamplit = (b: SceneBuilding) => !glazed(b) && !garages.has(b.id) && !hangars.has(b.id) && b.id !== mainComplex.id && b.area >= 45
+export const lamplit = (b: SceneBuilding, far: boolean) => !glazed(b) && (far || !b.look) && !garages.has(b.id) && !hangars.has(b.id) && b.id !== mainComplex.id && b.area >= 45
 /** Marks a building's part so. */
-const windows = (t: Tools, b: SceneBuilding) => {
-  if (lamplit(b)) t.part.bays = { floor: t.point(0, 0, floor)[1] }
+const windows = (t: Tools, b: SceneBuilding, far: boolean) => {
+  if (lamplit(b, far)) t.part.bays = { floor: t.point(0, 0, floor)[1] }
 }
 /** Rows of windows along one wall, a row a storey, standing just proud of it. */
 function glaze(t: Tools, a: XY, b: XY, out: XY, low: number, high: number) {
@@ -859,28 +1072,58 @@ function doors(t: Tools, ring: XY[], level: number) {
     }
   })
 }
-const unitTones: Record<string, string> = { plant, chimney: '', vent: '#c9cac4', skylight: pane, solar: '#2b3547', hatch: '#c4c2b8', other: plant }
+/** How high a wall between two levels of a roof has to be, in metres, before it is taken for a storey with windows in it. */
+const storeyed = 2.1
+/** The walls that stand between two levels of a roof, each stretch joined with the next in its line. */
+function upper(faces: Plane[], base: number): Stretch[] {
+  const out: Stretch[] = []
+  for (const { a, b, low } of edges(faces)) {
+    if (!low) continue
+    const one: Stretch = { a: [a[0], a[1]], b: [b[0], b[1]], low: base + Math.max(...low), high: base + Math.min(a[2], b[2]) }
+    if (one.high - one.low < storeyed) continue
+    const last = out.at(-1)
+    const turn = last && (last.b[0] - last.a[0]) * (one.b[1] - one.a[1]) - (last.b[1] - last.a[1]) * (one.b[0] - one.a[0])
+    if (last && Math.hypot(last.b[0] - one.a[0], last.b[1] - one.a[1]) < 0.1 && Math.abs(turn!) < 0.3) {
+      last.b = one.b
+      last.low = Math.max(last.low, one.low)
+      last.high = Math.min(last.high, one.high)
+    } else out.push(one)
+  }
+  return out.filter((w) => w.high - w.low > storeyed && Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]) > 1.8)
+}
 /**
  * What stands on and in a building whose roof was read off the lidar: each unit where the lidar
  * found it, and rows of windows, still by rule, on the walls that have room for them.
  */
-function fitOut(model: Model, b: SceneBuilding, id: number) {
+function fitOut(model: Model, b: SceneBuilding, id: number, against?: (p: XY) => boolean) {
   const real = crownOf(b)!
   const base = grade(b)
   const tones = dress(b)
   if (real.units.length) {
     const t = new Tools(model, 'Roof units • ' + b.id, id)
     t.part.from = { source: sourceTitle('usgs-lidar-2025'), date: '2025', confidence: 'measured', basis: 'Place, size and height read off the lidar. What each one is was judged from its size, its shape and the aerial photograph.' }
-    for (const u of real.units) t.slab(u.kind === 'chimney' ? tones.wall : unitTones[u.kind], u.ring, base + u.base, base + u.top)
+    for (const u of real.units) unit(t, u, base, tones.wall, real.faces)
   }
+  for (const one of real.bars) {
+    const t = new Tools(model, 'Pergola • ' + b.id, id)
+    t.part.from = { source: sourceTitle('usgs-lidar-2025'), date: '2025', confidence: 'measured', basis: 'Place, size and height read off the lidar and the aerial photograph. How far apart its bars lie was read off the photograph.' }
+    pergola(t, one, base, base)
+  }
+  if (b.open) return
   const t = new Tools(model, 'Dressing • ' + b.id, id)
   t.part.from = dressing
-  const rings = [outline(b.ring), ...(b.holes ?? []).map((h) => outline(h).reverse())]
+  const rings = plan(b)
   if (garages.has(b.id) || hangars.has(b.id)) {
     const level = base + (b.roof.deck ?? b.height.value)
     // Each wall goes as high as the roof over it.
     const top = (a: XY, q: XY) => base + Math.min(...profile(real.faces, a, q, b.height.eave).flatMap((run) => [run.za, run.zb]))
     for (const edge of rings) garages.has(b.id) ? decks(t, edge, level, top) : doors(t, edge, base + b.height.eave)
+    return
+  }
+  if (b.look) {
+    // Every wall under the real roof, and every wall between two of its levels, gets the openings of its age.
+    const walls_: Stretch[] = enclosure(real.faces, standing(b), b.height.eave).map((run) => ({ a: run.a, b: run.b, low: base, high: base + Math.min(run.za, run.zb) }))
+    furnish(t, b, walls_, { wall: tones.wall, trim: tones.rim, roof: tones.slope, ground: base, against, roofed: true, drive: b.look.drive && (street(b.look.drive[0] / 10, b.look.drive[1] / 10) as XY), path: b.look.path && (street(b.look.path[0] / 10, b.look.path[1] / 10) as XY), upper: upper(real.faces, base) })
     return
   }
   if (!glazed(b)) return
@@ -898,10 +1141,10 @@ const dressing: Provenance = {
  * The dressing that stands on a building's plain mass: plant on a flat roof where the lidar
  * found something above the deck, and rows of windows on the larger blocks.
  */
-export function adorn(model: Model, b: SceneBuilding, massing: Massing, id = 0) {
+export function adorn(model: Model, b: SceneBuilding, massing: Massing, id = 0, against?: (p: XY) => boolean) {
   if (massing === 'stepped by mapped wing') return adornCampus(model, b, id)
   if (massing === 'measured planes') {
-    fitOut(model, b, id)
+    fitOut(model, b, id, against)
     if (b.id === mainComplex.id) helidecks(model, b, id)
     return
   }
@@ -935,8 +1178,17 @@ export function adorn(model: Model, b: SceneBuilding, massing: Massing, id = 0) 
       t.slab(plant, corners, level, level + Math.min(1.3, room))
     }
   }
-  if (!glazed(b)) return
   const high = pitched ? floor + eave : level
+  if (b.look) {
+    furnish(
+      t,
+      b,
+      [ring, ...holes].flatMap((edge) => edge.map((a, i): Stretch => ({ a, b: edge[(i + 1) % edge.length], low: floor, high }))),
+      { wall: dress(b).wall, trim: dress(b).rim, roof: dress(b).slope, ground: b.lod === 3 ? lawn : floor, against },
+    )
+    return
+  }
+  if (!glazed(b)) return
   for (let i = 0; i < ring.length; i++) {
     const p = ring[i],
       q = ring[(i + 1) % ring.length]
@@ -1011,6 +1263,22 @@ export function replaced(b: Building) {
   return !atPool(b.id)
 }
 
+/**
+ * Tells whether a point lies in some other building of a list: where two stand wall to wall, no
+ * window looks from one into the other.
+ */
+const crowd = (list: SceneBuilding[]) => {
+  const all = list.map((b) => {
+    const ring = outline(b.ring)
+    const [xs, ys] = [ring.map((p) => p[0]), ring.map((p) => p[1])]
+    return { b, ring, box: [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)] }
+  })
+  return (own: SceneBuilding) => {
+    const mine = all.find((o) => o.b === own)!.box
+    const near = all.filter((o) => o.b !== own && o.box[0] < mine[1] + 3 && o.box[1] > mine[0] - 3 && o.box[2] < mine[3] + 3 && o.box[3] > mine[2] - 3)
+    return (p: XY) => near.some((o) => p[0] >= o.box[0] && p[0] <= o.box[1] && p[1] >= o.box[2] && p[1] <= o.box[3] && within(p, o.ring))
+  }
+}
 /** A distant outline: corners closer than `slack` to the line between their neighbours are dropped. */
 const loose = (ring: XY[], slack: number): XY[] => {
   const plain = smooth(ring, slack)
@@ -1018,6 +1286,8 @@ const loose = (ring: XY[], slack: number): XY[] => {
   // Too much of the plan went with them: try again with half the slack.
   return slack > 0.6 ? loose(ring, Math.max(0.6, slack / 2)) : ring
 }
+/** The buildings with a model of their own (villa-de-leon.ts). */
+const drawn: Record<string, (model: Model, id: number, tint: Tint) => void> = { [villaDeLeon]: drawVillaDeLeon }
 /** How far an outline is loosened for the whole-island view, where a house is a few pixels wide. */
 export const distant = 2
 /**
@@ -1031,12 +1301,21 @@ export const distant = 2
  */
 export function island(model: Model, buildings: (SceneBuilding & { mapped?: number })[], year: number, far: boolean, dressed = false): Around[] {
   if (!surveyed(year)) return []
+  const others = dressed && !far ? crowd(buildings) : undefined
   return buildings.map((b) => {
     const t = new Tools(model, 'Building • ' + b.id, b.mapped ?? 0)
     t.part.from = sourceOf(b)
+    // The few drawn by hand stand in place of their mass, wherever the map is near enough to show it.
+    const own = dressed && !far && b.look ? drawn[b.id] : undefined
+    if (own) {
+      const { wall, deck, slope, rim } = dress(b)
+      own(model, b.mapped ?? 0, { wall, deck, tile: slope, trim: rim })
+      model.splice(model.indexOf(t.part), 1)
+      return { building: b, massing: 'by hand' as const }
+    }
     const massing = mass(t, b, far, distant, dressed ? dress(b) : plain)
-    if (dressed) windows(t, b)
-    if (dressed && !far) adorn(model, b, massing, b.mapped ?? 0)
+    if (dressed) windows(t, b, far)
+    if (dressed && !far) adorn(model, b, massing, b.mapped ?? 0, others!(b))
     return { building: b, massing }
   })
 }
@@ -1058,13 +1337,14 @@ export type Detail = 'near' | 'far, full' | 'far, plain' | 'all'
 /** Buildings around the Village and, with them, the tree crowns. */
 export function surroundings(model: Model, detail: Detail = 'all', dressed = false): Around[] {
   const mine = around.filter((b) => detail === 'all' || (detail === 'near') === (b.lod === 1))
+  const others = dressed && detail !== 'far, plain' ? crowd(around) : undefined
   const drawn = mine.map((b) => {
     const t = new Tools(model, 'Building • ' + b.id)
     t.part.from = sourceOf(b)
     const far = detail === 'far, plain'
     const massing = mass(t, b, far, undefined, dressed ? dress(b) : plain)
-    if (dressed) windows(t, b)
-    if (dressed && !far) adorn(model, b, massing)
+    if (dressed) windows(t, b, far)
+    if (dressed && !far) adorn(model, b, massing, 0, others!(b))
     return { building: b, massing }
   })
   // The map draws the lidar's crowns as trees of its own (flora.ts), so the dressed scene leaves these out.

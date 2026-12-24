@@ -7,13 +7,13 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import * as T from 'three'
 import { local, type AtlasData } from '../src/atlas/geo'
-import { dispose, earth, geometry } from '../src/atlas/geometry'
-import { chance, crown, flora, placing, planting, type Grounds, type Plant, type XY, framed } from '../src/atlas/flora'
+import { dispose, earth, geometry, undergrowth } from '../src/atlas/geometry'
+import { chance, crown, flora, framed, placing, planting, shades, type Grounds, type Plant, type XY } from '../src/atlas/flora'
 import { afloat, craft, fixed, fuelDock, harbour, hoistQuay, lengths, marina, moorings, rampPiers, spines, trailerPark } from '../src/atlas/marina'
 import { shoreField, waterLevel } from '../src/atlas/water'
 import type { Face, Model } from '../src/atlas/street/parts'
 import { finishOf } from '../src/atlas/street/parts'
-import { campus, dress, glazed, island, levels, outline, pads, plain, tiers, tints, toEdge, crownOf, helipads, sunlit } from '../src/atlas/street/surround'
+import { campus, dress, glazed, island, levels, outline, pads, plain, ridgeTone, tiers, tints, toEdge, crownOf, helipads, aired, sunlit, toned } from '../src/atlas/street/surround'
 import { garages, hangars, wings } from '../src/content/landmarks'
 import { planted } from '../src/atlas/street/props'
 import { promenade } from '../src/atlas/street/promenade'
@@ -21,12 +21,13 @@ import { present } from '../src/content/village'
 import { islandBuildings } from '../src/content/island'
 import { above } from '../src/atlas/street/roof'
 import { street } from '../src/atlas/street/route'
+import { villaDeLeon } from '../src/atlas/street/villa-de-leon'
 import { crest, datum, footing } from './support/crest'
 
 const atlas = JSON.parse(readFileSync('public/atlas.json', 'utf8')) as AtlasData
 const land = atlas.land.map((ring) => ring.map((p) => local(p) as XY))
 const shore = shoreField(land)
-const tops = (faces: Face[]) => Math.max(...faces.flatMap(([, ...corners]) => (corners as number[][]).map((c) => c[1])))
+const tops = (faces: Face[]) => faces.reduce((top, [, ...corners]) => Math.max(top, ...(corners as number[][]).map((c) => c[1])), -Infinity)
 const area = (ring: XY[]) => Math.abs(ring.reduce((n, [x, y], i) => n + x * ring[(i + 1) % ring.length][1] - ring[(i + 1) % ring.length][0] * y, 0) / 2)
 const inside = ([x, y]: XY, ring: XY[]) => {
   let hit = false
@@ -48,6 +49,8 @@ test('the dressing never moves a measured height, and says that it is illustrati
   all.add('#f0ebdf')
   let dressed = 0
   for (const { building: b } of drawn) {
+    // The Villa de Leon has a model of its own, measured in tests/villa.test.ts.
+    if (b.id === villaDeLeon) continue
     const mass = model.find((p) => p.name === 'Building • ' + b.id)!,
       extra = model.find((p) => p.name === 'Dressing • ' + b.id)
     // The mass keeps its measured source; nothing drawn on or in it rises above the highest return.
@@ -60,6 +63,9 @@ test('the dressing never moves a measured height, and says that it is illustrati
     assert.ok(tops(mass.faces) - datum(b) >= footing(b), b.id + ' stands lower than it was measured')
     // Walls and roofs take the colours read for this building, and the dressing's own tones where none was read.
     const own = new Set(Object.values(dress(b)))
+    own.add(ridgeTone(dress(b).slope, b.look?.cover))
+    // A slope is a shade darker or lighter than its roof by the way it faces, and a few planes were read by themselves.
+    for (const f of crownOf(b)?.faces ?? []) for (const paint of [dress(b).slope, dress(b).deck]) own.add(toned(f, paint))
     for (const [paint] of mass.faces) assert.ok(own.has(paint) || all.has(paint), `${b.id} ${paint}`)
     // A material is named only for a building whose record names one.
     if (mass.finish) assert.ok(b.look, `${b.id} is finished with nothing on record`)
@@ -69,9 +75,10 @@ test('the dressing never moves a measured height, and says that it is illustrati
     assert.match(extra.from!.basis!, /Illustrative/)
     assert.equal(extra.signs.length, 0, 'the dressing letters nothing')
     if (extra.faces.length) dressed++
-    // Windows are glass and rooftop plant is metal, and nothing else is added.
-    for (const [paint] of extra.faces) assert.ok(finishOf(extra, paint) === 'glass' || finishOf(extra, paint) === 'metal', `${b.id} ${paint}`)
-    if (extra.faces.some(([paint]) => finishOf(extra, paint) === 'glass')) assert.ok(glazed(b), b.id + ' is too small for windows')
+    // Windows are glass and rooftop plant is metal, and nothing else is added, but to a building with a record of how it
+    // looks: that one has its doors, frames, steps and trim as well (house.ts), each marked as interpreted above.
+    if (!b.look) for (const [paint] of extra.faces) assert.ok(finishOf(extra, paint) === 'glass' || finishOf(extra, paint) === 'metal', `${b.id} ${paint}`)
+    if (extra.faces.some(([paint]) => finishOf(extra, paint) === 'glass')) assert.ok(glazed(b) || b.look, b.id + ' is too small for windows')
   }
   assert.ok(dressed > 150, `${dressed} buildings carry windows or plant`)
   // The undressed record is untouched by any of this: neutral tones, and no dressing parts.
@@ -98,7 +105,7 @@ test('the dressing is the same on every visit, and varied across the island', ()
   for (const b of islandBuildings) {
     const { wall } = dress(b)
     if (b.look?.wall && !b.look.guess?.includes('wall')) {
-      assert.equal(wall, b.look.made === 'brick' || b.look.shot ? sunlit(b.look.wall) : b.look.wall, b.id)
+      assert.equal(wall, b.look.made === 'brick' ? sunlit(b.look.wall) : b.look.shot ? aired(b.look.wall) : b.look.wall, b.id)
       continue
     }
     const c = new T.Color(wall).getHSL({ h: 0, s: 0, l: 0 }, T.SRGBColorSpace)
@@ -332,7 +339,8 @@ test('a lidar crown is drawn as tall and as wide as it was found, its kind read 
   // An oak's crown is as wide as measured and its height follows the lidar, within the form's limits.
   const s = new T.Vector3()
   placing(oak).decompose(new T.Vector3(), new T.Quaternion(), s)
-  assert.ok(Math.abs(s.x - 6) < 1e-6 && Math.abs(s.z - 6) < 1e-6 && Math.abs(s.y * 1.62 - 11) < 0.5)
+  // A little wider one way than the other, over the ground it was measured to cover.
+  assert.ok(Math.abs(s.x * s.z - 36) < 1e-6 && Math.abs(s.x - 6) < 1 && Math.abs(s.y * 1.62 - 11) < 0.5)
   placing(palm).decompose(new T.Vector3(), new T.Quaternion(), s)
   assert.ok(Math.abs(s.y - 14) < 1e-6)
   assert.deepEqual(crown(10, 20, 11, 6, 3), oak)
@@ -343,7 +351,9 @@ test('in a close view only the trees in the frame are detailed, and from the str
   const plants: Plant[] = []
   for (let x = -600; x <= 600; x += 20) for (let z = -600; z <= 600; z += 20) plants.push(crown(x, z, 10, 5, x * 7 + z))
   plants.push(crown(2000, 0, 10, 5, 1))
-  const count = (green: ReturnType<typeof flora>) => (green.group.children as T.InstancedMesh[]).map((m) => (m.visible ? m.count : 0))
+  // How many are detailed, plain, and single masses, whichever of its kind's models each one is.
+  const count = (green: ReturnType<typeof flora>) =>
+    ['near', 'far', 'dot'].map((form) => (green.group.children as T.InstancedMesh[]).filter((m) => m.visible && m.userData.form === form).reduce((n, m) => n + m.count, 0))
   const frame = { across: 60, deep: 170, bearing: 0, tilt: 50 }
   const [round, fitted] = [flora(plants), flora(plants)]
   round.detail(true, new T.Vector3(), 180, true)
@@ -361,8 +371,25 @@ test('in a close view only the trees in the frame are detailed, and from the str
     green.detail(true, new T.Vector3(), 180, true, { ...frame, sharp })
     return (green.group.children[0] as T.InstancedMesh).geometry.drawRange.count
   }
-  const whole = (fitted.group.children[0] as T.InstancedMesh).geometry.attributes.position.count
-  assert.ok(drawn(20) === whole && drawn(4) < whole * 0.85 && drawn(4) > whole * 0.5)
+  const whole = (fitted.group.children[0] as T.InstancedMesh).geometry.index!.count
+  assert.ok(drawn(24) === whole && drawn(5) < whole * 0.6 && drawn(5) > whole * 0.25)
+  // A tree beside the view whose shade falls into it is there for the shadow pass and not for the picture.
+  const shady = flora(plants)
+  shady.detail(true, new T.Vector3(), 180, true, { ...frame, sharp: 1.5, fall: [6, 0] })
+  const plainOnes = (shady.group.children as T.InstancedMesh[]).filter((m) => m.userData.form === 'far' && m.userData.casts > m.count)
+  assert.ok(plainOnes.length)
+  for (const m of plainOnes) {
+    const [pictured, at] = [m.count, new T.Matrix4()]
+    m.onBeforeShadow(...([] as unknown as Parameters<typeof m.onBeforeShadow>))
+    assert.equal(m.count, m.userData.casts)
+    for (let i = pictured; i < m.count; i++) {
+      m.getMatrixAt(i, at)
+      const [x, z] = [at.elements[12], at.elements[14]]
+      assert.ok(!framed(frame, x, z) && shades({ ...frame, fall: [6, 0] }, x, z, 30), `${x}, ${z}`)
+    }
+    m.onAfterShadow(...([] as unknown as Parameters<typeof m.onAfterShadow>))
+    assert.equal(m.count, pictured)
+  }
   // From the street every tree is one of three: detailed, plain, or a mass; and one far beyond the houses is none.
   const street = flora(plants)
   street.detail(true, new T.Vector3(), 240, 'street')
@@ -377,14 +404,17 @@ test('in a close view only the trees in the frame are detailed, and from the str
     return count(green).reduce((a, b) => a + b, 0)
   }
   assert.equal(over(), plants.length + 2)
-  assert.equal(over(0.0028), plants.length)
+  assert.equal(over(0.0032), plants.length)
 })
 
 test('greenery is instanced: one mesh a kind and level of detail, detailed only near the view', () => {
   const plants: Plant[] = [...planting(grounds), crown(60, 150, 12, 6, 1), crown(70, 160, 15, 1.9, 2)]
   const green = flora(plants)
   const meshes = green.group.children as T.InstancedMesh[]
-  assert.ok(meshes.length <= 11 && meshes.every((m) => m instanceof T.InstancedMesh && m.castShadow && !m.receiveShadow))
+  // An oak is one of four models, a sabal or a shrub one of two, so that neighbours are not one tree at two sizes. Each
+  // model has a mesh near and far (a planted shrub or hedge only near) and a kind of tree one more for the whole island:
+  // twenty here at most, of which a view draws ten or fewer from afar and four over the whole island.
+  assert.ok(meshes.length <= 20 && meshes.every((m) => m instanceof T.InstancedMesh && m.castShadow && !m.receiveShadow), `${meshes.length} meshes`)
   assert.equal(Object.values(green.counts).reduce((n, v) => n + v, 0), plants.length)
   const triangles = (m: T.InstancedMesh) => ((m.geometry.index ? m.geometry.index.count : m.geometry.getAttribute('position').count) / 3) * m.count
   const drawn = (kind: string) => meshes.filter((m) => m.name === kind).reduce((n, m) => n + m.count, 0)
@@ -409,9 +439,14 @@ test('greenery is instanced: one mesh a kind and level of detail, detailed only 
   assert.ok(green.detail(false, new T.Vector3(), 2000, true))
   assert.equal(drawn('oak'), green.counts.oak)
   assert.ok(meshes.reduce((n, m) => n + triangles(m), 0) < far / 2, 'the view of the whole island is the cheapest')
-  // A detailed oak is a few hundred triangles, a plain one under a hundred, one mass twenty: thousands of them stay cheap.
-  const [near, plainOak, massOak] = meshes.filter((m) => m.name === 'oak').map((m) => (m.geometry.index ? m.geometry.index.count : m.geometry.getAttribute('position').count) / 3)
-  assert.ok(near > 300 && near < 1200 && plainOak < 100 && massOak === 20, `${near}, ${plainOak} and ${massOak} triangles an oak`)
+  // Measured, a detailed oak is 836 to 900 triangles, a plain one 138 to 154, and one mass twenty. A plain oak costs twice
+  // what it did (72) on purpose: from afar it was a smooth lump, and now it is boughs of leaves over a dark body, which is
+  // what most visitors see. Over the 24,766 surveyed plants the costliest view that draws trees plainly is 1.39 million
+  // triangles (0.62 million with the old forms), the costliest with near trees 1.09 million, and the whole island 0.26.
+  const oaks = meshes.filter((m) => m.name === 'oak').map((m) => ({ near: m.geometry.getAttribute('position').count / 3 > 300, cost: (m.geometry.index ? m.geometry.index.count : m.geometry.getAttribute('position').count) / 3 }))
+  const massOak = oaks.pop()!.cost
+  const [near, plainOak] = [true, false].map((close) => Math.max(...oaks.filter((o) => o.near === close).map((o) => o.cost)))
+  assert.ok(near > 300 && near <= 900 && plainOak > 20 && plainOak <= 160 && massOak === 20, `${near}, ${plainOak} and ${massOak} triangles an oak`)
   let gone = 0
   for (const m of meshes) m.geometry.addEventListener('dispose', () => gone++)
   green.dispose()
@@ -419,7 +454,8 @@ test('greenery is instanced: one mesh a kind and level of detail, detailed only 
 })
 
 test('the island is planted within a budget, with lawns and asphalt under it, and no tree is planted by rule', () => {
-  const { greenery, town, terrain } = geometry(atlas, shore)
+  const { town, terrain } = geometry(atlas)
+  const greenery = undergrowth(atlas, shore)
   const { oak = 0, sabal = 0, royal = 0, shrub = 0, hedge = 0 } = greenery.counts
   // Every tree comes from the lidar (tests/looks.test.ts). The rule is left the shrubs and hedges it cannot tell.
   assert.equal(oak + sabal + royal, 0)

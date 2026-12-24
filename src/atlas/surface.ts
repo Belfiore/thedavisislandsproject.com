@@ -7,18 +7,22 @@
 //   walls                         stucco grain, faint streaks, and shade toward the foot
 //   glass                         the sky mirrored at a glancing angle over a dim interior,
 //                                 and, after dark, the share of windows the clock lights
+//   a named covering              barrel and flat tile, shingle, seamed metal, slate, siding,
+//                                 block, pavers, planks: the size and lie of its pieces (`laid`),
+//                                 and for grass, asphalt, sand, gravel and pools their own mottle
 //
-// None of it is a record. It is a screen effect like the soft shadows (DECISIONS.md, "Screen
-// effects are not records"): it says nothing of what a wall is made of, draws no tile where no
-// source shows tile, and is the same for a surveyed front and a dressed block. The grain is
-// centred on 1, so the colour of a surveyed wall, averaged over the wall, is the colour that was
-// read (tests/surface.test.ts holds the figures below to that).
+// The grain is a screen effect like the soft shadows (DECISIONS.md, "Screen effects are not
+// records"): it says nothing of what a wall is made of. A covering is drawn only where the scene
+// data names one, by one byte a corner (`stuff`, a place in parts.ts `stuffs`): 0 is a surface of
+// which nothing is known, and it is drawn as it always was. Both are centred on 1, so the colour
+// of a wall or a roof, averaged over it, is the colour that was read (tests/surface.test.ts
+// holds the figures below to that).
 //
-// What a surface is, the shader reads from the face itself: its normal says level, pitched or
-// upright, so no vertex carries a label. Only windows are marked, by one byte a corner (`glow`):
-// 0 for anything that is not glass, else a number fixed for that pane, which also decides the
-// order in which windows light after dark.
+// Beyond that the shader reads the face itself: its normal says level, pitched or upright.
+// Windows are marked by one more byte a corner (`glow`): 0 for anything that is not glass, else a
+// number fixed for that pane, which also decides the order in which windows light after dark.
 import * as T from 'three'
+import { stuffs, type Finish } from './street/parts'
 
 /** How far each effect moves a colour, as a share of it. Zero-centred unless it says otherwise. */
 export const strength = {
@@ -35,10 +39,78 @@ export const strength = {
   /** The height over which that shade fades out, in metres. */
   footHeight: 1.1,
 }
+/**
+ * What weather leaves on a surface of the present day: soft stains a few metres across, plus or minus half of each. The
+ * photographs from the air show it on every roof, road and drive, two to twelve levels of 255 from one place to the
+ * next, and without it a surface looks cut out of paper. Where each stain lies is by chance: none is surveyed.
+ */
+export const worn = {
+  /** Down the fall of a pitched roof: narrow streaks, and long blotches. */
+  streaks: 0.09,
+  blotches: 0.16,
+  /** Where water stands on a flat one. */
+  ponds: 0.12,
+  /**
+   * The speckle of a shingle roof: no two tabs are one tone. It is a tab's width across and crisp. Soft stains of the same
+   * strength were tried and look like camouflage: on the photograph the roofs are even, and it is the speckle that is seen.
+   */
+  speckle: 0.34,
+  /** The trowel's mottle on a wall, and how much lighter a wall is at its head, out in the sky's light, than at its foot. */
+  trowel: 0.11,
+  rise: 0.06,
+  /** On whatever is laid on the ground and is not in `loose`. */
+  laid: 0.1,
+}
 /** How far up a pitched roof one course runs, in metres. */
 export const courseRun = 0.42
 /** The level of the ground the buildings stand on, in scene metres (surround.ts stands them at 0.5). */
 export const groundLevel = 0.5
+
+/** How the pieces of a covering lie: metres, and shares of the surface's own tone. */
+export type Laid = {
+  /** The width of a piece, and the part of its length that shows: down a roof, up a wall, or north on the ground. */
+  piece: [wide: number, high: number]
+  /** How far each row is moved along from the one before, in pieces; past 1 it is moved by chance. */
+  stagger: number
+  /** How strongly each piece is rounded across, light on its crown and dark in the gutter between. */
+  round?: number
+  /** How much darker a row is at its foot than at its head. */
+  lap?: number
+  /** The dark line under each row, and beside each piece: how dark, and how wide in metres. */
+  row?: [dark: number, wide: number]
+  side?: [dark: number, wide: number]
+  /** How far apart the tones of two pieces may be. */
+  vary: number
+}
+/** The coverings that are laid in pieces. Sizes are those of the ordinary product: none is measured on the roof it is drawn on. */
+export const laid: Partial<Record<Finish, Laid>> = {
+  'barrel-tile': { piece: [0.3, 0.38], stagger: 0, round: 0.62, lap: 0.24, row: [0.36, 0.05], vary: 0.42 },
+  'flat-tile': { piece: [0.33, 0.36], stagger: 0.5, lap: 0.1, row: [0.34, 0.04], side: [0.22, 0.018], vary: 0.13 },
+  shingle: { piece: [0.31, 0.145], stagger: 2, lap: 0.06, row: [0.2, 0.018], side: [0.1, 0.012], vary: 0.17 },
+  slate: { piece: [0.28, 0.2], stagger: 0.5, lap: 0.08, row: [0.26, 0.018], side: [0.2, 0.012], vary: 0.26 },
+  'metal-seam': { piece: [0.45, 400], stagger: 0, side: [0.3, 0.045], vary: 0.035 },
+  membrane: { piece: [3.05, 9], stagger: 0.5, row: [0.07, 0.07], side: [0.07, 0.07], vary: 0.02 },
+  siding: { piece: [3.6, 0.17], stagger: 2, lap: 0.1, row: [0.24, 0.016], vary: 0.03 },
+  block: { piece: [0.4, 0.2], stagger: 0.5, row: [0.13, 0.012], side: [0.13, 0.012], vary: 0.05 },
+  stone: { piece: [0.46, 0.24], stagger: 2, row: [0.2, 0.02], side: [0.2, 0.02], vary: 0.2 },
+  paver: { piece: [0.24, 0.12], stagger: 0.5, row: [0.24, 0.01], side: [0.24, 0.01], vary: 0.22 },
+  wood: { piece: [0.14, 400], stagger: 0, side: [0.4, 0.012], vary: 0.16 },
+}
+/** What the dark lines take from a covering on average: given back, so that its colour stays the one it was given. */
+export const linesOf = ({ piece, row, side }: Laid): [row: number, side: number] => [row ? (row[0] * row[1]) / 2 / piece[1] : 0, side ? (side[0] * side[1]) / 2 / piece[0] : 0]
+
+/** The mottle of ground that has no pieces: how far the grain moves it, and the broad patches, plus or minus half of each. */
+export const loose: Partial<Record<Finish, { grain: number; patches: number; /** How much of the broad patches turns the colour drier. */ dry?: number; /** How far weather has stained it (`worn`). */ worn: number }>> = {
+  grass: { grain: 0.2, patches: 0.22, dry: 0.16, worn: 0.14 },
+  asphalt: { grain: 0.1, patches: 0.12, worn: 0.24 },
+  concrete: { grain: 0.06, patches: 0.1, worn: 0.2 },
+  gravel: { grain: 0.34, patches: 0.06, worn: 0.1 },
+  sand: { grain: 0.12, patches: 0.1, worn: 0.14 },
+  pool: { grain: 0, patches: 0, worn: 0 },
+}
+
+/** How much of the sky the water of a pool mirrors straight up. Much more, and no pool can be as dark as the photographs show some to be. */
+export const sheenOfWater = 0.06
 
 const size = 128
 /** A fixed scramble of two whole numbers into 0 to 1: the same grain on every visit. */
@@ -70,12 +142,12 @@ function smooth(cells: number, salt: number) {
 }
 /**
  * The grain, as the bytes of a tile that repeats: red is fine grain, green broad patches, blue
- * streaks that run along the tile's second axis. Each channel is stretched to fill 0 to 255 and
+ * streaks that run along the tile's second axis, and alpha the stains of weather, in three sizes. Each channel is stretched to fill 0 to 255 and
  * shifted so that its mean is the middle, which is what keeps a surface's average colour its own.
  */
 export function grainBytes() {
-  const channels = [new Float32Array(size * size), new Float32Array(size * size), new Float32Array(size * size)]
-  const [fine32, fine8, broad4, broad9, streak24, streak12, streak3] = [smooth(32, 2), smooth(8, 3), smooth(4, 4), smooth(9, 5), smooth(24, 6), smooth(12, 7), smooth(3, 8)]
+  const channels = [0, 1, 2, 3].map(() => new Float32Array(size * size))
+  const [fine32, fine8, broad4, broad9, streak24, streak12, streak3, stain10, stain22, stain48] = [smooth(32, 2), smooth(8, 3), smooth(4, 4), smooth(9, 5), smooth(24, 6), smooth(12, 7), smooth(3, 8), smooth(10, 10), smooth(22, 11), smooth(48, 12)]
   for (let j = 0; j < size; j++)
     for (let i = 0; i < size; i++) {
       const u = i / size,
@@ -84,6 +156,7 @@ export function grainBytes() {
       channels[0][at] = 0.55 * scramble(i, j, 1) + 0.3 * fine32(u, v) + 0.15 * fine8(u, v)
       channels[1][at] = 0.6 * broad4(u, v) + 0.4 * broad9(u, v)
       channels[2][at] = 0.7 * streak24(u, 0.5) + 0.3 * streak12(u, v) * streak3(u, v) * 2
+      channels[3][at] = 0.5 * stain10(u, v) + 0.3 * stain22(u, v) + 0.2 * stain48(u, v)
     }
   const data = new Uint8Array(size * size * 4)
   channels.forEach((values, c) => {
@@ -100,7 +173,6 @@ export function grainBytes() {
     const reach = Math.max(high - mean, mean - low)
     for (let at = 0; at < values.length; at++) data[at * 4 + c] = Math.round(127.5 + (127.5 * (values[at] - mean)) / reach)
   })
-  for (let at = 0; at < size * size; at++) data[at * 4 + 3] = 255
   return { data, size }
 }
 
@@ -115,6 +187,8 @@ export const shared = {
   /** The share of a home's windows lit, 0 to 1: for walls whose windows are not modelled (`baysOf`). */
   atlasHomes: { value: 0 },
   atlasGround: { value: groundLevel },
+  /** 1 in the present day, when walls of a known make are drawn as they are now; 0 in every earlier year. */
+  atlasToday: { value: 0 },
 }
 function grainTexture() {
   if (shared.atlasGrain.value) return shared.atlasGrain.value
@@ -161,6 +235,8 @@ const vertexHead = /* glsl */ `
 #ifdef ATLAS_GRAIN
 varying vec3 atlasWorld;
 varying vec3 atlasNormal;
+attribute float stuff;
+varying float atlasStuff;
 #endif
 #ifdef ATLAS_LIT
 attribute vec3 bay;
@@ -182,6 +258,7 @@ const vertexBody = /* glsl */ `
     #endif
     atlasWorld = (modelMatrix * atlasAt).xyz;
     atlasNormal = mat3(modelMatrix) * atlasUp;
+    atlasStuff = stuff;
   }
   #endif
   #ifdef ATLAS_LIT
@@ -191,12 +268,79 @@ const vertexBody = /* glsl */ `
     atlasPane = glow;
   #endif
 `
+/** The sky in a flat bright surface: how much of it is mirrored toward the eye. */
+const mirrorGLSL = /* glsl */ `
+float atlasMirror(vec3 facing, vec3 toEye, float plain, float glancing) {
+  vec3 back = reflect(-toEye, facing);
+  float skyward = smoothstep(-0.15, 0.45, (vec4(back, 0.0) * viewMatrix).y);
+  return (plain + glancing * pow(1.0 - max(dot(toEye, facing), 0.0), 3.0)) * skyward;
+}`
+const fixed = (n: number) => (Number.isInteger(n) ? n.toFixed(1) : String(+n.toFixed(5)))
+const numberOf = (made: string) => stuffs.indexOf(made as Finish)
+/** One branch of the shader a covering: its figures from `laid`, written out as constants. */
+const laidOf = (which: Finish[]) =>
+  Object.entries(laid)
+    .filter(([made]) => which.includes(made as Finish))
+    .map(([made, l]) => {
+      const { piece, stagger, round = 0, lap = 0, row = [0, 0.01], side = [0, 0.01], vary } = l
+      return `if (made == ${numberOf(made)}) { pieces = vec4(${[...piece, stagger, round].map(fixed).join(', ')}); lines = vec4(${[...row, ...side].map(fixed).join(', ')}); moves = vec4(${[lap, vary, ...linesOf(l)].map(fixed).join(', ')}); }`
+    })
+    .join('\n  else ')
+const laidGLSL = laidOf([...stuffs])
+/** The coverings that lie on the ground: the shader of a material that is only that (`flat`) knows no others, and neither walls, windows nor water. */
+export const underfoot: Finish[] = ['paver', 'wood', 'grass', 'asphalt', 'concrete', 'gravel', 'sand']
+const flatGLSL = laidOf(underfoot)
+const looseGLSL = Object.entries(loose)
+  .map(([made, l]) => `if (made == ${numberOf(made)}) loose = vec4(${[l.grain, l.patches, l.dry ?? 0, l.worn].map(fixed).join(', ')});`)
+  .join('\n        ')
 const fragmentHead = /* glsl */ `
 #ifdef ATLAS_GRAIN
 varying vec3 atlasWorld;
 varying vec3 atlasNormal;
+varying float atlasStuff;
 uniform sampler2D atlasGrain;
 uniform float atlasGround;
+uniform float atlasToday;
+float atlasHash(vec2 p) {
+  vec3 q = fract(vec3(p.xyx) * 0.1031);
+  q += dot(q, q.yzx + 33.33);
+  return fract((q.x + q.y) * q.z);
+}
+// A covering laid in pieces: how much it moves the tone at a place, in metres along a row and up the rows.
+// foot is the size of a pixel there. What is smaller than a pixel or so fades out, so nothing shimmers.
+// How far a rounded tile is warmer than its roof: the weathered crowns are orange, the channels brown, and no two tiles were fired alike.
+float atlasWarm = 0.0;
+float atlasLaid(vec2 at, vec2 foot, vec2 piece, float stagger, float round, float lap, vec4 lines, float vary, vec2 lost) {
+  vec2 cell = at / piece;
+  vec2 soft = foot / piece;
+  vec2 seen = 1.0 - smoothstep(0.25, 0.7, soft);
+  float wave = round > 0.0 ? -cos(cell.x * 6.2831853) : 0.0;
+  // The foot of a row of rounded tile is scalloped.
+  cell.y += wave * 0.07;
+  float row = floor(cell.y);
+  cell.x += stagger > 1.0 ? atlasHash(vec2(row, 7.0)) : stagger * mod(row, 2.0);
+  vec2 within = fract(cell);
+  // A line is dark at the edge and gone at its width; thinner than a pixel, it is spread over one.
+  vec2 wide = lines.yw / piece.yx;
+  vec2 spread = max(wide, soft.yx * 1.5);
+  vec2 line = lines.xz * (wide / spread) * max(1.0 - within.yx / spread, 0.0) - lost;
+  if (round > 0.0) atlasWarm = wave * 0.5 * seen.x + (atlasHash(vec2(row, floor(cell.x) + 41.0)) - 0.5) * min(seen.x, seen.y);
+  return (atlasHash(vec2(floor(cell.x), row)) - 0.5) * vary * min(seen.x, seen.y)
+    + (within.y - 0.5) * lap * seen.y + wave * 0.5 * round * seen.x
+    - line.x * seen.y - line.y * seen.x;
+}
+float atlasCovering(int made, vec2 at, vec2 foot) {
+  // Nothing of a covering is left once its largest pieces are finer than a pixel.
+  if (min(foot.x, foot.y) > 2.2) return 0.0;
+  vec4 pieces = vec4(0.0), lines = vec4(0.0), moves = vec4(0.0);
+  #ifdef ATLAS_FLAT
+  ${flatGLSL}
+  #else
+  ${laidGLSL}
+  #endif
+  if (pieces.x == 0.0) return 0.0;
+  return atlasLaid(at, foot, pieces.xy, pieces.z, pieces.w, moves.x, lines, moves.y, moves.zw);
+}
 #endif
 #ifdef ATLAS_LIT
 varying vec3 atlasBay;
@@ -207,11 +351,31 @@ varying float atlasPane;
 uniform vec3 atlasSky;
 uniform float atlasLit;
 uniform float atlasGlow;
+${mirrorGLSL}
 #endif
 `
 const fragmentBody = /* glsl */ `
   {
-    #ifdef ATLAS_GRAIN
+    #if defined(ATLAS_GRAIN) && defined(ATLAS_FLAT)
+    {
+      // The branch below for level ground, and nothing else: the ground fills half of a close view, and where the picture
+      // is drawn by the processor every branch is worked out for every pixel, whether it is taken or not.
+      vec2 at = atlasWorld.xz;
+      vec2 foot = fwidth(at);
+      vec3 fine = foot.x + foot.y < 0.3 ? texture2D(atlasGrain, at * 0.43).rgb : vec3(0.5);
+      vec2 far = texture2D(atlasGrain, at * 0.019).ga - 0.5;
+      vec2 close = texture2D(atlasGrain, at.yx * 0.083).ga - 0.5;
+      float broad = far.x, near = close.x;
+      int made = int(atlasStuff + 0.5);
+      vec4 loose = vec4(0.0, 0.0, 0.0, ${fixed(worn.laid)});
+      ${looseGLSL}
+      float patches = broad * 0.6 + near * 0.4;
+      float tone = 1.0 + (fine.r - 0.5) * (${strength.grain.toFixed(3)} + loose.x) + broad * ${strength.patches.toFixed(3)} + patches * loose.y + (far.y * 0.65 + close.y * 0.35) * loose.w;
+      diffuseColor.rgb *= 1.0 + vec3(0.5, 0.0, -1.0) * (patches * loose.z);
+      if (made > 1 && loose.y == 0.0) tone += atlasCovering(made, at, foot);
+      diffuseColor.rgb *= tone;
+    }
+    #elif defined(ATLAS_GRAIN)
     {
       vec3 atlasN = normalize(atlasNormal);
       float atlasLevel = abs(atlasN.y);
@@ -220,23 +384,82 @@ const fragmentBody = /* glsl */ `
       float along = dot(atlasWorld.xz, vec2(-atlasN.z, atlasN.x));
       vec2 fineAt = upright ? vec2(along, atlasWorld.y) : atlasWorld.xz;
       vec2 broadAt = upright ? vec2(along * 0.55, atlasWorld.y * 0.045) : atlasWorld.xz * 0.019;
-      vec3 fine = texture2D(atlasGrain, fineAt * 0.43).rgb;
-      vec3 broad = texture2D(atlasGrain, broadAt).rgb;
+      int made = int(atlasStuff + 0.5);
+      bool now = atlasToday > 0.5;
+      // Down the fall of a pitched roof, in metres of its slope.
+      bool pitched = !upright && atlasLevel < 0.985;
+      vec2 fall = pitched ? normalize(atlasN.xz) : vec2(1.0, 0.0);
+      float run = dot(atlasWorld.xz, fall) / max(atlasLevel, 0.3), across = dot(atlasWorld.xz, vec2(-fall.y, fall.x));
+      vec4 fine = vec4(0.5);
+      // The grain of today's shingle is read at the size of a tab, 12 cm to a texel.
+      bool tabs = now && pitched && (made == 0 || made == ${numberOf('shingle')});
+      if (fwidth(fineAt.x) + fwidth(fineAt.y) < (tabs ? 0.55 : 0.3)) fine = texture2D(atlasGrain, tabs ? vec2(across, run) * 0.065 : fineAt * 0.43);
+      // Today's stucco is trowelled: a soft mottle with no up or down to it, where an older wall is streaked by rain.
+      // Today's roof is streaked the way the water runs.
+      if (now) broadAt = upright ? (made > 0 ? fineAt * 0.061 : broadAt) : pitched ? vec2(across * 0.055, run * 0.017) : broadAt;
+      vec4 broad = texture2D(atlasGrain, broadAt);
       float tone = 1.0 + (fine.r - 0.5) * ${strength.grain.toFixed(3)};
+      // Where a covering lies: along a wall and up it, down the fall of a roof, or north on the ground.
+      vec2 lies = fineAt;
+      bool pieced = made > 1;
       if (upright) {
-        tone += (broad.b - 0.5) * ${strength.streaks.toFixed(3)};
+        if (now && made > 0) tone += (broad.g * 0.5 + broad.a * 0.5 - 0.5) * ${fixed(worn.trowel)} + (clamp((atlasWorld.y - atlasGround) / 7.0, 0.0, 1.0) - 0.5) * ${fixed(worn.rise)};
+        else tone += (broad.b - 0.5) * ${strength.streaks.toFixed(3)};
         float low = 1.0 - smoothstep(0.0, ${strength.footHeight.toFixed(2)}, atlasWorld.y - atlasGround);
         tone *= 1.0 - ${strength.foot.toFixed(3)} * low * low;
       } else {
-        tone += (broad.g - 0.5) * ${strength.patches.toFixed(3)};
-        if (atlasLevel < 0.985) {
-          // Courses down the fall of a pitched roof: each a little lighter at its head than its foot.
-          float run = dot(atlasWorld.xz, normalize(atlasN.xz)) / max(atlasLevel, 0.3) / ${courseRun.toFixed(2)};
-          float fade = 1.0 - smoothstep(0.3, 0.8, fwidth(run));
-          tone += (0.5 - fract(run)) * ${strength.course.toFixed(3)} * fade;
+        if (!now) tone += (broad.g - 0.5) * ${strength.patches.toFixed(3)};
+        else if (pitched) tone += (broad.b - 0.5) * ${fixed(worn.streaks)} + (broad.a - 0.5) * ${fixed(worn.blotches)};
+        else tone += (broad.a - 0.5) * ${fixed(worn.ponds)};
+        if (tabs) tone += (fine.r - 0.5) * ${fixed(worn.speckle)};
+        if (pitched) {
+          if (made > 1) lies = vec2(across, -run);
+          else {
+            // Nothing is known of its covering: courses, each a little lighter at its head than its foot.
+            run /= ${courseRun.toFixed(2)};
+            float fade = 1.0 - smoothstep(0.3, 0.8, fwidth(run));
+            tone += (0.5 - fract(run)) * ${strength.course.toFixed(3)} * fade;
+          }
+        } else if (made == ${stuffs.indexOf('pool')}) {
+          pieced = false;
+          // The light on the floor of a pool.
+          float a = texture2D(atlasGrain, atlasWorld.xz * 0.21).g, b = texture2D(atlasGrain, atlasWorld.zx * 0.17 + 0.37).g;
+          float web = 1.0 - min(abs(a - b) * 4.0, 1.0);
+          tone += now ? web * web * web * 0.09 - 0.03 : web * web * web * 0.3 - 0.1;
+        } else if (made > 1) {
+          vec4 loose = vec4(0.0);
+          ${looseGLSL}
+          if (loose.y > 0.0) {
+            pieced = false;
+            float near = texture2D(atlasGrain, atlasWorld.zx * 0.083).g - 0.5;
+            float patches = (broad.g - 0.5) * 0.6 + near * 0.4;
+            tone += (fine.r - 0.5) * loose.x + patches * loose.y;
+            diffuseColor.rgb *= 1.0 + vec3(0.5, 0.0, -1.0) * (patches * loose.z);
+          }
         }
       }
-      diffuseColor.rgb *= tone;
+      if (pieced) tone += atlasCovering(made, lies, fwidth(lies));
+      diffuseColor.rgb *= tone * (1.0 + vec3(0.18, 0.0, -0.22) * atlasWarm);
+    }
+    #endif
+    #if defined(ATLAS_LIT) && defined(ATLAS_GRAIN)
+    {
+      // What shines among the walls and roofs: a window's glass, seamed metal, slate and glazed tile, and water.
+      int bright = int(atlasStuff + 0.5);
+      float sheen = atlasPane > 0.002 ? 0.2 : bright == ${stuffs.indexOf('metal-seam')} ? 0.13 : bright == ${stuffs.indexOf('pool')} ? ${fixed(sheenOfWater)} : bright == ${stuffs.indexOf('slate')} || bright == ${stuffs.indexOf('flat-tile')} ? 0.045 : 0.0;
+      if (sheen > 0.0) {
+        float mirror = atlasMirror(normal, isOrthographic ? vec3(0.0, 0.0, 1.0) : normalize(vViewPosition), sheen, sheen * 3.0);
+        vec3 seen = atlasSky * mirror;
+        if (atlasPane > 0.002) {
+          // Looked down on, a window mirrors the lit yard before it and not the sky. A pane painted darker
+          // than any ordinary glass (villa-de-leon.ts) stands deep in its wall and shows less of it.
+          float yard = min(1.0, diffuseColor.g * 32.0);
+          diffuseColor.rgb *= 0.86 + 0.28 * atlasPane;
+          seen += atlasSky * vec3(0.52, 0.56, 0.5) * max(0.0, 0.2 + 0.07 * atlasPane - mirror) * yard;
+        }
+        diffuseColor.rgb *= 1.0 - mirror;
+        totalEmissiveRadiance += seen * (1.0 - atlasGlow * 0.85);
+      }
     }
     #endif
     #ifdef ATLAS_LIT
@@ -266,10 +489,7 @@ const fragmentBody = /* glsl */ `
     if (atlasPane > 0.002) {
       // Glass: a dim interior, the sky mirrored where the eye glances off the pane, and a lamp behind it after dark.
       vec3 eye = isOrthographic ? vec3(0.0, 0.0, 1.0) : normalize(vViewPosition);
-      vec3 back = reflect(-eye, normal);
-      float skyward = smoothstep(-0.15, 0.45, (vec4(back, 0.0) * viewMatrix).y);
-      float glance = 0.16 + 0.62 * pow(1.0 - max(dot(eye, normal), 0.0), 3.0);
-      float mirror = glance * skyward;
+      float mirror = atlasMirror(normal, eye, 0.16, 0.62);
       diffuseColor.rgb *= (0.86 + 0.28 * atlasPane) * (1.0 - mirror);
       totalEmissiveRadiance += atlasSky * mirror * (1.0 - atlasGlow * 0.85);
       float lamp = step(atlasPane, atlasLit) * atlasGlow;
@@ -286,7 +506,7 @@ let bare = false
 
 /** Sets a patched material's shader to what the grain and `bare` ask for now. */
 function dress(material: Surfaced) {
-  const { atlasGrain: grain, atlasGlass: glass } = material.userData as { atlasGrain: boolean; atlasGlass: boolean }
+  const { atlasGrain: grain, atlasGlass: glass, atlasFlat: flat, atlasKept: kept } = material.userData as { atlasGrain: boolean; atlasGlass: boolean; atlasFlat: boolean; atlasKept: boolean }
   const own = material as Partial<Pick<Surfaced, 'onBeforeCompile' | 'customProgramCacheKey'>>
   material.defines = {}
   if (bare) {
@@ -294,9 +514,10 @@ function dress(material: Surfaced) {
     delete own.onBeforeCompile
     delete own.customProgramCacheKey
   } else {
-    if (grain && grainy) material.defines.ATLAS_GRAIN = ''
+    if (grain && (grainy || kept)) material.defines.ATLAS_GRAIN = ''
     // A wall keeps its lit windows on a machine too slow for the grain: they cost less than it does.
-    if (grain) material.defines.ATLAS_LIT = ''
+    if (grain && !flat) material.defines.ATLAS_LIT = ''
+    if (flat) material.defines.ATLAS_FLAT = ''
     if (glass) material.defines.ATLAS_GLASS = ''
     material.onBeforeCompile = (shader) => {
       shader.uniforms.atlasGrain = shared.atlasGrain
@@ -305,6 +526,7 @@ function dress(material: Surfaced) {
       shader.uniforms.atlasGlow = shared.atlasGlow
       shader.uniforms.atlasHomes = shared.atlasHomes
       shader.uniforms.atlasGround = shared.atlasGround
+      shader.uniforms.atlasToday = shared.atlasToday
       if (grain) grainTexture()
       shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>' + vertexHead).replace('#include <project_vertex>', '#include <project_vertex>' + vertexBody)
       shader.fragmentShader = shader.fragmentShader
@@ -318,17 +540,30 @@ function dress(material: Surfaced) {
 }
 
 /**
+ * A single sheet that is seen through: a shadow on the ground, lettering, a fence, a screen. A material seen from both sides is
+ * otherwise drawn twice, the backs and then the fronts, each with a shader of its own, and a sheet shows only one of the two.
+ */
+export const sheer = { side: T.DoubleSide, transparent: true, depthWrite: false, forceSinglePass: true } as const
+/**
  * Gives a lit material the atlas's surfaces. Returns the same material. `grain` false leaves
  * out the grain for good, for things too small or too soft to show it. `glass` is for the one
  * material that windows are drawn with: its geometry carries a pane number at each corner.
+ * `flat` is for what only ever lies level on the ground (yards.ts): the same picture for much less work.
+ * `kept` is for water, whose tone counts on the sky in it: it keeps its finish on a slow machine too, where there is little of it to draw.
  */
-export function surfaced<M extends Surfaced>(material: M, { grain = true, glass = false } = {}): M {
+export function surfaced<M extends Surfaced>(material: M, { grain = true, glass = false, flat = false, kept = false } = {}): M {
   material.userData.atlasGrain = grain
+  material.userData.atlasFlat = flat
   material.userData.atlasGlass = glass
+  material.userData.atlasKept = kept
   patched.add(material)
   material.addEventListener('dispose', () => patched.delete(material))
   dress(material)
   return material
+}
+/** Whether the year drawn is the present one. */
+export function nowadays(on: boolean) {
+  shared.atlasToday.value = on ? 1 : 0
 }
 /** Turns the grain on or off for every patched material: a level of the picture for a slow machine leaves it out. */
 export function grained(on: boolean) {

@@ -200,6 +200,12 @@ export const tones = {
   foam: '#e4f4ea',
 }
 
+/**
+ * Today's bay as it looks from the air (the aerials of 2023 to 2025): dark green-blue where it is deep, olive
+ * over the shallows, and nowhere turquoise. As shown on the screen. Earlier years keep the colours above.
+ */
+export const seen = { shallow: '#456b62', coast: '#33666b', deep: '#1b4a61' }
+
 const vertex = /* glsl */ `
 #include <common>
 #include <fog_pars_vertex>
@@ -228,6 +234,8 @@ uniform vec3 foam;
 uniform vec4 frame;
 uniform sampler2D field;
 uniform sampler2D ripple;
+uniform float today;
+uniform vec3 stain[3];
 varying vec3 world;
 
 vec3 wave(vec2 p, float size, vec2 drift) {
@@ -243,18 +251,33 @@ void main() {
 
   // Ripples at four scales, each drifting its own way. Sheltered water lies calmer.
   float calm = mix(0.42, 1.0, smoothstep(0.02, 0.45, offshore));
-  vec3 a = wave(p, 19.0, vec2(0.058, 0.032));
-  vec3 b = wave(p.yx, 61.0, vec2(-0.022, 0.035));
-  vec3 c = wave(p, 173.0, vec2(0.011, -0.014));
-  vec3 d = wave(p.yx + 37.0, 640.0, vec2(0.0021, 0.0016));
+  vec3 a, b, c, d;
+  float speck = 1.0;
+  if (today > 0.5) {
+    // Each size of wave runs its own way across the map, and is let go of before its repeat can be seen as a grid.
+    float pixel = max(length(dFdx(p)), length(dFdy(p)));
+    vec3 none = vec3(0.0, 0.0, 0.42);
+    c = mix(wave(mat2(0.695, 0.719, -0.719, 0.695) * p, 211.0, vec2(0.009, -0.011)), none, smoothstep(1.1, 4.0, pixel));
+    d = wave(mat2(0.988, -0.156, 0.156, 0.988) * p + 37.0, 1130.0, vec2(0.0012, 0.0009));
+    // The small waves run over ground that is gently bent, so that their repeats never stand in line.
+    vec2 q = p + vec2(sin(p.y * 0.031 + 0.7) * 11.0 + sin(p.y * 0.0117 + p.x * 0.007) * 23.0, sin(p.x * 0.027 + 2.1) * 12.0 + sin(p.x * 0.0131 - p.y * 0.006) * 19.0);
+    a = mix(wave(mat2(0.921, 0.39, -0.39, 0.921) * q, 23.0, vec2(0.048, 0.026)), none, smoothstep(0.1, 0.42, pixel));
+    b = mix(wave(mat2(0.454, -0.891, 0.891, 0.454) * q, 67.0, vec2(-0.02, 0.032)), none, smoothstep(0.35, 1.3, pixel));
+    speck = 0.45 * (1.0 - smoothstep(0.08, 0.3, pixel));
+  } else {
+    a = wave(p, 19.0, vec2(0.058, 0.032));
+    b = wave(p.yx, 61.0, vec2(-0.022, 0.035));
+    c = wave(p, 173.0, vec2(0.011, -0.014));
+    d = wave(p.yx + 37.0, 640.0, vec2(0.0021, 0.0016));
+  }
   vec2 slope = (a.xy * 0.55 + b.xy * 0.7 + c.xy * 0.6 + d.xy * 0.35) * calm;
   float height = (a.z * 0.2 + b.z * 0.3 + c.z * 0.3 + d.z * 0.2);
   vec3 n = normalize(vec3(-slope.x * 0.62, 1.0, -slope.y * 0.62));
 
   vec3 eye = normalize(eyeAt - world);
   // The body of the water: turquoise shallows, then the coastal blue-green, then the bay.
-  vec3 body = mix(shallow, shore, smoothstep(0.0, 0.2, offshore));
-  body = mix(body, deep, smoothstep(0.12, 0.92, offshore));
+  vec3 body = mix(shallow * stain[0], shore * stain[1], smoothstep(0.0, mix(0.2, 0.022, today), offshore));
+  body = mix(body, deep * stain[2], smoothstep(mix(0.12, 0.03, today), mix(0.92, 0.5, today), offshore));
   // Broad patches of lighter and darker water, as wind and cloud leave them.
   body *= 0.93 + 0.14 * d.z + 0.05 * c.z;
   // Wave faces turned to the sun are lighter, those turned away darker.
@@ -270,11 +293,11 @@ void main() {
   // Flecks of light on the finest ripples, wherever the camera stands: in drifts, as a breeze leaves them.
   vec3 fine = normalize(vec3(-(a.x * 1.9 + b.x * 0.7) * calm, 1.0, -(a.y * 1.9 + b.y * 0.7) * calm));
   float drift = smoothstep(0.42, 0.78, c.z * 0.6 + d.z * 0.4 + 0.25 * b.z);
-  colour += glint * 0.34 * smoothstep(0.986, 1.0, dot(fine, normalize(sun + vec3(0.0, 1.0, 0.0)))) * drift;
+  colour += glint * 0.34 * smoothstep(0.986, 1.0, dot(fine, normalize(sun + vec3(0.0, 1.0, 0.0)))) * drift * speck;
   // Against the seawall: a pale wash where the bottom shows, and a thin bright line at the wall.
   float near = 1.0 - smoothstep(0.0, 0.035, offshore);
-  colour = mix(colour, shallow * 1.12, near * 0.3);
-  colour = mix(colour, foam, (1.0 - smoothstep(0.0, 0.0035, offshore)) * (0.26 + 0.2 * a.z) * coast);
+  colour = mix(colour, shallow * stain[0] * 1.12, near * mix(0.3, 0.16, today));
+  colour = mix(colour, foam, (1.0 - smoothstep(0.0, 0.0035, offshore)) * (0.26 + 0.2 * a.z) * coast * mix(1.0, 0.4, today));
   gl_FragColor = vec4(colour, 1.0);
   #include <colorspace_fragment>
   #include <fog_fragment>
@@ -319,6 +342,8 @@ export function baySurface(land: XY[][] = [], sun = new T.Vector3(0.5, 0.82, -0.
         frame: { value: shoreline ? new T.Vector4(shoreline.west, shoreline.north, 1 / (shoreline.width * cell), 1 / (shoreline.height * cell)) : new T.Vector4(0, 0, 0, 0) },
         field: { value: null },
         ripple: { value: null },
+        today: { value: 0 },
+        stain: { value: [new T.Vector3(1, 1, 1), new T.Vector3(1, 1, 1), new T.Vector3(1, 1, 1)] },
       },
     ]),
   })
@@ -369,6 +394,17 @@ export function baySurface(land: XY[][] = [], sun = new T.Vector3(0.5, 0.82, -0.
     /** 1 draws the depth from today's shore. 0 draws open water throughout, for a year with another shore. */
     coast(on: boolean) {
       material.uniforms.coast.value = on ? 1 : 0
+    },
+    /** Today's water in its own colours and waves (`seen`), or, for an earlier year, the ones it was always drawn in. */
+    today(on: boolean) {
+      const u = material.uniforms
+      if (u.today.value === (on ? 1 : 0)) return
+      u.today.value = on ? 1 : 0
+      // The light rig hands over the colours above, decoded twice; this is what turns each into today's.
+      for (const [i, key] of (['shallow', 'coast', 'deep'] as const).entries()) {
+        const [was, is] = [colour(tones[key]), new T.Color(seen[key])]
+        u.stain.value[i].set(...((on ? [is.r / was.r, is.g / was.g, is.b / was.b] : [1, 1, 1]) as [number, number, number]))
+      }
     },
     dispose() {
       field.dispose()

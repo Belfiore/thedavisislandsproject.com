@@ -80,3 +80,39 @@ Made at the best picture level, with the time held and movement off. "Before" is
 | [x] | No view more than 15% slower | `framed`, `leafShare`, `src/atlas/flora.ts` | `tests/dressing.test.ts` "in a close view" |
 | [x] | Before, after and the aerial side by side for fifteen places | [phase-2](phase-2), `scripts/atlas-places.json` | |
 | [ ] | A street-level source for wall colors, doors and awnings | none could be used: see `DATA_SOURCES.md` G16 | |
+
+## Phase 3: two places finished by hand, and what they needed over the whole island (section 5A)
+
+The two places are Villa de Leon with its court, corner and neighbors, `/explore?cam=-165,-1395,12,180,50`, and the lots round `/explore?cam=-260,330,11,40,50`. What they needed was built as rules and data for the whole island wherever a rule could do it.
+
+| | Item | Where | Held by |
+|---|---|---|---|
+| [x] | Villa de Leon drawn by hand: massing, tower with three arches, loggia, court, fountain, gate, medallion, tile roofs, white trim | `src/atlas/street/villa-de-leon.ts` | `tests/villa.test.ts` |
+| [x] | Both places traced from the aerial: paving, joints, pools, beds, painted bays | `data/scene/grounds-by-hand-2026.json` | `tests/grounds.test.ts` |
+| [x] | Every drive, walk, patio, pool, screen, dock, curb and sidewalk the photograph and the lidar show, island-wide | `scripts/compile-grounds.mjs`, `src/atlas/yards.ts` | `tests/grounds.test.ts` |
+| [x] | Lane lines, crossings, stop bars and whole arrows, island-wide | `scripts/scene/streets.py`, `paint.py` | `tests/grounds.test.ts` |
+| [x] | Fences, walls and hedges, and 249 small roofs no map has | `scripts/scene/barriers.py`, `outbuildings.py` | `tests/grounds.test.ts`, `tests/island.test.ts` |
+| [x] | Street lamps, power poles and their lines | `scripts/scene/wires.py`, `src/atlas/poles.ts` | `tests/grounds.test.ts` |
+| [x] | Walls and roofs drawn in what they are made of: shingle, tile, metal, membrane, brick, siding | `src/atlas/street/masonry.ts`, `src/atlas/surface.ts` | `tests/house.test.ts` |
+| [x] | Garage doors where the drive ends, front doors where the walk ends | `src/atlas/street/house.ts`, `scripts/compile-scene.mjs` | `tests/house.test.ts` |
+| [x] | Eaves straight, though the lidar's edge wanders | `scripts/straighten.mjs` | `tests/straighten.test.ts` |
+| [x] | Trees with limbs, open crowns and leaves; palms with fronds; each crown's tone from the photograph | `src/atlas/flora.ts` | `tests/flora.test.ts`, `tests/leaves.test.ts` |
+| [x] | Today's own light, set against the photograph; the bay at dusk | `src/atlas/light.ts` | `tests/light.test.ts` |
+| [x] | Only what is in view is drawn, in the detail its size on the screen is worth | `src/atlas/patches.ts` | `tests/patches.test.ts` |
+| [x] | Walls under their roofs, and no wall seen through one, island-wide | `scripts/leaning.mjs`, `src/atlas/street/mesh.ts` | `tests/roofs.test.ts`, `tests/looks.test.ts` |
+| [x] | Eighteen roofs near the two places set right by hand: rims, square corners, skylights, pergolas | `data/scene/roofs-by-hand-2026.json` | `tests/roofs.test.ts` |
+| [x] | The mean of a pitched roof as bright as the photograph's, no dotted eaves, no made-up canopies | `src/atlas/street/surround.ts`, `mesh.ts`, `house.ts` | `tests/roofs.test.ts`, `tests/house.test.ts` |
+| [x] | Parks, ball fields and clay courts on their surveyed ground | `src/atlas/geometry.ts`, `src/atlas/scene.ts` | `tests/grounds.test.ts` |
+| [x] | Stains, streaks and trowel marks on today's surfaces, as strong as the photograph has them; pools as dark as they are | `src/atlas/surface.ts`, `src/atlas/yards.ts` | `tests/surface.test.ts` |
+| [x] | Leaves and fronds at the grain a photograph shows, and no bare mass in a crown | `src/atlas/flora.ts` | `tests/leaves.test.ts` |
+| [x] | The Village keeps its own roofs from afar, its palms are the island's palms, its crossings have their worn brick | `src/atlas/street/outline.ts`, `props.ts`, `promenade.ts` | `tests/island.test.ts`, `tests/palms.test.ts` |
+| [x] | Joints in concrete, soft curbs, streets that shade into each other, pool cages as an even grid | `src/atlas/yards.ts`, `scripts/compile-grounds.mjs` | `tests/grounds.test.ts` |
+| [x] | The largest lots without saw teeth, small waves whose repeat never lines up, no docks or boat lifts taken for shrubs | `scripts/scene/settle.py`, `src/atlas/water.ts`, `data/scene/grounds-by-hand-2026.json` | `tests/grounds.test.ts`, `tests/water.test.ts` |
+| [x] | Shingle with the grain of its tabs, no blank half to a gable, no lone tall posts, oaks on thicker limbs, and no soil or tracks on a lot that is lawn | `src/atlas/surface.ts`, `street/house.ts`, `street/surround.ts`, `flora.ts`, `data/scene/grounds-by-hand-2026.json` | `tests/surface.test.ts`, `tests/house.test.ts`, `tests/grounds.test.ts` |
+| [x] | The ground and the roofs made when a view reaches them, and none in view left out | `src/atlas/yards.ts`, `street/mesh.ts`, `src/atlas/scene.ts` | `tests/grounds.test.ts` "a square of ground is made", `tests/island.test.ts` "drawn in squares" |
+| [x] | No still picture more than 15% slower than after phase 2 | `src/atlas/patches.ts`, `flora.ts`, `surface.ts` | measured in all six views at both sizes, software rendering: 14% at most |
+| [ ] | The map opens no more than 15% slower than after phase 2 | `src/atlas/yards.ts`, `src/atlas/scene.ts` | measured, software rendering: 20 to 45% slower, down from about twice as slow. What is left is spread thin: more houses, roofs and ground to build, more shaders, and 1.3 MB more to load |
+| [x] | The 207 findings of the first audit that phase 3 took, each looked at again | [audit.md](audit.md) | three reviewers, pairs of map and aerial |
+| [x] | Earlier years drawn as before: not a pixel off outside the Village, and in it none by more than one step in 255 | | pictures of 1926, 1952 and 1987 set against phase 2 |
+| [x] | Before, after and the aerial side by side for fifteen places | [phase-3](phase-3) | |
+| [ ] | The owner's word on the two places, before phase 5 | | |

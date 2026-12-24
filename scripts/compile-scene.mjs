@@ -8,6 +8,8 @@
 // file of their own, which the atlas fetches apart from its first page.
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { strict as assert } from 'node:assert'
+import { leaning } from './leaning.mjs'
+import { filed, straightened } from './straighten.mjs'
 
 const folder = process.env.SCENE_ROOT ?? 'data/scene/'
 const out = process.env.SCENE_OUT ?? 'src/content/scene.generated.json'
@@ -27,10 +29,19 @@ const crowns = read('canopy-2026.json')
 const isle = read('island-2026.json')
 const sources = { ...(built?.sources ?? {}), ...(street?.sources ?? {}), ...(crowns?.sources ?? {}) }
 const roofs = read('roofs-2026.json')
+// Roofs put right by eye, laid over the ones the lidar's planes gave.
+const redrawn = read('roofs-by-hand-2026.json')
 const looks = read('looks-2026.json')
 const byHand = read('looks-by-hand-2026.json')
 const grown = read('trees-2026.json')
 const landing = read('helipads-2026.json')
+// The roofs that no outline has: each brings its own planes and its own look, read as the others' are.
+const extra = read('outbuildings-2026.json')
+for (const b of extra?.buildings ?? []) {
+  assert.match(b.id, /^out--?\d+--?\d+$/, `${b.id}: not the name of a roof of its own`)
+  if (roofs) roofs.buildings[b.id] = b.shape
+  if (looks) looks.buildings[b.id] = b.look
+}
 
 /** Whole centimetres east and south of a corner, in the scene's metres (src/atlas/geo.ts). */
 const from = (corner) => {
@@ -38,24 +49,69 @@ const from = (corner) => {
   return ([lon, lat]) => [Math.round(((lon + 82.458) * 98432.57 - x0) * 100), Math.round(((27.922 - lat) * 110818.18 - z0) * 100)]
 }
 const cm = (metres) => Math.round(metres * 100)
-const kinds = ['plant', 'chimney', 'vent', 'skylight', 'solar', 'hatch', 'other']
+const kinds = ['plant', 'chimney', 'vent', 'skylight', 'solar', 'hatch', 'other', 'dome']
+const holdsPlace = (ring, [x, z]) => {
+  let hit = false
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) if (ring[i][1] > z !== ring[j][1] > z && x < ((ring[j][0] - ring[i][0]) * (z - ring[i][1])) / (ring[j][1] - ring[i][1]) + ring[i][0]) hit = !hit
+  return hit
+}
+/** A measured roof with what was drawn by hand laid over it: planes in place of the ones named, and its own list of what stands on it. */
+function corrected(id, roof) {
+  const hand = redrawn?.buildings[id]
+  if (!hand) return roof
+  assert.ok(hand.why && levels.includes(hand.confidence) && hand.date && [hand.source].flat().every((s) => redrawn.sources[s]), `${id}: a roof drawn by hand says from what, when, how sure and why`)
+  for (const face of hand.faces ?? []) assert.ok(!face.kind || face.kind === 'parapet' || face.kind === 'pergola', `${id}: unknown kind of plane ${face.kind}`)
+  // A plane is named by a place in it. One that names nothing was meant for a roof that has since been measured again.
+  const gone = new Set((hand.instead ?? []).flatMap((at) => {
+    const under = roof.faces.flatMap((face, i) => (holdsPlace(face.ring, lonLat(at, id)) ? [i] : []))
+    assert.ok(under.length, `${id}: no measured plane at ${at}`)
+    return under
+  }))
+  return { ...roof, faces: [...roof.faces.filter((_, i) => !gone.has(i)), ...(hand.faces ?? [])], units: hand.units ?? roof.units }
+}
 /** The planes of a roof as the app reads them (RoofShape in src/content/scene.ts). */
 function shapeOf(id, ring) {
-  const roof = roofs?.buildings[id]
-  if (!roof?.faces?.length) return
+  if (!roofs?.buildings[id]?.faces?.length) return
+  const [roof, hand] = [corrected(id, roofs.buildings[id]), redrawn?.buildings[id]]
   const place = from(ring[0])
   const flat = (corners, heights) => {
     assert.equal(corners.length, heights.length, `${id}: a roof corner has no height`)
     return corners.flatMap((p, i) => [...place(lonLat(p, id)), cm(heights[i])])
   }
   // A screen over a pool is no roof, and is left to the drawing of the grounds.
-  const f = roof.faces.filter((face) => face.kind !== 'screen').map((face) => [flat(face.ring, face.h), ...(face.holes ?? []).map((h) => flat(h.ring, h.h))])
+  const drawn = roof.faces.filter((face) => face.kind !== 'screen' && face.kind !== 'pergola')
+  const f = drawn.map((face) => [flat(face.ring, face.h), ...(face.holes ?? []).map((h) => flat(h.ring, h.h))])
   if (!f.length) return
+  // An edge that is straight on the house is drawn straight. Terraced homes keep theirs, where they meet.
+  const kept = byHand?.buildings?.[id]?.group ?? looks?.buildings?.[id]?.group
+  // So do the planes drawn by hand and, where they stand in the place of measured ones, those that meet them. A roof
+  // that was corrected keeps every plane the correction was made against, so it is left as measured where one would go.
+  const added = hand?.faces ? drawn.filter((face) => hand.faces.includes(face)).length : 0
+  const own = f.slice(f.length - added)
+  const tidy = kept || hand?.instead ? [] : filed(straightened(f.slice(0, f.length - added), ring.map((p) => place(lonLat(p, id)))))
+  const straight = tidy.length && (!hand?.faces || tidy.length + added === f.length) ? [...tidy, ...own] : f
   const u = (roof.units ?? []).map((one) => {
     assert.ok(kinds.includes(one.kind), `${id}: unknown thing on the roof ${one.kind}`)
     return [...place(lonLat(one.at, id)), cm(one.long), cm(one.wide), Math.round(one.turn), cm(one.base), cm(one.top), kinds.indexOf(one.kind)]
   })
-  return { f, ...(u.length ? { u } : {}) }
+  // Where the walls stand, if the outline lies to one side of the roof. Homes in a row keep theirs, where they meet.
+  const lean = kept || hand?.walls ? undefined : leaning(straight.map(([r]) => Array.from({ length: r.length / 3 }, (_, i) => [r[i * 3], r[i * 3 + 1]])), ring.slice(0, -1).map((p) => place(lonLat(p, id))), cm(Math.max(...roof.faces.flatMap((face) => face.h))))
+  // The planes with a colour of their own: those drawn with one, and the highest of the others over each place named.
+  const dyed = {}
+  for (const [n, face] of drawn.slice(f.length - added).entries()) if (face.color) dyed[straight.length - added + n] = [face.color, ...(face.cover ? [face.cover] : [])]
+  for (const { at, color, cover } of hand?.tones ?? []) {
+    const [x, z] = place(lonLat(at, id))
+    const over = straight.flatMap(([r], n) => (holdsPlace(Array.from({ length: r.length / 3 }, (_, i) => [r[i * 3], r[i * 3 + 1]]), [x, z]) ? [[Math.max(...r.filter((_, i) => i % 3 === 2)), n]] : []))
+    assert.ok(over.length, `${id}: no plane to colour at ${at}`)
+    dyed[over.sort((a, b) => b[0] - a[0])[0][1]] = [color, ...(cover ? [cover] : [])]
+  }
+  for (const [color] of Object.values(dyed)) assert.match(color, /^#[0-9a-f]{6}$/, `${id}: ${color} is not a colour`)
+  const bars = roof.faces.filter((face) => face.kind === 'pergola').map((face) => {
+    assert.ok(face.ring.length === 4 && /^#[0-9a-f]{6}$/.test(face.color), `${id}: a pergola has four corners and a colour`)
+    return [flat(face.ring, face.h), face.color]
+  })
+  const walls = hand?.walls?.map((r) => r.flatMap((p) => place(lonLat(p, id))))
+  return { f: straight, ...(u.length ? { u } : {}), ...(lean ? { lean } : {}), ...(Object.keys(dyed).length ? { dyed } : {}), ...(bars.length ? { bars } : {}), ...(walls ? { walls } : {}), ...(hand?.edge ? { edge: cm(hand.edge) } : {}) }
 }
 // The name of each look in the app, by its name in the data.
 const named = { wall: 'wall', trim: 'trim', wallMaterial: 'made', roof: 'roof', roofMaterial: 'cover', roof2: 'roof2', era: 'era', built: 'built', use: 'use', storeys: 'storeys', front: 'front', garage: 'garage', porch: 'porch', balconies: 'balconies', group: 'group' }
@@ -115,6 +171,51 @@ function lookOf(id) {
   return { ...out, ...(guess.length ? { guess } : {}) }
 }
 
+// The drives and the walks of the ground's record, in the scene's metres, by the 50 m squares they reach into.
+const squares = { driveway: new Map(), walk: new Map() }
+for (const one of read('grounds-2026.json')?.paving ?? []) {
+  const filed = squares[one.use]
+  if (!filed) continue
+  const ring = one.ring.map((p) => [(lonLat(p, one.id)[0] + 82.458) * 98432.57, (27.922 - p[1]) * 110818.18])
+  const [xs, zs] = [ring.map((p) => p[0]), ring.map((p) => p[1])]
+  for (let i = Math.floor((Math.min(...xs) - 3) / 50); i <= Math.floor((Math.max(...xs) + 3) / 50); i++)
+    for (let j = Math.floor((Math.min(...zs) - 3) / 50); j <= Math.floor((Math.max(...zs) + 3) / 50); j++) filed.set(i + ',' + j, [...(filed.get(i + ',' + j) ?? []), ring])
+}
+const paved = (use, x, z) =>
+  (squares[use].get(Math.floor(x / 50) + ',' + Math.floor(z / 50)) ?? []).some((ring) => {
+    let hit = false
+    for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) if (ring[i][1] > z !== ring[j][1] > z && x < ((ring[j][0] - ring[i][0]) * (z - ring[i][1])) / (ring[j][1] - ring[i][1]) + ring[i][0]) hit = !hit
+    return hit
+  })
+/**
+ * Where a drive or a walk runs up to a building: the middle of the longest stretch of its outline with one just
+ * outside, in whole decimetres of the scene. A garage door is drawn at the one and the front door at the other.
+ * Nothing where none comes near.
+ */
+function meets(use, outline, least) {
+  const ring = outline.map(([lon, lat]) => [(lon + 82.458) * 98432.57, (27.922 - lat) * 110818.18])
+  const way = Math.sign(ring.reduce((n, [x, z], i) => n + x * ring[(i + 1) % ring.length][1] - ring[(i + 1) % ring.length][0] * z, 0))
+  for (const off of [0.7, 1.6, 2.8]) {
+    let best = { long: least }
+    for (let i = 0; i < ring.length - 1; i++) {
+      const [a, b] = [ring[i], ring[i + 1]]
+      const long = Math.hypot(b[0] - a[0], b[1] - a[1])
+      if (long < 1.4) continue
+      const [ux, uz] = [(b[0] - a[0]) / long, (b[1] - a[1]) / long]
+      let from
+      for (let m = 0.25; m <= long; m += 0.25) {
+        const on = m < long && paved(use, a[0] + ux * m + uz * way * off, a[1] + uz * m - ux * way * off)
+        if (on) from ??= m
+        else if (from !== undefined) {
+          if (m - from > best.long) best = { long: m - from, at: [a[0] + (ux * (from + m)) / 2, a[1] + (uz * (from + m)) / 2] }
+          from = undefined
+        }
+      }
+    }
+    if (best.at) return best.at.map((v) => Math.round(v * 10))
+  }
+}
+
 /** One building as the app reads it: what is drawn, and where each part of it comes from. */
 const compiled = (sources) => (b) => {
   assert.ok(b.id, 'A building has no id')
@@ -129,6 +230,10 @@ const compiled = (sources) => (b) => {
   const pads = (landing?.helipads ?? []).filter((p) => p.building === b.id).map((p) => ({ at: lonLat(p.at, p.id), height: p.height, wide: p.wide }))
   const shape = b.lod === 0 ? undefined : shapeOf(b.id, b.footprint.ring),
     look = lookOf(b.id)
+  const drive = look?.garage?.attached || look?.use === 'garage' ? meets('driveway', b.footprint.ring, 1.9) : undefined
+  if (drive) look.drive = drive
+  const path = look && look.use !== 'garage' && look.use !== 'outbuilding' ? meets('walk', b.footprint.ring, 0.6) : undefined
+  if (path) look.path = path
   return {
     id: b.id,
     village: b.village,
@@ -136,6 +241,8 @@ const compiled = (sources) => (b) => {
     ...(b.research ? { research: b.research } : {}),
     ...(b.landmark ? { landmark: b.landmark } : {}),
     ...(b.mapped ? { mapped: b.mapped } : {}),
+    ...(b.open?.value ? { open: true } : {}),
+    ...(b.over === 'water' ? { over: 'water' } : {}),
     ring: b.footprint.ring,
     ...(b.footprint.holes ? { holes: b.footprint.holes } : {}),
     area: b.footprint.area,
@@ -216,11 +323,22 @@ if (grown) {
   }
   // Near enough the same green is the same green: the file holds a few dozen.
   const green = (tone) => '#' + [1, 3, 5].map((i) => Math.min(255, Math.round(parseInt(tone.slice(i, i + 2), 16) / 12) * 12).toString(16).padStart(2, '0')).join('')
-  for (const t of grown.trees) {
+  // Read as plants by the lidar, and seen on the aerial to be the small roofs of outbuildings-2026.json they stand in.
+  const roofed = new Set(['tre-1798--10950', 'tre--705--5096', 'tre-1836--3698', 'tre-3526--946', 'tre-3617--84', 'tre--2122-762', 'tre-1623-1982', 'tre-7200-2694'])
+  // The kinds and the colors of a few trees, corrected by eye, and what stands in the lidar and was not told apart there.
+  const hand = read('grounds-by-hand-2026.json')
+  // Those a photograph shows to be something else, each with its reason. The file has rows of other kinds too.
+  const misread = new Set((hand?.misread ?? []).map((row) => row.id))
+  const seen = new Map((hand?.plants ?? []).map((row) => (assert.ok(row.why && row.source && levels.includes(row.confidence), `${row.id}: no provenance`), [row.id, { ...(row.kind ? { kind: row.kind } : {}), ...(row.tone ? { tone: row.tone } : {}) }])))
+  for (const found of [...grown.trees, ...(hand?.grown ?? [])]) {
+    const t = { ...found, ...seen.get(found.id) }
+    if (roofed.has(t.id) || misread.has(t.id)) continue
     assert.ok(t.source && levels.includes(t.confidence), `${t.id}: no provenance`)
     const at = metres(lonLat(t.at, t.id))
     if (!land.some((ring) => inside(at, ring) || beside(at, ring, 6))) continue
-    plants.push([...at, t.height, t.radius, t.base ?? 0].map((n) => Math.round(n * 10)).concat(place(species, t.kind), t.tone ? place(greens, green(t.tone)) : -1))
+    // How far the foot of a leaning tree stands from the middle of its crown, where the lidar shows the trunk.
+    const foot = t.trunk ? metres(lonLat(t.trunk, t.id)).map((n, k) => Math.round((n - at[k]) * 10)) : []
+    plants.push([...at, t.height, t.radius, t.base ?? 0].map((n) => Math.round(n * 10)).concat(place(species, t.kind), t.tone ? place(greens, green(t.tone)) : -1, foot.some(Boolean) ? foot : []))
   }
 }
 // The street survey rules between the shopfronts of East Davis (src/atlas/street/route.ts): its own trees stand there.
@@ -261,7 +379,9 @@ writeFileSync(
 console.log(`Scene 2026 · ${buildings.length} buildings · ${parking.length} parking spaces · ${paint?.lines.length ?? 0} paint lines · ${canopy?.trees.length ?? 0} tree crowns`)
 
 // The island outside the Village blocks. A building held by both files would be drawn twice.
-const island = (isle?.buildings ?? []).map(compiled(isle?.sources ?? {}))
+for (const id of Object.keys(redrawn?.buildings ?? {})) assert.ok([...(built?.buildings ?? []), ...(isle?.buildings ?? [])].some((b) => b.id === id), `${id}: a roof drawn by hand for no building`)
+const isleSources = { ...(extra?.sources ?? {}), ...(isle?.sources ?? {}) }
+const island = [...(isle?.buildings ?? []), ...(extra?.buildings ?? [])].map(compiled(isleSources))
 assert.equal(new Set(island.map((b) => b.id)).size, island.length, 'Island building ids repeat')
 const held = new Set(buildings.map((b) => b.id))
 for (const b of island) {
@@ -276,8 +396,8 @@ writeFileSync(
     period: 'present',
     built: isle?.built ?? null,
     scope: isle?.scope ?? null,
-    sources: isle?.sources ?? {},
-    counts: isle?.counts ?? {},
+    sources: isleSources,
+    counts: { ...(isle?.counts ?? {}), ...(extra ? { 'usgs-lidar-2025 / lidar-median': extra.buildings.length } : {}) },
     // Level and Village membership are the same for every row, so the loader supplies them.
     buildings: island.map(({ village, lod, ...b }) => b),
     removed: isle?.removed ?? [],
@@ -285,11 +405,12 @@ writeFileSync(
     waiting: isle?.waiting ?? [],
   }),
 )
-console.log(`Island 2026 · ${island.length} buildings outside the Village blocks · ${isle?.gaps?.length ?? 0} roofs with no outline`)
+console.log(`Island 2026 · ${island.length} buildings, ${extra?.buildings.length ?? 0} of them roofs that no outline has · ${isle?.gaps?.length ?? 0} roofs with no outline`)
 // How much of what is drawn was read somewhere, and how much is a default.
 {
   const every = [...buildings, ...island]
   const real = (...fields) => every.filter((b) => fields.some((f) => b.look?.[f] != null && !b.look.guess?.includes(f))).length
+  console.log(`Garages with a drive found at the wall: ${every.filter((b) => b.look?.drive).length} of ${every.filter((b) => b.look?.garage?.attached || b.look?.use === 'garage').length}`)
   console.log(`Looks 2026 · of ${every.length} buildings: roof planes measured ${every.filter((b) => b.shape).length}, roof colour read ${real('roof', 'roof2')}, wall colour read ${real('wall')}, wall material on record ${real('made')}, year built on record ${real('built')}`)
 }
 

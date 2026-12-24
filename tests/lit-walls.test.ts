@@ -67,8 +67,10 @@ test('lit walls: only an upright wall standing on the ground is given bays, cent
 
 test('lit walls: the buildings whose windows are modelled are left alone, and a marked building keeps its drawing', () => {
   assert.ok(around.length > 0)
-  for (const b of around) if (glazed(b)) assert.equal(lamplit(b), false, b.id)
-  assert.ok(around.some(lamplit), 'some building around the Village is lamplit')
+  for (const b of around) if (glazed(b)) assert.ok(!lamplit(b, false) && !lamplit(b, true), b.id)
+  // A house on record has modelled windows near to, and lit walls in their place only from far off.
+  for (const b of around) if (b.look) assert.equal(lamplit(b, false), false, b.id)
+  assert.ok(around.some((b) => lamplit(b, true)), 'some building around the Village is lamplit')
   // Marking changes no face: the same model, with or without the dressing that marks it.
   const plain: Model = [],
     dressed: Model = []
@@ -76,7 +78,7 @@ test('lit walls: the buildings whose windows are modelled are left alone, and a 
   surroundings(dressed, 'far, plain', true)
   assert.ok(plain.every((p) => !p.bays))
   const marked = dressed.filter((p) => p.bays)
-  assert.equal(marked.length, around.filter((b) => b.lod !== 1 && lamplit(b)).length)
+  assert.equal(marked.length, around.filter((b) => b.lod !== 1 && lamplit(b, true)).length)
   assert.equal(
     dressed.reduce((n, p) => n + p.faces.length, 0),
     plain.reduce((n, p) => n + p.faces.length, 0),
