@@ -90,6 +90,38 @@ for (const size of sizes) {
   })
 }
 
+test('the picture is at its size from the first frame, and does not shrink when its controls come', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await repositories(page)
+  // This page already shows the picture, so in the viewer it is there at once, before the footer has its controls.
+  await page.goto('/archive/7769')
+  await page.getByRole('button', { name: 'Enlarge photograph' }).waitFor()
+  const sizes = await page.evaluate(
+    () =>
+      new Promise<string[]>((done) => {
+        const seen = new Set<string>()
+        let frames = 0
+        // Before the dialog opens everything in it measures nothing.
+        const look = () => {
+          const r = document.querySelector('.zoomImage[data-ready="true"] img')?.getBoundingClientRect()
+          if (r?.width) seen.add(`${r.width.toFixed(1)} x ${r.height.toFixed(1)}`)
+          return !!r?.width
+        }
+        const frame = () => {
+          if (look()) frames++
+          if (frames < 40) requestAnimationFrame(frame)
+          else done([...seen])
+        }
+        // At each change of the page as well as each frame: the wrong size may last less than one.
+        new MutationObserver(look).observe(document.body, { subtree: true, childList: true, attributes: true })
+        ;[...document.querySelectorAll('button')].find((b) => b.getAttribute('aria-label') === 'Enlarge photograph' || b.textContent?.trim() === 'Enlarge photograph')!.click()
+        requestAnimationFrame(frame)
+      }),
+  )
+  expect(sizes).toHaveLength(1)
+  await expect(page.getByRole('dialog').getByRole('button', { name: 'Enlarge' })).toBeVisible()
+})
+
 test('click zooms to 2.5x on the point clicked, the mouse pans with no gap, and a click zooms out', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.setViewportSize({ width: 1440, height: 900 })

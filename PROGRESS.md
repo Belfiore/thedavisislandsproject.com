@@ -24,7 +24,7 @@ Branch `claude/atlas-fidelity-2-phase-3`, from the phase 2 branch `claude/peacef
 
 **Side by side.** Fifteen places, each after phase 2, as it is and in the public-domain aerial, are in [docs/pull-requests/atlas-fidelity-2/phase-3](docs/pull-requests/atlas-fidelity-2/phase-3).
 
-**Checks (2026-12-24).** `npm run typecheck` clean. `npm test` 675 of 675, and 11 of 11 Python tests. `npm run build` passes, 1,088 pages. `npm run test:e2e`: all 404 pass, in six shards. One kept picture, the Village's light, was drawn again first, because it held an invented lawn where there is a parking lot, and trees that were not there. 1926, 1952 and 1987 against phase 2: outside the Village not a pixel differs, and in it none by more than one step in 255. The storm replay runs.
+**Checks (2026-12-24).** `npm run typecheck` clean. `npm test` 675 of 675, and 11 of 11 Python tests. `npm run build` passes, 1,088 pages. `npm run test:e2e`: all 404 of that build pass, in six shards. One kept picture, the Village's light, was drawn again first, because it held an invented lawn where there is a parking lot, and trees that were not there. 1926, 1952 and 1987 against phase 2: outside the Village not a pixel differs, and in it none by more than one step in 255. The storm replay runs. GitHub's run then failed one test this work does not touch, the photo viewer's zoom. It had found a real fault: a photo was fitted before the viewer's controls had their place in the footer, and shrank by 3% when they came. In 4 of 8 openings here the wrong size showed. The place is now kept from the start, and a test watches the size at every frame (10 of 10).
 
 # The map reads the real island: references, looks, roofs and trees · December 23, 2026
 
