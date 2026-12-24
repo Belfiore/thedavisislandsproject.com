@@ -355,7 +355,9 @@ function tileEnds(t: Tools, tile: string, a: V, b: V, rise = 0.35, n = 4) {
   const l = Math.hypot(b[0] - a[0], b[1] - a[1]),
     u: XY = [(b[0] - a[0]) / l, (b[1] - a[1]) / l],
     pitch = laid['barrel-tile']!.piece[0],
-    tones = crowns(tile)
+    tones = crowns(tile),
+    // In the shade of its own tile: a darker clay, for a black one read as a gap from above.
+    mouth = times(tile, [0.62, 0.54, 0.5])
   const [p, q] = [t.point(...a), t.point(...b)],
     start = -(p[0] * (q[0] - p[0]) + p[2] * (q[2] - p[2])) / l
   for (let k = Math.floor((start - l) / pitch) - 1; k * pitch < start; k++) {
@@ -367,9 +369,9 @@ function tileEnds(t: Tools, tile: string, a: V, b: V, rise = 0.35, n = 4) {
     }
     const tone = tones[Math.floor(chance(k, Math.round(p[0] * 10), 5) * tones.length)]
     for (let i = 0; i < n; i++) t.quad(tone, at(0.08, i), at(0.08, i + 1), at(-0.12, i + 1), at(-0.12, i))
-    if (n === 3) t.quad('#5a3a2c', at(0.082, 0, 0.9), at(0.082, 1, 0.9), at(0.082, 2, 0.9), at(0.082, 3, 0.9))
+    if (n === 3) t.quad(mouth, at(0.082, 0, 0.9), at(0.082, 1, 0.9), at(0.082, 2, 0.9), at(0.082, 3, 0.9))
     else for (let i = 1; i < n; i++) {
-      t.quad('#5a3a2c', at(0.082, 0, 0.9), at(0.082, i, 0.9), at(0.082, i + 1, 0.9))
+      t.quad(mouth, at(0.082, 0, 0.9), at(0.082, i, 0.9), at(0.082, i + 1, 0.9))
     }
   }
 }
@@ -662,8 +664,9 @@ function urn(t: Tools, color: string, x: number, y: number, z = 0, r = 0.42, hig
 const skinTones = [0, reveal, 0.12, -0.05, -0.12, -0.24, -0.3, -0.35, ...hollow.map(([k]) => k)]
 export function drawPalace(model: Model, id: number, tint: Tint, b: SceneBuilding) {
   const { wall: skin, trim: cream, deck } = tint,
-    // The same pale tan clay as on the Palmerin, a little of the red of the older photographs left in it (aerial of 2022).
-    tile = times(tint.tile, [1.06, 0.95, 0.86])
+    // The same pale tan clay as on the Palmerin (aerial of 2022). All there is of it here, the roof of the arcade and the hoods
+    // over the doors, slopes away from the sun of the map, so it is laid as pale as it must be to come out in the tone of the aerial.
+    tile = times(tint.tile, [1.32, 1.26, 1.17])
   const { north: N, terrace: T, court: C, belvedere: B, end: E, block: K, back: R, bel: L } = PF
   const { frame, iron, door } = PFtone
   const finish: Record<string, Finish> = { [tile]: 'barrel-tile', [deck]: 'membrane', [iron]: 'metal', [PFtone.spout]: 'metal' }
@@ -1693,9 +1696,9 @@ function hipped(t: Tools, tile: string, under: string, [x0, y0, x1, y1]: number[
 export function drawPalmerin(model: Model, id: number, tint: Tint, b: SceneBuilding) {
   const { wall: skin, trim: cream, deck } = tint,
     { frame, iron, concrete, rail } = PMtone,
-    // One mixed clay on every roof, tan and red together; the low strips round the court are only a little warmer (aerial of 2022).
-    tile = times(tint.tile, [1.06, 0.95, 0.86]),
-    clay = times(tint.tile, [1.08, 0.91, 0.79]),
+    // One mixed clay on every roof, a pale tan with a red piece here and there; the low strips round the court are only a little warmer (aerial of 2022).
+    tile = times(tint.tile, [1, 1.01, 1]),
+    clay = times(tint.tile, [1.03, 0.98, 0.92]),
     { west: W, wing: I, arcade: A, arcadeEnd: Z, porch: P, south: S, end: E, face: F, court: C, courtEnd: D, room: R, step: Q, backWing: K, back: B, backOut: O, bay, tower, corner, tall, low, floor } = PM
   const finish: Record<string, Finish> = { [tile]: 'barrel-tile', [clay]: 'barrel-tile', [deck]: 'membrane', [iron]: 'metal', [PMtone.gray]: 'metal', [concrete]: 'concrete', [PMtone.walk]: 'concrete', [PMtone.water]: 'pool', [PMtone.annex]: 'shingle', [PMtone.planted]: 'grass' }
   for (const k of [0, reveal, -0.08, -0.12, -0.3]) finish[shaded(skin, k)] = 'stucco'

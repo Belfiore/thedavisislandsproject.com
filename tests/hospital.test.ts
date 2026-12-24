@@ -307,12 +307,46 @@ test('the top decks of the garages are marked all over, as the aerial has them',
     if (Math.abs(mid[1] - at) > 0.12) floating++
   }
   assert.equal(floating, 0, `${floating} strokes hang over a deck or lie under it`)
+  // Every stroke faces the sky: one that faced the deck was drawn in the shade under it, and half of the bays were lost from afar.
+  for (const c of stalls) assert.ok((c[1][2] - c[0][2]) * (c[2][0] - c[0][0]) - (c[1][0] - c[0][0]) * (c[2][2] - c[0][2]) > 0, `a stroke at ${c[0]} lies face down`)
   // No quarter of the three decks is bare: a square of 14 m on them always has some paint in it.
   const spots = [...stalls, ...lanes].map((c): XY => [c.reduce((n, p) => n + p[0], 0) / c.length, c.reduce((n, p) => n + p[2], 0) / c.length])
   for (const [x, z] of [[-50, -1625], [-30, -1610], [0, -1640], [-20, -1575], [10, -1590], [40, -1600], [60, -1660], [85, -1665], [60, -1625], [90, -1640], [20, -1565], [45, -1570]] as XY[]) {
     if (over(every, x, z) < 15) continue
     assert.ok(spots.some((p) => Math.abs(p[0] - x) < 7 && Math.abs(p[1] - z) < 7), `the deck is bare at ${x}, ${z}`)
   }
+})
+
+test('the straight glass of the pavilion meets the curved bay in a post, and its canopy carries its own sunshade', () => {
+  const mids = every.map((f) => ({ color: f[0], at: [0, 1, 2].map((k) => corners(f).reduce((n, p) => n + p[k], 0) / corners(f).length) }))
+  const post = mids.filter(({ color, at: [x, y, z] }) => color === paint.cream && Math.hypot(x + 219.6, z + 1728.75) < 0.6 && Math.abs(y - lawn - 16.7) < 0.2)
+  assert.ok(post.length >= 4, `${post.length} sides of a post at the corner`)
+  // The slats lie at the height of the canopy and within a meter of its edge, and nothing hangs loose below it.
+  const slats = mids.filter(({ color, at: [x, y, z] }) => color === paint.shade && x > -237 && x < -212 && z > -1731 && z < -1716.5 && y - lawn < 10.5)
+  assert.ok(slats.length > 30, `${slats.length} faces of the slats`)
+  for (const { at } of slats) assert.ok(at[1] - lawn > 8.55 && at[1] - lawn < 9.15, `a slat at ${at}`)
+})
+
+test('the roof step before the great slab is closed at its west end, so that no window is seen through it', () => {
+  const end = faces(complex).filter((f) => corners(f).every(([x, y, z]) => x < -186.1 && x > -187.1 && z > -1793.5 && z < -1787.8 && y - lawn > 16.4 && y - lawn < 21.3))
+  assert.ok(end.length >= 1 && Math.max(...end.flatMap(corners).map((p) => p[1])) - lawn > 21, `${end.length} faces`)
+})
+
+test('the shore beside the power house has its road, its paler promenade, a curbed bed and the painted words', () => {
+  const { paving, paint: strokes, misread, relaid, grown: planted } = here.grounds
+  const on = (x: number, z: number) => { const at: XY = [-82.458 + x / 98432.57, 27.922 - z / 110818.18]; return paving.filter((row) => inside(at, row.ring as XY[])) }
+  const light = (hex: string) => parseInt(hex.slice(1, 3), 16) + parseInt(hex.slice(3, 5), 16) + parseInt(hex.slice(5, 7), 16)
+  // The road is what the script read as one piece with all round it, laid again as gray asphalt; the promenade beside it is paler.
+  assert.equal(relaid[0].surface, 'asphalt')
+  for (const [x, z] of [[49, -1755], [44, -1775], [58, -1725]]) assert.ok(!on(x, z).some((row) => row.use === 'walk'), `no road at ${x}, ${z}`)
+  for (const [x, z] of [[50, -1782], [57, -1763], [62, -1749], [75, -1723]]) assert.ok(on(x, z).some((row) => row.use === 'walk' && light(row.color) > light(relaid[0].color) + 60), `no promenade at ${x}, ${z}`)
+  // Bed, island and the strips of the trees are earth or leaves, and the first two have a curb.
+  for (const [x, z, curbed] of [[56, -1755, 1], [48.6, -1739, 1], [49, -1773, 0], [64, -1730, 0]]) assert.ok(on(x, z).some((row) => ['sand', 'turf'].includes(row.surface) && 'joints' in row === !!curbed), `no bed at ${x}, ${z}`)
+  const near = strokes.map((row) => (row.line as XY[]).map(([lon, lat]) => [(lon + 82.458) * 98432.57, (27.922 - lat) * 110818.18])).filter(([[x, z]]) => x > 33 && x < 50 && z > -1780 && z < -1743)
+  assert.ok(near.length > 45, `${near.length} strokes of paint`)
+  // No hedge stands among the cars of the yard behind the plant.
+  assert.ok(misread.some((row) => row.id === 'bar--35--18016'))
+  assert.ok(planted.filter((row) => row.kind === 'shrub' && row.source === 'usgs-lidar-2025').length >= 5)
 })
 
 test('the campus is drawn for today only', () => {

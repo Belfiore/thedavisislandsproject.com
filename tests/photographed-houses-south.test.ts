@@ -137,6 +137,9 @@ test('city-772045: the pointed windows climb the rounded wall, and the balcony h
   assert.ok(inBox(h, [4, 8.1], [-7.45, -5.5], [3.4, 4.6]).length > 60, 'no iron rail')
   // The lidar has open ground left of the balcony, where the photograph of 2007 still has a part of it.
   assert.equal(inBox(h, [1.7, 3.9], [-7.4, -5.8], [2.9, 4.6]).length, 0)
+  // The rail bellies out toward the street and stands straight at its two short ends; four timbers reach out under the floor.
+  assert.ok(inBox(h, [4.1, 8], [-7.45, -7.3], [3.5, 4.3]).length > 20 && !inBox(h, [3.9, 4.14], [-7.2, -5.6], [3.5, 4.5]).length)
+  assert.ok(inBox(h, [4.1, 8], [-7.3, -5.5], [1.5, 3.05]).filter((f) => f.at.some(([, v]) => v < -7) && f.at.some(([, v]) => v > -6)).length >= 8, 'nothing carries the floor')
   // Nothing white shows between the slopes but the small gable under the higher ridge.
   const bare = h.faces.filter((f) => f.color === h.wall && f.at.some(([, v, z]) => z > 6.75 && v > 0) && !f.at.every(([, v]) => v > 11.3 && v < 11.4) && !f.at.every(([u, v]) => Math.hypot(u - 2, v - 3.2) < 3.65) && !f.at.every(([u, v]) => u > 7.6 && u < 8.7 && v < -0.9))
   assert.deepEqual(bare.map((f) => f.at.map((p) => p.map((n) => +n.toFixed(1)))), [])
@@ -157,6 +160,9 @@ test('city-138538: wings of two stories under a lower eave, and the frieze from 
     const lights = inBox(h, side, [3.3, 3.6], [0, 5.2], (c) => glass.has(c)).map((f) => f.at[0][2])
     assert.ok(lights.some((z) => z < 2.4) && lights.some((z) => z > 3.4), 'a wing without two rows of glass')
   }
+  // The low roof beside the left wing has a floor of sheet, an edge and three posts down to the lawn.
+  const patio = inBox(h, [-5.7, -2.8], [3.3, 9.7], [-1, 3.6])
+  assert.ok(patio.some((f) => f.color === '#9aa197') && new Set(patio.filter((f) => f.at.some((p) => p[2] < 0.1)).map((f) => Math.round(f.at[0][1] / 3))).size === 3, 'a roof without posts')
   const band = inBox(h, [-0.05, 13.25], [2.85, 2.96], [5.55, 6.55], (c) => c === '#3d322a').flatMap((f) => f.at.map((p) => p[0]))
   assert.ok(Math.min(...band) < 0.05 && Math.max(...band) > 13.15)
   // One chimney has a black cap and the other is white to its top.
@@ -205,4 +211,18 @@ test('the ground before them says where it was read, and what it leaves out was 
     const us = row.line.map(own).filter(([u, v]) => Math.abs(u) < 25 && v > -8 && v < 0).map((p) => p[0])
     if (us.length) assert.ok(Math.max(...us) < left + 0.2 || Math.min(...us) > right - 0.2, `${row.id} crosses the walk`)
   }
+})
+
+test('the houses beside them stand under their own roofs', () => {
+  const rows = place.roofs.buildings
+  for (const [id, row] of Object.entries(rows)) {
+    assert.ok(row.source.every((name) => name in place.sources) && row.why && row.instead.length, id)
+    for (const f of row.faces) assert.ok(f.ring.length > 2 && f.ring.length === f.h.length, id)
+  }
+  // The house behind city-279071 is two stories and one: each has walls of its own, and the lower ones reach no higher than its flat roof.
+  assert.equal(rows['city-265576'].walls.length, 2)
+  // No roof lies over the pool behind city-138538, where the lidar has the screen of a cage.
+  const h = by('city-138538')
+  const eave = rows['city-440704'].faces.flatMap((f) => f.ring.map((p) => h.own(...(local(p as XY) as XY))[1]))
+  assert.ok(Math.min(...eave) > 15, `${Math.min(...eave)}`)
 })

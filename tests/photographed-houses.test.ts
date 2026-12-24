@@ -313,6 +313,9 @@ test('city-378187: a balcony on iron posts under the roof carried over it, and a
   assert.ok(board.some((f) => reach([f], 2)[1] - reach([f], 2)[0] > 1.5), 'the board does not follow the slope')
   const ends = h.faces.filter((f) => f.part === 'house' && f.at.every((p) => own(p)[0] > 5.58 && own(p)[0] < 5.68)).map((f) => own(f.at[0])[1])
   assert.equal(new Set(ends.map((r) => Math.round(r / 2.7))).size, 3, 'the ends of three timbers')
+  // Each end hangs from the board: it begins where the board begins and goes down past its lower edge.
+  const cut = h.faces.filter((f) => f.part === 'house' && f.at.every((p) => own(p)[0] > 5.63 && own(p)[0] < 5.68))
+  assert.ok(cut.length >= 3 && cut.every((f) => { const [low, high] = reach([f], 2); return high - low > 0.5 }), 'the ends of the timbers float under the board')
   // The dark red door stands deep in white stone.
   assert.ok(h.faces.some((f) => f.color === '#6e2427'))
 })
@@ -344,9 +347,30 @@ test('the ground before them says where it was read, and what it leaves out was 
   assert.equal(new Set(rows.map((r) => r.id)).size, rows.length)
   // No crown is drawn lower than the lidar has leaves: under these trees one sees the houses.
   for (const [id, foot] of [['tre--1272--13658', 3], ['tre--1158--13694', 3], ['tre--1013--11835', 3.5], ['tre-1105--8730', 2.9], ['tre-1093--8642', 2.9], ['tre-414--6343', 3.5]] as [string, number][]) assert.ok(g.grown.find((t) => t.id === id)!.base >= foot, id)
+  // The palms at the corner of city-378187 keep their heads over the arch of the end room.
+  const palms = g.grown.filter((t) => t.why.includes('slender feather palms'))
+  assert.ok(palms.length === 4 && palms.every((t) => t.kind === 'queen' && t.base > 3.5 && t.height < 7.1))
   // Nothing grows and no hedge stands in the way to the door of city-772073.
   const h = by(whiteHouse)
   const own = (p: number[]) => h.own(...(local(p as XY) as XY))
   for (const row of g.barriers) for (const p of row.line.map(own)) assert.ok(!(p[0] > 11 && p[0] < 13 && p[1] > -6 && p[1] < 0), row.id)
   for (const row of g.beds) for (const p of row.ring.map(own)) assert.ok(!(p[0] > 11.6 && p[0] < 12.7 && p[1] > -6 && p[1] < 0), row.id)
+})
+
+test('the roofs round them have straight edges and stand on walls', () => {
+  const rows = place.roofs.buildings
+  assert.deepEqual(Object.keys(rows).sort(), ['city-178332', 'city-332371', 'city-772036', 'city-772072'])
+  for (const [id, row] of Object.entries(rows)) {
+    assert.ok(row.source.every((name) => name in place.sources) && row.why && row.instead.length, id)
+    for (const f of row.faces) {
+      assert.ok(f.ring.length > 2 && f.ring.length === f.h.length, id)
+      // No spike: the outline turns nowhere back on itself.
+      const at = f.ring.map((p) => local(p as XY))
+      for (let i = 0; i < at.length; i++) {
+        const [a, b, c] = [at.at(i - 1)!, at[i], at[(i + 1) % at.length]]
+        const [p, q] = [[a[0] - b[0], a[1] - b[1]], [c[0] - b[0], c[1] - b[1]]]
+        assert.ok((p[0] * q[0] + p[1] * q[1]) / (Math.hypot(...p) * Math.hypot(...q)) < 0.75, `${id}: a spike at corner ${i}`)
+      }
+    }
+  }
 })

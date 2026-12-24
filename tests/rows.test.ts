@@ -12,7 +12,7 @@ import { drawn } from '../src/atlas/street/models'
 import { finishOf, type Face, type Model } from '../src/atlas/street/parts'
 import { street, world } from '../src/atlas/street/route'
 import { furnishRow } from '../src/atlas/street/rows'
-import { dress, island, standing } from '../src/atlas/street/surround'
+import { dress, grade, island, standing } from '../src/atlas/street/surround'
 import { models, rowPoint, townhomes } from '../src/atlas/street/townhomes'
 import { islandBuildings } from '../src/content/island'
 import { sceneBuildings, type SceneBuilding } from '../src/content/scene'
@@ -156,8 +156,9 @@ test('the rows hold no broken corner, stay under what was measured and cost a ph
     for (const { b, mass, extra } of homes) {
       for (const f of [...mass.faces, ...extra.faces]) for (const p of corners(f)) assert.ok(p.every(Number.isFinite), `${b.id} has a corner that is nowhere`)
       const highest = Math.max(...[...mass.faces, ...extra.faces].flatMap((f) => corners(f).map((p) => p[1])))
-      // The chimneys of the row by the Village stand over its roofs as the lidar has them: up to 11.4 m.
-      assert.ok(highest < Math.max(crest(b), name === 'row-city-440650' ? 11.4 : 0) + 1.3, `${b.id} rises to ${highest.toFixed(1)} of ${crest(b).toFixed(1)}`)
+      // The chimneys of the row by the Village stand over its roofs as the lidar has them: up to 11.4 m. So does the pointed roof on
+      // the corner of one home, up to 19.2 m, which the measured planes left out.
+      assert.ok(highest < Math.max(crest(b), name === 'row-city-440650' ? 11.4 : b.id === 'city-359294' ? 19.2 : 0) + 1.3, `${b.id} rises to ${highest.toFixed(1)} of ${crest(b).toFixed(1)}`)
       const n = triangles(mass.faces) + triangles(extra.faces)
       assert.ok(n < 2600, `${b.id} is drawn in ${n} triangles`)
     }
@@ -234,6 +235,43 @@ test('three rows have the roofs the lidar and the aerial show, home by home', ()
     return parseInt([...tones][0].slice(1, 3), 16)
   })
   assert.ok(Math.max(light[0], light[1]) < Math.min(light[2], light[3], light[4]) - 30, light.join())
+})
+
+test('the street wall of the six homes has the windows the lidar shows, and no others', () => {
+  const homes = scenes.get('row-city-665952')!
+  const floor = world(0, 0, 0)[1]
+  // Panes on that wall, by the plan of the row: how far along, and their foot over the ground of the home.
+  const [at, u] = [[200.41, -996.79], [-0.1822, -0.9833]]
+  for (const [n, { b, extra }] of homes.entries()) {
+    const base = floor + grade(b)
+    const wall = extra.faces.filter((f) => finishOf(extra, f[0]) === 'glass').flatMap((f) => {
+      const p = corners(f).map(([x, y, z]) => [(x - at[0]) * u[0] + (z - at[1]) * u[1], (z - at[1]) * u[0] - (x - at[0]) * u[1], y - base])
+      return p.every((q) => q[1] > 17.4 && q[1] < 19.2) ? [{ from: Math.min(...p.map((q) => q[0])), to: Math.max(...p.map((q) => q[0])), foot: Math.min(...p.map((q) => q[2])) }] : []
+    })
+    const row = (low: number, high: number) => wall.filter((q) => q.foot > low && q.foot < high)
+    // A wide window on each upper floor, over three meters from end to end, and beside it a narrow one in all but the last home.
+    for (const [low, high] of [[3.4, 4.05], [6.8, 7.05]]) {
+      const wide = row(low, high)
+      assert.ok(wide.length && Math.max(...wide.map((q) => q.to)) - Math.min(...wide.map((q) => q.from)) > 2.9, `home ${n}: no wide window from ${low} m`)
+    }
+    assert.equal(row(4.1, 4.5).length > 0, n < 5, `home ${n}`)
+    assert.ok(row(1, 1.4).length > 0, `home ${n}: nothing on the ground floor`)
+    assert.equal(row(5.7, 6.7).length, 0, `home ${n}: a window between its floors`)
+  }
+})
+
+test('the corner home has its pointed roof and the arch over the drive, and the row by the park its pale strips', () => {
+  const floor = world(0, 0, 0)[1]
+  const [{ b, extra }] = scenes.get('row-city-220906')!.filter((one) => one.b.id === 'city-359294')
+  const base = floor + grade(b)
+  const slopes = extra.faces.filter((f) => finishOf(extra, f[0]) === 'metal-seam' && corners(f).some((p) => p[1] > base + 19))
+  assert.equal(slopes.length, 4)
+  const low = slopes.flatMap(corners).filter((p) => p[1] < base + 15.3)
+  assert.ok(Math.max(...low.map((p) => p[0])) - Math.min(...low.map((p) => p[0])) < 6.5, 'the pointed roof is wider than it was measured')
+  // Ten meters north-west of it the arch ends at the next row, with room for a car under it.
+  const arch = extra.faces.flatMap((f) => corners(f)).filter((p) => p[0] < 197 && p[2] < -815 && p[1] > base + 5 && p[1] < base + 8.2)
+  assert.ok(arch.length > 8, 'no arch')
+  for (const { b: home, extra: part } of scenes.get('row-city-169196')!) assert.ok(part.faces.some((f) => f[0] === '#dbd9ce' && corners(f).every((p) => Math.abs(p[1] - floor - grade(home) - 4.21) < 0.01)), home.id)
 })
 
 test('what stands on the roof terraces stays within them', () => {

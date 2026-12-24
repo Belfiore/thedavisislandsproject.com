@@ -344,9 +344,9 @@ test('the wells of the pool lie in the dark over a floor of brick, with the mach
   const stairs = part(pool, 'stairs')
   const tread = [7.8, 7.4, 6].map((v) => Math.max(...[-1, 1].map((k) => light(shown(stairs, ...spot(20.9, k * v))))))
   assert.ok(tread[0] > tread[1] && tread[1] > tread[2] && tread[2] < 70, `the treads are all of one tone: ${tread}`)
-  // No lawn shows through the hall: the brick lies over all other ground there, and out to the gate.
+  // No lawn shows through the hall: the brick lies over all other ground there, and out to the gate. Beyond it lie the flagstones of the model.
   const brick = here.grounds.paving.filter((p) => 'over' in p && p.over && p.surface === 'brick').map((p) => metres(p.ring))
-  for (const [u, v] of [[20.9, -6], [20.9, 6], [24, 0], [27.5, 0]]) assert.ok(brick.some((ring) => inside(spot(u, v), ring)), `no brick at ${u}, ${v}`)
+  for (const [u, v] of [[20.9, -6], [20.9, 6], [24, 0], [25.7, 0]]) assert.ok(brick.some((ring) => inside(spot(u, v), ring)), `no brick at ${u}, ${v}`)
   // The two outbuildings: a little over 2.6 m high by the lidar, with flat off-white roofs, clear of the pool.
   const huts = part(pool, 'two outbuildings')
   for (const [u, v] of [[-13.4, -21], [-9.1, -20.5]]) {
@@ -386,6 +386,103 @@ test('the office of the marina: strong ridges, four tones, and a tile strip unde
   const [upper, lower] = [over(strip, ...spot(7.9, 8.3)), over(strip, ...spot(9.7, 8.3))]
   assert.ok(upper > lower + 0.2 && upper < 3.1 && lower > 2.2, `${upper.toFixed(2)} and ${lower.toFixed(2)}`)
   assert.ok(over(all, ...spot(0.2, 6.2)) > 2.9)
+})
+
+test('the tile of the marina and of the pool runs in narrow rows down each slope, a pale crown beside a darker pan', () => {
+  // Walks along a slope, across its rows, and counts how often the tone changes.
+  const changes = (faces: Face[], from: XY, to: XY) => {
+    const seen: string[] = []
+    for (let i = 0; i <= 200; i++) {
+      const tone = shown(faces, from[0] + ((to[0] - from[0]) * i) / 200, from[1] + ((to[1] - from[1]) * i) / 200)
+      if (tone !== seen.at(-1)) seen.push(tone)
+    }
+    return { n: seen.length, tones: new Set(seen) }
+  }
+  const flat = (at: ReturnType<typeof turned>, u: number, v: number): XY => [at(u, v, 0)[0], at(u, v, 0)[2]]
+  const marina = turned(407.35, -977.4, 51.5)
+  const roof = part(built.get(marinaHouse)!, 'roof')
+  for (const [from, to] of [[flat(marina, 9, -2), flat(marina, 9, 2)], [flat(marina, -9, -2), flat(marina, -9, 2)], [flat(marina, -7, 4.9), flat(marina, -4, 4.9)], [flat(marina, -2, -4), flat(marina, 2, -4)]]) {
+    const { n, tones } = changes(roof, from, to)
+    const long = Math.hypot(to[0] - from[0], to[1] - from[1])
+    assert.equal(tones.size, 2, `${[...tones]}`)
+    assert.ok(n / long > 4 && n / long < 8, `${(n / long).toFixed(1)} changes of tone in a meter`)
+  }
+  // The strip of tile on two posts is 3 m deep, and the rafters over it end 1.9 m short of its edge.
+  const annex = part(built.get(marinaHouse)!, 'roofs on posts')
+  const strip = annex.filter((f) => corners(f).every((p) => p[1] - lawn > 2.27 && p[1] - lawn < 2.94) && facing(f)[1] > 0)
+  const deep = strip.flatMap((f) => corners(f).map((p) => { const d = [p[0] - 407.35, p[2] + 977.4], r = (51.5 * Math.PI) / 180; return d[0] * Math.cos(r) - d[1] * Math.sin(r) }))
+  assert.ok(Math.abs(Math.max(...deep) - 9.85) < 0.02 && Math.min(...deep) < 6.85, `${Math.min(...deep)} to ${Math.max(...deep)}`)
+  // The two gate towers of the pool: the pans on the side away from the front are brown lines, those toward the front hardly show.
+  const front = turned(324, -806.9, -39)
+  const tiles = pool.flatMap((p) => p.faces)
+  const contrast = (from: XY, to: XY) => { const { n, tones } = changes(tiles, from, to); assert.ok(n > 6 && tones.size === 2, `${n} changes between ${[...tones]}`); const [a, b] = [...tones].map(light); return Math.abs(a - b) }
+  for (const v of [9.7, -10.1]) {
+    const [near, far] = [27.9, 25.5].map((u) => contrast(flat(front, u, v - 0.9), flat(front, u, v + 0.9)))
+    assert.ok(near < 30 && far > near + 20, `${near.toFixed(0)} and ${far.toFixed(0)}`)
+  }
+})
+
+test('no light of the sun falls into the shadow of a roof: the overhangs are closed from below', () => {
+  // The gables of the tennis clubhouse have boards under their ends, and the marina one ceiling out to its eaves.
+  const below = (faces: Face[], x: number, z: number) => faces.some((f) => facing(f)[1] < 0 && over([f], x, z) > 2.5)
+  const tennis = turned(254.6, -1296.1, 25.3)
+  const gables = part(built.get(tennisClub)!, 'roof')
+  const plan = points(gables).map((p) => { const d = [p[0] - 254.6, p[2] + 1296.1], r = (25.3 * Math.PI) / 180; return [d[0] * Math.cos(r) - d[1] * Math.sin(r), -d[0] * Math.sin(r) - d[1] * Math.cos(r)] })
+  const [far, deep] = [Math.max(...plan.map((p) => p[0])), Math.max(...plan.map((p) => p[1]))]
+  for (const k of [1, -1])
+    for (const b of [1, -1])
+      for (const [u, v] of [[k * (far - 0.4), b * 2], [k * (far - 0.4), b * 0.5], [b * 2, k * (deep - 0.4)], [b * 0.5, k * (deep - 0.4)]]) {
+        const [x, , z] = tennis(u, v, 0)
+        assert.ok(below(gables, x, z), `open from below at ${u.toFixed(1)}, ${v.toFixed(1)}`)
+      }
+  const marina = turned(407.35, -977.4, 51.5)
+  for (const [u, v] of [[0, 0], [9.6, 0], [-9.6, 3], [4, 5.5], [-4, -5.5]]) {
+    const [x, , z] = marina(u, v, 0)
+    assert.ok(below(part(built.get(marinaHouse)!, 'roof'), x, z), `open from below at ${u}, ${v}`)
+  }
+})
+
+test('the terraces of the tennis clubhouse end where the lidar has them, and five rows of red run before the southern seats', () => {
+  const at = turned(254.6, -1296.1, 25.3)
+  const ground = part(built.get(tennisClub)!, 'terraces')
+  const high = (u: number, v: number) => { const [x, , z] = at(u, v, 0); return over(ground, x, z) }
+  // A meter and more on the terrace, a step lower right beyond its edge: 14.55 m out on the north side, 15.1 on the south.
+  for (const u of [-3.5, 3.5]) {
+    assert.ok(high(u, 14.45) > 1.1 && high(u, 14.85) < high(u, 14.45) - 0.3, `north ${high(u, 14.45)} and ${high(u, 14.85)}`)
+    assert.ok(high(u, -15) > 1.1 && high(u, -15.4) < high(u, -15) - 0.3, `south ${high(u, -15)} and ${high(u, -15.4)}`)
+    let rows = 0, on = false
+    for (let v = 13; v < 14.5; v += 0.02) {
+      const [x, , z] = at(u, -v, 0)
+      const red = shown(ground, x, z) === '#c48b7c'
+      if (red && !on) rows++
+      on = red
+    }
+    assert.equal(rows, 5)
+  }
+})
+
+test('before the gate of the pool lie flagstones, darker toward the southwest, and no paving of the grounds covers them', () => {
+  const at = turned(324, -806.9, -39)
+  const all = pool.flatMap((p) => p.faces)
+  const tones = (v0: number, v1: number) => {
+    const list: number[] = []
+    for (let u = 26.05; u < 27.4; u += 0.15) for (let v = v0; v < v1; v += 0.15) { const [x, , z] = at(u, v, 0); assert.ok(over(all, x, z) < 0.1); list.push(light(shown(all, x, z))) }
+    return list.reduce((n, v) => n + v, 0) / list.length
+  }
+  const [one, other] = [tones(-2.2, -0.6), tones(0, 1.8)]
+  assert.ok(other > one + 20, `${one.toFixed(0)} and ${other.toFixed(0)}`)
+  for (const p of here.grounds.paving) {
+    const ring = metres(p.ring)
+    for (const [u, v] of [[26.2, 0], [26.7, 1.5], [27.2, -1.5]]) { const [x, , z] = at(u, v, 0); assert.ok(!inside([x, z], ring), `${p.id} covers the flagstones`) }
+  }
+})
+
+test('the upper floor of the yacht club\'s veranda shows its boards, so that it does not pass for a blank wall', () => {
+  const at = turned(698.6, 1573.4, -26.8)
+  const porch = built.get(yachtClub)!.flatMap((p) => p.faces).filter((f) => { const h = corners(f).map((p) => p[1] - lawn); return facing(f)[1] > 0 && Math.max(...h) - Math.min(...h) < 0.01 && h[0] > 3 && h[0] < 4 })
+  const tones = new Set<string>()
+  for (let v = -16; v < -10; v += 0.1) { const [x, , z] = at(-4, v, 0); if (over(porch, x, z) > 0) tones.add(shown(porch, x, z)) }
+  assert.ok(tones.size >= 2, `${[...tones]}`)
 })
 
 test('the grounds: every row has its source, lies ashore, and the palms of the promenade are palms', () => {

@@ -1595,7 +1595,8 @@ function drawGalleryHouse(model: Model, id: number, tint: Tint, b: SceneBuilding
   plain([25.45, 13.95], [25.45, 20.09], gable.crest(1), [...ordinary([1.6, 4.4], 4.1, 1, 1.4), ...ordinary([1.6, 4.4], 1, 1, 1.5)])
   plain([25.45, 20.09], [19.3, 20.09], gable.under([25.45, 20.09], [19.3, 20.09]), [...ordinary([1.7, 4.4], 4.1, 1, 1.4), ...ordinary([1.7, 4.4], 1, 1, 1.5)])
   plain([19.3, 20.09], [19.3, 14.02], gable.crest(3), ordinary([1.4, 4.2], 4.1, 1, 1.4))
-  plain([19.3, 14.02], [25.45, 14.02], gable.under([19.3, 14.02], [25.45, 14.02]), [], 3)
+  // The gable toward the street looks out over the low roof of the garden room.
+  plain([19.3, 14.02], [25.45, 14.02], gable.under([19.3, 14.02], [25.45, 14.02]), ordinary([4.6], 4.75, 1.1, 1.35), 3)
   {
     plain([19.32, 17.02], [13, 17.02], back.crest(2), ordinary([1.9, 4.7], 0.2, 1.3, 1.95))
     plain([13, 17.02], [13, 8.1], back.under([13, 17.02], [13, 8.1]), ordinary([3], 0.95, 1.3, 1.3))
@@ -1930,17 +1931,18 @@ function drawAngledHouse(model: Model, id: number, tint: Tint, b: SceneBuilding)
     // the peak and one near the foot of each slope.
     const hang = (r: number, lo: number, hi: number, from: number, to: number, wide: number) => beam(t, trim, [...out(from, r), gable.at(out(5, r)) + lo], [...out(to, r), gable.at(out(5, r)) + lo], wide, 0, hi - lo, true)
     for (const r of [-1.35, 1.6]) hang(r, -0.38, -0.19, 5.3, 3.4, 0.16)
-    for (const r of [-2.72, 0, 2.7]) {
-      hang(r, -0.46, -0.19, 5.62, 3.4, 0.22)
-      t.quad(trim, ...(([[-0.11, -0.46], [0.11, -0.46], [0.11, -0.12], [-0.11, -0.12]] as XY[]).map(([k, z]): V => [...out(5.62, r + k), gable.at(out(5, r)) + z]) as [V, V, V, V]))
+    // They are as deep as the board and half as much again, and stand close against it, so that board and ends read as one.
+    for (const r of [-3.02, 0, 2.97]) {
+      hang(r, -0.6, -0.03, 5.66, 3.4, 0.32)
+      t.quad(trim, ...(([[-0.16, -0.6], [0.16, -0.6], [0.16, -0.03], [-0.16, -0.03]] as XY[]).map(([k, z]): V => [...out(5.66, r + k), gable.at(out(5, r)) + z]) as [V, V, V, V]))
     }
     for (const [r0, r1] of [[-3.36, 0], [0, 3.31]]) {
       const edge = (away: number, r: number, z: number): V => [...out(away, r), gable.at(out(5, Math.max(-3.28, Math.min(3.23, r)))) + z]
-      t.quad(trim, edge(5.5, r0, -0.32), edge(5.5, r1, -0.32), edge(5.5, r1, -0.03), edge(5.5, r0, -0.03))
+      t.quad(trim, edge(5.5, r0, -0.38), edge(5.5, r1, -0.38), edge(5.5, r1, -0.03), edge(5.5, r0, -0.03))
       t.quad(trim, edge(5.5, r0, -0.03), edge(5.5, r1, -0.03), edge(5.36, r1, -0.03), edge(5.36, r0, -0.03))
-      t.quad(shaded(trim, -0.25), edge(5.5, r0, -0.32), edge(5.5, r1, -0.32), edge(5.36, r1, -0.32), edge(5.36, r0, -0.32))
+      t.quad(shaded(trim, -0.25), edge(5.5, r0, -0.38), edge(5.5, r1, -0.38), edge(5.36, r1, -0.38), edge(5.36, r0, -0.38))
       const r = r0 || r1
-      t.quad(trim, edge(5.5, r, -0.32), edge(5.36, r, -0.32), edge(5.36, r, -0.03), edge(5.5, r, -0.03))
+      t.quad(trim, edge(5.5, r, -0.38), edge(5.36, r, -0.38), edge(5.36, r, -0.03), edge(5.5, r, -0.03))
     }
     // The tails of the rafters along the two eaves, up against the boards.
     for (let k = 0; k < 7; k++) for (const [r, i] of [[3.2, 1], [-3.25, -1]]) beam(t, trim, [...out(4.9 - k * 0.62, r), gable.at(out(4.9 - k * 0.62, r)) - 0.3], [...out(4.9 - k * 0.62, r - i * 1.2), gable.at(out(4.9 - k * 0.62, r - i * 1.2)) - 0.3], 0.09, 0, 0.12, true)

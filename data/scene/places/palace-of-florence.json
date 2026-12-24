@@ -108,14 +108,13 @@
   ],
   "beds": [
    {"id": "bed-148--13860", "ring": [[-82.4578531, 27.9344922], [-82.4578343, 27.9345045], [-82.4578389, 27.9345116], [-82.4578502, 27.9345222], [-82.4578569, 27.9345166], [-82.457856, 27.9345049], [-82.4578579, 27.9344981]], "cover": "groundcover", "color": "#5f6b3b", "plants": "low", "area": 4.4, "source": "usgs-lidar-2025", "date": "2025-01", "confidence": "interpreted"},
-   {"id": "bed-203--13902", "ring": [[-82.4578283, 27.9345202], [-82.457794, 27.9345426], [-82.4577882, 27.934538], [-82.4577674, 27.9345516], [-82.457743, 27.9345664], [-82.4577502, 27.9345751], [-82.4577814, 27.9345564], [-82.4577895, 27.934554], [-82.4578063, 27.9345408], [-82.4578133, 27.934534], [-82.4578271, 27.9345294], [-82.4578314, 27.9345255]], "cover": "groundcover", "color": "#5f6b3b", "plants": "low", "area": 9.5, "source": "usgs-lidar-2025", "date": "2025-01", "confidence": "interpreted"},
    {"id": "bed-619--13424", "ring": [[-82.457441, 27.9340781], [-82.4574302, 27.9340651], [-82.4573008, 27.9341495], [-82.4573111, 27.9341619]], "cover": "groundcover", "color": "#5f6b3b", "plants": "low", "area": 27.6, "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"}
   ],
   "barriers": [
    {"id": "bar-273--13935", "line": [[-82.4577325, 27.9345682], [-82.4577125, 27.9345813]], "kind": "hedge", "material": "hedge", "height": 1.0, "width": 1.5, "color": "#4f6136", "source": "usgs-lidar-2025", "date": "2025-01", "confidence": "measured"},
    {"id": "bar-223--13897", "line": [[-82.4577833, 27.9345336], [-82.4577629, 27.934547]], "kind": "hedge", "material": "hedge", "height": 1.0, "width": 1.2, "color": "#4f6136", "source": "usgs-lidar-2025", "date": "2025-01", "confidence": "measured"},
    {"id": "bar-190--13868", "line": [[-82.457832, 27.934498], [-82.4577813, 27.9345311]], "kind": "hedge", "material": "hedge", "height": 1.0, "width": 0.75, "color": "#4f6136", "source": "usgs-lidar-2025", "date": "2025-01", "confidence": "measured"},
-   {"id": "bar-189--13883", "line": [[-82.4578237, 27.9345176], [-82.4577918, 27.9345385]], "kind": "hedge", "material": "hedge", "height": 0.9, "width": 0.9, "color": "#4f6136", "source": "usgs-lidar-2025", "date": "2025-01", "confidence": "measured"},
+   {"id": "bar-189--13883", "line": [[-82.4578237, 27.9345176], [-82.4577918, 27.9345385]], "kind": "hedge", "material": "hedge", "height": 0.9, "width": 1.3, "color": "#4f6136", "source": "usgs-lidar-2025", "date": "2025-01", "confidence": "measured"},
    {"id": "bar-509--13351", "line": [[-82.4575197, 27.9340239], [-82.4574469, 27.9340715]], "kind": "hedge", "material": "hedge", "height": 3.4, "width": 2.2, "color": "#6d7a3f", "source": "county-aerial-2023", "date": "2022-12", "confidence": "measured"}
   ],
   "grown": [

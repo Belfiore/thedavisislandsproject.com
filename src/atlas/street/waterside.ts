@@ -65,6 +65,42 @@ function rail(t: Tools, color: string, line: V[], { high = 1, rows = [0.5], post
     for (let k = 1; k < m; k++) t.quad(color, at(k / m - w, 0.08), at(k / m + w, 0.08), at(k / m + w, high), at(k / m - w, high))
   }
 }
+/**
+ * A slope of half-round tile, whose rows run from the ridge down to the eave: a pale crown and a darker pan side by side.
+ * `a` and `b` are the ends of its eave, counter-clockwise from above, and `top` leads from over `b` back to over `a`.
+ * The tile that the map lays over a whole slope runs in wide courses along it instead, which reads as shingles from the usual height.
+ */
+function ribbed(t: Tools, [crown, pan]: [string, string], a: V, b: V, top: V[], pitch = 0.32, share = 0.6) {
+  const of = (p: V, q: V): V => [q[0] - p[0], q[1] - p[1], q[2] - p[2]]
+  const dot = (p: V, q: V) => p[0] * q[0] + p[1] * q[1] + p[2] * q[2]
+  const long = Math.hypot(...of(a, b)),
+    along = of(a, b).map((n) => n / long) as V
+  const far = of(a, top[0]),
+    rise = far.map((n, i) => n - along[i] * dot(far, along)) as V,
+    up = rise.map((n) => n / Math.hypot(...rise)) as V
+  // The upper edge of the slope, told by how far along the eave and how far up it lies.
+  const line = [a, ...[...top].reverse(), b].map((p): XY => [dot(of(a, p), along), dot(of(a, p), up)])
+  const at = (m: number, h: number): V => [0, 1, 2].map((i) => a[i] + along[i] * m + up[i] * h) as V
+  const n = Math.max(1, Math.round(long / pitch))
+  const from = t.part.faces.length
+  for (let i = 0; i + 1 < line.length; i++) {
+    const [p, q] = [line[i], line[i + 1]]
+    if (q[0] - p[0] < 0.001) continue
+    const high = (m: number) => p[1] + ((q[1] - p[1]) * (m - p[0])) / (q[0] - p[0])
+    for (let k = Math.floor((p[0] * n) / long); k <= (q[0] * n) / long; k++)
+      for (const [color, k0, k1] of [[crown, k, k + share], [pan, k + share, k + 1]] as [string, number, number][]) {
+        const [m0, m1] = [Math.max(p[0], (long * k0) / n), Math.min(q[0], (long * k1) / n)]
+        if (m1 - m0 < 0.004) continue
+        const [h0, h1] = [high(m0), high(m1)]
+        if (h0 < 0.01 && h1 < 0.01) continue
+        if (h0 < 0.01) t.quad(color, at(m0, 0), at(m1, 0), at(m1, h1))
+        else if (h1 < 0.01) t.quad(color, at(m0, 0), at(m1, 0), at(m0, h0))
+        else t.quad(color, at(m0, 0), at(m1, 0), at(m1, h1), at(m0, h0))
+      }
+  }
+  // Each row is a sliver, and lies as the whole slope does.
+  t.look(from, a, [along[1] * up[2] - along[2] * up[1], along[2] * up[0] - along[0] * up[2], along[0] * up[1] - along[1] * up[0]])
+}
 /** Steps down from the line of a side: each a riser and a tread, with its ends. */
 function descend(s: Side, l: number, r: number, top: number, n: number, rise: number, tread: number, color: string, riser = shaded(color, -0.14)) {
   for (let k = 0; k < n; k++) {
@@ -108,7 +144,7 @@ export const tennisClub = 'city-134427'
 const mingled = (a: string, b: string, k: number) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - k) + parseInt(b.slice(i, i + 2), 16) * k).toString(16).padStart(2, '0')).join('')
 /** A color with its red, green and blue each made stronger or weaker. */
 const tinged = (hex: string, ...by: [number, number, number]) => '#' + by.map((k, i) => Math.round(Math.min(250, parseInt(hex.slice(1 + 2 * i, 3 + 2 * i), 16) * k)).toString(16).padStart(2, '0')).join('')
-const clay = { white: '#f4f2ea', paver: '#d6b9ae', slab: '#cfcabb', rail: '#5d625f', glass: '#eceae2', plank: '#8f7360' }
+const clay = { white: '#f4f2ea', paver: '#d6b9ae', brick: '#c48b7c', shade: '#77756c', slab: '#cfcabb', rail: '#5d625f', glass: '#eceae2', plank: '#8f7360' }
 function drawTennis(model: Model, id: number, tint: Tint) {
   const at = turned(254.6, -1296.1, 25.3)
   const [half, w, n] = [5.45, 13.35, 10.35]
@@ -149,6 +185,17 @@ function drawTennis(model: Model, id: number, tint: Tint) {
   const back = (v: number) => ridge - ((ridge - eave) * v) / half + 0.02
   roof.quad(dim, [-w, 0.08, back(0.08)], [w, 0.08, back(0.08)], [w, 0.3, back(0.3)], [-w, 0.3, back(0.3)])
   for (let u = -w + 0.05; u < w - 0.2; u += pitch) roof.quad(dim, [u, 0.3, back(0.3)], [u + 0.18, 0.3, back(0.3)], [u + 0.18, 0.42, back(0.42)], [u, 0.42, back(0.42)])
+  // Under the end of each gable the boards of its overhang. Without them the sun came in between the tiles and the wall, and laid a
+  // stripe of light into the shadow of the roof.
+  const under = shaded(trim, -0.14)
+  for (const k of [1, -1])
+    for (const b of [1, -1]) {
+      const low = (r: number) => ridge - ((ridge - eave) * r) / half - 0.05
+      const board = (...ring: V[]) => (k * b > 0 ? roof.quad(under, ring[3], ring[2], ring[1], ring[0]) : roof.quad(under, ring[0], ring[1], ring[2], ring[3]))
+      board([k * (w - 1.2), 0, low(0)], [k * w, 0, low(0)], [k * w, b * half, low(half)], [k * (w - 1.2), b * half, low(half)])
+      const flat = (...ring: V[]) => (k * b < 0 ? roof.quad(under, ring[3], ring[2], ring[1], ring[0]) : roof.quad(under, ring[0], ring[1], ring[2], ring[3]))
+      flat([0, k * (n - 1.2), low(0)], [0, k * n, low(0)], [b * half, k * n, low(half)], [b * half, k * (n - 1.2), low(half)])
+    }
   // The verges of the four gables, and the ends of the tiles along the eaves.
   for (const k of [1, -1]) {
     for (const b of [1, -1]) {
@@ -257,29 +304,37 @@ function drawTennis(model: Model, id: number, tint: Tint) {
   }
 
   // The terraces, all on one level: pink pavers in a concrete edge.
-  const ground = open(model, id, at, 'Tennis clubhouse • terraces', seen('Levels of every terrace, step and ramp read off the lidar at 1 m.'), { [clay.paver]: 'paver', [clay.slab]: 'concrete', [shaded(clay.slab, 0.16)]: 'concrete', [shaded(shaded(clay.slab, 0.16), -0.1)]: 'concrete', [clay.plank]: 'wood', [clay.rail]: 'metal' })
+  const ground = open(model, id, at, 'Tennis clubhouse • terraces', seen('Levels of every terrace, step and ramp read off the lidar at 1 m.'), { [clay.paver]: 'paver', [clay.brick]: 'concrete', [clay.shade]: 'concrete', [clay.slab]: 'concrete', [shaded(clay.slab, 0.16)]: 'concrete', [shaded(shaded(clay.slab, 0.16), -0.1)]: 'concrete', [clay.plank]: 'wood', [clay.rail]: 'metal' })
   const step = 0.385
-  // North and south, over the courts: three long steps to sit on, and a stair between two low walls in the middle.
+  // North and south, over the courts: three long steps to sit on, and a stair between two low walls in the middle. The lidar has the
+  // edge of the southern terrace half a meter farther out than that of the northern one.
   for (const k of [1, -1]) {
     const y = (v: number) => k * v
     const turn = (ring: XY[]) => (k > 0 ? ring : [...ring].reverse())
-    level(ground, clay.slab, turn([[-5.95, y(9.9)], [5.95, y(9.9)], [5.95, y(14.4)], [-5.95, y(14.4)]].reverse() as XY[]), floor)
-    level(ground, clay.paver, turn([[-5.2, y(10)], [5.2, y(10)], [5.2, y(13.75)], [-5.2, y(13.75)]].reverse() as XY[]), floor + 0.012)
-    const edge = k > 0 ? new Side(ground, [5.95, 14.4], [-5.95, 14.4]) : new Side(ground, [-5.95, -14.4], [5.95, -14.4])
-    for (const [l, r] of [[0, 4.6], [7.3, 11.9]]) descend(edge, l, r, floor, 3, step, 0.82, clay.slab)
-    // The stair starts a little back in the terrace and ends with the last long step.
+    const [end, red] = k > 0 ? [14.55, 13.85] : [15.1, 13]
+    level(ground, clay.slab, turn([[-5.95, y(9.9)], [5.95, y(9.9)], [5.95, y(end)], [-5.95, y(end)]].reverse() as XY[]), floor)
+    level(ground, clay.paver, turn([[-5.2, y(10)], [5.2, y(10)], [5.2, y(red)], [-5.2, y(red)]].reverse() as XY[]), floor + 0.012)
+    // Before the southern seats the red pavers go on as five narrow rows on either side of the stair, with concrete between them.
+    if (k < 0) for (let i = 0; i < 5; i++) for (const [l, r] of [[-5.6, -1.55], [1.55, 5.6]]) level(ground, clay.brick, [[l, -13.27 - 0.24 * i], [r, -13.27 - 0.24 * i], [r, -13.13 - 0.24 * i], [l, -13.13 - 0.24 * i]], floor + 0.012)
+    const edge = k > 0 ? new Side(ground, [5.95, end], [-5.95, end]) : new Side(ground, [-5.95, -end], [5.95, -end])
+    for (const [l, r] of [[0, 4.6], [7.3, 11.9]]) {
+      descend(edge, l, r, floor, 3, step, 0.82, clay.slab)
+      // The rise of each long step leans out by a hand, so that it is seen from above: dark on the north side, which has no sun, pale on the south.
+      for (let i = 0; i < 3; i++) ground.quad(k > 0 ? clay.shade : shaded(clay.slab, -0.16), edge.at(l, floor - step * (i + 1) + 0.006, 0.82 * i + 0.2), edge.at(r, floor - step * (i + 1) + 0.006, 0.82 * i + 0.2), edge.at(r, floor - step * i + 0.004, 0.82 * i), edge.at(l, floor - step * i + 0.004, 0.82 * i))
+    }
+    // The stair ends with the last long step.
     const stair = new Side(ground, edge.at(4.85, 0).slice(0, 2) as XY, edge.at(7.05, 0).slice(0, 2) as XY)
-    descend(stair, 0, 2.2, floor, 7, floor / 7, 0.3, clay.slab)
+    descend(stair, 0, 2.2, floor, 7, floor / 7, 0.27, clay.slab)
     for (const m of [4.6, 7.05]) {
-      ground.quad(clay.slab, edge.at(m, floor + 0.14), edge.at(m + 0.25, floor + 0.14), edge.at(m + 0.25, 0.3, 2.15), edge.at(m, 0.3, 2.15))
-      for (const at of [m, m + 0.25]) ground.quad(shaded(clay.slab, -0.1), edge.at(at, 0), edge.at(at, 0, 2.15), edge.at(at, 0.3, 2.15), edge.at(at, floor + 0.14))
-      edge.pane(clay.slab, m, m + 0.25, 0, 0.3, 2.15)
-      rail(ground, clay.rail, [edge.at(m + 0.12, floor + 0.12, -0.9), edge.at(m + 0.12, floor + 0.12, 0), edge.at(m + 0.12, 0.28, 2.1)], { high: 0.86, post: 1.4 })
+      ground.quad(clay.slab, edge.at(m, floor + 0.14), edge.at(m + 0.25, floor + 0.14), edge.at(m + 0.25, 0.3, 1.95), edge.at(m, 0.3, 1.95))
+      for (const at of [m, m + 0.25]) ground.quad(shaded(clay.slab, -0.1), edge.at(at, 0), edge.at(at, 0, 1.95), edge.at(at, 0.3, 1.95), edge.at(at, floor + 0.14))
+      edge.pane(clay.slab, m, m + 0.25, 0, 0.3, 1.95)
+      rail(ground, clay.rail, [edge.at(m + 0.12, floor + 0.12, -0.9), edge.at(m + 0.12, floor + 0.12, 0), edge.at(m + 0.12, 0.28, 1.9)], { high: 0.86, post: 1.4 })
     }
     // The sides of the terrace, and a rail on each.
     for (const a of [1, -1]) {
-      ground.quad(shaded(clay.slab, -0.08), [a * 5.95, y(12.1), 0], [a * 5.95, y(14.4), 0], [a * 5.95, y(14.4), floor], [a * 5.95, y(12.1), floor])
-      rail(ground, clay.rail, [[a * 5.85, y(12.25), floor], [a * 5.85, y(14.35), floor]], { post: 1.1 })
+      ground.quad(shaded(clay.slab, -0.08), [a * 5.95, y(12.1), 0], [a * 5.95, y(end), 0], [a * 5.95, y(end), floor], [a * 5.95, y(12.1), floor])
+      rail(ground, clay.rail, [[a * 5.85, y(12.25), floor], [a * 5.85, y(end - 0.05), floor]], { post: 1.1 })
       picnic(ground, clay.plank, [k > 0 ? a * 2.8 - 0.5 : a * 3.05 - 0.35, y(12.6)], floor + 0.012)
     }
   }
@@ -546,27 +601,34 @@ function drawMarina(model: Model, id: number, tint: Tint) {
   const at = turned(407.35, -977.4, 51.5)
   const [w, d, eave, ridge] = [9.4, 5.25, 4.08, 7.02]
   const clays = { water: tinged(tint.tile, 1.15, 1.25, 1.36), west: tinged(tint.tile, 1.12, 1.18, 1.22), east: tinged(tint.tile, 1.08, 1.12, 1.1), back: tinged(tint.tile, 1.02, 1.03, 1), crest: tinged(tint.tile, 0.66, 0.56, 0.54) }
-  const paints: Record<string, Finish> = { [tint.wall]: 'stucco', [harbor.white]: 'stucco', [harbor.beam]: 'wood', [harbor.slat]: 'wood', [harbor.roof]: 'metal-seam', [harbor.stone]: 'concrete', [harbor.flat]: 'membrane', ...Object.fromEntries([clays.water, clays.west, clays.east, clays.back].map((tone) => [tone, 'flat-tile' as Finish])) }
+  // The crown and the pan of a row of tile on each slope: hardly told apart where the sun lies along them, toward the water.
+  const row = (tone: string, light: number, dim: number): [string, string] => [shaded(tone, light), shaded(tone, -dim)]
+  const rows = { water: row(clays.water, 0.04, 0.03), west: row(clays.west, 0.09, 0.14), east: row(clays.east, 0.09, 0.15), back: row(clays.back, 0.08, 0.13) }
+  const paints: Record<string, Finish> = { [tint.wall]: 'stucco', [harbor.white]: 'stucco', [harbor.beam]: 'wood', [harbor.slat]: 'wood', [harbor.roof]: 'metal-seam', [harbor.stone]: 'concrete', [harbor.flat]: 'membrane', ...Object.fromEntries(Object.values(rows).flat().map((tone) => [tone, 'metal' as Finish])) }
   const roof = open(model, id, at, 'Marina building • roof', seen('Eaves, ridge and the small gable at the back read off the lidar.'), paints)
   // Fine, even rows of tile, each slope in the tone of the aerial: almost plain and a pale salmon toward the water, a brown
   // toward the northwest. Along the ridge and down the hips run dark red-brown caps, and dark lines where the small gable meets the slope.
   const over = 0.57
   const [a, b, c, e4]: V[] = [[-w - over, -d - over, eave], [w + over, -d - over, eave], [w + over, d + over, eave], [-w - over, d + over, eave]]
   const [p, q]: V[] = [[-w + d, 0, ridge], [w - d, 0, ridge]]
-  roof.quad(clays.water, a, b, q, p)
-  roof.quad(clays.back, c, e4, p, q)
-  roof.quad(clays.west, e4, a, p)
-  roof.quad(clays.east, b, c, q)
+  ribbed(roof, rows.water, a, b, [q, p])
+  ribbed(roof, rows.back, c, e4, [p, q])
+  ribbed(roof, rows.west, e4, a, [p])
+  ribbed(roof, rows.east, b, c, [q])
   const edge = (by: number, z: number): V[] => [[-w - by, -d - by, z], [w + by, -d - by, z], [w + by, d + by, z], [-w - by, d + by, z]]
   for (let i = 0; i < 4; i++) {
     const j = (i + 1) % 4
     roof.quad(shaded(tint.tile, -0.3), edge(over, eave - 0.07)[i], edge(over, eave - 0.07)[j], edge(over, eave)[j], edge(over, eave)[i])
-    roof.quad(shaded(tint.wall, -0.12), edge(over - 0.02, eave - 0.05)[i], edge(over - 0.02, eave - 0.05)[j], edge(0.02, eave - 0.05)[j], edge(0.02, eave - 0.05)[i])
   }
+  // One ceiling under the whole of it, out to the eaves. With a board along each wall alone the sun came in at the joint, and drew
+  // thin lines of light into the shadow on the pavement.
+  const [e0, e1, e2, e3] = edge(over - 0.02, eave - 0.05)
+  roof.quad(shaded(tint.wall, -0.12), e3, e2, e1, e0)
   // The small gable that runs out of the back slope over the walled room.
   const [g0, g1, tip, root]: V[] = [[-3.3, 5.85, 4.1], [3.5, 5.85, 4.1], [0.1, 5.85, 5.7], [0.1, 2.6, 5.7]]
-  roof.quad(clays.west, g0, root, tip)
-  roof.quad(clays.east, g1, tip, root)
+  // Its rows fall to either side from the ridge, and end where it meets the great slope.
+  ribbed(roof, rows.west, g0, [g0[0], 2.6, g0[2]], [root, tip])
+  ribbed(roof, rows.east, [g1[0], 2.6, g1[2]], g1, [tip, root])
   roof.quad(tint.wall, g1, tip, g0)
   cap(roof, clays.crest, p, q, 0.15)
   for (const [from, to] of [[a, p], [e4, p], [b, q], [c, q]]) cap(roof, clays.crest, from, to, 0.13)
@@ -637,17 +699,18 @@ function drawMarina(model: Model, id: number, tint: Tint) {
   cover([-6.5, 6.9], [-5.4, -9.05], [3.55, 3.46], [-6.1, -2, 2.2, 6.4].map((u): XY => [u, -8.8]), 'ends', harbor.beam)
   cover([2.45, 6.8], [5.35, 9.9], [3.36, 3.33], [[7.25, 9.6]], 'edge', harbor.slat)
   cover([-5.6, -1.85], [5.35, 9.9], [3.36, 3.33], [[-6.1, 9.6]], 'edge', harbor.slat)
-  // The two outer ends are open: rafters over a beam, which on the northeast reach out over the strip of tile, and a white board across their back.
-  for (const [x, long, beam] of [[7.55, 1.8, 7.25], [-6.4, 1.7, -6.1]]) {
-    for (let i = 0; i < 8; i++) shade.box(harbor.white, x, 6.38 + i * 0.5, 3.27, long, 0.1, 0.13)
+  // The two outer ends are open: rafters over a beam, which on the northeast lie over the upper third of the strip of tile, and a white board across their back.
+  for (const [x, long, beam] of [[7.3, 1.35, 6.86], [-6.4, 1.7, -6.1]]) {
+    for (let i = 0; i < 8; i++) shade.box(harbor.white, x, 6.38 + i * 0.5, 3.27, long, 0.12, 0.13)
     shade.box(harbor.slat, beam, 7.9, 3.0, 0.12, 4.7, 0.27)
   }
   for (const [x0, x1] of [[2.25, 9.05], [-7.1, -1.8]]) shade.box(harbor.white, (x0 + x1) / 2, 10.36, 3.33, x1 - x0, 0.46, 0.1)
-  // The strip of tile at the north corner, on two posts: it falls outward from under the rafters, 2.15 m deep by the lidar.
-  shade.quad(clays.east, [9.85, 5.8, 2.28], [9.85, 10.75, 2.28], [7.7, 10.75, 2.74], [7.7, 5.8, 2.74])
+  // The strip of tile at the north corner, on two posts: it falls outward from the edge of the pale roof, on under the rafters, 3 m deep in the aerial, and as steep as the lidar has it.
+  ribbed(shade, rows.east, [9.85, 5.8, 2.28], [9.85, 10.75, 2.28], [[6.8, 10.75, 2.93], [6.8, 5.8, 2.93]])
   shade.quad(shaded(tint.tile, -0.3), [9.85, 5.8, 2.2], [9.85, 10.75, 2.2], [9.85, 10.75, 2.28], [9.85, 5.8, 2.28])
-  shade.box(harbor.white, 7.72, 8.28, 2.5, 0.12, 4.9, 0.22)
-  shade.box(harbor.white, 9.55, 8.4, 2.0, 0.16, 5, 0.22)
+  shade.quad(shaded(tint.tile, -0.3), [9.85, 10.75, 2.18], [6.8, 10.75, 2.83], [6.8, 10.75, 2.93], [9.85, 10.75, 2.28])
+  shade.quad(shaded(harbor.white, -0.2), [9.85, 10.75, 2.18], [9.85, 5.8, 2.18], [6.8, 5.8, 2.83], [6.8, 10.75, 2.83])
+  shade.box(harbor.white, 9.55, 8.4, 1.96, 0.16, 5, 0.22)
   for (const y of [6.1, 10.6]) column(shade, harbor.white, [9.55, y], 0, 2.1, 0.3)
 
   // The mast on the lawn before it, with its yard, and the flag of the United States: aerial of 2023, lidar of 2025.
@@ -833,6 +896,16 @@ function drawYachtClub(model: Model, id: number, tint: Tint) {
   const around: XY[] = [[W, -2], [W, -W], [-W, -W], [-W, 11.8], [0.6, 11.8]]
   const floorRing = [...outer.slice(0, 6), ...[...around].reverse()].reverse()
   level(porch, club.floor, floorRing, main - 0.02)
+  // Its boards run along the walls, every second course a shade darker: from the usual height only this floor is seen under the
+  // eave and none of the glass behind it, and one even gray looked like a wall without a door.
+  const course = shaded(club.floor, -0.17)
+  for (let d = W + 0.3; d < P - 0.3; d += 0.8) {
+    const [l, r] = [d, d + 0.4]
+    porch.quad(course, [-r, -r, main - 0.012], [r, -r, main - 0.012], [l, -l, main - 0.012], [-l, -l, main - 0.012])
+    porch.quad(course, [-r, r, main - 0.012], [-r, -r, main - 0.012], [-l, -l, main - 0.012], [-l, l, main - 0.012])
+    porch.quad(course, [r, -r, main - 0.012], [r, -2.05, main - 0.012], [l, -2.05, main - 0.012], [l, -l, main - 0.012])
+    porch.quad(course, [0.55, r, main - 0.012], [-r, r, main - 0.012], [-l, l, main - 0.012], [0.55, l, main - 0.012])
+  }
   level(porch, shaded(tint.wall, -0.14), floorRing, main - 0.34)
   level(porch, club.slab, [[-P, -P], [P, -P], [P, -2], [W, -2], [W, 11.8], [0.6, 11.8], [0.6, P], [-P, P]], ground)
   // The pavers of the pool deck run on under the upper floor to the closed rooms, as far as an edge of concrete.
@@ -1188,6 +1261,7 @@ const lido = {
   roof: '#c9cdc8',
   stair: '#b7a591',
   brick: '#ccb399',
+  joint: '#8e6f58',
   room: '#3b3a37',
   soil: '#b09a80',
   salmon: '#eab79d',
@@ -1202,11 +1276,37 @@ const lidoOf: Record<string, Finish> = {
   [lido.wall]: 'stucco', [lido.trim]: 'stucco', [lido.coping]: 'concrete', [lido.deck]: 'concrete', [lido.tile]: 'barrel-tile', [lido.beam]: 'wood', [lido.water]: 'pool', [lido.shoal]: 'pool', [lido.line]: 'pool',
   [lido.rim]: 'concrete', [lido.iron]: 'metal', [lido.steel]: 'metal', [lido.white]: 'metal', [lido.roof]: 'membrane', [lido.stair]: 'concrete', [lido.brick]: 'paver', [lido.shed]: 'metal-seam', [lido.soil]: 'gravel',
 }
+/**
+ * The crown and the pan of a row of tile, by the way a slope looks. In the aerial those toward the front and the alley are pale and
+ * nearly even, and on the two behind the ridge the pans are brown lines.
+ */
+const clayOf: Record<'front' | 'street' | 'far' | 'alley', [string, string]> = { front: ['#d8bfa4', '#c6a98c'], alley: ['#d6bca2', '#b89a80'], street: ['#d0ad92', '#8c6b56'], far: ['#cca88c', '#86654f'] }
+for (const rows of Object.values(clayOf)) for (const tone of rows) lidoOf[tone] = 'metal'
 /** A tiled roof over four posts or piers, with the ends of its rafters under the eave. `top` is its peak, or its ridge along the first side of the ring. */
 function belfry(t: Tools, ring: XY[], eave: number, top: number, over: number, pace = 0.42) {
-  hip(t, lido.tile, lido.beam, ring, eave, top, [1, 1], over)
   const under = grown(ring, 0.02),
-    lip = grown(ring, over - 0.06)
+    lip = grown(ring, over - 0.06),
+    corner = grown(ring, over).map((p): V => [...p, eave])
+  // Four slopes to a peak, or to a ridge along the first side, each in the tones it has in the aerial: rows as fine as a hand is long.
+  const [a, b] = corner
+  const [long, wide] = [Math.hypot(b[0] - a[0], b[1] - a[1]), Math.hypot(corner[2][0] - b[0], corner[2][1] - b[1])]
+  const inward = (p: V, q: V, other: V): V => {
+    // From the middle of a short side half as far in as the roof is wide.
+    const [m, k]: XY[] = [[(p[0] + q[0]) / 2, (p[1] + q[1]) / 2], [(other[0] - p[0]) / long, (other[1] - p[1]) / long]]
+    return [m[0] + (k[0] * wide) / 2, m[1] + (k[1] * wide) / 2, top]
+  }
+  const peaks = [inward(a, corner[3], b), inward(b, corner[2], a)]
+  corner.forEach((p, i) => {
+    const q = corner[(i + 1) % 4]
+    // Which way the slope looks along the pool: toward the front, the street, the far end or the alley.
+    const way = Math.abs(q[1] - p[1]) > Math.abs(q[0] - p[0]) ? (q[1] > p[1] ? 'front' : 'far') : q[0] < p[0] ? 'street' : 'alley'
+    const head = long - wide < 0.01 ? [peaks[0]] : i === 0 ? [peaks[1], peaks[0]] : i === 1 ? [peaks[1]] : i === 2 ? [peaks[0], peaks[1]] : [peaks[0]]
+    ribbed(t, clayOf[way], p, q, head)
+    t.quad(shaded(lido.tile, -0.3), [p[0], p[1], eave - 0.07], [q[0], q[1], eave - 0.07], q, p)
+    cap(t, clayOf[way][0], p, peaks[long - wide < 0.01 ? 0 : i === 0 || i === 3 ? 0 : 1], 0.09)
+  })
+  if (long - wide > 0.01) cap(t, clayOf.front[1], peaks[0], peaks[1], 0.1)
+  hoop(t, lido.beam, grown(ring, over - 0.02), eave - 0.05, under, eave - 0.05)
   under.forEach((a, i) => {
     const [b, c, d] = [under[(i + 1) % 4], lip[i], lip[(i + 1) % 4]]
     const n = Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / pace)
@@ -1371,7 +1471,22 @@ export function drawPool(model: Model) {
     face.quad(joint, f.at(mid + low_ - 0.02, z, 0.012), f.at(mid + low_ + 0.02, z, 0.012), f.at(mid + up + 0.02, 3.95, 0.012), f.at(mid + up - 0.02, 3.95, 0.012))
   }
   // The hall behind the gate, under the deck, with pale brick underfoot that runs out between the garden walls. It is flat: the lidar of 2025 has the street's own level there. The light of the two stairs falls in at its back.
-  level(face, lido.brick, [[19.95, -2.6], [28.2, -2.0], [28.2, 1.9], [19.95, 2.6]], 0.06)
+  level(face, lido.brick, [[19.95, -2.6], [25.9, -2.6], [25.9, 2.6], [19.95, 2.6]], 0.06)
+  // Before the gate, between the garden walls, lies a mottled orange-brown pavement like broken flagstones, half of it darker in the
+  // aerial, and the concrete of the walk begins beyond it. It may look like a small roof from above: the lidar has the bare ground there.
+  level(face, lido.joint, [[25.9, -2.45], [27.5, -2.25], [27.5, 1.95], [25.9, 1.95]], 0.05)
+  const flags = [9, 3]
+  const knot = (i: number, j: number): XY => {
+    const inner = (n: number, m: number) => (n && n < m ? 1 : 0)
+    const seed = i * 7 + j * 3
+    return [25.92 + (1.56 * j) / flags[1] + 0.13 * (roll(seed, 1) - 0.5) * 2 * inner(j, flags[1]), -2.35 + (4.28 * i) / flags[0] + 0.14 * (roll(seed, 2) - 0.5) * 2 * inner(i, flags[0])]
+  }
+  for (let i = 0; i < flags[0]; i++)
+    for (let j = 0; j < flags[1]; j++) {
+      const stone = grown([knot(i, j), knot(i, j + 1), knot(i + 1, j + 1), knot(i + 1, j)], -0.022)
+      const tone = ['#c39a78', '#d2ae88', '#b68a68', '#caa27c'][Math.floor(roll(i * 5 + j, 3) * 4)]
+      level(face, i < 4 ? shaded(tone, -0.26) : tone, stone, 0.066)
+    }
   for (const k of [-1, 1]) face.quad(shade, [front, k * 2.4 - 0.1, 0], [21.85, k * 2.6, 0], [21.85, k * 2.6, deck], [front, k * 2.4 - 0.1, deck])
   face.quad(shaded(lido.wall, -0.2), [19.95, -2.6, 0], [19.95, 2.6, 0], [19.95, 2.6, deck], [19.95, -2.6, deck])
   face.quad(shaded(lido.wall, -0.3), [front, -2.6, 2.95], [19.95, -2.6, 2.95], [19.95, 2.6, 2.95], [front, 2.6, 2.95])
