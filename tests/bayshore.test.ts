@@ -6,7 +6,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import * as T from 'three'
 import { balustersFrom, balustersOf, bayshoreMesh, closeFrom, dashed, edged, groundOf, grown, Outline, panelsOf, settled, standsAt, underPaint } from '../src/atlas/bayshore'
-import { farRings, farShore, farTop } from '../src/atlas/far-shore'
+import { farRings, farShore, farTone, farTop } from '../src/atlas/far-shore'
 import { portScene } from '../src/atlas/port'
 import { number } from '../src/atlas/sheet'
 import type { Frame } from '../src/atlas/flora'
@@ -172,7 +172,8 @@ test('the ground goes over into the plain far land with no step', () => {
       seen++
       assert.ok(Math.abs(ground.natural(x, z) - farTop) < 0.03, `${x.toFixed(1)},${z.toFixed(1)} lies at ${ground.natural(x, z)}`)
       const tone = ground.tone(x, z)
-      assert.ok(Math.hypot(tone[0] - 0xcd, tone[1] - 0xd0, tone[2] - 0xb4) < 6, `${x.toFixed(1)},${z.toFixed(1)} is ${tone}`)
+      const far = [1, 3, 5].map((i) => parseInt(farTone.land.slice(i, i + 2), 16))
+      assert.ok(Math.hypot(...far.map((v, k) => tone[k] - v)) < 6, `${x.toFixed(1)},${z.toFixed(1)} is ${tone}`)
     }
   assert.ok(seen > 20, `${seen} places`)
 })
