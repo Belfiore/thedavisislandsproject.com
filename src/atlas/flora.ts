@@ -1925,7 +1925,7 @@ export function flora(plants: Plant[], ground = 0.5, least = 0) {
       if (next === state && fits && (!on || (!turned && !frame === !held && moved < (frame || only === 'street' ? 14 : wanted * 0.12) && Math.abs(wanted - reach) < reach * (frame ? 0.05 : 0.15)))) return leaved
       held = on ? frame : undefined
       share = leafShare(frame?.sharp)
-      shrubShare = Math.min(1, Math.max(0.32, (frame?.sharp ?? Infinity) / 24))
+      shrubShare = Math.min(1, Math.max(0.2, (frame?.sharp ?? Infinity) / 24))
       for (const trim of trims) trim()
       state = next
       last.copy(centre)
