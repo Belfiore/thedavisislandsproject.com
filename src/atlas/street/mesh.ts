@@ -531,14 +531,23 @@ export function skirts(buildings: SceneBuilding[]) {
  * The blocks around the Village today, dressed, with the lidar's tree crowns drawn as trees. The
  * buildings a block away come at two levels of detail, built when first wanted: `detail(true)`
  * shows their roofs, `detail(false)` level-topped masses. The trees within `reach` metres of
- * `centre` are drawn in detail when `trees` is set.
+ * `centre` are drawn in detail when `trees` is set. With `pieces`, the buildings are drawn in
+ * patches, as the squares of the island are (islandMesh, below).
  */
-export function surroundMesh() {
+export function surroundMesh(pieces = false) {
   const group = new T.Group()
+  const cut: { of: T.Object3D; parts: T.Group[] }[] = []
   const tier = (detail: Detail) => {
     const parts: Model = []
     const drawn = surroundings(parts, detail, true)
-    const mesh = layer(parts, true)
+    let mesh: T.Object3D = layer(parts, true)
+    // As the rest of the island is: in patches, of which a view draws those in sight, and of each what is wide enough for it.
+    if (pieces && detail !== 'far, plain') {
+      const whole = mesh as T.Mesh
+      const patches = byFinish(whole).map((one) => patched(one))
+      mesh = new T.Group().add(...patches, ...whole.children)
+      cut.push({ of: mesh, parts: patches })
+    }
     if (detail !== 'far, plain') mesh.add(skirts(drawn.map((d) => d.building)))
     group.add(mesh)
     return mesh
@@ -547,22 +556,42 @@ export function surroundMesh() {
   // Each crown stands where the lidar found it, as tall and as wide. The street's own trees are the survey's.
   const trees = flora(canopy ? grove(canopy) : [])
   group.add(trees.group)
-  let full: T.Mesh | undefined, plain: T.Mesh | undefined
+  let full: T.Object3D | undefined, plain: T.Object3D | undefined
   return {
     group,
     /** How many buildings stand around the Village. */
     count: around.length,
+    /** The patches in use, whose shadows the scene may limit to its view (patches.ts). */
+    get patches(): T.Object3D[] {
+      return group.visible ? cut.flatMap(({ of, parts }) => (of.visible ? parts : [])) : []
+    },
     detail(close: boolean, fine = close, centre = new T.Vector3(), reach = Infinity, only: boolean | 'street' | Air = false, frame?: Frame) {
       if (close) full ??= tier('far, full')
       else plain ??= tier('far, plain')
       if (full) full.visible = close
       if (plain) plain.visible = !close
-      return trees.detail(fine, centre, reach, only, frame)
+      let changed = false
+      for (const { of, parts } of cut) if (of.visible) for (const p of parts) if ((p.userData.thin as (sharp: number) => boolean)(frame?.sharp ?? Infinity)) changed = true
+      return trees.detail(fine, centre, reach, only, frame) || changed
     },
     /** Every form of tree is sent to the card from the first frame (flora.ts, `steady`). */
     steady: () => trees.steady(),
     dispose: () => trees.dispose(),
   }
+}
+/** A mesh of several finishes as one mesh for each of them. */
+function byFinish(mesh: T.Mesh): T.Mesh[] {
+  const { groups, attributes } = mesh.geometry
+  const finishes = mesh.material as T.Material[]
+  return groups.filter(({ count }) => count).map(({ start, count, materialIndex }) => {
+    const geometry = new T.BufferGeometry()
+    for (const [name, a] of Object.entries(attributes) as [string, T.BufferAttribute][])
+      geometry.setAttribute(name, new T.BufferAttribute((a.array as T.TypedArray).slice(start * a.itemSize, (start + count) * a.itemSize), a.itemSize, a.normalized))
+    const one = new T.Mesh(geometry, finishes[materialIndex ?? 0])
+    one.castShadow = mesh.castShadow
+    one.receiveShadow = mesh.receiveShadow
+    return one
+  })
 }
 /** The side of the squares the island is drawn in, in metres. */
 export const square = 400
