@@ -3,13 +3,13 @@ import { local, type AtlasData } from '../geo'
 import { buildings, type Drawn } from './fronts'
 import { record } from './record'
 import { appearance, furnished, signed } from './looks'
-import { walls } from './outline'
+import { walls, type XY } from './outline'
 import { depthAt, present } from '../../content/village'
 import { surveyed } from '../../content/streetscape'
 import { canopy, surroundings as around, type SceneBuilding } from '../../content/scene'
 import { promenade } from './promenade'
 import { grade, island, selection, standing, surroundings, type Detail } from './surround'
-import { chance, flora, grove, type Frame, type Plant } from '../flora'
+import { chance, flora, framed, grove, type Frame, type Plant } from '../flora'
 import { scaleFigures } from './ground'
 import { Tools, finishOf, stuffs, type Finish, type Model, type Letters, type Part } from './parts'
 import { length, street, world, type V } from './route'
@@ -560,7 +560,7 @@ export function islandMesh(buildings: (SceneBuilding & { mapped?: number })[], p
   const group = new T.Group()
   // Nothing is known of these buildings' finishes, so one matt material serves every square.
   const matt = solid(true)
-  type Square = { list: typeof buildings; at: T.Vector3; plain: T.Mesh; full?: T.Mesh; used: number }
+  type Square = { list: typeof buildings; at: T.Vector3; spots: XY[]; plain: T.Mesh; full?: T.Mesh; used: number }
   const lists = new Map<string, typeof buildings>()
   for (const b of buildings) {
     const [x, z] = local(b.ring[0])
@@ -590,7 +590,9 @@ export function islandMesh(buildings: (SceneBuilding & { mapped?: number })[], p
   }
   const squares = [...lists].map(([key, list]): Square => {
     const [i, j] = key.split(':').map(Number)
-    return { list, at: new T.Vector3((i + 0.5) * square, 0, (j + 0.5) * square), plain: draw(list, true), used: 0 }
+    // Where its buildings have their corners, to the nearest 25 m.
+    const spots = new Map(list.flatMap((b) => b.ring).map((p) => local(p).map((v) => Math.round(v / 25) * 25) as XY).map((p) => [p.join(), p]))
+    return { list, at: new T.Vector3((i + 0.5) * square, 0, (j + 0.5) * square), spots: [...spots.values()], plain: draw(list, true), used: 0 }
   })
   let turn = 0
   return {
@@ -616,7 +618,8 @@ export function islandMesh(buildings: (SceneBuilding & { mapped?: number })[], p
      * builds every square the view wants in this one call, for a scene that asks once for a view
      * and not again each frame (the storm replay). `keep` holds every square that has been built,
      * rather than letting the longest out of view go: a scene that counts what it holds on the
-     * card needs that count to stand still once every square has been seen.
+     * card needs that count to stand still once every square has been seen. With `frame`, what the view shows of the
+     * ground round `target`, that decides and not `reach`: a square is wanted when one of its buildings can be seen.
      */
     /** Marks the roof squares a close view wants, without building them yet. A flight that
      * jumps between frames can otherwise pass a square without ever asking for it. */
@@ -628,15 +631,17 @@ export function islandMesh(buildings: (SceneBuilding & { mapped?: number })[], p
         if (away < reach + square * 0.71) s.used = turn
       }
     },
-    detail(close: boolean, target: T.Vector3, reach: number, all = false, keep = false) {
+    detail(close: boolean, target: T.Vector3, reach: number, all = false, keep = false, frame?: Frame) {
       turn++
+      const shown = (s: Square) =>
+        close && (frame ? s.spots.some(([x, z]) => framed(frame, x - target.x, z - target.z, 40)) : Math.hypot(s.at.x - target.x, s.at.z - target.z) < reach + square * 0.71)
       let next: Square | undefined,
         nearest = Infinity,
         waiting = 0
       const wanted: Square[] = []
       for (const s of squares) {
         const away = Math.hypot(s.at.x - target.x, s.at.z - target.z)
-        const near = close && away < reach + square * 0.71
+        const near = shown(s)
         if (near) s.used = turn
         // A square once wanted is still built when `keep` is set, even if the camera has
         // already left: otherwise a slow tour can leave roofs unbuilt until a later pass.
@@ -652,7 +657,7 @@ export function islandMesh(buildings: (SceneBuilding & { mapped?: number })[], p
         s.plain.visible = !near || !s.full
       }
       for (const s of all ? wanted : next ? [next] : []) {
-        const near = close && Math.hypot(s.at.x - target.x, s.at.z - target.z) < reach + square * 0.71
+        const near = shown(s)
         s.full = draw(s.list, false)
         // Shown for this frame even if the camera has left, so the card uploads the geometry
         // now. The next call hides it again when the square is out of the close view.

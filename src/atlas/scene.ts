@@ -139,7 +139,9 @@ export function start(
   let level = quality.settings
   /** True once the card has finished a frame. */
   let landed = false,
-    readied = 0
+    readied = 0,
+    // Whether the island's houses and ground have been on the screen. The first picture of them is the one for a view from afar.
+    seenPlain = false
   /** What is shown of the scene, for the renderer to make shaders ready for: it would do so for all that is hidden as well. */
   const insight = { traverse: (each: (o: T.Object3D) => void) => scene.traverseVisible(each), traverseVisible() {} }
   // The first picture is drawn without the atlas's surfaces: their shader is compiled after that picture, not in front of it.
@@ -155,7 +157,10 @@ export function start(
     // The first frame is drawn plain, and the next adds the surfaces, the leaves of the crowns and the shading of
     // the street's corners: their shaders are not compiled in front of the first picture.
     if (first) bared(false)
-    if (first && view) request()
+    // So do the roofs of the houses and the fine ground: they are made after the island has been seen, not in front of it.
+    const next = !seenPlain && !!isle
+    if (next) seenPlain = true
+    if ((first || next) && view) request()
     const cost = pace.recent().at(-1)
     const was = level
     if (cost !== undefined) quality.sample(cost)
@@ -682,7 +687,7 @@ export function start(
     const fine = level.leaves && landed && light.map.lamps < 0.45 && (!!walk || camera.zoom >= leafy)
     if (around.group.visible && around.detail(!walk && camera.zoom >= 3, fine, walk ? walker.camera.position : target, walk ? 240 : span, walk ? 'street' : true, frame)) fresh = true
     // The island's roofs are built a square a frame: while some wait, another frame is asked for.
-    if (isle?.group.visible && isle.detail(!walk && camera.zoom >= 3, target, span)) {
+    if (isle?.group.visible && isle.detail(seenPlain && !walk && camera.zoom >= 3, target, span, false, false, frame)) {
       fresh = true
       request()
     }
@@ -690,7 +695,7 @@ export function start(
     const about = walk ? { across: walker.reach + 20, deep: walker.reach + 20, bearing: 0, tilt: 0 } : camera.zoom >= 5 ? frame : undefined
     const eye = walk ? walker.camera.position : target
     // Fences and pool cages are drawn once they are wider than a hair, and each square of ground is made when the view first reaches it.
-    if (town.visible && yard?.detail(!!walk || camera.zoom >= 5, frame?.sharp, about ?? frame, eye)) fresh = true
+    if (town.visible && yard?.detail(!!walk || (seenPlain && camera.zoom >= 5), seenPlain || walk ? frame?.sharp : 0, about ?? frame, eye)) fresh = true
     if (yard?.waiting) request()
     if (lines?.detail(!!walk || camera.zoom >= 5, about, eye)) fresh = true
     // The piles of a dock are hairs until the map is near enough for a dock to be more than a line.

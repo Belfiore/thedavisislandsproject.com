@@ -11,6 +11,7 @@ import { street } from '../src/atlas/street/route'
 import type { Face, Model } from '../src/atlas/street/parts'
 import { chosen, grade, inScope, island, levels as steps, outline, replaced, selection, type XY } from '../src/atlas/street/surround'
 import { islandMesh, selectedMesh, square } from '../src/atlas/street/mesh'
+import { framed, type Frame } from '../src/atlas/flora'
 import { surveyed } from '../src/content/streetscape'
 import { present } from '../src/content/village'
 import { sceneBuilding, sceneBuildings } from '../src/content/scene'
@@ -381,6 +382,23 @@ test('the island is drawn in squares, with roofs only on those in a close view',
   assert.equal(plain.filter((mesh) => mesh.visible).length, isle.squares - near.length)
   isle.detail(false, target, 150)
   assert.deepEqual(isle.pick, plain)
+  // Told what the view shows, it leaves out the squares that have no building in it, and none that have.
+  const frame: Frame = { across: 60, deep: 90, bearing: 40, tilt: 50, sharp: 11 }
+  let spared = 0
+  for (const b of islandBuildings.filter((_, i) => i % 150 === 0)) {
+    const [u, v] = local(b.ring[0])
+    const about = new T.Vector3(u, 0, v)
+    isle.detail(true, about, 110, true)
+    const round = isle.pick.filter((mesh) => !plain.includes(mesh)).length
+    isle.detail(true, about, 110, true, false, frame)
+    const roofed = isle.pick.filter((mesh) => !plain.includes(mesh))
+    spared += round - roofed.length
+    const seen = new Set(roofed.flatMap((mesh) => [...(mesh.userData.ids as number[])]))
+    for (const one of islandBuildings)
+      if (one.mapped && one.ring.some((p) => framed(frame, local(p)[0] - u, local(p)[1] - v, 24))) assert.ok(seen.has(one.mapped), `${one.id} is in view and has no roof`)
+  }
+  assert.ok(spared > 0, `${spared} squares spared`)
+  isle.detail(false, target, 150)
   // A long tour never keeps more than sixteen squares twice over, beyond those in view.
   for (const b of islandBuildings.filter((_, i) => i % 25 === 0)) {
     const [u, v] = local(b.ring[0])
