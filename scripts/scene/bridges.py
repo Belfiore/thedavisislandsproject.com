@@ -523,6 +523,17 @@ class Side:
                     setattr(self, name, np.where(span & (np.isnan(now) | (np.abs(v) > np.abs(now))), v, now))
                 self.walled |= span
         self.edge = np.where(self.walled, self.outer, self.kerb)
+        # Where a road opens at its foot faster than a kerb can be followed from station to station, its lines are the ones
+        # read on the photograph.
+        for name, table in read.get('photo', {}).items():
+            span = (s >= table[0][0]) & (s <= table[-1][0])
+            seen = np.interp(s, *np.array(table).T)
+            if name == 'edge':
+                self.edge = np.where(span, seen, self.edge)
+                self.outer, self.inner = np.where(span, seen, self.outer), np.where(span, seen - side * 0.35, self.inner)
+            else:
+                self.kerb = np.where(span, seen, self.kerb)
+                self.edge = np.where(span & ~self.walled, seen, self.edge)
         self.walk_level = level(np.where(self.walled, self.inner - side * 0.35, self.kerb + side * 0.6))
 
 
@@ -731,10 +742,18 @@ def block(name, outline, source):
     color = roof_color(outline)
     record = {
         'id': name, 'ground_navd88': r2(ground), 'height': round(tallest, 1), 'color': color,
-        'blocks': [{'ring': C.lonlat(np.array(g.exterior.coords)[:-1]), 'top': round(h, 1)} for h, g in parts],
+        'blocks': [{'ring': C.lonlat(np.array(g.exterior.coords)[:-1]), 'top': round(h, 1), 'color': roof_color(alone(g, h, parts)) or color} for h, g in parts],
         'outline': source,
     }
     return told(record, LIDAR, 'measured')
+
+
+def alone(shape, height, parts):
+    """What shows of one level of a building from above: without the higher ones on it."""
+    from shapely.ops import unary_union
+
+    left = shape.difference(unary_union([g for h, g in parts if h > height + 0.5]))
+    return left if left.area > 6 else shape
 
 
 def roof_color(outline):
@@ -753,8 +772,12 @@ def roof_color(outline):
     return '#%02x%02x%02x' % tuple(int(v) for v in np.median(lit, axis=0))
 
 
+ONE_BUILDING = {'city-697444': ('city-697443', [(-641, -1833, -634, -1820), (-617.6, -1833, -615.9, -1817.5), (-632.5, -1849, -624, -1838.8)])}
+
+
 def massing():
-    from shapely.geometry import LineString
+    from shapely.geometry import LineString, Polygon, box
+    from shapely.ops import unary_union
 
     north, south = Track(chain(NORTHBOUND)), Track(chain(SOUTHBOUND))
     line = LineString(north.p[::8]).union(LineString(south.p[::8]))
@@ -764,7 +787,13 @@ def massing():
         return np.isfinite(d) and d > 0
 
     found, missed = [], []
-    for name, (outline, source) in sorted(outlines(line, 150, inland).items()):
+    known = outlines(line, 150, inland)
+    # Two outlines on the map that are one building on the photograph, joined on both sides of a light well.
+    for name, (other, between) in ONE_BUILDING.items():
+        if name in known and other in known:
+            whole = unary_union([known[name][0], known.pop(other)[0]] + [box(*b) for b in between]).buffer(0.3, join_style='mitre').buffer(-0.3, join_style='mitre')
+            known[name] = (Polygon(whole.exterior), known[name][1])
+    for name, (outline, source) in sorted(known.items()):
         b = block(name, outline, source)
         (found if b else missed).append(b or name)
     return found, missed
@@ -812,6 +841,13 @@ def upright(a, base, x, z, reach):
     return best[1:] if best else None
 
 
+# Lamps the lidar does not show at the City's place for them, with where the photograph has the foot of the post; and those of
+# which it has neither post nor shadow, in the middle of a road or on the open brick of the parking court. The City's place
+# stands for the rest, under trees.
+LAMPS_SEEN = {21777: (-130.8, -2155.4), 22093: (-172, -2134.6), 22221: (-196, -2035.5), 22382: (-230.6, -1994.5), 22587: (-264.3, -1958.4), 23121: (-374.5, -1850.6), 24090: (-602.4, -1773.6), 24396: (-709, -1722.9), 24404: (-711.2, -1685.8), 24495: (-745.2, -1699.9)}
+LAMPS_GONE = {21934, 22010, 22066, 22088, 22878, 24080, 24155, 24219, 24239}
+
+
 def lamp(head, poles):
     """A street lamp. The City's record says that there is one and of what kind, but can lie several
     metres off, so its post is the slender upright the lidar shows nearest the utility's record of a
@@ -831,7 +867,13 @@ def lamp(head, poles):
         record['pole'] = known[3].split(',')[0].split('(')[0].strip()
         record['pole_id'] = f'city-pole-{known[2]}'
     post = (upright(a, base, *known[:2], 2.5) if known else None) or upright(a, base, hx, hz, 8.5)
+    if not post and number in LAMPS_SEEN:
+        x, z = LAMPS_SEEN[number]
+        record |= {'at': C.lonlat([(x, z)])[0], 'base_navd88': r2(base), '_at': (x, z)}
+        return told(record, AERIAL, 'measured')
     if not post:
+        if number in LAMPS_GONE:
+            return None
         x, z = known[:2] if known else (hx, hz)
         record |= {'at': C.lonlat([(x, z)])[0], 'base_navd88': r2(base), '_at': (x, z)}
         return told(record, 'city-lights', 'estimated')
@@ -1040,7 +1082,7 @@ BRIDGES = [
         'track': [1029096353, 1029096352, 10980393, 29024668, 147293746, 106945323, 83743889], 'ways': [10980393, 29024668, 147293746, 106945323], 'whole': 573.70, 'reach': (20, 573), 'deck': (85.8, 490.9), 'water': [(155, 488)], 'channel': (311.6, 332.4, 'The middle span of the water. Which span the city code means is not known.'), 'depth': (1.45, LIDAR, 'measured', 'From the road at the kerb down to the tops of the pier caps, which show at several piers.'), 'supports': [(85, 150, 'cap'), (150, 492, 'piles')], 'slabs': (78.6, 498.5), 'lanes': 2,
         'left': {'kerb': [(20, -8.0), (33, -6.5), (38, -4.3), (45, -4.0), (66, -5.0), (80, -5.0), (92, -4.5), (105, -3.7), (117, -3.4), (145, -3.4), (190, -3.6), (228, -3.8), (250, -4.0), (265, -4.8), (275, -5.2), (380, -5.3), (390, -5.9), (400, -7.0), (412, -8.5), (413.6, -3.2), (440, -3.4), (470, -3.5), (490, -3.6), (506, -3.8), (527, -3.6), (550, -4.0), (573, -4.2)],
                  'walls': [[(66, -5.5), (80, -5.6), (92, -5.0), (105, -4.2), (117, -3.9), (145, -4.0), (165, -4.1), (190, -4.2), (228, -4.4), (250, -4.5), (265, -5.3), (275, -5.8), (290, -5.9), (380, -5.9), (390, -6.6), (400, -7.7), (412, -9.4)], [(413.6, -3.8), (440, -4.1), (470, -4.1), (490, -4.2), (498, -4.1)]]},
-        'right': {'kerb': [(45, 9.0), (50, 7.8), (60, 7.2), (75, 6.8), (84, 6.7), (95, 5.3), (108, 4.6), (120, 4.5), (145, 4.5), (186, 4.2), (228.6, 4.0), (231, 9.6), (240, 8.8), (250, 7.6), (260, 6.6), (275, 6.2), (340, 6.2), (380, 6.1), (391, 5.8), (415, 4.9), (440, 4.2), (455, 4.0), (490, 4.1), (505, 4.0), (520, 3.8), (540, 3.8), (573, 4.0)],
+        'right': {'photo': {'kerb': [(17, 4.0), (45, 4.0), (46.2, 7.8), (50, 7.5), (58, 7.2), (66, 6.6), (69, 6.3)]}, 'kerb': [(20, 4.0), (45, 4.0), (46.2, 8.9), (50, 7.8), (60, 7.2), (75, 6.8), (84, 6.7), (95, 5.3), (108, 4.6), (120, 4.5), (145, 4.5), (186, 4.2), (228.6, 4.0), (231, 9.6), (240, 8.8), (250, 7.6), (260, 6.6), (275, 6.2), (340, 6.2), (380, 6.1), (391, 5.8), (415, 4.9), (440, 4.2), (455, 4.0), (490, 4.1), (505, 4.0), (520, 3.8), (540, 3.8), (573, 4.0)],
                   'walls': [[(48, 8.4), (60, 7.6), (75, 7.2), (85, 7.1), (95, 5.8), (108, 5.2), (120, 5.1), (145, 5.1), (165, 4.9), (186, 4.9), (210, 4.7), (228.6, 4.7)], [(231, 10.3), (240, 9.4), (250, 8.2), (260, 7.3), (265, 7.0), (275, 6.8), (340, 6.8), (380, 6.7), (391, 6.4), (415, 5.5), (440, 4.9), (455, 4.6), (472, 4.7), (490, 4.8), (505, 4.5), (520, 4.3)]]},
         'joints': [(87.4, 84.2), (103.3, 99.8), (117.7, 116.3), (130.6, 129.1), (145.6, 143.0), (164.7, 164.7), (186.2, 186.2), (207.5, 207.5), (226.7, 229.5), (248.6, 249.8), (269.8, 270.2), (290.8, 290.8), (311.6, 311.6), (332.4, 332.4), (353.2, 353.0), (374.0, 374.0), (394.3, 394.7), (414.7, 414.7), (433.7, 433.8), (452.0, 452.6), (470.7, 472.2), (489.8, 492.0)],
         'caps': [117.0, 129.9, 144.3, 164.7, 186.2, 207.5, 228.1, 249.2, 270.0, 290.8, 311.6, 332.4, 353.1, 374.0, 394.5, 433.7, 452.3, 471.4],
@@ -1083,8 +1125,8 @@ BRIDGES = [
     {
         'id': 'bridge-north-ramp-bayshore', 'name': 'Off ramp to Bayshore Boulevard', 'kind': 'ramp', 'oneway': 'to-mainland', 'joins': 'bridge-north', 'crosses': 'the bay',
         'track': [27495536, 27495523, 27495518], 'ways': [27495536, 27495523, 27495518], 'whole': 133.63, 'reach': (17, 133), 'deck': (17, 97), 'water': [(17, 82)], 'depth': (0.9, LIDAR, 'measured', 'From the road at the kerb down to the tops of the piers, which show at three of them.'), 'supports': [(17, 98, 'wall')], 'slabs': (17, 104), 'lanes': 1,
-        'left': {'kerb': [(17, -2.6), (40, -2.4), (58, -1.9), (70, -2.4), (95, -2.9), (110, -3.2), (118, -3.1), (123, -5.0)], 'walls': [[(58, -2.2), (70, -2.9), (95, -3.2)]]},
-        'right': {'kerb': [(17, 2.2), (40, 2.2), (60, 1.9), (80, 1.7), (100, 1.7), (113, 1.7), (125, 1.3), (131, 3.5)], 'walls': [[(20, 5.0), (40, 4.8), (60, 4.7), (80, 4.5), (97, 4.3)]], 'rails': [[(100, 4.3), (113, 4.0), (120, 4.6), (127, 6.0), (131, 7.6)]], 'walks': [(17, 131)]},
+        'left': {'kerb': [(17, -2.6), (40, -2.4), (58, -1.8), (66, -1.8), (73, -2.0), (81, -2.1), (89, -2.6), (95, -2.6), (106, -3.7), (112, -3.3), (117, -3.2), (121, -3.7), (123, -5.2)], 'photo': {'kerb': [(93, -3.3), (96, -4.2), (99, -4.2), (106, -3.8), (112, -3.3), (117, -3.2), (121, -3.7), (122.5, -5.2), (125, -6.8), (133, -7)]}, 'walls': [[(58, -2.1), (66, -2.1), (73, -2.3), (81, -2.4), (89, -2.9), (95, -2.9)]]},
+        'right': {'kerb': [(17, 2.2), (40, 2.2), (60, 1.9), (80, 1.7), (100, 1.7), (115, 1.8), (119, 1.55), (123, 1.25), (125.7, 1.4), (128.4, 2.5), (130.7, 5.5), (133, 8.5)], 'photo': {'kerb': [(112, 1.9), (115, 1.8), (119, 1.55), (123, 1.25), (125.7, 1.4), (128.4, 2.5), (130.7, 5.5), (133, 8.5)], 'edge': [(112, 5.0), (113, 5.0), (118, 5.3), (122, 5.9), (126, 6.8), (129.5, 8.4), (132.6, 11.4)]}, 'walls': [[(20, 5.0), (40, 4.8), (60, 4.7), (80, 4.5), (97, 4.3)]], 'rails': [[(100, 4.3), (107.5, 4.3), (113, 4.5), (118, 5.0), (122, 5.7), (126, 6.6), (129.5, 8.2), (132.6, 11.3)]], 'walks': [(17, 133)]},
         'joints': [(24.8, 24.8), (37.0, 37.0), (45.0, 45.0), (53.0, 53.0), (72.0, 72.0), (88.0, 88.0)], 'caps': [24.8, 37.0, 45.0, 53.0], 'lines': [], 'signs': [], 'cushions': [], 'crossings': [(112.8, -3.1, 1.6, 3.3, 'ladder')],
     },
     {
@@ -1263,6 +1305,13 @@ def span_of(b, side, run_, name='walls'):
     ok = span & np.isfinite(inner)
     if ok.sum() < 4:
         return None
+    edge = b['read'][side].get('photo', {}).get('edge')
+    if edge:
+        # Where it swings out faster than the lidar's cross sections follow, its line is the photograph's, and its width its own.
+        here, broad = span & (surface.s >= edge[0][0]) & (surface.s <= edge[-1][0]), float(np.median(np.abs(outer - inner)[ok]))
+        outer = np.where(here, np.interp(surface.s, *np.array(edge).T), outer)
+        inner, top = np.where(here, outer - k * broad, inner), np.where(here & ~ok, np.median(top[ok]), top)
+        ok |= here
     s = np.unique(np.r_[np.arange(a, z, EVERY), z])
     face = np.interp(s, surface.s[ok], gaussian_filter1d(median_filter(inner[ok], 5, mode='nearest'), 1.0, mode='nearest'))
     back = np.interp(s, surface.s[ok], gaussian_filter1d(median_filter(outer[ok], 5, mode='nearest'), 1.0, mode='nearest'))
@@ -1606,6 +1655,8 @@ EDGE = [
     ('pipe rail', [('west', 609.9, 647.0, 1.5)]),
     ('balustrade', [[(-384.6, -1843.0), (-380.0, -1844.2), (-375.0, -1844.6), (-371.3, -1844.7)]]),
     ('balustrade', [('east', 4, 18, 1.4)]), ('balustrade', [('east', 20.5, 73, 1.4)]), ('balustrade', [('east', 75, 131.2, 1.4)]),
+    ('balustrade', [[(-184.0, -2031.2), (-171.9, -2019.6)]]), ('balustrade', [[(-171.0, -2020.1), (-163.0, -2028.4)]]), ('balustrade', [[(-162.0, -2030.3), (-154.0, -2038.6)]]),
+    ('balustrade', [[(-153.0, -2039.8), (-159.9, -2046.2)]]), ('balustrade', [[(-161.0, -2047.6), (-169.6, -2057.6)]]),
     ('balustrade', [('east', 133.3, 195, 1.4)]), ('balustrade', [('east', 197, 258, 1.4)]), ('balustrade', [('east', 291.5, 414, 1.4)]),
 ]
 GATES = [('east', 18, 20.5), ('east', 73, 75), ('east', 131.2, 133.3), ('east', 195, 197)]
@@ -1811,9 +1862,11 @@ def tree_record(found, kind, named, species=None):
 
 
 def bayshore_trees(tracks, buildings):
-    """The trees along the boulevard: the ones read in the photograph, then the City's inventory,
-    then any other crown the lidar shows within 45 m of it."""
+    """The trees of the landing: the ones read in the photograph along the boulevard, then the City's
+    inventory, then any other crown the lidar shows on the ground that is drawn (landing.py)."""
+    from landing import INLAND
     from shapely import contains_xy
+    from shapely.geometry import LineString
     from shapely.ops import unary_union
 
     out, taken = [], []
@@ -1834,14 +1887,39 @@ def bayshore_trees(tracks, buildings):
         if min(np.nanmin(np.r_[np.abs(t.of(np.array([x]), np.array([z]), 60)[1]), 99]) for t in tracks.values()) < 60:
             add(crown(x, z, 3.5), KINDS.get(common, 'broadleaf'), 'city-trees', common)
     roofs = unary_union([g for g in buildings]).buffer(1.0)
-    for x, z in peaks(tracks['south'], 46, roofs, contains_xy):
-        add(crown(x, z, 1.5), 'broadleaf', None)
+    edge = LineString(INLAND)
+    # How far the ground runs inland of the boulevard, and a crown's width short of its end.
+    track = tracks['south']
+    for x, z in peaks(track, 330, roofs, contains_xy):
+        found = crown(x, z, 1.5)
+        # A crown a metre or two across is a pole's arm, a wire or a thing on a roof. The next size up is one of those or a
+        # small palm, which the photograph tells apart by its green.
+        if not found or found['radius'] < 2 or (found['radius'] < 3 and not green(found)):
+            continue
+        # Within the ground: the way from the crown to the boulevard does not cross its inland edge.
+        p = np.array([found['x'], found['z']])
+        s, d = (float(v[0]) for v in track.of(*(np.array([v]) for v in p), 340))
+        if np.isfinite(d) and found['z'] > INLAND[-1][1] + 1.5 and edge.distance(LineString([p, track.at(s, 0)[0]])) > 3:
+            # Leaves only in the upper half, on a narrow crown: a palm. Most that stand here are cabbage palms.
+            palm = found['radius'] <= 3 and found['height'] > 4 and found['base'] >= 0.45 * found['height'] and green(found)
+            if palm:
+                found['radius'] = min(found['radius'], PALMS['sabal'])
+            add(found, 'sabal' if palm else 'broadleaf', None)
     return out
+
+
+def green(found):
+    """Whether the photograph shows leaves in the middle of a crown."""
+    x, z = found['x'], found['z']
+    r = photograph(x - 1.6, z - 1.6, x + 1.6, z + 1.6).reshape(-1, 3).astype(float)
+    r = r[r.sum(axis=1) > 0]
+    return len(r) > 50 and float(np.mean((r[:, 1] - r[:, 2]) / (r.mean(axis=1) + 1) > 0.16)) > 0.35
 
 
 def peaks(track, far, roofs, contains_xy, cell=0.5):
     """Tops of the canopy beside a track: the highest cell within a reach that grows with height."""
     from scipy.ndimage import gaussian_filter, maximum_filter
+    from trees import is_wire
 
     lo, hi = track.p.min(axis=0) - far, track.p.max(axis=0) + far
     found = []
@@ -1857,6 +1935,10 @@ def peaks(track, far, roofs, contains_xy, cell=0.5):
             ground[index[0][low], index[1][low]] = a['y'][low]
             coarse = np.nanmedian(ground)
             leaf = np.isin(a['c'], (1, 3, 4, 5))
+            over = a['y'] - coarse
+            high = np.flatnonzero(leaf & (over > 4) & (over < 28))
+            if len(high):
+                leaf[high[is_wire(a['x'][high] - x0 + 10, a['z'][high] - z0 + 10, over[high])]] = False
             top = np.zeros((n, n))
             np.maximum.at(top, (index[0][leaf], index[1][leaf]), a['y'][leaf] - coarse)
             many = np.zeros((n, n))

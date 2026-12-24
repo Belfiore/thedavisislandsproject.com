@@ -83,7 +83,7 @@ export type Bayshore = {
   signals: { kind: string; at: Plan; base: number; height: number; line: Plan | null }[]
   lamps: { id: string; at: Plan; base: number; height: number; head: Plan | null; wood: boolean; sure: string }[]
   /** The buildings behind the boulevard, as plain blocks: the tops are over their own ground. */
-  massing: { id: string; base: number; color: string; blocks: { ring: Plan; top: number }[] }[]
+  massing: { id: string; base: number; color: string; blocks: { ring: Plan; top: number; /** Of its roof, where it is not the building's. */ color?: string }[] }[]
   trees: { at: Plan; base: number; height: number; radius: number; /** The height of the lowest leaves. */ leaves: number; kind: string }[]
 }
 /** The ground of the landing. */
@@ -98,6 +98,9 @@ export type Landing = {
   paved: { surface: 'asphalt' | 'concrete' | 'brick'; color: string; ring: Plan; holes?: Plan[] }[]
   /** The strip of concrete by the water at the foot of the balustrade. */
   ledges: { y: number; ring: Plan }[]
+  /** White paint off the boulevard, and the crossings there. */
+  paint: Paint[]
+  crossings: { line: Plan; width: number }[]
 }
 /** A stretch of carriageway driven one way, from its first point to its last. */
 export type Stretch = { id: string; /** The junctions at its ends: one with a comma in it is a point of the atlas's own streets (life/roads.ts), "longitude,latitude" to seven places. */ from: string; to: string; deck?: string; kind: 'tertiary' | 'unclassified'; line: [x: number, y: number, z: number][] }

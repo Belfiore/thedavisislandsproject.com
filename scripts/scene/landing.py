@@ -107,18 +107,20 @@ PAVED = [
         {'less': [area((-466, -1994.5), (-465.8, -1976.5), (-458.5, -1981.5), (-450.5, -1984.2), (-450.5, -1993.8), (-458, -1994.8))]}),
     ('South Plant Avenue', 'street', 'concrete', [area((-480.2, -2012), (-480.2, -1868), (-476, -1866), (-471, -1885), (-469, -1903.6), (-467.8, -1904), (-465.6, -1962), (-465.5, -2012))], {}),
     ('South Plant Avenue, the brick part', 'street', 'brick', [area((-480.2, -2100), (-480.2, -2012), (-466.8, -2012), (-466.8, -2100))], {}),
-    ('South Hyde Park Avenue', 'street', 'asphalt', [area((-594, -1995), (-594, -1874), (-597.5, -1868), (-597, -1855.8), (-577, -1855.8), (-578, -1868), (-580.5, -1874), (-580.5, -1995))], {}),
+    ('South Hyde Park Avenue', 'street', 'asphalt', [area((-594, -1995), (-594, -1874), (-597.5, -1868), (-597, -1859.2), (-593.2, -1857.5), (-592.2, -1855.8), (-592.2, -1842), (-584.1, -1842), (-583.7, -1850.7), (-581.8, -1853.2), (-577, -1855.8), (-578, -1868), (-580.5, -1874), (-580.5, -1995))], {}),
     ('West de Leon Street', 'street', 'asphalt', [area(
         (-870, -1870), (-700, -1870), (-690, -1869.5), (-583, -1868), (-515, -1867.9), (-505, -1867.7), (-501.4, -1866.1), (-497.9, -1863.2), (-493.6, -1861.6), (-489.3, -1861.6), (-485, -1863.2), (-482.5, -1866.4), (-480.4, -1872), (-479.4, -1876), (-476, -1869), (-479.6, -1863.6), (-479.6, -1856.8),
-        (-514.5, -1856.8), (-515, -1855.8), (-583, -1855.8), (-594, -1850), (-603, -1850.5), (-612, -1856), (-620, -1857), (-690, -1856.5), (-700, -1858.5), (-870, -1858.5))], {}),
+        (-514.5, -1856.8), (-515, -1855.8), (-583, -1855.8), (-592.2, -1855.8), (-593.2, -1857.5), (-597, -1859.2), (-604.6, -1858.9), (-608, -1857.5), (-612, -1856), (-620, -1857), (-690, -1856.5), (-700, -1858.5), (-870, -1858.5))], {}),
+    # The way onto the south bridge from the west is of the bridge's own concrete, and passes a small green corner.
+    ('West de Leon Street, the way onto the south bridge', 'street', 'concrete', [area((-614, -1857.2), (-611.6, -1856.1), (-606.2, -1853.2), (-602.1, -1850.1), (-598.6, -1845.6), (-597.2, -1840.8), (-591.6, -1840.8), (-592.2, -1846.3), (-595.8, -1851.7), (-598.9, -1854.8), (-604.6, -1858.9), (-608, -1858.6))], {}),
     ('South Cedar Avenue', 'street', 'brick', [lane(8, (-680, -1965), (-680, -1869))], {}),
     ('South Magnolia Avenue north of West Swann Avenue', 'street', 'brick', [area((-778.5, -1859), (-778.5, -1715), (-767, -1715), (-767, -1859))], {}),
     ('South Magnolia Avenue north of West de Leon Street', 'street', 'asphalt', [lane(11.5, (-771.2, -1905), (-771.2, -1869))], {}),
     ('West Bay Street', 'street', 'brick', [
-        area((-985, -1780.5), (-690, -1780.5), (-640, -1780.8), (-637.5, -1781.4), (-620, -1782.4), (-600, -1783), (-582.5, -1783.6), (-565, -1784.6), (-548, -1786.9), (-534, -1789), (-530, -1782), (-545, -1779.2), (-564, -1772.6), (-565.4, -1778.4), (-580, -1776), (-590.6, -1775.6), (-602, -1772.5), (-620, -1771.5), (-650, -1771), (-690, -1771), (-690, -1772), (-985, -1772)),
+        area((-985, -1780.5), (-690, -1780.5), (-640, -1780.8), (-637.5, -1781.4), (-620, -1782.4), (-600, -1783), (-582.5, -1783.6), (-565, -1784.4), (-548, -1785.4), (-534, -1787.1), (-530, -1782), (-545, -1779.2), (-564, -1772.6), (-565.4, -1778.4), (-580, -1776), (-590.6, -1775.6), (-602, -1772.5), (-620, -1771.5), (-650, -1771), (-690, -1771), (-690, -1772), (-985, -1772)),
         area((-608, -1777), (-592, -1777), (-591.6, -1771.3), (-590.3, -1767.5), (-589.4, -1764), (-586, -1760), (-598, -1758), (-597, -1764), (-596.1, -1767.5), (-596.9, -1770), (-600, -1772.4), (-608, -1773))], {}),
     ('West Swann Avenue', 'street', 'asphalt', [area(
-        (-1010, -1696.3), (-787, -1696.3), (-778.5, -1697.6), (-778.5, -1718), (-767, -1718), (-767, -1700), (-764.4, -1692.8), (-759.4, -1689.8), (-752, -1688), (-768, -1670), (-774.5, -1673.5), (-775, -1677), (-778, -1681), (-785, -1684), (-790, -1685), (-1010, -1685.5))], {}),
+        (-1010, -1696.3), (-787, -1696.3), (-778.5, -1697.6), (-778.5, -1718), (-767, -1718), (-767, -1700), (-766.9, -1694.4), (-764.4, -1691.6), (-761.2, -1689.6), (-758.4, -1688.9), (-755, -1689.2), (-752, -1688), (-768, -1670), (-774.5, -1673.5), (-775, -1677), (-778, -1681), (-785, -1684), (-790, -1685), (-1010, -1685.5))], {}),
     ('South Magnolia Avenue', 'street', 'concrete', [area((-889, -1688), (-889, -1557), (-891, -1552), (-895, -1548.4), (-897, -1545), (-889, -1545), (-874, -1558), (-877.6, -1563), (-880.5, -1572), (-880.5, -1688))], {}),
     ('West Horatio Street', 'street', 'concrete', [area((-1010, -1547.7), (-890, -1547.7), (-890, -1536), (-895, -1540), (-899, -1541.6), (-1010, -1542))], {}),
     ('street between West Horatio Street and West Swann Avenue', 'street', 'asphalt', [lane(6.8, (-965.4, -1688), (-965.4, -1545))], {'round': 3}),
@@ -200,17 +202,44 @@ PAVED = [
     # Walks.
     ('path beside the turning place', 'walk', 'concrete', [lane(1.6, (-610, -1793.8), (-603.6, -1796.6), (-600.6, -1799.6))], {}),
     ('path in the park by the ramp', 'walk', 'concrete', [lane(1.6, (-389, -1845), (-385.6, -1841), (-379.8, -1833)), lane(1.5, (-425, -1817.4), (-421, -1818), (-400, -1821.8))], {}),
-    ('paths across the lawn by the bay', 'walk', 'concrete', [lane(4, (-815, -1597), (-805.5, -1584)), lane(2, (-677, -1711), (-676, -1713), (-650, -1726), (-643, -1725.5), (-620, -1716.4)), lane(2, (-600, -1743), (-601.7, -1723.5)), lane(2, (-676, -1705), (-671.5, -1692)), lane(2, (-736.5, -1671.5), (-725, -1655.5))], {}),
+    ('paths across the lawn by the bay', 'walk', 'concrete', [lane(4, (-815, -1597), (-805.5, -1584)), lane(2.1, (-675.2, -1706.6), (-675.7, -1711.4), (-674.1, -1712.6), (-660, -1718.6), (-648, -1723.7), (-641.3, -1725.4), (-636, -1723.7), (-627, -1720.4), (-623.4, -1718.9), (-620.4, -1716.2)), area((-622.4, -1717.4), (-618.9, -1718.1), (-612, -1720.6), (-612, -1717.4), (-620.8, -1713.2)), lane(2, (-600, -1743), (-601.7, -1723.5)), lane(2.4, (-675.4, -1702), (-671.7, -1690.6)), lane(2.2, (-680, -1686.3), (-670.8, -1690.7)), lane(2, (-736.5, -1671.5), (-725, -1655.5))], {}),
     ('paths in the park north of the bridge at Platt Street', 'walk', 'concrete', [lane(2.6, (-153, -2300), (-150, -2280), (-146, -2260), (-144, -2245), (-141, -2232), (-138, -2218), (-135.5, -2209), (-131.5, -2199), (-127.5, -2191.5)), lane(2.7, (-131.6, -2290), (-127.7, -2262), (-124.4, -2243), (-121.4, -2226), (-117.8, -2207), (-114.6, -2190))], {}),
     ('walk along the boulevard beyond the carriageways', 'walk', 'concrete', [lane(1.9, (-935.9, -1406), (-935.4, -1415.7), (-934.4, -1433.6), (-933.6, -1445), (-931.8, -1460), (-929.6, -1471.4), (-925.9, -1487.5), (-923.8, -1497.5), (-918, -1510), (-914.4, -1516.2), (-907.5, -1528.7), (-902.5, -1539.8), (-901.8, -1542.4))], {}),
     ('walks beside West Horatio Street', 'walk', 'concrete', [lane(1.6, (-925, -1550.9), (-890, -1550.9)), lane(1.6, (-935, -1537.6), (-901.5, -1537.8))], {}),
     ('walks beside South Magnolia Avenue', 'walk', 'concrete', [lane(1.8, (-891.8, -1686), (-891.8, -1549)), lane(1.8, (-878.2, -1686), (-878.2, -1654)), lane(1.7, (-781.4, -1859), (-781.4, -1780)), lane(1.6, (-858, -1784.6), (-780.6, -1784.6)), lane(1.6, (-846, -1769.3), (-778, -1769.3))], {}),
     ('walk along the boulevard south of West Swann Avenue', 'walk', 'concrete', [lane(1.7, (-877, -1570), (-865, -1583.3), (-837.8, -1613.3), (-807.8, -1646.7), (-795.6, -1659), (-778.9, -1677), (-777, -1682)), area((-838, -1614), (-834, -1617), (-826, -1608), (-830, -1605))], {}),
-    ('walk along the boulevard south of West Bay Street', 'walk', 'concrete', [lane(2, (-763, -1693), (-754, -1699.6), (-750, -1702.6), (-720.5, -1719.6), (-709, -1727), (-697.4, -1733.1), (-691.1, -1736.2), (-680, -1741.2), (-674, -1745.8), (-670.4, -1750.5), (-666.4, -1756.7), (-661.4, -1763.6), (-653.3, -1770.3), (-650, -1773))], {}),
-    ('walk along the boulevard before the hotel', 'walk', 'concrete', [lane(1.8, (-553, -1787.4), (-537.9, -1789.3), (-523.6, -1792.4), (-513.6, -1796.6), (-502.1, -1801.8), (-492.1, -1806.4), (-480.7, -1812.2), (-458, -1824)), lane(1.8, (-517, -1794.5), (-515.7, -1799.3), (-513.6, -1802.1), (-510.7, -1806.4), (-515, -1810.6))], {}),
+    ('walk along the boulevard south of West Bay Street', 'walk', 'concrete', [lane(1.5, (-763.7, -1771), (-763.6, -1695.6)), lane(1.9, (-763.6, -1696), (-761, -1694.6), (-754.6, -1694.2)), lane(2.2, (-766, -1693.2), (-762.4, -1695.7)), lane(2.3, (-753.6, -1691.6), (-754.8, -1695.6), (-754.3, -1698.4), (-752.8, -1701), (-750.4, -1702.5), (-747.2, -1702.9), (-744.4, -1704), (-740, -1707), (-734, -1710.8), (-720.5, -1719.6), (-709, -1727), (-697.4, -1733.1), (-691.1, -1736.2), (-680, -1741.2), (-674, -1745.8), (-670.4, -1750.5), (-666.4, -1756.7), (-661.4, -1763.6), (-653.3, -1770.3), (-650, -1773))], {}),
+    ('walk along the boulevard before the hotel', 'walk', 'concrete', [lane(1.7, (-645, -1783.7), (-610, -1784), (-592, -1784.1), (-572.7, -1784.9), (-563.3, -1785.6), (-543.3, -1786.9), (-536.7, -1788), (-530, -1789.4), (-523.6, -1791.8), (-513.6, -1796.6), (-502.1, -1801.8), (-492.1, -1806.4), (-480.7, -1812.2), (-458, -1824)), lane(1.8, (-517, -1794.5), (-515.7, -1799.3), (-513.6, -1802.1), (-510.7, -1806.4), (-515, -1810.6))], {}),
     ('walk beside South Plant Avenue', 'walk', 'concrete', [lane(2, (-483.2, -2003), (-483.2, -1869)), lane(1.8, (-496, -1959.8), (-479, -1959.8))], {}),
+    ('walks beside West de Leon Street', 'walk', 'concrete', [lane(1.6, (-645, -1870.7), (-596, -1870.7)), lane(1.7, (-577, -1869.4), (-482, -1869.2)), lane(1.6, (-577, -1854.9), (-517, -1854.9)), lane(1.5, (-576, -1855), (-575.5, -1803))], {}),
+    ('path by the balustrade of the park by the ramp', 'walk', 'concrete', [lane(1.3, (-385.2, -1843.6), (-383.6, -1844.8), (-379.5, -1845.6), (-375.3, -1846), (-370.6, -1846))], {}),
     ('walks beside West Beach Place', 'walk', 'concrete', [lane(1.5, (-466, -2043.3), (-348, -2043.3))], {}),
-    ('walk along the boulevard before the condominium', 'walk', 'concrete', [lane(1.8, (-446, -1831), (-440, -1835), (-412.6, -1852), (-390.5, -1867.4), (-349.5, -1908), (-333, -1929), (-332, -1932)), lane(1.6, (-466, -1862), (-443, -1862.4), (-406, -1861.9), (-401, -1862.8), (-394, -1867), (-389.5, -1871))], {}),
+    ('walk along the boulevard before the condominium', 'walk', 'concrete', [lane(1.6, (-466, -1862), (-443, -1862.4), (-406, -1861.9), (-401, -1862.8), (-394, -1867), (-389.5, -1871))], {}),
+]
+
+# Walks that lie right at the kerb of the boulevard. Each runs from the kerb out to where the lawn or the planting begins, read
+# on the photograph unrolled along the carriageway toward downtown: metres along it, and across it (the bay to the right).
+KERBSIDE = [
+    ('walk at the kerb of the boulevard, from West Bay Street to South Plant Avenue', 'left', [(452, -18.3), (470, -17.9), (500, -17.8), (530, -18.4), (560, -18.5), (580, -17.9), (600, -16.2), (615, -14.9), (630, -14.6), (660, -14.9), (700, -14.9)]),
+    ('walk at the kerb of the boulevard, along the open lot', 'left', [(722, -15.9), (780, -15.9), (786, -16.1)]),
+    ('walk at the kerb of the boulevard, before the condominium at Platt Street', 'left', [(797, -16.2), (820, -16.4), (904, -16.3)]),
+    ('walk at the kerb of the boulevard, along the park at Platt Street', 'right', [(908, 6.4), (930, 6.7), (950, 6.3), (1000, 6.2), (1012, 6.2)]),
+]
+
+# White paint off the boulevard, as lines of so many metres' width, and crossings with their width: the parking court at
+# Platt Street and the corner where South Hyde Park Avenue goes over to the bridge. Read from the photograph.
+PAINT = [
+    ('stalls of the parking court', 0.12, [[(-171.4, -2045.4), (-168.9, -2047.9)], [(-169.4, -2043.5), (-166.8, -2046.3)], [(-167.3, -2041.4), (-164.6, -2044.1)], [(-165.2, -2039.3), (-162.4, -2042)], [(-163.2, -2037.2), (-160.6, -2040)],
+        [(-178.2, -2032.4), (-175.2, -2035.2)], [(-177.3, -2030.5), (-173.2, -2033.3)], [(-176, -2028.6), (-171.3, -2031.4)], [(-175.7, -2026), (-169, -2029.5)], [(-173.5, -2024.5), (-167.1, -2027.6)]]),
+    ('ways in and out of the parking court', 0.2, [[(-176.6, -2054.2), (-184.9, -2035.6)], [(-171.9, -2053.9), (-182, -2033.3)], [(-171.9, -2053.9), (-168.9, -2053)], [(-174.4, -2047.8), (-168.9, -2053)], [(-182, -2033.3), (-177.7, -2037.8)], [(-177.7, -2037.8), (-179.5, -2038.8)]]),
+    ('hatching of the parking court', 0.3, [[(-188.4, -2041.2), (-187, -2037.6)], [(-186.5, -2042.9), (-184.7, -2036.2)], [(-184.9, -2042.9), (-183.4, -2039.7)], [(-160.8, -2037.4), (-158.9, -2039.2)], [(-160.2, -2035.8), (-157.2, -2038.8)], [(-159.2, -2034.6), (-156.9, -2036.9)]]),
+    ('stop lines at West de Leon Street', 0.4, [[(-573.4, -1867.8), (-573.4, -1862.1)]]),
+    ('lanes of South Hyde Park Avenue', 0.12, [[(-590.5, -1902), (-590.5, -1872.4)], [(-593.7, -1902), (-593.7, -1872.4)], [(-587.2, -1876), (-587.2, -1873.1)], [(-586.8, -1888.2), (-586.8, -1884.8)], [(-587.8, -1853.9), (-587.8, -1850.9)], [(-587.9, -1844.8), (-587.9, -1842.4)]]),
+]
+ACROSS = [
+    ('South Hyde Park Avenue at West de Leon Street', 3.3, [(-593.9, -1870.4), (-580, -1870.4)]),
+    ('West de Leon Street, west of the corner', 2.6, [(-598.4, -1867.4), (-597.3, -1859.4)]),
+    ('West de Leon Street, east of the corner', 2.5, [(-576.3, -1867.7), (-576.3, -1859.4)]),
 ]
 
 # Buildings of the older outlines that the lidar of 2025 finds no wall or roof of: only bare ground, as the photograph does.
@@ -635,11 +664,36 @@ def tidy(shape):
     return core.buffer(0.47, join_style='mitre').intersection(shape) if not core.is_empty else core
 
 
+def kerbside(agreed):
+    """The walks at the kerb, from a little inside the road, which is cut off them later."""
+    north, south = agreed.roads['bayshore-north'], agreed.roads['bayshore-south']
+    ends = {k: C.metres([q[k] for q in north]) for k in ('at', 'left', 'right')}
+    way = ends['right'] - ends['left']
+    way /= np.hypot(*way.T)[:, None]
+    s = np.array([q['s'] for q in north])
+
+    def place(at, off):
+        return np.column_stack([np.interp(at, s, ends['at'][:, k]) + np.interp(at, s, way[:, k]) * off for k in (0, 1)])
+
+    rims = {'left': LineString(C.metres([q['right'] for q in south])), 'right': LineString(ends['right'])}
+    for name, side, table in KERBSIDE:
+        at = np.unique(np.r_[np.arange(table[0][0], table[-1][0], 4.0), table[-1][0]])
+        outer = place(at, np.interp(at, *np.array(table).T))
+        inner = []
+        for p in outer:
+            q = rims[side].interpolate(rims[side].project(Point(p)))
+            far = math.hypot(q.x - p[0], q.y - p[1]) or 1
+            inner.append((q.x + (q.x - p[0]) / far * 0.5, q.y + (q.y - p[1]) / far * 0.5))
+        yield name, 'walk', 'concrete', [Polygon(np.vstack([outer, inner[::-1]])).buffer(0)], {}
+
+
 def paving(land, agreed, gone, cloud, picture):
     built = unary_union([m for i, m in agreed.massing.items() if i not in gone])
-    taken = unary_union([agreed.carriageways, agreed.medians, agreed.walks, built] + agreed.platforms + list(agreed.bridges.values())).buffer(0)
+    # The bay walk goes over the parking court, whose brick runs on under it from the road to the stalls.
+    court = unary_union([unary_union(parts) for name, _, _, parts, _ in PAVED if name == 'the quay'])
+    taken = unary_union([agreed.carriageways, agreed.medians, agreed.walks.difference(court), built] + agreed.platforms + list(agreed.bridges.values())).buffer(0)
     out = []
-    for name, kind, surface, parts, more in PAVED:
+    for name, kind, surface, parts, more in PAVED + list(kerbside(agreed)):
         shape = unary_union(parts)
         if more.get('round'):
             shape = shape.buffer(more['round'], quad_segs=5).buffer(-more['round'], quad_segs=5)
@@ -686,7 +740,7 @@ def absent(agreed, cloud):
 
 def ledge(agreed):
     """The strip of concrete along the creek below the balustrade: the lidar's level ground from its foot to the water."""
-    out = []
+    along, beyond, levels = [], [], []
     for name in CREEK:
         line = foot(agreed.rails[name])
         track = B.Track(line, smooth=0.5)
@@ -702,10 +756,19 @@ def ledge(agreed):
         if np.isfinite(reach).mean() < 0.6:
             continue
         reach = np.where(np.isfinite(reach), reach, np.nanmedian(reach))
-        outer = np.array([track.at(np.array([t]), r)[0] for t, r in zip(stops, reach)])
-        ring = Polygon(np.vstack([track.at(stops), outer[::-1]])).buffer(0)
-        out.append((ring, float(np.median(y))))
-    return out
+        along.append(track.at(stops))
+        beyond.append(np.array([track.at(np.array([t]), r)[0] for t, r in zip(stops, reach)]))
+        levels.append(np.full(len(stops), np.median(y)))
+    if not along:
+        return []
+    inner, outer = np.vstack(along), np.vstack(beyond)
+    # It runs on past either end, in under the bank of the park and under the quay: what lies on the land is cut off it.
+    for p in (inner, outer):
+        p[0] += (p[0] - p[1]) / np.hypot(*(p[0] - p[1])) * 2.5
+        p[-1] += (p[-1] - p[-2]) / np.hypot(*(p[-1] - p[-2])) * 2.5
+    # A quadrilateral between every two stops, over the breaks of the balustrade too: the photograph shows one strip.
+    ring = unary_union([Polygon([inner[i], inner[i + 1], outer[i + 1], outer[i]]).buffer(0.02) for i in range(len(inner) - 1)]).buffer(-0.02)
+    return [(g.simplify(0.05), float(np.median(np.concatenate(levels)))) for g in whole(ring)]
 
 
 # ---------------------------------------------------------------- the file
@@ -781,12 +844,16 @@ def build():
         'ground': {**dict(zip(('west', 'north'), C.lonlat([(ground.west, ground.north)])[0])), 'size': int(CELL), 'across': ground.across, 'down': ground.down,
                    'navd88': [int(round(h * 10)) if held else None for h, held in zip(ground.height.ravel(), ground.held.ravel())], 'tones': letters},
         'paved': [], 'cleared': [], 'ledge': [],
+        'paint': [B.told({'what': what, 'width': wide, 'line': C.lonlat(line)}, AERIAL, 'measured') for what, wide, lines_ in PAINT for line in lines_],
+        'crossings': [B.told({'what': what, 'width': wide, 'line': C.lonlat(line)}, AERIAL, 'measured') for what, wide, line in ACROSS],
     }
     for n, p in enumerate(pieces):
         g = orient(p['shape'])
         record = {'id': f'paved-{n + 1}', 'what': p['name'], 'kind': p['kind'], 'surface': p['surface'], 'color': p['color'], 'ring': ring_of(g.exterior)}
         if g.interiors:
-            record['holes'] = [ring_of(h) for h in g.interiors]
+            holes = [ring_of(h) for h in g.interiors if Polygon(h).area > 0.5]
+            if holes:
+                record['holes'] = holes
         data['paved'].append(B.told(record, LIDAR if p['hidden'] else AERIAL, 'interpreted' if p['hidden'] else 'measured'))
     for i, (bare, low) in gone.items():
         data['cleared'].append(B.told({'id': i, 'bare': bare}, LIDAR, 'measured'))
