@@ -14,6 +14,7 @@ import { shoreField, waterLevel } from '../src/atlas/water'
 import type { Face, Model } from '../src/atlas/street/parts'
 import { finishOf } from '../src/atlas/street/parts'
 import { campus, dress, glazed, island, levels, outline, pads, plain, ridgeTone, tiers, tints, toEdge, crownOf, helipads, aired, sunlit, toned } from '../src/atlas/street/surround'
+import { drawnLandmarks } from '../src/atlas/street/tier1'
 import { garages, hangars, wings } from '../src/content/landmarks'
 import { planted } from '../src/atlas/street/props'
 import { promenade } from '../src/atlas/street/promenade'
@@ -49,8 +50,8 @@ test('the dressing never moves a measured height, and says that it is illustrati
   all.add('#f0ebdf')
   let dressed = 0
   for (const { building: b } of drawn) {
-    // The Villa de Leon has a model of its own, measured in tests/villa.test.ts.
-    if (b.id === villaDeLeon) continue
+    // Hand-drawn landmarks have models of their own, measured in tests/villa.test.ts and tests/tier1.test.ts.
+    if (b.id === villaDeLeon || drawnLandmarks[b.id]) continue
     const mass = model.find((p) => p.name === 'Building • ' + b.id)!,
       extra = model.find((p) => p.name === 'Dressing • ' + b.id)
     // The mass keeps its measured source; nothing drawn on or in it rises above the highest return.

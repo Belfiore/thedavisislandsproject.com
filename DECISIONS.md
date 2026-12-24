@@ -1642,6 +1642,15 @@ street, most were within a few levels of the aerial. What was off was something 
 - **A live oak forks well under its leaves**, on a trunk a sixth thicker than before.
 
 
+## Tier 1 landmarks are drawn from their lidar masses (2026-12-24)
+
+The formula that stacked upper floors on the innermost share of an outline (`tiers()`) is no longer used for the Mirasol or the other Tier 1 landmarks of phase 5. Each is drawn from the masses in `data/scene/looks-by-hand-2026.json`, whose rings and heights are the 2025 lidar, with openings, towers, arcades and trim from the photographs listed in `docs/pull-requests/atlas-fidelity-2/references.md`. Villa de Leon keeps the model phase 3 gave it.
+
+- **Present day only.** An earlier year draws none of these models.
+- **From afar** the ordinary mass still stands, so a landmark does not cost a close view's triangles across the island.
+- **220 East's canopy** is the dark cover the survey and the aerial give, on the left-hand patio, with the string lights. The plainest awning is no longer the rule.
+- **A window sits back in its opening.** Frames, sills and the shade of the reveal are dressing; where a window stands is still estimated unless a photograph placed it.
+
 ## The ground is made when a view reaches it (2026-12-24)
 
 With the real curbs, drives, fences and pools of the whole island, the first picture took about twice as long to come as after phase 2:

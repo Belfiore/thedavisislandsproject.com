@@ -116,3 +116,17 @@ The two places are Villa de Leon with its court, corner and neighbors, `/explore
 | [x] | Earlier years drawn as before: not a pixel off outside the Village, and in it none by more than one step in 255 | | pictures of 1926, 1952 and 1987 set against phase 2 |
 | [x] | Before, after and the aerial side by side for fifteen places | [phase-3](phase-3) | |
 | [ ] | The owner's word on the two places, before phase 5 | | |
+
+## Phase 5: Tier 1 landmarks, 220 East, shop roofs, era windows (section 5A)
+
+| | Item | Where | Held by |
+|---|---|---|---|
+| [x] | The Mirasol rebuilt from lidar masses, with pool, site walls, docks and recorded colours | `src/atlas/street/mirasol.ts` | `tests/tier1.test.ts` |
+| [x] | Palace of Florence, the Palmerin, the Administration Building, Garden Club, Junior League, tennis clubhouse, fire station | `src/atlas/street/tier1.ts` | `tests/tier1.test.ts` |
+| [x] | Villa de Leon's phase 3 model unchanged | `villa-de-leon.ts` | `tests/villa.test.ts` |
+| [x] | Tampa General keeps its wings; name panel and cooling plant added | `tier1.ts`, `surround.ts` | dressing tests |
+| [x] | 220 East's left-hand dark canopy and string lights, today only | `today.ts`, `furniture.ts` | `tests/fronts.test.ts` |
+| [x] | Shop roofs: lidar plant as coolers, hatch, drain, sign back | `fronts.ts` | `tests/ground.test.ts` |
+| [x] | Windows with frames, sills and depth; era styles kept distinct | `house.ts` | `tests/house.test.ts`, `tests/tier1.test.ts` |
+| [x] | Earlier years unchanged | island and street drawing | `tests/tier1.test.ts`, fronts tests |
+| [x] | Pictures at `atlaslevel=0&at=fixed&life=0` | [phase-5](phase-5) | looked at |

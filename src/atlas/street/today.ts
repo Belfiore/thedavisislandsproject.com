@@ -75,20 +75,21 @@ const framed304 = (i: Item): Item => (i.kind === 'units' ? { ...i, trim: white }
 const fascia = { z: 3.03, out: 2.4, height: 0.48 }
 
 /**
- * The cover over the patio front of 220. What the record gives: "dark canopy over a front patio"
- * and its colour in the April 2022 view (unt-3215, clr-6208, fur-6220), and "install awning for
- * 220 East restaurant" in the City permit of 24 May 2011 (evt-3215). What no source gives: whether
- * it is cloth or a solid roof, its pitch, how far it reaches, and whether posts carry it. So it is
- * drawn as the plainest awning the kit has, in the recorded colour: one sloped plane off the wall,
- * no valance, no posts, and short of the umbrellas the same view saw standing in the open.
+ * The cover over the patio front of 220, on the left-hand (south) end as seen from the boulevard.
+ * The survey gives a dark canopy and string lights (unt-3215, clr-6208, fur-6220) and the City
+ * permit of 24 May 2011 an awning (evt-3215). The aerial of 2023 and the hand reading in
+ * looks-by-hand-2026.json give its place: about 10.5 m along the front, 4 m out to the sidewalk,
+ * nearly flat, about 3.2 m above the ground. Thin posts are estimated: a cover that deep needs
+ * something at its outer edge. The owner, December 2026, asked for the real cover, not the
+ * plainest awning.
  */
-export const patioCover: Item = { kind: 'slope', from: 80.3, to: 89.2, paint: '#2b2b2b', base: 2.6, rise: 0.4, depth: 2, seams: 0 }
+export const patioCover: Item = { kind: 'canopy', from: 79.5, to: 90.0, paint: '#2b2b2b', depth: 4.0, height: 3.2, posts: { shape: 'thin', spacing: 2.6, paint: '#2a2a2a' }, thick: 0.16 }
 /** The rows the patio cover rests on, and what they leave open. */
 export const patioCoverRecord = {
   building: 'bld-0025',
   rows: ['unt-3215', 'clr-6208', 'fur-6220', 'evt-3215'],
   seen: '2022-04',
-  open: ['cloth or a solid roof', 'pitch', 'reach from the wall', 'posts or brackets', 'whether it stands after the 2024 storms and the 2025 repair permit'],
+  open: ['cloth or a solid roof', 'whether the posts stood after the 2024 storms and the 2025 repair permit'],
 }
 
 const patches: Record<string, Patch> = {
@@ -193,7 +194,7 @@ const patches: Record<string, Patch> = {
   },
   // 218–220 · white awning with a valance at 218. A dark cover over the patio front and a raised parapet sign at 220.
   'bld-0025': {
-    note: 'A white fabric awning with a valance at 218, drawn plain because its words were last read in April 2022. A dark awning over the patio front at 220, drawn plain: the April 2022 view records a dark canopy there and the City permit of May 2011 an awning, and neither records its pitch, its reach or what holds it up. The name is on a raised parapet.',
+    note: 'A white fabric awning with a valance at 218, drawn plain because its words were last read in April 2022. A dark canopy over the patio at the left-hand end of 220, reaching toward the sidewalk, with string lights: the survey records the canopy and the lights, and the aerial of 2023 gives its length and depth. The name is on a raised parapet.',
     paint: soft('#EDEAE0'),
     swap: { '#e8e1d2': soft('#EDEAE0') },
     faces: ([front, ...rest]) => [

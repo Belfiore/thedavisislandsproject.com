@@ -18,13 +18,10 @@ const drawn = (fn: (t: Tools) => void) => {
 }
 const points = (faces: ReturnType<typeof drawn>) => faces.flatMap(([, ...corners]) => corners.filter(Boolean) as number[][])
 
-test('220 East: the patio cover is the plain awning the record allows, with nothing the record lacks', () => {
+test('220 East: the patio cover is the dark canopy the survey and the aerial give, with string lights on the street', () => {
   const items = itemsOf('bld-0025', present)
-  // No flat roof on posts: no source records posts, or a solid roof.
-  assert.equal(items.filter((i) => i.kind === 'canopy').length, 0)
-  assert.equal(items.filter((i) => i.kind === 'piers').length, 0)
   const cover = items.find((i) => i === patioCover)
-  assert.ok(cover && cover.kind === 'slope')
+  assert.ok(cover && cover.kind === 'canopy')
   // Its colour is the survey's, as read, and its rows are real rows.
   const row = coloursOf('bld-0025')!
   assert.ok(row.awning.hex.map((h) => h.toLowerCase()).includes(cover.paint), row.awning.text)
@@ -32,19 +29,12 @@ test('220 East: the patio cover is the plain awning the record allows, with noth
   assert.equal(row.id, 'clr-6208')
   assert.ok(survey.furniture.some((f) => f.id === 'fur-6220' && /dark canopy/.test(f.description)))
   assert.deepEqual(patioCoverRecord.rows, ['unt-3215', 'clr-6208', 'fur-6220', 'evt-3215'])
-  // It stays on the 220 front, and neither a valance nor seams are claimed for it.
+  // It stays on the 220 front, on the left-hand (south) end, and reaches toward the sidewalk.
   const shop = items.find((i) => i.kind === 'shop' && i.from > 80)
-  assert.ok(shop && shop.kind === 'shop' && cover.from >= shop.from && cover.to <= shop.to)
-  assert.ok(!cover.valance && cover.seams === 0)
-  // The umbrellas the same view saw stand in the open: the cover ends short of their cloth.
-  const face = appearance('bld-0025', present).look!.faces[0]
-  const tables = items.flatMap((i) => (i.kind === 'tables' ? i.at : []))
-  assert.equal(tables.length, 2)
-  const umbrella = 1.32
-  for (const [, offset] of tables) assert.ok((cover.out ?? 0.3) + cover.depth < face.wall - Math.abs(offset) - umbrella, 'the cover reaches an umbrella')
-  // What is not known is said, on the building's own note and in the record of the cover.
-  assert.match(appearance('bld-0025', present).survey?.note ?? '', /neither records its pitch, its reach or what holds it up/)
-  assert.ok(patioCoverRecord.open.length >= 4)
+  assert.ok(shop && shop.kind === 'shop' && cover.from >= shop.from - 1.2 && cover.to <= shop.to + 1.2)
+  assert.ok(cover.depth >= 3.6 && cover.height >= 3)
+  assert.ok(cover.posts)
+  assert.ok(patioCoverRecord.open.length >= 2)
 })
 
 test('220 East: no earlier year is given today’s cover, awning or valance', () => {

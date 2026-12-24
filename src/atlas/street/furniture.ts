@@ -143,6 +143,15 @@ export function furniture(model: Model): Placement[] {
     cone.rod('#f1ede2', [0, 0, 0.7], [0, 0, 0.82], 0.047, 0.045, 8)
     cone.rod('#2a2d30', [0, 0, 0], [0, 0, 0.05], 0.14, 0.12, 8)
     for (let s = 80.4; s <= 88.5; s += 1.6) cone.part.instances!.push({ at: world(s, patio.d, step), scale: [1, 1.05, 1], turn: 0, from: patio.from })
+    // String lights over the canopy, last seen April 2022 with the dark cover.
+    patio.t.box('#2a2d30', 84.7, patio.d - 1.8, step + 3.05, 10.2, 0.012, 0.012)
+    patio.t.box('#2a2d30', 84.7, patio.d - 3.2, step + 2.95, 10.2, 0.012, 0.012)
+    const bulb = prototype(model, 'Festoon bulb • fur-6220')
+    bulb.rod('#f6e2a4', [0, 0, -0.09], [0, 0, 0], 0.04, 0.022, 6)
+    for (let s = 79.8; s < 89.7; s += 0.55) {
+      bulb.part.instances!.push({ at: world(s, patio.d - 1.8, step + 3.05), scale: [1, 1, 1], turn: 0, from: patio.from })
+      bulb.part.instances!.push({ at: world(s, patio.d - 3.2, step + 2.95), scale: [1, 1, 1], turn: 0, from: patio.from })
+    }
   }
   const rail = start('fur-6221', 'Patio railing', -1, 15.4, 'A low railing in front of the Thai Island patio. The red umbrellas are laid over the record’s tables.', 43.5)
   if (rail) {
@@ -206,7 +215,7 @@ export function furniture(model: Model): Placement[] {
     for (let s = 231.6; s <= 243.7; s += 1.6) if (Math.abs(s - (rack?.s ?? -99)) > 1.6) bollard.part.instances!.push({ at: world(s, guard.d, step), scale: [1, 1, 1], turn: 0, from: guard.from })
   }
   // Festoon lights along the arcade's roof edge: a line with a bulb every 0.6 m.
-  const lights = start('fur-6229', 'String lights', 1, 15.0, 'Festoon string lights along the roof edge of the east arcade. The string over the 220 patio was last seen in April 2022 and is not drawn.', 128.3)
+  const lights = start('fur-6229', 'String lights', 1, 15.0, 'Festoon string lights along the roof edge of the east arcade. The string over the 220 patio was last seen in April 2022 and is drawn with the canopy the survey records.', 128.3)
   if (lights) {
     const { t, d, from } = lights
     const [a, b] = [95.2, 161.4]
