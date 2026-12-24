@@ -8,7 +8,7 @@ Branch `cursor/street-view-wall-colors-d3f5`, from main. Not merged and not depl
 
 **Known and default,** of 2,132 buildings in `looks-2026.json`: wall color 1,443 read, 689 still a default marked estimated. Four airport buildings are in the sample and held back for that phase. Roof color is unchanged.
 
-**Checks (2026-12-24).** `npm run typecheck` clean. `npm test` 673 of 673. `python3 -m unittest discover -s tests -p 'test_*.py'` 11 of 11. `npm run build` passes, 1,088 pages. Targeted Playwright: `atlas-light`, `buildings`, `village-view` and `street`, 20 of 20.
+**Checks (2026-12-24).** `npm run typecheck` clean. `npm test` 673 of 673. `python3 -m unittest discover -s tests -p 'test_*.py'` 11 of 11. `npm run build` passes, 1,088 pages. Targeted Playwright: `atlas-light`, `buildings`, `village-view` and `street`, 20 of 20. The roofs test that counts walls no one has seen now expects more than 800, because 892 island walls are still a guess.
 
 # Villa de Leon and one residential block finished; streets, yards and gardens over the whole island · December 24, 2026
 
