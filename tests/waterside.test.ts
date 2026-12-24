@@ -7,13 +7,13 @@ import looks from '../data/scene/looks-by-hand-2026.json'
 import here from '../data/scene/places/waterside.json'
 import { islandBuildings } from '../src/content/island'
 import { sceneBuildings } from '../src/content/scene'
-import { lengths } from '../src/atlas/marina'
+import { gangways, lengths } from '../src/atlas/marina'
 import { local, type AtlasData } from '../src/atlas/geo'
 import { drawn } from '../src/atlas/street/models'
 import type { Face, Model } from '../src/atlas/street/parts'
 import { dress } from '../src/atlas/street/surround'
 import { waterLevel } from '../src/atlas/water'
-import { basinHouse, boatShed, clubAshore, gearSheds, marinaHouse, models, poolDecks, poolToday, poolWays, rockyShore, tennisClub, tipHut, turned, yachtClub, yachtPool } from '../src/atlas/street/waterside'
+import { basinHouse, bend, boatShed, clubAshore, gearSheds, marinaEdge, marinaHouse, models, poolDecks, poolToday, poolWays, rockyShore, tennisClub, tipHut, turned, yachtClub, yachtPool, yachtWater } from '../src/atlas/street/waterside'
 
 type XY = [number, number]
 /** The ground beside each of them, in the scene. */
@@ -186,11 +186,11 @@ test('the pool stands on its deck a storey over the street, with its towers, its
   const local_ = (p: readonly number[]) => { const o = at(0, 0, 0), [e, n] = [p[0] - o[0], o[2] - p[2]], [c, s] = [Math.cos((-39 * Math.PI) / 180), Math.sin((-39 * Math.PI) / 180)]; return [e * c + n * s, -e * s + n * c, p[1] - lawn] }
   assert.ok(front.map(local_).some(([, v, h]) => Math.abs(v) < 0.4 && h > 2.6 && h < 2.9), 'no crown over the gate')
   for (const k of [-1, 1]) assert.ok(front.map(local_).some(([, v, h]) => v * k > 1.5 && v * k < 2 && h < 0.1), 'no jamb beside the gate')
-  // All of it lies within the rectangle that the five mapped forms span, but for the low sheds at the foot of the north wall.
+  // All of it lies within the rectangle that the five mapped forms span, but for what stands at the foot of the north wall and the two posts beside the path there.
   const forms = Object.values(poolWays).flatMap((way) => ([...atlas.buildings, ...atlas.areas].find((f) => f.id === way)!.p as XY[]).map((p) => { const [x, z] = local(p); return local_([x, lawn, z]) }))
   const span = [0, 1].map((k) => [Math.min(...forms.map((p) => p[k])), Math.max(...forms.map((p) => p[k]))])
   const off = Math.max(...points(every).map(local_).flatMap((p) => [0, 1].flatMap((k) => [span[k][0] - p[k], p[k] - span[k][1]])))
-  assert.ok(off < 3, `${off.toFixed(1)} m beyond the pool`)
+  assert.ok(off < 4, `${off.toFixed(1)} m beyond the pool`)
 })
 
 test('the marina has its pergola and its flag, the tennis house its terraces', () => {
@@ -202,6 +202,126 @@ test('the marina has its pergola and its flag, the tennis house its terraces', (
   const terraces = part(built.get(tennisClub)!, 'terraces')
   const [x, , z] = [239.5, 0, -1290.5]
   assert.ok(Math.abs(over(terraces, x, z) - 1.15) < 0.25, `${over(terraces, x, z)}`)
+})
+
+/** The color of the highest face over a place, and how light it is. */
+const shown = (faces: Face[], x: number, z: number) => {
+  const top = over(faces, x, z)
+  return faces.find((f) => Math.abs(over([f], x, z) - top) < 1e-6)?.[0] ?? ''
+}
+const light = (hex: string) => [1, 3, 5].reduce((n, i) => n + parseInt(hex.slice(i, i + 2), 16), 0) / 3
+/** The way a face looks: up is positive in the second place. */
+const facing = (f: Face) => {
+  const [a, b, c] = corners(f)
+  const [u, v] = [b.map((n, i) => n - a[i]), c.map((n, i) => n - a[i])]
+  return [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]
+}
+
+test('every top that the sky reaches looks up, or the shadows of the sun would stripe it from far off', () => {
+  for (const [name, model] of [...built, ['pool', pool] as const]) {
+    const every = model.flatMap((p) => p.faces)
+    // The lamps over the pool do look down.
+    for (const p of model.filter((p) => !/lamps/.test(p.name)))
+      for (const f of p.faces) {
+        const [x, y, z] = facing(f)
+        if (y > -0.02 || y > -0.3 * Math.hypot(x, y, z)) continue
+        const [a, b, c] = corners(f)
+        const [u, v] = [(a[0] + b[0] + c[0]) / 3, (a[2] + b[2] + c[2]) / 3]
+        assert.ok(over(every, u, v) > (a[1] + b[1] + c[1]) / 3 - lawn + 0.004, `${name}, ${p.name}: a ${f[0]} top at ${u.toFixed(1)}, ${v.toFixed(1)} looks down`)
+      }
+  }
+})
+
+test('each slope of the two great roofs has the tone the aerial has it in', () => {
+  // The tennis house: pale toward the southeast, dull toward the northwest, ribbed on the other two wings.
+  const tiles = part(built.get(tennisClub)!, 'clubhouse • roof')
+  const hall = turned(254.6, -1296.1, 25.3)
+  const tone = (u: number, v: number) => { const [x, , z] = hall(u, v, 0); return shown(tiles, x, z) }
+  for (const u of [-9, 9]) assert.ok(light(tone(u, -2)) > light(tone(u, 2)) + 25, 'the slope toward the sun is no paler')
+  const ribs = Array.from({ length: 40 }, (_, i) => light(tone(2, 6 + i * 0.05)))
+  assert.ok(Math.max(...ribs) - Math.min(...ribs) > 20, 'no ribs on the north wing')
+  // The yacht club: palest toward the east and the bay, dullest over the pool.
+  const shingles = part(built.get(yachtClub)!, 'club • roof')
+  const club = turned(698.6, 1573.4, -26.8)
+  const slope = (u: number, v: number) => { const [x, , z] = club(u, v, 0); return light(shown(shingles, x, z)) }
+  assert.ok(slope(8, -3) > slope(-8, 1) + 15 && slope(1, -8) > slope(-8, 1) + 15)
+})
+
+test('the water of the yacht club has its steps, its line and twelve loungers, and no furniture stands in it', () => {
+  const club = built.get(yachtClub)!
+  const ring = yachtWater.map(([u, v]): XY => [698.6 + u, 1573.4 - v])
+  // The model and the grounds draw one outline.
+  const drawn_ = metres(here.grounds.pools.find((p) => p.id === 'poo-6714-15691')!.ring)
+  assert.equal(drawn_.length, ring.length)
+  for (const [i, p] of drawn_.entries()) assert.ok(Math.hypot(p[0] - ring[i][0], p[1] - ring[i][1]) < 0.02)
+  // Round at its east corner: no corner there turns by more than a third of a right angle or so.
+  ring.forEach((p, i) => {
+    if (p[0] < 677.5) return
+    const [a, b] = [ring[(i + ring.length - 1) % ring.length], ring[(i + 1) % ring.length]]
+    const turn = Math.abs(Math.atan2((p[0] - a[0]) * (b[1] - p[1]) - (p[1] - a[1]) * (b[0] - p[0]), (p[0] - a[0]) * (b[0] - p[0]) + (p[1] - a[1]) * (b[1] - p[1])))
+    assert.ok(turn < 0.75, `a spike of ${turn.toFixed(2)} at ${p}`)
+  })
+  for (const p of points(part(club, 'beside the pool'))) assert.ok(!inside([p[0], p[2]], ring), `something of the furniture stands in the water at ${p[0]}, ${p[2]}`)
+  const water = part(club, 'round the water')
+  const backs = water.filter((f) => f[0] === '#f3f3ef' && up([f]) > 0.75 && up([f]) < 0.8 && Math.abs(facing(f)[1]) > 0.3)
+  assert.equal(backs.length, 12, 'not twelve loungers')
+  for (const f of backs) assert.ok(corners(f).every((p) => !inside([p[0], p[2]], ring)))
+  // Glass doors stand behind the verandas on both floors, and tables on both.
+  const tables = points(part(club, 'under the verandas')).map((p) => p[1] - lawn)
+  assert.ok(tables.some((h) => h > 0.7 && h < 1.2) && tables.some((h) => h > 4.2 && h < 4.6))
+})
+
+test('the pool: both stairs go down in steps, the water darkens toward the front, and no roof stands over the way in', () => {
+  const at = turned(324, -806.9, -39)
+  const stairs = part(pool, 'stairs')
+  for (const k of [-1, 1]) {
+    const heights = new Set<number>()
+    for (let v = 2.7; v < 8; v += 0.1) {
+      const [x, , z] = at(20.9, k * v, 0)
+      const step = over(stairs, x, z)
+      if (step > 0.1 && step < 3.3) heights.add(Math.round(step * 20))
+      const tread = stairs.filter((f) => Math.abs(over([f], x, z) - step) < 1e-6)
+      assert.ok(tread.some((f) => facing(f)[1] > 0), `a step on side ${k} looks down`)
+    }
+    assert.ok(heights.size > 12, `the stair on side ${k} has ${heights.size} levels`)
+  }
+  const lap = part(pool, 'swimming pool')
+  const depth = [-1, 5, 11, 14.5, 16.4].map((u) => { const [x, , z] = at(u, 3, 0); return light(shown(lap, x, z)) })
+  for (let i = 1; i < depth.length; i++) assert.ok(depth[i] < depth[i - 1], `the water is no darker there: ${depth}`)
+  const [wx, , wz] = at(-13.5, -1, 0)
+  assert.ok(light(shown(part(pool, 'play pool'), wx, wz)) > depth[0], 'the shallow basin is not the paler one')
+  // Between the garden walls the lidar has nothing but the ground.
+  const [x, , z] = at(26.7, 0, 0)
+  assert.ok(over(pool.flatMap((p) => p.faces), x, z) < 0.1)
+  // The canopy over the door stands where the path meets the north wall, higher in the middle than at its sides.
+  const wall = part(pool, 'along the north wall')
+  const roof = (u: number) => { const [a, , b] = at(u, 13.2, 0); return over(wall, a, b) }
+  assert.ok(roof(-14.7) > roof(-15.6) + 0.3 && roof(-14.7) > roof(-13.8) + 0.3 && roof(-8) > 2.3 && roof(-8) < 2.8)
+})
+
+test('the shore of the marina runs in one curve, with a gate at the head of every gangway', () => {
+  const line = bend(marinaEdge, 1.1)
+  for (let i = 1; i + 1 < line.length; i++) {
+    const [a, p, b] = [line[i - 1], line[i], line[i + 1]]
+    const turn = Math.abs(Math.atan2((p[0] - a[0]) * (b[1] - p[1]) - (p[1] - a[1]) * (b[0] - p[0]), (p[0] - a[0]) * (b[0] - p[0]) + (p[1] - a[1]) * (b[1] - p[1])))
+    assert.ok(turn < 0.2, `a corner of ${turn.toFixed(2)} at ${p}`)
+  }
+  const gates = points(part(built.get(marinaHouse)!, 'gates'))
+  const heads = gangways.slice(0, 4).map((g) => g.head)
+  for (const [x, z] of heads) assert.ok(gates.some((p) => Math.hypot(p[0] - x, p[2] - z) < 2 && p[1] - lawn > 2.8), `no gate at ${x}, ${z}`)
+  for (const p of gates) assert.ok(heads.some(([x, z]) => Math.hypot(p[0] - x, p[2] - z) < 9), `a gate alone at ${p[0]}, ${p[2]}`)
+  // The rows of the four fences the script read there are left out, for the model has the gates.
+  assert.equal(here.grounds.misread.filter((row) => /gate of the docks/.test(row.why)).length, 4)
+})
+
+test('the clay courts keep their clay and their nets, and only the lines read twice are left out', () => {
+  const [spots, all] = [here.grounds.areas.filter((a) => /clay court/.test(a.name)), JSON.parse(readFileSync('data/scene/grounds-2026.json', 'utf8')) as { paving: { id: string; use: string; ring: number[][] }[] }]
+  assert.equal(spots.length, 8)
+  const clay = all.paving.filter((p) => p.use === 'court').map((p) => middle(metres(p.ring).slice(0, 4)))
+  for (const a of spots) {
+    const ring = metres(a.ring)
+    assert.ok(clay.some((p) => outside(p, ring) < 1.3) && !clay.some((p) => inside(p, ring)), `${a.name} takes the court with it`)
+  }
 })
 
 test('the boats in the yard stand where the aerial has them: on the land, clear of each other and of the buildings', () => {
