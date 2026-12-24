@@ -595,7 +595,7 @@ function slabsOf(u: Use, ring: XY[]): Slabs | undefined {
   return { x: way[0] * from[0] - way[1] * from[1], z: way[1] * from[0] + way[0] * from[1], way, long, wide }
 }
 /** The middle of the sunlit sidewalks on the aerial. */
-const sidewalk = '#cec7b3'
+const sidewalk = '#d5ceb9'
 /** How far apart the joints of a sidewalk are, in metres. */
 const flag = 1.5
 /**

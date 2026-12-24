@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { islandBuildings } from '../src/content/island'
 import { sceneBuildings } from '../src/content/scene'
-import { adorn, crownOf, dress, island, standing } from '../src/atlas/street/surround'
+import { adorn, crownOf, dress, island, mass, standing } from '../src/atlas/street/surround'
 import { furnish, styleOf } from '../src/atlas/street/house'
 import { courtPlants, drawVillaDeLeon, villaDeLeon } from '../src/atlas/street/villa-de-leon'
 import { enclosure } from '../src/atlas/street/roof'
@@ -68,10 +68,35 @@ test('no canopy is made up where every roof was measured, no two bays of a side 
       assert.ok(gap < 3 * bay, `${b.id}: ${gap.toFixed(1)} m of blank wall`)
     }
   }
+  // A gable comes as two halves, one under each slope. Neither stands empty, however the lot falls.
+  const gable = (): Parameters<typeof furnish>[2] => [{ a: [0, 0], b: [5.1, 0], low: 0, high: 6.4 }, { a: [5.1, 0], b: [10.2, 0], low: 0, high: 6.4 }, { a: [10.2, 0], b: [10.2, 30], low: 0, high: 6.4 }, { a: [0, 30], b: [0, 0], low: 0, high: 6.4 }]
+  for (const b of homes) {
+    const points = fit(b, { roofed: true }, gable()).faces.flatMap(([, ...c]) => c.filter((p) => p !== undefined)).map((p) => street(p[0], p[2])).filter((p) => Math.abs(p[1]) < 0.2)
+    if (b.look!.garage?.attached) continue
+    for (const [from, to] of [[0.3, 4.8], [5.4, 9.9]]) assert.ok(points.some(([x]) => x > from && x < to), `${b.id}: half a gable with nothing in it`)
+  }
   // A wall of nine metres over a lower roof has three rows of windows, and one of three metres a single row.
   const over = (high: number) => fit(homes[0], { roofed: true, upper: [{ a: [0, 0], b: [20, 0], low: 5, high: 5 + high }] }).counts.windows - fit(homes[0], { roofed: true }).counts.windows
   assert.ok(over(3) > 0)
   assert.equal(over(9.8), 3 * over(3))
+})
+
+test('a deep eave two storeys up has no post of its own, and a gallery has a row of them', () => {
+  // A post is a box 20 cm square: its sides are the only faces that tall and that narrow.
+  const tall = (id: string) => {
+    const model: Model = []
+    const b = every.find((x) => x.id === id)!
+    mass(new Tools(model, 'test'), b, false, 0.6, dress(b))
+    const sides = model.flatMap((p) => p.faces).filter(([, ...c]) => {
+      const w = c.filter((p) => p !== undefined)
+      const wide = Math.max(...w.map((p) => Math.hypot(p[0] - w[0][0], p[2] - w[0][2])))
+      return w.length === 4 && wide > 0.15 && wide < 0.25 && Math.max(...w.map((p) => p[1])) - Math.min(...w.map((p) => p[1])) > 4.2
+    })
+    return Math.floor(sides.length / 4)
+  }
+  // The long building beside Villa de Leon, whose roof reaches out over single corners, and a house with a gallery.
+  assert.equal(tall('city-64804'), 0)
+  assert.equal(tall('city-149033'), 6)
 })
 
 test('no two neighbours need be alike: the houses of a street differ in their frames, doors and walls', () => {

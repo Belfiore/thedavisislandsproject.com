@@ -362,7 +362,13 @@ export function furnish(t: Tools, b: SceneBuilding, stretches: Stretch[], f: Fit
       }
     }
   const flats = use === 'apartments' || use === 'condo'
+  let blank = false,
+    last: (typeof walls)[number] | undefined
   for (const w of walls) {
+    // One wall under two roof lines, as a gable is, comes as two: whether its last bay was blank is remembered across the join.
+    const goesOn = last && Math.hypot(last.b[0] - w.a[0], last.b[1] - w.a[1]) < 0.05 && last.s.out[0] * w.s.out[0] + last.s.out[1] * w.s.out[1] > 0.98
+    if (!goesOn) blank = false
+    last = w
     if (w.shut) continue
     const storeys = Math.max(1, Math.min(Math.max(1, look.storeys ?? b.storeys), Math.round((w.high - floor + 0.35) / 3.05)))
     const each = Math.min(3.6, (w.high - floor + 0.1) / storeys)
@@ -371,15 +377,16 @@ export function furnish(t: Tools, b: SceneBuilding, stretches: Stretch[], f: Fit
       flank = !back && !ahead
     const bays = Math.max(1, Math.floor((w.s.long - 0.7) / style.pace))
     const bay_ = (w.s.long - 0.5) / bays
-    let blank = false
     for (let k = 0; k < bays; k++) {
       // Middles wander a little from an even beat, and stay over one another from floor to floor.
       const m = 0.25 + bay_ * (k + 0.5) + (roll(20 + w.i, k) - 0.5) * Math.min(0.7, bay_ - style.size[0] - 0.5)
       // Which bays are open is decided for the whole height: a side wall has gaps, though never two together, and a front has few.
       const open = roll(60 + w.i, k)
-      blank = flank && home && open > 0.68 && !blank
+      // Half a gable is one bay, and too wide to stand empty.
+      const slight = flank && home && bay_ < 3.9
+      blank = slight && open > 0.68 && !blank
       if (blank) continue
-      const small = flank && home && open > 0.46
+      const small = slight && open > 0.46
       for (let level = 0; level < storeys; level++) {
         const z = floor + level * each
         const tall = each - 0.45

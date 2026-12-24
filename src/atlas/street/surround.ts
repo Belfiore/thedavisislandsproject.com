@@ -126,7 +126,9 @@ function outside(ring: XY[], [x, y]: XY) {
 }
 /** The posts under a roof that reaches well past the walls: a porch, a carport, a covered terrace. */
 function posts(t: Tools, faces: Plane[], rings: XY[][], floor: number, color: string) {
-  const stood: XY[] = []
+  const stood: XY[] = [],
+    tall: [at: XY, high: number][] = []
+  const stand = (at: XY, high: number) => t.box(color, at[0], at[1], 0, 0.2, 0.2, high)
   for (const f of faces) {
     const ring = f.rings[0]
     const mid: XY = [ring.reduce((n, p) => n + p[0], 0) / ring.length, ring.reduce((n, p) => n + p[1], 0) / ring.length]
@@ -139,9 +141,13 @@ function posts(t: Tools, faces: Plane[], rings: XY[][], floor: number, color: st
       const under = above(faces, at[0], at[1])
       if (!under) continue
       stood.push(at)
-      t.box(color, at[0], at[1], 0, 0.2, 0.2, floor + Math.min(z, heightAt(under, at[0], at[1])) - 0.12)
+      const high = Math.min(z, heightAt(under, at[0], at[1]))
+      if (high > 4.2) tall.push([at, floor + high - 0.12])
+      else stand(at, floor + high - 0.12)
     }
   }
+  // Two storeys up, a corner that reaches out alone is a deep eave: a gallery has its posts in a row.
+  for (const [at, high] of tall) if (tall.some(([p]) => p !== at && Math.hypot(p[0] - at[0], p[1] - at[1]) < 8)) stand(at, high)
 }
 /** The posts of a roof that stands open: at its corners and along its edges, and over the water down into it. */
 function pillars(t: Tools, b: SceneBuilding, faces: Plane[], color: string) {
@@ -675,9 +681,11 @@ function exposed(color: string, light: number) {
   const key = color + light
   let out = lit.get(key)
   if (out) return out
-  out = '#' + [1, 3, 5].map((at) => {
-    const v = parseInt(color.slice(at, at + 2), 16) / 255
-    const film = 1 - (1 - (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)) ** light
+  const [r, g, b] = [1, 3, 5].map((at) => parseInt(color.slice(at, at + 2), 16) / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
+  // The curve lifts the darkest tones more than the photograph does: charcoal shingle came out up to a fifth too light.
+  light *= Math.min(1, ((0.2126 * r + 0.7152 * g + 0.0722 * b) / 0.27) ** 0.24)
+  out = '#' + [r, g, b].map((v) => {
+    const film = 1 - (1 - v) ** light
     return Math.round(255 * (film <= 0.0031308 ? film * 12.92 : 1.055 * film ** (1 / 2.4) - 0.055)).toString(16).padStart(2, '0')
   }).join('')
   lit.set(key, out)

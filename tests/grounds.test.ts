@@ -396,7 +396,8 @@ test('a piece of paving read again keeps its outline and takes the tone and the 
 
 test('a worn patch lies a hair over the field it is worn into and shades over into it', () => {
   const worn = grounds.beds!.filter((b) => b.o)
-  assert.ok(worn.length >= 10, `${worn.length} worn patches`)
+  // There were 25 more on one cleared lot. The lidar shows the lot bare and says nothing of where its soil shows, so they came out.
+  assert.ok(worn.length >= 5, `${worn.length} worn patches`)
   for (const { n, r } of worn) assert.ok(n! >= 1 && n! <= 3 && grounds.beds!.some((b) => b.r !== r && holds(b.r, ...middleOf(r))))
   // No sheet of a bed reaches up to the next covering over it.
   assert.ok(0.54 + 3 * 0.0012 < 0.5445)

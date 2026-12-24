@@ -50,6 +50,11 @@ export const worn = {
   blotches: 0.16,
   /** Where water stands on a flat one. */
   ponds: 0.12,
+  /**
+   * The speckle of a shingle roof: no two tabs are one tone. It is a tab's width across and crisp. Soft stains of the same
+   * strength were tried and look like camouflage: on the photograph the roofs are even, and it is the speckle that is seen.
+   */
+  speckle: 0.34,
   /** The trowel's mottle on a wall, and how much lighter a wall is at its head, out in the sky's light, than at its foot. */
   trowel: 0.11,
   rise: 0.06,
@@ -79,7 +84,7 @@ export type Laid = {
 }
 /** The coverings that are laid in pieces. Sizes are those of the ordinary product: none is measured on the roof it is drawn on. */
 export const laid: Partial<Record<Finish, Laid>> = {
-  'barrel-tile': { piece: [0.3, 0.38], stagger: 0, round: 0.62, lap: 0.12, row: [0.3, 0.05], vary: 0.3 },
+  'barrel-tile': { piece: [0.3, 0.38], stagger: 0, round: 0.62, lap: 0.24, row: [0.36, 0.05], vary: 0.42 },
   'flat-tile': { piece: [0.33, 0.36], stagger: 0.5, lap: 0.1, row: [0.34, 0.04], side: [0.22, 0.018], vary: 0.13 },
   shingle: { piece: [0.31, 0.145], stagger: 2, lap: 0.06, row: [0.2, 0.018], side: [0.1, 0.012], vary: 0.17 },
   slate: { piece: [0.28, 0.2], stagger: 0.5, lap: 0.08, row: [0.26, 0.018], side: [0.2, 0.012], vary: 0.26 },
@@ -379,14 +384,16 @@ const fragmentBody = /* glsl */ `
       float along = dot(atlasWorld.xz, vec2(-atlasN.z, atlasN.x));
       vec2 fineAt = upright ? vec2(along, atlasWorld.y) : atlasWorld.xz;
       vec2 broadAt = upright ? vec2(along * 0.55, atlasWorld.y * 0.045) : atlasWorld.xz * 0.019;
-      vec3 fine = vec3(0.5);
-      if (fwidth(fineAt.x) + fwidth(fineAt.y) < 0.3) fine = texture2D(atlasGrain, fineAt * 0.43).rgb;
       int made = int(atlasStuff + 0.5);
       bool now = atlasToday > 0.5;
       // Down the fall of a pitched roof, in metres of its slope.
       bool pitched = !upright && atlasLevel < 0.985;
       vec2 fall = pitched ? normalize(atlasN.xz) : vec2(1.0, 0.0);
       float run = dot(atlasWorld.xz, fall) / max(atlasLevel, 0.3), across = dot(atlasWorld.xz, vec2(-fall.y, fall.x));
+      vec4 fine = vec4(0.5);
+      // The grain of today's shingle is read at the size of a tab, 12 cm to a texel.
+      bool tabs = now && pitched && (made == 0 || made == ${numberOf('shingle')});
+      if (fwidth(fineAt.x) + fwidth(fineAt.y) < (tabs ? 0.55 : 0.3)) fine = texture2D(atlasGrain, tabs ? vec2(across, run) * 0.065 : fineAt * 0.43);
       // Today's stucco is trowelled: a soft mottle with no up or down to it, where an older wall is streaked by rain.
       // Today's roof is streaked the way the water runs.
       if (now) broadAt = upright ? (made > 0 ? fineAt * 0.061 : broadAt) : pitched ? vec2(across * 0.055, run * 0.017) : broadAt;
@@ -404,6 +411,7 @@ const fragmentBody = /* glsl */ `
         if (!now) tone += (broad.g - 0.5) * ${strength.patches.toFixed(3)};
         else if (pitched) tone += (broad.b - 0.5) * ${fixed(worn.streaks)} + (broad.a - 0.5) * ${fixed(worn.blotches)};
         else tone += (broad.a - 0.5) * ${fixed(worn.ponds)};
+        if (tabs) tone += (fine.r - 0.5) * ${fixed(worn.speckle)};
         if (pitched) {
           if (made > 1) lies = vec2(across, -run);
           else {

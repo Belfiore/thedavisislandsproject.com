@@ -89,7 +89,8 @@ test('surfaces: the weather of the present day is seen, as it is in the photogra
   const source = readFileSync(new URL('../src/atlas/surface.ts', import.meta.url), 'utf8')
   const shader = source.slice(source.indexOf('#elif defined(ATLAS_GRAIN)'), source.indexOf('#if defined(ATLAS_LIT) && defined(ATLAS_GRAIN)'))
   assert.ok(shader.includes('bool now = atlasToday > 0.5;'))
-  for (const line of shader.split('\n').filter((l) => l.includes('worn.'))) assert.match(line, /if \(now|else if \(pitched\)|else tone/)
+  for (const line of shader.split('\n').filter((l) => l.includes('worn.'))) assert.match(line, /if \(now|if \(tabs\)|else if \(pitched\)|else tone/)
+  assert.ok(shader.includes('bool tabs = now && pitched'), 'the speckle of shingle is today\'s too')
   assert.ok(shader.indexOf('if (!now) tone') < shader.indexOf('worn.streaks'), 'the roofs of an earlier year come first')
 })
 
