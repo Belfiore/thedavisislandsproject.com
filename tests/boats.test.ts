@@ -221,6 +221,22 @@ test('boats: the harbour is the harbour it was, in one draw, within its budget',
   assert.ok(docks.cost.fleet < 56000, `${docks.cost.fleet} triangles of boats close to`)
   assert.ok(docks.cost.far < 14000 && docks.cost.far < 30270 / 2, `${docks.cost.far} triangles of boats far off, where 30,270 were drawn at every distance`)
   for (const name of ['normal', 'color']) assert.equal(fleet.geometry.getAttribute(name).count, position.count)
+  // A camera is sent the boats in its view and few others: all of them over the whole island, and none over the houses inland.
+  const sent = (x: number, z: number, high: number) => {
+    const camera = new T.OrthographicCamera(-high, high, high, -high, 1, 2000)
+    camera.position.set(x, 900, z)
+    camera.lookAt(x, 0, z)
+    camera.updateMatrixWorld()
+    ;(fleet.onBeforeShadow as unknown as (...a: unknown[]) => void)(undefined, undefined, undefined, camera)
+    const { start, count } = fleet.geometry.drawRange
+    assert.ok(start >= docks.cost.fleet * 3 && start + count <= position.count && count % 3 === 0, 'a shadow is cast by the plain form')
+    return count / 3
+  }
+  assert.equal(sent(0, 0, 3000), docks.cost.far)
+  assert.equal(sent(100, -200, 40), 0)
+  const one = boats[0]
+  const there = sent(one.x, one.z, 40)
+  assert.ok(there > 0 && there < docks.cost.far, `${there} triangles round one boat`)
   // The same material as the decks and the piles: no shader of its own.
   assert.equal(fleet.material, (docks.group.getObjectByName('decks') as T.Mesh).material)
   docks.dispose()

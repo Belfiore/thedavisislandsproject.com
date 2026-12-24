@@ -1185,8 +1185,8 @@ export const drawnFine = (pixels: number, was: boolean) => pixels >= (was ? clos
  * buoys of one ball. Four draws for the whole waterfront, however many boats lie in it.
  *
  * The boats' mesh holds every boat twice, drawn close to and drawn from far off, and each frame
- * draws one run of it or the other by how large a boat stands on the screen: still one draw.
- * Shadows are always cast by the plain run.
+ * draws one run of it or the other by how large a boat stands on the screen: still one draw, and
+ * only of the stretch the view holds. Shadows are always cast by the plain run.
  */
 export function marina(data: AtlasData, shore: ShoreField) {
   const land = data.land.map((ring) => ring.map(local) as XY[])
@@ -1335,9 +1335,13 @@ export function marina(data: AtlasData, shore: ShoreField) {
   const glows = { cabin: paint('#ffd9a3').multiplyScalar(lampGain), anchor: paint('#fff6e5').multiplyScalar(lampGain) }
   /** Where each boat lies in the mesh, close to and from far off: her first corner and how many she has. */
   const runs: { near: [number, number]; far: [number, number] }[] = plan.boats.map(() => ({ near: [0, 0], far: [0, 0] }))
+  /** The boats from north to south, as they are laid into the mesh, and where each one's stretch of it ends, close to and from far off. */
+  const order = plan.boats.map((_, index) => index).sort((a, b) => plan.boats[a].z - plan.boats[b].z || a - b)
+  const ends: [near: number[], far: number[]] = [[], []]
   let at = 0
   for (const fine of [true, false])
-    plan.boats.forEach((b, index) => {
+    for (const index of order) {
+      const b = plan.boats[index]
       const made = model(b, fine)
       const e = berth(b)
       set(made, e, at)
@@ -1369,7 +1373,8 @@ export function marina(data: AtlasData, shore: ShoreField) {
         colours.set(rig.colours, at * 3)
         at += rig.count
       }
-    })
+      ends[fine ? 0 : 1].push(at)
+    }
   const hulls = new T.BufferGeometry()
   const position = new T.BufferAttribute(positions, 3),
     colour = new T.BufferAttribute(colours, 3)
@@ -1384,13 +1389,34 @@ export function marina(data: AtlasData, shore: ShoreField) {
   afloat.name = 'fleet'
   // Close to or from far off, chosen as each frame is drawn. A shadow is cast by the plain form at
   // any distance: it has the same outline, and nothing of a boat is fine enough to show in a shadow.
+  // Of either form only the stretch of the mesh is sent that holds the boats a camera can see, a storm's rise of the water
+  // allowed for: most views of the island have none, and the whole fleet was a sixth of the triangles of a street of houses.
   let fine = true
   const size = new T.Vector2()
+  const sight = new T.Frustum(),
+    through = new T.Matrix4(),
+    hull = new T.Sphere()
+  const send = (camera: T.Camera, plain: boolean) => {
+    sight.setFromProjectionMatrix(through.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse))
+    let first = -1,
+      last = -1
+    for (const [k, index] of order.entries()) {
+      const b = plan.boats[index]
+      hull.center.set(b.x, waterLevel, b.z)
+      hull.radius = b.length * 1.8 + 10
+      if (!sight.intersectsSphere(hull)) continue
+      if (first < 0) first = k
+      last = k
+    }
+    const run = ends[plain ? 1 : 0]
+    const start = first > 0 ? run[first - 1] : plain ? close : 0
+    hulls.setDrawRange(start, first < 0 ? 0 : run[last] - start)
+  }
   afloat.onBeforeRender = (renderer, _scene, camera) => {
     fine = drawnFine(across(camera, renderer.getSize(size).y, plan.boats), fine)
-    hulls.setDrawRange(fine ? 0 : close, fine ? close : distant)
+    send(camera, !fine)
   }
-  afloat.onBeforeShadow = () => hulls.setDrawRange(close, distant)
+  afloat.onBeforeShadow = (_renderer, _object, _camera, lamp) => send(lamp, true)
   group.add(afloat)
   const gone = new Uint8Array(plan.boats.length)
   let lit8 = 0
