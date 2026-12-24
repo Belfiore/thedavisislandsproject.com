@@ -68,6 +68,8 @@ test('the dressing never moves a measured height, and says that it is illustrati
     own.add(ridgeTone(dress(b).slope, b.look?.cover))
     // A slope is a shade darker or lighter than its roof by the way it faces, and a few planes were read by themselves.
     for (const f of crownOf(b)?.faces ?? []) for (const paint of [dress(b).slope, dress(b).deck]) own.add(toned(f, paint))
+    // The stair towers over the roof of the apartment tower at the bridge are salmon in the photograph from Bayshore (blocks.ts).
+    if (b.id === 'city-695574') own.add('#d6ad9e')
     for (const [paint] of mass.faces) assert.ok(own.has(paint) || all.has(paint), `${b.id} ${paint}`)
     // A material is named only for a building whose record names one.
     if (mass.finish) assert.ok(b.look, `${b.id} is finished with nothing on record`)
@@ -471,14 +473,15 @@ test('greenery is instanced: one mesh a kind and level of detail, detailed only 
   assert.ok(green.detail(false, new T.Vector3(), 2000, true))
   assert.equal(drawn('oak'), green.counts.oak)
   assert.ok(meshes.reduce((n, m) => n + triangles(m), 0) < far / 2, 'the view of the whole island is the cheapest')
-  // Measured, a detailed oak is 836 to 900 triangles, a plain one 138 to 154, and one mass twenty. A plain oak costs twice
+  // Measured, a detailed oak is 836 to 900 triangles, a plain one 138 to 154, and one mass 26: twenty of crown and,
+  // since the crowns were seen floating at the plainest picture level, six of trunk, which the whole island leaves out. A plain oak costs twice
   // what it did (72) on purpose: from afar it was a smooth lump, and now it is boughs of leaves over a dark body, which is
   // what most visitors see. Over the 24,766 surveyed plants the costliest view that draws trees plainly is 1.39 million
   // triangles (0.62 million with the old forms), the costliest with near trees 1.09 million, and the whole island 0.26.
   const oaks = meshes.filter((m) => m.name === 'oak').map((m) => ({ near: m.geometry.getAttribute('position').count / 3 > 300, cost: (m.geometry.index ? m.geometry.index.count : m.geometry.getAttribute('position').count) / 3 }))
   const massOak = oaks.pop()!.cost
   const [near, plainOak] = [true, false].map((close) => Math.max(...oaks.filter((o) => o.near === close).map((o) => o.cost)))
-  assert.ok(near > 300 && near <= 900 && plainOak > 20 && plainOak <= 160 && massOak === 20, `${near}, ${plainOak} and ${massOak} triangles an oak`)
+  assert.ok(near > 300 && near <= 900 && plainOak > 20 && plainOak <= 160 && massOak === 26, `${near}, ${plainOak} and ${massOak} triangles an oak`)
   let gone = 0
   for (const m of meshes) m.geometry.addEventListener('dispose', () => gone++)
   green.dispose()

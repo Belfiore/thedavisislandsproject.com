@@ -74,7 +74,7 @@ test('the island has beds along its fronts, whole figures each', () => {
   const { strips, shrubs } = grounds.planting!
   assert.ok(strips.length % 8 === 0 && strips.length / 8 > 3000, `${strips.length / 8} strips`)
   // Five figures a shrub since each says its kind. Every one costs time to draw: there were 18314 when they stood apart.
-  // The beds traced round the landmarks added about 1,500 in December 2026.
-  assert.ok(shrubs.length % 5 === 0 && shrubs.length / 5 > 8000 && shrubs.length / 5 < 18000, `${shrubs.length / 5} shrubs`)
+  // The beds traced round the landmarks added about 1,500 in December 2026, and those of the photographed houses and the pool 500.
+  assert.ok(shrubs.length % 5 === 0 && shrubs.length / 5 > 8000 && shrubs.length / 5 < 19500, `${shrubs.length / 5} shrubs`)
   assert.ok([...strips, ...shrubs].every(Number.isFinite))
 })

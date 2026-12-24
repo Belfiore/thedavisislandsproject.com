@@ -286,13 +286,16 @@ test('nothing flat lies on the far side of the water, where the ground has its o
 
 test('what the streets show wrong by hand is left out and put right, and nothing else', () => {
   const streets = file('streets')
-  const rings = (what: string) => byHand.cleared.filter((row) => row.of!.includes(what)).map((row) => flat(row.ring))
+  // What is cleared by hand is cleared in the shared file and in the files of the places.
+  const cleared = (laidOver('grounds') as unknown as { cleared: typeof byHand.cleared }).cleared
+  const rings = (what: string) => cleared.filter((row) => row.of!.includes(what)).map((row) => flat(row.ring))
   const half = ([[a, b], [c, d]]: [number, number][]) => flat([[(a + c) / 2, (b + d) / 2]]) as [number, number]
   const wrong = streets.paint.rows.filter((row: { line: [number, number][] }) => rings('paint').some((r) => holds(r, ...half(row.line)))).length
-  assert.ok(wrong > 15 && wrong < 40, `${wrong} strokes left out`)
+  // 38 until the landmarks were traced: the two apartment houses stand at junctions whose crosswalks and lanes were laid again whole.
+  assert.ok(wrong > 15 && wrong < 200, `${wrong} strokes left out`)
   const beyond = streets.paint.rows.filter((row: { line: [number, number][] }) => across(...half(row.line))).length
   assert.equal(grounds.marks.reduce((n, m) => n + m.p.length / 5, 0), streets.paint.rows.length - beyond - wrong + (laidOver('grounds') as { paint: unknown[] }).paint.length)
-  for (const row of byHand.cleared) assert.ok(row.why, `${row.id} does not say why`)
+  for (const row of cleared) assert.ok(row.why, `${row.id} does not say why`)
   // A street whose tone was read again has it, and the side street is paler than the boulevard: by 8 or 9 of 255 in the
   // photograph. (This asked for 10 until December 2026, from a first and coarser reading.)
   const [side, boulevard] = byHand.tones.map((row) => grounds.roads.find((r) => r.o && holds(r.r, ...(flat([row.at!]) as [number, number])))!.c)
@@ -315,16 +318,18 @@ test('what the streets show wrong by hand is left out and put right, and nothing
   }
 })
 
-test('what lies on a carriageway is a tip or a refuge, and never the ground of the medallion at the gate', () => {
+test('what lies on a carriageway is a tip, a refuge or a painted lane, and never the ground of the medallion at the gate', () => {
   const over = grounds.paving.filter((p) => p.o)
-  assert.ok(over.length > 0 && over.length < 10)
+  // The painted ones are the green of the bicycle lanes and their crossings, traced by hand like the rest.
+  const green = over.filter(({ c }) => { const [r, g, b] = [1, 3, 5].map((i) => parseInt((c ?? '#000000').slice(i, i + 2), 16)); return g > r + 12 && g > b })
+  assert.ok(over.length - green.length > 0 && over.length - green.length < 40, `${over.length} of which ${green.length} are green lanes`)
   for (const { r } of over) assert.ok(!holds(r, -1714, -15236), 'it would hide the medallion the building draws there')
   const gate = grounds.paving.find((p) => holds(p.r, -1714, -15236))
   assert.equal(gate?.u, 'plaza')
 })
 
 test('pillars, a small gate and the cars of two lots stand where they were seen', () => {
-  assert.equal(grounds.pillars!.reduce((n, l) => n + l.p.length / 5, 0), byHand.pillars.length)
+  assert.equal(grounds.pillars!.reduce((n, l) => n + l.p.length / 5, 0), (laidOver('grounds') as { pillars: unknown[] }).pillars.length)
   for (const { p } of grounds.pillars!) for (let i = 0; i < p.length; i += 5) assert.ok(p[i + 2] >= 8 && p[i + 2] <= 25 && p[i + 3] >= 3 && p[i + 3] <= 9, `a pillar ${p[i + 2]} by ${p[i + 3]}`)
   assert.equal(grounds.gateways!.length, byHand.gateways.length)
   const cars = grounds.cars!.slice(-byHand.cars.length * 5)
@@ -460,8 +465,10 @@ test('an arrow on a lane is one whole shape the size of a real one, and lies on 
     assert.ok(r.length >= 14 && long > 1.2 && long < 6.5, `an arrow ${long.toFixed(1)} m long with ${r.length / 2} corners`)
     assert.match(c, /^#[0-9a-f]{6}$/)
   }
-  const on = arrows.filter(({ r }) => grounds.roads.some((road) => holds(road.r, ...middleOf(r)))).length
-  assert.ok(on >= arrows.length * 0.9, `${on} of ${arrows.length} arrows lie on a street`)
+  // A few are painted in the lanes of a parking lot: the yacht club's and the hospital's are.
+  const ways = [...grounds.roads, ...grounds.paving.filter((p) => ['parking', 'service', 'driveway', 'plaza'].includes(p.u ?? ''))]
+  const on = arrows.filter(({ r }) => ways.some((way) => holds(way.r, ...middleOf(r)))).length
+  assert.ok(on >= arrows.length * 0.95, `${on} of ${arrows.length} arrows lie on a street or in a lot`)
 })
 
 test('what was read a second time or misread is left out: the row names it, says why, and exists', () => {

@@ -281,7 +281,8 @@ test('every furniture row of the survey is drawn, or left out for a stated reaso
     }
   }
   // Repeated things are drawn once and copied.
-  for (const name of ['Fence picket', 'Traffic post', 'Bollard', 'Festoon bulb']) {
+  // (The pickets of the Bay Isle court are part of that building's model since December 2026.)
+  for (const name of ['Traffic post', 'Bollard', 'Festoon bulb']) {
     const proto = model.find((p) => p.instances && p.name.startsWith(name))!
     assert.ok(proto.instances!.length >= 5 && proto.faces.length <= 60, `${name}: ${proto.instances!.length} copies of ${proto.faces.length} faces`)
   }
