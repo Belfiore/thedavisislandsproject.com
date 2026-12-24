@@ -62,7 +62,9 @@ const cells = {
     [0.256, 0.012, 0.238, 0.476],
     [0.006, 0.512, 0.238, 0.476],
   ] as Cell[],
-  solid: [0.375, 0.75, 0, 0] as Cell,
+  /** The fourth square has no clear air: a white strip for wood and whatever has a color of its own, and beside it the dapple of leaves on the masses inside a crown. */
+  solid: [0.476, 0.75, 0, 0] as Cell,
+  dapple: [0.258, 0.516, 0.184, 0.468] as Cell,
   /** Feathers run from the stem at the left to the tip at the right. */
   feather: [0.502, 0.008, 0.496, 0.234] as Cell,
   plume: [0.502, 0.258, 0.496, 0.234] as Cell,
@@ -76,6 +78,11 @@ function normal(x: number, y: number, z: number): V {
 }
 const lerp = T.MathUtils.lerp,
   clamp = T.MathUtils.clamp
+/** Where a place on a crown's inner mass reads the dapple: laid over it from above, and drawn up its sides. The crown is 1 from the middle to the rim. */
+const dappled = ([x, y, z]: V): [number, number] => {
+  const [u, v, wide, high] = cells.dapple
+  return [u + wide * clamp(0.5 + (x + 0.6 * (y - 0.9)) / 3.6, 0, 1), v + high * clamp(0.5 + (z - 0.6 * (y - 0.9)) / 3.6, 0, 1)]
+}
 const hex = (h: string) => new T.Color(h)
 /** A colour from a run of tones: 0 is the first, 1 the last. */
 function ramp(tones: T.Color[], t: number) {
@@ -150,14 +157,8 @@ class Form {
       const bump = 1 + rough * (chance(Math.round(bx * 97) + seed * 7919, Math.round(u[1] * 97), Math.round(bz * 97)) * 2 - 1)
       // The underside of a crown is flatter than its top.
       const y = u[1] < 0 ? u[1] * 0.62 : u[1]
-      this.put(
-        [at[0] + u[0] * radii[0] * bump, at[1] + y * radii[1] * bump, at[2] + u[2] * radii[2] * bump],
-        normal(u[0] / radii[0], u[1] / radii[1], u[2] / radii[2]),
-        colour.copy(dark).lerp(light, T.MathUtils.smoothstep(u[1], -0.55, 0.85)),
-        undefined,
-        undefined,
-        leafy,
-      )
+      const p: V = [at[0] + u[0] * radii[0] * bump, at[1] + y * radii[1] * bump, at[2] + u[2] * radii[2] * bump]
+      this.put(p, normal(u[0] / radii[0], u[1] / radii[1], u[2] / radii[2]), colour.copy(dark).lerp(light, T.MathUtils.smoothstep(u[1], -0.55, 0.85)), ...dappled(p), leafy)
     }
   }
   /** A round stem through a run of points, as wide at each as `radii` says. */
@@ -378,7 +379,7 @@ function body(form: Form, { lobes, low, body: [sides, storeys] }: Crown, dark: T
       return point([cos * far * snug, y, sin * far * snug], 0.12)
     })
   })
-  const put = (...points: Point[]) => points.forEach(({ p, n, c }) => form.put(p, n, c))
+  const put = (...points: Point[]) => points.forEach(({ p, n, c }) => form.put(p, n, c, ...dappled(p)))
   const cap = point([0, top, 0], 1),
     foot = point([0, floor, 0], -1)
   for (let k = 0; k < sides; k++) {
@@ -1195,11 +1196,11 @@ export function tint(p: Plant) {
 
 const sheet = 512
 /**
- * The leaf sheet, as bytes: three boughs of leaves and a fourth square that is solid, for trunks
- * and anything else that is not leaves. A bough is a handful of sprays, each filled with small
- * leaves that overlap, with the shade between them where the spray is thick and clear air between
- * the sprays. Seen close, a card shows leaves about the length of a hand; from the map's height
- * the leaves run together and the card shows the sprays, with no speckle. The colour is a tone
+ * The leaf sheet, as bytes: three boughs of leaves and a fourth square with no air in it, white for trunks
+ * and anything else that is not leaves, and dappled for the masses inside a crown. A bough is many small tufts, each
+ * filled with leaves that overlap, with the shade between them where the tuft is thick and clear air between
+ * the tufts. Seen close, a card shows leaves about the length of a hand; from the map's height
+ * the leaves run together and the card shows the tufts. The colour is a tone
  * laid over the card's own green, and the fourth byte says where there is a leaf. Worked out from
  * a fixed scramble, so every visit sees the same leaves, and no picture of a tree is kept in the
  * repository.
@@ -1229,10 +1230,7 @@ export function leafBytes() {
   for (let cluster = 0; cluster < 4; cluster++) {
     const ox = (cluster % 2) * half,
       oy = Math.floor(cluster / 2) * half
-    if (cluster === 3) {
-      for (let j = 0; j < half; j++) data.fill(255, ((oy + j) * sheet + ox) * 4, ((oy + j) * sheet + ox + half) * 4)
-      continue
-    }
+    const whole = cluster === 3
     // A run of numbers from 0 to 1 with no pattern in it: one drawn from the count alone sets the leaves in whorls.
     let state = 7919 * (cluster + 1)
     const any = () => {
@@ -1241,36 +1239,52 @@ export function leafBytes() {
       t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
       return ((t ^ (t >>> 14)) >>> 0) / 4294967296
     }
-    // The sprays: a few thick ones about the middle, then smaller ones scattered out to the rim, each lying
-    // its own way and as light or as dark as its place in the bough. Seen small the leaves run together and
-    // these patches of light and shade are what is left, so a crown keeps its grain from afar.
+    // The tufts: many small ones, thick about the middle and scattered out to the rim, each lying its own way and
+    // as light or as dark as its place in the bough. Seen small the leaves run together and these tufts are what is
+    // left. They are a hand or two wide on the tree, as the grain of a crown is on a photograph from the air: larger
+    // ones make a crown look cut out of paper.
     const mass = new Float32Array(half * half),
-      shade = new Float32Array(half * half).fill(0.8)
-    for (let k = 0; k < 30; k++) {
-      const inner = k < 9
-      const turn = (k * 0.381966 + 0.16 * (any() - 0.5)) * Math.PI * 2 + cluster * 2,
-        out = inner ? 0.17 * any() : 0.15 + 0.2 * Math.sqrt(any()),
-        light = 0.6 + 0.4 * any()
-      const long = inner ? 0.12 + 0.04 * any() : 0.075 + 0.05 * any(),
-        wide = inner ? 0.08 + 0.03 * any() : 0.045 + 0.03 * any()
-      oval(0.5 + out * Math.cos(turn) * (cluster === 1 ? 1.12 : 1), 0.5 + out * Math.sin(turn) * (cluster === 2 ? 1.1 : 0.94), long, wide, any() * Math.PI, 0.45, (at, inside) => {
+      shade = new Float32Array(half * half).fill(whole ? 0.36 : 0.8)
+    for (let k = 0; k < (whole ? 5200 : 150); k++) {
+      const inner = k < 34
+      const turn = (k * 0.381966 + 0.2 * (any() - 0.5)) * Math.PI * 2 + cluster * 2,
+        out = inner ? 0.22 * Math.sqrt(any()) : 0.14 + 0.29 * Math.sqrt(any())
+      // One in four stands in the shade of the rest.
+      const light = any() < 0.27 ? 0.4 + 0.2 * any() : 0.7 + 0.3 * any()
+      // The dapple is laid over a whole crown and a bough over a piece of one: both have tufts of one size on the tree.
+      const long = whole ? 0.009 + 0.008 * any() : inner ? 0.05 + 0.035 * any() : 0.03 + 0.028 * any(),
+        wide = whole ? 0.006 + 0.005 * any() : inner ? 0.034 + 0.02 * any() : 0.018 + 0.018 * any()
+      const x = whole ? any() * 0.8 : 0.5 + out * Math.cos(turn) * (cluster === 1 ? 1.1 : 1),
+        y = whole ? any() : 0.5 + out * Math.sin(turn) * (cluster === 2 ? 1.08 : 0.94)
+      oval(x, y, long, wide, any() * Math.PI, 0.45, (at, inside) => {
         if (inside <= mass[at]) return
         mass[at] = inside
         shade[at] = light
       })
     }
-    // The leaves: small ovals that stand only where a spray is, and reach a little past its edge.
+    if (whole) {
+      for (let j = 0; j < half; j++)
+        for (let i = 0; i < half; i++) {
+          const at = ((oy + j) * sheet + ox + i) * 4,
+            from = j * half + i
+          const tone = i >= half * 0.8 ? 1 : 0.36 + (shade[from] - 0.36) * ease(mass[from] / 0.3)
+          data[at] = data[at + 1] = data[at + 2] = Math.round(255 * tone)
+          data[at + 3] = 255
+        }
+      continue
+    }
+    // The leaves: small ovals that stand only where a tuft is, and reach a little past its edge.
     const cover = new Float32Array(half * half),
       tone = new Float32Array(half * half)
-    for (let k = 0; k < 1700; k++) {
-      const out = 0.46 * Math.sqrt(any()),
+    for (let k = 0; k < 3000; k++) {
+      const out = 0.47 * Math.sqrt(any()),
         turn = any() * Math.PI * 2
       const x = 0.5 + out * Math.cos(turn),
         y = 0.5 + out * Math.sin(turn)
       const seat = Math.min(half - 1, Math.floor(y * half)) * half + Math.min(half - 1, Math.floor(x * half))
-      if (mass[seat] < 0.16) continue
-      const light = shade[seat] * (0.78 + 0.22 * any())
-      oval(x, y, 0.024 + 0.012 * any(), 0.0115 + 0.005 * any(), any() * Math.PI, 0.3, (at, inside, across) => {
+      if (mass[seat] < 0.2) continue
+      const light = shade[seat] * (0.8 + 0.2 * any())
+      oval(x, y, 0.017 + 0.01 * any(), 0.008 + 0.004 * any(), any() * Math.PI, 0.3, (at, inside, across) => {
         if (inside <= cover[at]) return
         cover[at] = inside
         // A leaf is a little darker along its midrib.
@@ -1341,17 +1355,22 @@ export function frondBytes() {
   ] as const) {
     const box = [4, row * 128 + 3, 508, row * 128 + 125],
       mid = row * 128 + 64
-    const count = plume ? 84 : 92
+    const count = plume ? 66 : 74
     for (let i = 0; i < count; i++)
       for (const way of [-1, 1]) {
         const h = (k: number) => chance(i * 2 + (way > 0 ? 1 : 0), row, 700 + k)
         const t = (i + 0.5 * h(1)) / count
         if (t < 0.09) continue
-        const long = Math.pow(Math.sin(Math.PI * Math.min(1, 0.12 + t * 0.84)), plume ? 0.42 : 0.55) * (plume ? 0.82 + 0.18 * h(2) : 0.92 + 0.08 * h(2)) * 58
+        // The wind parts the leaflets into locks, long in the middle and short at both sides. From the map's height a
+        // leaflet is far finer than a pixel, and these notches are what keeps a frond a feather and not a paddle.
+        const locks = plume ? 13 : 16
+        const lock = Math.abs(((t * locks + (way > 0 ? 0.45 : 0) + 0.25 * chance(Math.floor(t * locks), row, 760 + way)) % 1) - 0.5) * 2
+        const parted = 1 - (plume ? 0.62 : 0.5) * lock * lock
+        const long = Math.pow(Math.sin(Math.PI * Math.min(1, 0.12 + t * 0.84)), plume ? 0.42 : 0.55) * parted * (plume ? 0.86 + 0.14 * h(2) : 0.92 + 0.08 * h(2)) * 58
         // Square to the rib low on the frond, and swept to the tip near its end.
         const sweep = (plume ? 0.75 : 0.6) + t * 0.75 + (plume ? 0.3 : 0.1) * (h(3) - 0.5)
         const x = 6 + t * 470
-        stroke(x, mid, Math.min(506, x + Math.sin(sweep) * long * 1.1), mid + way * Math.min(59, Math.cos(sweep * 0.72) * long), plume ? 3.9 : 3.3, 0.5, 0.66 + 0.34 * h(4), box)
+        stroke(x, mid, Math.min(506, x + Math.sin(sweep) * long * 1.1), mid + way * Math.min(59, Math.cos(sweep * 0.72) * long), plume ? 3.3 : 3, 0.4, (0.62 + 0.38 * h(4)) * (1 - 0.3 * lock), box)
       }
     stroke(4, mid, 500, mid, 3.4, 1.2, 1, box)
   }
@@ -1613,7 +1632,7 @@ function foliage(map: T.Texture) {
   if (vMapUv.x > 0.5) {
     vec2 leafTexels = vec2(textureSize(map, 0));
     vec2 leafStep = vec2(dot(leafAlong * leafTexels, leafAlong * leafTexels), dot(leafDown * leafTexels, leafDown * leafTexels));
-    diffuseColor.a *= 1.0 + 0.45 * clamp(0.5 * log2(max(leafStep.x, leafStep.y)), 0.0, 5.0);
+    diffuseColor.a *= 1.0 + 0.3 * clamp(0.5 * log2(max(leafStep.x, leafStep.y)), 0.0, 5.0);
   }
   // Through dusk the cut-out rim of a leaf catches the sky and speckles. Tighten the cut and settle
   // the crown toward its darker heart. Daylight is untouched: leafNight is 0 until dusk.
