@@ -295,11 +295,12 @@ function downspout(s: Side, m: number, low: number, top: number, color: string) 
  * What a roof is laid in: the tone it has from above, the red-brown clay in the hollows between its rows, and, where the
  * photograph shows a roof laid tile by tile from several firings, the shares of each channel those tiles have. The rows
  * are drawn a little lighter than the tone, by as much as the hollows are darker, so that from above it is the one measured.
+ * The tone is that of the County's aerial of 2022/23. The photographs of 2007 show the same tile redder: it is older now.
  */
 type Tile = { tone: string; crown: string; gap: string; blend?: number[][] }
 const pitch = laid['barrel-tile']!.piece[0],
   course = laid['barrel-tile']!.piece[1]
-const tiled = (tone: string, blend?: number[][]): Tile => ({ tone, crown: times(tone, [1.13, 1.03, 1.0]), gap: times(tone, [0.76, 0.45, 0.39]), blend })
+const tiled = (tone: string, blend?: number[][]): Tile => ({ tone, crown: times(tone, [1.05, 1.04, 1.03]), gap: times(tone, [0.72, 0.56, 0.5]), blend })
 const wobble = [0, 0.035, -0.04, 0.065, -0.07, 0.015, -0.02]
 /** The tone of one tile that lies by itself: a ridge, an eave. */
 const oneOf = (tile: Tile, ...salt: [number, number, number]) => {

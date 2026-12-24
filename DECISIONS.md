@@ -1799,3 +1799,9 @@ Under the night of the map a roof was the lightest thing on the island and the b
 little from the lit streets below, and the bay keeps some of the city's glow. No two lamps are alike, so rooms are amber, warm or white, and one in
 twenty has only a screen on. The lamps on the hospital's garages burn, and so do red lights on the two cranes. All of it is the atlas's own choice
 and no survey. The last hour of sun is a pale gold now: under the first one the oaks turned to a northern autumn. Earlier years keep their night.
+
+## The newest look at a roof decides its color (2026-12-24)
+
+Four photographed houses and one garage house had their tile turned from the tone measured in the County's aerial of 2022/23 to the red of
+photographs from 2007. They came out orange-red among roofs that are salmon and tan. The measured tones are back. Straight from above, the sunlit
+tile of `city-410653` is now (211, 170, 130) on the map and (207, 172, 133) in the aerial.

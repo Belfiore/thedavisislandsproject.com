@@ -101,7 +101,7 @@
   },
   "looks": {
     "buildings": {
-      "city-112035": {"roof": {"value": "#773d36", "source": "photo:ast-9418", "date": "2007-01-15", "confidence": "interpreted", "note": "the garage house of city-378187, under the same dark red barrel tile as the main house had in 2007, measured there in full sun. The aerial of 2022/23 has the main house in a new orange tile and this one still in its old one, paler: raw #bf917b. #934940 measured, then set darker by eye, until it stood to the walls beside it as in the photograph"}}
+      "city-112035": {"roof": {"value": "#7d5952", "source": "county-aerial-2023", "date": "2023-01", "confidence": "measured", "note": "the garage house of city-378187, still under the dark red barrel tile that the main house had in 2007, paler by now: the median of the photograph, corrected for exposure and haze. A photograph of 2007-01-15 has it redder (#934940 in full sun)"}}
     }
   }
 }

@@ -1,6 +1,7 @@
 // Seven houses drawn by hand from the photographs of 2007 to 2011 (src/atlas/street/photographed-houses.ts), against what
 // the lidar of 2025 measured of them, what the photographs show, and the ground laid before them.
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 // The models come first: they and the houses that call them name each other.
 import { drawn } from '../src/atlas/street/models'
@@ -316,7 +317,7 @@ test('city-378187: a balcony on iron posts under the roof carried over it, and a
   assert.ok(h.faces.some((f) => f.color === '#6e2427'))
 })
 
-test('their tile is red, not sand, and the new roof of city-378187 is lighter than the old one of its garage house', () => {
+test('their tile is clay, as the aerial of 2022/23 has it, and the new roof of city-378187 is lighter than the old one of its garage house', () => {
   const tone = (hex: string) => {
     const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255),
       top = Math.max(r, g, b)
@@ -324,7 +325,9 @@ test('their tile is red, not sand, and the new roof of city-378187 is lighter th
   }
   for (const id of [whiteHouse, longHouse, towerHouse, angledHouse]) {
     const { hue, rich, light } = tone(by(id).slope!)
-    assert.ok(hue > 8 && hue < 24 && rich > 0.38 && light < 0.84, `${id}: ${by(id).slope}`)
+    assert.ok(hue > 8 && hue < 34 && rich > 0.27 && rich < 0.45, `${id}: ${by(id).slope}`)
+    const roof = JSON.parse(readFileSync('data/scene/looks-by-hand-2026.json', 'utf8')).buildings[id].roof
+    assert.deepEqual([roof.source, roof.confidence], ['county-aerial-2023', 'measured'], `${id}: the aerial of 2022/23 is newer than the photograph of 2007`)
   }
   const garage = dress(islandBuildings.find((b) => b.id === 'city-112035')!)
   assert.ok(tone(garage.slope!).hue < tone(by(angledHouse).slope!).hue && tone(garage.slope!).light < tone(by(angledHouse).slope!).light + 0.02)
