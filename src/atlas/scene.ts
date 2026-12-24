@@ -683,11 +683,12 @@ export function start(
       fresh = true
       request()
     }
-    // Fences and pool cages are drawn once they are wider than a hair.
-    if (yard?.detail(!!walk || camera.zoom >= 5, frame?.sharp)) fresh = true
-    // From the street, what is farther than the haze lets through is not drawn either.
+    // From the street, what is farther than the haze lets through is not drawn.
     const about = walk ? { across: walker.reach + 20, deep: walker.reach + 20, bearing: 0, tilt: 0 } : camera.zoom >= 5 ? frame : undefined
     const eye = walk ? walker.camera.position : target
+    // Fences and pool cages are drawn once they are wider than a hair, and each square of ground is made when the view first reaches it.
+    if (town.visible && yard?.detail(!!walk || camera.zoom >= 5, frame?.sharp, about ?? frame, eye)) fresh = true
+    if (yard?.waiting) request()
     if (lines?.detail(!!walk || camera.zoom >= 5, about, eye)) fresh = true
     // The piles of a dock are hairs until the map is near enough for a dock to be more than a line.
     if (piles) piles.visible = !!walk || camera.zoom >= 2.5

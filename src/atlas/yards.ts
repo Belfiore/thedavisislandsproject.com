@@ -5,7 +5,7 @@
 // pool's coping, the posts of a fence, the frame of a cage, is the ordinary make of such a thing.
 import * as T from 'three'
 import type { Barrier, Bed, Flat, Grounds, Paved, Pool, Use } from '../content/grounds'
-import { chance, type Plant } from './flora'
+import { chance, framed, type Frame, type Plant } from './flora'
 import { paintOf, standCar } from './cars'
 import { patched, thinned } from './patches'
 import { shared, surfaced } from './surface'
@@ -104,30 +104,85 @@ export function eased(line: XY[], by: number, closed = false): XY[] {
 type Slabs = { x: number; z: number; way: XY; long: number; wide: number }
 /** So many steps to a slab in the bytes that say where in its slab a corner lies. */
 const fine = 128
+/** The place in its slab of a corner `m` metres along or across it, in the bytes that say so. */
+const joint = (m: number, size: number) => (size ? clamp(Math.round((m / size) * fine), -32000, 32000) : fine / 2)
+/**
+ * Room for the corners of a mesh, in the form the card takes them, which doubles when it is full. There are a million and a
+ * half corners on the ground of the island: gathered in plain lists they kept the first picture waiting for a second.
+ */
+class Corners {
+  count = 0
+  private room = 256
+  places = new Float32Array(this.room * 3)
+  normals: Int8Array | Float32Array
+  shades = new Float32Array(this.room * 3)
+  constructor(whole = false) {
+    this.normals = whole ? new Float32Array(this.room * 3) : new Int8Array(this.room * 3)
+  }
+  protected grow() {
+    this.room *= 2
+    this.places = wider(this.places)
+    this.normals = wider(this.normals)
+    this.shades = wider(this.shades)
+  }
+  /** Writes a place and a color, and returns where they went, three figures to a corner. */
+  protected next(x: number, y: number, z: number, c: T.Color) {
+    if (this.count === this.room) this.grow()
+    const at = this.count++ * 3
+    this.places[at] = x
+    this.places[at + 1] = y
+    this.places[at + 2] = z
+    this.shades[at] = c.r
+    this.shades[at + 1] = c.g
+    this.shades[at + 2] = c.b
+    return at
+  }
+  get empty() {
+    return !this.count
+  }
+  /** What was gathered under a name, `size` figures to a corner. */
+  protected held(from: T.TypedArray, size: number, normalized = false) {
+    return new T.BufferAttribute(from.slice(0, this.count * size), size, normalized)
+  }
+}
+/** The same figures with as much room again. */
+function wider<A extends Float32Array | Int8Array | Int16Array | Uint8Array>(from: A): A {
+  const to = new (from.constructor as new (n: number) => A)(from.length * 2)
+  to.set(from)
+  return to
+}
 /** Gathers the triangles of one square: place, normal, colour, and what each is made of. */
-class Sheet {
-  positions: number[] = []
-  normals: number[] = []
-  shades: number[] = []
-  stuff: number[] = []
+class Sheet extends Corners {
+  private stuff = new Uint8Array(256)
   /** Where in its slab each corner lies, two figures each. Only what lies flat has them, and the middle of a slab is where no joint is drawn. */
-  joints: number[] = []
+  private joints = new Int16Array(512)
   slabs?: Slabs
-  constructor(readonly jointed = false) {}
+  constructor(readonly jointed = false) {
+    super()
+  }
+  protected grow() {
+    super.grow()
+    this.stuff = wider(this.stuff)
+    if (this.jointed) this.joints = wider(this.joints)
+  }
   private paints = new Map<string, T.Color>()
-  private put(p: P, n: P, c: T.Color, made: number) {
-    this.positions.push(...p)
-    this.normals.push(...n)
-    this.shades.push(c.r, c.g, c.b)
-    this.stuff.push(made)
+  private put(x: number, y: number, z: number, nx: number, ny: number, nz: number, c: T.Color, made: number) {
+    const at = this.next(x, y, z, c),
+      n = at / 3
+    this.normals[at] = Math.round(nx * 127)
+    this.normals[at + 1] = Math.round(ny * 127)
+    this.normals[at + 2] = Math.round(nz * 127)
+    this.stuff[n] = made
     if (!this.jointed) return
     const { slabs } = this
-    if (!slabs) this.joints.push(fine / 2, fine / 2)
-    else {
-      const [dx, dz] = [p[0] - slabs.x, p[2] - slabs.z]
-      const count = (m: number, size: number) => (size ? clamp(Math.round((m / size) * fine), -32000, 32000) : fine / 2)
-      this.joints.push(count(dx * slabs.way[0] + dz * slabs.way[1], slabs.long), count(dz * slabs.way[0] - dx * slabs.way[1], slabs.wide))
+    if (!slabs) {
+      this.joints[n * 2] = this.joints[n * 2 + 1] = fine / 2
+      return
     }
+    const dx = x - slabs.x,
+      dz = z - slabs.z
+    this.joints[n * 2] = joint(dx * slabs.way[0] + dz * slabs.way[1], slabs.long)
+    this.joints[n * 2 + 1] = joint(dz * slabs.way[0] - dx * slabs.way[1], slabs.wide)
   }
   paint(hex: string) {
     let c = this.paints.get(hex)
@@ -135,16 +190,24 @@ class Sheet {
     return c
   }
   tri(a: P, b: P, c: P, hex: string, made = 0) {
-    const [ux, uy, uz, vx, vy, vz] = [b[0] - a[0], b[1] - a[1], b[2] - a[2], c[0] - a[0], c[1] - a[1], c[2] - a[2]]
-    const n: P = [uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx]
-    const l = Math.hypot(...n) || 1
-    const out: P = [n[0] / l, n[1] / l, n[2] / l]
+    const ux = b[0] - a[0],
+      uy = b[1] - a[1],
+      uz = b[2] - a[2],
+      vx = c[0] - a[0],
+      vy = c[1] - a[1],
+      vz = c[2] - a[2]
+    const nx = uy * vz - uz * vy,
+      ny = uz * vx - ux * vz,
+      nz = ux * vy - uy * vx
+    const l = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1
     const paint = this.paint(hex)
-    for (const p of [a, b, c]) this.put(p, out, paint, made)
+    this.put(a[0], a[1], a[2], nx / l, ny / l, nz / l, paint, made)
+    this.put(b[0], b[1], b[2], nx / l, ny / l, nz / l, paint, made)
+    this.put(c[0], c[1], c[2], nx / l, ny / l, nz / l, paint, made)
   }
   /** A level triangle whose corners have each a color, wound to face up. */
   level(three: XY[], y: number, colors: string[], made = 0) {
-    for (const i of area(three) > 0 ? [2, 1, 0] : [0, 1, 2]) this.put([three[i][0], y, three[i][1]], [0, 1, 0], this.paint(colors[i]), made)
+    for (const i of area(three) > 0 ? [2, 1, 0] : [0, 1, 2]) this.put(three[i][0], y, three[i][1], 0, 1, 0, this.paint(colors[i]), made)
   }
   quad(a: P, b: P, c: P, d: P, hex: string, made = 0) {
     this.tri(a, b, c, hex, made)
@@ -161,13 +224,13 @@ class Sheet {
       holes.map((h) => h.map(([x, z]) => new T.Vector2(x, z))),
     )) {
       const up = (all[j][0] - all[i][0]) * (all[k][1] - all[i][1]) - (all[k][0] - all[i][0]) * (all[j][1] - all[i][1]) < 0
-      for (const at of up ? [i, j, k] : [i, k, j]) this.put([all[at][0], y, all[at][1]], [0, 1, 0], paints[at < ring.length ? 0 : 1], made)
+      for (const at of up ? [i, j, k] : [i, k, j]) this.put(all[at][0], y, all[at][1], 0, 1, 0, paints[at < ring.length ? 0 : 1], made)
     }
   }
   /** A level sheet with four corners, one color along its first side and another along the side across from it. */
   fade(a: XY, b: XY, c: XY, d: XY, y: number, near: string, far: string, made = 0) {
     const [one, two] = [this.paint(near), this.paint(far)]
-    for (const three of area([a, b, c, d]) > 0 ? [[c, b, a], [d, c, a]] : [[a, b, c], [a, c, d]]) for (const p of three) this.put([p[0], y, p[1]], [0, 1, 0], p === a || p === b ? one : two, made)
+    for (const three of area([a, b, c, d]) > 0 ? [[c, b, a], [d, c, a]] : [[a, b, c], [a, c, d]]) for (const p of three) this.put(p[0], y, p[1], 0, 1, 0, p === a || p === b ? one : two, made)
   }
   /** A level band along an open line, its bends mitred. With `every`, a slab begins each so many metres along it. */
   ribbon(points: XY[], wide: number, y: number, hex: string, made = 0, every = 0) {
@@ -248,16 +311,13 @@ class Sheet {
     })
     this.quad(at(-1, 1, high), at(1, 1, high), at(1, -1, high), at(-1, -1, high), hex, made)
   }
-  get empty() {
-    return !this.stuff.length
-  }
   geometry() {
     const g = new T.BufferGeometry()
-    g.setAttribute('position', new T.Float32BufferAttribute(this.positions, 3))
-    g.setAttribute('normal', new T.BufferAttribute(Int8Array.from(this.normals, (n) => Math.round(n * 127)), 3, true))
-    g.setAttribute('color', new T.Float32BufferAttribute(this.shades, 3))
-    g.setAttribute('stuff', new T.BufferAttribute(Uint8Array.from(this.stuff), 1))
-    if (this.jointed) g.setAttribute('uv', new T.BufferAttribute(Int16Array.from(this.joints), 2))
+    g.setAttribute('position', this.held(this.places, 3))
+    g.setAttribute('normal', this.held(this.normals, 3, true))
+    g.setAttribute('color', this.held(this.shades, 3))
+    g.setAttribute('stuff', this.held(this.stuff, 1))
+    if (this.jointed) g.setAttribute('uv', this.held(this.joints, 2))
     return g
   }
 }
@@ -392,11 +452,15 @@ const see = /* glsl */ `
   diffuseColor.a *= cover;
 `
 /** The panels of fences: upright sheets, each with its own weave. */
-class Panels {
-  positions: number[] = []
-  normals: number[] = []
-  shades: number[] = []
-  weaves: number[] = []
+class Panels extends Corners {
+  private weaves = new Float32Array(256 * 3)
+  constructor() {
+    super(true)
+  }
+  protected grow() {
+    super.grow()
+    this.weaves = wider(this.weaves)
+  }
   add(a: XY, b: XY, low: number, high: number, kind: Weave, color: T.Color, from: number) {
     const long = Math.hypot(b[0] - a[0], b[1] - a[1])
     if (long < 0.05) return
@@ -409,18 +473,19 @@ class Panels {
     ]
     for (const k of [0, 1, 2, 0, 2, 3]) {
       const [p, u, v] = corners[k]
-      this.positions.push(...p)
-      this.normals.push(...n)
-      this.shades.push(color.r, color.g, color.b)
-      this.weaves.push(u, v, weave[kind])
+      const at = this.next(p[0], p[1], p[2], color)
+      this.normals.set(n, at)
+      this.weaves[at] = u
+      this.weaves[at + 1] = v
+      this.weaves[at + 2] = weave[kind]
     }
   }
   geometry() {
     const g = new T.BufferGeometry()
-    g.setAttribute('position', new T.Float32BufferAttribute(this.positions, 3))
-    g.setAttribute('normal', new T.Float32BufferAttribute(this.normals, 3))
-    g.setAttribute('color', new T.Float32BufferAttribute(this.shades, 3))
-    g.setAttribute('weave', new T.Float32BufferAttribute(this.weaves, 3))
+    g.setAttribute('position', this.held(this.places, 3))
+    g.setAttribute('normal', this.held(this.normals, 3))
+    g.setAttribute('color', this.held(this.shades, 3))
+    g.setAttribute('weave', this.held(this.weaves, 3))
     return g
   }
 }
@@ -642,136 +707,204 @@ function meeting(streets: { ring: XY[]; holes: XY[][]; color: string; soft: bool
 }
 /** Fallen oak leaves and sand, as they gather along the edge of a street. */
 const litter = '#84704f'
+/** What is laid on one square of the island, or stands on it, once a view has come near enough to want it. */
+class Plot {
+  /** Each thing in turn, as what puts it on a sheet. */
+  readonly lying: ((flat: Sheet, water: Sheet) => void)[] = []
+  readonly standing: ((s: { frame: Sheet; panels: Panels; screens: Sheet }) => void)[] = []
+  laid = false
+  stood = false
+  /** The ground it covers, in cells of 100 m: a curb runs on past the square it begins in. */
+  private cells = new Map<number, XY>()
+  /** Adds the ground from one corner to the one across from it, in decimetres. */
+  private cover(x0: number, z0: number, x1: number, z1: number) {
+    for (let i = Math.floor(Math.min(x0, x1) / 1000); i <= Math.floor(Math.max(x0, x1) / 1000); i++)
+      for (let j = Math.floor(Math.min(z0, z1) / 1000); j <= Math.floor(Math.max(z0, z1) / 1000); j++) {
+        const key = (i + 2048) * 4096 + j + 2048
+        if (!this.cells.has(key)) this.cells.set(key, [i * 100 + 50, j * 100 + 50])
+      }
+  }
+  /** Adds what a line passes over, or with `whole` all that an outline spans. */
+  over(flat: Flat, whole = false) {
+    if (whole) {
+      let [west, north, east, south] = [Infinity, Infinity, -Infinity, -Infinity]
+      for (let i = 0; i + 1 < flat.length; i += 2) {
+        west = Math.min(west, flat[i])
+        east = Math.max(east, flat[i])
+        north = Math.min(north, flat[i + 1])
+        south = Math.max(south, flat[i + 1])
+      }
+      this.cover(west, north, east, south)
+    } else for (let i = 0; i + 1 < flat.length; i += 2) this.cover(flat[i], flat[i + 1], flat[i + 2] ?? flat[i], flat[i + 3] ?? flat[i + 1])
+    return this
+  }
+  /** How far the nearest of it that a view shows lies from the middle of that view, with room to pan; nothing where it shows none. */
+  near(frame: Frame, centre: T.Vector3) {
+    let least: number | undefined
+    for (const [x, z] of this.cells.values()) {
+      const away = Math.hypot(x - centre.x, z - centre.z)
+      if ((least === undefined || away < least) && framed(frame, x - centre.x, z - centre.z, 100)) least = away
+    }
+    return least
+  }
+}
+/** How long the squares that a view has newly come to may keep one frame waiting, in milliseconds. The rest are made in the next. */
+const patience = 40
 /**
- * The ground's meshes, a set to each square of the island: `lie` what lies flat, `stand` what
- * stands up from it (fences, walls, cages), drawn only in a close view.
+ * The ground's meshes, a set to each square of the island: what lies flat, and what stands up from it (fences, walls,
+ * cages), drawn only in a close view. A square is made the first time a view takes it in (`detail`), for all of them
+ * together kept the first picture waiting for longer than everything else on the map.
  */
 export function yards(data: Grounds) {
   const group = new T.Group()
   group.name = 'Yards'
-  const lying = new Map<string, Sheet>(),
-    water = new Map<string, Sheet>(),
-    standing = new Map<string, { frame: Sheet; panels: Panels; screens: Sheet }>()
-  const lie = (key: string) => lying.get(key) ?? (lying.set(key, new Sheet(true)), lying.get(key)!)
-  const basin = (key: string) => water.get(key) ?? (water.set(key, new Sheet()), water.get(key)!)
-  const up = (key: string) => standing.get(key) ?? (standing.set(key, { frame: new Sheet(), panels: new Panels(), screens: new Sheet() }), standing.get(key)!)
+  const plots = new Map<string, Plot>()
+  const plot = (key: string) => plots.get(key) ?? (plots.set(key, new Plot()), plots.get(key)!)
+  /** Adds to what lies on the square an outline begins in, and to what stands there. */
+  const lie = (of: Flat, lay: (flat: Sheet, water: Sheet) => void, whole = false) => void plot(seat(of)).over(of, whole).lying.push(lay)
+  const up = (of: Flat, stand: (s: { frame: Sheet; panels: Panels; screens: Sheet }) => void) => void plot(seat(of)).over(of).standing.push(stand)
   // The streets: asphalt from curb to curb, a gutter and a curb along it, and the walk behind.
   // The aerial was taken a strip at a time, so one street reads a shade off the next where they meet. Each asphalt street keeps a third of what sets it apart.
   const tar = data.roads.filter((r) => r.s === 'asphalt')
   const usual = [0, 1, 2].map((i) => tar.reduce((n, r) => n + part(r.c, i), 0) / Math.max(1, tar.length))
   const evened = (s: Paved, c: string, own?: 1) => (s === 'asphalt' && !own ? '#' + usual.map((u, i) => Math.round(u + (part(c, i) - u) * 0.34).toString(16).padStart(2, '0')).join('') : c)
-  const streets = data.roads.map(({ c, s, r, h, o }) => ({ ring: open(r), holes: (h ?? []).map(open), color: laidAs(s, evened(s, c, o)), soft: s === 'asphalt', made: number(made[s] ?? 'asphalt') }))
-  const corners = meeting(streets)
-  streets.forEach(({ ring, holes, made }, n) => {
-    for (const [key, part] of cut(ring, holes)) for (const three of part) lie(key).level(three, levels.road, three.map((p) => corners[n].get(p)!), made)
-  })
-  // Most curbs here are low and gray with age: a line a hand wide that hardly differs from the street, paler in one stretch than
-  // in the next, and on the street beside it a soft edge of sand and fallen leaves. The street lies on the right of each line.
-  data.kerbs.forEach((line, n) => {
-    const points = open(line)
-    const s = lie(seat(line))
-    const street = streets[data.beside?.[n] ?? -1]
-    const color = street?.color ?? laidAs('asphalt', '#b1a994')
-    if (street) s.verge(points, 0.55, levels.road + 0.004, mixed(color, litter, 0.42), color, street.made)
-    s.ribbon(points, 0.13, levels.road + 0.09, mixed(color, '#c9c6b8', 0.2 + 0.5 * chance(line[0], line[1], 53)), number('concrete'))
-  })
-  for (const { c, w, p } of data.gutters ?? []) lie(seat(p)).ribbon(open(p), w / 100, levels.gutter, laidAs('concrete', c), number('concrete'))
-  for (const { w, c, p } of data.walks) lie(seat(p)).ribbon(open(p), w / 10, levels.sidewalk, laidAs('concrete', c ?? sidewalk), number('concrete'), flag)
-  for (const { c, p } of data.marks)
-    for (let i = 0; i + 4 < p.length; i += 5) {
-      const [x, z, dx, dz, w] = p.slice(i, i + 5).map((v) => v / 100)
-      lie(Math.floor(x / square) + ':' + Math.floor(z / square)).ribbon([[x, z], [x + dx, z + dz]], w, levels.road + 0.016, c)
+  /** Gives every thing on the ground to its square. */
+  function parcel() {
+    const streets = data.roads.map(({ c, s, r, h, o }) => ({ ring: open(r), holes: (h ?? []).map(open), color: laidAs(s, evened(s, c, o)), soft: s === 'asphalt', made: number(made[s] ?? 'asphalt') }))
+    const corners = meeting(streets)
+    streets.forEach(({ ring, holes, made }, n) => {
+      for (const [key, part] of cut(ring, holes)) {
+        plot(key).over(part.flat(2).map((v) => v * 10), true).lying.push((flat) => {
+          for (const three of part) flat.level(three, levels.road, three.map((p) => corners[n].get(p)!), made)
+        })
+      }
+    })
+    // Most curbs here are low and gray with age: a line a hand wide that hardly differs from the street, paler in one stretch than
+    // in the next, and on the street beside it a soft edge of sand and fallen leaves. The street lies on the right of each line.
+    data.kerbs.forEach((line, n) => {
+      lie(line, (flat) => {
+        const points = open(line)
+        const street = streets[data.beside?.[n] ?? -1]
+        const color = street?.color ?? laidAs('asphalt', '#b1a994')
+        if (street) flat.verge(points, 0.55, levels.road + 0.004, mixed(color, litter, 0.42), color, street.made)
+        flat.ribbon(points, 0.13, levels.road + 0.09, mixed(color, '#c9c6b8', 0.2 + 0.5 * chance(line[0], line[1], 53)), number('concrete'))
+      })
+    })
+    for (const { c, w, p } of data.gutters ?? []) lie(p, (flat) => flat.ribbon(open(p), w / 100, levels.gutter, laidAs('concrete', c), number('concrete')))
+    for (const { w, c, p } of data.walks) lie(p, (flat) => flat.ribbon(open(p), w / 10, levels.sidewalk, laidAs('concrete', c ?? sidewalk), number('concrete'), flag))
+    for (const { c, p } of data.marks)
+      for (let i = 0; i + 4 < p.length; i += 5) {
+        const [x, z, dx, dz, w] = p.slice(i, i + 5).map((v) => v / 100)
+        lie([x * 10, z * 10, (x + dx) * 10, (z + dz) * 10], (flat) => flat.ribbon([[x, z], [x + dx, z + dz]], w, levels.road + 0.016, c))
+      }
+    for (const { c, r } of data.arrows ?? []) lie(r, (flat) => flat.flat(open(r), [], levels.road + 0.016, c))
+    for (const { u, s, c, r, h, j, x, o } of data.paving) {
+      lie(r, (flat) => {
+        const ring = open(r),
+          level = o ? levels.over : (s === 'concrete' && aprons[u]) || (levels[u] ?? 0.58)
+        if (s === 'concrete' && !j && !o) flat.slabs = slabsOf(u, ring)
+        flat.flat(ring, (h ?? []).map(open), level, laidAs(s, c), number(made[s] ?? 'concrete'))
+        flat.slabs = undefined
+        // Where a sidewalk runs on over a drive of concrete, only a joint on either side of it shows.
+        for (const line of x ?? []) flat.ribbon(open(line), 0.05, level + 0.002, darker(laidAs(s, c), 0.24), number('concrete'))
+        // The strips between its slabs, a hair above it. One finer than a pixel in the nearest view is not worth its triangles.
+        for (const strip of j ?? []) for (const line of strip.l) flat.ribbon(open(line), Math.max(0.09, strip.w / 100), level + 0.006, jointTone(s, c, strip.c), number(strip.w > 25 ? made[s] ?? 'concrete' : 'gravel'))
+      }, true)
     }
-  for (const { c, r } of data.arrows ?? []) lie(seat(r)).flat(open(r), [], levels.road + 0.016, c)
-  for (const { u, s, c, r, h, j, x, o } of data.paving) {
-    const sheet = lie(seat(r)),
-      ring = open(r),
-      level = o ? levels.over : (s === 'concrete' && aprons[u]) || (levels[u] ?? 0.58)
-    if (s === 'concrete' && !j && !o) sheet.slabs = slabsOf(u, ring)
-    sheet.flat(ring, (h ?? []).map(open), level, laidAs(s, c), number(made[s] ?? 'concrete'))
-    sheet.slabs = undefined
-    // Where a sidewalk runs on over a drive of concrete, only a joint on either side of it shows.
-    for (const line of x ?? []) sheet.ribbon(open(line), 0.05, level + 0.002, darker(laidAs(s, c), 0.24), number('concrete'))
-    // The strips between its slabs, a hair above it. One finer than a pixel in the nearest view is not worth its triangles.
-    for (const strip of j ?? []) for (const line of strip.l) sheet.ribbon(open(line), Math.max(0.09, strip.w / 100), level + 0.006, jointTone(s, c, strip.c), number(strip.w > 25 ? made[s] ?? 'concrete' : 'gravel'))
-  }
-  // The beds that were traced: bare mulch or stone, or what grows over the ground, its edge a little ragged.
-  for (const { k, c, r, h, p, n = 0, o } of data.beds ?? []) {
-    const ring = open(r)
-    const stuff = number(k === 'groundcover' ? 'grass' : k === 'sand' ? 'sand' : 'gravel')
-    if (o) {
-      // A worn patch has no edge: it shades over into what is round it.
-      const outline = ragged(ring)
-      const inner = inward(ring, Math.min(1.2, Math.sqrt(Math.abs(area(ring))) * 0.14))
-      const good = Math.abs(area(inner)) > Math.abs(area(ring)) * 0.2 && Math.sign(area(inner)) === Math.sign(area(ring))
-      const [out, own] = [bedTone(o.k, o.c), bedTone(k, c)]
-      lie(seat(r)).flat(outline, good ? [inner] : [], 0.54 + n * 0.0012, good ? mixed(out, own, 0.12) : mixed(out, own, 0.6), stuff, own)
-      if (good) lie(seat(r)).flat(inner, [], 0.54 + n * 0.0012, own, stuff)
-      continue
+    // The beds that were traced: bare mulch or stone, or what grows over the ground, its edge a little ragged.
+    for (const { k, c, r, h, p, n = 0, o } of data.beds ?? []) {
+      lie(r, (flat) => {
+        const ring = open(r)
+        const stuff = number(k === 'groundcover' ? 'grass' : k === 'sand' ? 'sand' : 'gravel')
+        if (o) {
+          // A worn patch has no edge: it shades over into what is round it.
+          const outline = ragged(ring)
+          const inner = inward(ring, Math.min(1.2, Math.sqrt(Math.abs(area(ring))) * 0.14))
+          const good = Math.abs(area(inner)) > Math.abs(area(ring)) * 0.2 && Math.sign(area(inner)) === Math.sign(area(ring))
+          const [out, own] = [bedTone(o.k, o.c), bedTone(k, c)]
+          flat.flat(outline, good ? [inner] : [], 0.54 + n * 0.0012, good ? mixed(out, own, 0.12) : mixed(out, own, 0.6), stuff, own)
+          if (good) flat.flat(inner, [], 0.54 + n * 0.0012, own, stuff)
+          return
+        }
+        flat.flat(ragged(ring), (h ?? []).map(open), 0.54, bedTone(k, c), stuff)
+        // Under shrubs that touch there is shade and fallen leaf, and the mulch shows as a rim two hands wide.
+        const under = p && !h ? inward(ring, 0.3) : []
+        if (under.length > 2 && Math.sign(area(under)) === Math.sign(area(ring)) && Math.abs(area(under)) > Math.abs(area(ring)) * 0.3 && Math.abs(area(under)) < Math.abs(area(ring))) flat.flat(under, [], 0.5445, mixed(bedTone(k, c), shade, 0.6), number('grass'))
+      }, true)
     }
-    lie(seat(r)).flat(ragged(ring), (h ?? []).map(open), 0.54, bedTone(k, c), stuff)
-    // Under shrubs that touch there is shade and fallen leaf, and the mulch shows as a rim two hands wide.
-    const under = p && !h ? inward(ring, 0.3) : []
-    if (under.length > 2 && Math.sign(area(under)) === Math.sign(area(ring)) && Math.abs(area(under)) > Math.abs(area(ring)) * 0.3 && Math.abs(area(under)) < Math.abs(area(ring))) lie(seat(r)).flat(under, [], 0.5445, mixed(bedTone(k, c), shade, 0.6), number('grass'))
-  }
-  // Mulch, brown and a little uneven from one house to the next, under whatever paving crosses it, and by the wall in the shade of the shrubs.
-  for (let i = 0, at = data.planting?.strips ?? []; i + 7 < at.length; i += 8) {
-    const [a, b, c, d] = [0, 2, 4, 6].map((k): XY => [at[i + k] / 10, at[i + k + 1] / 10])
-    lie(seat([at[i], at[i + 1]])).fade(a, b, c, d, 0.545, shade, mulch[Math.floor(chance(at[i], at[i + 1], 6) * mulch.length)], number('gravel'))
-  }
-  for (const p of data.pools) {
-    pool(basin(seat(p.r)), lie(seat(p.r)), p)
-    if (!p.g) continue
-    cage(up(seat(p.r)).frame, up(seat(p.r)).screens, p.g)
-    // No grass grows in a cage: its deck runs to its foot, under whatever of it was seen.
-    lie(seat(p.r)).flat(open(p.g.r), [], levels.patio - 0.007, laidAs(p.g.s ?? 'concrete', p.g.c ?? p.d ?? coping), number(made[p.g.s ?? 'concrete'] ?? 'concrete'))
-  }
-  for (const { c, p } of data.stalls)
-    for (const [x0, z0, x1, z1] of p) lie(seat([x0, z0])).ribbon([[x0 / 10, z0 / 10], [x1 / 10, z1 / 10]], 0.11, 0.614, c)
-  // A hand over the roof the lidar measured, which rises and falls by as much.
-  for (const { c, p, cars = [] } of data.decks ?? []) {
-    for (let i = 0; i + 5 < p.length; i += 6) {
-      const [x0, z0, h0, x1, z1, h1] = p.slice(i, i + 6).map((v) => v / 10)
-      const long = Math.hypot(x1 - x0, z1 - z0)
-      const [ax, az] = [((z1 - z0) / long) * 0.06, (-(x1 - x0) / long) * 0.06]
-      const [low, high] = [lawn + h0 + 0.08, lawn + h1 + 0.08]
-      up(seat([p[i], p[i + 1]])).frame.quad([x0 - ax, low, z0 - az], [x1 - ax, high, z1 - az], [x1 + ax, high, z1 + az], [x0 + ax, low, z0 + az], c)
+    // Mulch, brown and a little uneven from one house to the next, under whatever paving crosses it, and by the wall in the shade of the shrubs.
+    for (let i = 0, at = data.planting?.strips ?? []; i + 7 < at.length; i += 8) {
+      const strip = at.slice(i, i + 8)
+      lie(strip, (flat) => {
+        const [a, b, c, d] = open(strip)
+        flat.fade(a, b, c, d, 0.545, shade, mulch[Math.floor(chance(strip[0], strip[1], 6) * mulch.length)], number('gravel'))
+      })
     }
-    for (let i = 0; i + 5 < cars.length; i += 6) {
-      const { frame } = up(seat([cars[i], cars[i + 1]]))
-      standCar((a, b, d, hex) => frame.tri(a, b, d, hex), cars[i] / 10, cars[i + 1] / 10, lawn + cars[i + 5] / 10 + 0.05, cars[i + 2], cars[i + 3], paintOf(cars[i + 4]))
+    for (const p of data.pools) {
+      lie(p.r, (flat, water) => pool(water, flat, p))
+      const { g: caged } = p
+      if (!caged) continue
+      plot(seat(p.r)).over(caged.r)
+      up(p.r, ({ frame, screens }) => cage(frame, screens, caged))
+      // No grass grows in a cage: its deck runs to its foot, under whatever of it was seen.
+      lie(p.r, (flat) => flat.flat(open(caged.r), [], levels.patio - 0.007, laidAs(caged.s ?? 'concrete', caged.c ?? p.d ?? coping), number(made[caged.s ?? 'concrete'] ?? 'concrete')))
     }
-  }
-  for (const b of data.barriers) if (b.k !== 'hedge' && b.k !== 'seawall' && b.p.length >= 4) stand(up(seat(b.p)).frame, up(seat(b.p)).panels, b)
+    for (const { c, p } of data.stalls)
+      for (const bay of p) lie(bay, (flat) => flat.ribbon(open(bay), 0.11, 0.614, c))
+    // A hand over the roof the lidar measured, which rises and falls by as much.
+    for (const { c, p, cars = [] } of data.decks ?? []) {
+      for (let i = 0; i + 5 < p.length; i += 6) {
+        const [x0, z0, h0, x1, z1, h1] = p.slice(i, i + 6).map((v) => v / 10)
+        const long = Math.hypot(x1 - x0, z1 - z0)
+        const [ax, az] = [((z1 - z0) / long) * 0.06, (-(x1 - x0) / long) * 0.06]
+        const [low, high] = [lawn + h0 + 0.08, lawn + h1 + 0.08]
+        up([p[i], p[i + 1], p[i + 3], p[i + 4]], ({ frame }) => frame.quad([x0 - ax, low, z0 - az], [x1 - ax, high, z1 - az], [x1 + ax, high, z1 + az], [x0 + ax, low, z0 + az], c))
+      }
+      for (let i = 0; i + 5 < cars.length; i += 6) {
+        up([cars[i], cars[i + 1]], ({ frame }) => standCar((a, b, d, hex) => frame.tri(a, b, d, hex), cars[i] / 10, cars[i + 1] / 10, lawn + cars[i + 5] / 10 + 0.05, cars[i + 2], cars[i + 3], paintOf(cars[i + 4])))
+      }
+    }
+    for (const b of data.barriers) if (b.k !== 'hedge' && b.k !== 'seawall' && b.p.length >= 4) up(b.p, ({ frame, panels }) => stand(frame, panels, b))
 
-  // White pillars, each under a cap of its own, and the little roofs on four posts over a gate.
-  for (const { c, p } of data.pillars ?? [])
-    for (let i = 0; i + 4 < p.length; i += 5) {
-      const { frame } = up(seat([p[i], p[i + 1]]))
-      const [x, z, high, wide] = p.slice(i, i + 4).map((v) => v / 10)
-      frame.block(x, z, wide, lawn, lawn + high - 0.09, c, p[i + 4], number('stucco'))
-      frame.block(x, z, wide + 0.12, lawn + high - 0.09, lawn + high, lighter(c, 0.3), p[i + 4])
+    // White pillars, each under a cap of its own, and the little roofs on four posts over a gate.
+    for (const { c, p } of data.pillars ?? [])
+      for (let i = 0; i + 4 < p.length; i += 5) {
+        const [x, z, high, wide] = p.slice(i, i + 4).map((v) => v / 10)
+        up([p[i], p[i + 1]], ({ frame }) => {
+          frame.block(x, z, wide, lawn, lawn + high - 0.09, c, p[i + 4], number('stucco'))
+          frame.block(x, z, wide + 0.12, lawn + high - 0.09, lawn + high, lighter(c, 0.3), p[i + 4])
+        })
+      }
+    for (const { c, r, h } of data.gateways ?? []) {
+      up(r, ({ frame }) => {
+        const [ring, top] = [open(r), lawn + h / 10]
+        for (const [x, z] of inward(ring, 0.24)) frame.block(x, z, 0.24, lawn, top - 0.2, c, 0, number('stucco'))
+        frame.flat(ring, [], top, lighter(c, 0.3))
+        frame.band(ring, top - 0.24, top, c)
+      })
     }
-  for (const { c, r, h } of data.gateways ?? []) {
-    const { frame } = up(seat(r))
-    const [ring, top] = [open(r), lawn + h / 10]
-    for (const [x, z] of inward(ring, 0.24)) frame.block(x, z, 0.24, lawn, top - 0.2, c, 0, number('stucco'))
-    frame.flat(ring, [], top, lighter(c, 0.3))
-    frame.band(ring, top - 0.24, top, c)
+
+    for (let i = 0, cars = data.cars ?? []; i + 4 < cars.length; i += 5) {
+      up([cars[i], cars[i + 1]], ({ frame }) => standCar((a, b, c, hex) => frame.tri(a, b, c, hex), cars[i] / 10, cars[i + 1] / 10, levels.driveway, cars[i + 2], cars[i + 3], paintOf(cars[i + 4])))
+    }
   }
 
-  for (let i = 0, cars = data.cars ?? []; i + 4 < cars.length; i += 5) {
-    const { frame } = up(seat([cars[i], cars[i + 1]]))
-    standCar((a, b, c, hex) => frame.tri(a, b, c, hex), cars[i] / 10, cars[i + 1] / 10, levels.driveway, cars[i + 2], cars[i + 3], paintOf(cars[i + 4]))
+  let distant: T.Mesh | undefined
+  /** For the view of the whole island, one sheet of what is broad enough to be seen from there, its curves as fine as its pixels. */
+  function spread() {
+    const far = new Sheet()
+    for (const { c, s, r, h, o } of data.roads) far.flat(eased(open(r), coarse, true), (h ?? []).map((hole) => eased(open(hole), coarse, true)), levels.road, laidAs(s, evened(s, c, o)))
+    for (const { w, c, p } of data.walks) far.ribbon(eased(open(p), coarse), w / 10, levels.sidewalk, laidAs('concrete', c ?? sidewalk))
+    for (const { u, s, c, r, h } of data.paving) if (Math.abs(area(open(r))) > small) far.flat(eased(open(r), coarse, true), (h ?? []).map((hole) => eased(open(hole), coarse, true)), levels[u] ?? 0.58, laidAs(s, c))
+    for (const { k, c, r } of data.beds ?? []) if (Math.abs(area(open(r))) > small) far.flat(eased(open(r), coarse, true), [], 0.54, bedTone(k, c))
+    for (const p of data.pools) if (p.r.length >= 6) far.flat(eased(open(p.r), coarse, true), [], 0.645, poolTone(p.c))
+    const m = new T.Mesh(far.geometry(), plain)
+    m.receiveShadow = true
+    m.renderOrder = 0.25
+    m.raycast = () => {}
+    group.add(m)
+    return m
   }
-
-  // For the view of the whole island, one sheet of what is broad enough to be seen from there, its curves as fine as its pixels.
-  const far = new Sheet()
-  for (const { c, s, r, h, o } of data.roads) far.flat(eased(open(r), coarse, true), (h ?? []).map((hole) => eased(open(hole), coarse, true)), levels.road, laidAs(s, evened(s, c, o)))
-  for (const { w, c, p } of data.walks) far.ribbon(eased(open(p), coarse), w / 10, levels.sidewalk, laidAs('concrete', c ?? sidewalk))
-  for (const { u, s, c, r, h } of data.paving) if (Math.abs(area(open(r))) > small) far.flat(eased(open(r), coarse, true), (h ?? []).map((hole) => eased(open(hole), coarse, true)), levels[u] ?? 0.58, laidAs(s, c))
-  for (const { k, c, r } of data.beds ?? []) if (Math.abs(area(open(r))) > small) far.flat(eased(open(r), coarse, true), [], 0.54, bedTone(k, c))
-  for (const p of data.pools) if (p.r.length >= 6) far.flat(eased(open(p.r), coarse, true), [], 0.645, poolTone(p.c))
 
   const matt = surfaced(new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }))
   const wet = surfaced(new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }), { kept: true })
@@ -789,19 +922,29 @@ export function yards(data: Grounds) {
   const flats: { whole: T.Mesh; near: T.Group }[] = [],
     uprights: T.Group[] = [],
     casting: T.Group[] = []
-  for (const [sheet, material] of [...[...lying.values()].map((s) => [s, level] as const), ...[...water.values()].map((s) => [s, wet] as const)]) {
-    if (sheet.empty) continue
-    const m = new T.Mesh(sheet.geometry(), material)
-    m.receiveShadow = true
-    // Drawn after what stands on it and before the land under it: what a crown or a roof hides of it is then not shaded.
-    m.renderOrder = 0.25
-    // Whole for the view of the island, and in patches for a close one, where only those in sight are drawn.
-    const near = patched(m)
-    near.visible = false
-    group.add(thinned(m), near)
-    flats.push({ whole: m, near })
+  let near = false,
+    waiting = false
+  /** Makes what lies on a square: whole for the view of the island, and in patches for a close one, where only those in sight are drawn. */
+  function lay(of: Plot) {
+    of.laid = true
+    const [flat, water] = [new Sheet(true), new Sheet()]
+    for (const thing of of.lying.splice(0)) thing(flat, water)
+    for (const [sheet, material] of [[flat, level], [water, wet]] as const) {
+      if (sheet.empty) continue
+      const m = new T.Mesh(sheet.geometry(), material)
+      m.receiveShadow = true
+      // Drawn after what stands on it and before the land under it: what a crown or a roof hides of it is then not shaded.
+      m.renderOrder = 0.25
+      const pieces = patched(m)
+      group.add(thinned(m), pieces)
+      flats.push({ whole: m, near: pieces })
+    }
   }
-  for (const { frame, panels, screens } of standing.values()) {
+  /** Makes what stands on a square. */
+  function raise(of: Plot) {
+    of.stood = true
+    const [frame, panels, screens] = [new Sheet(), new Panels(), new Sheet()]
+    for (const thing of of.standing.splice(0)) thing({ frame, panels, screens })
     const g = new T.Group()
     if (!frame.empty) {
       const m = new T.Mesh(frame.geometry(), matt)
@@ -810,7 +953,7 @@ export function yards(data: Grounds) {
       casting.push(pieces)
       g.add(pieces)
     }
-    if (panels.positions.length) {
+    if (!panels.empty) {
       const m = new T.Mesh(panels.geometry(), woven)
       m.renderOrder = 2
       g.add(patched(m))
@@ -820,17 +963,36 @@ export function yards(data: Grounds) {
       m.renderOrder = 2
       g.add(m)
     }
-    g.visible = false
+    g.visible = near
     group.add(g)
     uprights.push(g)
   }
-  const distant = new T.Mesh(far.geometry(), plain)
-  distant.receiveShadow = true
-  distant.renderOrder = 0.25
-  distant.visible = false
-  distant.raycast = () => {}
-  group.add(distant)
-  let near = false
+  // No square is made yet, but what each will be drawn with is known, so that its shaders are ready when a view comes close.
+  const primer = new T.Mesh(new T.BufferGeometry(), [level, wet, matt, woven, netting])
+  primer.visible = false
+  primer.raycast = () => {}
+  group.add(primer)
+  /** Makes the squares a view wants and has not had, the nearest first, until `most` milliseconds are gone. Says whether it made any, and leaves in `waiting` whether some are still to be made. */
+  function make(close: boolean, most: number, frame?: Frame, centre?: T.Vector3) {
+    if (!plots.size) parcel()
+    const wants = (p: Plot) => (!p.laid && p.lying.length > 0) || (close && !p.stood && p.standing.length > 0)
+    const next: { p: Plot; away: number }[] = []
+    for (const p of plots.values()) {
+      const away = !wants(p) ? undefined : frame && centre ? p.near(frame, centre) : 0
+      if (away !== undefined) next.push({ p, away })
+    }
+    next.sort((a, b) => a.away - b.away)
+    const from = performance.now()
+    let made = 0
+    for (const { p } of next) {
+      if (made && performance.now() - from > most) break
+      if (!p.laid) lay(p)
+      if (close && !p.stood) raise(p)
+      made++
+    }
+    waiting = made < next.length
+    return made > 0
+  }
   return {
     group,
     /** What stands up, in patches, whose shadows the scene may limit to its view (patches.ts). */
@@ -839,19 +1001,28 @@ export function yards(data: Grounds) {
     covered: [...(data.traced ?? []).map(open), ...data.paving.filter((p) => p.s !== 'turf').map((p) => open(p.r)), ...data.pools.map((p) => inward(open(p.r), -0.4))],
     /**
      * Fences, walls and cages are thinner than a pixel over a wide view, and are drawn only in a close one. Of what lies
-     * flat, only what is wide enough to show at `sharp` pixels to the metre is drawn. True when what throws a shadow changed.
+     * flat, only what is wide enough to show at `sharp` pixels to the metre is drawn. The squares that `frame` shows round
+     * `centre` are made if they were not yet, as many as a frame has time for: while `waiting` says some are left, ask
+     * again. Without a frame all of them are made at once. True when what throws a shadow changed.
      */
-    detail(close: boolean, sharp = Infinity) {
+    detail(close: boolean, sharp = Infinity, frame?: Frame, centre?: T.Vector3) {
+      const far = !close && sharp < afar
+      if (far) distant ??= spread()
+      if (distant) distant.visible = far
+      const more = far ? (waiting = false) : make(close, frame ? patience : Infinity, frame, centre)
       for (const f of flats) {
         ;(close ? f.near : f.whole).userData.thin(sharp)
-        f.whole.visible = !close && sharp >= afar
+        f.whole.visible = !close && !far
+        f.near.visible = close
       }
-      distant.visible = !close && sharp < afar
-      if (close === near) return false
+      if (close === near) return close && more
       near = close
       for (const g of uprights) g.visible = close
-      for (const f of flats) f.near.visible = close
       return true
+    },
+    /** Whether the view last asked for takes in squares that are still to be made. */
+    get waiting() {
+      return waiting
     },
     dispose() {
       group.traverse((o) => o instanceof T.Mesh && o.geometry.dispose())

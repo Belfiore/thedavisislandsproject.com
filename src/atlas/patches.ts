@@ -16,8 +16,13 @@ export const slight = 0.2
 /** The least width of each triangle: its height over its longest side. */
 export function widthOf(positions: ArrayLike<number>, i: number) {
   const at = i * 9
-  const [ux, uy, uz] = [positions[at + 3] - positions[at], positions[at + 4] - positions[at + 1], positions[at + 5] - positions[at + 2]],
-    [vx, vy, vz] = [positions[at + 6] - positions[at], positions[at + 7] - positions[at + 1], positions[at + 8] - positions[at + 2]]
+  // Plain names and no lists: this is asked of every triangle on the island.
+  const ux = positions[at + 3] - positions[at],
+    uy = positions[at + 4] - positions[at + 1],
+    uz = positions[at + 5] - positions[at + 2],
+    vx = positions[at + 6] - positions[at],
+    vy = positions[at + 7] - positions[at + 1],
+    vz = positions[at + 8] - positions[at + 2]
   const long = Math.max(ux * ux + uy * uy + uz * uz, vx * vx + vy * vy + vz * vz, (vx - ux) ** 2 + (vy - uy) ** 2 + (vz - uz) ** 2)
   return long ? Math.hypot(uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx) / Math.sqrt(long) : 0
 }

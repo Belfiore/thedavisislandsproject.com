@@ -6,6 +6,11 @@
 // in the order they were in.
 import * as T from 'three'
 
+/** Whether two corners have the same figures throughout. */
+function alike(parts: { array: ArrayLike<number>; size: number }[], a: number, b: number) {
+  for (const { array, size } of parts) for (let k = 0; k < size; k++) if (array[a * size + k] !== array[b * size + k]) return false
+  return true
+}
 /** Joins the like corners of a geometry that has no index. */
 export function welded<G extends T.BufferGeometry>(geometry: G): G {
   const from = Object.entries(geometry.attributes) as [string, T.BufferAttribute][]
@@ -14,17 +19,30 @@ export function welded<G extends T.BufferGeometry>(geometry: G): G {
   const index = count > 65535 ? new Uint32Array(count) : new Uint16Array(count)
   const kept = new Uint32Array(count)
   const parts = from.map(([, a]) => ({ array: a.array, size: a.itemSize }))
-  const seen = new Map<string, number>()
+  // A table of the corners kept so far, found by a number made from all their figures. (Keys of text took five times as long,
+  // and every form of every tree is joined before the first picture.)
+  let room = 1024
+  while (room < count * 2) room *= 2
+  const table = new Int32Array(room).fill(-1)
+  const figure = new Float32Array(1),
+    word = new Int32Array(figure.buffer)
   let n = 0
   for (let i = 0; i < count; i++) {
-    let key = ''
-    for (const { array, size } of parts) for (let k = 0; k < size; k++) key += array[i * size + k] + ','
-    let at = seen.get(key)
-    if (at === undefined) {
-      seen.set(key, (at = n))
+    let hash = 0
+    for (const { array, size } of parts)
+      for (let k = i * size; k < (i + 1) * size; k++) {
+        // Nothing and minus nothing are one number.
+        figure[0] = array[k] + 0
+        hash = Math.imul(hash ^ word[0], 0x5bd1e995)
+        hash ^= hash >>> 15
+      }
+    let slot = hash & (room - 1)
+    while (table[slot] >= 0 && !alike(parts, kept[table[slot]], i)) slot = (slot + 1) & (room - 1)
+    if (table[slot] < 0) {
+      table[slot] = n
       kept[n++] = i
     }
-    index[i] = at
+    index[i] = table[slot]
   }
   for (const [name, a] of from) {
     const to = a.array.slice(0, n * a.itemSize) as T.TypedArray

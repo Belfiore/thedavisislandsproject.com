@@ -10,12 +10,22 @@ import { headsOf, poles } from '../src/atlas/poles'
 import { stuffs } from '../src/atlas/street/parts'
 import { underfoot } from '../src/atlas/surface'
 import { baySurface, seen, tones } from '../src/atlas/water'
+import { framed, type Frame } from '../src/atlas/flora'
 import { hedgerows, inward, jointTone, laidAs, lawnTones, poolTone, posts, yards } from '../src/atlas/yards'
 
 const file = (name: string) => JSON.parse(readFileSync(`data/scene/${name}-2026.json`, 'utf8'))
 const levels = new Set(['measured', 'estimated', 'interpreted'])
 type Row = { id?: string; source?: string; date?: string; confidence?: string }
 const lightness = (hex: string) => [1, 3, 5].reduce((n, i, k) => n + parseInt(hex.slice(i, i + 2), 16) * [0.3, 0.59, 0.11][k], 0)
+
+/** The ground with every square of it made, and the one sheet for the view from afar. */
+function everywhere() {
+  const yard = yards(grounds)
+  yard.detail(true)
+  assert.ok(!yard.waiting)
+  yard.detail(false, 0.3)
+  return yard
+}
 
 test('everything on the ground says where it was read, when and how surely, and a default never passes for a reading', () => {
   const [ground, streets, fences] = [file('grounds'), file('streets'), file('barriers')]
@@ -39,8 +49,8 @@ test('everything on the ground says where it was read, when and how surely, and 
 })
 
 test('the ground is laid level and face up: no sheet is lit from below, and none lies at the height of another', () => {
-  const yard = yards(grounds)
-  const lying = yard.group.children.filter((c): c is T.Mesh => c instanceof T.Mesh)
+  const yard = everywhere()
+  const lying = yard.group.children.filter((c): c is T.Mesh => c instanceof T.Mesh && !!c.geometry.getAttribute('position'))
   assert.ok(lying.length > 20, `${lying.length} squares`)
   let triangles = 0
   for (const mesh of lying) {
@@ -341,8 +351,8 @@ test('the joints of a drive lie in it, and a dark strip stays dark between white
 })
 
 test('concrete whose joints nobody traced has them as a picture, along its own sides, and at no cost in triangles', () => {
-  const yard = yards(grounds)
-  const sheets = yard.group.children.filter((c): c is T.Mesh => c instanceof T.Mesh && !!(c.material as T.Material).userData.atlasFlat)
+  const yard = everywhere()
+  const sheets = yard.group.children.filter((c): c is T.Mesh => c instanceof T.Mesh && !!c.geometry.getAttribute('stuff') && !!(c.material as T.Material).userData.atlasFlat)
   const slabs = (sheets[0].material as T.MeshLambertMaterial).map!
   assert.ok(sheets.length > 10 && slabs.generateMipmaps, 'far off the joints fade by themselves')
   // The metres across from one joint to the next, of every edge of a triangle that has slabs at all.
@@ -469,7 +479,7 @@ test('the bays of a parking deck lie on its roof, level across and falling with 
 })
 
 test('the shader of what lies flat knows every covering that is laid on the ground, and water keeps the one that mirrors the sky', () => {
-  const yard = yards(grounds)
+  const yard = everywhere()
   const known = new Set([0, ...underfoot.map((f) => stuffs.indexOf(f))])
   let [flat, water] = [0, 0]
   yard.group.traverse((o) => {
@@ -485,4 +495,42 @@ test('the shader of what lies flat knows every covering that is laid on the grou
   })
   assert.ok(flat > 10 && water > 1000, `${flat} flat sheets, ${water} pieces of water`)
   yard.dispose()
+})
+
+test('a square of ground is made when a view first reaches it, and a view never lacks what belongs in it', () => {
+  /** The triangles drawn of all that has a corner in the view, by a sum over their corners. */
+  const within = (yard: ReturnType<typeof yards>, frame: Frame, at: T.Vector3) => {
+    let [n, sum] = [0, 0]
+    yard.group.traverse((o) => {
+      const m = o as T.Mesh
+      const place = m.isMesh && m.parent !== yard.group && m.geometry.getAttribute('position')
+      if (!place) return
+      const { start, count } = m.geometry.drawRange
+      const last = Math.min(place.count, start + count)
+      for (let i = start; i < last; i += 3)
+        if ([0, 1, 2].some((k) => framed(frame, place.getX(i + k) - at.x, place.getZ(i + k) - at.z, 0))) {
+          n++
+          sum += place.getX(i) * 3 + place.getZ(i + 1) * 5 + place.getX(i + 2) * 7
+        }
+    })
+    return [n, Math.round(sum)]
+  }
+  const all = everywhere()
+  const early = yards(grounds)
+  assert.equal(early.detail(false, 0.3, { across: 1900, deep: 2400, bearing: 0, tilt: 40 }, new T.Vector3()), false, 'from afar no square is made')
+  const squares = () => early.group.children.length
+  const few = squares()
+  for (const [x, z, bearing] of [[-260, 330, 40], [-165, -1450, 180], [401, -399, 20], [757, 206, 0]]) {
+    const [frame, at] = [{ across: 120, deep: 170, bearing, tilt: 50, sharp: 11 }, new T.Vector3(x, 0, z)]
+    all.detail(true, 11, frame, at)
+    let asked = 0
+    do early.detail(true, 11, frame, at)
+    while (early.waiting && ++asked < 40)
+    const [some, every] = [within(early, frame, at), within(all, frame, at)]
+    assert.ok(every[0] > 2000, `${every[0]} triangles in view`)
+    assert.deepEqual(some, every)
+    if (x === -260) assert.ok(squares() > few && squares() < all.group.children.length * 0.3, `${squares()} of ${all.group.children.length} for one view`)
+  }
+  early.dispose()
+  all.dispose()
 })
