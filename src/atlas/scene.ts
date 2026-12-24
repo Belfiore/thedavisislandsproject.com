@@ -751,7 +751,9 @@ export function start(
     sun.intensity = by.sun.strength
     // Shadow edges soften with distance from what casts them, and with a low sun.
     sun.shadow.radius = by.blur
-    sun.shadow.normalBias = walk ? 0.092 : Math.min(0.45, 0.06 + texel * 0.9)
+    // How far a surface is held off its own shadow: about a texel. Kept under that from far off, every flat roof shaded itself in stripes,
+    // which earlier years still show, as they are drawn as they were.
+    sun.shadow.normalBias = walk ? 0.092 : Math.min(town.visible ? 2.4 : 0.45, 0.06 + texel * 0.9)
     sun.shadow.bias = walk ? -0.000014 : -0.00004
     backdrop.setRGB(...by.backdrop)
     scene.background = backdrop

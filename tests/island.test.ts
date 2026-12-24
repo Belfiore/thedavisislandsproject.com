@@ -282,6 +282,13 @@ test('no mapped block is drawn at its tagged height: only the pool’s forms and
     if (mesh === poolOverview || mesh === streetOverview) return
     for (const id of (mesh.userData.ids ?? []) as number[]) assert.ok(!ways.has(id), `mapped way ${id} is still drawn`)
   })
+  // From afar a front keeps the roof it has close to: flat and gray but for the one under tiles. They used to take a tile color by rule.
+  const caps = streetOverview.geometry.getAttribute('color'),
+    up = streetOverview.geometry.getAttribute('normal')
+  const gray = new Set<number>(),
+    red = new Set<number>()
+  for (let i = 0; i < caps.count; i++) if (Math.abs(up.getY(i)) > 0.9) (caps.getX(i) > caps.getZ(i) * 2 ? red : gray).add(streetOverview.userData.ids[Math.floor(i / 3)])
+  assert.ok(gray.size > 15 && red.size === 1, `${gray.size} gray roofs and ${red.size} of tile`)
   dispose(town)
   dispose(terrain)
   // The Village blocks are still told apart, for the trees the lidar found there.

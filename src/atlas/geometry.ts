@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { surfaced } from './surface'
-import { isFront, facing } from './street/outline'
+import { isFront, facing, farTones } from './street/outline'
 import { inside } from './street/promenade'
 import { replaced } from './street/surround'
 import { appendPool, atPool } from './pool'
@@ -224,8 +224,10 @@ function building(batch: Surface, b: Building) {
   // East Davis blocks take the surveyed height. Raw map tags there run to 18 m for one storey.
   const h = facing(b.id)?.height ?? heightOf(b)
   const p = b.p.map(local)
-  const roof = b.levels && b.levels >= 5 ? '#cbc5ae' : palette[b.id % palette.length]
-  batch.solid(p, 0.5, h + 0.5, roof, '#f8e9cb', b.id)
+  // A Village front keeps its own roof and walls from afar. It took a tile color by rule, and the shops' gray roofs turned red as the view drew back.
+  const own = farTones(b.id)
+  const roof = own?.roof ?? (b.levels && b.levels >= 5 ? '#cbc5ae' : palette[b.id % palette.length])
+  batch.solid(p, 0.5, h + 0.5, roof, own?.wall ?? '#f8e9cb', b.id)
 }
 /**
  * The ground of the island and what stands on it at every distance: the land behind its

@@ -1597,3 +1597,10 @@ Two reviewers who had not seen the work before put the same two things first: le
 - **A pool can be dark.** The sky mirrored in the water was strong enough that no pool could be darker than a medium blue. It is a third of that now.
   The water's own tone is set so that with the sky in it the pool has the color read from the photograph, fitted to 13 pools drawn and measured.
 - **Mowing stripes were left out.** The photograph shows them on a few lawns and not on others, and nothing says which have them today.
+
+## The first view is of the same island as a close one (2026-12-24)
+
+From the height of the whole island the Village's shops had orange roofs, picked by rule from a list of tile colors, and changed to their
+real gray as the view came down. They now have their own roofs and walls at every distance. The brick of the crossings was a clean red; it
+takes the worn gray-brown of the 2023 aerial. And the offset that keeps a roof out of its own shadow now follows the size of a shadow's
+pixel, so flat roofs no longer show stripes from afar. All three are today's only.
