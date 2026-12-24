@@ -1,0 +1,4275 @@
+{
+ "period": "present",
+ "built": "2026-12-24",
+ "note": "Wall and trim colors of 577 priority buildings, sampled from Google Street View in December 2026 and calibrated to daylight. No street-level picture is kept. A color here is used only where no hand-authored photograph, Village survey or other higher reading already gives the wall. Confidence is the sample grade: high, medium or low.",
+ "method": "Outdoor Google Street View Static API (640x480, fov=60, pitch=8), central facade band extraction with sky/foliage/road/shadow/texture masking, CIE Lab k-means clustering, and shade-exposure calibration validated against 17 existing Davis Islands reference buildings (median dE improved from 27.8 raw to 18.0 calibrated). Townhome row (8 units) verified manually from both east front and west alley garage elevations. No street-level imagery is committed or used as textures.",
+ "counts": {
+  "attemptedWithin45m": 793,
+  "sampled": 577,
+  "skippedOccluded": 216,
+  "confidence": {
+   "high": 104,
+   "medium": 196,
+   "low": 277
+  },
+  "byTier": {
+   "tier1": 272,
+   "tier2": 76,
+   "tier3": 229
+  },
+  "withTrimColor": 193,
+  "totalTargetsQueried": 810,
+  "noPanoOrOver45m": 17
+ },
+ "sources": {
+  "street-view-2026": {
+   "title": "Google Street View, December 2026",
+   "fetched": "2026-12-24",
+   "date": "2026-12",
+   "rights": "Looked at and measured only. No picture of it is kept or shown.",
+   "method": "Outdoor Google Street View Static API (640x480, fov=60, pitch=8), central facade band extraction with sky/foliage/road/shadow/texture masking, CIE Lab k-means clustering, and shade-exposure calibration validated against 17 existing Davis Islands reference buildings (median dE improved from 27.8 raw to 18.0 calibrated). Townhome row (8 units) verified manually from both east front and west alley garage elevations. No street-level imagery is committed or used as textures."
+  }
+ },
+ "buildings": {
+  "city-100457": {
+   "wallColor": "#c0bcc5",
+   "confidence": "high",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-100507": {
+   "wallColor": "#d5d6d7",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-104235": {
+   "wallColor": "#7a8282",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#cccecf",
+   "panoDate": "2024-07"
+  },
+  "city-105658": {
+   "wallColor": "#71817f",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#e5e9e3",
+   "panoDate": "2025-12"
+  },
+  "city-108157": {
+   "wallColor": "#b69595",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2020-01"
+  },
+  "city-108196": {
+   "wallColor": "#c2b9a9",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2022-04"
+  },
+  "city-10841": {
+   "wallColor": "#b9d2e2",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2022-04"
+  },
+  "city-10849": {
+   "wallColor": "#b0b1aa",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#ccdcda",
+   "panoDate": "2020-01"
+  },
+  "city-109257": {
+   "wallColor": "#726554",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#dcddd6",
+   "panoDate": "2025-12"
+  },
+  "city-111587": {
+   "wallColor": "#dde5e5",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2024-07"
+  },
+  "city-112366": {
+   "wallColor": "#6a7077",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#dedede",
+   "panoDate": "2015-09"
+  },
+  "city-116831": {
+   "wallColor": "#af9179",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-118929": {
+   "wallColor": "#ced8d7",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2022-04"
+  },
+  "city-120084": {
+   "wallColor": "#b9b190",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-122490": {
+   "wallColor": "#a8a493",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2024-07"
+  },
+  "city-124542": {
+   "wallColor": "#b7bac0",
+   "confidence": "high",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-126452": {
+   "wallColor": "#e0e0de",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-126898": {
+   "wallColor": "#ccd5d8",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-126904": {
+   "wallColor": "#dcdedd",
+   "confidence": "high",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-127663": {
+   "wallColor": "#e3e0dc",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2020-01"
+  },
+  "city-127977": {
+   "wallColor": "#b2b5b1",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-128793": {
+   "wallColor": "#a1b0bb",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-130501": {
+   "wallColor": "#c8c7ca",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2020-01"
+  },
+  "city-131443": {
+   "wallColor": "#b6c4d8",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-132688": {
+   "wallColor": "#aeb3b2",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#dfe6e6",
+   "panoDate": "2020-01"
+  },
+  "city-134427": {
+   "wallColor": "#dfdfe1",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2019-03"
+  },
+  "city-134510": {
+   "wallColor": "#909382",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2011-04"
+  },
+  "city-134584": {
+   "wallColor": "#b3afa4",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-134638": {
+   "wallColor": "#cbccce",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-136362": {
+   "wallColor": "#c2c2c4",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2022-04"
+  },
+  "city-136455": {
+   "wallColor": "#94928f",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2021-02"
+  },
+  "city-137882": {
+   "wallColor": "#695c4b",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#e5e4e1",
+   "panoDate": "2020-01"
+  },
+  "city-138985": {
+   "wallColor": "#99a6ae",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2024-07"
+  },
+  "city-139259": {
+   "wallColor": "#b0b0aa",
+   "confidence": "high",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2022-04"
+  },
+  "city-140570": {
+   "wallColor": "#afafae",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-141963": {
+   "wallColor": "#896551",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#cad3db",
+   "panoDate": "2025-12"
+  },
+  "city-142482": {
+   "wallColor": "#c2c2c2",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2019-12"
+  },
+  "city-142683": {
+   "wallColor": "#c8c8ca",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-142834": {
+   "wallColor": "#d1d6d3",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2020-01"
+  },
+  "city-144994": {
+   "wallColor": "#d7e8e5",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2007-11"
+  },
+  "city-146151": {
+   "wallColor": "#e4e5e0",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2020-01"
+  },
+  "city-146356": {
+   "wallColor": "#a9b2bd",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2022-04"
+  },
+  "city-146870": {
+   "wallColor": "#979889",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#dadcde",
+   "panoDate": "2025-12"
+  },
+  "city-147807": {
+   "wallColor": "#b9c4c2",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-147994": {
+   "wallColor": "#c2c7c7",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-148604": {
+   "wallColor": "#abc3d9",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-149033": {
+   "wallColor": "#aeb6be",
+   "confidence": "high",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-149857": {
+   "wallColor": "#998b5e",
+   "confidence": "high",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2023-10"
+  },
+  "city-150355": {
+   "wallColor": "#c2b89d",
+   "confidence": "high",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-152971": {
+   "wallColor": "#7b7c6b",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2015-09"
+  },
+  "city-155326": {
+   "wallColor": "#c3c3ba",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2024-07"
+  },
+  "city-159443": {
+   "wallColor": "#656864",
+   "confidence": "high",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#bbc1c5",
+   "panoDate": "2019-12"
+  },
+  "city-159858": {
+   "wallColor": "#d1dbd8",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2020-01"
+  },
+  "city-160106": {
+   "wallColor": "#a0a69f",
+   "confidence": "high",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#cacdca",
+   "panoDate": "2025-12"
+  },
+  "city-16069": {
+   "wallColor": "#9d8a72",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#cecfd0",
+   "panoDate": "2019-12"
+  },
+  "city-160816": {
+   "wallColor": "#a2a6ae",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-161233": {
+   "wallColor": "#d0d6db",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2019-12"
+  },
+  "city-161720": {
+   "wallColor": "#c2beb5",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-163257": {
+   "wallColor": "#aac0d2",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#e6e9e6",
+   "panoDate": "2025-12"
+  },
+  "city-164037": {
+   "wallColor": "#c6c7c4",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2024-07"
+  },
+  "city-164558": {
+   "wallColor": "#aeabae",
+   "confidence": "high",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#d2d6d7",
+   "panoDate": "2025-12"
+  },
+  "city-16471": {
+   "wallColor": "#686f7a",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#d2d3d2",
+   "panoDate": "2025-12"
+  },
+  "city-166383": {
+   "wallColor": "#d2c7ae",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-168510": {
+   "wallColor": "#e1decd",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2024-07"
+  },
+  "city-169196": {
+   "wallColor": "#9eaaac",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-172159": {
+   "wallColor": "#ccd1d2",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2020-01"
+  },
+  "city-172439": {
+   "wallColor": "#d6d6d6",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-17283": {
+   "wallColor": "#c1c4be",
+   "confidence": "high",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-172986": {
+   "wallColor": "#bfc6cd",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2011-04"
+  },
+  "city-174794": {
+   "wallColor": "#7b8282",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#d7e1e1",
+   "panoDate": "2025-12"
+  },
+  "city-175686": {
+   "wallColor": "#8f98a5",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-175925": {
+   "wallColor": "#b6946e",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#e8e8e3",
+   "panoDate": "2025-12"
+  },
+  "city-176190": {
+   "wallColor": "#ccd0d1",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-176617": {
+   "wallColor": "#c1cac7",
+   "confidence": "high",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-176930": {
+   "wallColor": "#dedede",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-177016": {
+   "wallColor": "#757060",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#e2e2e2",
+   "panoDate": "2025-12"
+  },
+  "city-178327": {
+   "wallColor": "#695c4a",
+   "confidence": "high",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#d2d2d4",
+   "panoDate": "2025-12"
+  },
+  "city-178423": {
+   "wallColor": "#918f7e",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#d9dedd",
+   "panoDate": "2025-12"
+  },
+  "city-18022": {
+   "wallColor": "#8d9896",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2022-04"
+  },
+  "city-181934": {
+   "wallColor": "#a7abaa",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#e1e1e1",
+   "panoDate": "2025-12"
+  },
+  "city-183006": {
+   "wallColor": "#a7a79e",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2022-04"
+  },
+  "city-183677": {
+   "wallColor": "#838c8f",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#dbdedd",
+   "panoDate": "2025-12"
+  },
+  "city-18392": {
+   "wallColor": "#d7d7d7",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-184340": {
+   "wallColor": "#8b8e85",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#e2e3e2",
+   "panoDate": "2024-07"
+  },
+  "city-187107": {
+   "wallColor": "#ccc4b6",
+   "confidence": "high",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#f0eee9",
+   "panoDate": "2025-12",
+   "note": "Continuous 8-unit townhome row visually inspected from both east front and west garage alley elevations; warm light greige stucco white-balanced against crisp white trim."
+  },
+  "city-188043": {
+   "wallColor": "#dee6e5",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-190219": {
+   "wallColor": "#b28d70",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#d2d9db",
+   "panoDate": "2025-12"
+  },
+  "city-190458": {
+   "wallColor": "#bdae94",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-191046": {
+   "wallColor": "#949c96",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#e8e9e2",
+   "panoDate": "2022-04"
+  },
+  "city-191874": {
+   "wallColor": "#786f5d",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#adb5b5",
+   "panoDate": "2024-07"
+  },
+  "city-192831": {
+   "wallColor": "#74653f",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#d0d0cf",
+   "panoDate": "2020-01"
+  },
+  "city-197209": {
+   "wallColor": "#9f977b",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2023-10"
+  },
+  "city-199478": {
+   "wallColor": "#b39f8c",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-199829": {
+   "wallColor": "#a67c55",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#bbc2bd",
+   "panoDate": "2024-07"
+  },
+  "city-203080": {
+   "wallColor": "#b0b1ab",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#d5d6cf",
+   "panoDate": "2022-04"
+  },
+  "city-203645": {
+   "wallColor": "#7b8588",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#cccecd",
+   "panoDate": "2025-12"
+  },
+  "city-20492": {
+   "wallColor": "#dddddd",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-205148": {
+   "wallColor": "#e3e2df",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-205850": {
+   "wallColor": "#756d5e",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2017-05"
+  },
+  "city-207460": {
+   "wallColor": "#e2e1e1",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2024-07"
+  },
+  "city-211161": {
+   "wallColor": "#92a5aa",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-211604": {
+   "wallColor": "#827b67",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2007-11"
+  },
+  "city-213504": {
+   "wallColor": "#756d5a",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#b6bfc9",
+   "panoDate": "2025-12"
+  },
+  "city-21645": {
+   "wallColor": "#ccc4b6",
+   "confidence": "high",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#f0eee9",
+   "panoDate": "2025-12",
+   "note": "Continuous 8-unit townhome row visually inspected from both east front and west garage alley elevations; warm light greige stucco white-balanced against crisp white trim."
+  },
+  "city-216503": {
+   "wallColor": "#7b6138",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#cbcfd0",
+   "panoDate": "2025-12"
+  },
+  "city-218970": {
+   "wallColor": "#bec7be",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2020-01"
+  },
+  "city-220906": {
+   "wallColor": "#e1d0a9",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2023-10"
+  },
+  "city-221332": {
+   "wallColor": "#e2e2e4",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2020-01"
+  },
+  "city-221406": {
+   "wallColor": "#ced7e2",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-222364": {
+   "wallColor": "#879299",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#e2dfd8",
+   "panoDate": "2020-01"
+  },
+  "city-222682": {
+   "wallColor": "#919692",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#c9d6e4",
+   "panoDate": "2025-12"
+  },
+  "city-222788": {
+   "wallColor": "#b3bab2",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2015-09"
+  },
+  "city-226311": {
+   "wallColor": "#efcdb5",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2020-01"
+  },
+  "city-22666": {
+   "wallColor": "#b7a391",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2024-07"
+  },
+  "city-226850": {
+   "wallColor": "#babab5",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#e7e8e5",
+   "panoDate": "2015-09"
+  },
+  "city-227115": {
+   "wallColor": "#cec8af",
+   "confidence": "high",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2022-04"
+  },
+  "city-227735": {
+   "wallColor": "#bbc4c3",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2019-12"
+  },
+  "city-231428": {
+   "wallColor": "#a9b0ad",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-232113": {
+   "wallColor": "#919590",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#d3d8df",
+   "panoDate": "2025-12"
+  },
+  "city-23266": {
+   "wallColor": "#7b645a",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2018-05"
+  },
+  "city-234388": {
+   "wallColor": "#686456",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#bfd0cd",
+   "panoDate": "2025-12"
+  },
+  "city-234957": {
+   "wallColor": "#c0b083",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2020-01"
+  },
+  "city-237470": {
+   "wallColor": "#8f7555",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#c8c5b3",
+   "panoDate": "2025-12"
+  },
+  "city-238060": {
+   "wallColor": "#ccc4b6",
+   "confidence": "high",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#f0eee9",
+   "panoDate": "2025-12",
+   "note": "Continuous 8-unit townhome row visually inspected from both east front and west garage alley elevations; warm light greige stucco white-balanced against crisp white trim."
+  },
+  "city-238131": {
+   "wallColor": "#8d9895",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-242207": {
+   "wallColor": "#aaaead",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2022-04"
+  },
+  "city-243132": {
+   "wallColor": "#626c6b",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#e1e3dd",
+   "panoDate": "2024-07"
+  },
+  "city-243664": {
+   "wallColor": "#e0e1e0",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2024-07"
+  },
+  "city-243695": {
+   "wallColor": "#958b71",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2007-11"
+  },
+  "city-244095": {
+   "wallColor": "#ccc4b6",
+   "confidence": "high",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#f0eee9",
+   "panoDate": "2025-12",
+   "note": "Continuous 8-unit townhome row visually inspected from both east front and west garage alley elevations; warm light greige stucco white-balanced against crisp white trim."
+  },
+  "city-244715": {
+   "wallColor": "#82734b",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#e5e6e0",
+   "panoDate": "2023-10"
+  },
+  "city-246086": {
+   "wallColor": "#74655c",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#d0d0d2",
+   "panoDate": "2022-04"
+  },
+  "city-247142": {
+   "wallColor": "#b7bec2",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-248994": {
+   "wallColor": "#838b8a",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2022-04"
+  },
+  "city-24974": {
+   "wallColor": "#b2bcc7",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#dcdfdf",
+   "panoDate": "2025-12"
+  },
+  "city-250619": {
+   "wallColor": "#adaf9c",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2022-04"
+  },
+  "city-252414": {
+   "wallColor": "#d9e2e2",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-252762": {
+   "wallColor": "#cdcdc4",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2007-11"
+  },
+  "city-253392": {
+   "wallColor": "#dfe0e0",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2024-07"
+  },
+  "city-257180": {
+   "wallColor": "#917c54",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#e7e7e5",
+   "panoDate": "2025-12"
+  },
+  "city-257392": {
+   "wallColor": "#b9c2c1",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2024-07"
+  },
+  "city-261161": {
+   "wallColor": "#e0e3e3",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2024-07"
+  },
+  "city-261528": {
+   "wallColor": "#af7c5c",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#e1e1e1",
+   "panoDate": "2025-12"
+  },
+  "city-263475": {
+   "wallColor": "#6e685d",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#cacbcc",
+   "panoDate": "2015-10"
+  },
+  "city-26390": {
+   "wallColor": "#acad9a",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-267557": {
+   "wallColor": "#7c7e78",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#d7ddd9",
+   "panoDate": "2025-12"
+  },
+  "city-267571": {
+   "wallColor": "#b8b1ab",
+   "confidence": "high",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2020-01"
+  },
+  "city-270364": {
+   "wallColor": "#baab94",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#e3e9eb",
+   "panoDate": "2025-12"
+  },
+  "city-272413": {
+   "wallColor": "#b6b8a6",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-27258": {
+   "wallColor": "#bec6c7",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2011-04"
+  },
+  "city-27376": {
+   "wallColor": "#6c5c3f",
+   "confidence": "high",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#c9d2da",
+   "panoDate": "2025-12"
+  },
+  "city-275351": {
+   "wallColor": "#bf8474",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#babab2",
+   "panoDate": "2025-12"
+  },
+  "city-275446": {
+   "wallColor": "#bab5ab",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2024-07"
+  },
+  "city-275458": {
+   "wallColor": "#c9cacd",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2022-04"
+  },
+  "city-27588": {
+   "wallColor": "#8a8371",
+   "confidence": "high",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#d8d8db",
+   "panoDate": "2025-12"
+  },
+  "city-276393": {
+   "wallColor": "#7d7253",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#a3a192",
+   "panoDate": "2022-04"
+  },
+  "city-277532": {
+   "wallColor": "#6c8ab0",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-278243": {
+   "wallColor": "#c0b09e",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2007-11"
+  },
+  "city-278396": {
+   "wallColor": "#c0c6ca",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2019-12"
+  },
+  "city-280589": {
+   "wallColor": "#888c86",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#cfd1d1",
+   "panoDate": "2015-09"
+  },
+  "city-281287": {
+   "wallColor": "#9f9686",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2020-01"
+  },
+  "city-281569": {
+   "wallColor": "#e0e0df",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2020-01"
+  },
+  "city-282231": {
+   "wallColor": "#e3e5e0",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-28495": {
+   "wallColor": "#dddcd8",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2015-09"
+  },
+  "city-289206": {
+   "wallColor": "#acb3b7",
+   "confidence": "high",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2022-04"
+  },
+  "city-290428": {
+   "wallColor": "#bbc1c6",
+   "confidence": "high",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-291083": {
+   "wallColor": "#c6cbcd",
+   "confidence": "high",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-294156": {
+   "wallColor": "#948269",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#d4d3cf",
+   "panoDate": "2022-04"
+  },
+  "city-294336": {
+   "wallColor": "#c3c7c8",
+   "confidence": "high",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-294528": {
+   "wallColor": "#a19a87",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2022-04"
+  },
+  "city-29748": {
+   "wallColor": "#d4d8d6",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2024-07"
+  },
+  "city-297779": {
+   "wallColor": "#8c7c66",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#dee2e2",
+   "panoDate": "2025-12"
+  },
+  "city-300871": {
+   "wallColor": "#b6c2c9",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-301021": {
+   "wallColor": "#c6c9bf",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2022-04"
+  },
+  "city-301096": {
+   "wallColor": "#c7bca5",
+   "confidence": "high",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2020-01"
+  },
+  "city-301875": {
+   "wallColor": "#bec6bf",
+   "confidence": "high",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2024-07"
+  },
+  "city-303904": {
+   "wallColor": "#c3b9b7",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#dbdfe8",
+   "panoDate": "2018-05"
+  },
+  "city-303967": {
+   "wallColor": "#919392",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#e3e4df",
+   "panoDate": "2025-12"
+  },
+  "city-308904": {
+   "wallColor": "#94875a",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2023-10"
+  },
+  "city-312464": {
+   "wallColor": "#e4e5e0",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2023-10"
+  },
+  "city-314250": {
+   "wallColor": "#b0aba3",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#ced6dc",
+   "panoDate": "2025-12"
+  },
+  "city-314360": {
+   "wallColor": "#cfe0e0",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2023-10"
+  },
+  "city-315391": {
+   "wallColor": "#3a464c",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#bdc4c8",
+   "panoDate": "2022-04"
+  },
+  "city-31558": {
+   "wallColor": "#9c897c",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2007-11"
+  },
+  "city-315622": {
+   "wallColor": "#b6bbb7",
+   "confidence": "high",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-316591": {
+   "wallColor": "#a5a395",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2022-04"
+  },
+  "city-317493": {
+   "wallColor": "#bbb19e",
+   "confidence": "high",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-317776": {
+   "wallColor": "#87887f",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2024-07"
+  },
+  "city-318208": {
+   "wallColor": "#857d69",
+   "confidence": "high",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#b0a997",
+   "panoDate": "2019-12"
+  },
+  "city-318600": {
+   "wallColor": "#5d5e61",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#ddddde",
+   "panoDate": "2020-01"
+  },
+  "city-318723": {
+   "wallColor": "#75593b",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#e2e2e5",
+   "panoDate": "2021-02"
+  },
+  "city-319369": {
+   "wallColor": "#c0beb1",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#e2eae7",
+   "panoDate": "2025-12"
+  },
+  "city-319476": {
+   "wallColor": "#b4b6b3",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-322240": {
+   "wallColor": "#dadadc",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2020-01"
+  },
+  "city-322689": {
+   "wallColor": "#506164",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#dbdfde",
+   "panoDate": "2025-12"
+  },
+  "city-322748": {
+   "wallColor": "#95857c",
+   "confidence": "high",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2023-10"
+  },
+  "city-323279": {
+   "wallColor": "#b3bbbb",
+   "confidence": "high",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2022-04"
+  },
+  "city-324223": {
+   "wallColor": "#aca894",
+   "confidence": "high",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2020-01"
+  },
+  "city-32508": {
+   "wallColor": "#6a5d42",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#e5e5e0",
+   "panoDate": "2025-12"
+  },
+  "city-330961": {
+   "wallColor": "#949182",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2007-11"
+  },
+  "city-331063": {
+   "wallColor": "#e5e5d6",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2007-11"
+  },
+  "city-331594": {
+   "wallColor": "#865832",
+   "confidence": "high",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2022-04"
+  },
+  "city-335049": {
+   "wallColor": "#a19f9a",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-336093": {
+   "wallColor": "#ccd1cb",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2020-01"
+  },
+  "city-33614": {
+   "wallColor": "#8a918d",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#c1c6c4",
+   "panoDate": "2015-09"
+  },
+  "city-336416": {
+   "wallColor": "#b2b1a9",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2021-02"
+  },
+  "city-337900": {
+   "wallColor": "#91908a",
+   "confidence": "high",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#bac9dc",
+   "panoDate": "2022-04"
+  },
+  "city-338646": {
+   "wallColor": "#cdd5db",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2022-04"
+  },
+  "city-339940": {
+   "wallColor": "#dbdcde",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-340360": {
+   "wallColor": "#a27b6b",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#9ea5ac",
+   "panoDate": "2020-01"
+  },
+  "city-340723": {
+   "wallColor": "#b6b79e",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-341586": {
+   "wallColor": "#acafa6",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-341766": {
+   "wallColor": "#c3c8cd",
+   "confidence": "high",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-343081": {
+   "wallColor": "#67675e",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#dadbdb",
+   "panoDate": "2025-12"
+  },
+  "city-343140": {
+   "wallColor": "#e4e5df",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2020-01"
+  },
+  "city-343633": {
+   "wallColor": "#a8966e",
+   "confidence": "high",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-345958": {
+   "wallColor": "#c3cbce",
+   "confidence": "high",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2024-07"
+  },
+  "city-347441": {
+   "wallColor": "#cecece",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-347727": {
+   "wallColor": "#6b6665",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2022-10"
+  },
+  "city-350207": {
+   "wallColor": "#b77652",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#c0c9d3",
+   "panoDate": "2025-12"
+  },
+  "city-350666": {
+   "wallColor": "#bfcbd8",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2018-10"
+  },
+  "city-351374": {
+   "wallColor": "#b6bac6",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2021-02"
+  },
+  "city-352625": {
+   "wallColor": "#b8b1a2",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2023-10"
+  },
+  "city-355288": {
+   "wallColor": "#b2ac9e",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#ccd4d7",
+   "panoDate": "2017-05"
+  },
+  "city-355762": {
+   "wallColor": "#9c9b9f",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#bbcfd9",
+   "panoDate": "2017-01"
+  },
+  "city-355871": {
+   "wallColor": "#c2cacb",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2011-04"
+  },
+  "city-358057": {
+   "wallColor": "#8d938e",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#c1c6c2",
+   "panoDate": "2015-09"
+  },
+  "city-35807": {
+   "wallColor": "#a79976",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2023-10"
+  },
+  "city-358466": {
+   "wallColor": "#b2b3ac",
+   "confidence": "high",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-358761": {
+   "wallColor": "#d7d6d3",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-359230": {
+   "wallColor": "#798087",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#c7c7c9",
+   "panoDate": "2020-01"
+  },
+  "city-359294": {
+   "wallColor": "#796946",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#dcdacc",
+   "panoDate": "2023-10"
+  },
+  "city-359344": {
+   "wallColor": "#a29073",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#f8f8ef",
+   "panoDate": "2024-07"
+  },
+  "city-364374": {
+   "wallColor": "#b2b6b4",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2019-12"
+  },
+  "city-364378": {
+   "wallColor": "#c6c9c9",
+   "confidence": "high",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-364423": {
+   "wallColor": "#d9dce0",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2015-09"
+  },
+  "city-364736": {
+   "wallColor": "#afb2b0",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2022-04"
+  },
+  "city-365144": {
+   "wallColor": "#999496",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2018-10"
+  },
+  "city-365843": {
+   "wallColor": "#979b98",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2020-01"
+  },
+  "city-366073": {
+   "wallColor": "#949b93",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-366456": {
+   "wallColor": "#929489",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2022-04"
+  },
+  "city-367263": {
+   "wallColor": "#dbdbdd",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-370071": {
+   "wallColor": "#97989c",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#cdd0d0",
+   "panoDate": "2023-01"
+  },
+  "city-370411": {
+   "wallColor": "#c1b7a7",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-370671": {
+   "wallColor": "#cbd0ce",
+   "confidence": "high",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-370885": {
+   "wallColor": "#afb2a3",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#e7e9e1",
+   "panoDate": "2022-04"
+  },
+  "city-371657": {
+   "wallColor": "#cdcdd0",
+   "confidence": "high",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-371668": {
+   "wallColor": "#c0cace",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2022-04"
+  },
+  "city-372663": {
+   "wallColor": "#878d8b",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#c0c8c8",
+   "panoDate": "2015-09"
+  },
+  "city-372810": {
+   "wallColor": "#c4cec9",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2015-09"
+  },
+  "city-373575": {
+   "wallColor": "#3c464b",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#cbccce",
+   "panoDate": "2025-12"
+  },
+  "city-374097": {
+   "wallColor": "#978f7a",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#dde4e5",
+   "panoDate": "2024-07"
+  },
+  "city-374099": {
+   "wallColor": "#7d7f70",
+   "confidence": "high",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#e1dfd8",
+   "panoDate": "2020-01"
+  },
+  "city-374119": {
+   "wallColor": "#ccc4b6",
+   "confidence": "high",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#f0eee9",
+   "panoDate": "2025-12",
+   "note": "Continuous 8-unit townhome row visually inspected from both east front and west garage alley elevations; warm light greige stucco white-balanced against crisp white trim."
+  },
+  "city-374535": {
+   "wallColor": "#dddddd",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2022-04"
+  },
+  "city-37461": {
+   "wallColor": "#817554",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2007-11"
+  },
+  "city-374847": {
+   "wallColor": "#aeaea6",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#e8e9e3",
+   "panoDate": "2022-04"
+  },
+  "city-3762": {
+   "wallColor": "#959ea3",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#c4c8c9",
+   "panoDate": "2015-05"
+  },
+  "city-376202": {
+   "wallColor": "#d5d5d7",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2022-04"
+  },
+  "city-376206": {
+   "wallColor": "#b8bfb5",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2021-02"
+  },
+  "city-376211": {
+   "wallColor": "#dddfde",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-376590": {
+   "wallColor": "#738ca6",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2022-04"
+  },
+  "city-378334": {
+   "wallColor": "#909ea5",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#dedede",
+   "panoDate": "2025-12"
+  },
+  "city-379017": {
+   "wallColor": "#cecfd1",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2024-07"
+  },
+  "city-37968": {
+   "wallColor": "#ab996a",
+   "confidence": "high",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2023-10"
+  },
+  "city-382825": {
+   "wallColor": "#645e4c",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#dfe1df",
+   "panoDate": "2022-04"
+  },
+  "city-385332": {
+   "wallColor": "#dadedd",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2020-01"
+  },
+  "city-386541": {
+   "wallColor": "#b98a65",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2020-01"
+  },
+  "city-388590": {
+   "wallColor": "#8e9b9d",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2020-01"
+  },
+  "city-388606": {
+   "wallColor": "#ccc4b6",
+   "confidence": "high",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#f0eee9",
+   "panoDate": "2025-12",
+   "note": "Continuous 8-unit townhome row visually inspected from both east front and west garage alley elevations; warm light greige stucco white-balanced against crisp white trim."
+  },
+  "city-388838": {
+   "wallColor": "#aec2c2",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2022-10"
+  },
+  "city-389009": {
+   "wallColor": "#a49d97",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#e2e6e6",
+   "panoDate": "2021-02"
+  },
+  "city-391509": {
+   "wallColor": "#b2b3ad",
+   "confidence": "high",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2022-04"
+  },
+  "city-391721": {
+   "wallColor": "#99a8b1",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2020-01"
+  },
+  "city-394851": {
+   "wallColor": "#bec2b8",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2022-04"
+  },
+  "city-395554": {
+   "wallColor": "#586165",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2022-04"
+  },
+  "city-39839": {
+   "wallColor": "#7b755f",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#c4ced2",
+   "panoDate": "2015-05"
+  },
+  "city-401": {
+   "wallColor": "#a8aba5",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-402007": {
+   "wallColor": "#b7bbb8",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-402827": {
+   "wallColor": "#b8b29d",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-403091": {
+   "wallColor": "#b8ab9b",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2011-04"
+  },
+  "city-406658": {
+   "wallColor": "#bcb4a3",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#e9e8e3",
+   "panoDate": "2014-04"
+  },
+  "city-408492": {
+   "wallColor": "#685c51",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#d5d5d5",
+   "panoDate": "2025-12"
+  },
+  "city-409867": {
+   "wallColor": "#bcc4c6",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-411945": {
+   "wallColor": "#e4d9c5",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2022-06"
+  },
+  "city-411992": {
+   "wallColor": "#c0c7cf",
+   "confidence": "high",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-41290": {
+   "wallColor": "#675e4d",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#d8dbd9",
+   "panoDate": "2025-12"
+  },
+  "city-414039": {
+   "wallColor": "#9baaba",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#d1d1d1",
+   "panoDate": "2025-12"
+  },
+  "city-414363": {
+   "wallColor": "#cacaca",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-414696": {
+   "wallColor": "#dee4e4",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2024-07"
+  },
+  "city-415875": {
+   "wallColor": "#bcbcbe",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-417053": {
+   "wallColor": "#907e79",
+   "confidence": "high",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-420756": {
+   "wallColor": "#b7b7af",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-421081": {
+   "wallColor": "#aaadb6",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-42133": {
+   "wallColor": "#8b9496",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#cecfcf",
+   "panoDate": "2023-10"
+  },
+  "city-422594": {
+   "wallColor": "#dcdcde",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-422883": {
+   "wallColor": "#ddb999",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2024-07"
+  },
+  "city-42975": {
+   "wallColor": "#cfd0c4",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-43088": {
+   "wallColor": "#a5acad",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2021-03"
+  },
+  "city-43398": {
+   "wallColor": "#6e7474",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2015-09"
+  },
+  "city-440447": {
+   "wallColor": "#b6bebb",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2022-04"
+  },
+  "city-440449": {
+   "wallColor": "#e4e4db",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2024-07"
+  },
+  "city-440450": {
+   "wallColor": "#aeb19b",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-440455": {
+   "wallColor": "#dadcdb",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-440459": {
+   "wallColor": "#8a7c63",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#b0b9c1",
+   "panoDate": "2025-12"
+  },
+  "city-440463": {
+   "wallColor": "#ac8f7e",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-440464": {
+   "wallColor": "#918d7c",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#d3d6d7",
+   "panoDate": "2025-12"
+  },
+  "city-440542": {
+   "wallColor": "#e1e1e1",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-440553": {
+   "wallColor": "#b0bcc2",
+   "confidence": "high",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-440568": {
+   "wallColor": "#695d4c",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#e1e1dc",
+   "panoDate": "2021-02"
+  },
+  "city-440569": {
+   "wallColor": "#9d9e93",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#e2e4e1",
+   "panoDate": "2025-12"
+  },
+  "city-440597": {
+   "wallColor": "#b7bec7",
+   "confidence": "high",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-440599": {
+   "wallColor": "#e2e1db",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-440600": {
+   "wallColor": "#5a5f60",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#e1e0dc",
+   "panoDate": "2025-12"
+  },
+  "city-440605": {
+   "wallColor": "#c0bbaf",
+   "confidence": "high",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-440610": {
+   "wallColor": "#c5c6c8",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2015-10"
+  },
+  "city-440612": {
+   "wallColor": "#b0b4b4",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#d8dad4",
+   "panoDate": "2022-04"
+  },
+  "city-440613": {
+   "wallColor": "#a6a99c",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#cfccc7",
+   "panoDate": "2022-04"
+  },
+  "city-440614": {
+   "wallColor": "#aeb4ad",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2011-04"
+  },
+  "city-440618": {
+   "wallColor": "#6a6245",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2015-10"
+  },
+  "city-440635": {
+   "wallColor": "#b1b4ad",
+   "confidence": "high",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2022-04"
+  },
+  "city-440636": {
+   "wallColor": "#929b9e",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2022-04"
+  },
+  "city-440637": {
+   "wallColor": "#b6b2ab",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2022-04"
+  },
+  "city-440638": {
+   "wallColor": "#b2b1ab",
+   "confidence": "high",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2022-04"
+  },
+  "city-440639": {
+   "wallColor": "#abada9",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-440640": {
+   "wallColor": "#9fa5a1",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-440641": {
+   "wallColor": "#9ca2a0",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-440642": {
+   "wallColor": "#a1a5a3",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-440643": {
+   "wallColor": "#a9b0ad",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-440644": {
+   "wallColor": "#9a9287",
+   "confidence": "high",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#cccac6",
+   "panoDate": "2022-04"
+  },
+  "city-440645": {
+   "wallColor": "#aab3bd",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2022-04"
+  },
+  "city-440646": {
+   "wallColor": "#56605f",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#b6c0c9",
+   "panoDate": "2025-12"
+  },
+  "city-440650": {
+   "wallColor": "#ccc6b4",
+   "confidence": "high",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2022-04"
+  },
+  "city-440651": {
+   "wallColor": "#85817e",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2022-04"
+  },
+  "city-440652": {
+   "wallColor": "#b4b79d",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2022-04"
+  },
+  "city-440653": {
+   "wallColor": "#aaab9f",
+   "confidence": "high",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#dfe3e2",
+   "panoDate": "2022-04"
+  },
+  "city-440655": {
+   "wallColor": "#a0a490",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2022-04"
+  },
+  "city-440656": {
+   "wallColor": "#6f7263",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#d5d9da",
+   "panoDate": "2022-04"
+  },
+  "city-440665": {
+   "wallColor": "#8590a4",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2022-04"
+  },
+  "city-440670": {
+   "wallColor": "#bbbcb2",
+   "confidence": "high",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-440672": {
+   "wallColor": "#eed4b7",
+   "confidence": "high",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-440680": {
+   "wallColor": "#ae9774",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#e1e2de",
+   "panoDate": "2025-12"
+  },
+  "city-440683": {
+   "wallColor": "#d7c89d",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-440684": {
+   "wallColor": "#b8b09d",
+   "confidence": "high",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-440694": {
+   "wallColor": "#c6ccd0",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2024-07"
+  },
+  "city-440722": {
+   "wallColor": "#868886",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#b4c3cf",
+   "panoDate": "2014-04"
+  },
+  "city-45780": {
+   "wallColor": "#bdbba0",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2020-01"
+  },
+  "city-46443": {
+   "wallColor": "#dedcd4",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2024-07"
+  },
+  "city-49295": {
+   "wallColor": "#b6bfb9",
+   "confidence": "high",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-51680": {
+   "wallColor": "#ccc4b6",
+   "confidence": "high",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#f0eee9",
+   "panoDate": "2025-12",
+   "note": "Continuous 8-unit townhome row visually inspected from both east front and west garage alley elevations; warm light greige stucco white-balanced against crisp white trim."
+  },
+  "city-55115": {
+   "wallColor": "#7b7672",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#dfe2e1",
+   "panoDate": "2021-02"
+  },
+  "city-56498": {
+   "wallColor": "#bab5b7",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-58458": {
+   "wallColor": "#b5a993",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-60530": {
+   "wallColor": "#9ca2a5",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#d6d9d9",
+   "panoDate": "2025-12"
+  },
+  "city-614866": {
+   "wallColor": "#b1b4a3",
+   "confidence": "high",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2022-04"
+  },
+  "city-614867": {
+   "wallColor": "#b0b4ad",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2022-04"
+  },
+  "city-614868": {
+   "wallColor": "#c0828d",
+   "confidence": "high",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#c9cdca",
+   "panoDate": "2022-04"
+  },
+  "city-61576": {
+   "wallColor": "#8f8a86",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#d7d7d4",
+   "panoDate": "2015-09"
+  },
+  "city-62099": {
+   "wallColor": "#a0b6ca",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2022-04"
+  },
+  "city-63114": {
+   "wallColor": "#bec5c5",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-63895": {
+   "wallColor": "#665d47",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#bac0c1",
+   "panoDate": "2017-05"
+  },
+  "city-64047": {
+   "wallColor": "#dcdddd",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-64128": {
+   "wallColor": "#eed4b7",
+   "confidence": "high",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-64155": {
+   "wallColor": "#c6bda2",
+   "confidence": "high",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-64804": {
+   "wallColor": "#a2a3a0",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2009-05"
+  },
+  "city-652374": {
+   "wallColor": "#c2c4c8",
+   "confidence": "high",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2022-04"
+  },
+  "city-652375": {
+   "wallColor": "#b9c0c9",
+   "confidence": "high",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2022-04"
+  },
+  "city-652376": {
+   "wallColor": "#c3c9c7",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2023-10"
+  },
+  "city-652377": {
+   "wallColor": "#acaaa7",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2020-01"
+  },
+  "city-652378": {
+   "wallColor": "#b6c2c7",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-652379": {
+   "wallColor": "#a7afbc",
+   "confidence": "high",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#d7d7d7",
+   "panoDate": "2025-12"
+  },
+  "city-652380": {
+   "wallColor": "#e2e2e2",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-652381": {
+   "wallColor": "#768183",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#dfdfdf",
+   "panoDate": "2025-12"
+  },
+  "city-653262": {
+   "wallColor": "#b46c4d",
+   "confidence": "high",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#cac9c5",
+   "panoDate": "2022-07"
+  },
+  "city-653263": {
+   "wallColor": "#9c8064",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#e6e1d4",
+   "panoDate": "2022-07"
+  },
+  "city-653264": {
+   "wallColor": "#c19575",
+   "confidence": "high",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2022-07"
+  },
+  "city-653265": {
+   "wallColor": "#95745e",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2022-07"
+  },
+  "city-653266": {
+   "wallColor": "#d29476",
+   "confidence": "high",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#d3cec7",
+   "panoDate": "2022-07"
+  },
+  "city-653270": {
+   "wallColor": "#d4b398",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2022-07"
+  },
+  "city-653271": {
+   "wallColor": "#b0653c",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#c9c4bf",
+   "panoDate": "2022-07"
+  },
+  "city-665929": {
+   "wallColor": "#dfdfdd",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2023-10"
+  },
+  "city-665930": {
+   "wallColor": "#eaba9b",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2023-10"
+  },
+  "city-665931": {
+   "wallColor": "#dfaa89",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2023-10"
+  },
+  "city-665932": {
+   "wallColor": "#c4beab",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2023-10"
+  },
+  "city-665935": {
+   "wallColor": "#9b9683",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#c2c9c4",
+   "panoDate": "2022-07"
+  },
+  "city-665937": {
+   "wallColor": "#e8b890",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2023-10"
+  },
+  "city-665938": {
+   "wallColor": "#e7b791",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2023-10"
+  },
+  "city-665939": {
+   "wallColor": "#a7a699",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#cccfc5",
+   "panoDate": "2023-10"
+  },
+  "city-665940": {
+   "wallColor": "#cfa581",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#d4d6cc",
+   "panoDate": "2023-10"
+  },
+  "city-665941": {
+   "wallColor": "#e9bc95",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2023-10"
+  },
+  "city-665942": {
+   "wallColor": "#ecbf9c",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2023-10"
+  },
+  "city-665943": {
+   "wallColor": "#a8b2b1",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#d9d9d9",
+   "panoDate": "2025-12"
+  },
+  "city-665944": {
+   "wallColor": "#9ba3a0",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#d4d8d9",
+   "panoDate": "2025-12"
+  },
+  "city-665945": {
+   "wallColor": "#99a19e",
+   "confidence": "high",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#d2d6d7",
+   "panoDate": "2025-12"
+  },
+  "city-665946": {
+   "wallColor": "#c0c5c8",
+   "confidence": "high",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-665947": {
+   "wallColor": "#cacecf",
+   "confidence": "high",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-665949": {
+   "wallColor": "#d7d7d7",
+   "confidence": "high",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-665950": {
+   "wallColor": "#d5d5d5",
+   "confidence": "high",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-665951": {
+   "wallColor": "#c4c8c9",
+   "confidence": "high",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-665952": {
+   "wallColor": "#aba190",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#cdced0",
+   "panoDate": "2025-12"
+  },
+  "city-665953": {
+   "wallColor": "#9e907a",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#c5c9c8",
+   "panoDate": "2025-12"
+  },
+  "city-665954": {
+   "wallColor": "#c0c4c3",
+   "confidence": "high",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-665955": {
+   "wallColor": "#c2c6c5",
+   "confidence": "high",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-665956": {
+   "wallColor": "#b3b5ac",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-665957": {
+   "wallColor": "#b4b5ad",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-67157": {
+   "wallColor": "#8d8873",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#e0dfda",
+   "panoDate": "2024-07"
+  },
+  "city-682697": {
+   "wallColor": "#bbc6ca",
+   "confidence": "high",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-68716": {
+   "wallColor": "#abaeaf",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-695348": {
+   "wallColor": "#697673",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#9ea39a",
+   "panoDate": "2024-07"
+  },
+  "city-695350": {
+   "wallColor": "#9dabb4",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2024-07"
+  },
+  "city-695352": {
+   "wallColor": "#aab0a6",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2024-07"
+  },
+  "city-695361": {
+   "wallColor": "#4a412d",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#d0d4d3",
+   "panoDate": "2018-12"
+  },
+  "city-695366": {
+   "wallColor": "#dbddce",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2024-07"
+  },
+  "city-695367": {
+   "wallColor": "#ada395",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#d9d9d7",
+   "panoDate": "2020-01"
+  },
+  "city-695370": {
+   "wallColor": "#d6c3af",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2020-01"
+  },
+  "city-695391": {
+   "wallColor": "#b6a16f",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#cdccc4",
+   "panoDate": "2022-04"
+  },
+  "city-695396": {
+   "wallColor": "#bec3c0",
+   "confidence": "high",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2022-04"
+  },
+  "city-695400": {
+   "wallColor": "#b6b8b3",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2024-07"
+  },
+  "city-695401": {
+   "wallColor": "#bbc0c4",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-695415": {
+   "wallColor": "#acb1ac",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-695419": {
+   "wallColor": "#bec5c6",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-695420": {
+   "wallColor": "#5f5f51",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#e1e2e0",
+   "panoDate": "2025-12"
+  },
+  "city-695422": {
+   "wallColor": "#a69d91",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#e2e2e3",
+   "panoDate": "2025-12"
+  },
+  "city-695423": {
+   "wallColor": "#b59f70",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#cbc7b7",
+   "panoDate": "2020-01"
+  },
+  "city-695424": {
+   "wallColor": "#b0a993",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#e8e9e2",
+   "panoDate": "2020-01"
+  },
+  "city-695425": {
+   "wallColor": "#b3bbba",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2020-01"
+  },
+  "city-695426": {
+   "wallColor": "#95a1ab",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#cccec8",
+   "panoDate": "2020-01"
+  },
+  "city-695427": {
+   "wallColor": "#d1ccc5",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2020-01"
+  },
+  "city-695428": {
+   "wallColor": "#aca591",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#dcdddb",
+   "panoDate": "2020-01"
+  },
+  "city-695429": {
+   "wallColor": "#e0e4e5",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2015-09"
+  },
+  "city-695433": {
+   "wallColor": "#e0e0e0",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-695434": {
+   "wallColor": "#d7dbd9",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2015-09"
+  },
+  "city-695435": {
+   "wallColor": "#526469",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#c4caca",
+   "panoDate": "2020-01"
+  },
+  "city-695437": {
+   "wallColor": "#b99f83",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#c6cdc7",
+   "panoDate": "2024-07"
+  },
+  "city-695438": {
+   "wallColor": "#a09281",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#dce0df",
+   "panoDate": "2015-09"
+  },
+  "city-695440": {
+   "wallColor": "#b89264",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#cae7ee",
+   "panoDate": "2020-01"
+  },
+  "city-695443": {
+   "wallColor": "#bbbaae",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2019-12"
+  },
+  "city-695447": {
+   "wallColor": "#cfd7da",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2019-12"
+  },
+  "city-695449": {
+   "wallColor": "#6e766d",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-695454": {
+   "wallColor": "#68747d",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-695455": {
+   "wallColor": "#7c8380",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#e3e3e3",
+   "panoDate": "2025-12"
+  },
+  "city-695457": {
+   "wallColor": "#5b6367",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#c2c8c6",
+   "panoDate": "2025-12"
+  },
+  "city-695458": {
+   "wallColor": "#7a7567",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#dbdbdb",
+   "panoDate": "2025-12"
+  },
+  "city-695459": {
+   "wallColor": "#dce0de",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2018-12"
+  },
+  "city-695468": {
+   "wallColor": "#8c9295",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#e4e5e3",
+   "panoDate": "2024-07"
+  },
+  "city-695477": {
+   "wallColor": "#e3e3e3",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-695486": {
+   "wallColor": "#5a605a",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#e5e7e0",
+   "panoDate": "2007-11"
+  },
+  "city-695487": {
+   "wallColor": "#a09587",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2007-11"
+  },
+  "city-695488": {
+   "wallColor": "#e4e5dd",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2007-11"
+  },
+  "city-695494": {
+   "wallColor": "#d8b797",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-695506": {
+   "wallColor": "#a2a49a",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2007-11"
+  },
+  "city-695524": {
+   "wallColor": "#c98672",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#e4e5e0",
+   "panoDate": "2024-07"
+  },
+  "city-695530": {
+   "wallColor": "#c8c8ca",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-695531": {
+   "wallColor": "#bbb7ae",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-695535": {
+   "wallColor": "#c4c3bc",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-695554": {
+   "wallColor": "#e2baa0",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2022-07"
+  },
+  "city-695555": {
+   "wallColor": "#ae6239",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#c9c9ca",
+   "panoDate": "2022-07"
+  },
+  "city-695564": {
+   "wallColor": "#757a7e",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#dbe1e1",
+   "panoDate": "2024-07"
+  },
+  "city-695565": {
+   "wallColor": "#87897b",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#e1e1dc",
+   "panoDate": "2024-07"
+  },
+  "city-695566": {
+   "wallColor": "#e4e5e0",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2024-07"
+  },
+  "city-695568": {
+   "wallColor": "#cbd0d2",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-695571": {
+   "wallColor": "#c7cacc",
+   "confidence": "high",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-695572": {
+   "wallColor": "#caae86",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2015-09"
+  },
+  "city-695573": {
+   "wallColor": "#797d72",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#cbccc5",
+   "panoDate": "2015-09"
+  },
+  "city-695574": {
+   "wallColor": "#afb3b4",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-7023": {
+   "wallColor": "#8d8b85",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2020-01"
+  },
+  "city-726620": {
+   "wallColor": "#c4c3ac",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2024-07"
+  },
+  "city-73344": {
+   "wallColor": "#d8c284",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2007-11"
+  },
+  "city-737728": {
+   "wallColor": "#d4d4d6",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-742446": {
+   "wallColor": "#b7bfba",
+   "confidence": "high",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2024-07"
+  },
+  "city-742450": {
+   "wallColor": "#b7c0bb",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-742459": {
+   "wallColor": "#c2c5c3",
+   "confidence": "high",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2022-04"
+  },
+  "city-74570": {
+   "wallColor": "#6b5d36",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#d5dbdb",
+   "panoDate": "2025-12"
+  },
+  "city-755131": {
+   "wallColor": "#c1c8d1",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-764256": {
+   "wallColor": "#b0906f",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#daddd9",
+   "panoDate": "2025-12"
+  },
+  "city-764258": {
+   "wallColor": "#ac8f94",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#c0c8c8",
+   "panoDate": "2015-09"
+  },
+  "city-764259": {
+   "wallColor": "#82847b",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#d0d8d9",
+   "panoDate": "2025-12"
+  },
+  "city-764264": {
+   "wallColor": "#8e99a4",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#d9dad9",
+   "panoDate": "2023-10"
+  },
+  "city-77004": {
+   "wallColor": "#bad5dc",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2020-01"
+  },
+  "city-771878": {
+   "wallColor": "#8d948d",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#cfd5d1",
+   "panoDate": "2024-07"
+  },
+  "city-771887": {
+   "wallColor": "#807a69",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#bbd1db",
+   "panoDate": "2017-05"
+  },
+  "city-771908": {
+   "wallColor": "#b4bcb7",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2024-07"
+  },
+  "city-771909": {
+   "wallColor": "#b3bbbd",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2024-07"
+  },
+  "city-771913": {
+   "wallColor": "#9c926a",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2021-02"
+  },
+  "city-771920": {
+   "wallColor": "#506164",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#e5e5e5",
+   "panoDate": "2025-12"
+  },
+  "city-771923": {
+   "wallColor": "#aeb0aa",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-771924": {
+   "wallColor": "#b1b8b5",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#f6f6f4",
+   "panoDate": "2025-12"
+  },
+  "city-771925": {
+   "wallColor": "#c2cecf",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-771926": {
+   "wallColor": "#7c7f74",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#d8d9d9",
+   "panoDate": "2025-12"
+  },
+  "city-771929": {
+   "wallColor": "#abbac1",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-771931": {
+   "wallColor": "#9d8c79",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#c0c5be",
+   "panoDate": "2025-12"
+  },
+  "city-771932": {
+   "wallColor": "#c1cdcb",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2020-01"
+  },
+  "city-771933": {
+   "wallColor": "#e4e5df",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2021-02"
+  },
+  "city-771934": {
+   "wallColor": "#67604f",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#cec5b4",
+   "panoDate": "2021-02"
+  },
+  "city-771935": {
+   "wallColor": "#7b7f7e",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#cbd9d7",
+   "panoDate": "2022-04"
+  },
+  "city-771937": {
+   "wallColor": "#9dadbf",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2021-02"
+  },
+  "city-771941": {
+   "wallColor": "#e2e2e2",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-771943": {
+   "wallColor": "#989089",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2020-01"
+  },
+  "city-771944": {
+   "wallColor": "#a4bfce",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-771945": {
+   "wallColor": "#d1c3ae",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-771950": {
+   "wallColor": "#d6d8d7",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2015-09"
+  },
+  "city-771951": {
+   "wallColor": "#d8d8d8",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-771952": {
+   "wallColor": "#95a6ac",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#e4e4e0",
+   "panoDate": "2025-12"
+  },
+  "city-771954": {
+   "wallColor": "#7c898b",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#e0e0df",
+   "panoDate": "2025-12"
+  },
+  "city-771955": {
+   "wallColor": "#dfdfdf",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-771956": {
+   "wallColor": "#c4ddda",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2020-01"
+  },
+  "city-771957": {
+   "wallColor": "#cadcda",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2020-01"
+  },
+  "city-771959": {
+   "wallColor": "#594f44",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#ccd8dd",
+   "panoDate": "2022-04"
+  },
+  "city-771960": {
+   "wallColor": "#c8c1a9",
+   "confidence": "high",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2019-12"
+  },
+  "city-771961": {
+   "wallColor": "#625e57",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#d3d8d8",
+   "panoDate": "2025-12"
+  },
+  "city-771963": {
+   "wallColor": "#9fa198",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#e6e9e5",
+   "panoDate": "2025-12"
+  },
+  "city-771969": {
+   "wallColor": "#978067",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#ccc7c4",
+   "panoDate": "2025-12"
+  },
+  "city-771972": {
+   "wallColor": "#c9cacc",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2019-12"
+  },
+  "city-771982": {
+   "wallColor": "#decda6",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-771983": {
+   "wallColor": "#bfccd3",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-771984": {
+   "wallColor": "#38506f",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-771990": {
+   "wallColor": "#ddddda",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2024-07"
+  },
+  "city-771995": {
+   "wallColor": "#6c5c48",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#d6dfdc",
+   "panoDate": "2020-01"
+  },
+  "city-772001": {
+   "wallColor": "#aca183",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2020-01"
+  },
+  "city-772013": {
+   "wallColor": "#6e6c5e",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#dad8c7",
+   "panoDate": "2007-11"
+  },
+  "city-772019": {
+   "wallColor": "#9fa199",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2007-11"
+  },
+  "city-772021": {
+   "wallColor": "#cbcbcb",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-772030": {
+   "wallColor": "#e3e1be",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2024-07"
+  },
+  "city-772042": {
+   "wallColor": "#dadcd4",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-772051": {
+   "wallColor": "#a0a9a8",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#fdfdfd",
+   "panoDate": "2025-12"
+  },
+  "city-772064": {
+   "wallColor": "#64625a",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#9ea7a6",
+   "panoDate": "2015-05"
+  },
+  "city-772071": {
+   "wallColor": "#dcdcd1",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2024-07"
+  },
+  "city-772077": {
+   "wallColor": "#99815a",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#e2e2e0",
+   "panoDate": "2020-01"
+  },
+  "city-778254": {
+   "wallColor": "#949ea8",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#dbdfde",
+   "panoDate": "2023-10"
+  },
+  "city-78095": {
+   "wallColor": "#9c653a",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#cedbda",
+   "panoDate": "2022-04"
+  },
+  "city-79594": {
+   "wallColor": "#7b5648",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#cfd5d6",
+   "panoDate": "2022-04"
+  },
+  "city-80523": {
+   "wallColor": "#e5d3af",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2007-11"
+  },
+  "city-80731": {
+   "wallColor": "#a9aca6",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2022-04"
+  },
+  "city-81169": {
+   "wallColor": "#aeaba3",
+   "confidence": "high",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-81497": {
+   "wallColor": "#c7baa0",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#dfe4e3",
+   "panoDate": "2025-12"
+  },
+  "city-82018": {
+   "wallColor": "#8e8881",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-82471": {
+   "wallColor": "#b7bab7",
+   "confidence": "high",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-83615": {
+   "wallColor": "#dfe6e5",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-83776": {
+   "wallColor": "#ccc4b6",
+   "confidence": "high",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#f0eee9",
+   "panoDate": "2025-12",
+   "note": "Continuous 8-unit townhome row visually inspected from both east front and west garage alley elevations; warm light greige stucco white-balanced against crisp white trim."
+  },
+  "city-84517": {
+   "wallColor": "#68675c",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2007-11"
+  },
+  "city-85788": {
+   "wallColor": "#e2e0db",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2020-01"
+  },
+  "city-86026": {
+   "wallColor": "#c1b9ab",
+   "confidence": "high",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2023-10"
+  },
+  "city-86909": {
+   "wallColor": "#d3dfe5",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2024-07"
+  },
+  "city-89147": {
+   "wallColor": "#d1ccb6",
+   "confidence": "high",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-89380": {
+   "wallColor": "#b5b5ad",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2024-07"
+  },
+  "city-90031": {
+   "wallColor": "#808e98",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#e1e1e1",
+   "panoDate": "2025-12"
+  },
+  "city-91730": {
+   "wallColor": "#b49e59",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-93344": {
+   "wallColor": "#cacacc",
+   "confidence": "high",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-95869": {
+   "wallColor": "#b0b1a2",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#e8e3e0",
+   "panoDate": "2024-07"
+  },
+  "city-95885": {
+   "wallColor": "#73736b",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2024-07"
+  },
+  "city-96657": {
+   "wallColor": "#b4bcbe",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "city-9766": {
+   "wallColor": "#7a7b71",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#c8c8ca",
+   "panoDate": "2025-12"
+  },
+  "city-97836": {
+   "wallColor": "#d6c1a6",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2024-07"
+  },
+  "city-98248": {
+   "wallColor": "#aa9d81",
+   "confidence": "high",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2023-10"
+  },
+  "city-98492": {
+   "wallColor": "#ad9a6b",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2023-10"
+  },
+  "city-99349": {
+   "wallColor": "#a7a59c",
+   "confidence": "high",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2020-01"
+  },
+  "lid-+033-147": {
+   "wallColor": "#edb971",
+   "confidence": "high",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2022-04"
+  },
+  "lid-+099-056": {
+   "wallColor": "#404b50",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#bcc4c8",
+   "panoDate": "2022-04"
+  },
+  "lid-+129+055": {
+   "wallColor": "#b4c0bc",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#e9e8e1",
+   "panoDate": "2025-12"
+  },
+  "lid-+391+037": {
+   "wallColor": "#b7e4f1",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2007-11"
+  },
+  "lid--206+015": {
+   "wallColor": "#e3ceb0",
+   "confidence": "high",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "osm-1099452181": {
+   "wallColor": "#a8acad",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2022-04"
+  },
+  "osm-522955264": {
+   "wallColor": "#cfd6d9",
+   "confidence": "high",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2019-12"
+  },
+  "osm-522955555": {
+   "wallColor": "#bfc6cf",
+   "confidence": "high",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "osm-522955626": {
+   "wallColor": "#666050",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2024-07"
+  },
+  "osm-522962395": {
+   "wallColor": "#bcc0be",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#fffffa",
+   "panoDate": "2021-02"
+  },
+  "osm-522962750": {
+   "wallColor": "#aabdc6",
+   "confidence": "high",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2023-10"
+  },
+  "osm-522962779": {
+   "wallColor": "#bdbeb9",
+   "confidence": "high",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "osm-522963006": {
+   "wallColor": "#9d9a9a",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2007-11"
+  },
+  "osm-522963091": {
+   "wallColor": "#76593a",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#dbd8c6",
+   "panoDate": "2022-04"
+  },
+  "osm-522963243": {
+   "wallColor": "#dbdddd",
+   "confidence": "medium",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "osm-522963302": {
+   "wallColor": "#afb09b",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2024-07"
+  },
+  "osm-522963388": {
+   "wallColor": "#acb2b2",
+   "confidence": "low",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "osm-775139316": {
+   "wallColor": "#e3d4c5",
+   "confidence": "high",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2025-12"
+  },
+  "osm-948831492": {
+   "wallColor": "#ac977d",
+   "confidence": "high",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "trimColor": "#ccccce",
+   "panoDate": "2022-06"
+  },
+  "osm-948831493": {
+   "wallColor": "#cbbba4",
+   "confidence": "high",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2022-06"
+  },
+  "osm-948831498": {
+   "wallColor": "#d8c9b3",
+   "confidence": "high",
+   "source": "Google Street View, December 2026",
+   "date": "2026-12-24",
+   "panoDate": "2023-10"
+  }
+ }
+}
