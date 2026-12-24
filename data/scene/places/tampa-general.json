@@ -163,6 +163,396 @@
   ],
   "paving": [
    {
+    "id": "pav-840--17150",
+    "ring": [
+     [
+      -82.4567045,
+      27.9366637
+     ],
+     [
+      -82.4575874,
+      27.9382952
+     ],
+     [
+      -82.4579307,
+      27.9389549
+     ],
+     [
+      -82.4579399,
+      27.9389496
+     ],
+     [
+      -82.4575972,
+      27.9382911
+     ],
+     [
+      -82.4567143,
+      27.9366596
+     ]
+    ],
+    "use": "walk",
+    "surface": "concrete",
+    "color": "#b5b0a4",
+    "source": "pavilion-photograph-2023",
+    "date": "2023-02-11",
+    "confidence": "interpreted"
+   },
+   {
+    "id": "pav--440--19350",
+    "ring": [
+     [
+      -82.4579307,
+      27.9389549
+     ],
+     [
+      -82.4584245,
+      27.939453
+     ],
+     [
+      -82.4586358,
+      27.9396687
+     ],
+     [
+      -82.4587293,
+      27.9397554
+     ],
+     [
+      -82.4587964,
+      27.939787
+     ],
+     [
+      -82.4588737,
+      27.9398086
+     ],
+     [
+      -82.4589591,
+      27.9398077
+     ],
+     [
+      -82.4589579,
+      27.9397981
+     ],
+     [
+      -82.4588753,
+      27.939799
+     ],
+     [
+      -82.4588006,
+      27.939778
+     ],
+     [
+      -82.4587359,
+      27.9397476
+     ],
+     [
+      -82.4586438,
+      27.9396622
+     ],
+     [
+      -82.4584327,
+      27.9394467
+     ],
+     [
+      -82.4579399,
+      27.9389496
+     ]
+    ],
+    "use": "walk",
+    "surface": "concrete",
+    "color": "#b5b0a4",
+    "source": "pavilion-photograph-2023",
+    "date": "2023-02-11",
+    "confidence": "interpreted"
+   },
+   {
+    "id": "pav--1880--18850",
+    "ring": [
+     [
+      -82.4589591,
+      27.9398077
+     ],
+     [
+      -82.4590333,
+      27.9397942
+     ],
+     [
+      -82.4591166,
+      27.9397626
+     ],
+     [
+      -82.4591776,
+      27.9397192
+     ],
+     [
+      -82.4596459,
+      27.9392599
+     ],
+     [
+      -82.4601498,
+      27.9387826
+     ],
+     [
+      -82.4601417,
+      27.9387761
+     ],
+     [
+      -82.459638,
+      27.9392534
+     ],
+     [
+      -82.4591701,
+      27.9397122
+     ],
+     [
+      -82.459111,
+      27.9397542
+     ],
+     [
+      -82.45903,
+      27.9397849
+     ],
+     [
+      -82.4589579,
+      27.9397981
+     ]
+    ],
+    "use": "walk",
+    "surface": "concrete",
+    "color": "#b5b0a4",
+    "source": "pavilion-photograph-2023",
+    "date": "2023-02-11",
+    "confidence": "interpreted"
+   },
+   {
+    "id": "pav--2700--17970",
+    "ring": [
+     [
+      -82.4601498,
+      27.9387826
+     ],
+     [
+      -82.4602697,
+      27.9386571
+     ],
+     [
+      -82.4611515,
+      27.9378342
+     ],
+     [
+      -82.4612907,
+      27.9377042
+     ],
+     [
+      -82.4612828,
+      27.9376976
+     ],
+     [
+      -82.4611437,
+      27.9378275
+     ],
+     [
+      -82.4602616,
+      27.9386507
+     ],
+     [
+      -82.4601417,
+      27.9387761
+     ]
+    ],
+    "use": "walk",
+    "surface": "concrete",
+    "color": "#b5b0a4",
+    "source": "pavilion-photograph-2023",
+    "date": "2023-02-11",
+    "confidence": "interpreted"
+   },
+   {
+    "id": "pav-200--18460",
+    "ring": [
+     [
+      -82.458128,
+      27.9385857
+     ],
+     [
+      -82.458061,
+      27.9388438
+     ],
+     [
+      -82.4580102,
+      27.9388889
+     ],
+     [
+      -82.4579533,
+      27.9388438
+     ],
+     [
+      -82.4579248,
+      27.9388005
+     ],
+     [
+      -82.4578954,
+      27.9387626
+     ],
+     [
+      -82.4578649,
+      27.9387139
+     ],
+     [
+      -82.4578242,
+      27.9386354
+     ],
+     [
+      -82.4577826,
+      27.9385559
+     ],
+     [
+      -82.4577389,
+      27.9384783
+     ],
+     [
+      -82.4577013,
+      27.9384062
+     ],
+     [
+      -82.4576546,
+      27.9383204
+     ],
+     [
+      -82.4576129,
+      27.9382455
+     ],
+     [
+      -82.4575825,
+      27.9381941
+     ],
+     [
+      -82.4577257,
+      27.9381941
+     ],
+     [
+      -82.4578578,
+      27.9383511
+     ],
+     [
+      -82.4579898,
+      27.9384413
+     ],
+     [
+      -82.458128,
+      27.9384558
+     ]
+    ],
+    "use": "parking",
+    "surface": "asphalt",
+    "color": "#a19a89",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "id": "pav-290--18270",
+    "ring": [
+     [
+      -82.4581402,
+      27.9391037
+     ],
+     [
+      -82.4580864,
+      27.9390369
+     ],
+     [
+      -82.4580457,
+      27.9389756
+     ],
+     [
+      -82.4579959,
+      27.938925
+     ],
+     [
+      -82.4579533,
+      27.9388637
+     ],
+     [
+      -82.4579269,
+      27.9387987
+     ],
+     [
+      -82.4578964,
+      27.9387608
+     ],
+     [
+      -82.4578659,
+      27.9387121
+     ],
+     [
+      -82.4578253,
+      27.9386336
+     ],
+     [
+      -82.4577836,
+      27.9385541
+     ],
+     [
+      -82.4577399,
+      27.9384765
+     ],
+     [
+      -82.4577023,
+      27.9384043
+     ],
+     [
+      -82.4576556,
+      27.9383186
+     ],
+     [
+      -82.4576139,
+      27.9382437
+     ],
+     [
+      -82.4575835,
+      27.9381923
+     ],
+     [
+      -82.4575469,
+      27.9381309
+     ],
+     [
+      -82.4574169,
+      27.9378963
+     ],
+     [
+      -82.4572299,
+      27.9375561
+     ],
+     [
+      -82.4572035,
+      27.9374984
+     ],
+     [
+      -82.4571568,
+      27.9374984
+     ],
+     [
+      -82.4575916,
+      27.938297
+     ],
+     [
+      -82.457936,
+      27.9389566
+     ],
+     [
+      -82.4581006,
+      27.9391235
+     ]
+    ],
+    "use": "walk",
+    "surface": "concrete",
+    "color": "#b6ab94",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "interpreted"
+   },
+   {
     "id": "pav--2276--17846",
     "ring": [
      [
@@ -4806,6 +5196,27 @@
   ],
   "misread": [
    {
+    "id": "bar-550--17711",
+    "why": "the rail on the seawall, east side: it stood 2 to 4 m behind the edge of the island's outline, in black iron. It is a pale rail between posts of concrete, and is drawn by hand on the cap of the wall",
+    "source": "usgs-lidar-2025",
+    "date": "2025-01",
+    "confidence": "measured"
+   },
+   {
+    "id": "bar--2465--18209",
+    "why": "the rail on the seawall, west side: drawn by hand on the cap of the wall, pale and with its posts of concrete",
+    "source": "usgs-lidar-2025",
+    "date": "2025-01",
+    "confidence": "measured"
+   },
+   {
+    "id": "bar-160--18470",
+    "why": "read as a fence of iron: it is a guard rail about 0.95 m high along the edge of the road, pale yellow in the aerial, and is drawn by hand with the plant",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "interpreted"
+   },
+   {
     "id": "doc-839--17231",
     "why": "the float north of the garage, found as a shred of a deck: its gangway and its platform are drawn by hand with the garage",
     "source": "county-aerial-2023",
@@ -7577,6 +7988,6 @@
    }
   ]
  },
- "roofs": {"buildings": {"city-411945": {"source": ["tower-on-record-2026", "usgs-lidar-2025"], "date": "2026-08", "confidence": "estimated", "why": "The old block was pulled down and the Taneja Tower has risen in its place since the lidar flew. Its columns were measured, its thirteen floors and its area are on record, and its height is worked out from them.", "faces": [{"ring": [[-82.4589621, 27.9390101], [-82.458465, 27.9389365], [-82.4583782, 27.9393994], [-82.4591458, 27.939513], [-82.4592176, 27.9391303], [-82.458947, 27.9390902]], "h": [60.6, 60.6, 60.6, 60.6, 60.6, 60.6], "color": "#b7b4aa"}], "walls": [[[-82.4589621, 27.9390101], [-82.458465, 27.9389365], [-82.4583782, 27.9393994], [-82.4591458, 27.939513], [-82.4592176, 27.9391303], [-82.458947, 27.9390902]]], "edge": 0.1}}},
+ "roofs": {"buildings": {"city-411945": {"source": ["tower-on-record-2026", "usgs-lidar-2025"], "date": "2026-08", "confidence": "estimated", "why": "The old block was pulled down and the Taneja Tower has risen in its place since the lidar flew. Its columns were measured, its thirteen floors and its area are on record, and its height is worked out from them.", "faces": [{"ring": [[-82.4589621, 27.9390101], [-82.458465, 27.9389365], [-82.458388, 27.9393469], [-82.4584503, 27.9394101], [-82.4591458, 27.939513], [-82.4592176, 27.9391303], [-82.458947, 27.9390902]], "h": [60.6, 60.6, 60.6, 60.6, 60.6, 60.6, 60.6], "color": "#b7b4aa"}], "walls": [[[-82.4589621, 27.9390101], [-82.458465, 27.9389365], [-82.458388, 27.9393469], [-82.4584503, 27.9394101], [-82.4591458, 27.939513], [-82.4592176, 27.9391303], [-82.458947, 27.9390902]]], "edge": 0.1}}},
  "looks": {"buildings": {"city-411945": {"built": {"value": 2026, "source": "tower-on-record-2026", "date": "2026-08", "confidence": "interpreted", "note": "topped out in April 2026, opening planned for 2028"}, "era": {"value": "institutional", "source": "tower-on-record-2026", "date": "2026-08", "confidence": "interpreted"}, "use": {"value": "hospital", "source": "tower-on-record-2026", "date": "2026-08", "confidence": "measured"}, "storeys": {"value": 13, "source": "tower-on-record-2026", "date": "2026-08", "confidence": "measured"}, "wall": {"value": "#bcbbb4", "source": "tower-on-record-2026", "date": "2026-08", "confidence": "estimated", "note": "bare concrete and plain gray glass while it is being closed in"}, "trim": {"value": "#cbc7bc", "source": "tower-on-record-2026", "date": "2026-08", "confidence": "estimated"}, "wallMaterial": {"value": "concrete", "source": "tower-on-record-2026", "date": "2026-08", "confidence": "interpreted"}, "roof": {"value": "#b7b4aa", "source": "tower-on-record-2026", "date": "2026-08", "confidence": "estimated"}, "roofMaterial": {"value": "membrane", "source": "tower-on-record-2026", "date": "2026-08", "confidence": "estimated"}, "roofForm": {"value": "flat", "source": "tower-on-record-2026", "date": "2026-08", "confidence": "interpreted"}}}}
 }

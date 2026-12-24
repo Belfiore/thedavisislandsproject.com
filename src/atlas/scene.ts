@@ -16,6 +16,7 @@ import { boatAway } from './day-rhythm'
 import { nightOf } from './day-clock'
 import { lampGlow } from './lamps'
 import { shopLamps } from './street/fronts'
+import { alight } from './street/hospital'
 import { present } from '../content/village'
 import { islandLife, type IslandLife } from './life'
 import { simClock, stride as clockStride } from './life/schedule'
@@ -213,6 +214,7 @@ export function start(
   let shownLamps: Lamps[] = []
   let lanterns: ReturnType<typeof lampGlow> | undefined
   let beacons: ReturnType<typeof lampGlow> | undefined
+  let campusGlow: ReturnType<typeof lampGlow>[] = []
   let measured: ((way: number) => IslandBuilding[]) | undefined
   let figures: ReturnType<typeof figureMesh> | undefined
   let shade: ReturnType<typeof occlusion> | undefined
@@ -788,6 +790,17 @@ export function start(
     if (beacons) {
       beacons.mesh.visible = crossed
       if (crossed) beacons.glow(light.map.lamps)
+    }
+    // The lamps on the hospital's garages and the red lights on its cranes, once it has been drawn.
+    const nursing = beyond && view.year === present
+    if (nursing && !campusGlow.length && alight.decks.size) {
+      const [decks, cranes] = [alight.decks, alight.cranes].map((lit) => [...lit].map(([id, { at, size, pool }]) => ({ id, form: 'cobra' as const, head: at, pool: pool?.at ?? at, reach: pool?.reach ?? 0, size })))
+      campusGlow = [lampGlow(decks, [1, 0.84, 0.62]), lampGlow(cranes, [1, 0.16, 0.1])]
+      for (const { mesh } of campusGlow) scene.add(mesh)
+    }
+    for (const glow of campusGlow) {
+      glow.mesh.visible = nursing
+      if (nursing) glow.glow(light.map.lamps)
     }
     if (lamps) {
       lamps.mesh.visible = glowing
@@ -1718,6 +1731,7 @@ export function start(
       landing?.dispose()
       avenue?.dispose()
       beacons?.dispose()
+      for (const glow of campusGlow) glow.dispose()
       if (making) settle(making)
       lamps?.dispose()
       sun.shadow.dispose()

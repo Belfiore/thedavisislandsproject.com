@@ -69,7 +69,7 @@ void main() {
 `
 
 /** The glow of the surveyed lamps, as one mesh. `glow(share)` sets how strongly it shows: the light rig's `lamps`. */
-export function lampGlow(lamps: Lamp[] = lampHeads()) {
+export function lampGlow(lamps: Lamp[] = lampHeads(), color: [number, number, number] = [1, 0.74, 0.42]) {
   const positions: number[] = [],
     corners: number[] = [],
     shapes: number[] = []
@@ -100,7 +100,7 @@ export function lampGlow(lamps: Lamp[] = lampHeads()) {
   geometry.setAttribute('position', new T.Float32BufferAttribute(positions, 3))
   geometry.setAttribute('corner', new T.Float32BufferAttribute(corners, 2))
   geometry.setAttribute('shape', new T.Float32BufferAttribute(shapes, 2))
-  const uniforms = { uGlow: { value: 0 }, uWarm: { value: new T.Color(1, 0.74, 0.42) } }
+  const uniforms = { uGlow: { value: 0 }, uWarm: { value: new T.Color(...color) } }
   const material = new T.ShaderMaterial({
     uniforms,
     vertexShader: vertex,

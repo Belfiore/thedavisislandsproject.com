@@ -21,6 +21,7 @@ import { alcove, grown, hoop, level, parapet, post, slab, wall, type Hole, type 
 import { exhaust, packaged, run, stack } from './rooftop'
 import { Side, shaded } from './house'
 import type { V } from './route'
+import type { Lit } from './shops'
 import type { Models } from './models'
 import type { Tint } from './villa-de-leon'
 
@@ -50,6 +51,9 @@ export const paint = {
   roof: '#b3b2aa', pale: '#dedbd0', worn: '#9c9b95', steel: '#b9bcb7', louver: '#33383a', slat: '#4d5354', room: '#2c3133', soffit: '#8b867b',
   // The metal of the small house by the river and the roofs over the kitchens (aerial of 2023).
   russet: '#8a705f', maroon: '#5c3f39',
+  // The brown metal over the entrance and the glass of the canopies, gray-green over the drive that shows through it (aerial of 2023).
+  // Both are plain paint: the finish of a metal roof or of a window takes the blue of the sky, and neither looks blue from the air.
+  bronze: '#8b8174', pane: '#7d8680',
 }
 /** Glass: the blue of the pavilion, which mirrors the bay, and the gray of the rest. */
 const blue = '#48809c',
@@ -219,6 +223,12 @@ function steps(t: Tools, a: V, b: V, wide: number, rails: [left: boolean, right:
     const [m, z] = [(s.long * k) / n, z0 + ((z1 - z0) * k) / n + 0.012]
     t.quad(shaded(color, -0.35), s.at(m - 0.03, z, h - 0.05), s.at(m + 0.03, z, h - 0.05), s.at(m + 0.03, z, 0.05 - h), s.at(m - 0.03, z, 0.05 - h))
   }
+}
+/** A flat strip along a line from a to b, lying over whatever it crosses: the seam of a roof, the bar of a skylight. */
+function strip(t: Tools, color: string, a: V, b: V, wide: number, up = 0.03) {
+  const long = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1
+  const [x, y] = [((b[1] - a[1]) / long) * wide * 0.5, (-(b[0] - a[0]) / long) * wide * 0.5]
+  t.quad(color, [a[0] - x, a[1] - y, a[2] + up], [a[0] + x, a[1] + y, a[2] + up], [b[0] + x, b[1] + y, b[2] + up], [b[0] - x, b[1] - y, b[2] + up])
 }
 const between = (a: XY, b: XY, k: number): XY => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k]
 const group = (model: Model, name: string, id: number, from: Provenance = lidar) => {
@@ -417,7 +427,8 @@ function pavilion(model: Model, id: number) {
   front(t, paint.gold, strip[0], strip[1], 16.8, 25.3, floors([18.1, 21.6], { wide: 2.6, high: 1.7, pace: 4.4, lights: 2, glass: blue }))
   // The courts: a light one with a roof at 13 m, and the terrace with its parasols beside the wing that joins the two sides.
   for (const [ring, floor, roof] of [[court, 13, paint.worn], [terrace, 13.1, '#a2765f']] as const) {
-    ring.forEach((p, i) => front(t, paint.gold, ring[(i + 1) % ring.length], p, floor, 24.9, floors([13.9, 17.4, 21.2], { wide: 2.5, high: 2, pace: 3.3, lights: 2, glass: blue })))
+    // Both rings run clockwise from above, so their walls look into the court, with the glass and the frames of the front on the bay.
+    ring.forEach((p, i) => front(t, paint.gold, p, ring[(i + 1) % ring.length], floor, 24.9, floors([13.9, 17.4, 21.2], { wide: 2.5, high: 2, pace: 3.3, lights: 2, bars: [0.34], glass: blue, frame: '#d8d6cf' })))
     level(t, roof, ring, floor)
   }
   for (const [x, z] of [[-212.4, -1748.2], [-220.6, -1750], [-215.6, -1753.6], [-222, -1756.6], [-213, -1758.8], [-218.6, -1761.6], [-223.4, -1764.6]]) parasol(t, [x, -z], 13.1)
@@ -674,14 +685,26 @@ function center(model: Model, id: number, tint: Tint) {
   t.slab(paint.pier, cover, 5.2, 5.64, paint.roof)
   for (const p of line('-178.6,-1727.8 -170,-1726.4 -162,-1725.4 -156.4,-1724.6 -149.6,-1730.8 -143,-1737.2 -136,-1737.8')) column(t, p, 0.55, 0, 5.2, paint.pier)
   // The rest of the roof steps: a strip to the north, a lower roof to the east, the deck of the plant.
-  mass(t, { ring: '-138.8,-1786.4 -187.2,-1793.6 -188,-1788 -176.6,-1784.6 -139,-1779.2', foot: 16.5, deck: 20.6, top: 21.2, wall: brick, sides: { 0: null, 1: null } })
+  mass(t, { ring: '-138.8,-1786.4 -186.2,-1793.4 -187,-1787.9 -176.6,-1784.6 -139,-1779.2', foot: 16.5, deck: 20.6, top: 21.2, wall: brick, sides: { 0: null, 1: null } })
   mass(t, { ring: '-121,-1783.9 -139,-1786.6 -144.9,-1742.2 -134,-1740.4 -129.1,-1771.6 -128,-1779.3 -121,-1778.3', deck: 12.8, top: 13.4, wall: tint.wall, sides: { 0: null, 1: null, 2: floors([1, 5.9, 9.6], { wide: 3, high: 1.8, pace: 4.4, lights: 3 }), 3: null, 4: null, 5: null, 6: null } })
   mass(t, { ring: '-154.2,-1768.4 -177.6,-1772.2 -179,-1761 -163.6,-1758.6 -154.2,-1757.6', foot: 16.7, deck: 18.5, top: 18.65, wall: paint.steel })
   // The great slab: eight bays of ribbon windows between bands of brick on both long sides, and blank ends.
   mass(t, {
-    ring: '-127.2,-1813.3 -190.3,-1822.6 -194.1,-1794.9 -124,-1784.3', deck: 36, top: 36.65, wall: brick, foot: 12.5,
-    sides: { 0: floors(sills, ribbon([3.4, 11.3, 19.2, 27.1, 35, 43, 50.9, 58.6], { wide: 6.9 })), 1: [{ z: 30.7, high: 2.2, wide: 1.1, at: [10.9], made: 'open' }, ...floors([32.2], { wide: 1.4, high: 1.6, at: [22], lights: 1 })], 2: floors(sills, ribbon([4.5, 12.6, 20.5, 28.35, 36.35, 44.35, 52.25, 60.15, 67.6], { wide: 6.9 })), 3: null },
+    ring: '-127.2,-1813.3 -190.3,-1822.6 -194.1,-1794.9 -123.7,-1784.3', deck: 36, top: 36.65, wall: brick, foot: 12.5,
+    sides: { 0: floors(sills, ribbon([3.4, 11.3, 19.2, 27.1, 35, 43, 50.9, 58.6], { wide: 6.9 })), 1: [{ z: 30.7, high: 2.2, wide: 1.1, at: [10.9], made: 'open' }, ...floors([32.2], { wide: 1.4, high: 1.6, at: [22], lights: 1 })], 2: [
+      ...floors(sills, ribbon([12.6, 20.5, 28.35, 36.35, 44.35, 52.25, 60.15, 67.6], { wide: 6.9 })), ...floors(sills.slice(2), ribbon([4.5], { wide: 6.9 })),
+      // The one beside the step looks out over the roof before it, so its sill is raised over a curb.
+      { z: 17.5, ...ribbon([4.5], { wide: 6.9, high: 1.5 }) },
+    ], 3: null },
   })
+  // What lies on the low roof below that window: a long duct from it to the south, a box beside it, and three hoods (lidar).
+  if (!listing) {
+    const s = new Side(t, ...(line('-194.1,-1794.9 -123.7,-1784.3') as [XY, XY]))
+    const lying = (m0: number, m1: number, o0: number, o1: number, high: number, color: string) => t.slab(color, [[m0, o0], [m0, o1], [m1, o1], [m1, o0]].map(([m, o]): XY => [s.at(m, 0, o)[0], s.at(m, 0, o)[1]]).reverse(), 16.8, high, shaded(color, 0.08))
+    lying(5.9, 7.6, 2.9, 24, 18.4, paint.steel)
+    lying(4.6, 7.1, 0.55, 1.6, 18.45, '#a9ada9')
+    for (const [m0, m1, o0, o1] of [[0.1, 1.5, 5.4, 9.4], [-2, -0.6, 18, 20], [1.5, 4.4, 18, 20]]) lying(m0, m1, o0, o1, 18.9, '#c6c8c2')
+  }
   // The stair on its west end, from a door in the wall up to the roof in two flights. The lidar of 2025 has its landings and
   // its slopes; its make, of galvanized steel, is the ordinary one, for no picture shows it.
   if (!listing) {
@@ -730,7 +753,9 @@ function center(model: Model, id: number, tint: Tint) {
   // A white canopy along its foot on the street.
   const street = new Side(t, wing[4], wing[5])
   slab(street, -0.4, street.long + 0.4, 5, 5.45, 2.1, paint.pier, paint.roof)
-  t.quad(paint.soffit, street.at(-0.4, 5, -4), street.at(street.long + 0.4, 5, -4), street.at(street.long + 0.4, 5, 2.1), street.at(-0.4, 5, 2.1))
+  // Its underside goes back to the glass between the columns, but not past the ones at the corners, where the open sides begin.
+  t.quad(paint.soffit, street.at(-0.4, 5), street.at(street.long + 0.4, 5), street.at(street.long + 0.4, 5, 2.1), street.at(-0.4, 5, 2.1))
+  t.quad(paint.soffit, street.at(4, 5, -4), street.at(street.long - 4, 5, -4), street.at(street.long - 4, 5), street.at(4, 5))
   // What stands on the roofs, where the lidar of 2025 has it and as the aerial of 2023 shows it: the head of the stairs, an L
   // with a round vent in its corner, hoods and vents round it, trays of cable on low feet, antennas along the edges.
   mass(t, { ring: '-116.2,-1802.3 -100.7,-1800 -101.9,-1789.9 -105.8,-1790.6 -105.1,-1796.7 -116.5,-1798.5', foot: 42.3, deck: 45, top: 45.25, wall: brick, roof: paint.pale })
@@ -927,8 +952,9 @@ function yWing(model: Model, id: number) {
       }),
     ]) as Record<number, Row[]>,
   })
-  // The house over the stem with one sloping side, and the rail round the roof.
-  mass(t, { ring: '-34.6,-1825.8 -43,-1827.2 -46.1,-1809.4 -36.2,-1807.6', foot: 33.8, deck: 37.7, top: 38, wall: tan, roof: paint.pale, cope: '#6b5a47' })
+  // The house over the stem, and the rail round the roof. The photograph of 2009 has it joined to the shaft, a little lower and
+  // of the same white, over the brick of the wing; its west wall leans in (lidar).
+  mass(t, { ring: '-34.6,-1825.8 -43,-1827.2 -46.1,-1809.4 -36.2,-1807.6', foot: 33.8, deck: 37.7, top: 38, wall: paint.white, roof: paint.pale, cope: '#6f6c66' })
   rail(t, grown(ring, -0.7).slice(1, 6), 34.3, '#d8c58f', 0.75)
   // The white shaft: a blank wall to the east with the sign at the top of it, as photographed.
   const shaft = mass(t, { ring: '-34.4,-1806.9 -48,-1809 -49.7,-1796.7 -36,-1794.8', foot: 12.4, deck: 40.1, top: 40.55, wall: paint.white, roof: paint.pale, cope: '#6f6c66', sides: { 1: [{ z: 38, high: 1.4, wide: 1.6, at: [4, 9], made: 'louver' }] } })
@@ -1380,7 +1406,11 @@ function brickBlock(model: Model, id: number) {
 // ---------------------------------------------------------------------------------------------
 // The buildings of the campus that have an outline of their own.
 
-/** The curved entrance walk by the brick block: a ribbed gable that bends round the turning circle to the garage, and a white canopy along it. */
+/**
+ * The curved entrance walk by the brick block: a roof of brown metal with raised seams, pitched to both sides of a ridge that
+ * bends round the turning circle to the garage, two small gables across it, and a white canopy along its foot. The hall it
+ * starts from has the same roof round a sunken white deck with a skylight. Heights from the lidar, all else from the aerial.
+ */
 function entrance(model: Model, id: number) {
   const t = group(model, 'Entrance walk • ' + id, id)
   // The oval bed in the circle before it: a curb with a yellow line on it and dark mulch (aerial).
@@ -1391,23 +1421,67 @@ function entrance(model: Model, id: number) {
   hoop(t, '#d2b04c', oval, 0, oval, 0.3)
   hoop(t, '#d2b04c', oval, 0.3, grown(oval, -0.16), 0.3)
   level(t, '#574c40', grown(oval, -0.16), 0.29)
-  // The hall it starts from, against the brick block, with a light well in its roof.
+  // The hall it starts from, against the brick block.
   const hall = line('-3.2,-1734.4 -16.4,-1734.8 -16.4,-1720.6 -3.2,-1720.6')
-  const well = line('-7,-1728.6 -11.2,-1728.6 -11.2,-1722.6 -7,-1722.6')
-  hall.forEach((a, i) => i !== 3 && front(t, paint.precast, a, hall[(i + 1) % 4], 0, 10.4, [{ z: 0.4, high: 3.2, wide: 2.6, pace: 3.4, lights: 2 }, { z: 5, high: 4, wide: 2.6, pace: 3.4, lights: 2, bars: [0.5] }]))
-  const eaves = grown(hall, 0.5)
-  hoop(t, paint.rib, eaves, 10.2, grown(well, 0.6), 11.3)
-  hoop(t, '#6f6b64', eaves, 9.95, eaves, 10.2)
-  hoop(t, paint.precast, grown(well, 0.6), 11.3, well, 9.2)
-  level(t, gray, well, 9.25)
+  hall.forEach((a, i) => i !== 3 && front(t, paint.precast, a, hall[(i + 1) % 4], 0, 10.2, [{ z: 0.4, high: 3.2, wide: 2.6, pace: 3.4, lights: 2 }, { z: 5, high: 4, wide: 2.6, pace: 3.4, lights: 2, bars: [0.5] }]))
+  const [low, crest] = [10.35, 12.05]
+  const [metal, seam, edge] = [paint.bronze, shaded(paint.bronze, -0.3), shaded(paint.bronze, -0.38)]
+  /** One slope from its eave up to its ridge, with a seam every 0.55 m that runs down it. */
+  const slope = (a: V, b: V, c: V, d: V, ribbed = true) => {
+    t.quad(metal, a, b, c, d)
+    const mix = (p: V, q: V, k: number): V => [p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k, p[2] + (q[2] - p[2]) * k]
+    const n = Math.max(1, Math.round(Math.max(Math.hypot(b[0] - a[0], b[1] - a[1]), Math.hypot(c[0] - d[0], c[1] - d[1])) / 0.55))
+    if (ribbed) for (let k = 0; k < n; k++) strip(t, seam, mix(a, b, (k + 0.5) / n), mix(d, c, (k + 0.5) / n), 0.09)
+  }
+  const up = (s: string, z: number) => line(s).map((p): V => [...p, z])
+  // Its roof: two hips out to the street side and the lane, and gentler slopes from their ridge in to the white deck.
+  const [ne, nw, sw] = up('-3,-1735 -16.4,-1735 -16.4,-1722', low)
+  const [r1, r2, r3] = up('-6,-1731.5 -14.2,-1731.5 -14.2,-1722', 11.65)
+  const [d1, d2, d3, d4] = up('-6.2,-1728.4 -12.3,-1728.4 -12.3,-1722 -6.2,-1722', 10.95)
+  slope(ne, nw, r2, r1), slope(nw, sw, r3, r2)
+  slope(d2, d1, r1, r2), slope(d3, d2, r2, r3)
+  t.quad(metal, sw, [d3[0], d3[1], low], d3, r3)
+  for (const [p, q] of [[ne, nw], [nw, sw]]) t.quad(edge, [p[0], p[1], 9.95], [q[0], q[1], 9.95], q, p)
+  for (const [p, q] of [[r1, r2], [r2, r3], [nw, r2], [ne, r1]]) strip(t, edge, p, q, 0.2, 0.05)
+  const white = '#e2dfd5'
+  const deck = [d1, d2, d3, d4].map(([x, y]): XY => [x, y])
+  hoop(t, white, deck, 10.4, deck, 10.95)
+  hoop(t, white, deck, 10.95, grown(deck, -0.25), 10.95)
+  hoop(t, shaded(white, -0.1), grown(deck, -0.25), 10.95, grown(deck, -0.25), 9.5)
+  level(t, white, grown(deck, -0.25), 9.5)
+  const light = line('-8.9,-1726.6 -11.1,-1726.6 -11.1,-1724.4 -8.9,-1724.4')
+  t.slab(paint.steel, light, 9.5, 10)
+  level(t, '#4d555a', grown(light, -0.12), 10.02)
+  for (const [p, q] of [[0, 2], [1, 3]]) strip(t, white, [...light[p], 10.02], [...light[q], 10.02], 0.1)
   const spine = line('-16.4,-1718.4 -12.8,-1718.4 -9.4,-1717.9 -6,-1716.6 -3,-1714.6 -0.4,-1712 2.2,-1708.8 4.2,-1705.4 5.5,-1701.8 5.9,-1698.2 5.7,-1694.4 4.8,-1690.6 3.2,-1687.3 0.8,-1684.4')
-  const [far, near] = [grown(spine, 3.7, true), grown(spine, -3.7, true)]
+  const [far, near] = [grown(spine, 3.6, true), grown(spine, -3.6, true)]
+  // The pale gutter between the hall, the walk and the wall of the brick block.
+  level(t, paint.pale, line('-3,-1735 -6,-1731.5 -6.2,-1728.4 -6.2,-1722 -4.6,-1720 -1,-1717.4 1.8,-1714.6 -3,-1720.6'), 10.3)
   for (let i = 0; i + 1 < spine.length; i++) {
-    t.quad(paint.rib, [...far[i], 10.15], [...far[i + 1], 10.15], [...spine[i + 1], 11.85], [...spine[i], 11.85])
-    t.quad(paint.rib, [...near[i + 1], 10.15], [...near[i], 10.15], [...spine[i], 11.85], [...spine[i + 1], 11.85])
+    const [a, b]: V[] = [[...spine[i], crest], [...spine[i + 1], crest]]
+    slope([...far[i], low], [...far[i + 1], low], b, a, i > 0)
+    slope([...near[i + 1], low], [...near[i], low], a, b, i > 0)
+    strip(t, edge, a, b, 0.24, 0.05)
     t.quad(paint.soffit, [...far[i], 9.9], [...far[i + 1], 9.9], [...near[i + 1], 9.9], [...near[i], 9.9])
   }
-  for (const edge of [far, near]) hoop(t, '#6f6b64', edge, 9.9, edge, 10.15, true)
+  for (const line of [far, near]) hoop(t, edge, line, 9.9, line, low, true)
+  // Its west end is a gable too, and the last bay ends in one at the garage.
+  t.quad(paint.precast, [...near[0], low], [...far[0], low], [...spine[0], crest])
+  // The two gables across it: each side runs from the ridge out over the eave, with a wall of plaster in the end.
+  for (const [k, share] of [[5, 0.3], [9, 0]] as const) {
+    const s = between(spine[k], spine[k + 1], share)
+    const [p, q] = share ? [spine[k], spine[k + 1]] : [spine[k - 1], spine[k + 1]]
+    const long = Math.hypot(q[0] - p[0], q[1] - p[1])
+    const [ux, uy] = [(q[0] - p[0]) / long, (q[1] - p[1]) / long]
+    for (const way of [1, -1]) {
+      const at = (out: number, along: number, z: number): V => [s[0] + uy * out * way + ux * along, s[1] - ux * out * way + uy * along, z]
+      const [top, tip, l, r] = [at(0, 0, crest + 0.02), at(3.85, 0, crest - 0.3), at(3.8, -2, low + 0.05), at(3.8, 2, low + 0.05)]
+      t.quad(shaded(metal, 0.06), top, tip, l), t.quad(shaded(metal, 0.06), top, r, tip)
+      strip(t, edge, top, tip, 0.2, 0.05)
+      t.quad(paint.precast, at(3.75, -2, low - 0.4), at(3.75, 2, low - 0.4), at(3.75, 2, low), at(3.75, -2, low))
+      t.quad(paint.precast, at(3.75, -1.95, low), at(3.75, 1.95, low), at(3.75, 0, crest - 0.36))
+    }
+  }
   // Under it the way runs between columns, glazed along its first half (the lidar has walls to z -1705 and nothing south of it).
   const [wallOut, wallIn] = [grown(spine, 2.6, true), grown(spine, -2.6, true)]
   for (let i = 0; i + 1 < spine.length; i++) {
@@ -1417,15 +1491,23 @@ function entrance(model: Model, id: number) {
       column(t, q, 0.6, 0, 9.9, paint.precast)
     }
   }
-  const canopy = line('-16.4,-1712.8 -11.4,-1711.8 -7.2,-1709.6 -4.3,-1706.2 -2.7,-1702.2 -2.3,-1698.6')
-  const [a, b] = [grown(canopy, 2.1, true), grown(canopy, -2.1, true)]
-  t.slab('#eceae2', [...b, ...a.reverse()].reverse(), 5.4, 5.95, '#f0eee6')
-  for (const p of canopy.slice(0, 6)) t.rod(paint.pier, [...p, 0], [...p, 5.5], 0.22, 0.22, 8)
+  // The white canopy hangs off its eave on the side of the circle, five metres deep, on a row of posts.
+  const [along, out] = [line('-16.3,-1715.1 -11.2,-1715 -6.3,-1712.9 -2,-1709.6 0.8,-1705.3 2.4,-1699.2'), line('-15.8,-1710.3 -11.3,-1710 -8,-1708.5 -5,-1705.5 -3,-1702 -2.4,-1698.8')]
+  t.slab('#eceae2', [...out, ...[...along].reverse()], 5.45, 6.1, '#f3f1e9')
+  for (const [i, p] of out.entries()) t.rod(paint.pier, [...between(p, along[i], 0.1), 0], [...between(p, along[i], 0.1), 5.5], 0.2, 0.2, 8)
 }
 
 /** The plant on the shore: the yellow block with its cooling yard, as the photograph of 2009 has it, and the taller part built north of it since. */
 function plant(model: Model, id: number) {
+  seawall(group(model, 'Seawall • ' + id, id, wallSeen), eastShore)
   const t = group(model, 'Central plant • ' + id, id)
+  // Between the road and the promenade runs a low guard rail, pale yellow in the aerial. The lidar of 2025 has it just under a
+  // meter high and 22 m long; its three lengths and its posts are the ordinary make.
+  for (const [a, b] of ['11,-1857.2 13.8,-1851.4', '14.2,-1850.5 17.3,-1844', '17.7,-1843.1 20.6,-1837.1'].map((p) => line(p))) {
+    const guard = new Side(t, a, b)
+    for (const z of [0.42, 0.82]) guard.block('#d6c78f', 0, guard.long, z, z + 0.13, 0.05, -0.05), guard.pane('#d6c78f', 0, guard.long, z, z + 0.13, -0.05)
+    for (let k = 0; k <= 3; k++) post(guard, 0.1 + ((guard.long - 0.2) * k) / 3, 0, 0.1, 0.1, 0, 0.95, '#c9ba84')
+  }
   const { plant: yellow, band, wine } = paint
   const louver = (z: number, high: number, at: number[], w: number): Row => ({ z, high, wide: w, at, made: 'louver', deep: 0.3 })
   const stripes = (s: Side, tones: number[], proud = 0.1) => tones.forEach((z) => s.block(band, 0, s.long, z, z + 1, proud))
@@ -1433,11 +1515,11 @@ function plant(model: Model, id: number) {
   const at = (s: string) => line(s)[0]
   // The shore side: 24 m of the low part, its south end painted wine red, then the part that stands a floor higher.
   const shore = new Side(t, at(P.se), at(P.ne))
-  const step = shore.long - 14.2
+  const step = shore.long - 12.7
   const flat = (m: number): XY => shore.at(m, 0).slice(0, 2) as XY
   front(t, wine, flat(0), flat(8.8), 3.6, 18.3, [louver(14.9, 2.2, [5.4], 5.6), louver(10.1, 4.2, [5.4], 5.6), { z: 4.2, high: 3.4, wide: 3.2, at: [2.6], made: 'open' }, { z: 7.9, high: 0.9, wide: 0.9, at: [6.2], made: 'louver' }])
   front(t, yellow, flat(8.8), flat(step), 3.6, 18.3, [louver(14.9, 2.2, [3, 8], 4), louver(10.1, 4.2, [3, 8], 4), louver(14.9, 2.2, [15], 6.4), louver(10.1, 4.2, [15], 6.4)])
-  front(t, yellow, flat(step), at(P.ne), 0, 24.1, [louver(19.6, 3.5, [3], 3.6), louver(19.6, 3.5, [9.6], 6.4)])
+  front(t, yellow, flat(step), at(P.ne), 0, 24.1, [louver(19.6, 3.5, [2.6], 3.4), louver(19.6, 3.5, [8.6], 6)])
   stripes(shore, [2.7, 8.8, 14.6, 17.3])
   const high = new Side(t, flat(step), at(P.ne))
   stripes(high, [23.1])
@@ -1452,110 +1534,184 @@ function plant(model: Model, id: number) {
   const end = front(t, yellow, at(P.ne), at(P.nw), 0, 24.1, [louver(19.6, 3.5, [3, 7.4, 11.8], 3), louver(10.4, 3.3, [4.4, 8.8], 3.4), { z: 4, high: 3.6, wide: 1.5, at: [4.4], made: 'open' }])
   stripes(end, [2.7, 8.8, 14.6, 17.3, 23.1])
   const long = new Side(t, at(P.nw), at(P.sw))
-  const cut = 14.6
+  const cut = 12.5
   const back = (m: number): XY => long.at(m, 0).slice(0, 2) as XY
   front(t, yellow, at(P.nw), back(cut), 0, 24.1, [{ z: 0.1, high: 3, wide: 3, at: [4, 10], made: 'louver' }])
   front(t, yellow, back(cut), at(P.sw), 0, 18, [{ z: 0.1, high: 3, wide: 3, at: [5, 12, 19], made: 'louver' }])
   front(t, yellow, at(P.sw), at(P.s), 0, 18)
   front(t, yellow, at(P.s), at(P.se), 0, 18, [{ z: 0.1, high: 3, wide: 3.4, at: [6], made: 'louver' }])
-  const wallTop = grown([back(cut), at(P.sw), at(P.s), at(P.se), flat(step)], -0.35, true)
-  hoop(t, band, [back(cut), at(P.sw), at(P.s), at(P.se), flat(step)], 18.3, wallTop, 18.3, true)
+  // The walls of the yard end in a broad cap of concrete, and their inner sides go down to its floor.
+  const yard = [back(cut), at(P.sw), at(P.s), at(P.se), flat(step)]
+  const wallTop = grown(yard, -1, true)
+  hoop(t, paint.kerb, yard, 18.3, wallTop, 18.3, true)
   hoop(t, shaded(yellow, -0.15), wallTop, 18.3, wallTop, 10, true)
   front(t, yellow, flat(step), back(cut), 10, 24.1, [{ z: 10.1, high: 2.6, wide: 2.4, at: [6, 13], made: 'louver' }])
   const upper = [at(P.ne), at(P.nw), back(cut), flat(step)]
   level(t, paint.pale, upper, 23.9)
   parapet(t, upper, 23.9, 24.15, band, yellow, 0.35, false)
   level(t, paint.concrete, [flat(step), back(cut), at(P.sw), at(P.s), at(P.se)], 10)
-  // The cooling yard: six cells in two rows of steel, each with a round stack and its fan, and green pipes round them.
-  const u: V = [0.43, -0.9, 0]
-  for (const [x, z, r] of [[13.4, -1808.3, 2.5], [15.8, -1803.2, 2.5], [18.2, -1798.2, 2.5], [20.6, -1793.1, 2.5], [21.6, -1789.2, 1.9], [24.6, -1788.4, 0]] as const) if (r) cell(t, [x, -z], r, u)
-  cell(t, [24.4, 1793.8], 2.2, u)
-  for (const [m, z] of [[1.6, 12.4], [2.8, 13.4]] as const) for (const side of [-1, 1]) {
-    const mid: XY = [17.6, 1799.6]
-    const q = (l: number): V => [mid[0] + u[0] * l - u[1] * side * (3.6 + m), mid[1] + u[1] * l + u[0] * side * (3.6 + m), z]
-    t.rod('#5f8f78', q(-11), q(11), 0.28, 0.28, 7)
-    for (const l of [-9, -3, 3, 9]) t.rod('#5f8f78', q(l), [q(l)[0], q(l)[1], 10], 0.16, 0.16, 5)
-  }
+  coolingYard(t)
   northPlant(t)
 }
-/** One cell of the cooling towers: its box of slats on legs, and the round stack with a fan in it. */
-function cell(t: Tools, [x, y]: XY, r: number, [ux, uy]: V) {
-  const h = r + 0.15
-  const q = (a: number, b: number): XY => [x + ux * a - uy * b, y + uy * a + ux * b]
-  const ring = [q(-h, -h), q(h, -h), q(h, h), q(-h, h)]
-  const round = (k: number) => Array.from({ length: 16 }, (_, i): XY => [x + k * Math.cos((i * Math.PI) / 8), y + k * Math.sin((i * Math.PI) / 8)])
-  hoop(t, paint.slat, ring, 11.4, ring, 14.2)
-  hoop(t, '#8f9490', ring, 14.2, ring, 18)
-  level(t, paint.steel, ring, 18)
-  for (const p of ring) column(t, between(p, [x, y], 0.06), 0.25, 10, 11.4, paint.steel)
-  hoop(t, '#a9aca6', round(r * 0.96), 18, round(r * 0.9), 19)
-  hoop(t, '#a9aca6', round(r * 0.9), 19, round(r), 19.9)
-  level(t, paint.room, round(r * 0.9), 18.9)
-  for (let k = 0; k < 6; k++) {
-    const a = (k * Math.PI) / 3
-    const p = (d: number, w: number, z: number): V => [x + d * Math.cos(a) - w * Math.sin(a), y + d * Math.sin(a) + w * Math.cos(a), z]
-    t.quad('#c7cac4', p(0.3, -0.16, 19.1), p(r * 0.86, -0.3, 19.05), p(r * 0.86, 0.3, 19.25), p(0.3, 0.16, 19.25))
+/** Places round a point, for whatever is round from above. */
+const circle = ([x, y]: XY, r: number, n = 16): XY[] => Array.from({ length: n }, (_, i): XY => [x + r * Math.cos((i * 2 * Math.PI) / n), y + r * Math.sin((i * 2 * Math.PI) / n)])
+/** A fan that looks up: its stack from the deck it stands on, open at the top, the blades down in it, and a guard of two bars across. */
+function fan(t: Tools, c: XY, r: number, deck: number, top: number, o: { stack: string; blade: string; blades: number; sides?: number; guard?: string }) {
+  const n = o.sides ?? 16
+  const [out, lip, low] = [circle(c, r, n), circle(c, r * 0.9, n), deck + (top - deck) * 0.25]
+  hoop(t, shaded(o.stack, -0.1), out, deck, out, top)
+  hoop(t, o.stack, out, top, lip, top)
+  hoop(t, shaded(o.stack, -0.35), [...lip].reverse(), low - 0.1, [...lip].reverse(), top)
+  level(t, paint.room, lip, low - 0.1)
+  for (let k = 0; k < o.blades; k++) {
+    const a = ((k + 0.3) * 2 * Math.PI) / o.blades
+    const p = (d: number, w: number, z: number): V => [c[0] + d * Math.cos(a) - w * Math.sin(a), c[1] + d * Math.sin(a) + w * Math.cos(a), z]
+    t.quad(o.blade, p(r * 0.12, -r * 0.07, low), p(r * 0.86, -r * 0.17, low), p(r * 0.86, r * 0.14, low + 0.1), p(r * 0.12, r * 0.07, low + 0.06))
   }
-  t.rod(paint.steel, [x, y, 18.9], [x, y, 19.5], 0.35, 0.3, 7)
+  level(t, shaded(o.blade, 0.1), circle(c, r * 0.17, 8), low + 0.12)
+  if (o.guard) for (const a of [0.72, 0.72 + Math.PI / 2]) {
+    const [dx, dy, w] = [Math.cos(a) * r * 0.95, Math.sin(a) * r * 0.95, r * 0.025]
+    t.quad(o.guard, [c[0] - dx + dy * w / r, c[1] - dy - dx * w / r, top - 0.05], [c[0] + dx + dy * w / r, c[1] + dy - dx * w / r, top - 0.05], [c[0] + dx - dy * w / r, c[1] + dy + dx * w / r, top - 0.05], [c[0] - dx - dy * w / r, c[1] - dy + dx * w / r, top - 0.05])
+  }
 }
-/** The north part of the plant, built since 2009 and in no photograph: its walls are drawn in the paint of the part beside it, and the joints of the panels are estimated. */
+/**
+ * The cooling yard: seven fans in one straight line, five on one long casing of steel and two on another, with a beam of
+ * concrete across the yard between them. Places and heights are those of the lidar of 2025; the aerial of 2023 has one fan
+ * fewer, for the first casing ended short of the north wall then. Its colors, the pipes and the braces come from the aerial.
+ */
+function coolingYard(t: Tools) {
+  const [skin, lid] = ['#a3a398', '#c4c2b6']
+  for (const ring of [line('8.7,-1809.3 16.8,-1792.75 22.85,-1795.55 14.75,-1812.2'), line('17.5,-1791.1 20.85,-1784.6 26.8,-1787.4 23.75,-1794')]) {
+    hoop(t, paint.slat, ring, 11.4, ring, 15.6)
+    hoop(t, skin, ring, 15.6, ring, 20.15)
+    level(t, lid, ring, 20.15)
+    // The slats at its foot where the air goes in, the seams of its panels, and the legs it stands on.
+    for (const [i, a] of ring.entries()) {
+      const s = new Side(t, a, ring[(i + 1) % 4])
+      for (const z of [12.4, 13.4, 14.4]) s.pane('#7e8480', 0, s.long, z, z + 0.16, 0.02)
+      const n = Math.max(2, Math.round(s.long / 3.7))
+      for (let k = 1; k < n; k++) s.pane(shaded(skin, -0.3), (s.long * k) / n - 0.05, (s.long * k) / n + 0.05, 11.4, 20.15, 0.03)
+      for (const m of [0.3, s.long - 0.3]) post(s, m, -0.3, 0.3, 0.3, 10, 11.4, paint.steel)
+    }
+    const [w, e] = [new Side(t, ring[0], ring[1]), new Side(t, ring[3], ring[2])]
+    const n = Math.round(w.long / 3.66)
+    for (let k = 1; k < n; k++) t.line(shaded(lid, -0.3), ...(w.at((w.long * k) / n, 0).slice(0, 2) as XY), ...(e.at((e.long * k) / n, 0).slice(0, 2) as XY), 0.1, 20.17)
+  }
+  for (const p of line('12.45,-1809.05 14.1,-1805.75 15.72,-1802.4 17.33,-1799.1 18.95,-1795.8 21.34,-1790.9 22.97,-1787.55')) fan(t, p, 1.82, 20.15, 21.65, { stack: '#d3cdba', blade: '#a9aba5', blades: 7, guard: '#d9d6ca' })
+  // Gratings to walk on along both sides of the casings, halfway up.
+  for (const [a, b] of [['8.1,-1808.4', '16,-1792.3'], ['15.4,-1812.6', '23.4,-1796.4']] as const) {
+    const s = new Side(t, line(a)[0], line(b)[0])
+    t.quad('#8d918b', s.at(0, 14.4, 0.45), s.at(s.long, 14.4, 0.45), s.at(s.long, 14.4, -0.45), s.at(0, 14.4, -0.45))
+    for (let k = 0; k <= 4; k++) t.rod('#7e8480', s.at((s.long * k) / 4, 10, 0), s.at((s.long * k) / 4, 14.4, 0), 0.08, 0.08, 4)
+  }
+  // The beams of concrete that brace the walls: one across between the casings, one on each side of the shorter one, and two ties of steel.
+  const beam = (a: string, b: string, wide: number, z0: number, z1: number, color: string) => {
+    const s = new Side(t, line(a)[0], line(b)[0])
+    const at = (m: number, out: number) => s.at(m, 0, out).slice(0, 2) as XY
+    t.slab(shaded(color, -0.12), [at(0, wide / 2), at(s.long, wide / 2), at(s.long, -wide / 2), at(0, -wide / 2)], z0, z1, color)
+  }
+  beam('10.9,-1788.5', '29.3,-1797.3', 0.95, 17.4, 18.28, '#c9c1ac')
+  beam('16.5,-1791', '19.9,-1783.4', 0.6, 17.5, 18.25, '#c9c1ac')
+  beam('24.5,-1794.6', '28,-1787.4', 0.6, 17.5, 18.25, '#c9c1ac')
+  beam('26.4,-1802', '24.3,-1795.4', 0.25, 17.95, 18.2, '#c9c1ac')
+  beam('8.7,-1794', '16.3,-1791.4', 0.25, 17.95, 18.2, '#c9c1ac')
+  // Pipes in pale green run along both sides and turn in to the casings.
+  const green = '#8fae9f'
+  for (const [pts, way] of [['7.7,-1804.7 13.7,-1792.4 16.6,-1786.6', 1], ['19,-1812.8 22,-1806.6 25.4,-1799.6 28.6,-1792.9', -1]] as const) {
+    const run = line(pts)
+    for (let i = 0; i + 1 < run.length; i++) {
+      const s = new Side(t, run[i], run[i + 1])
+      t.rod(green, s.at(0, 11.6), s.at(s.long, 11.6), 0.3, 0.3, 8)
+      for (const m of [s.long * 0.2, s.long * 0.7]) {
+        t.rod(green, s.at(m, 11.6), s.at(m, 11.6, -way * 2.6), 0.22, 0.22, 7)
+        t.rod(green, s.at(m, 10), s.at(m, 11.6), 0.2, 0.2, 6)
+      }
+      t.rod(green, s.at(0.3, 10.7, way * 0.9), s.at(s.long - 0.3, 10.7, way * 0.9), 0.17, 0.17, 6)
+    }
+  }
+}
+/**
+ * The north part of the plant, built since 2009 and in no photograph: its walls are drawn in the paint of the part beside it,
+ * and the joints of the panels are estimated. Its outline and all that stands on its roof are where the lidar of 2025 has them.
+ */
 function northPlant(t: Tools) {
   const { plant: yellow, band } = paint
-  const ring = line('1.6,-1856.8 -7.9,-1860.8 -21.6,-1858.2 -14.9,-1839.4 -4.8,-1825 12.9,-1833')
-  const open = grown(ring, -2)
-  const tops: (Row[] | null)[] = [
+  const ring = line('1.6,-1856.8 -7.1,-1860.9 -17.5,-1855.8 -19,-1858.9 -22.7,-1857.1 -14.3,-1839.6 -12.2,-1840.7 -5.1,-1825.3 12.6,-1833.9')
+  const n = ring.length
+  const [deck, rim] = [32.3, 32.95]
+  const openings: Row[][] = [
     // The corner toward the drive is open for the first eight meters, on columns.
-    [{ z: 9.2, high: 2.8, wide: 2.2, at: [5], made: 'louver' }],
-    [],
-    [{ z: 0.1, high: 3.4, wide: 3.4, at: [6, 13], made: 'louver' }],
-    [],
-    [],
-    [{ z: 26, high: 2.2, wide: 4.6, pace: 5.1, made: 'louver' }, { z: 28.6, high: 1.8, wide: 4.6, pace: 5.1, made: 'louver' }, { z: 30.7, high: 1.4, wide: 4.6, pace: 5.1, made: 'louver' }],
+    [{ z: 9.2, high: 2.8, wide: 2.2, at: [5], made: 'louver' }], [], [], [],
+    [{ z: 0.1, high: 3.4, wide: 3.4, at: [6, 13], made: 'louver' }], [], [], [],
+    [{ z: 26, high: 2.2, wide: 4.6, pace: 5.1, made: 'louver' }, { z: 28.6, high: 1.8, wide: 4.6, pace: 5.1, made: 'louver' }, { z: 30.7, high: 1, wide: 4.6, pace: 5.1, made: 'louver' }],
   ]
   ring.forEach((a, i) => {
-    const s = front(t, yellow, a, ring[(i + 1) % 6], i < 2 ? 8.2 : 0, 32.5, tops[i] ?? [])
+    const foot = i < 2 ? 8.2 : 0
+    const s = front(t, yellow, a, ring[(i + 1) % n], foot, rim, openings[i])
     for (const z of [7.6, 24.6]) s.block(band, 0, s.long, z, z + 0.9, 0.12)
-    s.block(band, -0.05, s.long + 0.05, 31.9, 32.9, 0.14)
+    s.block(band, -0.05, s.long + 0.05, rim - 1, rim, 0.14)
     // No picture shows these walls. The panels between the bands take the size of those of the south part, which the photograph of 2009 shows: an estimate.
     for (const z of [12, 16.2, 20.4]) joint(s, z, 0, s.long, shaded(yellow, -0.22), 0.07)
     const bays = Math.max(1, Math.round(s.long / 5.4))
     for (let k = 1; k < bays; k++) s.pane(shaded(yellow, -0.22), (s.long * k) / bays - 0.035, (s.long * k) / bays + 0.035, i < 2 ? 8.5 : 0, 24.6, 0.012)
   })
-  for (const p of line('0.6,-1856.2 -7.8,-1859.8 -14.4,-1858.6 -20.6,-1857.4')) column(t, p, 1, 0, 8.2, yellow)
-  const set2 = line('0.4,-1853 -7,-1856.4 -18.4,-1854.4 -16.6,-1849.4')
-  for (let i = 0; i < 3; i++) front(t, yellow, set2[i], set2[i + 1], 0, 8.2, i < 2 ? [{ z: 0.1, high: 4.4, wide: 3.8, pace: 5.4, made: 'louver' }] : [])
-  t.quad(paint.soffit, ...([[...ring[0], 8.2], [...ring[1], 8.2], [...ring[2], 8.2], [...set2[2], 8.2]] as [V, V, V, V]))
-  t.quad(paint.soffit, [...ring[0], 8.2], [...set2[2], 8.2], [...set2[1], 8.2], [...set2[0], 8.2])
-  // The roof is a rim round an open deck where the coolers stand, four rows of four with their fans, and a row of tall louvers along the shore.
-  const pit = line('-0.6,-1850.6 -8.6,-1847 -6.4,-1839.6 -2.2,-1829 9.2,-1833.8')
-  level(t, paint.pale, open, 32, [[...pit].reverse()])
-  hoop(t, band, ring, 32.9, grown(ring, -0.3), 32.9)
-  hoop(t, shaded(yellow, -0.1), grown(ring, -0.3), 32.9, grown(ring, -0.3), 32)
-  hoop(t, paint.pale, grown(ring, -0.3), 32, open, 32)
-  hoop(t, shaded(yellow, -0.2), [...pit].reverse(), 26.2, [...pit].reverse(), 32)
-  level(t, paint.worn, pit, 26.2)
-  const u: XY = [0.43, -0.9],
-    v: XY = [-0.9, -0.43]
-  for (let row = 0; row < 4; row++) {
-    const c: XY = [3.4 - u[0] * 4.6 * (row - 0.2) + v[0] * 4.4, 1832.6 - u[1] * 4.6 * (row - 0.2) + v[1] * 4.4 + 4.4]
-    const q = (a: number, b: number): XY => [c[0] + u[0] * a + v[0] * b, c[1] + u[1] * a + v[1] * b]
-    const box = [q(-1.25, -4.9), q(1.25, -4.9), q(1.25, 4.9), q(-1.25, 4.9)]
-    hoop(t, '#c98a4e', box, 26.6, box, 26.85)
-    hoop(t, paint.steel, box, 26.85, box, 28.9)
-    level(t, '#d6d8d2', box, 28.9)
-    for (let k = 0; k < 4; k++) {
-      const [x, y] = q(0, -3.7 + k * 2.46)
-      const disc = Array.from({ length: 10 }, (_, i): XY => [x + 0.95 * Math.cos((i * Math.PI) / 5), y + 0.95 * Math.sin((i * Math.PI) / 5)])
-      hoop(t, '#8f9490', disc, 28.9, disc, 29.2)
-      level(t, paint.room, disc, 29.05)
+  // The open corner: its columns, the wall set back behind them, and the ceiling between.
+  for (const p of line('0.7,-1856 -6.8,-1859.7 -11.8,-1857.3 -16.4,-1855')) column(t, p, 1, 0, 8.2, yellow)
+  const deep = [[4.35, 1851.1], grown(ring, -4)[1], [-15.74, 1852.2], ring[2]] as XY[]
+  for (let i = 0; i < 3; i++) front(t, yellow, deep[i], deep[i + 1], 0, 8.2, i < 2 ? [{ z: 0.1, high: 4.4, wide: 3.8, pace: 5.4, made: 'louver' }] : [])
+  t.quad(paint.soffit, [...ring[0], 8.2], [...ring[1], 8.2], [...deep[1], 8.2], [...deep[0], 8.2])
+  t.quad(paint.soffit, [...ring[1], 8.2], [...ring[2], 8.2], [...deep[2], 8.2], [...deep[1], 8.2])
+  // The roof is a deck round a deep pit, open to the sky, where the coolers stand.
+  const pit = line('0.9,-1855.1 -1.9,-1854.2 -0.9,-1851.9 -13.1,-1846.2 -11,-1841.3 -10.9,-1841.2 -4.4,-1829.5 -6,-1828.7 -5,-1826.8 11.1,-1834.3')
+  level(t, paint.pale, ring, deck, [[...pit].reverse()])
+  const inner = grown(ring, -0.8)
+  hoop(t, paint.kerb, ring, rim, inner, rim)
+  hoop(t, shaded(paint.kerb, -0.12), inner, rim, inner, deck)
+  hoop(t, shaded(paint.kerb, -0.12), [...pit].reverse(), 26.5, [...pit].reverse(), deck)
+  level(t, '#c6c3b7', pit, 26.5)
+  // The head of the stairs in the corner, and the curb round the lower corner beside it.
+  mass(t, { ring: '-17.6,-1855.9 -19,-1858.8 -22.5,-1857.1 -21,-1854', foot: deck, deck: 33.1, top: 33.25, wall: yellow, roof: paint.pale })
+  const curb = line('-17.3,-1847.7 -14.4,-1848.8 -11.1,-1841.4')
+  hoop(t, shaded(paint.kerb, -0.1), curb, deck, curb, rim, true)
+  hoop(t, paint.kerb, curb, rim, grown(curb, -0.4, true), rim, true)
+  hoop(t, shaded(paint.kerb, -0.1), grown(curb, -0.4, true), rim, grown(curb, -0.4, true), deck, true)
+  // Four rows of four fans on casings the color of rust, over a platform of grating.
+  t.slab('#6f716a', line('-8.4,-1846.7 -0.5,-1830.6 7.2,-1834.3 -0.3,-1850.1'), 27.7, 28, '#8b8c82')
+  const [u, v]: XY[] = [[0.9, 0.436], [-0.436, 0.9]]
+  for (const [x, z] of [[-3.9, -1846.9], [-2.1, -1842.4], [-0.1, -1838], [2.1, -1833.5]]) {
+    const q = (a: number, b: number): XY => [x + u[0] * a + v[0] * b, -z + u[1] * a + v[1] * b]
+    const box = (a: number, b: number) => [q(-a, -b), q(a, -b), q(a, b), q(-a, b)]
+    hoop(t, '#8f7052', box(3.2, 1.15), 28.1, box(3.2, 1.15), 29.5)
+    level(t, '#a88663', box(3.2, 1.15), 29.5)
+    for (let k = 0; k < 4; k++) fan(t, q(-2.2 + k * 1.5, 0), 0.7, 29.5, 29.9, { stack: '#dedcd2', blade: '#a7aaa8', blades: 5, sides: 10 })
+    t.slab(paint.steel, [q(-3.9, -0.7), q(-3.3, -0.7), q(-3.3, 0.7), q(-3.9, 0.7)], 28, 29.2)
+  }
+  // The intakes along the wall on the shore: eight dark boxes behind it, each under a frame of pale bars like a ladder.
+  {
+    const [a, b] = line('-0.05,-1853.6 9.35,-1834.2')
+    const s = new Side(t, a, b)
+    const each = s.long / 8
+    for (let k = 0; k < 8; k++) {
+      const [l, r] = [k * each + 0.12, (k + 1) * each - 0.12]
+      const box = [s.at(l, 0, 1.15), s.at(r, 0, 1.15), s.at(r, 0, -1.15), s.at(l, 0, -1.15)].map((p) => p.slice(0, 2) as XY)
+      t.slab('#7b7d78', box, 26.5, 31.6, paint.louver)
+      for (const w of [-1.05, 1.05]) t.quad('#d9d7cc', s.at(l, 31.9, w + 0.1), s.at(r, 31.9, w + 0.1), s.at(r, 31.9, w - 0.1), s.at(l, 31.9, w - 0.1))
+      for (let i = 0; i < 5; i++) {
+        const m = l + 0.07 + ((r - l - 0.14) * i) / 4
+        t.quad('#d9d7cc', s.at(m - 0.07, 31.9, 1.05), s.at(m + 0.07, 31.9, 1.05), s.at(m + 0.07, 31.9, -1.05), s.at(m - 0.07, 31.9, -1.05))
+      }
     }
   }
-  // Five exhaust stacks in a row along the southwest edge, 5 m over the roof, and two units beside them (lidar, aerial).
-  for (const [x, z] of [[-9.6, -1836.6], [-8.4, -1834.7], [-7.3, -1832.8], [-6.2, -1831], [-5.4, -1829.3]] as const) stack(t, [x, -z], 0.62, 32, 37, paint.steel)
-  packaged(t, line('-12,-1845 -15.2,-1846.6 -13.8,-1849 -10.8,-1847.4'), 32, 35.6)
-  packaged(t, line('-9.4,-1840.4 -12.4,-1842 -11.4,-1844.2 -8.4,-1842.6'), 32, 35)
+  // Seven exhausts in a row on a strip of deck along the southwest edge: three thin ones and four broad ones with a cone on top (lidar, aerial).
+  t.slab('#a5a498', line('-12,-1840.5 -6,-1828.7 -4.4,-1829.5 -10.9,-1841.1'), 32, 33, '#b7b5a9')
+  for (const [x, z] of [[-10.2, -1838.7], [-9.5, -1837.4], [-8.9, -1836.1]] as const) stack(t, [x, -z], 0.36, 33, 36, paint.steel)
+  for (const [x, z] of [[-8.1, -1834.5], [-7.3, -1832.9], [-6.5, -1831.3], [-5.8, -1829.8]] as const) {
+    t.rod('#c4c6c0', [x, -z, 33], [x, -z, 36.3], 0.72, 0.72, 12)
+    t.rod('#d2d3cd', [x, -z, 36.3], [x, -z, 37.25], 0.72, 0.4, 12)
+    level(t, paint.room, circle([x, -z], 0.33, 10), 37.27)
+  }
   // The link to the yellow block, a floor lower.
-  mass(t, { ring: '3.4,-1829 -4.8,-1825 -7,-1820.4 -3.6,-1817.8 6.4,-1822.6', foot: 0, deck: 26.1, top: 26.5, wall: yellow, roof: paint.pale, sides: { 0: null, 3: null } })
+  mass(t, { ring: '0.4,-1828 -5.1,-1825.3 -7.5,-1825.4 -3.7,-1817.8 3.4,-1821.4', foot: 0, deck: 26.2, top: 26.6, wall: yellow, roof: paint.pale, rows: [], sides: { 0: null }, feet: { 3: 23.9 } })
 }
 
 /** The south tower across the street: nine floors of sand-colored walls, windows in threes on the north, long bands on the bow to the south. */
@@ -1638,8 +1794,9 @@ function southTower(model: Model, id: number) {
 }
 
 // ---------------------------------------------------------------------------------------------
-// The garages: one structure in three parts, seven open decks on columns, with ramps on the roof (lidar, aerial). No picture
-// shows their walls: the color, the bands and the glass of the stairs are estimated.
+// The garages: one structure in three parts, seven open decks on columns, with ramps on the roof. Walls, wells, ramps and
+// their heights are where the lidar of 2025 has them, and the paint on the top decks is read off the aerial of 2023, both laid
+// out in the garages' own grid. No picture shows their walls: the color, the bands and the glass of the stairs are estimated.
 /** A place in the garages' own grid: `e` metres northeast along the ramps and `f` southeast, from the corner where the seams of the three parts meet the west aisle. */
 const grid = (e: number, f: number): XY => [-28.3 + 0.7314 * e + 0.682 * f, 1594.7 + 0.682 * e - 0.7314 * f]
 /** The outer walls of a garage: a pale band round each deck, open between them, with the dark of the decks behind. `tops` is the height of the top deck at each point, for the way up runs along some of the walls. */
@@ -1687,16 +1844,17 @@ function car(t: Tools, [x, y]: XY, z: number, turn: number, k: number) {
   t.quad(color, waist[0], waist[1], waist[2], waist[3])
   t.quad(color, lid[0], lid[1], lid[2], lid[3])
 }
-/** The stalls along a line from a to b on a deck: a white stroke every 2.7 m to one side or to both, and cars in a share of them. */
-function stalls(t: Tools, a: XY, b: XY, z: (k: number) => number, o: { full?: number; both?: boolean; seed?: number; spine?: string } = {}) {
+/** The stalls along a line from a to b on a deck: a white stroke every 2.6 m to one side or to both, and cars in a share of them. */
+function stalls(t: Tools, a: XY, b: XY, z: (k: number) => number, o: { full?: number; both?: boolean; seed?: number; spine?: string; deep?: number } = {}) {
   const s = new Side(t, a, b)
-  const n = Math.max(1, Math.floor(s.long / 2.7))
+  const n = Math.max(1, Math.round(s.long / 2.62))
   const pace = s.long / n
   const out = Math.atan2(s.out[1], s.out[0])
+  const deep = o.deep ?? 5.4
   for (const way of o.both ? [1, -1] : [1]) {
     for (let i = 0; i <= n; i++) {
       const h = z(i / n) + 0.02
-      t.quad('#e9e7de', s.at(i * pace - 0.06, h), s.at(i * pace + 0.06, h), s.at(i * pace + 0.06, h, 5.2 * way), s.at(i * pace - 0.06, h, 5.2 * way))
+      t.quad(stripe, s.at(i * pace - 0.07, h), s.at(i * pace + 0.07, h), s.at(i * pace + 0.07, h, deep * way), s.at(i * pace - 0.07, h, deep * way))
     }
     for (let i = 0; i < n; i++) {
       const roll = Math.abs(Math.sin((i + 1) * 12.9898 + (o.seed ?? 1) * 78.233 + way) * 43758.5453) % 1
@@ -1706,10 +1864,74 @@ function stalls(t: Tools, a: XY, b: XY, z: (k: number) => number, o: { full?: nu
       car(t, [p[0], p[1]], z((i + 0.5) / n), out + (roll * 97 % 1 > 0.5 ? Math.PI : 0), Math.floor(roll * 1000 + i * 7))
     }
   }
-  if (o.both) t.line(o.spine ?? '#e9e7de', a[0], a[1], b[0], b[1], 0.12, z(0.5) + 0.02)
+  if (o.both) strip(t, o.spine ?? stripe, [...a, z(0)], [...b, z(1)], 0.12, 0.02)
 }
+/** The white of the stalls and the yellow of the lanes. */
+const [stripe, lane] = ['#efede5', '#d8b84a']
+/** How high a deck lies at a place of the grid. */
+type Lie = number | ((e: number, f: number) => number)
+const lies = (z: Lie, e: number, f: number) => (typeof z === 'number' ? z : z(e, f))
+const placeOn = (e: number, f: number, z: number): V => [...grid(e, f), z]
+/** A place just over a deck, for the paint on it. */
+const onDeck = (z: Lie, e: number, f: number) => placeOn(e, f, lies(z, e, f) + 0.03)
+/** The height along a line of measured points, straight from each to the next. */
+const through = (points: XY[]) => (m: number) => {
+  const i = points.findIndex(([k]) => k >= m)
+  if (i < 1) return points[i < 0 ? points.length - 1 : 0][1]
+  const [[k0, z0], [k1, z1]] = [points[i - 1], points[i]]
+  return z0 + ((z1 - z0) * (m - k0)) / (k1 - k0)
+}
+/** A piece of deck between two places of the grid along each axis. */
+const plate = (t: Tools, color: string, e0: number, f0: number, e1: number, f1: number, z: Lie, up = 0) =>
+  t.quad(color, placeOn(e0, f0, lies(z, e0, f0) + up), placeOn(e0, f1, lies(z, e0, f1) + up), placeOn(e1, f1, lies(z, e1, f1) + up), placeOn(e1, f0, lies(z, e1, f0) + up))
+/** Stalls from one place of the grid to another, on the right hand of whoever walks along them. */
+const row = (t: Tools, a: XY, b: XY, z: Lie, o: Parameters<typeof stalls>[4]) => stalls(t, grid(...a), grid(...b), (k) => lies(z, a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k), o)
+/** Yellow lines on a deck through places of the grid, one after another. */
+const lines = (t: Tools, z: Lie, ...lists: XY[][]) => {
+  for (const pts of lists) for (let i = 0; i + 1 < pts.length; i++) strip(t, lane, placeOn(...pts[i], lies(z, ...pts[i])), placeOn(...pts[i + 1], lies(z, ...pts[i + 1])), 0.13, 0.025)
+}
+/** Arrows in the lanes: where each stands, and which way it points along the grid. */
+const arrows = (t: Tools, z: Lie, ...list: [e: number, f: number, de: number, df: number][]) => {
+  for (const [e, f, de, df] of list) {
+    const p = (on: number, side: number): V => onDeck(z, e + de * on - df * side, f + df * on + de * side)
+    t.quad(lane, p(-0.95, -0.13), p(-0.95, 0.13), p(0.15, 0.13), p(0.15, -0.13))
+    t.quad(lane, p(0.05, -0.42), p(0.05, 0.42), p(0.95, 0))
+  }
+}
+/** A bay closed with slanting yellow lines. */
+const hatched = (t: Tools, z: Lie, e0: number, f0: number, e1: number, f1: number) => {
+  lines(t, z, [[e0, f0], [e1, f0], [e1, f1], [e0, f1], [e0, f0]])
+  const wide = e1 - e0
+  for (let f = f0 + 0.9; f < f1 + wide; f += 1.1) {
+    const [p, q] = [Math.min(f, f1), Math.max(f - wide, f0)]
+    lines(t, z, [[e0 + f - p, p], [e0 + f - q, q]])
+  }
+}
+/** The letters of the two words on the decks, each as the strokes of a stencil one wide and one high. */
+const stencil: Record<string, XY[][]> = {
+  S: [[[1, 0.85], [0.8, 1], [0.2, 1], [0, 0.8], [0.15, 0.55], [0.85, 0.45], [1, 0.2], [0.8, 0], [0.2, 0], [0, 0.15]]], T: [[[0, 1], [1, 1]], [[0.5, 0], [0.5, 1]]], O: [[[0.2, 0], [0, 0.2], [0, 0.8], [0.2, 1], [0.8, 1], [1, 0.8], [1, 0.2], [0.8, 0], [0.2, 0]]],
+  P: [[[0, 0], [0, 1], [0.8, 1], [1, 0.8], [0.8, 0.5], [0, 0.5]]], Y: [[[0, 1], [0.5, 0.5], [1, 1]], [[0.5, 0.5], [0.5, 0]]], I: [[[0.5, 0], [0.5, 1]]], E: [[[1, 0], [0, 0], [0, 1], [1, 1]], [[0, 0.5], [0.8, 0.5]]], L: [[[0, 1], [0, 0], [1, 0]]], D: [[[0, 0], [0, 1], [0.7, 1], [1, 0.7], [1, 0.3], [0.7, 0], [0, 0]]],
+}
+/** A bar across a lane and the word before it, to be read by whoever drives toward the bar. Both words are on the aerial. */
+const word = (t: Tools, z: Lie, text: string, e: number, f: number, de: number, df: number) => {
+  // To the right of whoever looks along (de, df) lies (df, -de) on the ground, which is (-df, de) in the grid, for its second axis runs to the right of the first.
+  const p = (on: number, side: number): V => onDeck(z, e + de * on - df * side, f + df * on + de * side)
+  t.quad(lane, p(0.9, -1.25), p(0.9, 1.25), p(1.5, 1.25), p(1.5, -1.25))
+  const pace = 2.3 / text.length
+  for (const [i, c] of [...text].entries()) for (const pts of stencil[c]) for (let k = 0; k + 1 < pts.length; k++) {
+    const [a, b] = [pts[k], pts[k + 1]].map(([x, y]) => p(-1.1 + y * 1.6, -1.15 + pace * (i + 0.12 + x * 0.68)))
+    strip(t, lane, a, b, 0.13, 0)
+  }
+}
+/**
+ * What is lit after dark on the campus, by its place, filled as the campus is drawn: the lamps on the garages' decks, and
+ * the red lights on the cranes. That they burn, and how bright, is the atlas's own choice: no survey says so.
+ */
+export const alight = { decks: new Map<string, Lit>(), cranes: new Map<string, Lit>() }
+const light = (into: Map<string, Lit>, lit: Lit) => into.set(lit.at.map((v) => v.toFixed(1)).join(), lit)
 /** A lamp on a deck: a pole with two heads. */
 function lamp(t: Tools, [x, y]: XY, z: number) {
+  light(alight.decks, { at: t.point(x, y, z + 7.3), size: 1.5, pool: { at: t.point(x, y, z + 0.12), reach: 11 } })
   t.rod('#5b6163', [x, y, z], [x, y, z + 7.4], 0.09, 0.06, 5)
   for (const d of [-0.7, 0.7]) t.box('#5b6163', x + d * 0.73, y + d * 0.68, z + 7.35, 0.6, 0.45, 0.14)
 }
@@ -1727,58 +1949,60 @@ function well(t: Tools, ring: XY[], z: (p: XY) => number, wallColor: string) {
   level(t, '#1f2426', r, 9)
 }
 const cream = '#d8caae'
-/** Between two heights along a ramp, by the share of the way. */
-const along = (a: number, b: number) => (k: number) => a + (b - a) * k
+/** The top deck where it is level, in all three parts. */
+const topDeck = 20.42
+/** The end of the deck toward the river: its corners from the stair in the south to the stair in the north. */
+const riverside = { se: [131.6, 69.8] as XY, mid: [141.3, 37.5] as XY, ne: [156, -10.5] as XY }
 
 /** The northwest garage, and the north half of the deck on the shore. */
 function garageNorth(model: Model, id: number) {
   const t = group(model, 'Garage northwest • ' + id, id)
-  const [n, w, s, seam] = [grid(68.8, -55.8), grid(-13.6, -55.8), grid(-13.6, 0), grid(68.8, 0)]
-  const top = 20.2,
-    low = 18.7
-  openWalls(t, [grid(68.8, -10), n, w, s], [top, low, low, top], cream)
-  const [ne, re, notch] = [grid(158, -19), grid(86.4, -19), grid(74.4, -16.6)]
-  openWalls(t, [grid(140.6, 37.5), ne, re, notch, grid(68.8, -10)], [top, top, top, top, top], cream)
-  // The way round the middle: level along the street, then up on both sides to the long aisle at the back.
-  const at = (e: number, f: number): XY => [n[0] + (w[0] - n[0]) * e + (seam[0] - n[0]) * f, n[1] + (w[1] - n[1]) * e + (seam[1] - n[1]) * f]
-  const rise = (f: number) => (f < 0.3 ? low : f > 0.92 ? top : low + ((f - 0.3) / 0.62) * (top - low))
-  const [e0, e1, f0, f1] = [0.223, 0.738, 0.19, 0.84]
-  const plate = (color: string, a: number, b: number, c: number, d: number, z0: number, z1: number) => t.quad(color, [...at(a, c), z0], [...at(b, c), z0], [...at(b, d), z1], [...at(a, d), z1])
-  const [open, last] = [0.167, 0.272 + 5 * 0.1225]
-  plate(paint.deck, 0, 1, 0, open, low, low)
-  plate(paint.deck, e0, e1, open, 0.3, low, low)
-  for (const [a, b] of [[0, e0 - 0.048], [e1 + 0.048, 1]]) {
-    plate(paint.deck, a, b, open, 0.3, low, low)
-    plate(paint.deck, a, b, 0.3, 0.92, low, top)
+  // The deck lies level along the street and rises on both sides of the middle to the long aisle at the back.
+  const rise = through([[-42.5, 18.95], [-11.4, topDeck]])
+  const z = (_e: number, f: number) => rise(f)
+  const edge: XY[] = [[78.3, -17.3], [78.3, -12.3], [73.5, -12.3], [73.5, -42.5], [73.5, -48.9], [66.8, -48.9], [66.8, -56], [-7.2, -56], [-7.2, -48.8], [-14.1, -48.8], [-14.1, -42.5], [-14.1, -11.4], [-14.1, 2]]
+  openWalls(t, edge.map(([e, f]) => grid(e, f)), edge.map(([, f]) => rise(f)), cream)
+  const river: XY[] = [riverside.mid, riverside.ne, [155.9, -17.4], [84.2, -17.4]]
+  openWalls(t, river.map(([e, f]) => grid(e, f)), river.map(() => topDeck), cream)
+  for (const [e0, f0, e1, f1] of [
+    [-7.2, -56, 66.8, -48.8], [-14.1, -48.8, 73.5, -45.4], [-14.1, -45.4, 10.7, -42.5], [49, -45.4, 73.5, -42.5], [6.3, -42.5, 10.7, -41.8], [49, -42.5, 53.6, -41.8],
+    [-14.1, -42.5, 6.3, -11.4], [53.6, -42.5, 73.5, -11.4], [-14.1, -11.4, 73.5, -2.5], [-8.6, -2.5, 73.5, 2], [-14.1, 1.5, -8.6, 2],
+  ]) plate(t, paint.deck, e0, f0, e1, f1, z)
+  // The middle deck stands 3 m over the street side and runs down to the back.
+  const [m0, m1, front_] = [10.7, 49, -45.4]
+  const middle = through([[front_, 22.05], [-10.4, topDeck]])
+  const zm = (_e: number, f: number) => middle(f)
+  plate(t, paint.deck, m0, front_, m1, -11, zm)
+  const [head, rim] = [middle(front_) + 1.05, 0.25]
+  t.quad(cream, placeOn(m1, front_, 18.95), placeOn(m0, front_, 18.95), placeOn(m0, front_, head), placeOn(m1, front_, head))
+  t.quad(shaded(cream, -0.1), placeOn(m0, front_ + rim, 22), placeOn(m1, front_ + rim, 22), placeOn(m1, front_ + rim, head), placeOn(m0, front_ + rim, head))
+  plate(t, paint.kerb, m0, front_, m1, front_ + rim, head)
+  for (const [e, way] of [[m0, 1], [m1, -1]]) {
+    const at = (out: number, f: number, up: number) => placeOn(e + out * way, f, middle(f) + up)
+    t.quad(cream, at(0, front_, -3), at(0, -11, -1), at(0, -11, 1.05), at(0, front_, 1.05))
+    t.quad(shaded(cream, -0.1), at(rim, front_, 0), at(rim, -11, 0), at(rim, -11, 1.05), at(rim, front_, 1.05))
+    t.quad(paint.kerb, at(0, front_, 1.05), at(0, -11, 1.05), at(rim, -11, 1.05), at(rim, front_, 1.05))
   }
-  // The deck between the wells and past the last of them.
-  for (const [a, b] of [[e0 - 0.048, e0], [e1, e1 + 0.048]]) for (let k = 0; k < 5; k++) plate(paint.deck, a, b, 0.272 + k * 0.1225, 0.2895 + k * 0.1225, rise(0.272 + k * 0.1225), rise(0.2895 + k * 0.1225))
-  for (const [a, b] of [[e0 - 0.048, e0], [e1, e1 + 0.048]]) if (last < 0.92) plate(paint.deck, a, b, last, 0.92, rise(last), top)
-  plate(paint.deck, 0, 1, 0.86, 1, rise(0.86), top)
-  plate(paint.deck, e0, e1, f1, 0.86, rise(f1), rise(0.86))
-  // The middle deck stands 4 m over the aisle on the street side and runs down to the back.
-  const middle = (f: number) => 22.7 - ((f - f0) / (f1 - f0)) * (22.7 - rise(f1))
-  plate(paint.deck, e0, e1, f0, f1, 22.7, rise(f1))
-  t.quad(cream, [...at(e0, f0), low], [...at(e1, f0), low], [...at(e1, f0), 23.6], [...at(e0, f0), 23.6])
-  t.quad(shaded(cream, -0.1), [...at(e1, f0 + 0.004), 22.7], [...at(e0, f0 + 0.004), 22.7], [...at(e0, f0 + 0.004), 23.6], [...at(e1, f0 + 0.004), 23.6])
-  t.quad(paint.kerb, [...at(e0, f0), 23.6], [...at(e1, f0), 23.6], [...at(e1, f0 + 0.004), 23.6], [...at(e0, f0 + 0.004), 23.6])
-  for (const e of [e0, e1]) t.quad(cream, [...at(e, f0), low], [...at(e, f1), rise(f1)], [...at(e, f1), rise(f1) + 0.5], [...at(e, f0), 23.6])
-  // Six wells in a row down each side of it.
-  for (const [a, b] of [[e0 - 0.048, e0 - 0.002], [e1 + 0.002, e1 + 0.048]])
-    for (let k = 0; k < 6; k++) {
-      const [c, d] = [0.167 + k * 0.1225, 0.272 + k * 0.1225]
-      well(t, [at(a, c), at(b, c), at(b, d), at(a, d)], (p) => rise(((p[0] - n[0]) * (seam[0] - n[0]) + (p[1] - n[1]) * (seam[1] - n[1])) / ((seam[0] - n[0]) ** 2 + (seam[1] - n[1]) ** 2)), cream)
-    }
-  const row = (a: [number, number], b: [number, number], z: (k: number) => number, full: number, seed: number, both = false) => stalls(t, at(...a), at(...b), z, { full, seed, both })
-  row([0.985, 0.01], [0.03, 0.01], () => low, 0.42, 3)
-  row([0.01, 0.1], [0.01, 0.8], (k) => rise(0.1 + 0.7 * k), 0.8, 5)
-  row([e0 - 0.052, 0.9], [e0 - 0.052, 0.2], (k) => rise(0.9 - 0.7 * k), 0.75, 7)
-  row([e1 + 0.052, 0.2], [e1 + 0.052, 0.88], (k) => rise(0.2 + 0.68 * k), 0.12, 9)
-  row([0.99, 0.95], [0.99, 0.12], (k) => rise(0.95 - 0.83 * k), 0.12, 11)
-  row([0.06, 0.99], [0.9, 0.99], () => top, 0.5, 13)
-  row([e0 + 0.004, f0 + 0.05], [e0 + 0.004, f1 - 0.03], (k) => middle(f0 + 0.05 + k * (f1 - f0 - 0.08)), 0.35, 15)
-  row([e1 - 0.004, f1 - 0.03], [e1 - 0.004, f0 + 0.05], (k) => middle(f1 - 0.03 - k * (f1 - f0 - 0.08)), 0.1, 17)
-  row([0.48, f1 - 0.06], [0.48, f0 + 0.08], (k) => middle(f1 - 0.06 - k * (f1 - f0 - 0.14)), 0.14, 19, true)
+  // Six wells in a row down each side of it, with beams of concrete between them.
+  const inside = ([x, y]: XY) => rise(0.682 * (x + 28.3) - 0.7314 * (y - 1594.7))
+  for (const [a, b] of [[6.3, 10.5], [49.2, 53.6]]) for (const [k, [c, d]] of [[-41.8, -37.3], [-36.3, -32], [-31, -26.8], [-25.8, -21.6], [-20.6, -16.4], [-15.6, -11.4]].entries()) {
+    well(t, [grid(a, c), grid(b, c), grid(b, d), grid(a, d)], inside, cream)
+    if (k) plate(t, paint.kerb, a, c - 0.8, b, c - 0.2, z, 0.9)
+  }
+  // The rows, as the aerial has them: along the street, both aisles, the two sides and the middle of the high deck, and the back.
+  row(t, [-5, -55.7], [66.4, -55.7], 18.95, { full: 0.62, seed: 3 })
+  row(t, [-13.8, -2.8], [-13.8, -42], z, { full: 0.14, seed: 5, deep: 4.9 })
+  row(t, [6, -42.2], [6, -11.2], z, { full: 0.1, seed: 7, deep: 6 })
+  row(t, [m0 + 0.3, -11.9], [m0 + 0.3, -43.4], zm, { full: 0.16, seed: 9, deep: 4.8 })
+  row(t, [29, -43.2], [29, -11.2], zm, { full: 0.16, seed: 19, both: true, deep: 5.7 })
+  row(t, [m1 - 0.3, -43.4], [m1 - 0.3, -11.9], zm, { full: 0.4, seed: 17, deep: 5.8 })
+  row(t, [54, -11.2], [54, -42.2], z, { full: 0.95, seed: 11, deep: 5.2 })
+  row(t, [73.2, -47.6], [73.2, -3.2], z, { full: 0.95, seed: 13, deep: 5.4 })
+  row(t, [60.2, 1.7], [0, 1.7], z, { full: 0.42, seed: 15 })
+  lines(t, z, [[-5, -42.4], [-5, -10.8]], [[63.3, -42.8], [63.3, -10.8]], [[4.7, -46.8], [58.3, -46.8]], [[-0.8, -7.3], [61, -7.3]])
+  lines(t, zm, [[11, -40.7], [15.3, -40.7]], [[11, -39.9], [15.3, -39.9]], [[42.8, -40.7], [48.6, -40.7]], [[42.8, -39.9], [48.6, -39.9]])
+  arrows(t, z, [-7.3, -36.6, 0, 1], [-7.3, -16.4, 0, 1], [-2.9, -36.6, 0, -1], [-2.9, -16.4, 0, -1], [61, -37, 0, 1], [61, -16.2, 0, 1], [65.5, -37, 0, -1], [65.5, -16.2, 0, -1],
+    [6.7, -48.7, -1, 0], [51.7, -48.7, -1, 0], [6.7, -44.6, 1, 0], [6, -9, -1, 0], [29.5, -9, -1, 0], [51, -9, -1, 0], [6, -5.5, 1, 0], [29.3, -5.5, 1, 0], [51, -5.5, 1, 0])
   // By the drive below: a white sign wall in three steps, and a steel frame across the drive 7 m up. What either of them says is on no picture we have, so both are left without words.
   for (const [x0, z0, x1, z1, high] of [[-85.6, -1625.6, -84, -1630.4, 4.2], [-84, -1630.5, -81.9, -1636.3, 2.75], [-81.9, -1636.4, -80.2, -1641.8, 4.1]] as const) {
     const s = new Side(t, [x0, -z0], [x1, -z1])
@@ -1797,56 +2021,72 @@ function garageNorth(model: Model, id: number) {
     }
     for (const m of [0.2, s.long - 0.2]) for (const w of [-0.75, 0.75]) t.rod(metal, s.at(m, 0, w), s.at(m, 6.95, w), 0.12, 0.12, 6)
   }
-  // Yellow lines down the aisles.
-  const yellow = (a: [number, number], b: [number, number], z: number) => t.line('#d8b84a', ...at(...a), ...at(...b), 0.14, z)
-  yellow([0.86, 0.145], [0.14, 0.145], low + 0.02)
-  yellow([0.86, 0.9], [0.1, 0.9], rise(0.9) + 0.06)
   // The north half of the deck on the shore.
-  const shoreDeck = [grid(140.6, 37.5), grid(115.2, 26.2), grid(92.7, -1.2), grid(68.8, 0), grid(68.8, -10), notch, re, ne].reverse()
-  level(t, paint.deck, turnOf(shoreDeck) > 0 ? shoreDeck : [...shoreDeck].reverse(), top)
-  // Its rows lie 18.5 m apart, as the aerial has them, with a yellow line down the middle of each and the lamps on it.
-  stalls(t, grid(88, -18.6), grid(153, -18.6), () => top, { full: 0.3, seed: 21 })
-  stalls(t, grid(146, -2), grid(84, -2), () => top, { full: 0.4, seed: 23, both: true, spine: '#d8b84a' })
-  for (const e of [92, 113, 134]) lamp(t, grid(e, -2), top)
-  for (const [e, f] of [[0.48, 0.42], [0.48, 0.68], [0.9, 0.5]] as const) lamp(t, at(e, f), e === 0.48 ? middle(f) : rise(f))
-  // The stair and lift towers: round ones at two corners, square ones on the walks to the hospital.
-  for (const [x, z, h] of [[-13.6, -1684.4, 19.9], [-77.4, -1626.8, 20.6]] as const) {
-    const ring = (r: number) => Array.from({ length: 14 }, (_, i): XY => [x + r * Math.cos((i * Math.PI) / 7), -z + r * Math.sin((i * Math.PI) / 7)])
-    hoop(t, paint.white, ring(2.6), 0, ring(2.6), h)
-    hoop(t, paint.kerb, ring(2.6), h, ring(2.3), h)
-    hoop(t, shaded(paint.white, -0.15), ring(2.3), h, ring(2.3), h - 2.6)
-    level(t, paint.concrete, ring(2.3), h - 2.6)
-    for (let k = 1; k < 7; k++) hoop(t, paint.room, ring(2.62).slice(8, 12), 2.89 * k - 1.1, ring(2.62).slice(8, 12), 2.89 * k - 0.2, true)
+  const shoreDeck = ([[73.5, -12.3], [73.5, -4.6], [82, -4.6], [92.7, -1.2], [115.2, 26.2], riverside.mid, riverside.ne, [155.9, -17.4], [84.2, -17.4], [84.2, -15.4], [78.3, -15.4], [78.3, -12.3]] as XY[]).map((p) => grid(...p))
+  level(t, paint.deck, turnOf(shoreDeck) > 0 ? shoreDeck : shoreDeck.reverse(), topDeck)
+  // One row along its wall and one down its middle, open where the lane with the word on it goes through.
+  row(t, [86.9, -17.1], [148.4, -17.1], topDeck, { full: 0.3, seed: 21 })
+  row(t, [90.5, 1.6], [82.4, 1.6], topDeck, { full: 0.9, seed: 23, both: true, spine: lane, deep: 5.6 })
+  row(t, [97.5, 1.6], [137.2, 1.6], topDeck, { full: 0.42, seed: 24, both: true, spine: lane, deep: 5.6 })
+  lines(t, topDeck, [[94.2, -4], [94.2, 7.2]], [[90.5, 1.6], [94.2, 1.6]], [[137.2, -4], [138.9, -4], [138.9, 1.6], [137.2, 7.2]])
+  word(t, topDeck, 'STOP', 92.4, 5.6, 0, 1)
+  hatched(t, topDeck, 78.6, -15.2, 81.5, -12.4)
+  for (const e of [89.6, 111.4, 137.3]) lamp(t, grid(e, 1.6), topDeck)
+  for (const [e, f] of [[6, -26.4], [10.6, -26.4], [49.1, -26.4], [53.8, -26.4]] as const) lamp(t, grid(e, f), rise(f) + 0.9)
+  // The stairs and lifts: round ones outside two corners, each with a short landing to the deck, and square towers on the walks to the hospital.
+  for (const [e, f, far, h] of [[71.6, -53, 73.5, 20.02], [-12.1, -52.7, -14.1, 20.02]] as const) {
+    const [x, y] = grid(e, f)
+    const ring = (r: number) => circle([x, y], r, 14)
+    hoop(t, paint.white, ring(2), 0, ring(2), h)
+    hoop(t, paint.kerb, ring(2), h, ring(1.75), h)
+    hoop(t, shaded(paint.white, -0.15), ring(1.75), h, ring(1.75), h - 2.6)
+    level(t, paint.concrete, ring(1.75), h - 2.6)
+    for (let k = 1; k < 7; k++) hoop(t, paint.room, ring(2.02).slice(8, 12), 2.89 * k - 1.1, ring(2.02).slice(8, 12), 2.89 * k - 0.2, true)
+    plate(t, paint.concrete, Math.min(e, far), f + 1.6, Math.max(e, far), -48.8, 18.93)
+    for (const side of [e, far]) t.quad(paint.white, placeOn(side, f + 1.6, 16), placeOn(side, -48.8, 16), placeOn(side, -48.8, h), placeOn(side, f + 1.6, h))
   }
-  tower(t, '3.4,-1682 -0.8,-1685.6 -5.9,-1681 -1.6,-1677.4', 0, 26.85)
-  tower(t, '21.6,-1665.4 16,-1670.2 13.4,-1665.2 17.6,-1660.8', 0, 28.9)
-  tower(t, '32.8,-1644.2 29.6,-1640.8 23.4,-1646.9 26.8,-1650.4', 9, 28.2)
-  tower(t, '77.8,-1709.2 75.4,-1713.8 71.4,-1711.2 75.6,-1706.8', top, 23.7)
+  // The floor of the narrow yard between the garage and the lift tower, a story up.
+  plate(t, paint.worn, 73.5, -41.8, 78.4, -12.3, 3.3)
+  // An open shaft at the west corner, where the two garages meet.
+  well(t, [grid(-13.9, -2.4), grid(-8.8, -2.4), grid(-8.8, 1.4), grid(-13.9, 1.4)], () => topDeck, paint.white)
+  tower(t, [[73.4, -46.6], [76.6, -46.6], [76.6, -49.2], [78.3, -49.2], [78.3, -47.6], [82.3, -47.6], [82.3, -41.8], [76.6, -41.8], [76.6, -44.2], [73.4, -44.2]], 0, 26.85)
+  tower(t, [[78.4, -24.4], [84.1, -24.4], [84.1, -17.2], [78.4, -17.2]], 0, 28.9)
+  tower(t, [[152, -17.5], [155.8, -17.5], [155.8, -10.7], [152, -10.7]], topDeck, 23.92)
 }
-/** A stair and lift tower with a door on the top deck and a band of windows up it. */
-function tower(t: Tools, ring: string, foot: number, top: number) {
-  mass(t, { ring, foot, deck: top - 0.3, top, wall: paint.white, roof: paint.pale, rows: foot < 9 ? floors([2, 5, 8, 11, 14, 17], { wide: 1, high: 1.5, pace: 9, lights: 1 }) : [], cope: paint.kerb })
+/** A stair and lift tower between places of the grid, with a band of windows up it where it stands on the ground. */
+function tower(t: Tools, places: XY[], foot: number, top: number) {
+  mass(t, { ring: places.map((p) => grid(...p)), foot, deck: top - 0.3, top, wall: paint.white, roof: paint.pale, rows: foot < 9 ? floors([2, 5, 8, 11, 14, 17], { wide: 1, high: 1.5, pace: 9, lights: 1 }) : [], cope: paint.kerb })
 }
 /** The garage on the shore, the south half of its deck. */
 function garageEast(model: Model, id: number) {
   const t = group(model, 'Garage east • ' + id, id)
-  const top = 20.2
-  const [se, ne] = [grid(128.6, 76.3), grid(140.6, 37.5)]
-  openWalls(t, [grid(60.8, 76.3), se, ne], [top, top, top], cream)
-  // Three wells through the decks near the west side, one of them round a corner.
-  const wells = [line('45.6,-1633.4 40.6,-1638.6 36.6,-1634.6 41.4,-1629.4'), line('59.4,-1618.2 52.4,-1625 45.6,-1618 50,-1613.8 53.4,-1617.4 56,-1614.8'), line('71.8,-1604.6 65.8,-1611 62,-1607.4 68,-1601')]
-  const ring = [ne, grid(115.2, 26.2), grid(92.7, -1.2), grid(68.8, 0), grid(60.8, 0), grid(60.8, 76.3), se]
-  level(t, paint.deck, turnOf(ring) > 0 ? ring : ring.reverse(), top, wells.map((r) => (turnOf(r) > 0 ? [...r].reverse() : r)))
-  for (const r of wells) well(t, r, () => top, cream)
-  stalls(t, grid(122, 75.9), grid(78, 75.9), () => top, { full: 0.06, seed: 31 })
-  stalls(t, grid(138, 17.8), grid(84, 17.8), () => top, { full: 0.3, seed: 33, both: true, spine: '#d8b84a' })
-  stalls(t, grid(132, 36.5), grid(84, 36.5), () => top, { full: 0.16, seed: 35, both: true, spine: '#d8b84a' })
-  stalls(t, grid(126, 56), grid(84, 56), () => top, { full: 0.08, seed: 36, both: true, spine: '#d8b84a' })
-  stalls(t, between(ne, se, 0.03), between(ne, se, 0.93), () => top, { full: 0.1, seed: 37 })
-  t.line('#d8b84a', ...grid(70, 4), ...grid(70, 66), 0.14, top + 0.02)
-  for (const [e, f] of [[91, 17.8], [113, 17.8], [134, 17.8], [91, 36.5], [108, 36.5], [91, 56], [108, 56]] as const) lamp(t, grid(e, f), top)
-  tower(t, '76.8,-1590.8 72.6,-1588.4 67,-1583.6 70,-1580.4 78,-1587.8', top - 0.5, 28.2)
-  tower(t, '117.6,-1627.4 113.4,-1631.6 110.8,-1629 115.2,-1624.8', top, 23.65)
+  const outer: XY[] = [[61, 76.9], [129.5, 76.9], [129.5, 69.8], riverside.se, riverside.mid]
+  openWalls(t, outer.map(([e, f]) => grid(e, f)), outer.map(() => topDeck), cream)
+  // The shafts through the decks near the west side: a wide one round two sides of the stair tower, then three wells, one of them round a corner, and one behind the south stair.
+  const box = (e0: number, f0: number, e1: number, f1: number): XY[] => [[e0, f0], [e1, f0], [e1, f1], [e0, f1]]
+  const shafts = [box(73.9, -4.2, 81.5, 7.6), box(74, 16.7, 78.3, 24.7), [[69.2, 34.7], [78.3, 34.7], [78.3, 43.5], [74, 43.5], [74, 38.9], [69.2, 38.9]] as XY[], box(74, 53.4, 78.2, 61.8), box(74.3, 71.8, 78.3, 76.5)].map((ring) => ring.map((p) => grid(...p)))
+  const ring = ([[61, 2], [73.5, 2], [73.5, -4.6], [82, -4.6], [92.7, -1.2], [115.2, 26.2], riverside.mid, riverside.se, [129.5, 69.8], [129.5, 76.9], [61, 76.9]] as XY[]).map((p) => grid(...p))
+  level(t, paint.deck, turnOf(ring) > 0 ? ring : ring.reverse(), topDeck, shafts.map((r) => (turnOf(r) > 0 ? [...r].reverse() : r)))
+  for (const r of shafts) well(t, r, () => topDeck, cream)
+  // The stair tower stands in the corner of its shaft, with a canopy of slats over its door.
+  tower(t, [[73.4, -2.9], [78.8, -2.9], [78.8, 6.6], [73.4, 6.6]], 9, 28.45)
+  t.slab('#c9cbc5', ([[72.3, 2.3], [73.4, 2.3], [73.4, -1.2], [72.3, -1.2]] as XY[]).map((p) => grid(...p)), 22.9, 23.1)
+  tower(t, [[62.2, 72.2], [70.2, 72.2], [70.2, 73.5], [74.1, 73.5], [74.1, 76.7], [62.2, 76.7]], topDeck - 0.5, 28.45)
+  tower(t, [[125.6, 69.2], [129.5, 69.2], [129.5, 76.6], [125.6, 76.6]], topDeck, 23.92)
+  // The rows by the river, 18.6 m apart, each with a yellow line down its middle that turns round its end.
+  for (const [f, e0, e1, wide, full, seed] of [[20.5, 82.3, 129.2, 5.7, 0.26, 33], [39.3, 82.3, 126.6, 5.6, 0.14, 35], [58.2, 82, 118.8, 5.6, 0, 36]]) {
+    row(t, [e0, f], [e1, f], topDeck, { full, seed, both: true, spine: lane, deep: wide })
+    lines(t, topDeck, [[79.7, f], [e0, f]], [[e1, f], [e1 + 2.7, f]], [[e1 + 2.6, f], [e1 + 2.6, f - wide], [e1 + 4.6, f - wide], [e1 + 1.2, f + wide], [e1, f + wide], [e1 + 2.6, f]])
+  }
+  row(t, [124, 76.6], [81.9, 76.6], topDeck, { full: 0.08, seed: 31, deep: 5.2 })
+  row(t, [154.6, -7.4], [131.4, 68.9], topDeck, { full: 0.14, seed: 37, deep: 5.2 })
+  // The aisle beside the south garage, and the ways through between the wells: half of the bays are yellow lanes with an arrow in them.
+  for (const [a, b, full] of [[15.4, 24.8, 0.6], [40.6, 45.4, 0.5], [54.8, 62.4, 0.5]]) row(t, [73.6, a], [73.6, b], topDeck, { full, seed: 39 + a, deep: 5.2 })
+  lines(t, topDeck, [[64.1, 2], [64.1, 66]], [[73.7, 8.2], [73.7, 16.4]], [[73.7, 25], [73.7, 34.3]], [[73.7, 43.8], [73.7, 53]], [[73.7, 62.2], [73.7, 71.4]],
+    [[68, 8.6], [82.4, 8.6], [82.4, 1.6]], [[70.5, 12.4], [79, 12.4]], [[68, 15.4], [79.2, 15.4], [79.2, 26.3], [73.7, 26.3]], [[68, 30.2], [79.4, 30.2]], [[74, 33.7], [79.4, 33.7], [79.4, 45.5], [68, 45.5]], [[68, 49.3], [79.4, 49.3]], [[68, 53], [79.4, 53], [79.4, 63.8], [68, 63.8]], [[68, 67.5], [79.4, 67.5]], [[68, 71.4], [79.4, 71.4]])
+  arrows(t, topDeck, [69.2, 13.9, 1, 0], [78, 10.5, -1, 0], [69.2, 32, 1, 0], [78, 28.3, -1, 0], [69.2, 51.2, 1, 0], [78, 47.4, -1, 0], [69.5, 69.4, 1, 0], [78, 65.7, -1, 0], [62.2, -0.4, 0, 1], [66, -0.4, 0, -1], [62.3, 37.7, 0, 1], [66, 37.7, 0, -1])
+  hatched(t, topDeck, 68.1, -2.5, 71.6, 7.2)
+  for (const [e, f] of [[89.7, 20.5], [111.6, 20.5], [131.8, 20.5], [89.7, 39.3], [126.4, 39.3], [89.7, 58.2], [106.2, 58.2], [120.5, 58.2]] as const) lamp(t, grid(e, f), topDeck)
   float(group(model, 'Floating dock', id, {
     source: 'Hillsborough County orthophotography, 2023',
     date: '2022-12',
@@ -1856,6 +2096,79 @@ function garageEast(model: Model, id: number) {
 }
 /** How high the water stands against the ground beside the buildings. */
 const tide = -1.4
+/**
+ * The shore of the hospital's land from the south end of the garages round the point to the bridge, the water on its right:
+ * the outline that the island has for every year. It is drawn in two parts that meet at x = 0, for the map builds and hides
+ * its models in squares of 400 m, and there one square ends.
+ */
+const [eastShore, westShore] = [
+  line('127.5,-1625 40.6,-1805.8 6.8,-1878.9 0,-1886.6'),
+  line('0,-1886.6 -41.8,-1934.1 -62.6,-1958 -71.8,-1967.6 -78.4,-1971.1 -86,-1973.5 -94.4,-1973.4 -101.7,-1971.9 -109.9,-1968.4 -115.9,-1963.6 -162,-1912.7 -211.6,-1859.8 -223.4,-1845.9 -310.2,-1754.7 -323.9,-1740.3'),
+]
+/** Where the gangway of the float leaves it. */
+const gateway = line('81,-1721.5')[0]
+/** What the seawall is drawn from. */
+const wallSeen: Provenance = {
+  source: 'Photographs of 2009 and 2023, USGS lidar 2025, Hillsborough County orthophotography 2023',
+  date: '2023-02',
+  confidence: 'interpreted',
+  basis: 'Cap, ribs, posts and rail as the photographs have them from the water, the place of the rail from the lidar. The depth of the cap and the size of the ribs are estimated from the pictures, and the wall follows the outline of the island.',
+}
+/**
+ * The seawall of the hospital, as the photographs of 2009 and 2023 have it from the water: a deep gray cap of concrete, cast in
+ * lengths of about 9 m, over ribs of sheet pile with the dark between them, and on the cap a pale gray rail of pipes from one
+ * square post of concrete to the next. The rail stands where the lidar of 2025 has one; it had none along the site of the
+ * new tower. On the east side the wall itself lies 2 to 4 m behind the outline that all years of the map share, and it is
+ * drawn on that outline, a hand before the plain wall of the island.
+ */
+function seawall(t: Tools, shore: XY[]) {
+  const [cap, face, rib, dark, wet, seam, square, pipe] = ['#b5b0a4', '#a39e92', '#938d80', '#3a3a36', '#5f5b50', '#7b776c', '#bcb8ac', '#c3c7c6']
+  t.part.finish = { ...t.part.finish, [cap]: 'concrete', [face]: 'concrete', [rib]: 'concrete', [square]: 'concrete' }
+  const [top, under, bed] = [0.2, -0.56, tide - 1.1]
+  const [lip, behind, back] = [0.34, -1, 0.14].map((by) => grown(shore, by, true))
+  const railed = (x: number) => x < -184 || (x > -11 && x < 119.4)
+  for (let i = 0; i + 1 < shore.length; i++) {
+    const s = new Side(t, back[i], back[i + 1])
+    // The cap and the wall, a length at a time.
+    const n = Math.max(1, Math.round(s.long / 9.1))
+    const pace = s.long / n
+    const gate = (gateway[0] - s.a[0]) * -s.out[1] + (gateway[1] - s.a[1]) * s.out[0]
+    for (let k = 0; k <= n; k++) {
+      const m = k * pace
+      if (k < n) {
+        const [a, b, c, d, e, g] = [lip, behind, back].flatMap((l) => [between(l[i], l[i + 1], k / n), between(l[i], l[i + 1], (k + 1) / n)])
+        t.quad(cap, [...c, top], [...d, top], [...b, top], [...a, top])
+        t.quad(cap, [...c, 0.02], [...d, 0.02], [...d, top], [...c, top])
+        t.quad(face, [...a, under], [...b, under], [...b, top], [...a, top])
+        t.quad(dark, [...e, under], [...g, under], [...b, under], [...a, under])
+        t.quad(dark, [...e, bed], [...g, bed], [...g, under], [...e, under])
+      }
+      // Two lengths of the cap meet in a dark seam, on its top and down its face.
+      if (k < n || i + 2 === shore.length) {
+        s.pane(seam, m - 0.03, m + 0.03, under, top, 0.215)
+        t.quad(seam, s.at(m - 0.03, top + 0.012, 0.2), s.at(m + 0.03, top + 0.012, 0.2), s.at(m + 0.03, top + 0.012, -1.1), s.at(m - 0.03, top + 0.012, -1.1))
+        if (railed(s.at(m, 0)[0])) s.block(square, m - 0.17, m + 0.17, top, top + 1.2, 0, -0.34), s.pane(square, m - 0.17, m + 0.17, top, top + 1.2, -0.34)
+      }
+      if (k === n || !railed(s.at(m + pace / 2, 0)[0])) continue
+      // Three pipes from post to post on thin uprights, open where the gangway goes down to the float.
+      const open = gate > m && gate < m + pace && Math.hypot(s.at(gate, 0)[0] - gateway[0], s.at(gate, 0)[1] - gateway[1]) < 2
+      for (const [a, b] of open ? [[m + 0.17, gate - 0.75], [gate + 0.75, m + pace - 0.17]] : [[m + 0.17, m + pace - 0.17]]) {
+        for (const z of [0.42, 0.74]) s.pane(pipe, a, b, top + z - 0.022, top + z + 0.022, -0.17)
+        t.rod(pipe, s.at(a, top + 1.05, -0.17), s.at(b, top + 1.05, -0.17), 0.04, 0.04, 4)
+        const u = Math.max(1, Math.round((b - a) / 2))
+        for (let q = open ? 0 : 1; q <= (open ? u : u - 1); q++) s.pane(pipe, a + ((b - a) * q) / u - 0.025, a + ((b - a) * q) / u + 0.025, top, top + 1.05, -0.17)
+      }
+    }
+    // The ribs, down into the water, with the line of the tide on them. The dark between them is the depth of the pile.
+    const ribs = Math.max(1, Math.round(s.long / 1.1))
+    for (let k = 0; k < ribs; k++) {
+      const m = ((k + 0.5) * s.long) / ribs
+      const [l, r] = [m - 0.33, m + 0.33]
+      s.pane(rib, l, r, tide + 0.3, under, 0.16)
+      s.pane(wet, l, r, bed, tide + 0.3, 0.16)
+    }
+  }
+}
 /** The float on the river just north of the garage: a gangway from the seawall down to a platform of gray boards between its piles (aerial of 2023; its height over the water is estimated). */
 function float(t: Tools) {
   const deck = tide + 0.45
@@ -1874,7 +2187,7 @@ function float(t: Tools) {
   }
   // Cleats along both long sides.
   for (const k of [0.2, 0.45, 0.7]) for (const e of [0.18, s.long - 0.18]) t.box('#5b5f60', ...([s.at(e, 0, -long * k)[0], s.at(e, 0, -long * k)[1]] as XY), deck, 0.14, 0.34, 0.12)
-  const [from, to] = line('78.4,-1720.1 85.1,-1723.7')
+  const [from, to] = [gateway, line('85.1,-1723.7')[0]]
   t.quad('#8d8a80', ...([[...from, 0.15], [...to, deck + 0.15]].flatMap(([x, y, z], i) => [0.6, -0.6].map((e) => {
     const g = new Side(t, from, to)
     return g.at(i ? g.long : 0, z, i ? -e : e)
@@ -1884,41 +2197,82 @@ function float(t: Tools) {
 /** The south garage with its four ramps, and the low clinic along its foot. */
 function garageSouth(model: Model, id: number) {
   const t = group(model, 'Garage south • ' + id, id)
-  const top = 20.2
-  const [sw, s, se] = [grid(-13.6, 0), grid(-13.6, 76.5), grid(60.8, 76.5)]
-  openWalls(t, [sw, s, se], [top, top, top], cream)
-  const quad = (color: string, a: [number, number, number], b: [number, number, number], c: [number, number, number], d: [number, number, number]) => t.quad(color, ...([d, c, b, a].map(([e, f, z]): V => [...grid(e, f), z]) as [V, V, V, V]))
-  // The two aisles, level, and four strips between them: the outer two run down to the northeast, the inner two up.
-  quad(paint.deck, [-13.6, 0, top], [0, 0, top], [0, 76.5, top], [-13.6, 76.5, top])
-  quad(paint.deck, [46, 19, 19.6], [61, 19, top], [61, 57, top], [46, 57, 19.6])
-  const ramp = (f0: number, f1: number, e0: number, e1: number, z0: number, z1: number, seed: number, full: number) => {
-    quad(paint.deck, [e0, f0, z0], [e1, f0, z1], [e1, f1, z1], [e0, f1, z0])
-    // Its low walls, from the deck beside it to a curb over its own.
-    for (const f of [f0, f1]) {
-      quad(cream, [e0, f, 19.4], [e1, f, 19.4], [e1, f, z1 + 0.85], [e0, f, z0 + 0.85])
-      quad(paint.kerb, [e0, f, z0 + 0.85], [e1, f, z1 + 0.85], [e1, f + 0.22, z1 + 0.85], [e0, f + 0.22, z0 + 0.85])
-      quad(shaded(cream, -0.1), [e1, f + 0.22, 19.4], [e0, f + 0.22, 19.4], [e0, f + 0.22, z0 + 0.85], [e1, f + 0.22, z1 + 0.85])
+  const top = topDeck
+  const [w0, w1, e1] = [-14.1, 0, 61]
+  const outer: XY[] = [[w0, 2], [w0, 77], [9.5, 77], [e1, 77]]
+  openWalls(t, outer.map(([e, f]) => grid(e, f)), outer.map(() => top), cream)
+  const shaft = ([[-13.8, 37.6], [-8.6, 37.6], [-8.6, 39.4], [-13.8, 39.4]] as XY[]).map((p) => grid(...p))
+  for (const [f0, f1] of [[2, 37.6], [39.4, 77]]) plate(t, paint.deck, w0, f0, w1, f1, top)
+  plate(t, paint.deck, -8.6, 37.6, w1, 39.4, top)
+  well(t, shaft, () => top, paint.white)
+  /**
+   * Four strips lie side by side between the two aisles. Each climbs from one of them, or runs down to it, until a wall across
+   * it, where the way goes on a floor lower: `step` is where that wall stands, `high` the strip on its upper side.
+   */
+  type Strip = { f0: number; f1: number; step: number; high: XY[]; low: XY[] }
+  const strips: Strip[] = [
+    { f0: 2, f1: 20.5, step: 14.6, low: [[0, top], [14.6, 19.6]], high: [[14.6, 22.68], [24, 22.1], [34, 21.95], [61, top]] },
+    { f0: 20.5, f1: 39.4, step: 45.4, low: [[45.4, 19.56], [61, top]], high: [[0, top], [26, 21.95], [34, 22], [45.4, 22.66]] },
+    { f0: 39.4, f1: 58, step: 45.4, low: [[45.4, 19.56], [61, top]], high: [[0, top], [26, 21.95], [34, 22], [45.4, 22.66]] },
+    { f0: 58, f1: 77, step: 9.6, low: [[0, top], [9.6, 19.88]], high: [[9.6, 22.92], [26, 22.02], [33, 21.93], [61, top]] },
+  ]
+  const heights = strips.map(({ step, high, low }) => {
+    const [up, down] = [through(high), through(low)]
+    return (e: number) => ((high[0][0] === step ? e > step : e < step) ? up(e) : down(e))
+  })
+  /** A wall between two strips or at the end of one, a meter over the higher of its two sides. */
+  const dividing = (f: number, from: number, to: number, crest: (e: number) => number) => {
+    const stops = [...new Set([from, to, 9.6, 14.6, 26, 34, 45.4])].filter((e) => e >= from && e <= to).sort((a, b) => a - b)
+    for (let i = 0; i + 1 < stops.length; i++) {
+      const [a, b] = [stops[i], stops[i + 1]]
+      const [za, zb] = [crest(a + 0.01) + 1.05, crest(b - 0.01) + 1.05]
+      const [n, s] = [f - 0.14, f + 0.14]
+      t.quad(cream, placeOn(b, n, 19.4), placeOn(a, n, 19.4), placeOn(a, n, za), placeOn(b, n, zb))
+      t.quad(cream, placeOn(a, s, 19.4), placeOn(b, s, 19.4), placeOn(b, s, zb), placeOn(a, s, za))
+      t.quad(paint.kerb, placeOn(a, n, za), placeOn(a, s, za), placeOn(b, s, zb), placeOn(b, n, zb))
     }
-    // And the wall across its high end, which looks away from the ramp.
-    const [high, h0, h1] = z0 > z1 ? [e0, f1, f0] : [e1, f0, f1]
-    quad(cream, [high, h0, 19.4], [high, h1, 19.4], [high, h1, Math.max(z0, z1) + 0.85], [high, h0, Math.max(z0, z1) + 0.85])
-    const z = along(z0, z1)
-    stalls(t, grid(e0 + 2, f0 + 0.3), grid(e1 - 2, f0 + 0.3), (k) => z(k), { full, seed })
-    stalls(t, grid(e1 - 2, f1 - 0.3), grid(e0 + 2, f1 - 0.3), (k) => z(1 - k), { full: full / 2, seed: seed + 1 })
+    for (const e of [from, to]) t.quad(cream, placeOn(e, f - 0.14, 19.4), placeOn(e, f + 0.14, 19.4), placeOn(e, f + 0.14, crest(e) + 1.05), placeOn(e, f - 0.14, crest(e) + 1.05))
   }
-  quad(paint.deck, [0, 0, top], [11, 0, 19.7], [11, 19, 19.7], [0, 19, top])
-  // The face of the step where the north garage's deck runs on beside it.
-  quad(cream, [0, 0, top - 0.02], [11, 0, 19.68], [11, 0, top], [0, 0, top])
-  quad(paint.deck, [0, 57, top], [11, 57, 19.7], [11, 76, 19.7], [0, 76, top])
-  ramp(0.3, 19, 11, 61, 22.7, top, 41, 0.42)
-  ramp(19, 38, 0, 46, top, 22.2, 43, 0.12)
-  ramp(38, 57, 0, 46, top, 22.2, 45, 0.08)
-  ramp(57, 75.6, 11, 61, 22.6, top, 47, 0.1)
-  stalls(t, grid(-13.3, 74), grid(-13.3, 1), () => top, { full: 0.3, seed: 49 })
-  t.line('#d8b84a', ...grid(-5, 3), ...grid(-5, 73), 0.14, top + 0.02)
-  for (const [e, f, z] of [[30, 19, 21.4], [12, 38, 20.7], [40, 38, 22], [28, 57, 21.3]] as const) lamp(t, grid(e, f), z)
-  tower(t, '-14.8,-1564.8 -10.6,-1560.2 -14,-1557.4 -18.2,-1561.6', 0, 23.9)
-  tower(t, '16.4,-1534.6 12.6,-1530.8 9.8,-1533.6 13.6,-1537.4', top, 23.2)
+  strips.forEach(({ f0, f1, step, high, low }, i) => {
+    for (const run of [high, low]) for (let k = 0; k + 1 < run.length; k++) {
+      const [[a, za], [b, zb]] = [run[k], run[k + 1]]
+      t.quad(paint.deck, placeOn(a, f0, za), placeOn(a, f1, za), placeOn(b, f1, zb), placeOn(b, f0, zb))
+    }
+    // The wall across it looks over the lower side, with a curb to the upper one.
+    const over = heights[i](step + (high[0][0] === step ? 0.02 : -0.02)) + 1.05
+    const back = step + (high[0][0] === step ? 0.28 : -0.28)
+    t.quad(cream, placeOn(step, f0, 19.4), placeOn(step, f1, 19.4), placeOn(step, f1, over), placeOn(step, f0, over))
+    t.quad(shaded(cream, -0.1), placeOn(back, f1, over - 1.2), placeOn(back, f0, over - 1.2), placeOn(back, f0, over), placeOn(back, f1, over))
+    t.quad(paint.kerb, placeOn(step, f0, over), placeOn(step, f1, over), placeOn(back, f1, over), placeOn(back, f0, over))
+  })
+  const [z1, z2, z3, z4] = heights
+  const most = (a: (e: number) => number, b: (e: number) => number) => (e: number) => Math.max(a(e), b(e))
+  dividing(2.1, 0, 60, most(z1, () => top))
+  for (const [f, crest] of [[20.5, most(z1, z2)], [58, most(z3, z4)]] as const) dividing(f, -0.5, 26, crest), dividing(f, 34, 60.6, crest)
+  dividing(39.4, -0.5, 61, z2)
+  // The outer wall rises with the last of them.
+  dividing(76.86, 0, 61, z4)
+  // The rows on both sides of every strip, as the aerial has them. The way through between the strips stays open.
+  const pair = (f0: number, f1: number, z: (e: number) => number, north: [XY, number][], south: [XY, number][], seed: number) => {
+    north.forEach(([[a, b], full], i) => row(t, [a, f0], [b, f0], (e) => z(e), { full, seed: seed + i, deep: 5.5 }))
+    south.forEach(([[a, b], full], i) => row(t, [b, f1], [a, f1], (e) => z(e), { full, seed: seed + 5 + i, deep: 5.2 }))
+  }
+  pair(2.3, 20.3, z1, [[[0.2, 14], 0.4], [[15, 60], 0.3]], [[[-1.9, 14.1], 0.5], [[15.6, 26], 0], [[34.3, 60.2], 0.4]], 41)
+  pair(20.7, 39.2, z2, [[[-1.9, 24.4], 0.1], [[34.7, 45], 0.5], [[46.6, 60.1], 0.6]], [[[-1.9, 45], 0], [[46.6, 60.1], 0.2]], 51)
+  pair(39.6, 57.8, z3, [[[-1.7, 45], 0.12], [[46.8, 60.2], 0.2]], [[[-1.7, 24.4], 0.2], [[34.7, 45], 0], [[46.6, 60.1], 0]], 61)
+  pair(58.2, 76.7, z4, [[[-1.1, 9.4], 0.5], [[11.2, 24.4], 0.1], [[34.7, 60.6], 0.12]], [[[-6.2, 8.9], 0.4], [[10.8, 60.8], 0.12]], 71)
+  // Along the west wall, with two bays closed with yellow lines.
+  for (const [a, b, full] of [[2.4, 20.2, 0.4], [22.4, 33, 0.4], [42.9, 69, 0.28]]) row(t, [w0 + 0.3, b], [w0 + 0.3, a], top, { full, seed: 49 + a, deep: 5.2 })
+  hatched(t, top, -13.6, 20.4, -9.2, 22.2)
+  hatched(t, top, -13.6, 70.6, -9, 73.6)
+  lines(t, top, [[-5.7, 2], [-5.7, 66.4]])
+  lines(t, (e) => z4(e), [[0.1, 68.5], [9.3, 68.5]])
+  arrows(t, top, [-7.4, 4, 0, 1], [-4.1, 4, 0, -1], [-7.1, 42.5, 0, 1], [-3.8, 42.5, 0, -1])
+  for (const [f, z] of [[10, z1], [28.9, z2], [47.6, z3], [66.3, z4]] as const) word(t, (e) => z(e), 'YIELD', 0, f, -1, 0)
+  for (const [f, z] of [[13.4, z1], [32.4, z2], [51, z3], [70, z4]] as const) word(t, (e) => z(e), 'YIELD', 58.7, f, 1, 0)
+  for (const [e, f, z] of [[-0.4, 20.5, z2], [10, 20.5, z2], [20.8, 20.5, z1], [39.2, 20.5, z2], [50, 20.5, z1], [60.5, 20.5, z1], [-0.3, 58, z3], [34.2, 58, z3], [60.6, 58, z4]] as const) lamp(t, grid(e, f), z(e) + 1)
+  tower(t, [[-14, 34.4], [-8.4, 34.4], [-8.4, 37.5], [-14, 37.5]], 0, 23.35)
+  tower(t, [[-14, 73.9], [-8.3, 73.9], [-8.3, 76.8], [-14, 76.8]], top, 23.5)
   // The clinic at its foot: one tall floor, white under a gray roof, with blue awnings over its doors (aerial).
   const clinic = mass(t, { ring: '57.8,-1571.6 29.8,-1545.6 41,-1533.4 68.6,-1559.8', deck: 6.1, top: 6.6, wall: paint.precast, roof: paint.pale, rows: [{ z: 0.9, high: 2.1, wide: 2.2, pace: 3.8, lights: 2 }], sides: { 0: null } })
   const door = new Side(t, clinic[2], clinic[3])
@@ -1952,51 +2306,81 @@ function footbridge(model: Model, id: number) {
 /** What stands over the drives and the terraces: the fan of glass at the drop-off, a flat canopy of glass on the other side of the south wing, the white frame between the fan and the wing, and the glass roof on the terrace of the south wings. */
 function dropOff(model: Model, id: number) {
   const t = group(model, 'Drop-off canopies • ' + id, id)
-  const [glassy, white] = ['#7fa3ae', '#e4e4de']
-  const c: XY = [-107.5, 1706.8]
-  const [r0, r1, n] = [14.6, 24.6, 9]
-  const p = (r: number, a: number, z: number): V => [c[0] + r * Math.cos(a), c[1] + r * Math.sin(a), z]
-  // Nine blades from the wall of the wing round to the walk, each on two ribs, and gaps between them that show the bars.
-  const [from, each] = [0.02, 0.166]
-  for (let i = 0; i < n; i++) {
-    const [a, b] = [from + i * each + 0.014, from + (i + 1) * each - 0.014]
-    t.quad(glassy, p(r0, a, 6.5), p(r1, a, 6), p(r1, b, 6), p(r0, b, 6.5))
-    t.quad(glassy, p(r0, b, 6.46), p(r1, b, 5.96), p(r1, a, 5.96), p(r0, a, 6.46))
-    for (const k of [a, b]) t.rod(white, p(r0, k, 6.55), p(r1 + 2.2, k, 5.98), 0.06, 0.06, 4)
-    for (const r of [17, 19.5, 22]) t.rod(white, p(r, a, 6.42 - (r - r0) * 0.05), p(r, b, 6.42 - (r - r0) * 0.05), 0.04, 0.04, 4)
-    t.rod(white, p(r1 - 3.4, a, 5.9), p(r1 - 3.4, b + 0.028, 5.9), 0.14, 0.14, 6)
-    if (i % 2 === 0) t.rod(white, p(r1 - 3.4, a, 0), p(r1 - 3.4, a, 5.9), 0.16, 0.16, 7)
-    // The outer end of every blade is a white plate.
-    t.quad('#dcdad2', p(r1, a, 6.02), p(r1 + 2.2, a, 5.94), p(r1 + 2.2, b, 5.94), p(r1, b, 6.02))
+  const [white, lead, plate] = ['#e4e4de', '#b3b9b0', '#cfccc1']
+  /** Glass between four corners, two at the wall or the drive and two at the far end, in a grid of thin bars. */
+  const sheet = (q: [V, V, V, V], across: number, down: number, bars = lead, rim = white) => {
+    const mix = (a: V, b: V, k: number): V => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k]
+    t.quad(paint.pane, q[0], q[1], q[2], q[3])
+    t.quad(shaded(paint.pane, -0.12), ...([q[3], q[2], q[1], q[0]].map(([x, y, z]): V => [x, y, z - 0.05]) as [V, V, V, V]))
+    for (let i = 0; i <= across; i++) strip(t, i % across ? bars : rim, mix(q[0], q[1], i / across), mix(q[3], q[2], i / across), i % across ? 0.06 : 0.1)
+    for (let i = 0; i <= down; i++) strip(t, i % down ? bars : rim, mix(q[0], q[3], i / down), mix(q[1], q[2], i / down), i % down ? 0.06 : 0.1)
   }
-  t.rod(white, p(r1 - 3.4, from + n * each, 0), p(r1 - 3.4, from + n * each, 5.9), 0.16, 0.16, 7)
-  /** A flat roof of glass on a frame: four corners with their heights, bars both ways and posts at the corners. */
-  const sheet = (color: string, q: [V, V, V, V], across: number, down: number) => {
-    t.quad(color, q[0], q[1], q[2], q[3])
-    t.quad(color, ...([q[3], q[2], q[1], q[0]].map(([x, y, z]): V => [x, y, z - 0.05]) as [V, V, V, V]))
-    const mix = (a: V, b: V, k: number): V => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k + 0.03]
-    for (let i = 0; i <= across; i++) t.rod(white, mix(q[0], q[1], i / across), mix(q[3], q[2], i / across), 0.05, 0.05, 4)
-    for (let i = 0; i <= down; i++) t.rod(white, mix(q[0], q[3], i / down), mix(q[1], q[2], i / down), 0.05, 0.05, 4)
-    for (const [x, y, z] of q) t.rod(white, [x, y, 0], [x, y, z - 0.05], 0.13, 0.13, 7)
+  const at = (s: string, z: number[]) => line(s).map((p, i): V => [...p, z[i % z.length]])
+  /**
+   * The fan over the drive: seven blades of glass from the wing round to the walk, each with a solid pale slab at its outer
+   * end, a lower slab between every two of those, and a ladder of bars in the gaps between the blades (aerial, lidar).
+   */
+  const blades = [
+    '-107.2,-1722.5 -104.3,-1721.6 -102.2,-1728 -105.3,-1728.7', '-103.8,-1721.5 -101.5,-1720.1 -98.4,-1725.9 -101.3,-1727.3',
+    '-101.2,-1719.8 -99,-1718.1 -94.8,-1723.4 -96.8,-1725', '-98.7,-1717.7 -96.7,-1715.6 -92,-1720.1 -93.7,-1722.2',
+    '-96.5,-1715.4 -94.9,-1713 -89.6,-1716.5 -90.9,-1719', '-94.8,-1712.9 -93.6,-1710 -87.9,-1712.4 -88.8,-1715.2',
+    '-93.8,-1709.7 -93.3,-1706.8 -86.8,-1708.2 -87.3,-1711',
+  ].map((s) => at(s, [6.8, 6.8, 6.3, 6.3]) as [V, V, V, V])
+  const past = (a: V, b: V, by: number, z: number): V => {
+    const long = Math.hypot(b[0] - a[0], b[1] - a[1])
+    return [b[0] + ((b[0] - a[0]) / long) * by, b[1] + ((b[1] - a[1]) / long) * by, z]
   }
-  sheet(glassy, [[-147.4, 1733.6, 5.9], [-144.8, 1727.2, 6.8], [-138.2, 1726.8, 6.8], [-138.2, 1735, 6.15]], 4, 5)
-  sheet('#86a29c', [[-42.4, 1728.4, 5.1], [-33.4, 1720.7, 5.1], [-30.6, 1723.9, 5.1], [-39.8, 1731, 5.1]], 7, 2)
-  // The white frame between the fan and the wing has no roof: two long bars and seven across.
+  for (const [i, q] of blades.entries()) {
+    sheet(q, 3, 8)
+    const flat = (list: V[]) => list.map(([x, y]): XY => [x, y])
+    t.slab(plate, flat([past(q[0], q[3], 0.05, 0), past(q[1], q[2], 0.05, 0), past(q[1], q[2], 3.4, 0), past(q[0], q[3], 3.4, 0)]), 5.7, 6.1)
+    const next = blades[i + 1]
+    if (!next) continue
+    for (let k = 1; k <= 6; k++) {
+      const [a, b] = [[q[1], q[2]], [next[0], next[3]]].map(([m, n]): V => [m[0] + ((n[0] - m[0]) * k) / 7, m[1] + ((n[1] - m[1]) * k) / 7, m[2] + ((n[2] - m[2]) * k) / 7])
+      strip(t, white, a, b, 0.09)
+    }
+    t.slab(shaded(plate, -0.12), flat([past(q[1], q[2], -0.7, 0), past(q[1], q[2], 2.6, 0), past(next[0], next[3], 2.6, 0), past(next[0], next[3], -0.7, 0)].reverse()), 4.9, 5.2)
+    // A post stands in every second gap, under the bar that carries the blades.
+    if (i % 2 === 0) t.rod(white, [...between(flat([q[2]])[0], flat([next[3]])[0], 0.5), 0], [...between(flat([q[2]])[0], flat([next[3]])[0], 0.5), 6.2], 0.16, 0.16, 7)
+    t.rod(white, [q[3][0], q[3][1], 6.1], [next[3][0], next[3][1], 6.1], 0.1, 0.1, 5)
+  }
+  for (const [x, y] of [blades[6][1], blades[6][2], blades[0][3]]) t.rod(white, [x, y, 0], [x, y, 6.2], 0.16, 0.16, 7)
+  // On the other side of the wing: two blades with a ladder between them, and posts at the corners.
+  const pair = ['-145,-1733.4 -142.3,-1733.9 -141,-1726.6 -143.7,-1725.9', '-140.5,-1734.1 -137.5,-1734.3 -137.9,-1726.3 -140.6,-1726.6'].map((s) => at(s, [6.45, 6.45, 7.05, 7.05]) as [V, V, V, V])
+  for (const q of pair) {
+    sheet(q, 3, 8)
+    for (const [x, y, z] of q) t.rod(white, [x, y, 0], [x, y, z - 0.05], 0.12, 0.12, 7)
+  }
+  for (let k = 0; k <= 6; k++) {
+    const [a, b] = [[pair[0][1], pair[0][2]], [pair[1][0], pair[1][3]]].map(([m, n]): V => [m[0] + ((n[0] - m[0]) * k) / 6, m[1] + ((n[1] - m[1]) * k) / 6, m[2] + ((n[2] - m[2]) * k) / 6])
+    strip(t, white, a, b, 0.09)
+  }
+  // The roof over the terrace beside the south wings: one plain sheet with hardly a bar to be seen, and tan gutters at both ends.
+  const terrace = at('-42.4,-1728.3 -33.4,-1720.8 -30.7,-1723.9 -39.9,-1731.1', [5.25]) as [V, V, V, V]
+  sheet(terrace, 7, 2, shaded(paint.pane, 0.1), shaded(paint.pane, 0.16))
+  for (const [p, q] of [[terrace[0], terrace[3]], [terrace[1], terrace[2]]]) strip(t, '#8a8172', p, q, 0.34, 0.05)
+  for (const [x, y, z] of terrace) t.rod(white, [x, y, 0], [x, y, z - 0.05], 0.13, 0.13, 7)
+  // Between the fan and the wing a low roof of dull panels runs along the wall under white bars, and a solid one goes on from it (lidar; the bars are on the aerial).
+  const [l, r]: V[][] = [at('-107.6,-1726.4 -106.1,-1737', [5]), at('-104.4,-1728.4 -101.9,-1737', [5])]
+  t.quad('#8f918a', l[0], r[0], r[1], l[1])
+  t.quad(paint.soffit, ...([l[1], r[1], r[0], l[0]].map(([x, y, z]): V => [x, y, z - 0.06]) as [V, V, V, V]))
   const bar = (a: V, b: V, r = 0.1) => t.rod(white, a, b, r, r, 4)
-  for (const [q, r] of [[[-107.2, 1740, 6], [-107.2, 1731.4, 6]], [[-102.2, 1741, 6], [-103.2, 1731.4, 6]]] as [V, V][]) {
-    bar(q, r)
-    for (const [x, y] of [q, r]) t.rod(white, [x, y, 0], [x, y, 6], 0.13, 0.13, 7)
+  for (const [a, b] of [l, r]) {
+    bar([a[0], a[1], 5.1], [b[0], b[1], 5.1])
+    for (const [x, y] of [a, b]) t.rod(white, [x, y, 0], [x, y, 5.1], 0.13, 0.13, 7)
   }
-  for (let i = 0; i < 7; i++) bar([-107.2, 1740 - i * 1.43, 6.08], [-102.2 - i * 0.17, 1741 - i * 1.6, 6.08], 0.07)
+  for (let i = 0; i <= 6; i++) bar([...between([l[0][0], l[0][1]], [l[1][0], l[1][1]], i / 6), 5.15], [...between([r[0][0], r[0][1]], [r[1][0], r[1][1]], i / 6), 5.15], 0.07)
+  t.slab(plate, line('-106,-1737.1 -101.9,-1737.1 -100.2,-1742 -105.4,-1742.2'), 5.35, 5.7)
   // Bare frames for shade, bars that cross over posts: one on the terrace by the low building, one in the garden west of the south tower.
   for (const [h, ...bars] of [[4.7, [-46.5, 1694.5, -40.4, 1701.2], [-44.6, 1702.6, -40.6, 1693.8]], [5.1, [-173.2, 1671.6, -159.6, 1675.6], [-170.6, 1677.4, -163.4, 1667.8]]] as [number, ...[number, number, number, number][]][])
     for (const [x0, y0, x1, y1] of bars) {
       bar([x0, y0, h], [x1, y1, h], 0.12)
       for (const [x, y] of [[x0, y0], [x1, y1]]) t.rod(white, [x, y, 0], [x, y, h], 0.12, 0.12, 7)
     }
-  t.part.finish = { ...finish, [glassy]: 'glass', '#86a29c': 'glass' }
 }
 function shed(model: Model, id: number) {
+  seawall(group(model, 'Seawall • ' + id, id, wallSeen), westShore)
   const t = group(model, 'Tank shed • ' + id, id)
   mass(t, { ring: '-107.6,-1889.3 -111.5,-1889.8 -110.8,-1895.3 -107.1,-1894.8', deck: 4.4, top: 4.65, wall: paint.pier, rows: [{ z: 0.1, high: 2.4, wide: 1.6, pace: 3, made: 'louver' }] })
 }
@@ -2022,8 +2406,12 @@ const [plaza, storey, over, southeast] = [7.8, 4.4, 12, [-56, 1880] as XY]
 export const tanejaTop = plaza + storey * over
 /** A place in the tower: along its grid to the east and across it to the north, from the column at its southeast corner. */
 const inTower = (u: number, v: number): XY => [southeast[0] + u * 0.9864 + v * 0.1644, southeast[1] - u * 0.1644 + v * 0.9864]
-/** Its outline. The southwest corner is left out: a tank shed stood there in 2025, and no column. */
-const plan: XY[] = [[-39, -1.4], [10.6, -1.4], [10.6, 50.6], [-66, 50.6], [-66, 7.6], [-39, 7.6]]
+/**
+ * Its outline. The southwest corner is left out: a tank shed stood there in 2025, and no column. The northeast corner is cut
+ * off along the river, 5 m behind the seawall: the last column of 2025 before the river stands 15 m short of it, so how the
+ * building ends there is estimated, and a square corner would leave no ground between it and the water.
+ */
+const plan: XY[] = [[-39, -1.4], [10.6, -1.4], [10.6, 44.7], [3.4, 50.6], [-66, 50.6], [-66, 7.6], [-39, 7.6]]
 export const tanejaRing = plan.map(([u, v]) => inTower(u, v))
 /** Its two cores of concrete, for the stairs and the lifts: a corner in the grid, and their size. */
 const cores: [u: number, v: number, wide: number, deep: number][] = [[-44, 22, 9, 12], [-12, 24, 12, 9]]
@@ -2031,7 +2419,7 @@ const cores: [u: number, v: number, wide: number, deep: number][] = [[-44, 22, 9
  * How many floors of each bay are glazed, along each side of the outline: the glaziers work round the building, ahead on the
  * river side and behind where the hoist runs up the west side, so the edge of the glass goes up and down from bay to bay.
  */
-const glazed = [[7, 8, 8, 9, 9], [9, 9, 8, 9, 8, 8], [8, 7, 8, 7, 7, 6, 6, 5], [5, 4, 0, 0, 5], [5, 6, 6], [6]]
+const glazed = [[7, 8, 8, 9, 9], [9, 9, 8, 9, 8], [8], [8, 7, 8, 7, 7, 6, 6, 5], [5, 4, 0, 0, 5], [5, 6, 6], [6]]
 function taneja(model: Model, id: number) {
   const t = group(model, 'Taneja Tower, being built • ' + id, id, { source: 'USGS lidar, FL Hillsborough Pinellas B24', date: '2026', confidence: 'estimated', basis: 'Columns, their grid and the crane masts as measured in January 2025. Thirteen floors and the topping out of April 2026 are on record. Its height, about 61 m, its east edge, its glass and how far it has come, the cores, the hoist, the fence and what stands in the yard are estimated.' })
   // It opens in 2028: no window of it is lit before.
@@ -2041,8 +2429,8 @@ function taneja(model: Model, id: number) {
   t.part.finish = { ...finish, [earth]: 'sand', [frame]: 'concrete', [edge]: 'concrete', [raw]: 'concrete', [spandrel]: 'glass', [mullion]: 'metal', '#b0884f': 'wood', '#6f858b': 'glass', '#dcd8cd': 'metal', '#b5533f': 'metal' }
   const made = line('-160.6,-1887.6 -167.4,-1899.4 -155.8,-1912 -146.8,-1924.4 -137.8,-1931.4 -127.8,-1943.8 -118.8,-1950.4 -106.9,-1965 -96,-1970.8 -84.2,-1970.4 -72.4,-1963.6 -61.4,-1953.6 -52.4,-1941.6 -41.4,-1930.6 -34.4,-1920.8 -30.2,-1911.8 -29,-1890.2 -30.4,-1876 -55,-1881 -99,-1887 -123,-1889')
   const pad = turnOf(made) > 0 ? made : [...made].reverse()
-  hoop(t, shaded(earth, -0.05), pad, 0.07, grown(pad, -3.2), 0.6)
-  level(t, earth, grown(pad, -3.2), 0.6)
+  hoop(t, shaded(earth, -0.05), pad, 0.07, grown(pad, -1.2), 0.6)
+  level(t, earth, grown(pad, -1.2), 0.6)
   const ring = turnOf(tanejaRing) > 0 ? tanejaRing : [...tanejaRing].reverse()
   level(t, raw, grown(ring, 0.6), 0.64)
   const at = (k: number) => (k ? plaza + storey * (k - 1) : 0.62)
@@ -2106,7 +2494,7 @@ function taneja(model: Model, id: number) {
     for (const [i, a] of core.entries()) for (let k = 0; k < 7; k++) t.rod('#8a5f45', [...between(a, core[(i + 1) % 4], (k + 0.5) / 7), tanejaTop + 4.8], [...between(a, core[(i + 1) % 4], (k + 0.5) / 7), tanejaTop + 5.7], 0.05, 0.05, 3)
   }
   onRoof(t, ring)
-  hoist(t, sides[3].s)
+  hoist(t, sides[4].s)
   // What waits on the open floors near the edge: bundles of studs, boards, crates.
   for (const [k, u, v, long, kind] of [[8, -20, 45.4, 3, 0], [9, -34, 46.4, 3.6, 1], [10, -50, 44.4, 3, 2], [11, -12, 46, 3.6, 0], [12, -42, 46, 3, 1], [9, 5.6, 14, 3, 2], [10, 6, 30, 3.6, 0], [11, 5.4, 40, 3, 1], [12, 6, 8, 3, 2], [7, -60, 14, 3, 0], [8, -61, 41, 3.6, 1], [10, -60.6, 20, 3, 0], [11, -61, 42, 3, 2], [9, -14, 3, 3.6, 1], [10, 2, 3.4, 3, 0], [12, -26, 3.2, 3, 0]] as const) pile(t, inTower(u, v), at(k - 1), long, kind, u > 0 || u < -58 ? 90 : 0)
   yard(t, pad)
@@ -2192,9 +2580,11 @@ function pile(t: Tools, [x, y]: XY, z: number, long: number, kind: 0 | 1 | 2, tu
 function yard(t: Tools, pad: XY[]) {
   const z = 0.6
   const q = inTower
-  // The fence stands on the edge of the made ground, bulging round the foot of the eastern crane, and is closed with green netting.
+  // The fence stands on the edge of the made ground, bulging round the foot of the eastern crane and along the south side,
+  // where the frame has come out over that edge, and is closed with green netting.
   const [net, tube] = ['#6d7f70', '#b4b8b4']
-  const fence = grown(pad, -2.4).flatMap((p): XY[] => (Math.abs(p[0] + 31.6) < 3 && Math.abs(p[1] - 1890) < 4 ? [[-22.6, 1894], [-22.6, 1905.6]] : [p]))
+  const fence = grown(pad, -1.3).flatMap((p): XY[] =>
+    Math.abs(p[0] + 31.6) < 3 && Math.abs(p[1] - 1890) < 4 ? [[-22.6, 1894], [-22.6, 1905.6]] : Math.abs(p[0] + 54.8) < 2 && Math.abs(p[1] - 1882.3) < 2 ? [[-96.4, 1883.2], [-45, 1874.9]] : [p])
   const gate: XY = [-146, 1890.6]
   for (const [i, a] of fence.entries()) {
     const b = fence[(i + 1) % fence.length]
@@ -2323,6 +2713,8 @@ function crane(t: Tools, [x, y]: XY, high: number, way: number) {
   const [e, n] = [Math.cos(way), Math.sin(way)]
   const p = (m: number, side: number, z: number): V => [x + e * m - n * side, y + n * m + e * side, z]
   const [jib, tail] = [46, -15]
+  // A red light at the head and at both ends of the jib.
+  for (const at of [p(0, 0, high + 7.3), p(jib, 0, high + 1.6), p(tail, 0, high + 0.6)]) light(alight.cranes, { at: t.point(...at), size: 1.7 })
   // The jib is a beam of three pipes with lacing between them, held by two ties from the head.
   for (const side of [-0.7, 0.7]) t.rod(yellow, p(tail, side, high), p(jib, side, high), 0.09, 0.09, 3)
   t.rod(yellow, p(1.5, 0, high + 1.4), p(jib, 0, high + 1.1), 0.09, 0.09, 3)

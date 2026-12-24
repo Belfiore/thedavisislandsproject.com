@@ -9,7 +9,7 @@ import { present } from '../src/content/village'
 import { local } from '../src/atlas/geo'
 // The table of models comes first: hospital.ts takes helpers from files that read the table.
 import { drawn } from '../src/atlas/street/models'
-import { models, paint, tanejaTop } from '../src/atlas/street/hospital'
+import { models, paint, tanejaRing, tanejaTop } from '../src/atlas/street/hospital'
 import { dress, helipads, island } from '../src/atlas/street/surround'
 import { finishOf, type Face, type Model } from '../src/atlas/street/parts'
 
@@ -102,8 +102,8 @@ test('nothing but masts, rails and lamps rises over the highest that was measure
   assert.ok(top(faces('city-322748')) < 38.6 && top(faces('city-224428')) < 37.8)
   // The mast on the center block is the highest thing of all: its last returns are 75 m up, six floors over the brick.
   assert.ok(Math.abs(top(faces(complex)) - 75) < 0.5)
-  // Only the float at the seawall goes lower than the ground, and it lies in the water, off the shore.
-  const low = every.filter((f) => corners(f).some((p) => p[1] < lawn - 0.01))
+  // Only the seawall, and the float beside it, go lower than the ground. The float lies in the water, off the shore.
+  const low = Object.values(campus).flat().filter((p) => !p.name.startsWith('Seawall')).flatMap((p) => p.faces).filter((f) => corners(f).some((p) => p[1] < lawn - 0.01))
   assert.ok(low.length > 20 && low.every((f) => corners(f).every(([x, , z]) => x > 74 && x < 92 && z > -1735 && z < -1710)), 'something hangs under the ground')
 })
 
@@ -111,7 +111,7 @@ test('the walls stand on the outlines of the City, or on those of their neighbor
   // The City drew these from the air, up to a few metres off the walls the lidar has, and left out the docks, the canopies
   // and the east end of the building of 1927.
   const rings = Object.keys(models).filter((id) => id !== 'city-411945').map((id) => find(id).ring.map((p) => local(p as XY) as XY))
-  const places = Object.keys(campus).filter((id) => id !== 'city-411945' && !id.startsWith('out--')).flatMap((id) => faces(id).flatMap((f) => corners(f)))
+  const places = Object.keys(campus).filter((id) => id !== 'city-411945' && !id.startsWith('out--')).flatMap((id) => campus[id].filter((p) => !p.name.startsWith('Seawall')).flatMap((p) => p.faces).flatMap((f) => corners(f)))
   const far = places.map(([x, , z]) => Math.min(...rings.map((ring) => off([x, z], ring))))
   const out = far.filter((d) => d > 3).length
   assert.ok(out < places.length * 0.09, `${out} of ${places.length} corners stand off every outline`)
@@ -214,11 +214,105 @@ test('the tower that is being built says so: estimated, its glass ending at a di
 })
 
 test('the drop-off has its fan of glass on the east side of the south wing', () => {
+  // Seven panels in the gray-green of the aerial and not in the blue of a window.
   const canopy = campus['out--93--1722'][0]
-  const blades = canopy.faces.filter(([c]) => finishOf(canopy, c) === 'glass').map(corners).filter((c) => c.every(([x, , z]) => Math.abs(Math.hypot(x + 107.5, z + 1706.8) - 19.6) < 5.2))
-  assert.equal(blades.length, 18)
+  const blades = canopy.faces.filter(([c]) => c === paint.pane).map(corners).filter((c) => c.every(([x, , z]) => Math.abs(Math.hypot(x + 107.5, z + 1706.8) - 18) < 4.6))
+  assert.equal(blades.length, 7)
+  assert.notEqual(finishOf(canopy, paint.pane), 'glass')
   // It opens to the northeast, away from the wing, about six metres up.
-  for (const c of blades) assert.ok(c.every(([x, y, z]) => x > -108 && z < -1706 && y - lawn > 5.8 && y - lawn < 6.7))
+  for (const c of blades) assert.ok(c.every(([x, y, z]) => x > -108 && z < -1706 && y - lawn > 5.8 && y - lawn < 7.1))
+})
+
+test('the courts of the pavilion have the blue glass of its front, and the house on the north Y wing is white', () => {
+  const [pavilion, wing] = [part('West pavilion'), part('Y wing')]
+  // The walls of the two courts, between the roofs round them, look at one another across 10 m and more.
+  const court = pavilion.faces.filter((f) => finishOf(pavilion, f[0]) === 'glass' && corners(f).every(([x, , z]) => x > -219 && x < -196 && z > -1822 && z < -1772))
+  assert.ok(court.length > 100, `${court.length} panes`)
+  const front = new Set(pavilion.faces.filter((f) => finishOf(pavilion, f[0]) === 'glass' && corners(f).every(([x]) => x < -240)).map(([c]) => c))
+  assert.ok(court.every(([c]) => front.has(c)), 'another glass in the courts')
+  // No brick stands over the roof of the wing beside the white shaft, 34 m up and more.
+  const high = wing.faces.filter((f) => corners(f).every((p) => p[1] - lawn > 34) && corners(f).every(([, , z]) => z < -1806))
+  assert.ok(high.length > 4 && high.every(([c]) => finishOf(wing, c) !== 'brick'))
+})
+
+test('the cooling towers stand in one row on two casings, and none of them touches the next', () => {
+  const plant = campus['city-224428'].find((p) => p.name.startsWith('Central plant'))!
+  // The stacks of the seven fans, by where they lie along the row and across it.
+  const [a, b]: XY[] = [[12.45, -1809.05], [22.97, -1787.55]]
+  const long = Math.hypot(b[0] - a[0], b[1] - a[1])
+  const [ux, uz] = [(b[0] - a[0]) / long, (b[1] - a[1]) / long]
+  const spans = plant.faces.filter(([c]) => c === '#d3cdba').map(corners).map((c) => c.map(([x, , z]) => [(x - a[0]) * ux + (z - a[1]) * uz, (z - a[1]) * ux - (x - a[0]) * uz])).filter((c) => c.every(([, across]) => Math.abs(across) < 4))
+  assert.ok(spans.length > 60)
+  assert.ok(spans.every((c) => c.every(([, across]) => Math.abs(across) < 2)), 'a fan stands out of the row')
+  const runs: XY[] = []
+  for (const [lo, hi] of spans.map((c): XY => [Math.min(...c.map((p) => p[0])), Math.max(...c.map((p) => p[0]))]).sort((p, q) => p[0] - q[0])) {
+    const last = runs.at(-1)
+    if (last && lo <= last[1] + 0.001) last[1] = Math.max(last[1], hi)
+    else runs.push([lo, hi])
+  }
+  assert.equal(runs.length, 7, 'two fans run into each other')
+  const wide = runs.map(([lo, hi]) => hi - lo)
+  assert.ok(Math.max(...wide) - Math.min(...wide) < 0.1, 'the fans are not of one size')
+})
+
+test('the seawall follows the shore, with ribs, posts and a pale rail over it', () => {
+  const walls = Object.values(campus).flat().filter((p) => p.name.startsWith('Seawall'))
+  assert.equal(walls.length, 2)
+  const shore: XY[] = [[127.5, -1625], [40.6, -1805.8], [6.8, -1878.9], [-41.8, -1934.1], [-62.6, -1958], [-71.8, -1967.6], [-78.4, -1971.1], [-86, -1973.5], [-94.4, -1973.4], [-101.7, -1971.9], [-109.9, -1968.4], [-115.9, -1963.6], [-162, -1912.7], [-211.6, -1859.8], [-223.4, -1845.9], [-310.2, -1754.7], [-323.9, -1740.3]]
+  const near = (p: XY) => Math.min(...shore.slice(1).map((b, i) => away(p, shore[i], b)))
+  const all = walls.flatMap((p) => p.faces.flatMap(corners))
+  assert.ok(all.every(([x, , z]) => near([x, z]) < 1.2), 'a piece of it stands off the shore')
+  // From under the water to the height of a rail, and no black iron in it.
+  assert.ok(Math.min(...all.map((p) => p[1])) < -1.2 && Math.max(...all.map((p) => p[1])) - lawn < 1.5)
+  assert.ok(walls.every((p) => p.faces.filter((f) => corners(f).every((q) => q[1] - lawn > 0.4)).every(([c]) => parseInt(c.slice(1, 3), 16) > 160)), 'a dark rail')
+  // The map builds its models in squares of 400 m, so each half has to stay in the square of its building.
+  for (const p of walls) {
+    const xs = p.faces.flatMap(corners).map(([x]) => x)
+    assert.ok(Math.min(...xs) > -1 || Math.max(...xs) < 1, 'it reaches over into the next square')
+  }
+  // The rails the lidar found are left out of the ground, for they are drawn here.
+  const gone = here.grounds.misread.map((row) => row.id)
+  for (const id of ['bar-550--17711', 'bar--2465--18209', 'bar-160--18470']) assert.ok(gone.includes(id), id)
+})
+
+test('the new tower stands behind the seawall, inside its fence', () => {
+  const [a, b]: XY[] = [[6.8, -1878.9], [-41.8, -1934.1]]
+  // On the land side of the shore, and 4 m from it at the least.
+  for (const [x, y] of tanejaRing) {
+    const side = ((x - a[0]) * (b[1] - a[1]) - (-y - a[1]) * (b[0] - a[0])) / Math.hypot(b[0] - a[0], b[1] - a[1])
+    assert.ok(Math.abs(side) > 4 && away([x, -y], a, b) > 4, `a corner stands ${away([x, -y], a, b).toFixed(1)} m from the water`)
+  }
+  const net = faces('city-411945').filter(([c]) => c === '#6d7f70').flatMap(corners)
+  assert.ok(net.length > 40)
+  const ring = tanejaRing.map(([x, y]): XY => [x, -y])
+  const under = net.filter(([x, , z]) => off([x, z], ring) < 0.8).map(([x, , z]) => `${x.toFixed(1)}, ${z.toFixed(1)}: ${off([x, z], ring).toFixed(1)}`)
+  assert.deepEqual([...new Set(under)], [], 'the fence runs under the building')
+  // What the data say of its outline is what is drawn.
+  const said = here.roofs.buildings['city-411945'].faces[0].ring.map((p) => local(p as XY) as XY)
+  assert.equal(said.length, ring.length)
+  for (const p of said) assert.ok(ring.some((q) => Math.hypot(p[0] - q[0], p[1] - q[1]) < 0.3))
+})
+
+test('the top decks of the garages are marked all over, as the aerial has them', () => {
+  const paintOn = (id: string, color: string) => faces(id).filter(([c]) => c === color).map(corners)
+  const stalls = ['city-352625', 'city-778346', 'city-44302'].flatMap((id) => paintOn(id, '#efede5'))
+  const lanes = ['city-352625', 'city-778346', 'city-44302'].flatMap((id) => paintOn(id, '#d8b84a'))
+  assert.ok(stalls.length > 560 && lanes.length > 250, `${stalls.length} strokes, ${lanes.length} in yellow`)
+  // They lie on a deck: never under it, and never more than a hand over it.
+  const every = ['city-352625', 'city-778346', 'city-44302'].flatMap(faces).filter(([c]) => c === paint.deck)
+  let floating = 0
+  for (const c of [...stalls, ...lanes]) {
+    const mid = [0, 1, 2].map((k) => c.reduce((n, p) => n + p[k], 0) / c.length)
+    const at = over(every, mid[0], mid[2]) + lawn
+    if (Math.abs(mid[1] - at) > 0.12) floating++
+  }
+  assert.equal(floating, 0, `${floating} strokes hang over a deck or lie under it`)
+  // No quarter of the three decks is bare: a square of 14 m on them always has some paint in it.
+  const spots = [...stalls, ...lanes].map((c): XY => [c.reduce((n, p) => n + p[0], 0) / c.length, c.reduce((n, p) => n + p[2], 0) / c.length])
+  for (const [x, z] of [[-50, -1625], [-30, -1610], [0, -1640], [-20, -1575], [10, -1590], [40, -1600], [60, -1660], [85, -1665], [60, -1625], [90, -1640], [20, -1565], [45, -1570]] as XY[]) {
+    if (over(every, x, z) < 15) continue
+    assert.ok(spots.some((p) => Math.abs(p[0] - x) < 7 && Math.abs(p[1] - z) < 7), `the deck is bare at ${x}, ${z}`)
+  }
 })
 
 test('the campus is drawn for today only', () => {
