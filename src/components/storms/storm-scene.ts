@@ -460,7 +460,10 @@ export function start(
   const docks = marina(atlas, shore)
   const shoreside = waterfront(atlas)
   const around = surroundMesh()
-  const isle = islandMesh(assets.island)
+  // Patches of 100 m, as the map draws them: a close view sends the card only what it shows.
+  // A machine drawing on the processor keeps the measured roofs and leaves out the windows and doors,
+  // which a storm view cannot tell apart and which made a close chapter take a minute to settle.
+  const isle = islandMesh(assets.island, true, !software)
   const trees = flora(grove(assets.trees))
   town.add(greenery.group, docks.group, shoreside.ground, shoreside.paint, around.group, isle.group, trees.group)
   scene.add(terrain, town)
@@ -1687,7 +1690,8 @@ export function start(
     if (roofsWaiting) {
       // Built squares are kept, so the leak check sees a count that stands still once every
       // square a tour shows has been drawn, rather than squares let go and built again.
-      roofsWaiting = isle.detail(close, target, span, false, true)
+      // On the processor a frame already costs more than a square, so every square the view wants is built at once.
+      roofsWaiting = isle.detail(close, target, span, software, true)
       if (adopt()) changed = true
       // A square built while the camera is already leaving is hidden again before it is drawn.
       // Two frames with every built square shown upload those geometries now, not on a later visit.
@@ -1699,6 +1703,9 @@ export function start(
       if (around.detail(housed, leafy, target, span, air)) changed = true
       uploadFrames--
     }
+    // Fine triangles that are less than a pixel wide are left out, as the map already does.
+    const sharp = u.uScale.value / Math.max(1, pose.distance)
+    for (const patch of isle.patches) if (patch.userData.thin?.(sharp)) changed = true
     if (changed) probe?.detail()
     probe?.end('detail')
     probe?.begin('shadow')

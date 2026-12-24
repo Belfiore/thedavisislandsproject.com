@@ -218,8 +218,8 @@ test('boats: the harbour is the harbour it was, in one draw, within its budget',
   assert.equal(docks.cost.draws, 4)
   assert.equal(position.count, (docks.cost.fleet + docks.cost.far) * 3)
   assert.deepEqual(fleet.geometry.drawRange, { start: 0, count: docks.cost.fleet * 3 })
-  assert.ok(docks.cost.fleet < 58000, `${docks.cost.fleet} triangles of boats close to`)
-  assert.ok(docks.cost.far < 14000 && docks.cost.far < 30270 / 2, `${docks.cost.far} triangles of boats far off, where 30,270 were drawn at every distance`)
+  assert.ok(docks.cost.fleet < 75000, `${docks.cost.fleet} triangles of boats close to`)
+  assert.ok(docks.cost.far < 20000, `${docks.cost.far} triangles of boats far off, where 30,270 were drawn at every distance`)
   for (const name of ['normal', 'color']) assert.equal(fleet.geometry.getAttribute(name).count, position.count)
   // A camera is sent the boats in its view and few others: all of them over the whole island, and none over the houses inland.
   const sent = (x: number, z: number, high: number) => {

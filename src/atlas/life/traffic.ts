@@ -103,8 +103,8 @@ export const rates = {
   bridge: { every: 2.2 * SECOND, full: 0.7 },
   local: { every: 6 * SECOND, full: 0.55 },
   cart: { every: 9 * SECOND, full: 0.85 },
-  foot: { every: 2.5 * SECOND, full: 0.6 },
-  cycle: { every: 7 * SECOND, full: 0.75 },
+  foot: { every: 1.25 * SECOND, full: 0.72 },
+  cycle: { every: 2.3 * SECOND, full: 0.88 },
   // Off the island. Cars along Bayshore that pass it by, each way, in the same hours' shape as the cars on the bridges;
   // how many of the cars that come and go use the ramps to Bayshore, and not the streets behind it; and the people and
   // the bicycles on the bay walk, the north bridge and the boulevard's bicycle lanes. No count for any of them is in the
@@ -158,7 +158,7 @@ function show(ride: Ride, sim: number, out: Census) {
   const seen = out.next()
   if (!seen) return
   const seconds = (sim - ride.t0) / 1000
-  const small = ride.model === 'person'
+  const small = ride.model === 'person' || ride.model === 'child'
   P.i = ride.last
   rideOn(ride.track, seconds, P, small ? 1 : 3)
   ride.last = P.i
@@ -729,19 +729,20 @@ export function streetLife(data: AtlasData, dry?: (x: number, z: number) => bool
         return drive(run, { side, afoot: true, speed: () => speed, y: 0.66, radius: 1.5, gain: 3, brake: 3, grip: 5, step: 14 })
       })
       if (!track) return undefined
+      const child = threshold(n, 44) < 0.14
       return rideOf({
         from: at,
         to: at + track.duration * 1000,
         t0: at,
         track,
-        model: 'person',
+        model: child ? 'child' : 'person',
         sort,
         id: 2e6 + n,
         tone: shirts[Math.floor(threshold(n, 37) * shirts.length)],
         rise: 2500,
         fall: 2500,
         dog: sort === 'dog-walker' ? coats[Math.floor(threshold(n, 38) * coats.length)] : undefined,
-        size: 0.94 + 0.12 * threshold(n, 39),
+        size: child ? 0.62 : 0.94 + 0.12 * threshold(n, 39),
       })
     }
     // The way there is no longer than its cost would have it if it were all path, and they may go one stretch past the place they turn.

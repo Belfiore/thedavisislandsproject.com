@@ -574,7 +574,7 @@ export const square = 400
  * on: a triangle's id is the mapped way its building takes the place of. With `pieces`, a square in
  * a close view is drawn in patches of 100 m, and only those in sight (patches.ts).
  */
-export function islandMesh(buildings: (SceneBuilding & { mapped?: number })[], pieces = false) {
+export function islandMesh(buildings: (SceneBuilding & { mapped?: number })[], pieces = false, dressed = true) {
   const group = new T.Group()
   // Nothing is known of these buildings' finishes, so one matt material serves every square.
   const matt = solid(true)
@@ -587,7 +587,7 @@ export function islandMesh(buildings: (SceneBuilding & { mapped?: number })[], p
   }
   const draw = (list: typeof buildings, far: boolean) => {
     const parts: Model = []
-    island(parts, list, present, far, true)
+    island(parts, list, present, far, dressed)
     const { geo, ids } = triangles(parts)
     geo.clearGroups()
     geo.deleteAttribute('uv')

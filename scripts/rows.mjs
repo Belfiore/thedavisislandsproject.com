@@ -630,3 +630,10 @@ export function oneTone(colors, within = 14) {
   const tone = (g) => '#' + [0, 1, 2].map((k) => median(g.map((c) => rgb(c)[k])).toString(16).padStart(2, '0')).join('')
   return colors.map((c) => c && tone(groups.find((g) => g.includes(c))))
 }
+
+/** Of several readings of one paint the one that lies nearest to all the others: a color someone saw, and not the lightest or the darkest of them. */
+export function middle(colors) {
+  const rgb = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16))
+  const far = (c) => colors.reduce((n, o) => n + Math.hypot(...rgb(c).map((v, k) => v - rgb(o)[k])), 0)
+  return colors.map((c) => [far(c), c]).sort(([a, c], [b, d]) => a - b || (c < d ? -1 : 1))[0]?.[1]
+}

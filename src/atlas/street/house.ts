@@ -251,25 +251,26 @@ export function window_(s: Side, m: number, z: number, wide: number, high: numbe
   const [l, r] = [m - wide / 2, m + wide / 2],
     top = z + high
   const crown = o.arched ? Math.min(wide / 2, 0.55) : 0
-  // The frame stands proud of the wall and the glass lies back in it.
-  s.pane(o.frame, l - o.border, r + o.border, z - o.border, top + (crown ? 0 : o.border), 0.03)
+  // The frame sits on the wall; the glass lies back in the opening so the reveal takes the light.
+  s.pane(o.frame, l - o.border, r + o.border, z - o.border, top + (crown ? 0 : o.border), 0.025)
+  s.pane(dim, l - 0.02, r + 0.02, z - 0.02, top + (crown ? 0.02 : 0.02), -0.02)
   if (crown) {
-    s.arch(o.frame, l - o.border, r + o.border, top, crown + o.border, 0.03)
-    s.arch(glass, l, r, top, crown, 0.045)
+    s.arch(o.frame, l - o.border, r + o.border, top, crown + o.border, 0.025)
+    s.arch(glass, l, r, top, crown, -0.06)
   }
-  s.pane(glass, l, r, z, top, 0.045)
-  if (o.blind) s.pane(blind, l, r, top - high * o.blind, top, 0.05)
+  s.pane(glass, l, r, z, top, -0.07)
+  if (o.blind) s.pane(blind, l, r, top - high * o.blind, top, -0.04)
   // The head and one side of the opening throw their shade on the glass.
-  if (!crown) s.pane(dim, l, r, top - 0.13, top, 0.055)
-  s.pane(dim, l, l + 0.07, z, top - 0.13, 0.055)
+  if (!crown) s.pane(dim, l, r, top - 0.13, top, -0.05)
+  s.pane(dim, l, l + 0.07, z, top - 0.13, -0.05)
   const [across, up] = o.panes
   for (let i = 1; i < across; i++) {
     const at = l + (wide * i) / across
-    s.pane(o.frame, at - 0.025, at + 0.025, z, top, 0.065)
+    s.pane(o.frame, at - 0.025, at + 0.025, z, top, -0.04)
   }
   for (let i = 1; i < up; i++) {
     const at = z + (high * i) / up
-    s.pane(o.frame, l, r, at - 0.025, at + 0.025, 0.065)
+    s.pane(o.frame, l, r, at - 0.025, at + 0.025, -0.04)
   }
   if (o.ledge) s.block(o.ledge, l - 0.14, r + 0.14, z - o.border - 0.08, z - o.border + 0.01, 0.14)
   if (o.shutter) for (const [p, q] of [[l - o.border - wide * 0.42, l - o.border], [r + o.border, r + o.border + wide * 0.42]]) s.pane(o.shutter, p, q, z - 0.04, top + 0.04, 0.06)
@@ -1092,11 +1093,65 @@ function along(s: Side, p: XY) {
 }
 
 const homes = new Set(['house', 'duplex', 'townhouse'])
+/** The eight townhomes of 1997: one attached stucco row, drawn from the Street View notes of December 2026. */
+const townhomes = 'townhomes-1997'
+function townhome(t: Tools, b: SceneBuilding, stretches: Stretch[], f: Fitting) {
+  const look = b.look ?? {},
+    frame = look.trim ?? '#f0eee9',
+    leaf = '#f0eee9',
+    front = look.front !== undefined ? toward(b, look.front) : undefined
+  const walls = stretches
+    .filter((w) => w.high - w.low > 1.9 && Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]) > 0.9)
+    .map((w) => {
+      const s = new Side(t, w.a, w.b)
+      const facing = front ? s.out[0] * front[0] + s.out[1] * front[1] : 0
+      const shut = !!f.against && [0.15, 0.5, 0.85].filter((k) => f.against!([s.at(s.long * k, 0, 0.9)[0], s.at(s.long * k, 0, 0.9)[1]])).length >= 2
+      return { ...w, s, facing, shut }
+    })
+  const counts = { windows: 0, doors: 0, garages: 0, balconies: 0 }
+  const floor = f.ground + 0.55
+  for (const w of walls) {
+    if (w.shut) continue
+    const ahead = w.facing > 0.55,
+      back = w.facing < -0.55
+    if (back && w.s.long >= 4.2 && w.high - w.low > 2.4) {
+      garageDoor(w.s, w.s.long / 2, Math.min(4.9, w.s.long - 0.7), f.ground, 'panel', leaf, frame)
+      counts.garages++
+      continue
+    }
+    if (!ahead || w.s.long < 3.2) continue
+    // Paired entry doors under a semicircular transom, on a raised stoop with white rails.
+    const m = w.s.long * 0.5
+    door(w.s, m, floor, f.ground, { leaf: '#f4f1ea', frame, arch: true, double: true, step: '#d8d2c6', room: w.high - floor })
+    const rail = (m0: number, m1: number) => {
+      w.s.block(frame, m0, m1, floor + 0.85, floor + 0.92, 1.15, 0.08)
+      w.s.block(frame, m0, m0 + 0.06, floor, floor + 0.92, 1.15, 0.08)
+      w.s.block(frame, m1 - 0.06, m1, floor, floor + 0.92, 1.15, 0.08)
+    }
+    rail(m - 1.35, m - 0.95)
+    rail(m + 0.95, m + 1.35)
+    counts.doors++
+    // Ground floor: a wide arched window each side of the stoop. Upper floor: a wide paired rectangle.
+    const sides = [w.s.long * 0.22, w.s.long * 0.78].filter((at) => Math.abs(at - m) > 1.5)
+    for (const at of sides) {
+      window_(w.s, at, floor + 0.45, Math.min(1.7, w.s.long * 0.28), 1.55, { frame, panes: [3, 2], border: 0.1, arched: true, ledge: shaded(frame, -0.06) })
+      counts.windows++
+    }
+    const upper = floor + Math.max(2.7, (w.high - floor) * 0.48)
+    if (w.high - upper > 1.6) {
+      window_(w.s, m, upper, Math.min(2.3, w.s.long * 0.42), 1.45, { frame, panes: [4, 2], border: 0.1, ledge: shaded(frame, -0.06) })
+      counts.windows++
+    }
+  }
+  return counts
+}
+
 /**
  * Fits a building's walls with doors and windows. `stretches` are its outer walls, each under one
  * roof line. Returns what it placed.
  */
 export function furnish(t: Tools, b: SceneBuilding, stretches: Stretch[], f: Fitting) {
+  if (b.look?.group === townhomes) return townhome(t, b, stretches, f)
   const style = styleOf(b),
     roll = dice(b.id),
     look = b.look ?? {}

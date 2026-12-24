@@ -79,7 +79,7 @@ Made at the best picture level, with the time held and movement off. "Before" is
 | [x] | The hospital's helipads where the lidar shows them; pool screens not drawn as roofs | `data/scene/helipads-2026.json`, `scripts/scene/roofs.py` | `tests/dressing.test.ts`, `tests/looks.test.ts` |
 | [x] | No view more than 15% slower | `framed`, `leafShare`, `src/atlas/flora.ts` | `tests/dressing.test.ts` "in a close view" |
 | [x] | Before, after and the aerial side by side for fifteen places | [phase-2](phase-2), `scripts/atlas-places.json` | |
-| [ ] | A street-level source for wall colors, doors and awnings | none could be used: see `DATA_SOURCES.md` G16 | |
+| [x] | A street-level source for wall colors, doors and awnings | `data/scene/wall-colors-street-2026.json`, `scripts/scene/walls.py`, `DATA_SOURCES.md` G18 | `tests/looks.test.ts` "Street View wall colors" |
 
 ## Phase 3: two places finished by hand, and what they needed over the whole island (section 5A)
 
@@ -160,3 +160,29 @@ The two places are Villa de Leon with its court, corner and neighbors, `/explore
 | [x] | Windows whole, the last hour of sun warm, the Village lit after dark | `src/atlas/light.ts`, `street/mesh.ts`, `day-clock.ts` | `tests/light.test.ts`, `tests/lit-walls.test.ts` |
 | [ ] | A real wall color for every building | 18 of 2,381 read with confidence | needs street-level photographs |
 
+## Phase 6: fences, courts, fields, pools, parking, trees and water (sections 5C and 5D)
+
+| | Item | Where | Held by |
+|---|---|---|---|
+| [x] | Eight clay courts with run-off, nets on posts, shared windscreened fences, benches, lights and a practice wall; trees off the courts | `data/scene/fields-2026.json`, `src/atlas/fields.ts`, `scripts/compile-scene.mjs` | `tests/fields.test.ts` |
+| [x] | Ball fields with clean clay, grass diamonds, bases, foul lines, dugouts, bleachers, scoreboard and lights | `src/atlas/fields.ts` | `tests/fields.test.ts` |
+| [x] | Basketball court and hospital playground with markings and equipment | `src/atlas/fields.ts` | `tests/fields.test.ts` |
+| [x] | Fence kit: chain-link, windscreen, picket, stucco, iron, wood and gates with a brace | `src/atlas/yards.ts` | `tests/grounds.test.ts` |
+| [x] | Estimated drives where a garage is on record and no drive was read; one mapped pool; stalls on bare lots | `scripts/compile-grounds.mjs` | `tests/grounds.test.ts` |
+| [x] | Australian pine drawn as a hanging conifer; lidar trees kept | `src/atlas/flora.ts`, `scripts/compile-scene.mjs` | `tests/flora.test.ts` |
+| [x] | Today's bay darker, calmer in basins, foam at the seawall; earlier years unchanged | `src/atlas/water.ts` | `tests/grounds.test.ts`, `tests/fields.test.ts` |
+| [x] | Before and after for the tennis complex, the ball field and three residential streets | [phase-6](phase-6) | |
+| [ ] | The ~90 County-counted pools the photograph and lidar do not show | County extra-feature cache not in this session | |
+
+## Phase 7: south end, airport, boats and life (sections 5E, 5F, 5G)
+
+| | Item | Where | Held by |
+|---|---|---|---|
+| [x] | Yacht club gate and fence, dry-storage rows, shore boats | `barriers-2026.json`, `src/atlas/marina.ts` | `tests/south.test.ts` |
+| [x] | Dog beach sand, mangroves, fences into the water | `src/atlas/south.ts`, `waterfront.ts` | `tests/south.test.ts`, `tests/waterfront.test.ts` |
+| [x] | Ramp lot paved, trailers in stalls, breakwater, floating docks | `src/atlas/south.ts`, `marina.ts` | `tests/south.test.ts`, `tests/dressing.test.ts` |
+| [x] | Truck-and-trailer rigs that swing in the turns | `src/atlas/life/rigs.ts` | drawn with map life |
+| [x] | Terminal drawn as the terminal, not a hangar, with Street View walls of December 2026 | `src/atlas/street/terminal.ts` | `tests/landmarks.test.ts`, `tests/south.test.ts` |
+| [x] | Pale runways, no edge lines, aprons, tie-downs, fuel, windsock | `geometry.ts`, `waterfront.ts`, `airport-ground.ts` | `tests/waterfront.test.ts`, `tests/south.test.ts` |
+| [x] | Twice the walkers, three times the cyclists, children, people at the places they use | `life/traffic.ts`, `life/index.ts`, `life/spots.ts` | `tests/atlas-life-traffic.test.ts`, `tests/south.test.ts` |
+| [x] | Before and after for the four places, and busy-hour life views | [phase-7](phase-7) | looked at at `atlaslevel=0` |

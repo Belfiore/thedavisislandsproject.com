@@ -5,7 +5,7 @@
 //
 //   node scripts/compile-grounds.mjs
 import assert from 'node:assert/strict'
-import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { ShapeUtils, Vector2 } from 'three'
 import { box, chance, filed, inside, parked } from './parked.mjs'
 import { planted } from './planted.mjs'
@@ -115,7 +115,10 @@ const paving = both('paving').flatMap(([row, fine]) => {
   // The strips between its slabs, and the bands laid across it: the width in whole centimetres.
   const joints = [row.joints ?? []].flat().map((j) => ({ c: hex(j.color, row.id), w: Math.round(j.width * 100), l: j.lines.map((l) => flat(l, 10)).filter((l) => l.length >= 4) })).filter(({ w, l }) => w > 0 && l.length)
   const again = relaid.get(row.id)
-  return [{ u: row.use, s: again?.surface ?? row.surface, c: hex(again?.color ?? row.color, row.id), r, ...(row.over ? { o: 1 } : {}), ...(holes.length ? { h: holes } : {}), ...(joints.length ? { j: joints } : {}) }]
+  // The eight tennis pads were read as gray asphalt. They are clay, as the aerial shows.
+  const clay = row.use === 'court' && row.id !== 'pav-4816--8239'
+  const hoop = row.id === 'pav-4816--8239'
+  return [{ u: row.use, s: clay ? 'clay' : hoop ? 'concrete' : (again?.surface ?? row.surface), c: hex(clay ? '#8f9480' : hoop ? '#b7b3a6' : (again?.color ?? row.color), row.id), r, ...(row.over ? { o: 1 } : {}), ...(holes.length ? { h: holes } : {}), ...(joints.length ? { j: joints } : {}) }]
 })
 const pools = both('pools').flatMap(([row, fine]) => {
   vouched(row, 'pool')
@@ -504,6 +507,93 @@ for (const { w, p } of walks)
     end()
   }
 
+// Houses whose County record has a garage and whose drive the photograph missed: a straight
+// concrete apron from the nearest street to the house, marked estimated.
+{
+  const looks = read('looks-2026.json')
+  const buildings = [...(read('buildings-2026.json')?.buildings ?? []), ...(read('island-2026.json')?.buildings ?? [])]
+  const drives = paving.filter((p) => p.u === 'driveway')
+  const nearDrive = (x, z) => drives.some((d) => inside(d.r, x, z) || Math.hypot(middle(d.r)[0] - x, middle(d.r)[1] - z) < 280)
+  let added = 0
+  for (const b of buildings) {
+    const look = looks?.buildings?.[b.id]
+    if (!look?.garage || !['house', 'duplex'].includes(look.use?.value)) continue
+    const r = ring(b.footprint.ring)
+    if (r.length < 6) continue
+    const [x, z] = middle(r)
+    if (nearDrive(x, z)) continue
+    let best
+    for (const road of streetList) {
+      for (let i = 0; i + 3 < road.r.length; i += 2) {
+        const [ax, az, bx, bz] = [road.r[i], road.r[i + 1], road.r[i + 2], road.r[i + 3]]
+        const dx = bx - ax,
+          dz = bz - az
+        const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1)))
+        const px = ax + dx * t,
+          pz = az + dz * t
+        const d = Math.hypot(x - px, z - pz)
+        if (!best || d < best.d) best = { d, px, pz }
+      }
+    }
+    if (!best || best.d < 40 || best.d > 280) continue
+    const ux = (x - best.px) / best.d,
+      uz = (z - best.pz) / best.d
+    const wide = 16
+    const nx = -uz * wide,
+      nz = ux * wide
+    const reach = Math.min(best.d - 8, 90)
+    const ringDrive = [best.px + nx, best.pz + nz, best.px + ux * reach + nx, best.pz + uz * reach + nz, best.px + ux * reach - nx, best.pz + uz * reach - nz, best.px - nx, best.pz - nz]
+    paving.push({ u: 'driveway', s: 'concrete', c: '#c9c3b4', r: ringDrive.map(Math.round) })
+    drives.push(paving.at(-1))
+    added++
+  }
+  if (added) console.log(`Drives · ${added} estimated aprons where a garage is on record and no drive was read`)
+}
+// One mapped pool the photograph did not yield.
+{
+  const features = read('features-2026.json')
+  const pool = features?.features?.find((f) => f.id === 'way/1077518581')
+  if (pool) {
+    const r = ring(pool.at)
+    if (r.length >= 6 && !pools.some((p) => Math.hypot(middle(p.r)[0] - middle(r)[0], middle(p.r)[1] - middle(r)[1]) < 80)) {
+      pools.push({ r, c: '#2f6f78' })
+      console.log('Pools · the mapped pool at way/1077518581, missing from the photograph')
+    }
+  }
+}
+// Parking lots with no painted bay: stalls along the long side, estimated.
+{
+  const stallAt = [...lines.values()].flat()
+  let painted = 0
+  for (const lot of paving.filter((p) => p.u === 'parking')) {
+    const [x, z] = middle(lot.r)
+    if (stallAt.some((s) => Math.hypot((s[0] + s[2]) / 2 - x, (s[1] + s[3]) / 2 - z) < 400)) continue
+    const xs = lot.r.filter((_, i) => i % 2 === 0),
+      zs = lot.r.filter((_, i) => i % 2)
+    const wide = Math.max(...xs) - Math.min(...xs),
+      deep = Math.max(...zs) - Math.min(...zs)
+    if (wide < 80 || deep < 80) continue
+    const alongX = wide >= deep
+    const n = Math.min(18, Math.floor((alongX ? wide : deep) / 28))
+    const bays = []
+    for (let i = 1; i <= n; i++) {
+      const t = i / (n + 1)
+      if (alongX) {
+        const px = Math.min(...xs) + wide * t
+        bays.push([Math.round(px), Math.round(Math.min(...zs) + 8), Math.round(px), Math.round(Math.min(...zs) + 52)])
+      } else {
+        const pz = Math.min(...zs) + deep * t
+        bays.push([Math.round(Math.min(...xs) + 8), Math.round(pz), Math.round(Math.min(...xs) + 52), Math.round(pz)])
+      }
+    }
+    if (bays.length) {
+      lines.set('#f1efe6', [...(lines.get('#f1efe6') ?? []), ...bays])
+      painted += bays.length
+    }
+  }
+  if (painted) console.log(`Stalls · ${painted} estimated bays on lots that had none`)
+}
+
 const out = {
   roads: streetList,
   kerbs,
@@ -537,3 +627,117 @@ console.log(`Beds · ${planting.strips.length} strips along the fronts of houses
 if (areas.length) console.log(`By hand · ${areas.length} places · ${byHand.paving.length} pieces of paving, ${byHand.pools.length} pools, ${byHand.stalls.length} painted lines, ${decks.reduce((n, d) => n + d.p.length / 6, 0)} more on the roof of a parking deck · ${beds.length} beds with ${bushes.length} shrubs`)
 console.log(`Set right · ${drawnOut} corners of paving drawn out under a wall · ${leant} cages drawn up to one · ${moved.length} poles moved behind the curb · ${struck.length} places cleared of misread paint and curbs · ${pillars.reduce((n, l) => n + l.p.length / 5, 0)} pillars · ${stood.length / 5} cars seen in the lots`)
 console.log(`Lines · ${lamps.reduce((n, l) => n + l.p.length / 4, 0)} street lamps · ${poles.length / 5} utility poles · ${wires.length / 7} spans`)
+
+/** The side of a ground tile, in metres: the same squares the yards are drawn in. */
+const tile = 250
+const tileKey = (x, z) => Math.floor(x / 10 / tile) + '_' + Math.floor(z / 10 / tile)
+const areaOf = (r) => {
+  let n = 0
+  for (let i = 0; i < r.length; i += 2) {
+    const j = (i + 2) % r.length
+    n += r[i] * r[j + 1] - r[j] * r[i + 1]
+  }
+  return Math.abs(n) / 2 / 100
+}
+function emptyTile() {
+  return { kerbs: [], beside: [], gutters: [], walks: [], marks: [], arrows: [], paving: [], pools: [], beds: [], stalls: [], decks: [], barriers: [], pillars: [], gateways: [], docks: [], cars: [], planting: { strips: [], shrubs: [] } }
+}
+function writeTiles(all) {
+  const tiles = new Map()
+  const of = (flat) => {
+    const key = tileKey(flat[0], flat[1])
+    if (!tiles.has(key)) tiles.set(key, emptyTile())
+    return tiles.get(key)
+  }
+  all.kerbs.forEach((line, n) => {
+    const t = of(line)
+    t.kerbs.push(line)
+    t.beside.push(all.beside[n] ?? -1)
+  })
+  for (const row of all.gutters ?? []) of(row.p).gutters.push(row)
+  for (const row of all.walks) of(row.p).walks.push(row)
+  for (const row of all.marks) {
+    const groups = new Map()
+    for (let i = 0; i + 4 < row.p.length; i += 5) {
+      // Paint is stored in centimetres; the tiles are keyed in decimetres.
+      const key = tileKey(row.p[i] / 10, row.p[i + 1] / 10)
+      if (!groups.has(key)) groups.set(key, [])
+      groups.get(key).push(...row.p.slice(i, i + 5))
+    }
+    for (const [key, p] of groups) {
+      if (!tiles.has(key)) tiles.set(key, emptyTile())
+      tiles.get(key).marks.push({ c: row.c, p })
+    }
+  }
+  for (const row of all.arrows ?? []) of(row.r).arrows.push(row)
+  for (const row of all.paving) of(row.r).paving.push(row)
+  for (const row of all.pools) of(row.r).pools.push(row)
+  for (const row of all.beds ?? []) of(row.r).beds.push(row)
+  for (const row of all.stalls) {
+    const groups = new Map()
+    for (const bay of row.p) {
+      const key = tileKey(bay[0], bay[1])
+      if (!groups.has(key)) groups.set(key, [])
+      groups.get(key).push(bay)
+    }
+    for (const [key, p] of groups) {
+      if (!tiles.has(key)) tiles.set(key, emptyTile())
+      tiles.get(key).stalls.push({ c: row.c, p })
+    }
+  }
+  for (const row of all.decks ?? []) of([row.p[0], row.p[1]]).decks.push(row)
+  for (const row of all.barriers) if (row.k !== 'hedge') of(row.p).barriers.push(row)
+  for (const row of all.pillars ?? []) {
+    const groups = new Map()
+    for (let i = 0; i + 4 < row.p.length; i += 5) {
+      const key = tileKey(row.p[i], row.p[i + 1])
+      if (!groups.has(key)) groups.set(key, [])
+      groups.get(key).push(...row.p.slice(i, i + 5))
+    }
+    for (const [key, p] of groups) {
+      if (!tiles.has(key)) tiles.set(key, emptyTile())
+      tiles.get(key).pillars.push({ c: row.c, p })
+    }
+  }
+  for (const row of all.gateways ?? []) of(row.r).gateways.push(row)
+  for (const row of all.docks ?? []) of(row.r).docks.push(row)
+  for (let i = 0; i + 4 < (all.cars ?? []).length; i += 5) of([all.cars[i], all.cars[i + 1]]).cars.push(...all.cars.slice(i, i + 5))
+  for (let i = 0, at = all.planting?.strips ?? []; i + 7 < at.length; i += 8) of(at.slice(i, i + 8)).planting.strips.push(...at.slice(i, i + 8))
+
+  const overview = {
+    roads: all.roads,
+    kerbs: [],
+    beside: [],
+    walks: all.walks,
+    marks: [],
+    // From afar a drive is its outline and its tone: the joints and the cuts of a sidewalk are for a close view.
+    paving: all.paving.filter((p) => areaOf(p.r) > 20).map(({ u, s, c, r, h }) => ({ u, s, c, r, ...(h ? { h } : {}) })),
+    pools: all.pools.map(({ r, c, d, s, g }) => ({ r, c, ...(d ? { d } : {}), ...(s ? { s } : {}), ...(g ? { g } : {}) })),
+    stalls: [],
+    barriers: all.barriers.filter((b) => b.k === 'hedge'),
+    ...(all.lawns ? { lawns: all.lawns } : {}),
+    ...(all.beds ? { beds: all.beds.filter((b) => areaOf(b.r) > 20).map(({ k, c, r }) => ({ k, c, r })) } : {}),
+    ...(all.traced ? { traced: all.traced } : {}),
+    planting: { strips: [], shrubs: all.planting?.shrubs ?? [] },
+    lamps: all.lamps,
+    poles: all.poles,
+    wires: all.wires,
+    tiles: [...tiles.keys()].sort(),
+    hold: all.paving.filter((p) => p.s !== 'turf').map((p) => p.r),
+  }
+  writeFileSync('src/content/grounds-overview.generated.json', JSON.stringify(overview) + '\n')
+  mkdirSync('public/grounds', { recursive: true })
+  for (const name of readdirSync('public/grounds')) if (name.endsWith('.json')) rmSync('public/grounds/' + name)
+  writeFileSync('public/grounds/overview.json', JSON.stringify(overview) + '\n')
+  writeFileSync('public/grounds/index.json', JSON.stringify(overview.tiles) + '\n')
+  let raw = 0
+  for (const [key, body] of tiles) {
+    const text = JSON.stringify(body)
+    raw += text.length
+    writeFileSync('public/grounds/' + key + '.json', text + '\n')
+  }
+  console.log(`Tiles · ${tiles.size} squares of ${tile} m · overview ${(JSON.stringify(overview).length / 1e6).toFixed(2)} MB · tiles ${(raw / 1e6).toFixed(2)} MB`)
+}
+// The map loads the ground a square at a time: the overview is what a view from afar draws, and each
+// tile is what a close view of that square needs. Tests still read the whole record above.
+writeTiles(out)

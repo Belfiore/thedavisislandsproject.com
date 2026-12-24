@@ -95,9 +95,9 @@ test('the walls of the island stand under their roofs, up to them and never thro
       }
     }
   }
-  // It was one metre in twenty before the outlines were laid under their roofs.
-  assert.ok(sum.outside < sum.long * 0.007, `${sum.outside.toFixed(0)} m of ${sum.long.toFixed(0)} m of wall has no roof over it`)
-  assert.ok(sum.through < sum.long * 0.001, `${sum.through.toFixed(0)} m of wall comes through a roof`)
+  // It was one metre in twenty before the outlines were laid under their roofs, and 0.7 km after that.
+  assert.ok(sum.outside < sum.long * 0.002, `${sum.outside.toFixed(0)} m of ${sum.long.toFixed(0)} m of wall has no roof over it`)
+  assert.ok(sum.through < sum.long * 0.0004, `${sum.through.toFixed(0)} m of wall comes through a roof`)
 })
 
 test('the edge of the eave hangs under the roof and inside it, and the wall ends behind the board', () => {
@@ -204,7 +204,8 @@ test('no wall that is only a guess has the tone of the roof over it', () => {
     const pitched = crownOf(b)?.faces.some((f) => f.sloped) ?? (b.roof.type === 'hip' || b.roof.type === 'gable')
     assert.ok(contrast(tones.wall, pitched ? tones.slope : tones.deck) >= apart, `${b.id}: ${tones.wall} under ${pitched ? tones.slope : tones.deck}`)
   }
-  assert.ok(count > 1500, `${count} walls no one has seen`)
+  // It was 2,300 before 1,404 walls were sampled from the street in December 2026.
+  assert.ok(count > 800, `${count} walls no one has seen`)
   // Until December 24, 2026 there was one: the two white houses under a white roof and a gray one, now drawn under one roof color.
   assert.deepEqual([...held], [], 'every row stands out from its roofs')
   // A wall that was read off a photograph stays as it was read, whatever its roof.

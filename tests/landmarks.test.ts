@@ -120,7 +120,8 @@ test('the facts on the cards are the measured and published figures, and nothing
   assert.equal(mainComplex.id, 'city-392785')
   assert.deepEqual([mainComplex.eave, mainComplex.top], [5.28, 42.31])
   assert.equal(garages.size, 3)
-  assert.equal(hangars.size, 11)
+  assert.equal(hangars.size, 10)
+  assert.ok(!hangars.has('city-318208'), 'the terminal is not a hangar')
   assert.match(text('tgh'), /13 storeys \(plaza \+ 12 floors\)/)
   assert.match(text('tgh'), /topped out April 2026, opening planned for 2028/)
   // The tower has no surveyed height, and the card gives none.

@@ -205,7 +205,7 @@ export const moorings = { west: 560, east: 1000, north: 1180, south: 1425 }
 export const rampPiers = [624251703, 624251704]
 /** The trailer park behind the ramp, the stretch of shore drawn as the dog beach, and the yacht club's grounds. */
 export const trailerPark = { west: 1088, east: 1198, north: 1218, south: 1322 }
-export const beach = { west: 935, east: 1072, north: 1385, south: 1572 }
+export const beach = { west: 1036, east: 1088, north: 1310, south: 1535 }
 /**
  * The boats at the pier of the Mirasol, where the lidar of January 2025 found them: the kind nearest in size, the middle
  * of each, the way its bow points and its length. The pier itself is drawn with the house (street/mirasol.ts).
@@ -400,9 +400,9 @@ export function harbour(
     const long = Math.hypot(centre[0] - root[0], centre[1] - root[1]) || 1
     const ux = (centre[0] - root[0]) / long,
       uz = (centre[1] - root[1]) / long
-    // Two lanes of 4.6 m, or what the piers leave between them.
-    const width = Math.min(9.6, Math.hypot(lb[0] - la[0], lb[1] - la[1]) - 3.4)
-    ramp = { head: [root[0] - ux * 13, root[1] - uz * 13], foot: [root[0] + ux * 15, root[1] + uz * 15], width, lanes: 2 }
+    // Two lanes, or what the piers leave between them. The aerial shows a slab about 18 m wide.
+    const width = Math.min(18, Math.max(9.6, Math.hypot(lb[0] - la[0], lb[1] - la[1]) - 1.2))
+    ramp = { head: [root[0] - ux * 16, root[1] - uz * 16], foot: [root[0] + ux * 18, root[1] + uz * 18], width, lanes: 2 }
     courtesy.forEach((c, n) => {
       const [x, z] = mid(c.ring!)
       // On the side away from the ramp, so the lanes stay clear.
@@ -414,13 +414,20 @@ export function harbour(
     // One boat is on the ramp, backing down on its trailer.
     boat('runabout', root[0] - ux * 2.5 - uz * width * 0.25, root[1] - uz * 2.5 + ux * width * 0.25, Math.atan2(-uz, ux), 7301, 6.2, { ashore: 'trailer' })
   }
-  // Rigs in the trailer park behind the ramp: a boat on its trailer here and there, nose to an aisle.
-  for (let x = trailerPark.west, i = 0; x < trailerPark.east; x += 7.5, i++)
-    for (let z = trailerPark.north, j = 0; z < trailerPark.south; z += 11, j++) {
-      const lane = toWay(x, z)
-      if (chance(i, j, 81) > 0.3 || !open(x, z, 8) || lane < 4.5 || lane > 13) continue
-      boat(chance(i, j, 82) < 0.8 ? 'runabout' : 'skiff', x, z, 1.05 + (chance(i, j, 83) < 0.5 ? Math.PI : 0), 8100 + i * 31 + j, 6.6, { ashore: 'trailer' })
-    }
+  // Trailers in the paved lot: each stands in a marked long stall. None is left on the grass.
+  {
+    let n = 0
+    for (const x of [1134, 1156])
+      for (let z = 1236, i = 0; z < 1312; z += 6.4, i++) {
+        if (chance(n, 81) > 0.72) {
+          n++
+          continue
+        }
+        const turn = x < 1145 ? 1.15 : -1.15
+        boat(chance(n, 82) < 0.8 ? 'runabout' : 'skiff', x, z, turn, 8100 + n, 6.6, { ashore: 'trailer' })
+        n++
+      }
+  }
   // The dog beach: kayaks drawn up on the sand, and a few paddling off it.
   {
     // The same run of shore the sand is laid along (waterfront.ts), walked at an even pace.

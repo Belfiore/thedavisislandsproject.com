@@ -23,8 +23,8 @@ export const tones = {
   taxi: '#e2bd45',
   court: '#f6f2e6',
   net: '#4b5257',
-  sand: '#ecdcae',
-  wet: '#d8c796',
+  sand: '#f3efe4',
+  wet: '#e4dcc8',
   walk: '#e6dfcd',
   joint: '#b9b19c',
 }
@@ -84,7 +84,7 @@ const strokes: Record<string, [number, number, number, number][]> = {
   '8': [[0, 0, 2, 0], [2, 0, 2, 4], [2, 4, 0, 4], [0, 4, 0, 0], [0, 2, 2, 2]],
 }
 /** Every mark painted on one runway, as flat quads in scene metres. */
-export type Mark = { kind: 'edge' | 'centre' | 'bar' | 'arrow' | 'chevron' | 'numeral'; of: string; quad: [XY, XY, XY, XY] }
+export type Mark = { kind: 'edge' | 'centre' | 'bar' | 'arrow' | 'chevron' | 'numeral' | 'stripe'; of: string; quad: [XY, XY, XY, XY] }
 /**
  * The paint of one runway at the published figures: side stripes, a dashed centre line, and at
  * each end the displaced threshold (arrows up to a bar across the runway, chevrons before it) and
@@ -155,13 +155,19 @@ export function markings(s: Strip, others: XY[][] = []): Mark[] {
     if (crossed(at(d + dash / 2, 0)) && runway.width_ft < 100) continue
     out.push({ kind: 'centre', of: runway.designator, quad: [at(d, -0.45), at(d + dash, -0.45), at(d + dash, 0.45), at(d, 0.45)] })
   }
-  // A stripe down each side, a yard wide, broken where another runway crosses.
-  for (const side of [-1, 1])
-    for (let d = 0; d < s.long - 0.01; d += 8) {
-      const to = Math.min(s.long, d + 8)
-      if (crossed(at((d + to) / 2, side * (half - 0.45)))) continue
-      out.push({ kind: 'edge', of: runway.designator, quad: [at(d, side * (half - 0.9)), at(to, side * (half - 0.9)), at(to, side * half), at(d, side * half)] })
+  // Threshold stripes: eight long bars between the runway end and the number, as the aerial shows.
+  for (const end of [0, 1] as const) {
+    const o = s.ends[end]
+    const dir: XY = end ? [-u[0], -u[1]] : u,
+      right: XY = end ? [-r[0], -r[1]] : r
+    const at = (d: number, w: number): XY => [o[0] + dir[0] * d + right[0] * w, o[1] + dir[1] * d + right[1] * w]
+    const displaced = runway.displaced_ft[end] * foot
+    for (let i = 0; i < 8; i++) {
+      const w0 = -half * 0.72 + (half * 1.44 * i) / 8 + 0.35
+      const w1 = w0 + half * 0.12
+      out.push({ kind: 'stripe', of: runway.ends[end], quad: [at(displaced - 18, w0), at(displaced - 2, w0), at(displaced - 2, w1), at(displaced - 18, w1)] })
     }
+  }
   return out
 }
 

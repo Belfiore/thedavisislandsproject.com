@@ -687,9 +687,52 @@ export function enclosure(faces: Plane[], outlines: XY[][], least: number): read
       from = -1
     }
   }
-  const runs = closed(faces, out)
+  // Brought in first and closed after, so that two walls that were moved still meet; and the pieces that close them are brought in too.
+  const runs = tuckedIn(faces, closed(faces, tuckedIn(faces, out)))
   enclosed.set(faces, { outlines, least, runs })
   return runs
+}
+/**
+ * Any wall that still stands outside the roof is brought in under its edge, a piece at a time: behind an eave that bends
+ * inward a straight wall from one end to the other would cut the corner and stand in the open.
+ */
+function tuckedIn(faces: Plane[], runs: Run[]): Run[] {
+  if (!faces.length) return runs
+  const bare = (p: XY) => !above(faces, ...p) && nearest(faces, ...p).far > 0.08
+  const under = (p: XY): XY => {
+    if (above(faces, ...p)) return p
+    const near = nearest(faces, ...p)
+    if (near.far <= 0.05) return p
+    // A finger's breadth past the edge, so that it lies under the roof and not on its rim.
+    const past: XY = [near.at[0] + ((near.at[0] - p[0]) / near.far) * 0.03, near.at[1] + ((near.at[1] - p[1]) / near.far) * 0.03]
+    return above(faces, ...past) ? past : near.at
+  }
+  return runs.flatMap((run) => {
+    const long = Math.hypot(run.b[0] - run.a[0], run.b[1] - run.a[1])
+    const n = Math.max(1, Math.round(long / 0.3))
+    const at = (k: number): XY => [run.a[0] + ((run.b[0] - run.a[0]) * k) / n, run.a[1] + ((run.b[1] - run.a[1]) * k) / n]
+    if (!Array.from({ length: n }, (_, k) => k).some((k) => bare(at(k + 0.5)))) return [run]
+    const out: Run[] = []
+    const lay = (a: XY, b: XY, deep: number) => {
+      if (Math.hypot(b[0] - a[0], b[1] - a[1]) < 0.02) return
+      const mid: XY = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]
+      if (deep < 5 && bare(mid)) {
+        const m = under(mid)
+        lay(a, m, deep + 1)
+        lay(m, b, deep + 1)
+        return
+      }
+      const face = above(faces, ...mid) ?? nearest(faces, ...mid).face ?? run.face
+      const z = (p: XY) => {
+        const own = above(faces, ...p) ?? face
+        return own ? Math.max(own.low, Math.min(own.high, heightAt(own, ...p))) : run.za
+      }
+      out.push({ a, b, za: z(a), zb: z(b), face, patch: run.patch })
+    }
+    const pts = Array.from({ length: n + 1 }, (_, k) => under(at(k)))
+    for (let k = 1; k <= n; k++) lay(pts[k - 1], pts[k], 0)
+    return whole(out)
+  })
 }
 /** The widest opening between two ends of the walls that is closed, in metres: anything wider may be a way in. */
 const slit = 2.5

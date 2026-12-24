@@ -3,6 +3,8 @@ import { baySurface, shoreField, waterLevel, type XY } from './water'
 import { mapControls, between, bearing, half, tiltRange, type Limits, type Pose } from './controls'
 import { marina } from './marina'
 import { waterfront } from './waterfront'
+import { southEnd } from './south'
+import { airportGround } from './airport-ground'
 import { flightTime, poseOf } from './landmarks'
 import { slugOfWay } from './landmark-ways'
 import { catalog, placeOf, type LandmarkView } from '@/content/landmark-catalog'
@@ -19,6 +21,8 @@ import { shopLamps } from './street/fronts'
 import { alight } from './street/hospital'
 import { present } from '../content/village'
 import { islandLife, type IslandLife } from './life'
+import { spotLife } from './life/spots'
+import { rampLife } from './life/rigs'
 import { simClock, stride as clockStride } from './life/schedule'
 import { waterLife, type FarWater } from './life/waterways'
 import { airLife } from './life/airways'
@@ -42,7 +46,9 @@ import { appearance } from './street/looks'
 import { earlierHeight, nominal } from './street/fronts'
 import type { Walk } from './street/stops'
 import { geometry, dispose, details, poolModel, undergrowth } from './geometry'
-import { bedding, hedgerows, lawned, yards } from './yards'
+import { afar, bedding, hedgerows, lawned, yards, type GroundTiles } from './yards'
+import { sports } from './fields'
+import { fields } from '@/content/fields'
 import { headsOf, poles } from './poles'
 import { castInto, inView, patched } from './patches'
 import { courtPlants, kerbside } from './street/villa-de-leon'
@@ -200,6 +206,11 @@ export function start(
   // And what is painted or laid on the ground there: runway markings, court lines, sand, the basin's walk.
   const shoreside = waterfront(data)
   town.add(shoreside.ground, shoreside.paint)
+  // The south end and the airport ground, today only, with the rest of the town.
+  const south = southEnd()
+  town.add(south.group)
+  const field = airportGround()
+  town.add(field.group)
   // Around the Village, today only: City outlines at their lidar heights, and the lidar's tree crowns.
   const around = surroundMesh()
   town.add(around.group)
@@ -211,6 +222,7 @@ export function start(
   let greenery: ReturnType<typeof flora> | undefined
   let yard: ReturnType<typeof yards> | undefined
   let lines: ReturnType<typeof poles> | undefined
+  let games: ReturnType<typeof sports> | undefined
   let shownLamps: Lamps[] = []
   let lanterns: ReturnType<typeof lampGlow> | undefined
   let beacons: ReturnType<typeof lampGlow> | undefined
@@ -477,7 +489,13 @@ export function start(
     const made = islandLife(
       data,
       undefined,
-      [...(shore && docks ? [waterLife(shoreline, shore, docks.plan, farWater, spans)] : []), airLife(data, ground, () => roofPads), ...(beyond ? [shipLife(beyond)] : [])],
+      [
+        ...(shore && docks ? [waterLife(shoreline, shore, docks.plan, farWater, spans)] : []),
+        airLife(data, ground, () => roofPads),
+        ...(beyond ? [shipLife(beyond)] : []),
+        spotLife(),
+        rampLife(),
+      ],
       spans,
     )
     // Who is about is worked out a stream at a time while nothing else is wanted, for the first picture asks for hundreds of routes at once.
@@ -735,11 +753,14 @@ export function start(
     // From the street, what is farther than the haze lets through is not drawn.
     const about = walk ? { across: walker.reach + 20, deep: walker.reach + 20, bearing: 0, tilt: 0 } : camera.zoom >= 5 ? frame : undefined
     const eye = walk ? walker.camera.position : target
+    // Squares of ground are fetched as soon as the view leaves the sheet drawn from afar, and made when the view first reaches them.
+    if (town.visible && yard && (!!walk || camera.zoom >= 5 || (frame?.sharp ?? 0) >= afar)) yard.prefetch(about ?? frame, eye)
     // Fences and pool cages are drawn once they are wider than a hair, and each square of ground is made when the view first reaches it.
     if (town.visible && yard?.detail(seenPlain && (!!walk || camera.zoom >= 5), seenPlain ? frame?.sharp : 0, about ?? frame, eye, cost)) fresh = true
     // Only while today is shown: in an earlier year nothing would ever make the squares that wait.
     if (town.visible && yard?.waiting) request()
     if (lines?.detail(!!walk || camera.zoom >= 5, about, eye)) fresh = true
+    if (games?.detail(!!walk || camera.zoom >= 5)) fresh = true
     // The piles of a dock are hairs until the map is near enough for a dock to be more than a line.
     if (piles) piles.visible = !!walk || camera.zoom >= 2.5
     if (deck) deck.whole.visible = !(deck.near.visible = !!walk || camera.zoom >= 5)
@@ -1507,14 +1528,15 @@ export function start(
     if (list.length) scene.add((selected = selectedMesh(list)))
   }
   /** The island's measured buildings and trees, once fetched. */
-  function island(buildings: IslandBuilding[], find: (way: number) => IslandBuilding[], grown?: Grove, grounds?: Grounds) {
+  function island(buildings: IslandBuilding[], find: (way: number) => IslandBuilding[], grown?: Grove, grounds?: Grounds, tiles?: GroundTiles) {
     if (isle) return
     isle = islandMesh(buildings, true)
     if (grounds) {
-      yard = yards({ ...grounds, cars: [...(grounds.cars ?? []), ...kerbside] })
+      yard = tiles ? yards(grounds, { ...tiles, ready: () => request() }, kerbside) : yards({ ...grounds, cars: [...(grounds.cars ?? []), ...kerbside] })
       town.add(yard.group)
       shownLamps = grounds.lamps ?? []
       town.add((lines = poles(grounds)).group)
+      town.add((games = sports(fields)).group)
       // The surveyed streets take the place of the mapped ones, and the lawns, paths and courts that of a park's one sheet.
       // The sheets still answer a click: a court opens the landmark it belongs to.
       ways.visible = !grounds.roads.length

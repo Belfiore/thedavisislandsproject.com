@@ -804,7 +804,7 @@ export function dress(b: SceneBuilding): Tones {
   const pitched = crownOf(b)?.faces.some((f) => f.pitch >= pitchedFrom) ?? (b.roof.type === 'hip' || b.roof.type === 'gable')
   return clear(b, {
     // Brick is laid in a darker pattern of courses, which takes back what the curve gives it.
-    wall: (own.wall && own.made === 'brick' ? (own.guess?.includes('wall') ? brick(own.wall) : sunlit(own.wall)) : own.wall && own.shot ? aired(own.wall) : own.wall) ?? rest.wall,
+    wall: (own.wall && own.made === 'brick' ? (own.guess?.includes('wall') && !own.shot ? brick(own.wall) : sunlit(own.wall)) : own.wall && own.shot ? aired(own.wall) : own.wall) ?? rest.wall,
     slope: roof ?? roof2 ?? rest.slope,
     deck: roof2 ?? (pitched ? level(roof ?? rest.slope, own.cover) : (roof ?? rest.deck)),
     rim: own.trim ?? rest.rim,

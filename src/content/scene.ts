@@ -81,6 +81,8 @@ export type Look = {
   group?: string
   /** Its place in a row that was built as one. */
   row?: RowPlace
+  /** The neighbours this building shares a wall with. */
+  attached?: string[]
   guess?: string[]
 }
 

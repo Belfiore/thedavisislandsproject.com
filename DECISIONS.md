@@ -1660,6 +1660,13 @@ all of it was made before anything was shown, though a close view takes in a few
 
 What this does not cure is the size of the record: `grounds.generated.json` is most of what the map now loads beyond phase 2.
 
+## Sports grounds, today's water and Australian pine (2026-12-24)
+
+The tennis pads had been read as gray asphalt, and the ball-field clay as one jagged parking outline. Today the eight courts are clay, with run-off, nets, benches and lights from `data/scene/fields-2026.json`, and each diamond is a clean clay arc with a grass infield. A crown over a court is left off the drawing; the lidar record is unchanged. A tall narrow crown the classifier called broadleaf is drawn as Australian pine. Today's bay is darker (`seen` in `src/atlas/water.ts`); earlier years keep the colours they had.
+
+- **Rejected:** inventing the ~90 County-counted pools the photograph and lidar do not show, without the County extra-feature cache in this session.
+- **Present day only.** Earlier years draw none of the fields, furniture or today's water.
+
 ## A view is measured at night, in a storm and at the lowest level too (2026-12-24)
 
 The speed of phase 3 was first measured in the brief's six views, by day and at the best picture level. All six were within the 15%. Views
@@ -1707,6 +1714,55 @@ piers are hidden they follow the spacing of the ones that show.
   the lidar and then in the photograph. Nine that neither shows are left out.
 - **A bridge has two forms.** From afar it is one light mesh. The rails, joints, lamps and paint are built piece by piece in
   the browser's idle moments when a view comes near, and one bridge is never drawn in both forms at once.
+
+## Tier 1 landmarks are drawn from their lidar masses (2026-12-24)
+
+The formula that stacked upper floors on the innermost share of an outline (`tiers()`) is no longer used for the Mirasol or the other Tier 1 landmarks of phase 5. Each is drawn from the masses in `data/scene/looks-by-hand-2026.json`, whose rings and heights are the 2025 lidar, with openings, towers, arcades and trim from the photographs listed in `docs/pull-requests/atlas-fidelity-2/references.md`. Villa de Leon keeps the model phase 3 gave it.
+
+- **Present day only.** An earlier year draws none of these models.
+- **From afar** the ordinary mass still stands, so a landmark does not cost a close view's triangles across the island.
+- **220 East's canopy** is the dark cover the survey and the aerial give, on the left-hand patio, with the string lights. The plainest awning is no longer the rule.
+- **A window sits back in its opening.** Frames, sills and the shade of the reveal are dressing; where a window stands is still estimated unless a photograph placed it.
+
+## Walls stay under a concave eave, attached rows meet, and recorded solar is drawn (2026-12-24)
+
+The 0.7 km of wall still outside a roof after phase 3 was mostly a straight piece whose ends sat under the roof and whose middle cut a jagged or concave eave. Each such piece is now brought in under the edge and split until the chord stays under the roof. A wall's height is the plane over it, so it no longer climbs through the eave. Straight eaves stay straight: pieces that share a line and stay under the roof are joined again.
+
+Attached townhouse and condo rows of one year, other than the eight of 1997, close their party walls on the middle of the gap, as the Village already does, moving no corner more than 1.6 m. The City outline stays as published. Detached houses on their own lots stay apart. A row of one year shares one roof colour.
+
+Solar panels recorded on the aerial are drawn on the roof. Where the oblongs could be told apart they stand there; otherwise one array stands on the largest slope, marked as the same reading. North-facing slopes take a deeper share of shade, nearer the photograph. Earlier years are unchanged.
+
+## Street View wall colors fill a default, and never a higher reading (2026-12-24)
+
+Phase 2 left wall color as the largest gap: an aerial does not show a wall, and no street-level source was in the repository. 1,404 buildings now have a color sampled from Google Street View in December 2026, calibrated to daylight, in `data/scene/wall-colors-street-2026.json`. Four first-pass readings from user-contributed photospheres are left out.
+
+- **The sample is a source, with its grade.** Each reading keeps source "Google Street View, December 2026", the date, and high, medium or low confidence. In `looks-2026.json` high and medium are `interpreted`, low is `estimated`. No picture is kept, and none is used as a texture.
+- **A higher reading stays.** A wall already read from a licensed photograph, the Village survey, or an aerial lean is not overwritten. Villa de Leon stays rose from its photograph. `scripts/scene/walls.py` and `scripts/scene/looks.py` apply that rule.
+- **The eight townhomes are one row.** Street View shows them touching, with one stucco color, white trim, a continuous barrel-tile roof, raised stoops and alley garage doors. The City outlines stay as published. For the present day the drawn walls stand on the party line between each pair, marked as an interpretation of that row. Earlier years are unchanged.
+- **Rejected:** writing the samples over hand-authored or Village colors; keeping Street View frames in Git; and closing the townhome gaps by editing the City outlines.
+
+## The south end, the airport and the life of today (2026-12-24)
+
+- **The terminal is not a hangar.** `city-318208` was on the airport landmark's building list and so took hangar doors and hangar paint. It is drawn by hand from the lidar, the aerial and Google Street View, December 2026 (`src/atlas/street/terminal.ts`). The linked west wing `city-350201` is drawn with it, close to. No Street View image is kept.
+- **Runways are the pale grey of the aerial**, and they have no solid edge lines. Threshold stripes are painted. Earlier years do not show today's town, so they are unchanged.
+- **Trailers stand in the ramp lot's stalls**, hitched to a pickup or standing in a stall. None is left on the grass.
+- **Busy hours hold more people.** `rates.foot` is twice as often, `rates.cycle` three times, and `room` is raised so the extra people are drawn. The day's rhythm is unchanged.
+- **Bridges, Bayshore, tennis and ball-field geometry, and the bay water shader were not touched**, so this work can merge beside those phases.
+
+## The close ground is loaded a square at a time (2026-12-24)
+
+The overview a view from afar draws stays one file: streets, walks, lawns, the broad paving, the pools, the hedges and the shrubs.
+Everything a nearer view adds — curbs, paint, drives, fences, cars, beds — is cut into the same 250 m squares the yards are drawn in
+(`scripts/compile-grounds.mjs`) and fetched when the view first reaches that square, with a neighbour's margin so a fence seated next door
+still stands in the picture. The sheet drawn from afar stays up until those squares arrive. The whole record remains for the tests. A nearer
+view no longer parses or parcels the rest of the island.
+
+## The storm replay on a processor leaves out the house dressing (2026-12-24)
+
+On GitHub's software renderer two storm tests ran out of time: a close chapter built every window and door of the houses in view, one
+400 m square a frame, and each of those frames took seconds. The replay now draws the island in 100 m patches, as the map does. On a
+processor it keeps the measured roofs and leaves out that dressing, and it builds every square the view wants in one turn, because a
+frame already costs more than a square. A machine with a graphics card still draws the dressed houses.
 
 ## The hospital is drawn by hand from its lidar (2026-12-24)
 
@@ -1812,3 +1868,13 @@ A building has one covering for its slopes and one for its flats, and a plane ta
 plane by plane, 44 have planes where the aerial shows the other one: a low slope laid in white membrane, or a flat laid in the shingle round it.
 They are listed in `data/scene/roof-coverings-2026.json` and 48 of the 76 planes now show it. The rest belong to roofs already drawn by hand or
 have no second color on record. A plane in shade or under a tree is not judged.
+
+## Two drawings of the same landmarks became one (2026-12-24)
+
+Two branches drew the Mirasol, the Palace of Florence, the Palmerin, the Administration Building, the Garden Club, the Junior League, the tennis clubhouse, the fire station, the hospital, the townhomes and the cover before 220 East at the same time. One of each is kept.
+
+- **The buildings are those of phase 5's own branch.** They were compared with the aerial, the lidar and the photographs in three rounds, each by a reader who had not drawn them. `tier1.ts` and `landmark.ts`, and the townhome front in `house.ts`, are gone. What their tests asked is still asked, of the models that stand now.
+- **The colors, solar panels, airport and south end are those of the other branches.** 1,404 walls sampled from Google Street View in December 2026 take the place of a default. A photograph read by hand still goes before a sample.
+- **The cover before 220 East stands 90 to 93 m along the boulevard**, where the lidar has it. The other branch had it from 80 to 90 m, which is the right-hand side as one faces the building.
+- **Rows keep the shared walls of `scripts/rows.mjs`.** The rule that moved the corners of neighbors toward each other did the same for fewer rows.
+

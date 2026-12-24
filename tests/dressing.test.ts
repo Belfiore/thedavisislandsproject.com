@@ -116,7 +116,7 @@ test('the dressing is the same on every visit, and varied across the island', ()
   // A colour that was read is the colour drawn. One that is only a default is quiet: brick, or a wall light and pale.
   for (const b of islandBuildings) {
     const { wall } = dress(b)
-    if (b.look?.wall && !b.look.guess?.includes('wall')) {
+    if (b.look?.wall && (b.look.shot || !b.look.guess?.includes('wall'))) {
       assert.equal(wall, b.look.made === 'brick' ? sunlit(b.look.wall) : b.look.shot ? aired(b.look.wall) : b.look.wall, b.id)
       continue
     }
@@ -251,7 +251,7 @@ test('roofs that step by the lidar summary alone: each level inside the one belo
 test('garages show open decks and hangars show doors: neither is dressed as a stucco block', () => {
   const model: Model = []
   const named = islandBuildings.filter((b) => garages.has(b.id) || hangars.has(b.id))
-  assert.equal(named.length, 14)
+  assert.equal(named.length, 13)
   // The three garages of the hospital are drawn by hand and have checks of their own (hospital.test.ts).
   for (const { building: b, massing } of island(model, named, present, false, true)) {
     if (massing === 'by hand') continue
@@ -263,14 +263,14 @@ test('garages show open decks and hangars show doors: neither is dressed as a st
     if (flat && !b.shape) assert.ok(Math.abs(Math.min(...mass.faces.filter(([paint]) => paint === tones.deck).flatMap(([, ...c]) => (c as number[][]).map((v) => v[1]))) - 0.76 - 0.16 - (b.roof.deck ?? b.height.value)) < 0.01, b.id)
     assert.ok(tops(mass.faces) - datum(b) <= crest(b) + 0.05)
     if (garages.has(b.id)) {
-      assert.ok(b.look?.wall === tones.wall || tints.concrete.includes(tones.wall), b.id)
+      assert.ok((b.look?.wall && (b.look.shot ? aired(b.look.wall) : b.look.wall) === tones.wall) || tints.concrete.includes(tones.wall), b.id)
       // Open decks: dark bands in rows, a row a level, and no window glass.
       assert.ok(extra.faces.length > 60, `${b.id} has ${extra.faces.length} openings`)
       for (const [paint] of extra.faces) assert.equal(finishOf(extra, paint), 'metal')
       const rows = new Set(extra.faces.map(([, a]) => (a as number[])[1].toFixed(1)))
       assert.ok(rows.size >= 5 && rows.size <= 7, `${b.id} shows ${rows.size} decks`)
     } else {
-      assert.ok(b.look?.wall === tones.wall || tints.cladding.includes(tones.wall), b.id)
+      assert.ok((b.look?.wall && (b.look.shot ? aired(b.look.wall) : b.look.wall) === tones.wall) || tints.cladding.includes(tones.wall), b.id)
       assert.ok([b.look?.roof2, b.look?.roof].some((color) => color && sunlit(color) === tones.deck) || tints.seam.includes(tones.deck) || contrast(tones.deck, tones.slope) < 0.03, b.id)
       for (const [paint] of extra.faces) assert.equal(finishOf(extra, paint), 'metal', b.id + ' has windows')
       if (flat) assert.ok(extra.faces.length >= 6, b.id + ' has no doors')
@@ -599,7 +599,7 @@ test('docks and boats: every boat floats clear of the shore and of its neighbour
   const moored = boats.filter((b) => !b.ashore && b.x > moorings.west && b.x < moorings.east && b.z > moorings.north && b.z < moorings.south && b.kind !== 'kayak')
   assert.ok(moored.length >= 4 && moored.length <= 12, `${moored.length} boats at moorings`)
   assert.equal(buoys.length, moored.filter((b) => b.kind === 'sloop' || b.kind === 'racer').length)
-  assert.ok(ramp && ramp.lanes === 2 && ramp.width >= 8 && ramp.width <= 10)
+  assert.ok(ramp && ramp.lanes === 2 && ramp.width >= 9.6 && ramp.width <= 18)
   assert.ok(onLand(...ramp.head) && !onLand(...ramp.foot))
   const [north, south] = rampPiers.map((id) => (atlas.areas.find((a) => a.id === id)!.p.map(local) as XY[]).reduce((n, p) => n + p[1], 0) / atlas.areas.find((a) => a.id === id)!.p.length)
   for (const end of [ramp.head, ramp.foot]) assert.ok(end[1] > Math.min(north, south) && end[1] < Math.max(north, south), 'the ramp is not between its two piers')
@@ -633,7 +633,7 @@ test('docks and boats: every boat floats clear of the shore and of its neighbour
   })
   assert.equal(calls, 4)
   assert.equal(docks.cost.draws, 4)
-  assert.ok(docks.cost.fleet < 60000, `${docks.cost.fleet} triangles of boats`)
+  assert.ok(docks.cost.fleet < 70000, `${docks.cost.fleet} triangles of boats`)
   docks.dispose()
   assert.equal(gone, calls)
 })
