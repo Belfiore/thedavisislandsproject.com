@@ -90,11 +90,13 @@ function draw(model: Model, id: number, tint: Tint) {
     lamp: '#3a3632',
     door: '#5f4130',
     rail: '#33393b',
-    floor: '#c9c1b2',
+    floor: '#d6cebf',
     step: '#bdb8ae',
     curb: shaded(trim, 0.12),
     soil: '#6e5143',
-    grass: '#7c8a55',
+    // The ground under dense planting, and the lawn of the first garden, which is a dull dark green in the photograph from the air.
+    mulch: '#5b5240',
+    grass: '#626d45',
     court: '#c6b8a4',
     metal: '#d4d4c9',
     sheet: '#cdd4d3',
@@ -102,7 +104,9 @@ function draw(model: Model, id: number, tint: Tint) {
     lip: '#efeadd',
     gate: '#f3efe4',
   }
-  Object.assign(made, { [stucco]: 'stucco', [trim]: 'stucco', [paint.curb]: 'stucco', [tile]: 'barrel-tile', [fresh]: 'barrel-tile', [paint.step]: 'concrete', [paint.floor]: 'concrete', [paint.court]: 'paver', [paint.metal]: 'metal-seam', [paint.sheet]: 'metal-seam', [paint.sash]: 'metal', [paint.drapes]: 'metal', [paint.white]: 'membrane', [paint.lip]: 'stucco', [paint.grass]: 'grass', [paint.soil]: 'sand' })
+  // What stands in the open courts: tables and seats in the grays and the white they have from the air.
+  const furniture = { rug: '#a9aaa4', seat: '#7f7a72', white: '#eeece4', dark: '#4c4844' }
+  Object.assign(made, { [stucco]: 'stucco', [trim]: 'stucco', [paint.curb]: 'stucco', [tile]: 'barrel-tile', [fresh]: 'barrel-tile', [paint.step]: 'concrete', [paint.floor]: 'concrete', [paint.court]: 'paver', [paint.metal]: 'metal-seam', [paint.sheet]: 'metal-seam', [paint.sash]: 'metal', [paint.drapes]: 'metal', [paint.white]: 'membrane', [paint.lip]: 'stucco', [paint.grass]: 'grass', [paint.soil]: 'sand', [paint.mulch]: 'sand', [furniture.rug]: 'concrete', [furniture.white]: 'metal' })
   // Each home had its flat roof coated at its own time, and each has the color that was read for it.
   const decks = townhomes.map((one) => sunlit(sceneBuildings.find((b) => b.id === one)?.look?.roof2 ?? '#b8b3ab'))
   for (const color of decks) made[color] = 'membrane'
@@ -244,8 +248,9 @@ function draw(model: Model, id: number, tint: Tint) {
   for (const [i, { a: l, b: r }] of homes.entries()) {
     const aisle = i % 2 === 0 ? [l, l + 1.75] : [r - 1.75, r]
     const patio = i % 2 === 0 ? [l + 1.75, r] : [l, r - 1.75]
-    // Each terrace is laid in its own stone, by the photograph from the air.
-    const laid = ['#9a7258', '#b99a78', '#77736b', '#b7b0a4', '#6d625a', '#a29c92', '#7d6b5e', '#b7b0a4'][i]
+    // Each terrace is laid in its own stone, by the photograph from the air. There the whole court lies in soft light: here the walls
+    // and the house keep the sun off it, so each tone is taken a third lighter, or the courts look like holes from above.
+    const laid = ['#c79a7a', '#d5b893', '#a5a299', '#b7b0a4', '#a8937f', '#a29c92', '#b3aca1', '#b7b0a4'][i]
     made[laid] = 'paver'
     b.slab(stucco, [[patio[0], court], [patio[1], court], [patio[1], rear], [patio[0], rear]], 0, levels.ground - 0.02, laid)
     b.quad(paint.court, [aisle[0], court, 0.25], [aisle[1], court, 0.25], [aisle[1], rear, 0.25], [aisle[0], rear, 0.25])
@@ -254,6 +259,39 @@ function draw(model: Model, id: number, tint: Tint) {
   for (const u of lines) {
     const m = Math.max(0.12, Math.min(south - 0.12, u))
     b.slab(stucco, [[m - 0.12, court], [m + 0.12, court], [m + 0.12, rear], [m - 0.12, rear]], -0.3, 3.9, paint.lip)
+  }
+  // The furniture of the open courts, where the photograph from the air has it. Its height is the ordinary one.
+  {
+    const on = levels.ground
+    const seat = (u: number, v: number, wide: number, deep: number, back: 'u' | 'v', way: number, color: string, foot = on) => {
+      b.box(color, u, v, foot, wide, deep, 0.42)
+      if (back === 'u') b.box(shaded(color, -0.12), u + (way * (wide - 0.18)) / 2, v, foot + 0.42, 0.18, deep, 0.36)
+      else b.box(shaded(color, -0.12), u, v + (way * (deep - 0.18)) / 2, foot + 0.42, wide, 0.18, 0.36)
+    }
+    const round = (u: number, v: number, r: number, foot: number, top: number, color: string) => {
+      const ring = Array.from({ length: 10 }, (_, k): XY => [u + r * Math.cos((k * Math.PI) / 5), v + r * Math.sin((k * Math.PI) / 5)])
+      b.slab(color, ring, foot, top)
+    }
+    // The first: two white chairs. The third: a sofa along the passage and a low white table on a gray rug.
+    for (const [u, v] of [[3.3, -17], [4.1, -16.3]]) seat(u, v, 0.55, 0.55, 'u', -1, furniture.white)
+    b.quad(furniture.rug, [16.1, -17.4, on + 0.005], [18, -17.4, on + 0.005], [18, -15.7, on + 0.005], [16.1, -15.7, on + 0.005])
+    seat(15.95, -16.65, 0.8, 2, 'u', -1, furniture.seat)
+    b.box(furniture.white, 17, -16.45, on, 0.85, 0.85, 0.4)
+    // The fifth: a round white table with four chairs, and two more beside the passage. On its balcony two pale seats.
+    b.box(furniture.dark, 31.3, -16.45, on, 0.14, 0.14, 0.7)
+    round(31.3, -16.45, 0.65, on + 0.7, on + 0.75, furniture.white)
+    for (const [u, v, back, way] of [[30.35, -16.55, 'u', -1], [32.3, -16.4, 'u', 1], [31.2, -15.5, 'v', 1], [31.75, -17.4, 'v', -1], [28.9, -17.3, 'u', -1], [28.9, -16.4, 'u', -1]] as const) seat(u, v, 0.52, 0.52, back, way, furniture.white)
+    for (const u of [28, 28.85]) seat(u, -14.45, 0.7, 0.75, 'v', 1, furniture.white, levels.upper)
+    // The seventh: a pale sofa round two sides of a gray rug, with a low dark table.
+    b.quad(furniture.rug, [42.5, -17.2, on + 0.005], [45.1, -17.2, on + 0.005], [45.1, -15.5, on + 0.005], [42.5, -15.5, on + 0.005])
+    seat(44.4, -17.6, 2.4, 0.75, 'v', -1, '#dcd3c4')
+    seat(45.65, -16.4, 0.75, 1.7, 'u', 1, '#dcd3c4')
+    b.box(furniture.dark, 43.9, -16.3, on, 0.6, 0.6, 0.4)
+    // And yellow-green plants in a row on its balcony.
+    for (const [u, tall, green] of [[41, 0.8, '#8a8f45'], [41.8, 0.95, '#6f7d3f'], [42.55, 0.9, '#939848'], [43.2, 0.7, '#6f7d3f']] as const) {
+      b.rod(green, [u, -14.45, levels.upper], [u, -14.45, levels.upper + tall * 0.55], 0.2, 0.42, 7)
+      b.rod(shaded(green, 0.1), [u, -14.45, levels.upper + tall * 0.55], [u, -14.45, levels.upper + tall], 0.42, 0.12, 7)
+    }
   }
   // Three courts have a roof over them, each its own.
   const cover = (color: string, l: number, r: number, low: number, high: number) => {
@@ -407,17 +445,28 @@ function draw(model: Model, id: number, tint: Tint) {
     const pairs: [number, number, number][] = [[11.3, 16.4, 1], [24.3, 29.4, 3], [37.3, 42.3, 5]]
     for (const [l, r, i] of pairs) {
       const [p, q, m] = [door[i] + 0.7, door[i + 1] - 0.7, (l + r) / 2]
-      bed([[l + 0.1, 2.05], [p, front], [q, front], [r - 0.1, 2.05]], 1.25)
-      bed([[l, 4.1], [l, 2.05], [m, 2.05], [m, 4.1]], 0.9)
-      bed([[m, 4.1], [m, 2.05], [r, 2.05], [r, 4.1]], 0.9)
+      bed([[l + 0.1, 2.05], [p, front], [q, front], [r - 0.1, 2.05]], 1.25, i === 5 ? paint.soil : paint.mulch)
+      bed([[l, 4.1], [l, 2.05], [m, 2.05], [m, 4.1]], 0.9, i === 5 ? paint.soil : paint.mulch)
+      bed([[m, 4.1], [m, 2.05], [r, 2.05], [r, 4.1]], 0.9, i === 3 ? paint.mulch : paint.soil)
     }
-    bed([[0.1, 4.1], [2.8, 4.1], [2.8, 2.05], [0.1, 2.05]], 0.9)
-    bed([[south - 0.1, 4.1], [south - 0.1, 2.05], [south - 2.7, 2.05], [south - 2.7, 4.1]], 0.9)
+    bed([[0.1, 4.1], [2.8, 4.1], [2.8, 2.05], [0.1, 2.05]], 0.9, paint.mulch)
+    bed([[south - 0.1, 4.1], [south - 0.1, 2.05], [south - 2.7, 2.05], [south - 2.7, 4.1]], 0.9, paint.mulch)
+    // At both ends the upper bed goes on beside the walk to the wall, like half of those between two doors.
+    bed([[0.1, 2.05], [2.75, 2.05], [0.45, 0.55], [0.1, 0.55]], 1.25)
+    bed([[south - 0.1, 2.05], [south - 0.1, 0.55], [south - 0.45, 0.55], [south - 2.65, 2.05]], 1.25, paint.mulch)
+    // Two pale round basins stand in the beds before the sixth home, one of them among leaves.
+    for (const [u, v] of [[38.45, 3], [41, 2.75]]) {
+      const ring = (r: number) => Array.from({ length: 10 }, (_, k): XY => [u + r * Math.cos((k * Math.PI) / 5), v + r * Math.sin((k * Math.PI) / 5)])
+      t.slab(paint.lip, ring(0.34), 0.9, 1.35)
+      t.slab(paint.lip, ring(0.24), 1.35, 1.355, '#6f7a72')
+    }
     // At the north corner a small one with three sides.
     bed([[-0.05, -1.1], [-1.85, -2.75], [-0.05, -4.4]], 0.45)
     const walks: XY[] = [[3, 4.7], [9.7, 11.3], [16.4, 18.1], [22.7, 24.3], [29.4, 31], [35.8, 37.3], [42.3, 44], [49.6, 51.2]]
     // Before the wide windows of each two homes one low bed, which the walks at its sides leave room at the wall.
-    for (const i of [0, 2, 4, 6]) bed([[walks[i][1], 4.1], [walks[i][1], 2], [door[i] + 1.1, front], [door[i + 1] - 1.1, front], [walks[i + 1][0], 2], [walks[i + 1][0], 4.1]], 0.78, i % 4 ? paint.soil : paint.grass)
+    for (const i of [0, 2, 4, 6]) bed([[walks[i][1], 4.1], [walks[i][1], 2], [door[i] + 1.1, front], [door[i + 1] - 1.1, front], [walks[i + 1][0], 2], [walks[i + 1][0], 4.1]], 0.78, i ? paint.mulch : paint.grass)
+    // The public sidewalk lies right at the foot of the beds: no grass grows between them.
+    t.slab(paint.step, [[0.1, 4.05], [south - 0.1, 4.05], [south - 0.1, 4.62], [0.1, 4.62]], -0.2, 0.045)
     walks.forEach(([l, r], i) => {
       // From the sidewalk it goes straight, and then aslant to the entry.
       const entry = door[i]
