@@ -331,10 +331,11 @@ test('undressed, island buildings are plain masses at their measured heights, ea
       // Nothing rises above the highest roof return, and the mass reaches at least the eave.
       if (massing === 'measured planes') {
         // The real roof, counted from the lawn beside it: as high as its highest measured corner and never higher.
-        // One small roof has a sliver at the top that is too thin to draw, so the drawing may stop short of it.
+        // One small roof has a sliver at the top that is too thin to draw, so the drawing may stop short of it. Where the reading
+        // left a horn above the ridge (`settled` in street/roof.ts), the drawing stops at the height recorded for the building.
         const top = tops(part.faces) - 0.76 - grade(b)
         const corner = Math.max(...b.shape!.f.flatMap((f) => f.flatMap((ring) => ring.filter((_, k) => k % 3 === 2)))) / 100
-        assert.ok(top <= corner + 0.05 && top >= corner - 0.6, `${b.id} drawn to ${top.toFixed(2)}, highest corner ${corner}`)
+        assert.ok(top <= corner + 0.05 && top >= Math.min(corner, b.height.top + 0.05) - 0.6, `${b.id} drawn to ${top.toFixed(2)}, highest corner ${corner}`)
         if (unmapped(b)) assert.ok(corner <= b.height.top + 0.05 && corner >= b.height.eave - 0.05, `${b.id} planes reach ${corner} of ${b.height.top}`)
       } else {
         const top = tops(part.faces) - 0.76 - 0.16

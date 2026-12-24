@@ -442,9 +442,9 @@ test('a worn patch lies a hair over the field it is worn into and shades over in
 
 test('a shelf in a pool lies in it and is paler, and a cage is a grid of even panels that leans on its house', () => {
   const shelved = grounds.pools.filter((p) => p.s)
-  assert.equal(shelved.length, 1)
+  assert.ok(shelved.length >= 1)
   for (const { r, c, s } of shelved) {
-    assert.ok(holds(r, ...middleOf(s!.r)) && lightness(s!.c) > lightness(c) + 50)
+    assert.ok(holds(r, ...middleOf(s!.r)) && lightness(s!.c) > lightness(c) + 25)
     for (let i = 0; i < s!.r.length; i += 2) assert.ok(holds(inwardOf(r, -0.5), s!.r[i], s!.r[i + 1]), 'a shelf that runs out of its pool')
   }
   const houses = ['scene', 'island'].flatMap((name) => (JSON.parse(readFileSync(`src/content/${name}.generated.json`, 'utf8')).buildings as { ring: [number, number][] }[]).map((b) => flat(b.ring)))

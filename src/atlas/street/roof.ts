@@ -52,6 +52,276 @@ const signed = (ring: P[]) => {
   return sum / 2
 }
 
+/** A corner of a plane as the settling keeps it: which corner of the roof it is, and how high the plane stands there. */
+type Turn = { at: number; z: number }
+type Piece = { f: Plane; rings: Turn[][]; size: number; touched: boolean }
+/** A line a corner belongs on: its normal, its distance, how hard it holds, and whether the corner is still to be brought to it. */
+type Line = { nx: number; ny: number; k: number; hold: number; wanted: boolean }
+/** A plane smaller than this, in square metres, or narrower than `shardWide`, that nearly lies in its neighbour is a piece of it. */
+const shard = 1.3
+const shardWide = 0.42
+/** How far a neighbour may miss the corners of a shard, and of a plane of its own size, and still be the same slope, in metres. */
+const shardMiss = 0.7
+const sameMiss = 0.22
+/** How far the line where two planes meet may lie from the side the survey drew between them, in metres. */
+const reach = 0.95
+/** The most planes a roof may have and still be settled. A roof of more is a block or a hospital, read by itself. */
+const settledTo = 120
+
+/**
+ * The planes of a roof with the faults of the reading taken out of it.
+ *
+ * The survey fits a plane to each patch of returns and draws the sides between them from where the returns change
+ * over. The planes are good to a hand's breadth, the sides only to a metre. Where a side misses the line on which its
+ * two planes meet, a ridge ends in a horn above one slope and a wedge of bare wall opens under it. So first a scrap
+ * smaller than a dormer goes into the slope it nearly lies in, then one slope read as two becomes one, and then each
+ * side is laid where its planes do meet. A step that both ends agree on stays a step, the free edge of a dormer or of
+ * a higher roof keeps the wall under it, and the outer edge of the roof stays where it was seen.
+ */
+function settled(faces: Plane[]): Plane[] {
+  if (faces.length < 2 || faces.length > settledTo) return faces
+  const x: number[] = [],
+    y: number[] = []
+  const node = (p: P) => {
+    for (let n = 0; n < x.length; n++) if (Math.abs(x[n] - p[0]) < 0.05 && Math.abs(y[n] - p[1]) < 0.05) return n
+    x.push(p[0])
+    return y.push(p[1]) - 1
+  }
+  const turning = (ring: Turn[]) => {
+    let sum = 0
+    for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) sum += x[ring[j].at] * y[ring[i].at] - x[ring[i].at] * y[ring[j].at]
+    return sum / 2
+  }
+  let pieces = faces.map((f): Piece => {
+    const rings = f.rings.map((ring) => ring.map((p): Turn => ({ at: node(p), z: p[2] })).filter((t, i, all) => t.at !== all[i ? i - 1 : all.length - 1].at))
+    return { f, rings, size: turning(rings[0]), touched: false }
+  })
+  // A corner of one plane that lies along the side of another is a corner of both.
+  for (const p of pieces)
+    p.rings = p.rings.map((ring) => {
+      const out: Turn[] = []
+      for (let i = 0; i < ring.length; i++) {
+        const s = ring[i],
+          e = ring[i + 1 < ring.length ? i + 1 : 0]
+        out.push(s)
+        const ax = x[s.at],
+          ay = y[s.at],
+          dx = x[e.at] - ax,
+          dy = y[e.at] - ay,
+          long = Math.hypot(dx, dy)
+        if (long < 0.12) continue
+        const west = Math.min(ax, ax + dx) - 0.05,
+          east = Math.max(ax, ax + dx) + 0.05,
+          south = Math.min(ay, ay + dy) - 0.05,
+          north = Math.max(ay, ay + dy) + 0.05
+        let on: [number, number][] | undefined
+        for (let n = 0; n < x.length; n++) {
+          if (x[n] < west || x[n] > east || y[n] < south || y[n] > north || n === s.at || n === e.at) continue
+          const t = ((x[n] - ax) * dx + (y[n] - ay) * dy) / long
+          if (t < 0.05 || t > long - 0.05 || Math.abs((x[n] - ax) * dy - (y[n] - ay) * dx) / long > 0.05 || ring.some((r) => r.at === n)) continue
+          ;(on ??= []).push([t / long, n])
+        }
+        if (on) for (const [t, n] of on.sort((u, v) => u[0] - v[0])) out.push({ at: n, z: s.z + (e.z - s.z) * t })
+      }
+      return out
+    })
+  const height = ({ f }: Piece, n: number) => f.a + f.b * x[n] + f.c * y[n]
+  // No corner is carried higher than the lidar saw the roof.
+  const peak = Math.max(...faces.map((f) => f.high))
+  /** The plane on the left of each side, by the corners it runs between. */
+  const sides = new Map<number, Piece>()
+  const side = (a: number, b: number) => a * 65536 + b
+  const own = (p: Piece) => {
+    for (const ring of p.rings) for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) sides.set(side(ring[j].at, ring[i].at), p)
+  }
+  pieces.forEach(own)
+  /** The planes beside one, each with the length of the side they share. */
+  const beside = (p: Piece) => {
+    const out = new Map<Piece, number>()
+    for (const ring of p.rings)
+      for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+        const [s, e] = [ring[j].at, ring[i].at]
+        const q = sides.get(side(e, s))
+        if (q && q !== p) out.set(q, (out.get(q) ?? 0) + Math.hypot(x[e] - x[s], y[e] - y[s]))
+      }
+    return out
+  }
+  /** Lays a plane into the one beside it. Nothing happens where the two would not make one clean piece. */
+  const lay = (p: Piece, into: Piece) => {
+    const next = new Map<number, Turn & { to: number }>()
+    for (const one of [into, p])
+      for (const ring of one.rings)
+        for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+          const [s, e] = [ring[j], ring[i]]
+          const other = sides.get(side(e.at, s.at))
+          if (other === p || other === into) continue
+          if (next.has(s.at)) return false
+          next.set(s.at, { at: s.at, z: one === into ? s.z : Math.min(peak, height(into, s.at)), to: e.at })
+        }
+    const loops: { ring: Turn[]; size: number }[] = []
+    for (const start of [...next.keys()]) {
+      if (!next.has(start)) continue
+      const ring: Turn[] = []
+      let at = start
+      for (let t = next.get(at); t; t = next.get(at)) {
+        ring.push({ at, z: t.z })
+        next.delete(at)
+        at = t.to
+      }
+      if (at !== start || ring.length < 3) return false
+      loops.push({ ring, size: turning(ring) })
+    }
+    loops.sort((u, v) => v.size - u.size)
+    if (!loops.length || loops[0].size <= 0 || loops.slice(1).some((l) => l.size >= 0)) return false
+    into.rings = loops.map((l) => l.ring)
+    into.size += p.size
+    into.touched = true
+    p.size = 0
+    own(into)
+    return true
+  }
+  const alike = (p: Piece, q: Piece) => p.f.own?.[0] === q.f.own?.[0]
+  /** How far a plane, carried on, misses the corners of the one beside it. */
+  const miss = (p: Piece, q: Piece) => p.rings[0].reduce((n, t) => Math.max(n, Math.abs(height(q, t.at) - t.z)), 0)
+  pieces.sort((p, q) => p.size - q.size)
+  for (const p of pieces) {
+    if (p.size > 6) break
+    let round = 0
+    for (let i = 0, ring = p.rings[0], j = ring.length - 1; i < ring.length; j = i++) round += Math.hypot(x[ring[i].at] - x[ring[j].at], y[ring[i].at] - y[ring[j].at])
+    if (p.size > shard && (2 * p.size) / round > shardWide) continue
+    let best: Piece | undefined,
+      least = shardMiss
+    for (const [q, long] of beside(p)) {
+      if (long < 0.3 || q.size < p.size || q.f.pitch < pitchedFrom || !alike(p, q)) continue
+      const off = miss(p, q)
+      if (off < least) [best, least] = [q, off]
+    }
+    if (best) lay(p, best)
+  }
+  pieces = pieces.filter((p) => p.size > 0).sort((p, q) => p.size - q.size)
+  for (const p of pieces)
+    for (const [q, long] of beside(p))
+      if (q.size >= p.size && long > 0.3 && alike(p, q) && Math.hypot(p.f.b - q.f.b, p.f.c - q.f.c) < 0.1 && p.f.pitch >= pitchedFrom === q.f.pitch >= pitchedFrom && miss(p, q) < sameMiss && lay(p, q)) break
+  pieces = pieces.filter((p) => p.size > 0)
+
+  const lines: Line[][] = x.map(() => [])
+  const astrayFrom = new Set<number>()
+  for (const p of pieces)
+    for (const ring of p.rings)
+      for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+        const [s, e] = [ring[j].at, ring[i].at]
+        const dx = x[e] - x[s],
+          dy = y[e] - y[s],
+          long = Math.hypot(dx, dy)
+        if (long < 0.02) continue
+        const q = sides.get(side(e, s))
+        if (q && s > e) continue
+        let line: Line = { nx: dy / long, ny: -dx / long, k: (dy * x[s] - dx * y[s]) / long, hold: q ? 0.25 : 16, wanted: false }
+        if (q) {
+          const [gb, gc] = [p.f.b - q.f.b, p.f.c - q.f.c],
+            lean = Math.hypot(gb, gc)
+          const [ds, de] = [height(p, s) - height(q, s), height(p, e) - height(q, e)],
+            most = Math.max(Math.abs(ds), Math.abs(de))
+          if (lean >= 0.12 && most <= reach * lean) {
+            // The free edge of a dormer or of a higher roof: the upper plane falls outward to it, and it keeps its wall.
+            const up = Math.abs(ds) > Math.abs(de) ? ds > 0 : de > 0
+            const out = (up ? -1 : 1) * ((up ? p : q).f.b * line.nx + (up ? p : q).f.c * line.ny)
+            const free = most > 0.35 && out > (up ? p : q).f.pitch * 0.6
+            const wanted = most >= 0.07 && long >= 0.25 && !free
+            if (wanted || most < 0.07) line = { nx: gb / lean, ny: gc / lean, k: (q.f.a - p.f.a) / lean, hold: 1, wanted }
+            if (wanted) astrayFrom.add(s).add(e)
+          }
+        }
+        lines[s].push(line)
+        lines[e].push(line)
+      }
+  const holders = new Map<number, [Piece, Turn[], number][]>()
+  for (const p of pieces)
+    for (const ring of p.rings)
+      ring.forEach((t, i) => {
+        const here = holders.get(t.at)
+        if (here) here.push([p, ring, i])
+        else holders.set(t.at, [[p, ring, i]])
+      })
+  const crosses = (a: number, b: number, c: number, d: number) => {
+    const of = (p: number, q: number, r: number) => (x[q] - x[p]) * (y[r] - y[p]) - (y[q] - y[p]) * (x[r] - x[p])
+    return of(a, b, c) * of(a, b, d) < 0 && of(c, d, a) * of(c, d, b) < 0
+  }
+  /** Whether the outlines through a corner still run round without crossing themselves. */
+  const sound = (n: number) =>
+    holders.get(n)!.every(([p, ring, i]) => {
+      if (turning(ring) * (ring === p.rings[0] ? 1 : -1) < 0.02) return false
+      const [a, b] = [ring[i ? i - 1 : ring.length - 1].at, ring[i + 1 < ring.length ? i + 1 : 0].at]
+      for (let k = 0, j = ring.length - 1; k < ring.length; j = k++) {
+        const [c, d] = [ring[j].at, ring[k].at]
+        if (c === n || d === n) continue
+        if ((c !== a && d !== a && crosses(a, n, c, d)) || (c !== b && d !== b && crosses(n, b, c, d))) return false
+      }
+      return true
+    })
+  let moved = 0
+  for (const n of astrayFrom) {
+    const [px, py] = [x[n], y[n]]
+    const off = (l: Line, u = x[n], v = y[n]) => Math.abs(l.nx * u + l.ny * v - l.k)
+    const worst = lines[n].reduce((m, l) => (l.wanted ? Math.max(m, off(l)) : m), 0)
+    if (worst < 0.04) continue
+    // The place nearest to all its lines, by least squares, held a little to where it was.
+    let xx = 0.004,
+      xy = 0,
+      yy = 0.004,
+      rx = 0,
+      ry = 0
+    for (const { nx, ny, k, hold } of lines[n]) {
+      const r = k - nx * px - ny * py
+      xx += hold * nx * nx
+      xy += hold * nx * ny
+      yy += hold * ny * ny
+      rx += hold * nx * r
+      ry += hold * ny * r
+    }
+    const det = xx * yy - xy * xy
+    const [mx, my] = [(rx * yy - ry * xy) / det, (ry * xx - rx * xy) / det]
+    if (Math.hypot(mx, my) > reach * 1.25 || lines[n].some((l) => off(l, px + mx, py + my) > (l.wanted ? worst * 0.7 : l.hold > 1 ? 0.12 : Infinity))) continue
+    ;[x[n], y[n]] = [px + mx, py + my]
+    if (!sound(n)) {
+      ;[x[n], y[n]] = [px, py]
+      continue
+    }
+    moved++
+    const here = holders.get(n)!
+    const heights = here.map(([p]) => height(p, n))
+    here.forEach(([p, ring, i], k) => {
+      // Planes that meet there to a hand's breadth share one height.
+      const met = heights.filter((h) => Math.abs(h - heights[k]) < 0.2)
+      ring[i].z = Math.min(peak, met.reduce((a, b) => a + b, 0) / met.length)
+      p.touched = true
+    })
+  }
+  if (!moved && pieces.length === faces.length) return faces
+  // Corners that are none any more: on a straight side of every plane they belong to.
+  const gone = new Set<number>()
+  for (const [n, here] of holders)
+    if (
+      here.every(([, ring, i]) => {
+        const [a, b] = [ring[i ? i - 1 : ring.length - 1], ring[i + 1 < ring.length ? i + 1 : 0]]
+        if (ring.length < 4 || gone.has(a.at) || gone.has(b.at)) return false
+        const dx = x[b.at] - x[a.at],
+          dy = y[b.at] - y[a.at],
+          long = Math.hypot(dx, dy) || 1
+        const k = ((x[n] - x[a.at]) * dx + (y[n] - y[a.at]) * dy) / (long * long)
+        return k > 0 && k < 1 && Math.abs((x[n] - x[a.at]) * dy - (y[n] - y[a.at]) * dx) / long < 0.03 && Math.abs(a.z + (b.z - a.z) * k - ring[i].z) < 0.05
+      })
+    )
+      gone.add(n)
+  return pieces
+    .map((p): Plane => {
+      const rings = p.rings.map((ring) => ring.filter((t) => !gone.has(t.at)).map((t): P => [x[t.at], y[t.at], t.z]))
+      const [xs, ys, zs] = [0, 1, 2].map((k) => rings[0].map((q) => q[k]))
+      return { ...p.f, rings, west: Math.min(...xs), east: Math.max(...xs), south: Math.min(...ys), north: Math.max(...ys), low: Math.min(...zs), high: Math.max(...zs) }
+    })
+    .sort((p, q) => faces.findIndex((f) => f.a === p.a && f.b === p.b) - faces.findIndex((f) => f.a === q.a && f.b === q.b))
+}
+
 /** The planes and units of a compiled roof, in street metres. Its figures are centimetres from the outline's first corner. */
 export function planes(shape: RoofShape, corner: Point): { faces: Plane[]; units: Unit[]; bars: Pergola[] } {
   const [x0, z0] = local(corner)
@@ -110,7 +380,8 @@ export function planes(shape: RoofShape, corner: Point): { faces: Plane[]; units
       c = Math.abs(det) > 1e-6 ? (yz * xx - xz * xy) / det : 0
     faces.push({ rings, west, east, south, north, a: mid[2] - b * mid[0] - c * mid[1], b, c, pitch: Math.hypot(b, c), low, high, sloped: Math.hypot(b, c) >= pitchedFrom, ...(shape.dyed?.[which] ? { own: shape.dyed[which] } : {}) })
   }
-  for (const f of faces) if (!f.sloped) laps(f, faces)
+  const laid = settled(faces)
+  for (const f of laid) if (!f.sloped) laps(f, laid)
   const units = (shape.u ?? []).map(([x, z, long, wide, turn, base, top, kind]): Unit => {
     const [ux, uz] = [Math.sin((turn * Math.PI) / 180), -Math.cos((turn * Math.PI) / 180)]
     const at = (u: number, v: number) => place(x + ux * u - uz * v, z + uz * u + ux * v)
@@ -120,7 +391,7 @@ export function planes(shape: RoofShape, corner: Point): { faces: Plane[]; units
     return { ring: twice < 0 ? ring.reverse() : ring, base: base / 100, top: top / 100, kind: unitKinds[kind] ?? 'other' }
   })
   const bars = (shape.bars ?? []).map(([ring, color]): Pergola => ({ color, ring: [0, 3, 6, 9].map((i): P => [...place(ring[i], ring[i + 1]), ring[i + 2] / 100]) }))
-  return { faces, units, bars }
+  return { faces: laid, units, bars }
 }
 
 /**
@@ -128,6 +399,7 @@ export function planes(shape: RoofShape, corner: Point): { faces: Plane[]; units
  * flat roof that runs level into the slopes round it. It is laid in their covering, not in the
  * membrane of a real deck.
  */
+const patch = 4
 function laps(f: Plane, faces: Plane[]) {
   const ring = f.rings[0]
   let round = 0,
@@ -143,7 +415,8 @@ function laps(f: Plane, faces: Plane[]) {
     if (beside && beside.pitch >= pitchedFrom && Math.abs(heightAt(beside, x, y) - (a[2] + b[2]) / 2) < 0.3) flush += long
   })
   const wide = (2 * Math.abs(signed(ring))) / round
-  f.sloped = flush > round * 0.5 && wide < 1.3
+  // A flat no larger than a dormer's top among the slopes is one of their pieces as well.
+  f.sloped = flush > round * 0.5 && (wide < 1.3 || Math.abs(signed(ring)) < patch)
   f.ringed = flush > round * 0.7 && wide < 3
 }
 
@@ -425,11 +698,13 @@ const slit = 2.5
  * end in the same place, and the lawn behind the house would show between them.
  */
 function closed(faces: Plane[], runs: Run[]): Run[] {
+  const apart = (p: XY, q: XY) => Math.hypot(p[0] - q[0], p[1] - q[1])
+  // A finger's length of edge between two planes that miss each other by a hair is no wall at all.
+  runs = runs.filter((r, i) => apart(r.a, r.b) > 0.12 || runs.some((o, j) => j !== i && (apart(o.b, r.a) < 0.06 || apart(o.a, r.b) < 0.06)))
   const ends = runs.flatMap(({ a, b, za, zb }) => [
     { at: a, z: za, last: false },
     { at: b, z: zb, last: true },
   ])
-  const apart = (p: XY, q: XY) => Math.hypot(p[0] - q[0], p[1] - q[1])
   const loose = ends.filter((e) => !ends.some((o) => o.last !== e.last && apart(o.at, e.at) < 0.06))
   const pairs = loose.flatMap((e) => (e.last ? loose.filter((o) => !o.last && apart(o.at, e.at) < slit).map((o) => ({ e, o, far: apart(o.at, e.at) })) : [])).sort((p, q) => p.far - q.far)
   const met = new Set<object>()
@@ -489,6 +764,36 @@ export function corners(faces: Plane[], outlines: XY[][], runs: readonly Run[]):
   return out
 }
 
+type Curb = { face: Plane; beside: Plane; /** Whether the slope beside it runs down from the flat, and not up. */ falls: boolean; top: [P, P, P, P]; line: [P, P, P, P] }
+/** How wide the edge of a flat is drawn, how high it stands, and how wide the dark line beside it is, in metres. */
+const [curbWide, curbHigh, curbLine] = [0.16, 0.03, 0.13]
+/**
+ * The edge of every flat that slopes run up to or down from. A deck let into a pitched roof has a metal edge or a
+ * flashing round it. Drawn without one, it looks like a patch in another paint on the slope.
+ */
+export function curbs(faces: Plane[]): Curb[] {
+  const out: Curb[] = []
+  for (const f of faces) {
+    if (f.sloped || f.pitch >= pitchedFrom) continue
+    for (const ring of f.rings)
+      for (let i = 0; i < ring.length; i++) {
+        const [a, b] = [ring[i], ring[(i + 1) % ring.length]]
+        const long = Math.hypot(b[0] - a[0], b[1] - a[1])
+        if (long < 0.5) continue
+        // Outside a counter-clockwise ring is on its right.
+        const [ox, oy] = [(b[1] - a[1]) / long, (a[0] - b[0]) / long]
+        const [x, y] = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]
+        const g = above(faces, x + ox * 0.1, y + oy * 0.1, f)
+        if (!g || g.pitch < pitchedFrom || Math.max(Math.abs(heightAt(g, a[0], a[1]) - a[2]), Math.abs(heightAt(g, b[0], b[1]) - b[2])) >= lowStep) continue
+        const falls = g.b * ox + g.c * oy < 0
+        const at = (p: P, off: number, over: number, on: Plane): P => [p[0] + ox * off, p[1] + oy * off, heightAt(on, p[0] + ox * off, p[1] + oy * off) + over]
+        const [near, far, on] = falls ? [0, curbLine, g] : [-curbWide - curbLine, -curbWide, f]
+        out.push({ face: f, beside: g, falls, top: [at(a, -curbWide, curbHigh, f), at(a, 0, curbHigh, f), at(b, 0, curbHigh, f), at(b, -curbWide, curbHigh, f)], line: [at(a, near, 0.02, on), at(a, far, 0.02, on), at(b, far, 0.02, on), at(b, near, 0.02, on)] })
+      }
+  }
+  return out
+}
+
 /** The pieces of a wall that make one flat face with one straight top, joined: one wall costs less to draw than its pieces. */
 function whole(runs: readonly Run[]): Run[] {
   const out: Run[] = []
@@ -509,9 +814,10 @@ function whole(runs: readonly Run[]): Run[] {
 
 /**
  * `crown` is the colour of a flat the slopes run up to, where its own covering was not read. `tone` gives the colour of
- * one plane from the colour of its kind, and `edge` how deep the edge of the roof is where that is known.
+ * one plane from the colour of its kind, and `edge` how deep the edge of the roof is where that is known. `shade` gives
+ * a colour made darker or lighter by a share, for the curb round a flat that the slopes run up to.
  */
-export type Paint = { wall: string; slope: string; deck: string; trim: string; crown?: string; tone?: (f: Plane, color: string) => string; edge?: number }
+export type Paint = { wall: string; slope: string; deck: string; trim: string; crown?: string; tone?: (f: Plane, color: string) => string; edge?: number; shade?: (color: string, by: number) => string }
 /**
  * Draws a building under its real roof: planes, the walls under them and between them, and the
  * edges of the eaves. `foot` is where the walls start, `floor` the line heights are counted from.
@@ -545,6 +851,15 @@ export function raise(t: Tools, { faces }: { faces: Plane[] }, outlines: XY[][],
     ))
       t.quad(color, [all[a][0], all[a][1], floor + all[a][2]], [all[b][0], all[b][1], floor + all[b][2]], [all[c][0], all[c][1], floor + all[c][2]])
     t.look(from, all[0], [-f.b, -f.c, 1])
+  }
+  if (paint.shade) for (const c of curbs(faces)) {
+    const [on, beside] = [colorOf(c.face), colorOf(c.beside)]
+    const light = parseInt(on.slice(1, 3), 16) > 140
+    // The metal edge of the flat, a finger high, and the dark line it throws on whichever of the two lies lower beside it.
+    const from = t.part.faces.length
+    t.quad(paint.shade(on, light ? -0.1 : 0.14), ...(c.top.map((p): P => [p[0], p[1], floor + p[2]]) as [P, P, P, P]))
+    t.quad(paint.shade(c.falls ? beside : on, -0.3), ...(c.line.map((p): P => [p[0], p[1], floor + p[2]]) as [P, P, P, P]))
+    t.look(from, c.top[0], [0, 0, 1])
   }
   for (const { a, b, low: under_, face } of edges(faces)) {
     const low = under_ && Math.max(a[2] - under_[0], b[2] - under_[1]) >= lowStep && overhangs(outlines, a, b) ? undefined : under_

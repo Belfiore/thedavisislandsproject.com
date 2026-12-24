@@ -410,6 +410,8 @@ export const hands: Record<string, Hand> = {
 }
 /** A rectangle on a wall that something stands in: along it, then up it. */
 type Box = [m0: number, m1: number, z0: number, z1: number]
+/** How long a wall may be with no opening in it, in metres, before it is given one. */
+const bareFrom = 5.6
 /** A stretch of a wall under one roof line. */
 type Room = { m0: number; m1: number; low: number; high: number }
 type Wall = { i: number; s: Side; rooms: Room[]; facing: number; ahead: number; taken: Box[]; deep?: number }
@@ -496,7 +498,9 @@ function dwelling(t: Tools, b: SceneBuilding, stretches: Stretch[], f: Fitting):
   const trim = f.trim,
     // A band or a corner stone is of the wall's own plaster, or white: never the black of a fascia board.
     pale = Number.parseInt(trim.slice(1, 3), 16) > 150 ? trim : shaded(f.wall, 0.1),
-    leaf = pick(style.doors, 11)
+    leaf = pick(style.doors, 11),
+    // Boards and brick have no seam at the floor.
+    plastered = !look.made || look.made === 'stucco'
 
   /** How high the wall stands over a stretch, or nothing where it is not one wall there. */
   const top = (w: Wall, m0: number, m1: number) => {
@@ -975,6 +979,20 @@ function dwelling(t: Tools, b: SceneBuilding, stretches: Stretch[], f: Fitting):
         })
     }
   }
+  // A wall goes no farther than two rooms without an opening. Where the rule above left a longer stretch bare, each room
+  // of it gets the window its side of the house has: a small one or a plain one on a flank, and the usual one elsewhere.
+  for (const w of walls) {
+    if (w === bay && w.facing > 0.7) continue
+    for (let level = 0; level < storeys; level++) {
+      const storey = floor + level * each
+      for (const lane of lanes(w, storey + 0.9, storey + 1.9, 0)) {
+        const long = lane[1] - lane[0]
+        if (long < bareFrom) continue
+        const flank = Math.abs(w.facing) <= 0.7
+        evenly(lane, Math.max(3.4, style.pace * 1.3), span * 0.85).forEach((m, k) => usual(w, level, m, Math.min(span * 0.85, long - 0.6), 170 + level, { small: roll(172 + w.i, k + level * 8) < (flank ? 0.45 : 0.2), flush: true }))
+      }
+    }
+  }
   // ------------------------------------------------------------------ walls that stand over a lower roof
   for (const w of over_) {
     const [low, high] = [Math.max(...w.rooms.map((r) => r.low)), Math.min(...w.rooms.map((r) => r.high))]
@@ -1014,6 +1032,19 @@ function dwelling(t: Tools, b: SceneBuilding, stretches: Stretch[], f: Fitting):
       const z = floor + each - 0.32
       for (const [p, q] of lanes(w, z, z + 0.2, 0)) if (q - p > 1) slab(w.s, p < 0.4 ? 0 : p, q > w.s.long - 0.4 ? w.s.long : q, z, z + 0.18, 0.07, pale)
     }
+    const top_ = top(w, 0.1, w.s.long - 0.1)
+    // On a wall of two storeys that has no band, the seam in its stucco at the floor above; and a downpipe at one end of a long eave.
+    if (storeys > 1 && w.s.long > 7 && top_ > floor + each + 1.8 && plastered && !(style.band && roll(44) < style.band && w.facing > -0.5)) {
+      const z = floor + each - 0.3
+      for (const [p, q] of lanes(w, z, z + 0.12, 0)) if (q - p > 1) w.s.pane(shaded(f.wall, -0.13), p < 0.4 ? 0 : p, q > w.s.long - 0.4 ? w.s.long : q, z, z + 0.09, 0.02)
+    }
+    if (w.s.long > 7 && look.cover && top_ > f.ground + 2.4 && Math.abs(w.facing) <= 0.7) {
+      const open = lanes(w, f.ground + 0.3, top_ - 0.3, 0.1)
+      const m = open[0]?.[0] === 0.3 ? 0.34 : open.at(-1)?.[1] === w.s.long - 0.3 ? w.s.long - 0.34 : undefined
+      if (m !== undefined && !blocked(w, m)) w.s.pane(shaded(pale, -0.12), m - 0.055, m + 0.055, f.ground + 0.1, top_ - 0.2, 0.07)
+    }
+    // The foot of the wall, darker by the rain that splashes on it.
+    if (rise <= 0.6 || w.facing <= -0.5) for (const [p, q] of lanes(w, f.ground - 0.2, f.ground + 0.2, 0)) if (q - p > 1) w.s.pane(shaded(f.wall, -0.2), p < 0.4 ? 0 : p, q > w.s.long - 0.4 ? w.s.long : q, f.ground - 0.25, f.ground + 0.24, 0.022)
     if (rise > 0.6 && w.facing > -0.5) for (const [p, q] of lanes(w, f.ground - 0.2, floor - 0.02, 0)) if (q - p > 1) slab(w.s, p < 0.4 ? 0 : p, q > w.s.long - 0.4 ? w.s.long : q, f.ground - 0.25, floor - 0.12, 0.05, shaded(f.wall, -0.07))
   }
   if (style.quoins && roll(45) < style.quoins)

@@ -13,7 +13,9 @@ import { berthed, afloat, craft, fixed, fuelDock, harbour, hoistQuay, lengths, m
 import { shoreField, waterLevel } from '../src/atlas/water'
 import type { Face, Model } from '../src/atlas/street/parts'
 import { finishOf } from '../src/atlas/street/parts'
-import { campus, dress, glazed, island, levels, outline, pads, plain, ridgeTone, tiers, tints, toEdge, crownOf, helipads, aired, sunlit, toned } from '../src/atlas/street/surround'
+import { shaded } from '../src/atlas/street/house'
+import { plans } from '../src/atlas/street/blocks'
+import { campus, dress, glazed, island, levels, outline, pads, plain, ridgeTone, tiers, tints, toEdge, crownOf, helipads, aired, sunlit, toned, fascia, contrast } from '../src/atlas/street/surround'
 import { garages, hangars, wings } from '../src/content/landmarks'
 import { planted } from '../src/atlas/street/props'
 import { promenade } from '../src/atlas/street/promenade'
@@ -60,7 +62,9 @@ test('the dressing never moves a measured height, and says that it is illustrati
     for (const part of [mass, extra]) {
       if (!part?.faces.length) continue
       const top = tops(part.faces) - datum(b)
-      assert.ok(top <= crest(b) + 0.05, `${part.name} drawn to ${top.toFixed(2)} of ${crest(b)}`)
+      // A parapet is no plane of the roof. Where one was measured by itself, it is in the building's own plan (blocks.ts).
+      const rim = Math.max(crest(b), ...(plans[b.id]?.walls ?? []).flatMap((w) => w.z))
+      assert.ok(top <= rim + 0.05, `${part.name} drawn to ${top.toFixed(2)} of ${rim}`)
     }
     assert.ok(tops(mass.faces) - datum(b) >= footing(b), b.id + ' stands lower than it was measured')
     // Walls and roofs take the colours read for this building, and the dressing's own tones where none was read.
@@ -68,6 +72,9 @@ test('the dressing never moves a measured height, and says that it is illustrati
     own.add(ridgeTone(dress(b).slope, b.look?.cover))
     // A slope is a shade darker or lighter than its roof by the way it faces, and a few planes were read by themselves.
     for (const f of crownOf(b)?.faces ?? []) for (const paint of [dress(b).slope, dress(b).deck]) own.add(toned(f, paint))
+    // The metal edge round a flat among slopes, and the dark line beside it (`curbs` in street/roof.ts).
+    for (const paint of [...own]) for (const by of [-0.3, -0.1, 0.14]) own.add(shaded(paint, by))
+    own.add(fascia(b, dress(b)))
     // The stair towers over the roof of the apartment tower at the bridge are salmon in the photograph from Bayshore (blocks.ts).
     if (b.id === 'city-695574') own.add('#d6ad9e')
     for (const [paint] of mass.faces) assert.ok(own.has(paint) || all.has(paint), `${b.id} ${paint}`)
@@ -264,7 +271,7 @@ test('garages show open decks and hangars show doors: neither is dressed as a st
       assert.ok(rows.size >= 5 && rows.size <= 7, `${b.id} shows ${rows.size} decks`)
     } else {
       assert.ok(b.look?.wall === tones.wall || tints.cladding.includes(tones.wall), b.id)
-      assert.ok([b.look?.roof2, b.look?.roof].some((color) => color && sunlit(color) === tones.deck) || tints.seam.includes(tones.deck), b.id)
+      assert.ok([b.look?.roof2, b.look?.roof].some((color) => color && sunlit(color) === tones.deck) || tints.seam.includes(tones.deck) || contrast(tones.deck, tones.slope) < 0.03, b.id)
       for (const [paint] of extra.faces) assert.equal(finishOf(extra, paint), 'metal', b.id + ' has windows')
       if (flat) assert.ok(extra.faces.length >= 6, b.id + ' has no doors')
     }

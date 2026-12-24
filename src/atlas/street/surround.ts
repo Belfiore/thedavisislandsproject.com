@@ -11,7 +11,7 @@
 //
 // Present day only (research ADR-3202): `surroundings` is called for the survey year alone.
 import { ShapeUtils, Vector2 } from 'three'
-import { canopy, sceneScope, sourceTitle, surroundings as around, type SceneBuilding } from '../../content/scene'
+import { canopy, sceneScope, sourceTitle, surroundings as around, type RoofCover, type SceneBuilding } from '../../content/scene'
 import { surveyed } from '../../content/streetscape'
 import { garages, hangars, mainComplex, wings as mappedWings } from '../../content/landmarks'
 import { local, type Building } from '../geo'
@@ -603,7 +603,7 @@ export function mass(t: Tools, b: SceneBuilding, far = false, slack = 0.6, tones
       if (made && shown !== color) t.part.finish = { [shown]: made, ...t.part.finish }
       return shown
     }
-    raise(t, real, b.open ? [] : tones === plain ? [ring, ...holes] : standing(b), { wall, slope, deck, trim: rim, ...(b.look?.roof2 ? {} : { crown: slope }), ...(tones === plain ? {} : { tone, edge: b.shape?.edge && b.shape.edge / 100 }) }, foot, grade(b), eave)
+    raise(t, real, b.open ? [] : tones === plain ? [ring, ...holes] : standing(b), { wall, slope, deck, trim: tones === plain ? rim : fascia(b, tones), ...(b.look?.roof2 ? {} : { crown: slope }), ...(tones === plain ? {} : { tone, shade: shaded, edge: b.shape?.edge && b.shape.edge / 100 }) }, foot, grade(b), eave)
     if (b.open) pillars(t, b, real.faces, rim)
     else if (tones !== plain) posts(t, real.faces, standing(b), grade(b), rim)
     if (tones !== plain && b.look?.cover !== 'metal-seam') caps(t, real.faces.filter((f) => f.pitch >= pitchedFrom), grade(b), ridgeTone(slope, b.look?.cover), b.look?.cover === 'barrel-tile' ? 0.17 : 0.13, b.look?.cover === 'barrel-tile' ? 0.04 : 0.03)
@@ -799,16 +799,41 @@ export function dress(b: SceneBuilding): Tones {
   const own = b.look,
     rest = likely(b)
   if (!own) return clear(b, rest)
-  const [roof, roof2] = [own.roof, own.roof2].map((color) => color && sunlit(color))
+  const [roof, roof2] = [own.roof, own.roof2].map((color, i) => color && (([own.cover, own.cover2][i] === 'metal-seam') ? unmirrored(sunlit(color)) : sunlit(color)))
   // A roof read as pitched that turns out to have no slope is one thing, and has that one colour.
   const pitched = crownOf(b)?.faces.some((f) => f.pitch >= pitchedFrom) ?? (b.roof.type === 'hip' || b.roof.type === 'gable')
   return clear(b, {
     // Brick is laid in a darker pattern of courses, which takes back what the curve gives it.
     wall: (own.wall && own.made === 'brick' ? (own.guess?.includes('wall') ? brick(own.wall) : sunlit(own.wall)) : own.wall && own.shot ? aired(own.wall) : own.wall) ?? rest.wall,
     slope: roof ?? roof2 ?? rest.slope,
-    deck: roof2 ?? (pitched ? rest.deck : (roof ?? rest.deck)),
+    deck: roof2 ?? (pitched ? level(roof ?? rest.slope, own.cover) : (roof ?? rest.deck)),
     rim: own.trim ?? rest.rim,
   })
+}
+/**
+ * A metal roof's tone less the sky it mirrors. The record was read off a photograph, where the sky already lies on the
+ * sheet, and the shader (surface.ts) lays it on once more: a dark metal roof came out a fifth paler than the photograph
+ * has it, near the tone of a white wall in shade. A pale roof is as bright as the sky and hardly changes.
+ */
+const unmirrored = (color: string) =>
+  '#' + [1, 3, 5].map((at) => {
+    const v = parseInt(color.slice(at, at + 2), 16) / 255
+    const seen = v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4
+    const own = Math.min(seen, Math.max(seen * 0.7, (seen - mirrored * 0.6) / (1 - mirrored)))
+    return Math.round(255 * (own <= 0.0031308 ? own * 12.92 : 1.055 * own ** (1 / 2.4) - 0.055)).toString(16).padStart(2, '0')
+  }).join('')
+/** How much of the sky a metal roof mirrors straight up (`sheens.metal` in surface.ts), and how bright that sky is. */
+const mirrored = 0.13
+/**
+ * A flat on a pitched roof whose own colour no one has read: that of the roof round it, and not a tone of its own, which
+ * made a patch on the slope. Among clay tiles it is what the clay leaves on a gray sheet.
+ */
+const level = (slope: string, cover?: RoofCover) => {
+  // A hair darker, so that the two are two paints and each keeps what it is laid in.
+  if (cover !== 'barrel-tile') return shaded(slope, -0.03)
+  const c = [1, 3, 5].map((at) => parseInt(slope.slice(at, at + 2), 16))
+  const gray = c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11
+  return '#' + c.map((v) => Math.round(v + (gray - v) * 0.6).toString(16).padStart(2, '0')).join('')
 }
 /** The least a wall no one has seen differs from the roof over it: a step the eye takes in at once, as a distance in OKLab. */
 export const apart = 0.08
@@ -832,6 +857,28 @@ function labOf(color: string) {
 export function contrast(one: string, other: string) {
   const [a, b] = [labOf(one), labOf(other)]
   return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2])
+}
+/** A wall as it looks on the side away from the sun: about half its light. */
+const inShade = (color: string) => exposedTo(color, 0.5)
+const exposedTo = (color: string, share: number) =>
+  '#' + [1, 3, 5].map((at) => {
+    const v = parseInt(color.slice(at, at + 2), 16) / 255
+    const own = (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4) * share
+    return Math.round(255 * (own <= 0.0031308 ? own * 12.92 : 1.055 * own ** (1 / 2.4) - 0.055)).toString(16).padStart(2, '0')
+  }).join('')
+/**
+ * The board along the eaves. A pale wall on its shaded side can come to the very tone of a roof in the sun, and the
+ * house melts into one lump. Where nobody has seen the trim, the board between two such tones is a dark one, of bronze on
+ * a newer house and of brown wood on an older one. The walls and the roof keep the tones they have.
+ */
+export function fascia(b: SceneBuilding, { wall, slope, rim }: Tones): string {
+  if (b.look?.trim && !b.look.guess?.includes('trim')) return rim
+  // The map's sun stands in the east: a south wall is in shade under a slope in full light, and an east wall is lit under one that is less so.
+  const [south, east] = [exposed(slope, 1 + slopes.all + slopes.south), exposed(slope, 1 + slopes.all - slopes.west)]
+  if (Math.min(contrast(inShade(wall), south), contrast(wall, east)) >= apart / 2) return rim
+  const board = /19[2-5]0s|prewar|midcentury/.test(b.look?.era ?? '') ? '#6a5a4a' : '#4b443d'
+  const off = (color: string) => Math.min(contrast(color, wall), contrast(color, east), contrast(inShade(color), south), contrast(inShade(color), inShade(wall)))
+  return off(board) > off(rim) + 0.05 ? board : rim
 }
 /** Whether the tone of a building's walls is a guess that may give way: no photograph, no record and no research has it. */
 export const guessed = (b: SceneBuilding) => !(b.look?.wall && (b.look.shot || !b.look.guess?.includes('wall'))) && !garages.has(b.id) && !hangars.has(b.id) && b.id !== mainComplex.id && b.height.method !== 'floors on record'
