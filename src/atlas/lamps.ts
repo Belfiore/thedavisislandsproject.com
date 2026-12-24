@@ -1,7 +1,8 @@
 // The street's lamps after dark: a soft glow at each lamp head and a pool of light on the ground
-// under it. One mesh and one draw call, drawn only when it is dark and the surveyed street is in
-// view. No real light is added to the scene: the pool is a warm patch laid over the ground, in
-// the manner of the storm replay's lights.
+// under it. One mesh and two draw calls, drawn only when it is dark and the surveyed street is in
+// view. No real light is added to the scene. The glow is laid over what is there; the pool makes what
+// lies in it brighter by a share of its own color, so that pale concrete takes the light and dark grass
+// takes little of it, as under a real lamp.
 //
 // Which lamps: only those the street survey shows as lamps in a dated view, a lantern on a
 // scrolled arm or a cobra head (src/content/streetscape.ts). A pole the lidar found that no view
@@ -63,8 +64,18 @@ void main() {
   float r = length(vAt);
   // The head: bright at its heart, gone at the edge of its quad. The pool: widest and faintest at its rim.
   float head = pow(max(0.0, 1.0 - r), 2.2);
-  float pool = pow(max(0.0, 1.0 - r * r), 2.0) * 0.3;
-  gl_FragColor = vec4(uWarm * uGlow * (vKind > 0.5 ? head : pool), 1.0);
+  if (vKind > 0.5) {
+    gl_FragColor = vec4(uWarm * uGlow * head, 1.0);
+    return;
+  }
+  // The ground there is drawn in the blue of the night, which the lamp's light has to be turned out of: less of the blue, more of the red.
+  float pool = max(0.0, 1.0 - r * r);
+  vec3 more = min(uWarm * vec3(1.0, 0.94, 0.6) * uGlow * pool * pool * 0.72, 1.0);
+#ifndef TONE_MAPPING
+  // Drawn into the sheet that is developed later (occlusion.ts), where twice as bright to the eye is nearly five times the light.
+  more = pow(1.0 + more, vec3(2.2)) - 1.0;
+#endif
+  gl_FragColor = vec4(more, 1.0);
 }
 `
 
@@ -81,38 +92,40 @@ export function lampGlow(lamps: Lamp[] = lampHeads(), color: [number, number, nu
     [1, 1],
     [-1, 1],
   ]
-  for (const lamp of lamps) {
-    const { across: [e, n], from, to } = lamp.within ?? { across: [0, 1], from: -lamp.reach, to: lamp.reach }
-    for (const [at, size, kind] of [
-      [lamp.pool, lamp.reach, 0],
-      [lamp.head, lamp.size ?? 1.25, 1],
-    ] as [V, number, number][])
-      if (size)
-        for (const [x, y] of quad) {
-          positions.push(...at)
-          // The pool's quad lies along the way of its road and is cut at the edges; the light itself is as round as ever.
-          const v = kind ? y : Math.max(from / size, Math.min(to / size, y))
-          corners.push(...(kind ? [x, y] : [x * n + v * e, v * n - x * e]))
-          shapes.push(size, kind)
-        }
+  // First every pool, then every head: each kind is blended in its own way, and is one draw call. A pool is laid down twice, for on a
+  // screen of eight bits a color can be no more than doubled at a time, and the ground under a lamp is brighter than that.
+  let pooled = 0
+  for (const [kind, lamp] of [0, 0, 1].flatMap((kind) => lamps.map((lamp) => [kind, lamp] as const))) {
+    const {
+      across: [e, n],
+      from,
+      to,
+    } = lamp.within ?? { across: [0, 1], from: -lamp.reach, to: lamp.reach }
+    const [at, size] = kind ? [lamp.head, lamp.size ?? 1.25] : [lamp.pool, lamp.reach]
+    if (size)
+      for (const [x, y] of quad) {
+        positions.push(...at)
+        // The pool's quad lies along the way of its road and is cut at the edges; the light itself is as round as ever.
+        const v = kind ? y : Math.max(from / size, Math.min(to / size, y))
+        corners.push(...(kind ? [x, y] : [x * n + v * e, v * n - x * e]))
+        shapes.push(size, kind)
+        if (!kind) pooled++
+      }
   }
   const geometry = new T.BufferGeometry()
   geometry.setAttribute('position', new T.Float32BufferAttribute(positions, 3))
   geometry.setAttribute('corner', new T.Float32BufferAttribute(corners, 2))
   geometry.setAttribute('shape', new T.Float32BufferAttribute(shapes, 2))
   const uniforms = { uGlow: { value: 0 }, uWarm: { value: new T.Color(...color) } }
-  const material = new T.ShaderMaterial({
-    uniforms,
-    vertexShader: vertex,
-    fragmentShader: fragment,
-    blending: T.AdditiveBlending,
-    transparent: true,
-    depthWrite: false,
-    side: T.DoubleSide,
-    fog: false,
-    toneMapped: false,
-  })
-  const mesh = new T.Mesh(geometry, material)
+  if (pooled) geometry.addGroup(0, pooled, 0)
+  if (shapes.length / 2 > pooled) geometry.addGroup(pooled, shapes.length / 2 - pooled, 1)
+  const common = { uniforms, vertexShader: vertex, fragmentShader: fragment, transparent: true, depthWrite: false, side: T.DoubleSide, fog: false }
+  const materials = [
+    // What is there, and that times the light on it. Said to be tone mapped only for the word three.js then puts at the head of the shader (see TONE_MAPPING above).
+    new T.ShaderMaterial({ ...common, blending: T.CustomBlending, blendSrc: T.DstColorFactor, blendDst: T.OneFactor, blendSrcAlpha: T.ZeroFactor, blendDstAlpha: T.OneFactor }),
+    new T.ShaderMaterial({ ...common, blending: T.AdditiveBlending, toneMapped: false }),
+  ]
+  const mesh = new T.Mesh(geometry, materials)
   mesh.name = 'Street lamps after dark'
   // The quads are spread in the shader, so the card is not asked whether their middles are in view.
   mesh.frustumCulled = false
@@ -127,7 +140,7 @@ export function lampGlow(lamps: Lamp[] = lampHeads(), color: [number, number, nu
     },
     dispose() {
       geometry.dispose()
-      material.dispose()
+      for (const material of materials) material.dispose()
     },
   }
 }

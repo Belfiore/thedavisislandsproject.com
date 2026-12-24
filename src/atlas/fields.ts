@@ -1057,10 +1057,10 @@ export function fields(arrived: () => void, given?: Fields) {
         picture.needsUpdate = true
         light.fieldLight.value = picture
         // The heads themselves, and what of their light falls on the ground beside the fields.
-        shine = [lampGlow(lamps.map((l) => ({ ...l, reach: 0 }))), lampGlow(lamps.filter((l) => l.reach < 12 || l.id.endsWith('-1')).map((l) => ({ ...l, size: 0, reach: l.reach * 1.5 })))]
+        const white: [number, number, number] = [0.93, 0.97, 1]
+        shine = [lampGlow(lamps.map((l) => ({ ...l, reach: 0 })), white), lampGlow(lamps.filter((l) => l.reach < 12 || l.id.endsWith('-1')).map((l) => ({ ...l, size: 0, reach: l.reach * 1.5 })), white)]
         shine.forEach(({ mesh }, i) => {
           mesh.name = i ? 'Light beside the fields' : 'Lamps of the fields and the courts'
-          ;((mesh.material as T.ShaderMaterial).uniforms.uWarm.value as T.Color).setRGB(0.93, 0.97, 1)
           // The fields lie over the second of them, for they have light of their own.
           if (i) mesh.renderOrder = 0.25
           group.add(mesh)
