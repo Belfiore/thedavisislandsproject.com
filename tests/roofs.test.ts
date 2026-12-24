@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import type { Material, Mesh } from 'three'
+import { Vector3, type Material, type Mesh } from 'three'
 // @ts-expect-error: a plain ES module without types
 import { leaning } from '../scripts/leaning.mjs'
 import { local, type Point } from '../src/atlas/geo'
@@ -130,6 +130,46 @@ test('the faces of today’s buildings are set back in depth by their own slope,
   islandMesh(islandBuildings.slice(0, 40)).group.traverse((one) => { const m = (one as Mesh).material; if (m && (one as Mesh).castShadow) found.push([m].flat()[0]) })
   assert.ok(found.length > 0)
   for (const m of found) assert.deepEqual([m.polygonOffset, m.polygonOffsetFactor, m.polygonOffsetUnits], [true, 1, 0])
+})
+
+test('every slope and every wall of a roof is lit by the way it looks, and only the outside of a wall is set back', () => {
+  const model: Model = []
+  const { faces } = planes(gable, corner)
+  raise(new Tools(model, 'test'), { faces }, [[at(0.5, 7.5), at(9.5, 7.5), at(9.5, 0.5), at(0.5, 0.5)]], { wall: '#111111', deck: '#222222', slope: '#333333', trim: '#444444' }, 0, 0, 3)
+  const [part] = model
+  const mid = world(...at(5, 4), 0)
+  let walls = 0
+  for (const { from, to, way, outer } of part.facings!) {
+    assert.ok(to > from && Math.abs(Math.hypot(...way) - 1) < 1e-9)
+    for (const [paint, ...c] of part.faces.slice(from, to)) {
+      const at_ = (c as (number[] | undefined)[]).filter((p) => p) as number[][]
+      // The slopes look up, and the walls and boards level, away from the middle of the house.
+      if (paint === '#333333') assert.ok(way[1] > 0.8 && !outer)
+      else {
+        assert.ok(outer && Math.abs(way[1]) < 1e-9)
+        assert.ok((at_[0][0] - mid[0]) * way[0] + (at_[0][2] - mid[2]) * way[2] > 0, `${paint} looks into the house`)
+        if (paint === '#111111') walls++
+      }
+    }
+  }
+  assert.ok(walls >= 4)
+  // In the buffers the card is sent, an outer wall is told by a normal of twice the length.
+  const long = new Set<number>()
+  let material: Material | undefined
+  const isle = islandMesh(islandBuildings.slice(0, 40))
+  isle.detail(true, new Vector3(local(islandBuildings[0].ring[0])[0], 0, local(islandBuildings[0].ring[0])[1]), 150, true)
+  isle.group.traverse((one) => {
+    const mesh = one as Mesh
+    if (!mesh.castShadow || !mesh.geometry) return
+    material = [mesh.material].flat()[0]
+    const n = mesh.geometry.getAttribute('normal')
+    for (let i = 0; i < n.count; i++) long.add(Math.round(Math.hypot(n.getX(i), n.getY(i), n.getZ(i))))
+  })
+  assert.deepEqual([...long].sort(), [1, 2])
+  // The shader tells them so, with the atlas's surfaces and without them, and each is a program of its own.
+  const shader = () => { const s = { vertexShader: '#include <beginnormal_vertex>\n#include <project_vertex>', fragmentShader: '', uniforms: {} }; material!.onBeforeCompile(s as never, undefined as never); return s.vertexShader }
+  assert.match(shader(), /dot\(objectNormal, objectNormal\) > 2\.0/)
+  assert.match(material!.customProgramCacheKey(), /walls/)
 })
 
 test('a pergola is bars with the sky between them, on four posts', () => {

@@ -12,7 +12,7 @@ import { grade, island, selection, standing, surroundings, type Detail } from '.
 import { chance, flora, grove, type Frame, type Plant } from '../flora'
 import { scaleFigures } from './ground'
 import { Tools, finishOf, stuffs, type Finish, type Model, type Letters, type Part } from './parts'
-import { length, street, world } from './route'
+import { length, street, world, type V } from './route'
 import { patched } from '../patches'
 import { bayBytes, baysOf, bay as bayRule, paneOf, surfaced } from '../surface'
 import { cell, cellWidth, field, fit, inkGLSL, sheetWidth, shelves } from './letters'
@@ -96,6 +96,13 @@ const kindOf = (f?: Finish) => (f === 'brick' ? 1 : f === 'glass' ? 2 : f === 'm
 export const paver = { long: 0.2, wide: 0.1 }
 /** Brick courses, 75 mm high and 225 mm long, as a tone laid over the wall colour. */
 export const course = { long: 0.225, high: 0.075 }
+/** How long the normal of a wall's outer face is written: its length is free, and by it the shader knows such a wall (`solid`). */
+const outside = 2
+/** Whether the corners of a face go round it the other way from the side it is seen from. */
+function turned(a: V, b: V, c: V, way: V) {
+  const [ux, uy, uz, vx, vy, vz] = [b[0] - a[0], b[1] - a[1], b[2] - a[2], c[0] - a[0], c[1] - a[1], c[2] - a[2]]
+  return (uy * vz - uz * vy) * way[0] + (uz * vx - ux * vz) * way[1] + (ux * vy - uy * vx) * way[2] < 0
+}
 // Triangles for one set of parts, grouped by finish, with the picking id of each triangle.
 // The model is counted first and then written straight into the buffers the card is sent: a
 // street or a square of the island is a few hundred thousand numbers, and gathering them in
@@ -153,7 +160,8 @@ function triangles(parts: Model) {
   f = 0
   for (const part of parts) {
     const pavers = part.lay === 'pavers'
-    let face = 0
+    let face = 0,
+      run = 0
     for (const [color, a, b, c, d] of part.faces) {
       let tint = palette.get(color)
       if (!tint) palette.set(color, (tint = new T.Color(color)))
@@ -162,6 +170,9 @@ function triangles(parts: Model) {
       const pane = kind === 2 ? paneOf(part.id, face) : 0
       // A plain wall standing on the ground, of a part that asks: where each corner is in its bays and storeys.
       const lit = bays && part.bays && kind === 0 && d ? wallBays(a, b, c, d, part.bays.floor) : undefined
+      while (part.facings && run < part.facings.length && part.facings[run].to <= face) run++
+      const known = part.facings?.[run]
+      const looks = known && known.from <= face ? known : undefined
       face++
       if (kind === 1 && !pavers) {
         // Courses run level along the wall, whichever way it faces.
@@ -193,7 +204,11 @@ function triangles(parts: Model) {
           ny = uz * vx - ux * vz,
           nz = ux * vy - uy * vx
         const size = Math.hypot(nx, ny, nz)
-        if (size > 0) {
+        if (looks) {
+          // As its record says, on the side its corners go round.
+          const side = (nx * looks.way[0] + ny * looks.way[1] + nz * looks.way[2] < 0 ? -1 : 1) * (looks.outer ? outside : 1)
+          ;[nx, ny, nz] = [looks.way[0] * side, looks.way[1] * side, looks.way[2] * side]
+        } else if (size > 0) {
           nx /= size
           ny /= size
           nz /= size
@@ -225,6 +240,11 @@ function triangles(parts: Model) {
           at += 3
           uv += 2
         }
+      }
+      if (looks?.outer && turned(a, b, c, looks.way)) {
+        triangle(a, c, b, 0, 2, 1)
+        if (d) triangle(a, d, c, 0, 3, 2)
+        continue
       }
       triangle(a, b, c)
       if (d) triangle(a, c, d, 0, 2, 3)
@@ -311,11 +331,50 @@ const finished = (surfaces = true, today = false) => [
   // Road paint and paving joints: pulled toward the eye, so they never fight the paving for one depth.
   new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6 }),
 ]
+/**
+ * The matt material of today's buildings. The board of an eave and the wall under it end a hand's breadth from the edge
+ * of the roof. On the far side of a house the roof hides them, by less than its depth changes over a pixel when it is
+ * seen low, and they came through it as a dotted line. A wall that looks away from the eye is set back by `behind`.
+ */
+class Walls extends T.MeshLambertMaterial {}
+const behind = 0.6
+// The surfaces come and go with the speed of the machine (surface.ts), and set or drop the two hooks of a material each
+// time. Theirs is kept here and called first, for as long as they are on.
+const hooks = new WeakMap<object, T.Material['onBeforeCompile']>()
+const dressed = (m: Walls) => m.defines?.ATLAS_LIT !== undefined
+Object.defineProperties(Walls.prototype, {
+  onBeforeCompile: {
+    set(this: Walls, hook: T.Material['onBeforeCompile']) {
+      hooks.set(this, hook)
+    },
+    get(this: Walls): T.Material['onBeforeCompile'] {
+      return (shader, renderer) => {
+        if (dressed(this)) hooks.get(this)?.call(this, shader, renderer)
+        shader.vertexShader = shader.vertexShader.replace(
+          '#include <project_vertex>',
+          `#include <project_vertex>
+  if (projectionMatrix[3][3] == 1.0 && dot(objectNormal, objectNormal) > 2.0 && transformedNormal.z < 0.0) gl_Position.z -= projectionMatrix[2][2] * ${behind.toFixed(2)};`,
+        )
+      }
+    },
+  },
+  customProgramCacheKey: {
+    set() {},
+    get(this: Walls) {
+      return () => (dressed(this) ? 'atlas-walls' : 'atlas-bare-walls')
+    },
+  },
+})
 // Every wall, roof and pavement takes the atlas's surfaces: grain, courses, shade at the foot.
 // The walls under a roof read off the lidar are seen nearly edge-on from above, and the depth of such a sliver is out by
 // as much as it changes over a pixel: it came through the roof as a dotted line along the eaves. `today` sets every
 // face back by just that much, so a steep wall lies behind the roof it stands under. The street of earlier years has none.
-const solid = (today = false) => surfaced(new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide, ...(today ? { polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 0 } : {}) }))
+const solid = (today = false) =>
+  surfaced(
+    today
+      ? new Walls({ vertexColors: true, side: T.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 0 })
+      : new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }),
+  )
 /** One draw call for every copy of a repeated prop, such as a street tree. */
 function copies(part: Part) {
   const mesh = new T.InstancedMesh(triangles([part]).geo, finished(false), part.instances!.length)

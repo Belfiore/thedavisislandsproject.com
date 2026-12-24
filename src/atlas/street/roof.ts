@@ -171,7 +171,7 @@ export function nearest(faces: Plane[], x: number, y: number) {
 }
 /** How far inside the edge of the roof a wall is brought that the outline has a little outside it, in metres. */
 const within = 0.04
-export type Run = { a: XY; b: XY; /** Height of the plane over each end. */ za: number; zb: number; face?: Plane }
+export type Run = { a: XY; b: XY; /** Height of the plane over each end. */ za: number; zb: number; face?: Plane; /** A piece that closes a slit between two walls. */ patch?: boolean }
 /**
  * A wall line cut wherever the plane over it changes, with the height of the roof over each end of
  * each piece. Where nothing lies over it (a wall a little outside the roof the lidar saw) the
@@ -385,7 +385,7 @@ function closed(faces: Plane[], runs: Run[]): Run[] {
     const face = above(faces, (e.at[0] + o.at[0]) / 2, (e.at[1] + o.at[1]) / 2)
     const z = Math.min(e.z, o.z)
     const under = (at: XY) => (face ? Math.max(face.low, Math.min(face.high, heightAt(face, ...at))) : z)
-    runs.push({ a: e.at, b: o.at, za: under(e.at), zb: under(o.at), face })
+    runs.push({ a: e.at, b: o.at, za: under(e.at), zb: under(o.at), face, patch: true })
   }
   return runs
 }
@@ -399,7 +399,7 @@ function whole(runs: Run[]): Run[] {
       const [ux, uy, vx, vy] = [last.b[0] - last.a[0], last.b[1] - last.a[1], run.b[0] - run.a[0], run.b[1] - run.a[1]]
       const [u, v] = [Math.hypot(ux, uy) || 1, Math.hypot(vx, vy) || 1]
       if (Math.abs(ux * vy - uy * vx) / Math.max(u, v) < 0.02 && ux * vx + uy * vy > 0 && Math.abs((last.zb - last.za) / u - (run.zb - run.za) / v) * Math.min(u, v) < 0.02) {
-        out[out.length - 1] = { ...last, b: run.b, zb: run.zb }
+        out[out.length - 1] = { ...last, b: run.b, zb: run.zb, patch: last.patch && run.patch }
         continue
       }
     }
@@ -428,17 +428,22 @@ export function raise(t: Tools, { faces }: { faces: Plane[] }, outlines: XY[][],
     const tuck = run.face ? tucked : 0
     const [za, zb] = [floor + Math.max(run.za - tuck, 0.4), floor + Math.max(run.zb - tuck, 0.4)],
       low = Math.min(za, zb)
+    const from = t.part.faces.length
     t.quad(paint.wall, [...run.a, foot], [...run.b, foot], [...run.b, low], [...run.a, low])
     if (Math.abs(za - zb) > 0.02) t.quad(paint.wall, [...run.a, low], [...run.b, low], za > zb ? [...run.a, za] : [...run.b, zb])
+    // Outside is on the right of a wall, as it is of an edge. A patch over a slit can run either way.
+    if (!run.patch) t.look(from, [...run.a, low], [run.b[1] - run.a[1], run.a[0] - run.b[0], 0], true)
   }
   for (const f of faces) {
     const color = colorOf(f)
     const all = f.rings.flat()
+    const from = t.part.faces.length
     for (const [a, b, c] of ShapeUtils.triangulateShape(
       f.rings[0].map(([x, y]) => new Vector2(x, y)),
       f.rings.slice(1).map((h) => h.map(([x, y]) => new Vector2(x, y))),
     ))
       t.quad(color, [all[a][0], all[a][1], floor + all[a][2]], [all[b][0], all[b][1], floor + all[b][2]], [all[c][0], all[c][1], floor + all[c][2]])
+    t.look(from, all[0], [-f.b, -f.c, 1])
   }
   for (const { a, b, low, face } of edges(faces)) {
     const [la, lb] = low ?? [a[2] - deep, b[2] - deep]
@@ -454,7 +459,10 @@ export function raise(t: Tools, { faces }: { faces: Plane[] }, outlines: XY[][],
     const long = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1
     const [nx, ny, drop] = step === paint.wall || !low ? [((a[1] - b[1]) / long) * 0.05, ((b[0] - a[0]) / long) * 0.05, 0.03] : [0, 0, 0]
     const at = (p: P, z: number): P => [p[0] + nx, p[1] + ny, floor + z]
+    const from = t.part.faces.length
     t.quad(low ? step : paint.trim, at(a, la - under), at(b, lb - under), at(b, b[2] - Math.max(board, drop)), at(a, a[2] - Math.max(board, drop)))
     if (board) t.quad(paint.trim, at(a, a[2] - board), at(b, b[2] - board), at(b, b[2] - drop), at(a, a[2] - drop))
+    // The boards and the walls between two roofs, which start inside an edge: those that share it are laps, seen from anywhere.
+    if (drop) t.look(from, a, [b[1] - a[1], a[0] - b[0], 0], true)
   }
 }
