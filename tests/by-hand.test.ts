@@ -4,6 +4,7 @@ import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
+// @ts-expect-error: a plain ES module without types
 import { byHand } from '../scripts/by-hand.mjs'
 
 const folder = (files: Record<string, unknown>) => {

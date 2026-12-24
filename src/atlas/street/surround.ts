@@ -10,7 +10,6 @@
 // an outline, and it never stands above the highest return the lidar measured.
 //
 // Present day only (research ADR-3202): `surroundings` is called for the survey year alone.
-import { drawVillaDeLeon, villaDeLeon, type Tint } from './villa-de-leon'
 import { ShapeUtils, Vector2 } from 'three'
 import { canopy, sceneScope, sourceTitle, surroundings as around, type SceneBuilding } from '../../content/scene'
 import { surveyed } from '../../content/streetscape'
@@ -20,6 +19,8 @@ import { atPool } from '../pool'
 import { Tools, type Face, type Model, type Provenance } from './parts'
 import { edges, enclosure, pitchedFrom, planes, profile, raise, type Pergola, type Plane, type Unit, above, heightAt } from './roof'
 import { pergola, unit } from './rooftop'
+import { drawn } from './models'
+import { furnishBlock } from './blocks'
 import { caps, furnish, shaded, styleOf, type Stretch } from './house'
 import { street, world, type V } from './route'
 
@@ -1095,6 +1096,8 @@ function upper(faces: Plane[], base: number): Stretch[] {
  * What stands on and in a building whose roof was read off the lidar: each unit where the lidar
  * found it, and rows of windows, still by rule, on the walls that have room for them.
  */
+/** Doors, windows and what goes with them: a larger building's from blocks.ts, any other's from house.ts. */
+const fitted: typeof furnish = (t, b, stretches, f) => furnishBlock(t, b, stretches, f) ?? furnish(t, b, stretches, f)
 function fitOut(model: Model, b: SceneBuilding, id: number, against?: (p: XY) => boolean) {
   const real = crownOf(b)!
   const base = grade(b)
@@ -1123,7 +1126,7 @@ function fitOut(model: Model, b: SceneBuilding, id: number, against?: (p: XY) =>
   if (b.look) {
     // Every wall under the real roof, and every wall between two of its levels, gets the openings of its age.
     const walls_: Stretch[] = enclosure(real.faces, standing(b), b.height.eave).map((run) => ({ a: run.a, b: run.b, low: base, high: base + Math.min(run.za, run.zb) }))
-    furnish(t, b, walls_, { wall: tones.wall, trim: tones.rim, roof: tones.slope, ground: base, against, roofed: true, drive: b.look.drive && (street(b.look.drive[0] / 10, b.look.drive[1] / 10) as XY), path: b.look.path && (street(b.look.path[0] / 10, b.look.path[1] / 10) as XY), upper: upper(real.faces, base) })
+    fitted(t, b, walls_, { wall: tones.wall, trim: tones.rim, roof: tones.slope, ground: base, against, roofed: true, drive: b.look.drive && (street(b.look.drive[0] / 10, b.look.drive[1] / 10) as XY), path: b.look.path && (street(b.look.path[0] / 10, b.look.path[1] / 10) as XY), upper: upper(real.faces, base) })
     return
   }
   if (!glazed(b)) return
@@ -1180,7 +1183,7 @@ export function adorn(model: Model, b: SceneBuilding, massing: Massing, id = 0, 
   }
   const high = pitched ? floor + eave : level
   if (b.look) {
-    furnish(
+    fitted(
       t,
       b,
       [ring, ...holes].flatMap((edge) => edge.map((a, i): Stretch => ({ a, b: edge[(i + 1) % edge.length], low: floor, high }))),
@@ -1286,8 +1289,6 @@ const loose = (ring: XY[], slack: number): XY[] => {
   // Too much of the plan went with them: try again with half the slack.
   return slack > 0.6 ? loose(ring, Math.max(0.6, slack / 2)) : ring
 }
-/** The buildings with a model of their own (villa-de-leon.ts). */
-const drawn: Record<string, (model: Model, id: number, tint: Tint) => void> = { [villaDeLeon]: drawVillaDeLeon }
 /** How far an outline is loosened for the whole-island view, where a house is a few pixels wide. */
 export const distant = 2
 /**
@@ -1309,7 +1310,7 @@ export function island(model: Model, buildings: (SceneBuilding & { mapped?: numb
     const own = dressed && !far && b.look ? drawn[b.id] : undefined
     if (own) {
       const { wall, deck, slope, rim } = dress(b)
-      own(model, b.mapped ?? 0, { wall, deck, tile: slope, trim: rim })
+      own(model, b.mapped ?? 0, { wall, deck, tile: slope, trim: rim }, b)
       model.splice(model.indexOf(t.part), 1)
       return { building: b, massing: 'by hand' as const }
     }
@@ -1338,10 +1339,17 @@ export type Detail = 'near' | 'far, full' | 'far, plain' | 'all'
 export function surroundings(model: Model, detail: Detail = 'all', dressed = false): Around[] {
   const mine = around.filter((b) => detail === 'all' || (detail === 'near') === (b.lod === 1))
   const others = dressed && detail !== 'far, plain' ? crowd(around) : undefined
-  const drawn = mine.map((b) => {
+  const shown = mine.map((b): Around => {
     const t = new Tools(model, 'Building • ' + b.id)
     t.part.from = sourceOf(b)
     const far = detail === 'far, plain'
+    const own = dressed && !far && b.look ? drawn[b.id] : undefined
+    if (own) {
+      const { wall, deck, slope, rim } = dress(b)
+      own(model, 0, { wall, deck, tile: slope, trim: rim }, b)
+      model.splice(model.indexOf(t.part), 1)
+      return { building: b, massing: 'by hand' as const }
+    }
     const massing = mass(t, b, far, undefined, dressed ? dress(b) : plain)
     if (dressed) windows(t, b, far)
     if (dressed && !far) adorn(model, b, massing, 0, others!(b))
@@ -1349,5 +1357,5 @@ export function surroundings(model: Model, detail: Detail = 'all', dressed = fal
   })
   // The map draws the lidar's crowns as trees of its own (flora.ts), so the dressed scene leaves these out.
   if (!dressed && (detail === 'all' || detail === 'near')) crowns(model)
-  return drawn
+  return shown
 }
