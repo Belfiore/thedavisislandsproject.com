@@ -1778,3 +1778,24 @@ Which windows are lit is a rule, not a record, as before. The shops of the Villa
 Thirteen houses have a free photograph of their street front, most of 2007. They were ordinary houses by rule with a list of openings laid on the
 front. They are now drawn from the photograph on their measured outline and roof. Where the lidar of 2025 or the aerial of 2023 differ from the
 photograph, the newer one decides: house 9's old side balcony is gone, for instance. The sides no photograph shows are ordinary and say `estimated`.
+
+## The planes of a roof meet where they do meet (2026-12-24)
+
+The survey fits a plane to each patch of lidar returns, and draws the line between two planes from where the returns change over. The planes are good
+to a hand's breadth, the lines only to a meter. So a ridge ended in a horn above one slope, and a wedge of bare wall opened under it. Before a roof
+is drawn, a scrap smaller than 1.3 m² now goes into the slope it nearly lies in, one slope read as two becomes one, and each line is laid where its
+two planes cross. A step on which both ends agree stays a step. The outer edge stays where it was seen, and no corner rises over the highest that was
+measured. The record in `data/scene/roofs-2026.json` is not touched: this is how it is drawn (`settled` in `src/atlas/street/roof.ts`). It changes
+1,011 of 2,348 roofs, from 26,113 planes to 24,801. One house had a corner recorded 84 cm over its ridge, which was such a horn.
+
+- **A flat among slopes has an edge.** On 841 roofs a deck let into tiles or shingles looked like a patch in another paint. It has its metal rim
+  now, and where nobody has read its color it takes that of the roof round it.
+- **A dark board where wall and roof have one tone.** On 262 houses a pale wall in the shade came to the tone of the roof in the sun, and the house
+  was one lump. Where no photograph shows the trim, the board along the eaves is dark. Wall and roof keep their tones.
+
+## The night has more than one color (2026-12-24)
+
+Under the night of the map a roof was the lightest thing on the island and the bay was a black hole. Today's night takes less light from the sky and a
+little from the lit streets below, and the bay keeps some of the city's glow. No two lamps are alike, so rooms are amber, warm or white, and one in
+twenty has only a screen on. The lamps on the hospital's garages burn, and so do red lights on the two cranes. All of it is the atlas's own choice
+and no survey. The last hour of sun is a pale gold now: under the first one the oaks turned to a northern autumn. Earlier years keep their night.
