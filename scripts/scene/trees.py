@@ -1,7 +1,9 @@
 """Every tree and large shrub on Davis Islands and at its bridge landings, from the 2025 lidar.
 
   python scripts/scene/trees.py crowns [bx bz]   find the crowns, 100 m square by square (two workers)
+  python scripts/scene/trees.py beds             find the low planting: beds and foundation shrubs, square by square
   python scripts/scene/trees.py write            name them, stand them, write data/scene/trees-2026.json
+  python scripts/scene/trees.py stand            after the coast, the pools, the sheds or the streets were written again: move only the trunks that now stand wrong
   python scripts/scene/trees.py check            test the file against outlines, streets, water and counts by eye
 
 cloud.py and aerial.py must have run. If grounds.py and barriers.py have written their files, pools
@@ -461,6 +463,61 @@ def crowns():
             print(n + 1, 'of', len(todo), key, count, flush=True)
 
 
+def bed(key):
+    """The low planting of one 100 m square: what stands 0.25 to 2.5 m over the ground, closed and an armful wide, and is green in
+    the photograph. The split into crowns starts at 0.6 m and takes a flat bed for a thing, so the clipped shrubs before a house are
+    found here. Written to WORK/beds as clumps of about 3 square metres: middle, reach, height and colour."""
+    bx, bz = key
+    x0, z0 = bx * SIDE - 4, bz * SIDE - 4
+    s = rasters(x0, z0, x0 + SIDE + 8, z0 + SIDE + 8)
+    out = []
+    if s:
+        p, k, h, shape, size = s['p'], s['k'], s['height'], (s['h'], s['w']), s['h'] * s['w']
+        last = p['n'] == p['of']
+        low = (p['c'] == 1) & (h > 0.25) & (h < 2.5) & last
+        top = highest(h[low], k[low], size).reshape(shape)
+        # Most of what falls there must stop in the leaves, or it is a rail, a wire or the skirt of a tree.
+        here, all_ = (ndi.uniform_filter(np.bincount(k[m], minlength=size).reshape(shape).astype(float), 3) for m in (low, last))
+        photo = aerial.load(x0, z0, x0 + s['w'] * CELL, z0 + s['h'] * CELL)
+        view = np.asarray(Image.fromarray(photo).resize((s['w'], s['h']), Image.BOX)).astype(float)
+        green = ndi.uniform_filter(view[..., 1] * 2 - view[..., 0] - view[..., 2], 3)
+        mask = ndi.binary_closing((top > 0.25) & (here > 0.5 * all_)) & (green > 9)
+        # A bed clipped flat and shut was taken for ground itself: a green rise of 0.3 to 1.6 m, narrower than any terrace of a lawn, that
+        # part of the light still came up through.
+        coarse = ndi.zoom(s['ground'], 0.25, order=1)
+        disk = np.hypot(*np.mgrid[-6:7, -6:7]) <= 6.5
+        flat = ndi.maximum_filter(ndi.minimum_filter(coarse, footprint=disk), footprint=disk)
+        rise = s['ground'] - ndi.zoom(flat, np.array(shape) / np.array(flat.shape), order=1)
+        part, whole = (ndi.uniform_filter(np.bincount(k[m], minlength=size).reshape(shape).astype(float), 7) for m in ((p['c'] == 1) & (h < 2.5) & last, last))
+        swallowed = ndi.binary_opening((rise > 0.3) & (rise < 1.6) & (part > 0.15 * whole) & (green > 9) & (s['far'] < 0.6), np.ones((5, 5), bool))
+        top = np.where(swallowed, np.maximum(top, rise), top)
+        mask |= swallowed
+        pieces, count = ndi.label(ndi.binary_opening(mask, np.ones((3, 3), bool)))
+        for n, box in enumerate(ndi.find_objects(pieces), 1):
+            own = pieces[box] == n
+            area = own.sum() * CELL**2
+            if area < 1.1 or green[box][own].mean() < 16:
+                continue
+            t = {'base': 0.0}
+            for c in clumps(t, pieces == n, np.maximum(top, 0.3), x0, z0, each=2.8):
+                if not (bx * SIDE <= c.get('x', 1e9) < (bx + 1) * SIDE and bz * SIDE <= c['z'] < (bz + 1) * SIDE):
+                    continue
+                j, i = int((c['z'] - z0) / CELL), int((c['x'] - x0) / CELL)
+                near = view[max(0, j - 2) : j + 3, max(0, i - 2) : i + 3].reshape(-1, 3)
+                lit = near[near.sum(1) >= np.percentile(near.sum(1), 60)].mean(0)
+                out.append({'x': round(c['x'], 2), 'z': round(c['z'], 2), 'radius': round(min(c['radius'], 1.3), 2), 'height': round(c['height'], 2), 'tone': '#%02x%02x%02x' % tuple(int(round(v)) for v in lit)})
+    (WORK / 'beds' / f'{bx:+05d}{bz:+05d}.json').write_text(json.dumps(out))
+    return key, len(out)
+
+
+def beds():
+    (WORK / 'beds').mkdir(parents=True, exist_ok=True)
+    todo = [tuple(int(v) for v in re.match(r'([+-]\d{4})([+-]\d{4})', f.stem).groups()) for f in sorted((WORK / 'crowns').glob('*.json'))]
+    with Pool(int(os.environ.get('WORKERS', 2)), maxtasksperchild=8) as pool:
+        total = sum(count for _, count in pool.imap_unordered(bed, todo))
+    print(len(todo), 'squares', total, 'clumps')
+
+
 # --- where a trunk may stand -----------------------------------------------------------------
 
 
@@ -575,6 +632,19 @@ def kind_named(latin):
     return next((k for k, starts in NAMES.items() if (latin or '').startswith(starts)), 'broadleaf')
 
 
+# The finer names the map has a form of its own for (`species` in src/atlas/flora.ts), by the start of the Latin name. The forests
+# are taught on the broad kinds above, for the inventory has too few of most of these to teach.
+FINER = {
+    'laurel': ('Quercus laurifolia',), 'magnolia': ('Magnolia',), 'camphor': ('Cinnamomum',), 'seagrape': ('Coccoloba',), 'ficus': ('Ficus',),
+    'elm': ('Ulmus', 'Dalbergia', 'Platanus', 'Liquidambar', 'Acer', 'Koelreuteria', 'Chorisia', 'Enterolobium'), 'jacaranda': ('Jacaranda', 'Albizia'), 'poinciana': ('Delonix',),
+    'pine': ('Pinus',), 'cypress': ('Taxodium', 'Platycladus'), 'norfolk': ('Araucaria',), 'bismarck': ('Bismarckia',), 'foxtail': ('Ptychosperma', 'Wodyetia', 'Adonidia'), 'areca': ('Dypsis',), 'bougainvillea': ('Bougainvillea',),
+}
+
+
+def finer(latin):
+    return next((k for k, starts in FINER.items() if (latin or '').startswith(starts)), None)
+
+
 # Crowns read by eye from the photograph and the lidar side by side, in decimetres east and south of
 # the origin: what the inventory, which lists street and park trees, has few or none of. READ_LOW is
 # of what stands under 3 m or beneath a crown.
@@ -651,6 +721,99 @@ READ = {
         (2737, -361), (2825, 2962), (2854, -391), (2888, -384), (2902, 5509), (2974, 8162), (3123, 5525), (3184, 5355), (3194, 6050), (3340, 8468), (3612, 2119), (3634, 6358), (3943, 72),
         (3948, 1725), (4004, 3389), (4288, 8137), (4293, 162), (4406, 4888), (4488, 4966), (4806, 7009), (4932, 6865), (5438, 2199), (5472, -4190), (5578, -7069), (5800, -1596),
         (6377, 3941), (6463, -3415), (6745, -1894), (7451, 3326), (7508, 15682), (7874, 2107), (8046, 2425), (8055, 15968), (8057, 9220), (8113, 3560), (8350, 1122), (9204, 15968),
+    ),
+}
+# The same for the crowns the forests were least sure of, some eight hundred of them, looked at one by one in the same way. A palm shows
+# spokes on both, a stand of areca or banana a rough strip of arching leaves, a leafy crown neither. `bismarck` are the silver fans, and the only
+# palms given that name: another short fan palm is as often a cabbage palm.
+READ_AGAIN = {
+    'date': (
+        (-4339, -1484), (-4338, -1691), (-4022, -3049), (-3827, 3896), (-3813, -5732), (-3798, -5674), (-3733, -1739), (-3732, -5140), (-3729, -1627), (-3720, -1515), (-3503,
+        -3542), (-3483, 12274), (-3258, 5402), (-3185, 11235), (-3027, 1383), (-3019, -11901), (-2775, -12533), (-2769, -4912), (-2639, 8422), (-2318, -20356), (-2283, 13411),
+        (-2168, -736), (-2086, -679), (-2031, -10730), (-1774, -6990), (-1758, -17225), (-1758, -13367), (-1664, -17212), (-1517, -7012), (-1512, 10894), (-1466, -2686),
+        (-1448, 6491), (-1226, -2652), (-666, -3710), (-371, -11950), (-227, -12515), (-111, -8553), (-93, -13540), (-10, -12302), (80, 3887), (434, -9980), (472, 9843), (519,
+        -3875), (850, -411), (1222, -9362), (1239, 4212), (1914, -10626), (1925, -13500), (1972, -10633), (2338, -2439), (2543, -11103), (3124, 10624), (3155, -2145), (3639,
+        -3828), (4003, -450), (4405, 5887), (4457, 6898), (4537, 6252), (4711, 2604), (5547, 3482),
+    ),
+    'bismarck': (
+        (-3366, 7888), (-3243, 5061), (-2772, -7443), (-1929, -708), (-1923, -14402), (-1408, 8644), (-1329, -8236), (-1179, -8796), (-1114, -8679), (-752, -7501), (-566,
+        -13112), (662, 302), (937, 14062), (1269, -3547), (1523, -5714), (1971, 4217), (3345, 6031), (4132, 2654), (7693, 3353),
+    ),
+    'sabal': (
+        (-4373, 2115), (-3616, -6000), (-2722, -11446), (-2501, -14977), (-2493, -1910), (-2387, -12151), (-1694, -14991), (-1174, -11745), (-1142, -14353), (-843, -12383),
+        (-777, -17730), (-563, 6873), (-142, -9252), (-8, -15397), (5, 7768), (996, -11481), (1307, -12539), (1330, -12470), (1750, -10416), (2285, -6292), (2360, -6870),
+        (2549, -8760), (2678, 2534), (2970, -6736), (2987, -12496), (3042, -12416), (4023, -10390), (4075, -10280), (4168, -10085), (6070, -4378),
+    ),
+    'fan': (
+        (-3901, -5184), (-1676, -16343), (3495, -6355), (5584, 1587),
+    ),
+    'feather': (
+        (-4129, -2159), (-4037, 8940), (-3981, 4049), (-3894, 12602), (-3808, 12634), (-3713, 9611), (-3702, 5418), (-3608, 3784), (-3569, 12209), (-3554, 12735), (-3422,
+        12978), (-3419, 12335), (-3391, 12774), (-3219, -1204), (-3209, -1818), (-3172, -1281), (-3074, -11451), (-3073, -532), (-2954, -12275), (-2948, -8332), (-2922, -9072),
+        (-2913, -12353), (-2768, -12748), (-2732, -8525), (-2622, -4883), (-2605, -7696), (-2565, -1787), (-2460, -9858), (-2436, 13660), (-2431, -20204), (-2362, -20253),
+        (-2356, 5005), (-2332, -12722), (-2327, -12351), (-2319, -12507), (-2283, -10975), (-2264, 6479), (-2251, -12735), (-2174, -10718), (-2110, 10524), (-2073, 10277),
+        (-1957, -11256), (-1934, -10741), (-1866, -11298), (-1814, -11320), (-1604, 14935), (-1598, 14545), (-1529, -781), (-1497, 6237), (-1415, 15026), (-1256, 6824), (-1121,
+        -10752), (-1060, -3669), (-931, -1238), (-900, -17416), (-899, -17269), (-845, -17169), (-815, -463), (-782, -10466), (-704, -10191), (-696, -11211), (-607, -10882),
+        (-603, -12578), (-430, -12510), (-422, -7279), (-387, -11294), (-267, 5128), (-131, 10568), (-112, 10610), (421, -10704), (448, 12899), (452, -14142), (868, -10397),
+        (897, -10511), (960, 5110), (1218, -1481), (1261, 5865), (1380, 13688), (1618, -5696), (1695, 13193), (1786, 13394), (1828, -5893), (1905, 2946), (1908, -11801), (2047,
+        4147), (2140, 2828), (2209, 9745), (2513, 3836), (2557, 3816), (2730, 3295), (2804, 3405), (3271, 1571), (3604, 10319), (3998, -563), (4083, -484), (4177, -9489),
+        (4238, -9522), (5197, 1279), (5408, -2630), (5712, 371), (6287, 1942), (6815, -1649), (7260, -3227), (7406, -2469),
+    ),
+    'areca': (
+        (-4074, 7391), (-3997, 7380), (-3450, -2426), (-1112, -2894), (-1074, -3082), (-4256, -1709), (-4156, -1745), (-4047, 7136), (-3725, -5649), (-3431, -2548), (-3209, -1597), (-3116, 5929), (-3074, -10317), (-3072, 6663), (-3034, 7878), (-3000,
+        -1512), (-2989, 9996), (-2974, 7266), (-2826, -1525), (-2752, 3734), (-2701, 3839), (-2578, -11627), (-2568, -12054), (-2556, 4191), (-2527, 4491), (-2369, -8392),
+        (-2334, -1551), (-2329, -7282), (-2306, -7198), (-2295, -1605), (-2281, -1373), (-2242, 1801), (-2140, 7002), (-2125, 7650), (-2057, -12344), (-1984, 9782), (-1959,
+        -11854), (-1860, 2019), (-1766, -12773), (-1717, -13678), (-1624, -13848), (-1556, -8720), (-1533, -13861), (-1531, 2763), (-1515, -8129), (-1514, 8073), (-1500, -984),
+        (-1472, -5905), (-1467, -8774), (-1466, 6838), (-1454, -5804), (-1361, 6864), (-1342, 13714), (-1227, -8297), (-1099, -3197), (-1094, 1659), (-1080, -3404), (-1067,
+        -1627), (-1066, -3293), (-1051, -1562), (-1033, -3564), (-886, -9756), (-758, -12359), (-719, 10578), (-698, -12183), (-686, -12356), (-672, -5342), (-512, 12546),
+        (-508, 13339), (-480, 3942), (-370, -8300), (-233, 2112), (-205, -8785), (-115, -8922), (-69, -867), (-45, -947), (-33, 9686), (-16, -2070), (30, -7003), (68, -732),
+        (124, 10077), (135, -12509), (198, -10682), (213, -4464), (352, 1517), (368, 10602), (380, -14056), (403, 10751), (425, 11027), (439, 1522), (506, -14202), (519, 1513),
+        (526, -8169), (544, 1672), (704, 8794), (706, -8956), (866, -663), (874, -582), (953, -229), (991, 3120), (1159, 442), (1197, 6215), (1265, -3473), (1283, -5082),
+        (1532, 8483), (1624, -2522), (1772, 11732), (1840, 3533), (1902, 5069), (1921, -9862), (1930, 13479), (1938, -6756), (1961, 13542), (2098, 10922), (2114, -2700), (2127,
+        -2883), (2162, 9563), (2195, -2532), (2358, 3446), (2383, 1915), (2392, 2013), (2404, 5140), (2557, 6719), (2575, -1888), (3028, 7927), (3073, 5613), (3416, -2388),
+        (3764, 6400), (3946, 7969), (3949, 8615), (3950, 8077), (3983, 7821), (4005, 7686), (4031, -258), (4251, 7754), (4315, 3939), (4557, -2137), (4804, 2815), (5052, 1429),
+        (5228, -694), (5434, 2016), (5514, 538), (5720, 894), (5879, 2695), (5938, -861), (5961, 4844), (6170, 1601), (6216, 1786), (6324, 2842), (6442, 1846), (6479, -4101),
+        (6764, 778), (6833, 864), (6926, 2364),
+    ),
+    'leafy': (
+        (-4365, -18519), (-4359, 1168), (-4253, 2633), (-4158, -1070), (-4083, -1134), (-4033, -2167), (-4000, -1170), (-3995, -2945), (-3987, -4686), (-3962,
+        -1469), (-3952, -20129), (-3905, -20188), (-3870, -4683), (-3869, -4360), (-3852, 4327), (-3815, 10034), (-3809, -1727), (-3747, -19810), (-3733, -1235), (-3722, 459),
+        (-3683, 9538), (-3652, -4650), (-3524, -20013), (-3510, -7166), (-3499, -545), (-3463, -20114), (-3380, -7037), (-3368, -798), (-3359, -7860), (-3247, -2763), (-3239,
+        -344), (-3218, -7083), (-3215, -3204), (-3210, -20119), (-3199, 5338), (-3186, -2602), (-3174, -10360), (-3154, -585), (-3102, 13228), (-3096, 5874), (-3093, 8116),
+        (-3088, -1627), (-3076, 7593), (-3071, 13178), (-3064, 9066), (-3061, -7767), (-3054, -8961), (-3025, 6305), (-3006, -4069), (-2875, -4860), (-2871, 10155), (-2845,
+        11851), (-2819, -9705), (-2794, 12754), (-2755, 10269), (-2720, 4162), (-2717, -7476), (-2683, -11609), (-2678, 4054), (-2625, 5237), (-2615, 12625), (-2606, -4753),
+        (-2559, 10878), (-2548, -3559), (-2547, -8212), (-2516, 13747), (-2483, 1657), (-2476, 7326), (-2433, -10865), (-2428, -2456), (-2372, -482), (-2356, 11088), (-2341,
+        10166), (-2330, -8062), (-2306, -3684), (-2296, -7817), (-2286, 14218), (-2284, -7893), (-2274, -9143), (-2249, -8034), (-2243, -7165), (-2223, 10068), (-2222, -13618),
+        (-2208, -15198), (-2190, -358), (-2153, 8262), (-2146, -10470), (-2137, -4726), (-2136, 13535), (-2119, -10698), (-2087, -12248), (-2056, -20975), (-2043, -3444),
+        (-2011, -5329), (-1975, -10063), (-1959, -3384), (-1949, 13931), (-1928, 12944), (-1902, -9698), (-1856, 3540), (-1822, -3383), (-1788, -7121), (-1759, 5533), (-1722,
+        -11922), (-1710, -3375), (-1693, -10065), (-1661, 7449), (-1654, -5099), (-1649, -9855), (-1610, -13545), (-1597, 8111), (-1561, -14255), (-1512, -6524), (-1512, 881),
+        (-1503, -1699), (-1499, -10175), (-1495, -11578), (-1493, -6081), (-1466, -12102), (-1424, -14503), (-1420, -11669), (-1419, -6344), (-1300, -7926), (-1264, -13658),
+        (-1230, 7102), (-1202, -7973), (-1164, -14682), (-1143, -8023), (-1127, -1527), (-1121, 4906), (-1118, -5325), (-1116, -2117), (-1113, -13404), (-1032, -9431), (-1026, 1611), (-957, 11284), (-917, -8979), (-880, 1261), (-877, -11182), (-785, -10820), (-762, 10660), (-750, -11560), (-740, 12066), (-725,
+        10461), (-723, -5679), (-720, 4696), (-679, 12014), (-668, -13930), (-648, 2873), (-648, 3550), (-636, -8446), (-617, 12401), (-593, -11952), (-576, 3581), (-569,
+        13181), (-514, 7421), (-501, 8082), (-430, -13318), (-426, -6848), (-381, -1422), (-311, -8066), (-305, 4369), (-271, -6593), (-250, -6231), (-245, 10152), (-221,
+        -7691), (-180, -6576), (-131, -11436), (-129, -6213), (-96, 13854), (-87, -1263), (-77, -2823), (-74, -14432), (-70, -2768), (-32, -7402), (-8, 11352), (58, 3517), (68,
+        -16752), (109, -11768), (175, 12246), (232, -5142), (260, -3020), (271, 10502), (288, 1651), (299, -4236), (336, -9827), (361, -5000), (368, 11204), (379, -2287), (390,
+        -4171), (401, -11211), (403, 13531), (412, -3507), (416, -8883), (418, -5607), (420, -152), (424, -5328), (428, -3213), (432, 2250), (437, -7834), (445, -8176), (450,
+        -9516), (456, -13892), (464, 7719), (472, 3649), (484, -11856), (486, -5179), (521, -12450), (539, 6645), (547, 4051), (574, -5640), (595, -10866), (618, 4156), (638,
+        -5408), (642, 4209), (648, 8746), (668, -5816), (683, -15068), (718, 11448), (794, -9354), (796, -13474), (821, -717), (844, 13554), (912, -10110), (918, 7750), (927,
+        -7074), (987, 2916), (995, -3411), (1047, -13058), (1121, -7011), (1130, 3339), (1186, 7709), (1212, 3276), (1301, 798), (1328, 12451), (1331, -11877), (1382, 1589),
+        (1388, 5903), (1390, -8018), (1409, -12199), (1457, -12158), (1463, 14850), (1470, -1525), (1478, -11900), (1518, -3741), (1535, 8629), (1552, -11734), (1580, 10806),
+        (1694, -11939), (1695, -8600), (1697, 13376), (1732, 2765), (1766, -11127), (1772, -15067), (1774, -1721), (1810, 9008), (1819, -7167), (1824, -12310), (1827, 9087),
+        (1885, -1591), (1897, 7424), (1917, -3430), (1974, 5035), (2000, 9559), (2018, 272), (2033, 7907), (2049, -6159), (2053, 1520), (2060, -4997), (2077, -7383), (2107,
+        -3134), (2141, -5065), (2173, 7857), (2190, -6136), (2208, 2719), (2219, 7360), (2306, 5245), (2311, -6970), (2332, 3627), (2368, 5810), (2396, -4410), (2396, 8526),
+        (2434, -457), (2466, 8457), (2481, 2322), (2500, -4112), (2537, -5090), (2580, 6999), (2602, 2386), (2612, 7893), (2616, -8651), (2622, -3832), (2774, -3049), (2800,
+        -1469), (2814, 6714), (2822, 2346), (2890, -5726), (2969, -6320), (2980, 7993), (3085, 941), (3118, -2290), (3196, 6965), (3198, 1826), (3205, 3114), (3210, -2530),
+        (3210, -2358), (3280, -5391), (3497, 25), (3511, 14012), (3512, -4710), (3624, 671), (3697, -4508), (3707, 3601), (3759, 9924), (3784, 3687), (3792, 9830), (3870,
+        5016), (3871, -7444), (3909, -394), (3925, -3892), (4068, 7494), (4075, -2278), (4079, -6852), (4095, 7381), (4115, -10238), (4244, 7218), (4306, -1621), (4338, 1107),
+        (4375, -5198), (4398, -3627), (4402, 1140), (4472, -2588), (4492, -923), (4560, -2633), (4567, 5807), (4628, -1492), (4669, 5812), (4714, 5269), (4720, 2440), (4781,
+        5838), (4873, 3116), (4873, 5870), (4929, 2823), (4981, -2404), (5031, 1588), (5053, 3138), (5119, 6302), (5161, 6433), (5223, 6207), (5269, 6392), (5303, -4686),
+        (5305, 3208), (5315, -2560), (5365, 76), (5370, 5984), (5385, 3759), (5584, -3978), (5618, -1865), (5635, -4564), (5660, 3373), (5734, -1709), (5755, -5875), (5869,
+        1141), (6124, -3681), (6125, -1493), (6328, 4497), (6378, 102), (6457, 272), (6612, -3938), (6749, -45), (6832, 4075), (6882, -4368), (6928, -4276), (6946, 1021),
+        (6992, -1269), (7052, 4189), (7166, -2855), (7203, -2566), (7228, 15630), (7376, -2756), (7383, -2687), (7744, 3557), (7767, -1443), (8090, 2917), (8127, 910), (8229,
+        210), (8589, 15876), (8704, 15868), (10205, 11422), (11411, 13431), (12063, 13064),
+    ),
+    'thing': (
+        (-2934, -7032), (-1662, -17626), (-200, -18562), (22, -18468), (85, -18361), (4368, -8306), (5994, -2848),
     ),
 }
 READ_LOW = {
@@ -742,15 +905,21 @@ def by_eye(trees):
     """The crowns read by eye, as (crown, kind): the nearest within a metre of each place noted."""
     from scipy.spatial import cKDTree
 
-    out = []
-    for layers, notes in ((('tree',), READ), (('low', 'under'), READ_LOW)):
+    out, taken = [], set()
+    # What was read the second time stands over what was read the first.
+    for layers, notes in ((('tree',), READ_AGAIN), (('tree',), READ), (('low', 'under'), READ_LOW)):
         some = [t for t in trees if t['layer'] in layers]
         near = cKDTree([(t['x'], t['z']) for t in some])
+        fresh = []
         for kind, places in notes.items():
             for x, z in places:
                 away, n = near.query((x / 10, z / 10))
-                if away < 1:
-                    out.append((some[n], kind))
+                if away < 1 and id(some[n]) not in taken:
+                    if kind == 'bismarck':
+                        some[n]['silver'] = True
+                    fresh.append((some[n], 'fan' if kind == 'bismarck' else kind))
+        taken |= {id(t) for t, _ in fresh}
+        out += fresh
     return out
 
 
@@ -841,9 +1010,13 @@ def named(trees):
     known, pairs = lessons(trees)
     names, odds = guess(trees, *teach(known))
     palm = np.isin(names, ('sabal', 'fan', 'date', 'feather'))
+    leafy = np.isin(names, LEAFY)
     for t, o in zip(trees, odds):
-        best = names[int(o.argmax())]
+        # The broad-leaved kinds stand together against each other sort: five names among them must not lose to one palm with fewer odds than theirs.
+        best = names[int(np.where(leafy, o, 0).argmax() if o[leafy].sum() >= np.where(leafy, 0, o).max() else np.where(leafy, 0, o).argmax())]
         t |= {'kind': feathered(t) if best == 'feather' else best, 'sure': float(o.max()), 'palm': float(o[palm].sum()), 'junk': float(o[names.index('thing')]), 'named': 'classifier'}
+        if best in LEAFY:
+            t['sure'] = float(o[leafy].sum()) * 0.6 + float(o.max()) * 0.4
         t['leafiest'] = leafiest(dict(zip(names, o)))
         if best in LEAFY:
             t['kind'] = t['leafiest']
@@ -856,8 +1029,51 @@ def named(trees):
             t |= {'kind': c['kind'], 'species': c['latin'], 'named': 'city-trees'}
     for t in trees:
         if t['kind'] == 'fan' and 'species' not in t:
-            t['species'] = 'Bismarckia nobilis' if t['radius'] > 2 and t['height'] < 11 else 'Washingtonia robusta'
+            if t.get('silver'):
+                t['species'] = 'Bismarckia nobilis'
+            elif t['height'] < 11:
+                t['kind'] = 'sabal'
+            else:
+                t['species'] = 'Washingtonia robusta'
+    under_one_crown(trees, listed=inventory(), taken=pairs)
+    laurels(trees, pairs)
     return known
+
+
+def under_one_crown(trees, listed, taken):
+    """The inventory has the trunks, and the lidar the crowns, and where several trees have grown into one crown, or the
+    inventory's place is a little out, a trunk is left over. It names the crown it stands under where nothing better has, the
+    crown is large enough for a tree of its class, and what the forests saw there is not plainly another sort of plant."""
+    from scipy.spatial import cKDTree
+
+    upper = [t for t in trees if t['layer'] == 'tree' and t['named'] == 'classifier' and t['height'] > 3]
+    near, used = cKDTree([(t['x'], t['z']) for t in upper]), {(c['x'], c['z']) for c, _, strain in taken if strain < 1.5}
+    for c in listed:
+        if (c['x'], c['z']) in used:
+            continue
+        palm, best = c['kind'] in PALMS, None
+        for n in near.query_ball_point((c['x'], c['z']), 9):
+            t = upper[n]
+            away = math.hypot(t['x'] - c['x'], t['z'] - c['z']) / max(t['radius'], 1)
+            if away < (1.1 if palm else 0.85) and t['named'] == 'classifier' and (t['palm'] > 0.5 and 0.5 < t['radius'] < 4.5 if palm else t['palm'] < 0.4 and t['junk'] < 0.4 and t['radius'] > 0.45 * (c['spread'] or 2)):
+                best = min(best or (9, n), (away, n))
+        if best:
+            upper[best[1]].update(kind=c['kind'], species=c['latin'], named='city-trees')
+
+
+def laurels(trees, pairs):
+    """Which of the oaks nobody has named are laurel oaks: the inventory has 465 live oaks and 130 laurel oaks, and a third
+    forest is taught on those that were found. A laurel oak stands about half as tall again for its width. Tried on trees it was not
+    shown it puts a laurel before a live oak 84 times in 100, but there are few of them, so of those called laurel here
+    about half are: they are drawn upright and dense because their crowns are so, and `named` stays `classifier`."""
+    from sklearn.ensemble import ExtraTreesClassifier
+
+    known = [(t, c['latin'].startswith('Quercus laur')) for c, t, strain in pairs if strain < 1.6 and c['latin'].startswith('Quercus')]
+    forest_ = ExtraTreesClassifier(500, class_weight='balanced', min_samples_leaf=3, max_features=0.4, n_jobs=2, random_state=1).fit(np.array([traits(t) for t, _ in known]), [k for _, k in known])
+    some = [t for t in trees if t['kind'] == 'oak' and 'species' not in t]
+    for t, odds in zip(some, forest_.predict_proba(np.array([traits(t) for t in some]))[:, 1]):
+        if odds > 0.52 and t['height'] > 1.9 * t['radius'] and t['height'] > 7:
+            t['laurel'] = float(odds)
 
 
 # --- where each stands -------------------------------------------------------------------------
@@ -869,25 +1085,64 @@ def rings(name, key):
     return [r for r in json.loads(path.read_text()).get(key, [])] if path.exists() else []
 
 
+def rows_of(name, key):
+    """The rows of a layer, whether the file keeps them in a list or in a note about them."""
+    path = K.DATA / name
+    got = json.loads(path.read_text()).get(key, []) if path.exists() else []
+    return next(v for v in got.values() if isinstance(v, list) and v and isinstance(v[0], dict)) if isinstance(got, dict) else got
+
+
+def dry_land():
+    """The land as the shore of today draws it (shore-2026.json), a hand inside its walls, and the far landing's own; and the lengths of
+    its shore where things grow in the water's edge."""
+    import shapely
+    from shapely.geometry import LineString, Polygon
+
+    old = [Polygon(r).buffer(0) for r in cloud.shore()]
+    stretches = rings('shore-2026.json', 'stretches')
+    if not stretches:
+        return shapely.union_all(old), shapely.Point(1e6, 1e6)
+    round_, lines = defaultdict(list), []
+    for s in stretches:
+        line = np.column_stack(L.scene(*np.array(s['line']).T))
+        round_[s['ring']] += line.tolist()
+        if s['kind'] in ('mangrove', 'riprap', 'beach', 'bank'):
+            lines.append(LineString(line))
+    land = shapely.union_all([Polygon(r).buffer(0) for r in round_.values()])
+    return shapely.union_all([land.buffer(-0.4)] + [r for r in old if r.intersection(land).area < 0.2 * r.area]), shapely.union_all(lines)
+
+
 class Places:
     """Answers whether a trunk can stand somewhere: not in a building, on a street, on a court, in
-    a pool or on a runway, and on dry land. Inside a building's outline it can where the lidar shows
-    a real courtyard: open ground at least 1.5 m from the walls."""
+    a pool or on a runway, and on dry land, all as the map draws them today. Inside a building's outline it can where the lidar shows
+    a real courtyard: open ground at least 1.5 m from the walls. `soft` are the walks and the paving of the lots, where a trunk
+    stands only if there is no bare ground close by."""
 
-    def __init__(self, room=0.3):
+    def __init__(self, room=0.35):
         import shapely
-        from shapely.geometry import Polygon
+        from shapely.geometry import LineString, Polygon
+
+        def areas(rows, key='ring'):
+            return [Polygon(K.metres(r[key]), [K.metres(h) for h in r.get('holes') or [] if len(h) > 3]).buffer(0) for r in rows if len(r[key]) > 3]
 
         out = barred()
-        pools = out['pool'] + [Polygon(K.metres(r['ring'])).buffer(0) for r in rings('grounds-2026.json', 'pools')]
+        roads = areas(rows_of('streets-2026.json', 'roads')) or out['street']
+        pools = out['pool'] + areas(rings('grounds-2026.json', 'pools'))
+        courts = out['court'] + areas([r for r in rings('fields-2026.json', 'grounds') if r['kind'] in ('court', 'carpet', 'clay', 'mat', 'slab')])
+        sheds = areas([r['footprint'] for r in rings('outbuildings-2026.json', 'buildings')])
+        # A measured roof is wider than the outline of its house by the eaves, and often by a porch the outline leaves out.
+        roofs = areas([f for b in json.loads((K.DATA / 'roofs-2026.json').read_text())['buildings'].values() for f in b.get('faces', []) if f.get('kind') != 'parapet'])
+        walks = [LineString(K.metres(r['line'])).buffer(r['width'] / 2, cap_style='flat') for r in rows_of('streets-2026.json', 'sidewalks') if len(r['line']) > 1]
         self.shapely, self.ground, self.open = shapely, Ground(), {}
-        self.built = shapely.union_all(out['building'])
-        self.deep = self.built.buffer(-1.5)
-        self.paved = shapely.union_all(out['street'] + out['court'] + out['airfield'] + pools).buffer(room)
+        self.built = shapely.union_all(out['building'] + sheds + roofs)
+        # A shed has no courtyard, and nothing stands through a roof.
+        self.deep = shapely.union_all(out['building']).buffer(-1.5).difference(shapely.union_all(sheds + roofs).buffer(room))
+        self.paved = shapely.union_all(roads + courts + out['airfield'] + pools).buffer(room)
+        self.soft = shapely.union_all(walks + areas([r for r in rings('grounds-2026.json', 'paving') if r.get('use') != 'pool-deck']))
         self.walls = self.built.buffer(room)
-        self.land = shapely.union_all([Polygon(r).buffer(0) for r in cloud.shore()])
-        self.coast = self.land.boundary.buffer(30)
-        for g in (self.deep, self.paved, self.walls, self.land, self.coast):
+        self.land, self.wild = dry_land()
+        self.coast = self.land.boundary.buffer(30) if not rings('shore-2026.json', 'stretches') else shapely.Point(1e6, 1e6).buffer(1)
+        for g in (self.deep, self.paved, self.walls, self.land, self.coast, self.soft):
             shapely.prepare(g)
 
     def bare(self, x, z):
@@ -919,7 +1174,12 @@ class Places:
         turn = np.concatenate([[0.0]] + [np.linspace(0, 2 * math.pi, max(8, int(2 * math.pi * q / 0.4)), endpoint=False) for q in steps])
         px, pz = x + far * np.cos(turn), z + far * np.sin(turn)
         ok = self.free(px, pz, wading)
-        return (float(px[ok.argmax()]), float(pz[ok.argmax()])) if ok.any() else None
+        if not ok.any():
+            return None
+        # A verge or a bed close by is likelier than a hole in a walk.
+        bare = ok & ~self.shapely.contains_xy(self.soft, px, pz)
+        n = bare.argmax() if bare.any() and far[bare.argmax()] < far[ok.argmax()] + 1.6 else ok.argmax()
+        return float(px[n]), float(pz[n])
 
 
 def poles():
@@ -969,7 +1229,7 @@ def sorted_out(trees):
         if reason:
             continue
         if t['kind'] == 'areca':
-            t |= {'kind': 'shrub', 'species': 'Dypsis lutescens'}
+            t['species'] = 'Dypsis lutescens'
         elif t['kind'] == 'shrub' and h > 4.5 or t['kind'] == 'shrub' and r > 4:
             t['kind'] = 'broadleaf'
         elif not sure and h < 3 and (not palm or t['sure'] < 0.4):
@@ -1023,27 +1283,62 @@ def standing_out(t, label, surface, x0, z0):
     return palm, t | {'height': height, 'base': min(t['base'], 0.6 * height)}
 
 
+def clumps(t, mask, surface, x0, z0, each=7.0):
+    """A stand of areca, or a bed, as clumps of about `each` square metres, side by side over all the ground it covers."""
+    j, i = np.nonzero(mask)
+    n = max(1, int(round(len(j) * CELL**2 / each)))
+    if n < 2:
+        return [t | {'x': x0 + (i.mean() + 0.5) * CELL, 'z': z0 + (j.mean() + 0.5) * CELL, 'radius': math.sqrt(len(j) * CELL**2 / math.pi), 'height': float(np.percentile(surface[j, i], 90))}]
+    # Spread evenly: each new middle where the ground is farthest from those there are, and then all of them settled.
+    spots = np.column_stack([j, i]).astype(float)
+    middle = [spots[np.hypot(*(spots - spots.mean(0)).T).argmax()]]
+    away = np.full(len(spots), np.inf)
+    for _ in range(n - 1):
+        away = np.minimum(away, np.hypot(*(spots - middle[-1]).T))
+        middle.append(spots[away.argmax()])
+    middle = np.array(middle)
+    for _ in range(8):
+        whose = np.hypot(spots[:, None, 0] - middle[:, 0], spots[:, None, 1] - middle[:, 1]).argmin(1)
+        middle = np.array([spots[whose == k].mean(0) if (whose == k).any() else middle[k] for k in range(n)])
+    out = []
+    for k in range(n):
+        m = whose == k
+        if m.sum() * CELL**2 < 1:
+            continue
+        top = float(np.percentile(surface[j[m], i[m]], 90))
+        # A clump reaches a little into the next, so that no light shows between them.
+        out.append({q: v for q, v in t.items() if q != 'trunk'} | {'x': x0 + (middle[k][1] + 0.5) * CELL, 'z': z0 + (middle[k][0] + 0.5) * CELL, 'radius': 1.15 * math.sqrt(m.sum() * CELL**2 / math.pi), 'height': top, 'base': min(t['base'], 0.4)})
+    return out
+
+
 def parted(trees):
     """Palms planted close together come out of the watershed as one wide or long crown, and a tall
     one among lower trees as their top. Cut those into single palms, one to each top of the
-    surface, every part keeping the ground nearest it. A long screen of areca is cut into clumps."""
+    surface, every part keeping the ground nearest it. A stand of areca is a wall of leaves, and is filled with clumps
+    that touch, each as tall as the wall is there."""
     from skimage.feature import peak_local_max
 
     out, groups = [], defaultdict(list)
     for t in trees:
         slim, r = t['narrow'] / t['long'], t['radius']
-        screen = t.get('species') == 'Dypsis lutescens' and r > 2.2
-        close = t['kind'] in PALMS and (r > 3.4 and t['kind'] != 'date' or r > 4.5 or r > 1.9 and slim < 0.68)
+        screen = t['kind'] == 'areca' and r > 1.6
+        close = t['kind'] in PALMS and (r > 3.4 and t['kind'] != 'date' or r > 4.3 or r > 1.9 and slim < 0.68)
+        # How far apart two heads of the kind stand at the least: a date palm's leaves are four meters long.
+        apart = 3.0 if t['kind'] == 'date' else 1.7 if t['kind'] in ('sabal', 'fan') else 2.5 if t['height'] > 10 else 2.0
         if t['layer'] == 'tree' and (screen or close or t['kind'] not in PALMS and t['height'] > 10):
-            groups[t['square']].append((t, screen or close, 2.2 if screen else 1.7))
+            groups[t['square']].append((t, screen, close, apart))
         else:
-            out.append(t)
+            # Under a tall tree the laser saw no outline, and one clump of areca is no wider than another.
+            out.append(t | {'radius': min(t['radius'], 2.2)} if t['kind'] == 'areca' else t)
     for name, some in groups.items():
         raster = np.load(WORK / 'crowns' / f'{name}.npz')
         label, surface = raster['label'], raster['surface']
         soft = ndi.gaussian_filter(surface, 1.5)
         x0, z0 = (int(v) * SIDE - EDGE for v in (name[:5], name[5:]))
-        for t, several, apart in some:
+        for t, screen, several, apart in some:
+            if screen:
+                out += clumps(t, label == t['label'], surface, x0, z0)
+                continue
             if not several:
                 out += standing_out(t, label, surface, x0, z0) or [t]
                 continue
@@ -1074,27 +1369,57 @@ def ashore(trees):
     land = shapely.union_all([Polygon(r).buffer(0) for r in cloud.shore()])
     mapped = [Polygon(p) for tags, p in osm().values() if tags.get('wetland') == 'mangrove' and len(p) > 3]
     edge, marsh = land.boundary, shapely.union_all([m.buffer(0) for m in mapped])
+    dry, wild = dry_land()
+    shapely.prepare(dry)
+    firm = dry.buffer(0.3)
+    shapely.prepare(firm)
     for t in trees:
         spot = shapely.Point(t['x'], t['z'])
-        if t['named'] == 'classifier' and t['kind'] not in PALMS and t['height'] < 9 and (marsh.contains(spot) or t['ground'] < 0.6 and edge.distance(spot) < 15):
+        if t['named'] == 'classifier' and t['kind'] not in PALMS and t['kind'] != 'areca' and t['height'] < 9 and (marsh.contains(spot) or t['ground'] < 0.6 and edge.distance(spot) < 15):
+            # What looks like growth in the water off a seawall is the rim of a dock, a boat under its cover or a lift.
+            if not marsh.contains(spot) and wild.distance(spot) > 14:
+                t['afloat'] = not dry.contains(spot)
+                continue
             t['kind'] = 'mangrove'
             t.pop('species', None)
+        elif t['kind'] in ('shrub', 'areca') and not firm.contains(spot):
+            t['afloat'] = True
+
+
+# What has no trunk of its own to lean from: the whole plant moves.
+LOW = ('shrub', 'areca')
+
+
+def footing(places, t):
+    """Where the trunk of a plant can stand nearest to where it was seen, or nothing."""
+    wading = t['kind'] == 'mangrove'
+    x, z = t.get('trunk') or (t['x'], t['z'])
+    reach = 0.6 if t['kind'] == 'shrub' else max(1.5, min(1.15 * t['radius'], t['height'] * (0.32 if t['kind'] in PALMS else 0.5)))
+    spot = places.nearest(x, z, reach, wading)
+    # The trunk may have been seen where the walls are now known to be. Then it is looked for about the crown.
+    if spot and t.get('trunk') and math.hypot(spot[0] - t['x'], spot[1] - t['z']) > max(reach, 1.05 * t['radius']):
+        spot = places.nearest(t['x'], t['z'], reach, wading) or spot
+    return spot
 
 
 def placed(trees):
     """Stand each where something can stand. The crown stays where the lidar has it; `trunk` is
-    given when it was seen, or when the middle of the crown is over a roof, a street or water."""
+    given when it was seen, or when the middle of the crown is over a roof, a street or water: then the tree
+    reaches out from the verge, the bank or the bed. A tree of boughs can lean over by half its height and a palm by a third
+    (src/atlas/flora.ts, placing), so no trunk is stood farther off than that."""
     places, out, lost = Places(), [], defaultdict(int)
     for t in trees:
-        wading = t['kind'] == 'mangrove'
+        if t.get('afloat'):
+            lost['dock or boat'] += 1
+            continue
         x, z = t.get('trunk') or (t['x'], t['z'])
-        reach = 0.6 if t['kind'] == 'shrub' else max(1.5, 1.05 * t['radius'])
-        spot = places.nearest(x, z, reach, wading)
+        spot = footing(places, t)
         if not spot:
             lost[t['kind']] += 1
             continue
+        t['id'] = f"tre-{round(t['x'] * 10)}-{round(t['z'] * 10)}"
         moved = math.hypot(spot[0] - x, spot[1] - z)
-        if t['kind'] == 'shrub':
+        if t['kind'] in LOW:
             t['x'], t['z'] = spot
             t.pop('trunk', None)
         elif moved > 0.05:
@@ -1104,17 +1429,59 @@ def placed(trees):
     return out
 
 
+def bare(tone):
+    """Whether the color read for a low plant is that of a deck, a terrace or mulch: too pale for leaves, or gray, for a
+    leaf has clearly less blue in it than green, even in the shade."""
+    r, g, b = (int(tone[i : i + 2], 16) for i in (1, 3, 5))
+    blue = 1 - b / max(g, 1)
+    return r + g + b > 560 or blue < 0.12 or r >= g and blue < 0.2 and r + g + b > 450
+
+
+def bedded(trees):
+    """The low planting found by `bed`, as shrubs, but for what is a hedge with a record of its own, a car or a pot on paving, the foot
+    of a fence, or already there as a shrub or as the leaves of a tree that hang to the ground."""
+    import shapely
+    from scipy.spatial import cKDTree
+    from shapely.geometry import LineString
+
+    low = [t for t in trees if t['base'] < 1 and t['height'] < 9]
+    there, places, hedge = cKDTree([(t['x'], t['z']) for t in low]), Places(0.15), hedges()
+    # Where the photograph shows plain leaves in the open, with no tree over them, paving was read too wide: the island of a drive, a bed at a
+    # patio. Under a tree what is green there is the tree, and what stands on the paving is a car.
+    over = cKDTree([(t['x'], t['z']) for t in trees if t['height'] > 3])
+    wide = [t['radius'] for t in trees if t['height'] > 3]
+    leaves = lambda c: (lambda r, g, b: 2 * g - r - b)(*(int(c['tone'][i : i + 2], 16) for i in (1, 3, 5))) >= 20 and not any(math.hypot(over.data[i][0] - c['x'], over.data[i][1] - c['z']) < wide[i] + 0.8 for i in over.query_ball_point((c['x'], c['z']), 13))
+    rail = shapely.union_all([LineString(K.metres(b['line'])).buffer(0.55) for b in rings('barriers-2026.json', 'barriers') if b['kind'] != 'hedge' and len(b['line']) > 1])
+    shapely.prepare(rail)
+    why, out = defaultdict(int), []
+    for f in sorted((WORK / 'beds').glob('*.json')):
+        some = json.loads(f.read_text())
+        if not some:
+            continue
+        x, z = np.array([c['x'] for c in some]), np.array([c['z'] for c in some])
+        free, soft, clipped, fenced = places.free(x, z), *(shapely.contains_xy(g, x, z) for g in (places.soft, hedge, rail))
+        for c, ok, paved, strip, line in zip(some, free, soft, clipped, fenced):
+            taken = any(math.hypot(low[i]['x'] - c['x'], low[i]['z'] - c['z']) < low[i]['radius'] + 0.35 * c['radius'] for i in there.query_ball_point((c['x'], c['z']), 7))
+            reason = 'hedge' if strip else 'paving' if paved and not leaves(c) else 'nowhere to stand' if not ok else 'fence' if line and c['radius'] < 0.8 else 'there already' if taken else 'pale' if bare(c['tone']) else ''
+            why[reason or 'kept'] += 1
+            if not reason:
+                out.append(c | {'id': f"tre-{round(c['x'] * 10)}-{round(c['z'] * 10)}", 'layer': 'low', 'kind': 'shrub', 'base': 0.0, 'named': 'photo:county-aerial-2023'})
+    print('low planting:', dict(why))
+    return out
+
+
 NOTE = (
     'Every tree and larger shrub seen by the 2025 lidar on Davis Islands and where its bridges land on Bayshore. Present day only. '
     '`at` is the middle of the crown and `radius` that of a circle of the same area; `base` is the height above the ground of the lowest leaves over most of the crown. '
     '`trunk` is where the trunk stands when that is not the middle of the crown: seen in the lidar, or, with `moved`, the nearest place that is not roof, street, court, pool or water. '
-    '`named` says where `kind` comes from and `sure` how much of the classifier agreed. A shrub without `tone` grows under a tree, where the photograph does not see it. '
-    'The photograph is about two years older than the lidar: where they differ the lidar was followed.'
+    '`named` says where `kind` comes from and `sure` how much of the classifier agreed. One without `tone` grows under a tree, where the photograph does not see it, or is so thin that what was read is the pale ground beneath it. '
+    'The photograph is about two years older than the lidar: where they differ the lidar was followed. '
+    '`left` are plants that were put right by hand and that the script has since learned to leave out.'
 )
 SOURCES = {
     'usgs-lidar-2025': {
         'title': 'USGS 3DEP lidar, FL_HillsboroughPinellas_B24 (2025)', 'date': '2025', 'research': 'src-3205', 'rights': 'U.S. Government work, public domain.',
-        'method': 'Heights of unclassified returns above the bare ground on a 0.25 m grid, without roofs and wires, cut into crowns by a watershed whose basins are joined while the dip between them is slight and the whole is round.',
+        'method': 'Heights of unclassified returns above the bare ground on a 0.25 m grid, without roofs and wires, cut into crowns by a watershed whose basins are joined while the dip between them is slight and the whole is round. A bed of low plants, 0.25 to 2.5 m high, is given as clumps of about 3 square meters.',
     },
     'county-aerial-2023': {
         'title': 'Hillsborough County aerial photograph, 2023 service (flown November 2022 to January 2023)', 'url': 'https://maps.hillsboroughcounty.org/arcgis/rest/services/Aerials/HC_Aerials_2023_WGS/ImageServer', 'date': '2022-12', 'research': 'src-3207',
@@ -1130,18 +1497,19 @@ SOURCES = {
 
 def record(t):
     at, trunk = K.lonlat([(t['x'], t['z']), t.get('trunk') or (t['x'], t['z'])])
-    r = {'id': f"tre-{round(t['x'] * 10)}-{round(t['z'] * 10)}", 'at': at, 'height': round(t['height'], 1), 'radius': round(t['radius'], 1), 'base': round(min(t['base'], t['height'] - 0.5), 1), 'kind': t['kind']}
+    r = {'id': t['id'], 'at': at, 'height': round(t['height'], 1), 'radius': round(t['radius'], 1), 'base': round(max(0, min(t['base'], t['height'] - 0.5)), 1), 'kind': finer(t.get('species')) or ('laurel' if 'laurel' in t else t['kind'])}
     if t.get('species'):
         r['species'] = t['species']
-    if t['layer'] != 'under':
+    # So pale a crown is thin, and what was read is the drive, the roof or the pool under it. The silver palms are that pale themselves.
+    if t['layer'] != 'under' and (t.get('silver') or sum(int(t['tone'][i : i + 2], 16) for i in (1, 3, 5)) / 3 < 186):
         r['tone'] = t['tone']
     if trunk != at:
         r['trunk'] = trunk
-    if t.get('moved'):
+    if t.get('moved') and 'trunk' in r:
         r['moved'] = True
     r |= {'source': 'usgs-lidar-2025', 'date': '2025-01', 'confidence': 'measured', 'named': t['named']}
     if t['named'] == 'classifier':
-        r['sure'] = round(t['sure'], 2)
+        r['sure'] = round(t['laurel'] if 'laurel' in t else t['sure'], 2)
     return r
 
 
@@ -1158,22 +1526,87 @@ def through_roofs(rows):
 
 
 def write():
-    from collections import Counter
-
     trees = found()
     known = named(trees)
-    trees = parted(sorted_out(trees))
-    ashore(trees)
-    records = {r['id']: r for r in map(record, placed(trees))}
-    for key in through_roofs(list(records.values())):
-        del records[key]
-    rows = sorted(records.values(), key=lambda r: (-r['at'][1], r['at'][0]))
-    counts = {'trees': len(rows), 'kind': dict(Counter(r['kind'] for r in rows).most_common()), 'named': dict(Counter(r['named'] for r in rows).most_common()), 'trunk seen': sum('trunk' in r and 'moved' not in r for r in rows), 'trunk moved': sum('moved' in r for r in rows)}
-    K.write('trees-2026.json', {'period': 'present', 'built': time.strftime('%Y-%m-%d'), 'note': NOTE, 'sources': SOURCES, 'counts': counts, 'trees': rows})
-    print(json.dumps(counts, indent=1))
+    published(parted(sorted_out(trees)))
     pairs = trial(known)
     print('\nHeld-out crowns, sort of plant\n' + table([(coarse(a) if a in PALMS or a in LEAFY else a, coarse(b), p) for a, b, p, _ in pairs]))
     print('\nHeld-out inventory trees\n' + table([p for p in pairs if p[3] == 'city']))
+
+
+def same_names(records):
+    """A plant keeps the id it had in the file that is written over, though it now stands a hand to a side: what was put right by
+    hand speaks of it by that id (data/scene/places)."""
+    from scipy.spatial import cKDTree
+
+    path = K.DATA / 'trees-2026.json'
+    before = {r['id']: r['at'] for r in json.loads(path.read_text())['trees']} if path.exists() else {}
+    free = [key for key in before if key not in records]
+    fresh = [key for key in records if key not in before]
+    if not free or not fresh:
+        return records
+    here, near = np.column_stack(L.scene(*np.array([records[k]['at'] for k in fresh]).T)), cKDTree(np.column_stack(L.scene(*np.array([before[k] for k in free]).T)))
+    renamed, given = {}, set()
+    for away, n, k in sorted((away, int(n), k) for (away, n), k in zip(zip(*near.query(here)), fresh) if away < 1.2):
+        if n not in given:
+            given.add(n)
+            renamed[k] = free[n]
+    return {renamed.get(k, k): r | {'id': renamed.get(k, k)} for k, r in records.items()}
+
+
+def left_out(records):
+    """The plants that what was put right by hand speaks of, and that this script by now leaves out by itself."""
+    import re
+
+    files = [K.DATA / 'grounds-by-hand-2026.json', *sorted((K.DATA / 'places').glob('*.json'))]
+    told = [r['id'] for f in files for d in [json.loads(f.read_text())] for r in (lambda g: [*g.get('misread', []), *g.get('plants', [])])(d.get('grounds', d)) if re.match(r'tre-', r['id'])]
+    return [{'id': key, 'why': 'A hedge or a roof that has a record of its own, the rim of a dock or a boat, or nothing it could stand on.'} for key in sorted(set(told)) if key not in records]
+
+
+def stand():
+    """One of the files the plants stand by was written again: the coast, a pool, a shed, a street. Takes the plants as they are on
+    file, moves only the trunks that now stand wrong, and leaves out what can stand nowhere near."""
+    path = K.DATA / 'trees-2026.json'
+    file = json.loads(path.read_text())
+    places, rows, gone = Places(), file['trees'], []
+    inside = places.shapely.contains_xy
+    at, foot = (np.column_stack(L.scene(*np.array([r.get(key) or r['at'] for r in rows]).T)) for key in ('at', 'trunk'))
+    wading = np.array([r['kind'] == 'mangrove' for r in rows])
+    wrong = inside(places.walls, *foot.T) & ~inside(places.deep, *foot.T) | inside(places.paved, *foot.T) | ~inside(places.land, *foot.T) & ~wading
+    for i in np.flatnonzero(wrong):
+        r = rows[i]
+        spot = footing(places, r | {'x': at[i, 0], 'z': at[i, 1], 'trunk': tuple(foot[i]) if 'trunk' in r else None})
+        if not spot:
+            gone.append(r['id'])
+        elif r['kind'] in LOW:
+            r['at'] = K.lonlat([spot])[0]
+        else:
+            r |= {'trunk': K.lonlat([spot])[0], 'moved': True}
+    file['trees'] = [r for r in rows if r['id'] not in set(gone)]
+    file['counts'] = counted(file['trees'])
+    file['left'] = left_out({r['id'] for r in file['trees']})
+    K.write('trees-2026.json', file)
+    print(int(wrong.sum()), 'stood wrong,', len(gone), 'of them have nowhere to stand:', gone)
+
+
+def counted(rows):
+    from collections import Counter
+
+    return {'trees': len(rows), 'kind': dict(Counter(r['kind'] for r in rows).most_common()), 'named': dict(Counter(r['named'] for r in rows).most_common()), 'trunk seen': sum('trunk' in r and 'moved' not in r for r in rows), 'trunk moved': sum('moved' in r for r in rows)}
+
+
+def published(trees):
+    """Stands them and writes the file."""
+    ashore(trees)
+    stood = placed(trees)
+    records = {r['id']: r for r in map(record, [*bedded(stood), *stood])}
+    for key in through_roofs(list(records.values())):
+        del records[key]
+    records = same_names(records)
+    rows = sorted(records.values(), key=lambda r: (-r['at'][1], r['at'][0]))
+    counts = counted(rows)
+    K.write('trees-2026.json', {'period': 'present', 'built': time.strftime('%Y-%m-%d'), 'note': NOTE, 'sources': SOURCES, 'counts': counts, 'left': left_out({r['id'] for r in rows}), 'trees': rows})
+    print(json.dumps(counts, indent=1))
 
 
 # --- checks ------------------------------------------------------------------------------------
@@ -1222,7 +1655,7 @@ def check():
 
 if __name__ == '__main__':
     what = sys.argv[1] if len(sys.argv) > 1 else ''
-    if what in ('crowns', 'write', 'check'):
-        {'crowns': crowns, 'write': write, 'check': check}[what]()
+    if what in ('crowns', 'beds', 'write', 'stand', 'check'):
+        {'crowns': crowns, 'beds': beds, 'write': write, 'stand': stand, 'check': check}[what]()
     else:
         raise SystemExit(__doc__)
