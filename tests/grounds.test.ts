@@ -7,11 +7,14 @@ import * as T from 'three'
 // @ts-expect-error: a plain ES module without types
 import { byHand as laidOver } from '../scripts/by-hand.mjs'
 import { grounds } from '../src/content/grounds'
+import { canopy } from '../src/content/scene'
+import { islandTrees } from '../src/content/trees'
+import { local, type AtlasData } from '../src/atlas/geo'
 import { standCar } from '../src/atlas/cars'
 import { headsOf, poles } from '../src/atlas/poles'
 import { stuffs } from '../src/atlas/street/parts'
 import { underfoot } from '../src/atlas/surface'
-import { baySurface, seen, tones } from '../src/atlas/water'
+import { baySurface, seen, shoreField, tones } from '../src/atlas/water'
 import { framed, type Frame } from '../src/atlas/flora'
 import { hedgerows, inward, jointTone, laidAs, lawnTones, poolTone, posts, yards } from '../src/atlas/yards'
 
@@ -558,4 +561,28 @@ test('a square of ground is made when a view first reaches it, and a view never 
   }
   early.dispose()
   all.dispose()
+})
+
+test('no hedge stands in the bay: what the lidar read beyond the seawall is palms leaning over it', () => {
+  const atlas = JSON.parse(readFileSync('public/atlas.json', 'utf8')) as AtlasData
+  const shore = shoreField(atlas.land.map((ring) => ring.map((p) => local(p) as [number, number])))
+  const wet = (x: number, z: number) => shore.toLand(x, z) > 0
+  const [every, dry] = [hedgerows(grounds.barriers), hedgerows(grounds.barriers, undefined, wet)]
+  assert.ok(every.some((p) => wet(p.x, p.z)) && !dry.some((p) => wet(p.x, p.z)))
+  assert.ok(dry.length > every.length * 0.97, `${every.length - dry.length} of ${every.length} lengths of hedge left out`)
+})
+
+test('a car stands in a drive clear of the trunks and of the other cars', () => {
+  const trunks = [...islandTrees.trees, ...(canopy?.trees ?? [])].filter((t) => t[4] !== 0)
+  const cars = Array.from({ length: grounds.cars!.length / 5 }, (_, i) => grounds.cars!.slice(i * 5, i * 5 + 5))
+  let struck = 0
+  for (const [x, z, bearing] of cars) {
+    const way = ((bearing - 90) * Math.PI) / 180
+    const [c, s] = [Math.cos(way), Math.sin(way)]
+    // Half a car is 24.5 by 10.3 decimetres.
+    if (trunks.some(([a, b]) => Math.abs((a - x) * c + (b - z) * s) < 24 && Math.abs((b - z) * c - (a - x) * s) < 10)) struck++
+    assert.equal(cars.filter(([a, b]) => Math.hypot(a - x, b - z) < 20).length, 1, `two cars at ${x}, ${z}`)
+  }
+  // The few that are left stood in the lots when the photograph was taken, under a crown the lidar has a little to one side.
+  assert.ok(struck <= 4, `${struck} of ${cars.length} cars stand in a trunk`)
 })

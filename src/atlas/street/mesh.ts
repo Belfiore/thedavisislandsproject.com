@@ -162,14 +162,22 @@ function triangles(parts: Model) {
   for (const part of parts) {
     const pavers = part.lay === 'pavers'
     let face = 0,
-      run = 0
+      run = 0,
+      window: { x: number; y: number; z: number; pane: number } | undefined
     for (const [color, a, b, c, d] of part.faces) {
       let tint = palette.get(color)
       if (!tint) palette.set(color, (tint = new T.Color(color)))
       const made = stuffOf[f],
         kind = kindsOf[f++]
       // The highest number is the last to be lit, and no share of the windows ever reaches it.
-      const pane = kind !== 2 ? 0 : part.vacant ? 255 : paneOf(part.id, face)
+      // The lights of one window are drawn one after the other, and a lamp behind it lights them all: a pane close to the
+      // first of its window takes that one's number. `reach` keeps a long band of windows from counting as one.
+      let pane = 0
+      if (kind === 2) {
+        const [x, y, z] = c ? [(a[0] + c[0]) / 2, (a[1] + c[1]) / 2, (a[2] + c[2]) / 2] : a
+        if (!window || Math.abs(y - window.y) > reach || Math.hypot(x - window.x, z - window.z) > reach) window = { x, y, z, pane: paneOf(part.id, face) }
+        pane = part.vacant ? 255 : window.pane
+      }
       // A plain wall standing on the ground, of a part that asks: where each corner is in its bays and storeys.
       const lit = bays && part.bays && kind === 0 && d ? wallBays(a, b, c, d, part.bays.floor) : undefined
       while (part.facings && run < part.facings.length && part.facings[run].to <= face) run++
@@ -265,6 +273,9 @@ function triangles(parts: Model) {
   })
   return { geo, ids }
 }
+
+/** How far apart, in meters, the middles of two panes may lie and still belong to one window: a patio door is 2.4 m wide. */
+const reach = 1.7
 
 /**
  * The bytes for the four corners of a wall that may show lit windows (surface.ts): nothing unless
@@ -450,8 +461,8 @@ export const skirtReach = 1.9
  * slowly from there, as shade in a corner does.
  */
 export const skirtFall: [number, number][] = [
-  [0, 0.5],
-  [0.45, 0.25],
+  [0, 0.36],
+  [0.45, 0.17],
   [skirtReach, 0],
 ]
 /** A building's outline pushed out by `reach` metres, each corner along the line between its two walls. */
@@ -497,7 +508,8 @@ export function skirts(buildings: SceneBuilding[]) {
         ]
         for (const k of [0, 1, 2, 2, 1, 3]) {
           positions.push(...world(quad[k][0][0], quad[k][0][1], level))
-          shades.push(0.1, 0.13, 0.12, quad[k][1])
+          // Black, so that it takes light away from any ground at any hour. A gray lightened the lawns at night.
+          shades.push(0, 0, 0, quad[k][1])
         }
       }
     }

@@ -339,6 +339,17 @@ const alongside = (rings: XY[][], x: number, y: number) => {
     }
   return { hit, far }
 }
+/** How far eaves may reach past the walls under them, in metres. */
+const eaves = 1.1
+/**
+ * Whether the step between two levels of a roof is the edge of eaves and no wall. The wall under it is the
+ * outline's, which runs on up behind the lower roof: one drawn at the edge too would hang in the air before it.
+ */
+export function overhangs(outlines: XY[][], a: P, b: P) {
+  if (!outlines.length) return false
+  const { hit, far } = alongside(outlines, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
+  return !hit && far > 0.3 && far < eaves
+}
 /** A piece of wall that stands a little outside the roof, brought in under its edge. */
 function sheltered(faces: Plane[], run: Run): Run[] {
   const n = Math.max(1, Math.round(Math.hypot(run.b[0] - run.a[0], run.b[1] - run.a[1]) / 0.8))
@@ -422,15 +433,60 @@ function closed(faces: Plane[], runs: Run[]): Run[] {
   const loose = ends.filter((e) => !ends.some((o) => o.last !== e.last && apart(o.at, e.at) < 0.06))
   const pairs = loose.flatMap((e) => (e.last ? loose.filter((o) => !o.last && apart(o.at, e.at) < slit).map((o) => ({ e, o, far: apart(o.at, e.at) })) : [])).sort((p, q) => p.far - q.far)
   const met = new Set<object>()
+  const patch = (a: XY, b: XY, z: number) => {
+    const face = above(faces, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
+    const under = (at: XY) => (face ? Math.max(face.low, Math.min(face.high, heightAt(face, ...at))) : z)
+    runs.push({ a, b, za: under(a), zb: under(b), face, patch: true })
+  }
   for (const { e, o } of pairs) {
     if (met.has(e) || met.has(o)) continue
     met.add(e).add(o)
-    const face = above(faces, (e.at[0] + o.at[0]) / 2, (e.at[1] + o.at[1]) / 2)
-    const z = Math.min(e.z, o.z)
-    const under = (at: XY) => (face ? Math.max(face.low, Math.min(face.high, heightAt(face, ...at))) : z)
-    runs.push({ a: e.at, b: o.at, za: under(e.at), zb: under(o.at), face, patch: true })
+    patch(e.at, o.at, Math.min(e.z, o.z))
+  }
+  // An end that has no other end near it runs up to the wall that passes there.
+  const walls = [...runs]
+  for (const e of loose) {
+    if (met.has(e)) continue
+    let far = slit,
+      at: XY | undefined
+    for (const { a, b } of walls) {
+      if (a === e.at || b === e.at) continue
+      const [dx, dy] = [b[0] - a[0], b[1] - a[1]]
+      const k = Math.max(0, Math.min(1, ((e.at[0] - a[0]) * dx + (e.at[1] - a[1]) * dy) / (dx * dx + dy * dy || 1)))
+      const p: XY = [a[0] + dx * k, a[1] + dy * k]
+      const d = apart(p, e.at)
+      if (d < far) [far, at] = [d, p]
+    }
+    if (at && far > 0.06) patch(e.at, at, e.z)
   }
   return runs
+}
+
+/**
+ * The upright slits at the corners where a wall drops from one level of the roof to the next. The wall between the two
+ * levels hangs from the edge of the upper roof, a hand's breadth or more past the corner, and the lawn behind showed between them.
+ * Each is the way from the corner to that wall, and the heights it stands between.
+ */
+export function corners(faces: Plane[], outlines: XY[][], runs: readonly Run[]): { a: XY; b: XY; low: number; high: number }[] {
+  const steps = edges(faces).filter((e) => e.low && Math.max(e.a[2] - e.low[0], e.b[2] - e.low[1]) >= lowStep && !overhangs(outlines, e.a, e.b))
+  const out: { a: XY; b: XY; low: number; high: number }[] = []
+  for (const one of runs)
+    for (const next of runs) {
+      if (one === next || Math.hypot(one.b[0] - next.a[0], one.b[1] - next.a[1]) > 0.06) continue
+      const [low, high] = [Math.min(one.zb, next.za), Math.max(one.zb, next.za)]
+      if (high - low < lowStep) continue
+      let far = 1.2,
+        at: XY | undefined
+      for (const { a, b } of steps) {
+        const [dx, dy] = [b[0] - a[0], b[1] - a[1]]
+        const k = Math.max(0, Math.min(1, ((one.b[0] - a[0]) * dx + (one.b[1] - a[1]) * dy) / (dx * dx + dy * dy || 1)))
+        const p: XY = [a[0] + dx * k, a[1] + dy * k]
+        const d = Math.hypot(p[0] - one.b[0], p[1] - one.b[1])
+        if (d < far) [far, at] = [d, p]
+      }
+      if (at && far > 0.02) out.push({ a: one.b, b: at, low, high })
+    }
+  return out
 }
 
 /** The pieces of a wall that make one flat face with one straight top, joined: one wall costs less to draw than its pieces. */
@@ -466,7 +522,9 @@ export function raise(t: Tools, { faces }: { faces: Plane[] }, outlines: XY[][],
     const color = f.sloped ? paint.slope : ((f.ringed && paint.crown) || paint.deck)
     return paint.tone?.(f, color) ?? color
   }
-  for (const run of whole(enclosure(faces, outlines, least))) {
+  const enclosing = enclosure(faces, outlines, least)
+  for (const { a, b, low, high } of corners(faces, outlines, enclosing)) t.quad(paint.wall, [...a, floor + low - 0.4], [...b, floor + low - 0.4], [...b, floor + high - tucked], [...a, floor + high - tucked])
+  for (const run of whole(enclosing)) {
     // The wall is a rectangle up to the lower end of the roof over it, and the gable above that is its own face.
     const tuck = run.face ? tucked : 0
     const [za, zb] = [floor + Math.max(run.za - tuck, 0.4), floor + Math.max(run.zb - tuck, 0.4)],
@@ -488,7 +546,8 @@ export function raise(t: Tools, { faces }: { faces: Plane[] }, outlines: XY[][],
       t.quad(color, [all[a][0], all[a][1], floor + all[a][2]], [all[b][0], all[b][1], floor + all[b][2]], [all[c][0], all[c][1], floor + all[c][2]])
     t.look(from, all[0], [-f.b, -f.c, 1])
   }
-  for (const { a, b, low, face } of edges(faces)) {
+  for (const { a, b, low: under_, face } of edges(faces)) {
+    const low = under_ && Math.max(a[2] - under_[0], b[2] - under_[1]) >= lowStep && overhangs(outlines, a, b) ? undefined : under_
     const [la, lb] = low ?? [a[2] - deep, b[2] - deep]
     // A low step is flashing in the colour of its roof; only a taller one shows wall.
     const step = low && Math.max(a[2] - la, b[2] - lb) < lowStep ? (paint.edge ? paint.trim : colorOf(face)) : paint.wall

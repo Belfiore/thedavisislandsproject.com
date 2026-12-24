@@ -30,7 +30,7 @@ export const daylight = {
   // map's own is seven tenths. More of the same light comes from the sun here and less from the sky, so a surface in the open
   // keeps its colour and its shade is deeper and a little cooler. `bounce` is how much more than the sky's share a wall is
   // given from below: what sunlit paving throws back, which keeps a shaded wall light over dark shade on the ground.
-  today: { sun: '#fff1df', direct: 3.2, sky: '#e9f1fb', ground: '#fff0d6', ambient: 1.02, bounce: 1.7, haze: '#cfe2e6', backdrop: '#cfe2e6', blur: 1.3 },
+  today: { sun: '#fff1df', direct: 3.2, sky: '#e9f1fb', ground: '#fcefdc', ambient: 1.02, bounce: 2.3, haze: '#cfe2e6', backdrop: '#cfe2e6', blur: 1.3 },
   walk: { sun: '#ffe6bf', direct: 2.3, sky: '#eef4ff', ground: '#f6ead4', ambient: 2.2, haze: '#d5e7e6', backdrop: '#adcfe4', blur: 2.6 },
 }
 /** The water's colours by day, as written (water.ts). */

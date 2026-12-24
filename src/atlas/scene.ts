@@ -1506,7 +1506,7 @@ export function start(
       greens.visible = !grounds.lawns
       if (grounds.lawns) lawned(terrain, grounds.lawns)
     }
-    greenery = undergrowth(data, water.shore, yard?.covered, grounds && [...hedgerows(grounds.barriers), ...bedding(grounds.planting ?? { strips: [], shrubs: [] }), ...courtPlants])
+    greenery = undergrowth(data, water.shore, yard?.covered, grounds && [...hedgerows(grounds.barriers, undefined, (x, z) => !!water.shore && water.shore.toLand(x, z) > 0), ...bedding(grounds.planting ?? { strips: [], shrubs: [] }), ...courtPlants])
     town.add(greenery.group)
     if (grown) {
       // Of the thousands of surveyed trees, those little over a pixel across are not drawn over the whole island.

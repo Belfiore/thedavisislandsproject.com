@@ -17,7 +17,7 @@ import { garages, hangars, mainComplex, wings as mappedWings } from '../../conte
 import { local, type Building } from '../geo'
 import { atPool } from '../pool'
 import { Tools, type Face, type Model, type Provenance } from './parts'
-import { edges, enclosure, pitchedFrom, planes, profile, raise, type Pergola, type Plane, type Unit, above, heightAt } from './roof'
+import { edges, enclosure, overhangs, pitchedFrom, planes, profile, raise, type Pergola, type Plane, type Unit, above, heightAt } from './roof'
 import { pergola, unit } from './rooftop'
 import { drawn } from './models'
 import { furnishBlock } from './blocks'
@@ -1089,10 +1089,10 @@ const storeyed = 2.1
 /** The same over the garages of a row, whose roofs run up against the house between its floors: there the bedrooms look out over them. */
 const overGarage = 1.4
 /** The walls that stand between two levels of a roof, each stretch joined with the next in its line. */
-function upper(faces: Plane[], base: number, least = storeyed): Stretch[] {
+function upper(faces: Plane[], outlines: XY[][], base: number, least = storeyed): Stretch[] {
   const out: Stretch[] = []
   for (const { a, b, low } of edges(faces)) {
-    if (!low) continue
+    if (!low || overhangs(outlines, a, b)) continue
     const one: Stretch = { a: [a[0], a[1]], b: [b[0], b[1]], low: base + Math.max(...low), high: base + Math.min(a[2], b[2]) }
     if (one.high - one.low < least) continue
     const last = out.at(-1)
@@ -1139,13 +1139,13 @@ function fitOut(model: Model, b: SceneBuilding, id: number, against?: (p: XY) =>
   if (b.look) {
     // Every wall under the real roof, and every wall between two of its levels, gets the openings of its age.
     const walls_: Stretch[] = enclosure(real.faces, standing(b), b.height.eave).map((run) => ({ a: run.a, b: run.b, low: base, high: base + Math.min(run.za, run.zb) }))
-    fitted(t, b, walls_, { wall: tones.wall, trim: tones.rim, roof: tones.slope, ground: base, against, roofed: true, drive: b.look.drive && (street(b.look.drive[0] / 10, b.look.drive[1] / 10) as XY), path: b.look.path && (street(b.look.path[0] / 10, b.look.path[1] / 10) as XY), upper: upper(real.faces, base, b.look.row ? overGarage : storeyed) })
+    fitted(t, b, walls_, { wall: tones.wall, trim: tones.rim, roof: tones.slope, ground: base, against, roofed: true, drive: b.look.drive && (street(b.look.drive[0] / 10, b.look.drive[1] / 10) as XY), path: b.look.path && (street(b.look.path[0] / 10, b.look.path[1] / 10) as XY), upper: upper(real.faces, standing(b), base, b.look.row ? overGarage : storeyed) })
     return
   }
   if (!glazed(b)) return
   const stand = (a: XY, q: XY, low: number, high: number) => high - low > 2.4 && glaze(t, a, q, outward(a, q), low, high)
   for (const run of enclosure(real.faces, rings, b.height.eave)) stand(run.a, run.b, base, base + Math.min(run.za, run.zb))
-  for (const { a, b: q, low } of edges(real.faces)) if (low) stand([a[0], a[1]], [q[0], q[1]], base + Math.max(...low), base + Math.min(a[2], q[2]))
+  for (const { a, b: q, low } of edges(real.faces)) if (low && !overhangs(rings, a, q)) stand([a[0], a[1]], [q[0], q[1]], base + Math.max(...low), base + Math.min(a[2], q[2]))
 }
 const dressing: Provenance = {
   source: 'Scene dressing',
