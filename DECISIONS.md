@@ -1658,3 +1658,11 @@ all of it was made before anything was shown, though a close view takes in a few
   the ground for phones, which would be another file to keep true.
 
 What this does not cure is the size of the record: `grounds.generated.json` is most of what the map now loads beyond phase 2.
+
+## Walls stay under a concave eave, attached rows meet, and recorded solar is drawn (2026-12-24)
+
+The 0.7 km of wall still outside a roof after phase 3 was mostly a straight piece whose ends sat under the roof and whose middle cut a jagged or concave eave. Each such piece is now brought in under the edge and split until the chord stays under the roof. A wall's height is the plane over it, so it no longer climbs through the eave. Straight eaves stay straight: pieces that share a line and stay under the roof are joined again.
+
+Attached townhouse and condo rows of one year, other than the eight of 1997, close their party walls on the middle of the gap, as the Village already does, moving no corner more than 1.6 m. The City outline stays as published. Detached houses on their own lots stay apart. A row of one year shares one roof colour.
+
+Solar panels recorded on the aerial are drawn on the roof. Where the oblongs could be told apart they stand there; otherwise one array stands on the largest slope, marked as the same reading. North-facing slopes take a deeper share of shade, nearer the photograph. Earlier years are unchanged.
