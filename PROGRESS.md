@@ -1,3 +1,27 @@
+# The shore, the trees, the ground, the fields and the fences, as they were measured · December 24, 2026
+
+Branch `claude/atlas-fidelity-2-phase-6`, from `claude/atlas-fidelity-2-phase-5` (pull request #101). Not merged and not deployed. `/timeline` is untouched. Nothing under `research/` was edited. Phase 6 of [docs/atlas-fidelity-2-prompt.md](docs/atlas-fidelity-2-prompt.md), sections 5C and 5D. The first part of this phase came to main with pull request #92. This is the second part: what had been drawn by rule is now read from the lidar of January 2025 and the County's aerial. Item by item in [the checklist](docs/pull-requests/atlas-fidelity-2/checklist.md).
+
+**The shore.** The edge of the island as the lidar has it, with 13.0 km of seawall, 3.7 km of rock, 1.1 km of mangroves, 541 m of beach, and the bank and ramp between them. The edge itself was seen on 79% of its length. The bay shows sand off the beaches and weed off the spit, and its regular stripes are gone.
+
+**Trees and plants.** 37,113 plants with their measured place, height and width, in 22 kinds, each crown in the color the aerial has. Areca screens, clipped hedges and garden beds stand as such.
+
+**The ground.** Streets, drives, walks and lots in the tone and the stuff they are made of. The shops' street with its bays, raised curbs, beds and three brick crossings. The airfield's pavement and markings. 1,576 parked cars stand where the aerial shows one. 754 parking bays, 22 drives and a pool that a rule had made up are taken out.
+
+**Fields and courts.** Four ball fields, eight clay courts, the basketball court, the playground and the fitness yards, each with what stands on it. Their lamps burn from dusk to 22:00, which is an estimate.
+
+**Fences, cages and docks.** 4,082 fences, walls and hedges with 243 gates; 140 pool cages; 431 private decks and floats, 208 lifts and 114 boats.
+
+**Compared by fresh eyes.** Reviewers who had not seen the work looked at each of the five parts beside the aerial, in two rounds. In the second they named 16 differences to a part. The builders checked each one against the aerial and the lidar, repaired what was right, and gave a reason for the rest.
+
+**Speed.** Software rendering, against phase 5, in all six views at both sizes: 4 to 14% slower, from 20 to 44% before the cuts. The table is in the pull request.
+
+**Checks (2026-12-24).** `npm run typecheck` clean. `npm test` 1,009 of 1,009. `python3 -m unittest discover -s tests -p 'test_*.py'` 18 of 18. `npm run build` passes. The kept picture of the Village is drawn again, because its street, trees and cars changed; the same roof reads the same tone in both. Earlier years are as in phase 5. The storm replay looks as it did and takes the same time a frame. The browser suite's result is in the pull request.
+
+**Side by side.** Aerial, before and after for 27 places are in [docs/pull-requests/atlas-fidelity-2/phase-6](docs/pull-requests/atlas-fidelity-2/phase-6).
+
+**Still wrong.** The kind of 4,951 trees is less than 40% sure. 37 low white fences are drawn as panels, and at least two of them are open rails. The shallows are those of one winter day. The open water is a little bluer than on the aerial, with a pale rim along the walls. About 380 trunks of street trees stand in a carriageway.
+
 # Every building in its own shape, down to its doors and windows · December 24, 2026
 
 Branch `claude/atlas-fidelity-2-phase-5`, from `cursor/integrate-approved-atlas-prs-60f0` (pull request #100), which holds phase 3's repair, phase 4 and the other approved branches. Not merged and not deployed. `/timeline` is untouched. Nothing under `research/` was edited. Phase 5 of [docs/atlas-fidelity-2-prompt.md](docs/atlas-fidelity-2-prompt.md): the building system, at the standard of the two places the owner approved on 2026-12-24. Item by item in [the checklist](docs/pull-requests/atlas-fidelity-2/checklist.md).

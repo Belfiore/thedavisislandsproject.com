@@ -168,11 +168,32 @@ The two places are Villa de Leon with its court, corner and neighbors, `/explore
 | [x] | Ball fields with clean clay, grass diamonds, bases, foul lines, dugouts, bleachers, scoreboard and lights | `src/atlas/fields.ts` | `tests/fields.test.ts` |
 | [x] | Basketball court and hospital playground with markings and equipment | `src/atlas/fields.ts` | `tests/fields.test.ts` |
 | [x] | Fence kit: chain-link, windscreen, picket, stucco, iron, wood and gates with a brace | `src/atlas/yards.ts` | `tests/grounds.test.ts` |
-| [x] | Estimated drives where a garage is on record and no drive was read; one mapped pool; stalls on bare lots | `scripts/compile-grounds.mjs` | `tests/grounds.test.ts` |
+| [x] | One pool that is on the map and in no reading. The drives and stalls that had been filled in here by rule are taken out again (see DECISIONS.md) | `data/scene/places/ground.json` | `tests/grounds.test.ts` |
 | [x] | Australian pine drawn as a hanging conifer; lidar trees kept | `src/atlas/flora.ts`, `scripts/compile-scene.mjs` | `tests/flora.test.ts` |
 | [x] | Today's bay darker, calmer in basins, foam at the seawall; earlier years unchanged | `src/atlas/water.ts` | `tests/grounds.test.ts`, `tests/fields.test.ts` |
 | [x] | Before and after for the tennis complex, the ball field and three residential streets | [phase-6](phase-6) | |
 | [ ] | The ~90 County-counted pools the photograph and lidar do not show | County extra-feature cache not in this session | |
+
+### Phase 6, second part: read from the lidar and the aerial, and compared by fresh eyes
+
+| | Item | Where | Held by |
+|---|---|---|---|
+| [x] | The edge of the island as the lidar has it: seawall with its cap, rock, mangroves, beach, bank and ramp, each where the aerial shows it | `scripts/scene/shore.py`, `data/scene/shore-2026.json`, `src/atlas/shore.ts` | `tests/shore.test.ts` |
+| [x] | Shallows, weed and the light bottom off the beaches; a calmer bay without stripes | `scripts/scene/water.py`, `src/atlas/water.ts` | `tests/shore.test.ts`, `tests/water.test.ts` |
+| [x] | 4,082 fences, walls and hedges with one kit, 243 gates, and gaps where a drive or a walk passes | `scripts/scene/barriers.py`, `src/atlas/fences.ts` | `tests/fences.test.ts` |
+| [x] | 140 screened pool cages with the roof the lidar shows; 321 pools outlined again | `scripts/scene/cages.py`, `basins.py`, `src/atlas/cages.ts` | `tests/fences.test.ts` |
+| [x] | Private docks: 431 decks and floats, 208 lifts, 114 boats | `scripts/scene/docks.py`, `src/atlas/docks.ts` | `tests/fences.test.ts`, `tests/boats.test.ts` |
+| [x] | Four ball fields, eight clay courts, basketball court, playground and fitness yards from their own record, with what stands on them; lights until 22:00 | `data/scene/fields-2026.json`, `src/atlas/fields.ts` | `tests/fields.test.ts` |
+| [x] | The airfield's ramp, taxiways, runways and markings | `scripts/scene/airfield.py`, `data/scene/airfield-2026.json` | `tests/grounds.test.ts` |
+| [x] | The shops' street: bays, raised curbs, the walk that rises from them, beds, three brick crossings | `src/atlas/mainstreet.ts` | `tests/mainstreet.test.ts` |
+| [x] | Lots with the bays that were seen, wheel stops, islands and poles; 1,576 parked cars where they stood | `scripts/scene/lots.py`, `scripts/parked.mjs`, `src/atlas/parked.ts` | `tests/lots.test.ts` |
+| [x] | Concrete, asphalt, brick, pavers and shell read apart, each street in its own tone; 697 gaps between drives and streets paved | `scripts/scene/shade.py`, `mend.py`, `gaps.py` | `tests/grounds.test.ts` |
+| [x] | 37,113 trees, palms, shrubs and hedges with measured height and width, 22 kinds, colored by their own crown | `scripts/scene/trees.py`, `src/atlas/flora.ts` | `tests/trees.test.ts`, `tests/flora.test.ts` |
+| [x] | Invented bays and drives removed; four more false readings removed | `scripts/compile-grounds.mjs`, `data/scene/places/ground.json` | `tests/grounds.test.ts` |
+| [x] | Two rounds by reviewers who had not seen the work, 16 findings to a part; the builders checked each against the aerial and the lidar and repaired what was right | | the pull request |
+| [x] | No view more than 15% slower than phase 5, all six bookmarks, both sizes | `src/atlas/flora.ts`, `parked.ts`, `water.ts`, `yards.ts`, `shore.ts` | measured, software rendering |
+| [ ] | The kind of every tree | 4,951 are less than 40% sure and 4,844 are the ordinary default | a walk, or photographs from the street |
+| [ ] | 37 low white fences: rails or panels | drawn as panels | photographs from the street |
 
 ## Phase 7: south end, airport, boats and life (sections 5E, 5F, 5G)
 
