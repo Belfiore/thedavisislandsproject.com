@@ -1,3 +1,23 @@
+# The bridges stand up and land on Bayshore · December 24, 2026
+
+Branch `claude/atlas-fidelity-2-phase-4`, from the phase 3 branch. Not merged and not deployed. `/timeline` is untouched. Nothing under `research/` was edited. Phase 4 of [docs/atlas-fidelity-2-prompt.md](docs/atlas-fidelity-2-prompt.md): the crossings. Item by item in [the checklist](docs/pull-requests/atlas-fidelity-2/checklist.md).
+
+**The bridges.** Both bridges, their three ramps and the two bridges over the canals are drawn from the lidar of January 2025: the height of the deck every 2.5 m, crown and fall, edges, curbs, walks, joints, parapets with their rails, beams, caps and piers, lamps, signs and painted lanes, one direction each. Clear height over mean high water, measured: 10.2 to 12.0 ft at the channel of the north bridge, where the City's code has 9.8, and 12.8 to 13.8 ft under the middle span of the south one, where it has 13.1.
+
+**Bayshore.** The boulevard with both carriageways, the median with its paths, hedges and beds, the balustrade on the seawall, the walk by the water, lamps and signals. Behind it a strip of the mainland as measured ground, with its streets, walks, parking lots, 1,300 trees and plain blocks for 101 buildings. It ends a few blocks inland, where the far shore goes on flat and pale.
+
+**What moves.** Cars come from Hyde Park and Bayshore, climb, cross, land and go back the same ways, and others pass along Bayshore without coming to the island. Walkers and cyclists use the north bridge's walks and the walk by the bay. The south bridge has no sidewalk, so nobody walks there. Golf carts stay on the island. Small motor boats pass under both channel spans. How many there are of each is the atlas's own choice, and says so.
+
+**Compared with the photograph three times,** meter for meter from straight above, at the ramps, the crossings, Swann Avenue, the quay at Platt Street and both canals. That put right the curbs where ramps open, 19 lamps the City's list has in the wrong place or in the middle of a road (10 moved, 9 that no source shows left out), crossings and paths, the brick court at the quay, trees that were wires, and palms that were drawn as round trees.
+
+**Measured and default.** Of the records of the crossing, 2,874 are measured, 18 interpreted and 64 estimated. The 101 blocks on the mainland have a measured outline, height and roof color; their walls and windows are defaults. On the island nothing changed: of 2,381 buildings, 2,347 have a measured roof shape, 1,923 a roof color read from the aerial, and 18 a wall color read from a photograph. The other 2,363 wall colors are defaults, marked as such.
+
+**Speed.** Software rendering, so the figures only compare builds. Against phase 3 no view of the six is more than 8% slower at either size: the first view 211 to 223 ms on a desktop and 200 to 215 ms on a phone, the others within 3%. A view of the bridges themselves takes 344 ms where it took 149, and 226 ms where it took 99 on a phone, because there was a flat plate there before. That is less than a residential street takes (401 and 283 ms).
+
+**Side by side.** Nineteen places, each after phase 3, as it is and in the public-domain aerial, are in [docs/pull-requests/atlas-fidelity-2/phase-4](docs/pull-requests/atlas-fidelity-2/phase-4).
+
+**Still wrong.** The undersides are partly inferred: the lidar sees a beam's depth in a few places only. The mainland's buildings have no real walls. The tall ship at the Platt Street quay and the exercise yard by the boulevard are not drawn.
+
 # Villa de Leon and one residential block finished; streets, yards and gardens over the whole island · December 24, 2026
 
 Branch `claude/atlas-fidelity-2-phase-3`, from the phase 2 branch `claude/peaceful-mendel-49h9l3`. Not merged and not deployed. `/timeline` is untouched. Nothing under `research/` was edited. Phase 3 of [docs/atlas-fidelity-2-prompt.md](docs/atlas-fidelity-2-prompt.md): two places finished by hand, as the standard for the rest. The owner approved both on 2026-12-24, so phase 5, the building system, may start. Item by item in [the checklist](docs/pull-requests/atlas-fidelity-2/checklist.md).

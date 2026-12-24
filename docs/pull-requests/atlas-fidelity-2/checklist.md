@@ -132,3 +132,5 @@ The two places are Villa de Leon with its court, corner and neighbors, `/explore
 | [x] | Walkers and cyclists only on the north bridge's walks and the walk by the bay; golf carts stay on the island | `src/atlas/life/traffic.ts` | `tests/atlas-life-bridges.test.ts` |
 | [x] | Small motor boats pass under the channel spans | `src/atlas/life/waterways.ts` | `tests/atlas-life-bridges.test.ts` |
 | [x] | A far and a close form of each, the close one built in idle moments | `src/atlas/bridges.ts`, `bayshore.ts`, `scene.ts` | `tests/bridges.test.ts`, `tests/bayshore.test.ts` |
+| [x] | Three rounds against the photograph from straight above, meter for meter; the last with life, at night and at the lower picture levels | | `scripts/scene/places.py`, `scripts/atlas-places.json` |
+| [x] | Before, after and the aerial side by side for nineteen places | [phase-4](phase-4) | |
