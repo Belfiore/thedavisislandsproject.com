@@ -14,6 +14,8 @@ export const waterLevel = -0.9
 export const reach = 520
 /** The side of one cell of the shore field, in metres. */
 export const cell = 6
+/** How far from the shore line, in meters, an exact field knows the way to it. Two cells and a half, so that a place on the line lies well within. */
+export const brink = 15
 
 /** How far each cell of a grid lies from the nearest marked cell, in cells (Felzenszwalb and Huttenlocher). */
 function distances(marked: Uint8Array, width: number, height: number) {
@@ -67,7 +69,12 @@ export type ShoreField = {
   /** The scene position of the grid's north-west corner. */
   west: number
   north: number
-  /** Two bytes a cell: how far out to sea, and how far inland, each as the square root of its share of `reach`. */
+  /**
+   * Two bytes a cell: how far out to sea, and how far inland, each as the square root of its share of `reach`. In an `exact`
+   * field the second is how far out the shore line itself lies, to a few centimeters, within `brink` meters of it: 0 that far
+   * inland, 255 that far out. Between the middles of two cells it changes evenly, so the edge of the water can be drawn as fine
+   * as the line is, and not in steps of a cell.
+   */
   data: Uint8Array
   /** Metres from a point of water to the nearest land. 0 on land, `reach` far out or off the grid. */
   toLand: (x: number, z: number) => number
@@ -80,7 +87,7 @@ export type ShoreField = {
  * stretch of the scene, for land far larger than the water it is wanted for. Land beyond its
  * edges is not seen, so give it `reach` more on every side than the water asked about.
  */
-export function shoreField(land: XY[][], size = cell, within?: { west: number; north: number; east: number; south: number }): ShoreField {
+export function shoreField(land: XY[][], size = cell, within?: { west: number; north: number; east: number; south: number }, exact = false): ShoreField {
   const xs = land.flatMap((ring) => ring.map((p) => p[0])),
     zs = land.flatMap((ring) => ring.map((p) => p[1]))
   const margin = reach + 6 * size
@@ -115,6 +122,28 @@ export function shoreField(land: XY[][], size = cell, within?: { west: number; n
     data[i * 2] = pack(sea[i])
     data[i * 2 + 1] = pack(inland[i])
   }
+  if (exact) {
+    // Each stretch of the line tells the cells near it how far they lie from it, and each cell keeps the nearest.
+    const near = new Float32Array(width * height).fill(brink)
+    for (const ring of land)
+      for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+        const [ax, az] = ring[j],
+          [bx, bz] = ring[i]
+        const dx = bx - ax,
+          dz = bz - az
+        const long = dx * dx + dz * dz
+        const at = (v: number, from: number, most: number) => Math.min(most - 1, Math.max(0, Math.floor((v - from) / size)))
+        for (let row = at(Math.min(az, bz) - brink, north, height); row <= at(Math.max(az, bz) + brink, north, height); row++)
+          for (let col = at(Math.min(ax, bx) - brink, west, width); col <= at(Math.max(ax, bx) + brink, west, width); col++) {
+            const x = west + (col + 0.5) * size - ax,
+              z = north + (row + 0.5) * size - az
+            const t = long ? Math.min(1, Math.max(0, (x * dx + z * dz) / long)) : 0
+            const off = Math.hypot(x - dx * t, z - dz * t)
+            if (off < near[row * width + col]) near[row * width + col] = off
+          }
+      }
+    for (let i = 0; i < width * height; i++) data[i * 2 + 1] = Math.round(127.5 + (127.5 * near[i] * (dry[i] ? -1 : 1)) / brink)
+  }
   const read = (grid: Float64Array, outside: number) => (x: number, z: number) => {
     const col = Math.floor((x - west) / size),
       row = Math.floor((z - north) / size)
@@ -129,9 +158,10 @@ export const tile = 256
 /**
  * A square of ripples that repeats in both directions: the slope of the surface east and south
  * in the first two bytes, and its height in the third. Built from waves whose lengths divide the
- * tile, so the same water is drawn on every visit.
+ * tile, so the same water is drawn on every visit. `round` takes the edge off the crests: with 0 each is a
+ * crease, and the longest of them ran through the light of a low sun as ruled lines.
  */
-export function ripples(size = tile) {
+export function ripples(size = tile, round = 0) {
   let seed = 20261217
   const random = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296)
   // A mix of long swells and short chop, each a whole number of waves across the tile.
@@ -151,9 +181,10 @@ export function ripples(size = tile) {
       const a = (n / size) * Math.PI * 2 + phase
       // Sharpened crests: real wavelets are peaked, not sinusoidal.
       const sine = Math.sin(a),
-        crest = 1 - Math.abs(sine)
+        blunt = round ? Math.sqrt(sine * sine + round * round) : Math.abs(sine),
+        crest = 1 - blunt
       rise[n] = height * crest * crest
-      lean[n] = -2 * crest * Math.sign(sine) * Math.cos(a) * height
+      lean[n] = -2 * crest * (round ? sine / blunt : Math.sign(sine)) * Math.cos(a) * height
     }
     return { kx, kz, rise, lean }
   })
@@ -204,7 +235,22 @@ export const tones = {
  * Today's bay as it looks from the air (the aerials of 2023 to 2025): dark green-blue where it is deep, olive
  * over the shallows, and nowhere turquoise. As shown on the screen. Earlier years keep the colours above.
  */
-export const seen = { shallow: '#3a564c', coast: '#2a4a4c', deep: '#163544' }
+export const seen = { shallow: '#83793a', coast: '#26515a', deep: '#22495a', channel: '#0b1f2a' }
+
+/**
+ * Where the bottom of the bay shows through and where the water is dark, as two winters of aerials show it
+ * (data/scene/water-2026.json, scripts/scene/water.py). A look, not a depth: the bay is not surveyed here.
+ */
+export type Bed = { west: number; north: number; cell: number; width: number; height: number; shoal: string[]; dark: string[] }
+/** The two readings as the card takes them, two bytes a cell. */
+export function bedData(bed: Bed) {
+  const data = new Uint8Array(bed.width * bed.height * 2)
+  for (const [k, rows] of [bed.shoal, bed.dark].entries())
+    rows.forEach((row, j) => {
+      for (let i = 0; i < bed.width; i++) data[(j * bed.width + i) * 2 + k] = Math.round((parseInt(row[i], 32) * 255) / 31)
+    })
+  return data
+}
 
 const vertex = /* glsl */ `
 #include <common>
@@ -233,9 +279,18 @@ uniform vec3 glint;
 uniform vec3 foam;
 uniform vec4 frame;
 uniform sampler2D field;
+uniform float exact;
 uniform sampler2D ripple;
-uniform float today;
-uniform vec3 stain[3];
+// Today's bay and an earlier year's are two programs of one text. Where the picture is drawn by the processor both sides of a
+// branch are worked out for every pixel, so a question that has one answer for the whole picture is settled before it is drawn.
+#ifdef TODAY
+const float today = 1.0;
+#else
+const float today = 0.0;
+#endif
+uniform vec3 stain[4];
+uniform sampler2D bed;
+uniform vec4 bedFrame;
 varying vec3 world;
 
 vec3 wave(vec2 p, float size, vec2 drift) {
@@ -248,11 +303,18 @@ void main() {
   vec2 inside = step(vec2(0.0), uv) * step(uv, vec2(1.0));
   vec2 f = texture2D(field, uv).rg;
   float offshore = mix(1.0, f.r * f.r, inside.x * inside.y * coast);
+  // Close to today's shore the way to the line itself is known, and the wash along a wall is as straight as the wall.
+  if (exact > 0.5) {
+    float out_ = (f.g * 2.0 - 1.0) * ${brink.toFixed(1)};
+    offshore = mix(max(out_, 0.0) / ${reach.toFixed(1)}, offshore, smoothstep(${(brink * 0.5).toFixed(1)}, ${(brink * 0.9).toFixed(1)}, out_));
+  }
 
   // Ripples at four scales, each drifting its own way. Sheltered water lies calmer.
   float calm = mix(today > 0.5 ? 0.22 : 0.42, 1.0, smoothstep(0.02, today > 0.5 ? 0.55 : 0.45, offshore));
   vec3 a, b, c, d;
   float speck = 1.0;
+  // Where the bottom shows, and where the water is dark: x and y of a cell of the bed, when it is known.
+  vec2 bottom = vec2(0.0);
   if (today > 0.5) {
     // Each size of wave runs its own way across the map, and is let go of before its repeat can be seen as a grid.
     float pixel = max(length(dFdx(p)), length(dFdy(p)));
@@ -264,6 +326,10 @@ void main() {
     a = mix(wave(mat2(0.921, 0.39, -0.39, 0.921) * q, 23.0, vec2(0.048, 0.026)), none, smoothstep(0.1, 0.42, pixel));
     b = mix(wave(mat2(0.454, -0.891, 0.891, 0.454) * q, 67.0, vec2(-0.02, 0.032)), none, smoothstep(0.35, 1.3, pixel));
     speck = 0.45 * (1.0 - smoothstep(0.08, 0.3, pixel));
+    vec2 at = (p + (q - p) * 0.35 - bedFrame.xy) * bedFrame.zw;
+    // The photographs end somewhere: the last tenth of the way the bay goes over into plain open water.
+    vec2 edge = smoothstep(vec2(0.0), vec2(0.07), at) * smoothstep(vec2(0.0), vec2(0.07), 1.0 - at);
+    bottom = texture2D(bed, at).rg * edge.x * edge.y;
   } else {
     a = wave(p, 19.0, vec2(0.058, 0.032));
     b = wave(p.yx, 61.0, vec2(-0.022, 0.035));
@@ -278,14 +344,26 @@ void main() {
   // The body of the water: turquoise shallows, then the coastal blue-green, then the bay.
   vec3 body = mix(shallow * stain[0], shore * stain[1], smoothstep(0.0, mix(0.2, 0.022, today), offshore));
   body = mix(body, deep * stain[2], smoothstep(mix(0.12, 0.03, today), mix(0.92, 0.5, today), offshore));
+  // Today the bay is as the aerials have it: near black over the dredged channels and up the canals, sand and grass on the banks.
+  float gust = 0.0;
+  if (today > 0.5) {
+    body = mix(shore * stain[1], deep * stain[2], smoothstep(0.0, 0.35, offshore));
+    body = mix(body, deep * stain[3], bottom.y * 0.82);
+    // The banks are amber sand, with dark grass along their outer edge and in patches.
+    float bank = smoothstep(0.14, 0.72, bottom.x + ((b.z - 0.42) * 0.3 + (c.z - 0.42) * 0.36) * smoothstep(0.0, 0.1, bottom.x));
+    float grass = bank * smoothstep(0.42, 0.6, b.z * 0.5 + c.z * 0.5) * (1.0 - smoothstep(0.55, 0.95, bottom.x)) + bank * 0.25 * smoothstep(0.5, 0.7, b.z);
+    body = mix(body, shallow * stain[0] * (0.78 + 0.4 * c.z), bank * 0.88);
+    body = mix(body, shallow * stain[0] * vec3(0.3, 0.42, 0.5), grass * 0.6);
+    // The wind comes down in patches: ruffled water is a little darker and sparkles, the slicks between are pale and smooth.
+    gust = smoothstep(0.3, 0.62, d.z * 0.55 + c.z * 0.45);
+    body *= mix(1.07, 0.94, gust);
+  }
   // Broad patches of lighter and darker water, as wind and cloud leave them.
   body *= 0.93 + 0.14 * d.z + 0.05 * c.z;
   if (today > 0.5) {
-    // Wind streaks, a wake or two in the open water, and a darker body farther from the shore.
+    // Wind streaks, and a darker body farther from the shore. The wakes once drawn here lay side by side across the whole bay, as ruled lines.
     float wind = sin(p.x * 0.017 + p.y * 0.011 + d.z * 4.0) * sin(p.x * 0.006 - p.y * 0.019);
     body *= 0.94 + 0.1 * wind;
-    float wake = smoothstep(0.62, 0.92, sin(p.x * 0.041 + p.y * 0.013) * 0.5 + 0.5) * smoothstep(0.2, 0.7, offshore);
-    body = mix(body, body * 1.12 + vec3(0.02, 0.03, 0.025), wake * 0.35);
     body *= mix(1.04, 0.9, smoothstep(0.08, 0.7, offshore));
   }
   // Wave faces turned to the sun are lighter, those turned away darker.
@@ -297,9 +375,18 @@ void main() {
   // The sun on the wavelets that face it: a sharp glint, and a broad warm sheen round it.
   vec3 halfway = normalize(sun + eye);
   float facing = max(dot(n, halfway), 0.0);
-  colour += glint * (1.5 * pow(facing, 420.0) + 0.24 * pow(facing, 36.0));
-  // Flecks of light on the finest ripples, wherever the camera stands: in drifts, as a breeze leaves them.
   vec3 fine = normalize(vec3(-(a.x * 1.9 + b.x * 0.7) * calm, 1.0, -(a.y * 1.9 + b.y * 0.7) * calm));
+  float shine = 1.5 * pow(facing, 420.0) + 0.24 * pow(facing, 36.0);
+  // Today the light of the sun lies on the water as a soft sheen with sparkles in it, thickest where the wind ruffles it. The
+  // glint above burned out a whole reach of the channel to white.
+  if (today > 0.5) {
+    float up = halfway.y * halfway.y;
+    // The logarithm once, for both powers of it.
+    float turned = log2(max(dot(fine, halfway), 0.0001));
+    shine = 0.035 * pow(facing, 30.0) + speck * up * up * up * up * up * (0.2 + 0.8 * gust) * (1.1 * exp2(700.0 * turned) + 0.1 * exp2(60.0 * turned));
+  }
+  colour += glint * shine;
+  // Flecks of light on the finest ripples, wherever the camera stands: in drifts, as a breeze leaves them.
   float drift = smoothstep(0.42, 0.78, c.z * 0.6 + d.z * 0.4 + 0.25 * b.z);
   colour += glint * 0.34 * smoothstep(0.986, 1.0, dot(fine, normalize(sun + vec3(0.0, 1.0, 0.0)))) * drift * speck;
   // Against the seawall: a pale wash where the bottom shows, and a thin bright line at the wall.
@@ -314,22 +401,40 @@ void main() {
 
 /**
  * The surface of the bay. `land` gives the shore, for the depth of the water; without it the
- * water is the open bay's colour throughout. `sun` points from the scene toward the sun.
+ * water is the open bay's colour throughout. `sun` points from the scene toward the sun. `now` is the shore as it was
+ * measured, which today's water follows; an earlier year keeps `land`. Each is worked out when it is first wanted.
  */
-export function baySurface(land: XY[][] = [], sun = new T.Vector3(0.5, 0.82, -0.27)) {
-  const shoreline = land.length ? shoreField(land) : undefined
-  const field = shoreline
-    ? new T.DataTexture(shoreline.data, shoreline.width, shoreline.height, T.RGFormat, T.UnsignedByteType)
-    : new T.DataTexture(new Uint8Array([255, 0]), 1, 1, T.RGFormat, T.UnsignedByteType)
-  field.magFilter = field.minFilter = T.LinearFilter
-  field.needsUpdate = true
-  const ripple = new T.DataTexture(ripples(), tile, tile, T.RGBAFormat, T.UnsignedByteType)
-  ripple.wrapS = ripple.wrapT = T.RepeatWrapping
-  ripple.magFilter = T.LinearFilter
-  ripple.minFilter = T.LinearMipmapLinearFilter
-  ripple.generateMipmaps = true
-  ripple.anisotropy = 4
-  ripple.needsUpdate = true
+export function baySurface(land: XY[][] = [], sun = new T.Vector3(0.5, 0.82, -0.27), now: XY[][] = []) {
+  type Coast = { shore?: ShoreField; texture: T.DataTexture; exact: boolean }
+  const coastOf = (rings: XY[][], exact: boolean): Coast => {
+    const shore = rings.length ? shoreField(rings, undefined, undefined, exact) : undefined
+    const texture = shore
+      ? new T.DataTexture(shore.data, shore.width, shore.height, T.RGFormat, T.UnsignedByteType)
+      : new T.DataTexture(new Uint8Array([255, 0]), 1, 1, T.RGFormat, T.UnsignedByteType)
+    texture.magFilter = texture.minFilter = T.LinearFilter
+    texture.needsUpdate = true
+    return { shore, texture, exact }
+  }
+  let old: Coast | undefined, measured: Coast | undefined
+  const mapped = () => (old ??= coastOf(land, false))
+  const present = () => (now.length ? (measured ??= coastOf(now, true)) : mapped())
+  const waves = (round: number) => {
+    const ripple = new T.DataTexture(ripples(tile, round), tile, tile, T.RGBAFormat, T.UnsignedByteType)
+    ripple.wrapS = ripple.wrapT = T.RepeatWrapping
+    ripple.magFilter = T.LinearFilter
+    // Today's are let go of before their repeat shows, and so before one size of the tile gives way to the next: the nearest size will do.
+    ripple.minFilter = round ? T.LinearMipmapNearestFilter : T.LinearMipmapLinearFilter
+    ripple.generateMipmaps = true
+    ripple.anisotropy = round ? 1 : 4
+    ripple.needsUpdate = true
+    return ripple
+  }
+  const ripple = waves(0)
+  /** Today's waves, made when today is first shown. */
+  let rounded: T.DataTexture | undefined
+  // Nothing is known of the bottom until `bed` is given.
+  let bottom = new T.DataTexture(new Uint8Array([0, 0]), 1, 1, T.RGFormat, T.UnsignedByteType)
+  bottom.needsUpdate = true
   const colour = (hex: string) => new T.Color(hex).convertSRGBToLinear()
   const material = new T.ShaderMaterial({
     vertexShader: vertex,
@@ -348,24 +453,40 @@ export function baySurface(land: XY[][] = [], sun = new T.Vector3(0.5, 0.82, -0.
         sky: { value: colour(tones.sky) },
         glint: { value: colour(tones.glint) },
         foam: { value: colour(tones.foam) },
-        frame: { value: shoreline ? new T.Vector4(shoreline.west, shoreline.north, 1 / (shoreline.width * cell), 1 / (shoreline.height * cell)) : new T.Vector4(0, 0, 0, 0) },
+        frame: { value: new T.Vector4(0, 0, 0, 0) },
+        exact: { value: 0 },
         field: { value: null },
         ripple: { value: null },
-        today: { value: 0 },
-        stain: { value: [new T.Vector3(1, 1, 1), new T.Vector3(1, 1, 1), new T.Vector3(1, 1, 1)] },
+        stain: { value: [new T.Vector3(1, 1, 1), new T.Vector3(1, 1, 1), new T.Vector3(1, 1, 1), new T.Vector3(1, 1, 1)] },
+        bed: { value: null },
+        bedFrame: { value: new T.Vector4(0, 0, 0, 0) },
       },
     ]),
   })
   // Merging uniforms copies textures by reference only when set afterwards.
-  material.uniforms.field.value = field
+  const follow = ({ shore, texture, exact }: Coast) => {
+    material.uniforms.field.value = texture
+    material.uniforms.exact.value = exact ? 1 : 0
+    if (shore) material.uniforms.frame.value.set(shore.west, shore.north, 1 / (shore.width * cell), 1 / (shore.height * cell))
+  }
+  // With a shore of its own for today, which of the two is wanted first is known when the year is (`today`).
+  if (!now.length) follow(mapped())
   material.uniforms.ripple.value = ripple
+  material.uniforms.bed.value = bottom
   const mesh = new T.Mesh(new T.PlaneGeometry(75000, 75000), material)
   mesh.rotation.x = -Math.PI / 2
   mesh.position.y = waterLevel
   mesh.name = 'Bay'
   return {
     mesh,
-    shore: shoreline,
+    /** The shore of the map's old outline, which earlier years and the storms keep. */
+    get shore() {
+      return land.length ? mapped().shore : undefined
+    },
+    /** Today's shore: the one that was measured, or, without it, the same as `shore`. */
+    get present() {
+      return land.length ? present().shore : undefined
+    },
     /** Moves the water on to a time in seconds. */
     tick(seconds: number) {
       material.uniforms.time.value = seconds
@@ -407,17 +528,34 @@ export function baySurface(land: XY[][] = [], sun = new T.Vector3(0.5, 0.82, -0.
     /** Today's water in its own colours and waves (`seen`), or, for an earlier year, the ones it was always drawn in. */
     today(on: boolean) {
       const u = material.uniforms
-      if (u.today.value === (on ? 1 : 0)) return
-      u.today.value = on ? 1 : 0
-      // The light rig hands over the colours above, decoded twice; this is what turns each into today's.
-      for (const [i, key] of (['shallow', 'coast', 'deep'] as const).entries()) {
-        const [was, is] = [colour(tones[key]), new T.Color(seen[key])]
+      if (now.length) follow(on ? present() : mapped())
+      if ('TODAY' in material.defines === on) return
+      if (on) material.defines.TODAY = ''
+      else delete material.defines.TODAY
+      material.needsUpdate = true
+      u.ripple.value = on ? (rounded ??= waves(0.3)) : ripple
+      // The light rig hands over the colours above, decoded twice; this is what turns each into today's. The channel's comes of the deep's.
+      for (const [i, key] of (['shallow', 'coast', 'deep', 'channel'] as const).entries()) {
+        const [was, is] = [colour(tones[key === 'channel' ? 'deep' : key]), new T.Color(seen[key])]
         u.stain.value[i].set(...((on ? [is.r / was.r, is.g / was.g, is.b / was.b] : [1, 1, 1]) as [number, number, number]))
       }
     },
+    /** How the bay looks from the air, once that is fetched. Read for today only. */
+    bed(known: Bed) {
+      bottom.dispose()
+      bottom = new T.DataTexture(bedData(known), known.width, known.height, T.RGFormat, T.UnsignedByteType)
+      bottom.unpackAlignment = 1
+      bottom.magFilter = bottom.minFilter = T.LinearFilter
+      bottom.needsUpdate = true
+      material.uniforms.bed.value = bottom
+      material.uniforms.bedFrame.value.set(known.west, known.north, 1 / (known.width * known.cell), 1 / (known.height * known.cell))
+    },
     dispose() {
-      field.dispose()
+      old?.texture.dispose()
+      measured?.texture.dispose()
       ripple.dispose()
+      rounded?.dispose()
+      bottom.dispose()
     },
   }
 }
