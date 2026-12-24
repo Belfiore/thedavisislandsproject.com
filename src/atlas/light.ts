@@ -11,7 +11,7 @@
 //
 // The colours of the sky are the storm replay's, from sky.ts. Night is not a record of how dark
 // the island is: it is drawn light enough to read the map by.
-import { blend, clearSky, linear, mix, scaled, smooth, sunOf, sunVector, toLinear, type RGB, type Sun } from './sky'
+import { blend, clearSky, linear, mix, roomsOn, scaled, smooth, sunOf, sunVector, toLinear, type RGB, type Sun } from './sky'
 
 /** The island map from above, that map as it is today, or the walk along East Davis. Each has its own daylight. */
 export type Stage = 'map' | 'today' | 'walk'
@@ -88,7 +88,9 @@ const sea = {
   glint: twice(waterTones.glint),
   foam: twice(waterTones.foam),
 }
-const lowSun = linear('#ff9a5a')
+const lowSun = linear('#ff9a5a'),
+  // Leaves under the storm replay's orange turned to the rust of a northern autumn. A clear sun three degrees up is a pale gold.
+  goldSun = linear('#ffc78e')
 
 /** The light for a sun, on the map or on the walk. */
 export function rig(sun: Sun, stage: Stage = 'map'): Rig {
@@ -110,7 +112,7 @@ export function rig(sun: Sun, stage: Stage = 'map'): Rig {
   const day = smooth(-6.5, 3.2, e)
   // The sun's colour: the stage's own once it is well up, the storm replay's orange at the horizon.
   const high = smooth(0, 24, e)
-  const sunColour = blend(lowSun, linear(noon.sun), high)
+  const sunColour = blend(stage === 'today' ? goldSun : lowSun, linear(noon.sun), high)
   // The sky's light warms a little while the sun is low. The storm horizon is mauve; over a whole
   // map that mauve reads as brown, so only a little of it is mixed in.
   const warm = air.low * 0.16
@@ -124,7 +126,7 @@ export function rig(sun: Sun, stage: Stage = 'map'): Rig {
   const glow = direct > 0 ? scaled(times(sea.glint, [1, mix(sunColour[1] / linear(noon.sun)[1], 1, high), mix(sunColour[2] / linear(noon.sun)[2], 1, high)]), direct) : ([0, 0, 0] as RGB)
   return {
     toward: sunVector({ azimuth: sun.azimuth, elevation: Math.max(e, lowestLight) }),
-    sun: { colour: sunColour, strength: noon.direct * direct * (1 + 1.7 * gold) },
+    sun: { colour: sunColour, strength: noon.direct * direct * (1 + 1.45 * gold) },
     sky: { colour: skyColour, ground: scaled(blend(linear(night.ground), linear(noon.ground), day), 'bounce' in noon ? mix(1, noon.bounce, day * smooth(4, 30, e)) : 1), strength: mix(night.ambient, mix(low.ambient, noon.ambient, smooth(4, 30, e)), day) },
     haze,
     reach: 1 - 0.22 * air.low,
@@ -134,13 +136,14 @@ export function rig(sun: Sun, stage: Stage = 'map'): Rig {
       shore: times(sea.shore, wash),
       deep: times(sea.deep, wash),
       // Looked down on, water mirrors the sky overhead and not the glow at its edge, which alone turns the whole bay maroon at dusk.
-      sky: blend(stage === 'today' ? scaled(blend(air.horizon, air.zenith, 0.88), 0.95) : scaled(air.horizon, 0.8), sea.sky, atlas),
+      // Today a little of the glow lies on it all the same through the last hour, or the bay stays at noon while the land turns gold.
+      sky: blend(blend(stage === 'today' ? scaled(blend(air.horizon, air.zenith, 0.88), 0.95) : scaled(air.horizon, 0.8), sea.sky, atlas), air.horizon, 0.34 * gold),
       glint: glow,
       foam: times(sea.foam, wash),
     },
     exposure: 1,
     // Rooms are lit before the street is dark, so today's windows start to show while the sun is still up.
-    lamps: 1 - smooth(-5, stage === 'today' ? 3 : 0.5, e),
+    lamps: stage === 'today' ? roomsOn(e) : 1 - smooth(-5, 0.5, e),
     casts: direct > 0.02,
     blur: noon.blur * (1 + 1.6 * (1 - smooth(6, 30, e))),
     unlit: blend(linear(nightlight.unlit), white, day),

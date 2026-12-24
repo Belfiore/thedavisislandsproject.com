@@ -91,7 +91,7 @@ test('time of day: the light follows the sun of the hour, and midday keeps the a
 })
 
 test('time of day: which windows are lit follows the hour, and each window keeps its place in the order', () => {
-  const lamps = (ms: number) => rig(sunAt(ms)).lamps
+  const lamps = (ms: number) => rig(sunAt(ms), 'today').lamps
   const night = (ms: number) => nightOf(ms, lamps(ms))
   // No time of day, or daylight: nothing is lit.
   const none = { lit: 0, shops: 0, homes: 0, glow: 0, boats: 0 }
