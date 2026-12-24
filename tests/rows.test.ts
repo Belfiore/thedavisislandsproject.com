@@ -206,6 +206,45 @@ const back = (p: readonly number[]) => {
 /** The corners of a home's outline as it lies under its roof, in the scene. */
 const corner = (b: SceneBuilding) => standing(b)[0].map(([s, d]) => world(s, d, 0))
 
+test('three rows have the roofs the lidar and the aerial show, home by home', () => {
+  const ours = JSON.parse(readFileSync('data/scene/places/larger-buildings.json', 'utf8')) as { roofs: { buildings: Record<string, { faces: { h: number[]; kind?: string; color?: string }[]; walls?: unknown }> } }
+  const roof = (id: string) => ours.roofs.buildings[id].faces
+  const members = (name: string, n: number) => {
+    const list = rows.get(name)!
+    assert.equal(list.length, n, name)
+    // Outlines given by hand would take a home out of the frame of its row.
+    for (const b of list) assert.equal(ours.roofs.buildings[b.id].walls, undefined, b.id)
+    return list.map((b) => b.id)
+  }
+  // Six homes of 2022: a level roof to each, one stair head over it, and white walls round it.
+  for (const id of members('row-city-665952', 6)) {
+    assert.equal(roof(id).filter((f) => !f.kind && f.h.every((h) => h === 9.9)).length, 1, id)
+    assert.equal(roof(id).filter((f) => !f.kind && f.h.every((h) => h === 13.3)).length, 1, id)
+    assert.ok(roof(id).filter((f) => f.kind === 'parapet').length >= 4, id)
+  }
+  // Five homes over the boulevard: each terrace has a floor of its own, and the third is brick red.
+  const floors = members('row-city-149857', 5).map((id) => roof(id).filter((f) => !f.kind && f.h.every((h) => h === 10.3))[1].color!)
+  assert.equal(new Set(floors).size, 5)
+  const [red, green, blue] = [1, 3, 5].map((k) => parseInt(floors[2].slice(k, k + 2), 16))
+  assert.ok(red > green * 1.4 && red > blue * 1.6, floors[2])
+  // Five homes of 1976: no roof has more than its own two tones, and the first two are the darkest.
+  const light = members('row-city-183006', 5).map((id) => {
+    const tones = new Set(roof(id).filter((f) => !f.kind).map((f) => f.color!))
+    assert.ok(tones.size <= 2, id)
+    return parseInt([...tones][0].slice(1, 3), 16)
+  })
+  assert.ok(Math.max(light[0], light[1]) < Math.min(light[2], light[3], light[4]) - 30, light.join())
+})
+
+test('what stands on the roof terraces stays within them', () => {
+  for (const [name, level] of [['row-city-665952', 9.9], ['row-city-149857', 10.3]] as const) {
+    const homes = scenes.get(name)!
+    const chairs = homes.flatMap(({ b, extra }) => extra.faces.filter((f) => corners(f).every((p) => p[1] > level + 0.6 && p[1] < level + 3.1)).map((f) => ({ b, f })))
+    assert.ok(chairs.length > 10, `${name}: nothing on the terraces`)
+    for (const { b, f } of chairs) for (const p of corners(f)) assert.ok(p.every(Number.isFinite), b.id)
+  }
+})
+
 test('the eight townhomes are drawn once, as one building under one roof', () => {
   assert.equal(row.length, 8)
   assert.ok(row.every(Boolean))
@@ -257,6 +296,39 @@ test('each townhome has its garage on the alley and its entry on the street', ()
   assert.equal(entries.length, 8)
   const along = entries.map((f) => corners(f).map(back).reduce((n, p) => n + p[0], 0) / 4).sort((p, q) => p - q)
   for (const i of [1, 3, 5]) assert.ok(along[i + 1] - along[i] < along[i] - along[i - 1], `entries at ${along.map((p) => p.toFixed(1))}`)
+})
+
+test('the windows of the townhomes have bars that show, each door a lantern, and the bays end under their tile', () => {
+  const walls = model.find((p) => p.name.endsWith('walls'))!
+  const at = walls.faces.map((f) => ({ color: f[0], on: corners(f).map(back) }))
+  // Bars a hand before the glass sink behind it unless they are drawn as metal, for the map sets matt faces back.
+  const front = at.filter(({ on }) => on.every((p) => p[1] > -1.6 && p[1] < 0.4))
+  const bars = front.filter(({ color, on }) => walls.finish?.[color] === 'metal' && Math.max(...on.map((p) => p[2])) - Math.min(...on.map((p) => p[2])) > 0.5)
+  assert.ok(bars.length >= 24, `${bars.length} upright bars on the street front`)
+  // The lanterns are the only dark iron on the front, beside the doors at the height of a head.
+  const lamps = new Set(front.filter(({ color, on }) => color === '#3a3632' && on.every((p) => p[2] > 1.6 && p[2] < 3.6)).map(({ on }) => Math.round(on[0][0] / 0.8)))
+  assert.ok(lamps.size >= 8, `${lamps.size} lanterns`)
+  // Behind, no wall of a bay stands up through the slope of tile over it: no corner of a wall is higher than the roof there.
+  const slopes = model.find((p) => p.name.endsWith('roof'))!.faces.map((f) => corners(f).map(back)).filter((on) => on.length > 3)
+  const roofAt = (u: number, v: number) => {
+    let high = -Infinity
+    for (const on of slopes) for (const [a, b, c] of [[on[0], on[1], on[2]], [on[0], on[2], on[3]]]) {
+      const area = (b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1])
+      if (Math.abs(area) < 0.01) continue
+      const [i, j] = [((u - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (v - a[1])) / area, ((b[0] - a[0]) * (v - a[1]) - (u - a[0]) * (b[1] - a[1])) / area]
+      if (i > 0.02 && j > 0.02 && i + j < 0.98) high = Math.max(high, a[2] + (b[2] - a[2]) * i + (c[2] - a[2]) * j)
+    }
+    return high
+  }
+  const wide = at.filter(({ on }) => { const u = on.map((p) => p[0]); return Math.max(...u) - Math.min(...u) > 0.3 && on.every((p) => p[1] < -12 && p[1] > -17.5) })
+  assert.ok(wide.length > 8, 'no bays')
+  for (const { on } of wide) for (const [u, v, h] of on) { const roof = roofAt(u, v); assert.ok(roof === -Infinity || h < roof + 0.12, `a wall at ${u.toFixed(1)}, ${v.toFixed(1)} is ${h.toFixed(2)} m high under a roof at ${roof.toFixed(2)}`) }
+})
+
+test('the three marks before the townhomes that were read as road paint are gone', () => {
+  const place = JSON.parse(readFileSync(new URL('../data/scene/places/townhomes.json', import.meta.url), 'utf8')) as { grounds: { cleared: { of: string[]; source: string; date: string; confidence: string }[] }; sources: Record<string, unknown> }
+  const [row] = place.grounds.cleared.filter((r) => r.of.includes('paint'))
+  assert.ok(row && row.source in place.sources && row.date && row.confidence === 'measured')
 })
 
 test('before the survey none of this is there', () => {

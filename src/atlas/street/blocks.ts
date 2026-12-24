@@ -9,10 +9,13 @@
 // comes to the open, where a stair runs. Every other one is built as its kind was built in its year, which is an
 // estimate and says nothing of where any window of any building is. In both, the windows and doors of a solid wall are
 // estimates: a laser goes through a pane, and shows none of them.
+import { ShapeUtils, Vector2 } from 'three'
 import type { SceneBuilding } from '../../content/scene'
 import { Side, shaded, styleOf, toward, type Fitting, type Stretch } from './house'
-import { panes, wall, type Hole } from './masonry'
+import { standCar } from '../cars'
+import { hoop, panes, wall, type Hole } from './masonry'
 import { glass, type Face, type Provenance, type Tools } from './parts'
+import { blot, exhaust, packaged, run as duct, stack } from './rooftop'
 import { street, world, type V } from './route'
 
 type XY = [number, number]
@@ -21,11 +24,12 @@ export type Two = [number, number]
 export type Box = [u0: number, v0: number, u1: number, v1: number]
 /** What fills an opening. */
 export type Kind = 'awning' | 'hung' | 'slider' | 'fixed' | 'patio' | 'door' | 'entry' | 'louver' | 'void'
-export type Rail = 'bars' | 'solid' | 'lattice' | 'glass'
+/** `pale` is a rail of bars too thin and too close to be drawn one by one: a screen in the tone they have together, under a rail that is drawn. */
+export type Rail = 'bars' | 'solid' | 'lattice' | 'glass' | 'pale'
 /** Openings of one kind and size: the heights their feet stand at, and their middles along the front. */
 export type Row = { as: Kind; size: Two; z: number[]; m: number[]; deep?: number; panes?: number; color?: string }
 /** A part of a front that lies back and is open to the air, with the floors, rails and posts in it and what is in the wall behind. `gap` is where a stair comes in and no rail is. */
-export type Open = { m: Two; z: Two; deep: number; floors?: number[]; rail?: Rail; high?: number; gap?: Two; curb?: number; posts?: number; post?: number; rows?: Row[]; back?: string }
+export type Open = { m: Two; z: Two; deep: number; floors?: number[]; rail?: Rail; high?: number; gap?: Two; curb?: number; posts?: number; post?: number; pier?: string; rows?: Row[]; back?: string }
 /** Balconies that stand out from the wall, one over another, `high` being that of the rail. */
 export type Bal = { m: Two; z: number[]; deep: number; rail: Rail; high?: number; fins?: boolean }
 /** A band or a pier that stands out from the wall. `tone` is a color, or that of the wall or of the trim. */
@@ -39,10 +43,30 @@ export type Band = { m: Two; z: Two; out: number; tone?: string }
 export type Front = { line: Box; foot?: number; top?: number; rows?: Row[]; open?: Open[]; bal?: Bal[]; bands?: Band[]; tone?: string; rule?: false; bare?: Two[] }
 /** A flight of steps from one place on the plan to another. */
 export type Flight = { from: Two; to: Two; z: Two; wide: number; rail?: Rail | 'none' }
-/** A slab in the air: a landing, a canopy, the floor over a parking bay. `rails` names its railed edges (n and s are the first and last v, w and e the first and last u). */
-export type Slab = { at: Box; z: number; thick?: number; rails?: string; as?: Rail; posts?: Two[]; tone?: string }
+/** A slab in the air: a landing, a canopy, the floor over a parking bay. `ring` gives the outline of one that is no rectangle. `rails` names its railed edges (n and s are the first and last v, w and e the first and last u). */
+export type Slab = { at: Box; ring?: Two[]; z: number; thick?: number; rails?: string; as?: Rail; posts?: Two[]; tone?: string }
 /** A block standing on its plan: a post, a low wall, a planter. */
 export type Block = { at: Box; z: Two; tone?: string }
+/** A wall that stands free, through places in turn: a screen on a roof, the wall of a ramp or of a court. With four heights the last two are its foot and its top at the far end. */
+export type Partition = { line: Two[]; z: Two | [foot: number, top: number, footThere: number, topThere: number]; thick?: number; tone?: string }
+/** A length of one cross-section, such as a parapet that slants down behind. It runs along u or along v between its `ends`, and `section` is its outline, each corner a place across it and a height. */
+export type Bar = { along: 'u' | 'v'; ends: Two; section: Two[]; tone?: string }
+/** A boat at a dock or on a lift: its middle, the way its bow points on the plan in degrees from u toward v, its length and its width, the height of its keel, and the color of its hull. `cover` is a canvas drawn over all of it. */
+export type Boat = { at: Two; bow: number; long: number; wide: number; z: number; tone?: string; cover?: string }
+/** What stands on a flat roof and lies on it, at the height `z` over the ground: small round condensers by their middles, packaged units, ducts and trays, pipes, fans, patches of another tone and stains. */
+export type Top = {
+  z: number
+  /** `size` is how wide one is and `up` its foot and its top over the roof. */
+  fans?: { at: Two[]; size?: number; up?: Two; tone?: string }[]
+  packs?: { at: Box; up: Two; turn?: true; fans?: number }[]
+  ducts?: { path: Two[]; wide: number; deep?: number; up?: number; tone?: string }[]
+  pipes?: Two[]
+  exhausts?: Two[]
+  patches?: { at: Box; tone: string | number }[]
+  stains?: { at: Two; size: Two; tone?: string }[]
+}
+/** A car on a parking deck: its middle, the way its nose points on the plan in degrees from u toward v, the height of the floor under it, its make of body (a saloon, a tall one, a pickup) and its paint. */
+export type Car = { at: Two; nose: number; z: number; body: 0 | 1 | 2; paint: string }
 /** A building on its own plan: a place in the scene, the direction of u, and v square to it on the right. `flip` gives a mirrored one the length of u it is mirrored in. */
 export type Plan = {
   at: Two
@@ -54,6 +78,14 @@ export type Plan = {
   flights?: Flight[]
   slabs?: Slab[]
   blocks?: Block[]
+  /** Walls that rise past this height over the ground are of another color: stair and lift towers. */
+  heads?: { from: number; tone: string }
+  walls?: Partition[]
+  bars?: Bar[]
+  tops?: Top[]
+  /** What belongs to the building and stands clear of it: its docks, the low walls of its courts. */
+  yard?: { name: string; read: string; blocks?: Block[]; slabs?: Slab[]; walls?: Partition[]; bars?: Bar[]; boats?: Boat[] }
+  cars?: Car[]
   frame?: string
   rail?: string
   door?: string
@@ -104,12 +136,14 @@ function rail(t: Tools, a: V, b: V, as: Rail, color: string, high = 1.02) {
   t.quad(color, at(0, high, -1), at(1, high, -1), at(1, high, 1), at(0, high, 1))
   strip(color, 0, 1, high - 0.05, high, 1)
   if (as === 'glass') strip('#a9bcbc', 0, 1, 0.08, high - 0.06)
+  else if (as === 'pale') strip(shaded(color, -0.14), 0, 1, 0.08, high - 0.05)
   else strip(color, 0, 1, 0.08, 0.12)
   const uprights = (pace: number, thick: number) => {
     const n = Math.max(1, Math.round(long / pace))
     for (let i = 0; i <= n; i++) strip(color, clamp(i / n - thick / 2 / long, 0, 1), clamp(i / n + thick / 2 / long, 0, 1), 0.02, high - 0.04)
   }
   if (as === 'glass') uprights(1.3, 0.05)
+  if (as === 'pale') uprights(1.6, 0.05)
   if (as === 'bars') uprights(0.17, 0.028)
   if (as === 'lattice') {
     // Pierced blocks: a grid as thick as its holes are wide.
@@ -237,7 +271,7 @@ function elevation(t: Tools, a: XY, b: XY, foot: number, crest: Crest, base: num
       const [f0, f1] = [s.at(m - thick, z0), s.at(m + thick, z0)]
       const [g0, g1] = [s.at(m - thick, z0, -thick * 2), s.at(m + thick, z0, -thick * 2)]
       const lift = (q: V): V => [q[0], q[1], up(o.z[1])]
-      for (const [q0, q1] of [[f0, f1], [g0, f0], [f1, g1]]) t.quad(o.back ? p.trim : tone, q0, q1, lift(q1), lift(q0))
+      for (const [q0, q1] of [[f0, f1], [g0, f0], [f1, g1]]) t.quad(o.pier ?? (o.back ? p.trim : tone), q0, q1, lift(q1), lift(q0))
     }
   }
   for (const one of front.bal ?? [])
@@ -283,6 +317,54 @@ function flight(t: Tools, a: XY, b: XY, z0: number, z1: number, wide: number, p:
     t.quad(p.slab, at(0, side, z0 - 0.05), at(long, side, z1 - 0.26), at(long, side, z1 + 0.04), at(0, side, z0 + rise + 0.04))
     if (as !== 'none') rail(t, at(0, side, z0 + rise), at(long, side, z1), as, as === 'solid' ? p.wall : p.rail, 0.92)
   }
+}
+
+/** An outline run through counterclockwise, as a slab wants it: its sides then look outward. */
+const round = (ring: XY[]): XY[] => (ring.reduce((n, p, i) => n + p[0] * ring[(i + 1) % ring.length][1] - ring[(i + 1) % ring.length][0] * p[1], 0) < 0 ? [...ring].reverse() : ring)
+/** A plane of four corners that looks the way `out` points, whichever way round they were given. */
+function facing(t: Tools, color: string, [a, b, c, d]: [V, V, V, V], out: V) {
+  const [e, f] = [[0, 1, 2].map((k) => b[k] - a[k]), [0, 1, 2].map((k) => d[k] - a[k])]
+  const n = [e[1] * f[2] - e[2] * f[1], e[2] * f[0] - e[0] * f[2], e[0] * f[1] - e[1] * f[0]]
+  if (n[0] * out[0] + n[1] * out[1] + n[2] * out[2] < 0) t.quad(color, d, c, b, a)
+  else t.quad(color, a, b, c, d)
+}
+/** The outside half of a small split system, one of a row on a roof: a square cabinet with a band of louvers, and the dark round of its fan in the lid. */
+function puck(t: Tools, c: XY, east: XY, size: number, z0: number, z1: number, tone: string) {
+  const long = Math.hypot(east[0] - c[0], east[1] - c[1]) || 1
+  const [ux, uy] = [((east[0] - c[0]) / long) * size * 0.5, ((east[1] - c[1]) / long) * size * 0.5]
+  const ring = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([p, q]): XY => [c[0] + ux * p - uy * q, c[1] + uy * p + ux * q])
+  const cut = z1 - (z1 - z0) * 0.22
+  hoop(t, shaded(tone, -0.38), ring, z0, ring, cut)
+  hoop(t, tone, ring, cut, ring, z1)
+  t.quad(tone, ...(ring.map((p): V => [...p, z1]) as [V, V, V, V]))
+  const n = 8
+  const at = (i: number, r: number): V => [c[0] + size * r * Math.cos((i * 2 * Math.PI) / n), c[1] + size * r * Math.sin((i * 2 * Math.PI) / n), z1 + 0.02]
+  for (let i = 0; i < n; i += 2) t.quad(night, [c[0], c[1], z1 + 0.02], at(i, 0.39), at(i + 1, 0.39), at(i + 2, 0.39))
+}
+/** An open boat of the common kind: a hull that narrows to its bow, a well inside its rim, a console under a small roof on four posts, an engine at the stern. */
+function boat(t: Tools, on: (m: number, n: number) => XY, { long, wide, tone = '#eceae4', cover }: Boat, z: number) {
+  const outline = (k: number, w: number): XY[] => [[-0.5, -0.46], [0.12, -0.5], [0.36, -0.34], [0.5, 0], [0.36, 0.34], [0.12, 0.5], [-0.5, 0.46]].map(([m, n]) => on(m * long * k, n * wide * w))
+  const [keel, rim] = [outline(0.93, 0.62), outline(1, 1)]
+  const top = z + 0.95
+  rim.forEach((q, i) => {
+    const j = (i + 1) % rim.length
+    t.quad(tone, [...keel[i], z], [...keel[j], z], [...rim[j], top], [...q, top])
+  })
+  const lid = (ring: XY[], paint: string, h: number) => { for (let i = 1; i + 1 < ring.length; i++) t.quad(paint, [...ring[0], h], [...ring[i], h], [...ring[i + 1], h]) }
+  lid(rim, cover ?? tone, top)
+  if (cover) return lid(outline(0.8, 0.5), shaded(cover, 0.1), top + 0.35)
+  lid(outline(0.82, 0.74), '#c9c6bb', top + 0.012)
+  const box = (m0: number, n0: number, m1: number, n1: number, lo: number, hi: number, paint: string) => t.slab(paint, [on(m0, n0), on(m1, n0), on(m1, n1), on(m0, n1)], lo, hi)
+  box(-0.12 * long, -0.2 * wide, 0.02 * long, 0.2 * wide, top, top + 0.7, '#dcdad3')
+  box(-0.2 * long, -0.36 * wide, 0.08 * long, 0.36 * wide, top + 1.45, top + 1.52, '#e6e4dd')
+  for (const [m, n] of [[-0.18, -0.3], [-0.18, 0.3], [0.05, -0.3], [0.05, 0.3]]) box(m * long - 0.03, n * wide - 0.03, m * long + 0.03, n * wide + 0.03, top, top + 1.45, alloy)
+  box(-0.56 * long, -0.2, -0.5 * long, 0.2, z + 0.3, top + 0.55, black)
+}
+/** The color a flat roof is drawn in at a height, if there is one. */
+function deckUnder(t: Tools, b: SceneBuilding, z: number): string | undefined {
+  const part = t.model.find((one) => one.name === 'Building • ' + b.id)
+  const level = t.point(0, 0, 0)[1]
+  return part?.faces.find(([, p, q, r]) => [p, q, r].every((c) => Math.abs(c[1] - level - z) < 0.06))?.[0]
 }
 
 /** How far a wall of the outline may lie from the line of a front that was read and still be that front, in meters. */
@@ -524,6 +606,72 @@ function onPlan(plan: Plan, { a, b, long }: { a: XY; b: XY; long: number }): { o
   return { out: [q[0] - p[0], q[1] - p[1]], mid: p }
 }
 
+/**
+ * What stands and lies on the flat roofs of a larger building of which the pictures show no more than the roof: vent pipes, a fan or two and
+ * where water has stood, laid out by rule from the building's id and marked estimated.
+ */
+function strew(t: Tools, b: SceneBuilding, roll: Roll) {
+  const part = t.model.find((one) => one.name === 'Building • ' + b.id)
+  if (!part) return
+  const level = t.point(0, 0, 0)[1]
+  type Flat = { tone: string; z: number; p: XY[]; size: number }
+  const flats: Flat[] = []
+  const all: { p: XY[]; z: number }[] = []
+  for (const [tone, ...corner] of part.faces) {
+    const c = corner.filter((q) => q !== undefined) as V[]
+    const p = c.map((q) => street(q[0], q[2]) as XY)
+    const size = Math.abs(p.reduce((n, [x, y], i) => n + x * p[(i + 1) % p.length][1] - p[(i + 1) % p.length][0] * y, 0)) / 2
+    if (size < 0.05) continue
+    const z = Math.max(...c.map((q) => q[1])) - level
+    all.push({ p, z })
+    if (z - Math.min(...c.map((q) => q[1])) + level < 0.05) flats.push({ tone, z, p, size })
+  }
+  const holds = (ring: XY[], [x, y]: XY) => {
+    let hit = false
+    for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) if (ring[i][1] > y !== ring[j][1] > y && x < ((ring[j][0] - ring[i][0]) * (y - ring[i][1])) / (ring[j][1] - ring[i][1]) + ring[i][0]) hit = !hit
+    return hit
+  }
+  // The levels of the roof, each with all its pieces; the lower ones may lie under a higher one.
+  const levels: Flat[][] = []
+  for (const one of flats) (levels.find((l) => Math.abs(l[0].z - one.z) < 0.06 && l[0].tone === one.tone) ?? levels[levels.push([]) - 1]).push(one)
+  const units = t.model.find((one) => one.name === 'Roof units • ' + b.id)?.faces.flatMap(([, ...c]) => (c.filter((q) => q !== undefined) as V[]).map((q) => street(q[0], q[2]) as XY)) ?? []
+  const [on, film] = [t.group('Roof fittings • ' + b.id), t.group('Roof film • ' + b.id)]
+  on.part.from = film.part.from = { source: 'County aerial photograph', date: '2022-12', confidence: 'estimated', basis: 'Flat roofs of this size and age have pipes, a fan or two and stains where water stands. How many this one has and where they are was not read: they are laid out by rule.' }
+  film.part.lay = 'paint'
+  for (const [n, pieces] of levels.entries()) {
+    const size = pieces.reduce((k, one) => k + one.size, 0)
+    const { z, tone } = pieces[0]
+    if (size < 60 || z < 2.2) continue
+    const [xs, ys] = [0, 1].map((k) => pieces.flatMap((one) => one.p.map((q) => q[k])))
+    const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)]
+    const clear = (c: XY, r: number) =>
+      [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]].every(([dx, dy]) => {
+        const q: XY = [c[0] + dx, c[1] + dy]
+        return pieces.some((one) => holds(one.p, q)) && !all.some((one) => one.z > z + 0.08 && holds(one.p, q))
+      }) && !units.some((q) => Math.hypot(q[0] - c[0], q[1] - c[1]) < r + 0.3)
+    const set: XY[] = []
+    const place = (salt: number, r: number, apart: number): XY | undefined => {
+      for (let i = 0; i < 24; i++) {
+        const c: XY = [x0 + (x1 - x0) * roll(300 + salt + n * 40, i), y0 + (y1 - y0) * roll(500 + salt + n * 40, i)]
+        if (clear(c, r) && !set.some((q) => Math.hypot(q[0] - c[0], q[1] - c[1]) < apart)) return set.push(c), c
+      }
+    }
+    for (let i = 0; i < clamp(Math.round(size / 220), 1, 3); i++) {
+      const c = place(i, 1.1, 5)
+      if (c) exhaust(on, c, 0.28, z, z + 0.55)
+    }
+    for (let i = 0; i < clamp(Math.round(size / 70), 2, 9); i++) {
+      const c = place(10 + i, 0.8, 1.6)
+      if (c) stack(on, c, 0.065, z, z + 0.4)
+    }
+    for (let i = 0; i < clamp(Math.round(size / 160), 1, 5); i++) {
+      const [long, wide] = [2.4 + 2.6 * roll(700 + n, i), 1.6 + 1.4 * roll(720 + n, i)]
+      const c = place(24 + i, Math.max(long, wide) / 2 + 0.35, 1)
+      if (c) blot(film, tone, shaded(tone, -0.17), c, long, wide, () => z, i + 1 + n, 14)
+    }
+  }
+}
+
 /** Fits a larger building's walls with what its kind has in them, or leaves the building to house.ts. */
 export function furnishBlock(t: Tools, b: SceneBuilding, stretches: Stretch[], f: Fitting): Counts | undefined {
   const plan = plans[b.id]
@@ -571,6 +719,19 @@ export function furnishBlock(t: Tools, b: SceneBuilding, stretches: Stretch[], f
   }
   const taken = takeWalls(t, b, f.wall, base, (r) => lines.some((l) => (l.one.foot ?? l.one.top) !== undefined && lies(r, l)))
   const runs = taken ?? stretches.map((w): Run => ({ a: w.a, b: w.b, foot: base - 0.05, za: w.high, zb: w.high }))
+  if (plan?.heads) {
+    const part = t.model.find((one) => one.name === 'Building • ' + b.id)
+    const over = t.point(0, 0, 0)[1] + base + plan.heads.from
+    const { tone } = plan.heads
+    if (part) {
+      part.faces = part.faces.map((face): Face => {
+        const [paint, ...c] = face
+        const p = c.filter((q) => q !== undefined) as V[]
+        return paint === f.wall && Math.max(...p.map((q) => q[1])) > over && Math.max(...p.map((q) => q[1])) - Math.min(...p.map((q) => q[1])) > 0.3 ? [tone, ...c] : face
+      })
+      if (part.finish?.[f.wall]) part.finish = { ...part.finish, [tone]: part.finish[f.wall] }
+    }
+  }
   const cooled = t.model.some((one) => one.name === 'Roof units • ' + b.id)
   const from = (z: number) => z - base
   /** How many floors a wall of this height has, and how high each is. */
@@ -631,22 +792,101 @@ export function furnishBlock(t: Tools, b: SceneBuilding, stretches: Stretch[], f
       }
       elevation(t, ends[0], ends[1], under.some(({ r }) => !r.upper) ? foot : under.length ? Math.min(...under.map(({ r }) => r.foot)) : one.foot === undefined ? foot : base + one.foot, whole, base, drawn, paint, roll, 100 + n, count)
     }
-    const corners = ([u0, v0, u1, v1]: Box) => {
-      const ring = [on([u0, v0]), on([u1, v0]), on([u1, v1]), on([u0, v1])]
-      return ring
-    }
+    const corners = ([u0, v0, u1, v1]: Box) => [on([u0, v0]), on([u1, v0]), on([u1, v1]), on([u0, v1])]
     const toneOf = (tone?: string) => (tone === 'wall' ? paint.wall : tone === 'trim' ? paint.trim : (tone ?? paint.slab))
     for (const one of plan.slabs ?? []) {
       const [nw, ne, se, sw] = corners(one.at)
       const top = base + one.z
-      t.slab(toneOf(one.tone), [nw, ne, se, sw], top - (one.thick ?? 0.2), top)
-      t.quad(shaded(toneOf(one.tone), -0.15), ...([nw, ne, se, sw].map((q): V => [q[0], q[1], top - (one.thick ?? 0.2)]) as [V, V, V, V]))
+      const ring = round(one.ring?.map(on) ?? [nw, ne, se, sw])
+      t.slab(toneOf(one.tone), ring, top - (one.thick ?? 0.2), top)
+      for (let i = 1; i + 1 < ring.length; i++) t.quad(shaded(toneOf(one.tone), -0.15), ...([ring[0], ring[i + 1], ring[i]].map((q): V => [q[0], q[1], top - (one.thick ?? 0.2)]) as [V, V, V]))
       const edge: Record<string, [XY, XY]> = { n: [nw, ne], s: [sw, se], w: [nw, sw], e: [ne, se] }
       for (const side of one.rails ?? '') rail(t, [...edge[side][0], top], [...edge[side][1], top], one.as ?? 'bars', one.as === 'solid' ? paint.wall : paint.rail)
-      for (const [u, v] of one.posts ?? []) t.slab(paint.trim, corners([u - 0.1, v - 0.1, u + 0.1, v + 0.1]), base - 0.05, top - 0.2)
+      for (const [u, v] of one.posts ?? []) t.slab(paint.trim, round(corners([u - 0.1, v - 0.1, u + 0.1, v + 0.1])), base - 0.05, top - 0.2)
       if (one.rails) count.balconies++
     }
-    for (const one of plan.blocks ?? []) t.slab(toneOf(one.tone ?? 'wall'), corners(one.at), base + one.z[0], base + one.z[1])
+    for (const one of plan.blocks ?? []) t.slab(toneOf(one.tone ?? 'wall'), round(corners(one.at)), base + one.z[0], base + one.z[1])
+    const free = (s: Tools, one: Partition) => {
+      const [z0, z1, y0 = z0, y1 = z1] = one.z
+      const c = toneOf(one.tone ?? 'wall')
+      const half = (one.thick ?? 0.2) / 2
+      const pts = one.line.map(on)
+      const total = pts.slice(1).reduce((n, q, i) => n + Math.hypot(q[0] - pts[i][0], q[1] - pts[i][1]), 0)
+      const way = pts.slice(1).map((q, i): XY => [(q[0] - pts[i][0]) / Math.hypot(q[0] - pts[i][0], q[1] - pts[i][1]), (q[1] - pts[i][1]) / Math.hypot(q[0] - pts[i][0], q[1] - pts[i][1])])
+      // Its two sides meet in a miter at each corner.
+      let far = 0
+      const cuts = pts.map((q, i) => {
+        if (i) far += Math.hypot(q[0] - pts[i - 1][0], q[1] - pts[i - 1][1])
+        const [w0, w1] = [way[i - 1] ?? way[i], way[i] ?? way[i - 1]]
+        const [mx, my] = [-(w0[1] + w1[1]), w0[0] + w1[0]]
+        const k = half / Math.max(0.5, (mx * -w0[1] + my * w0[0]) / Math.hypot(mx, my)) / Math.hypot(mx, my)
+        const [lo, hi] = [base + z0 + ((y0 - z0) * far) / total, base + z1 + ((y1 - z1) * far) / total]
+        const at = (side: number, z: number): V => [q[0] + mx * k * side, q[1] + my * k * side, z]
+        return { l0: at(-1, lo), l1: at(-1, hi), r0: at(1, lo), r1: at(1, hi) }
+      })
+      for (let i = 1; i < cuts.length; i++) {
+        const [a, c2] = [cuts[i - 1], cuts[i]]
+        const [ox, oy] = way[i - 1]
+        facing(s, c, [a.l0, c2.l0, c2.l1, a.l1], [oy, -ox, 0])
+        facing(s, c, [a.r0, c2.r0, c2.r1, a.r1], [-oy, ox, 0])
+        facing(s, c, [a.l1, c2.l1, c2.r1, a.r1], [0, 0, 1])
+      }
+      for (const [end, [ox, oy], k] of [[cuts[0], way[0], -1], [cuts[cuts.length - 1], way[way.length - 1], 1]] as const) facing(s, c, [end.l0, end.r0, end.r1, end.l1], [ox * k, oy * k, 0])
+    }
+    for (const one of plan.walls ?? []) free(t, one)
+    const length = (s: Tools, one: Bar) => {
+      const c = toneOf(one.tone ?? 'trim')
+      const place = (m: number, [n, z]: Two): V => [...on(one.along === 'u' ? [m, n] : [n, m]), base + z]
+      const flat = ShapeUtils.triangulateShape(one.section.map(([n, z]) => new Vector2(n, z)), [])
+      const turn = Math.sign(one.section.reduce((n, q, i) => n + q[0] * one.section[(i + 1) % one.section.length][1] - one.section[(i + 1) % one.section.length][0] * q[1], 0))
+      const less = (p: V, q: V): V => [p[0] - q[0], p[1] - q[1], p[2] - q[2]]
+      one.section.forEach((q, i) => {
+        const r = one.section[(i + 1) % one.section.length]
+        facing(s, c, [place(one.ends[0], q), place(one.ends[1], q), place(one.ends[1], r), place(one.ends[0], r)], less(place(0, [(r[1] - q[1]) * turn, (q[0] - r[0]) * turn]), place(0, [0, 0])))
+      })
+      for (const m of one.ends) for (const [i, j, k] of flat) s.quad(c, place(m, one.section[i]), place(m, one.section[j]), place(m, one.section[k]))
+    }
+    for (const one of plan.bars ?? []) length(t, one)
+    for (const top of plan.tops ?? []) {
+      const z = base + top.z
+      const deck = deckUnder(t, b, z) ?? f.roof
+      if (top.patches || top.stains) {
+        // They lie on the roof as paint does, so that the two never fight for one plane.
+        const film = t.group('Roof film • ' + b.id)
+        film.part.from = readings
+        film.part.lay = 'paint'
+        for (const [i, { at, size, tone }] of (top.stains ?? []).entries()) blot(film, deck, tone ?? shaded(deck, -0.22), on(at), size[0], size[1], () => z, i + 1, 14)
+        for (const { at, tone } of top.patches ?? []) film.quad(typeof tone === 'number' ? shaded(deck, tone) : tone, ...(round(corners(at)).map((q): V => [q[0], q[1], z + 0.016]) as [V, V, V, V]))
+      }
+      for (const { at, size = 0.8, up: [lo, hi] = [0.1, 1], tone = '#cfd0cb' } of top.fans ?? []) for (const q of at) puck(t, on(q), on([q[0] + 1, q[1]]), size, z + lo, z + hi, tone)
+      for (const { at, up: [lo, hi], turn, fans } of top.packs ?? []) packaged(t, round(corners(at)), z + lo, z + hi, { turn, fans })
+      for (const { path, wide, deep = 0.25, up: high = 0.3, tone = '#a9aca8' } of top.ducts ?? []) duct(t, path.map((q): V => [...on(q), z + high]), wide, deep, tone)
+      for (const q of top.pipes ?? []) stack(t, on(q), 0.07, z, z + 0.42)
+      for (const q of top.exhausts ?? []) exhaust(t, on(q), 0.3, z, z + 0.6)
+    }
+    if (plan.cars) {
+      const s = t.group('Cars • ' + b.id)
+      s.part.from = { ...readings, basis: 'They stood in these bays when the County took its photograph. Cars come and go: they are here for the scale and the life of the place.' }
+      // Which way u runs, as a bearing: the cars are modeled in the scene's own meters.
+      const way = (Math.atan2(plan.u[0], -plan.u[1]) * 180) / Math.PI
+      for (const { at, nose, z, body, paint } of plan.cars) {
+        const [x, , south] = world(...on(at), 0)
+        standCar((p, q, r, hex) => s.quad(hex, ...([p, q, r].map(([e, up, d]): V => [...(street(e, d) as XY), up]) as [V, V, V])), x, south, base + z + 0.05, way + nose, body, paint)
+      }
+    }
+    if (plan.yard) {
+      const s = t.group(plan.yard.name + ' • ' + b.id)
+      s.part.from = { ...readings, basis: plan.yard.read }
+      for (const one of plan.yard.blocks ?? []) s.slab(toneOf(one.tone ?? 'wall'), round(corners(one.at)), base + one.z[0], base + one.z[1])
+      for (const one of plan.yard.slabs ?? []) {
+        const ring = round(one.ring?.map(on) ?? corners(one.at))
+        s.slab(toneOf(one.tone), ring, base + one.z - (one.thick ?? 0.2), base + one.z)
+        if (one.z > 1.8) for (let i = 1; i + 1 < ring.length; i++) s.quad(shaded(toneOf(one.tone), -0.2), ...([ring[0], ring[i + 1], ring[i]].map((q): V => [q[0], q[1], base + one.z - (one.thick ?? 0.2)]) as [V, V, V]))
+      }
+      for (const one of plan.yard.walls ?? []) free(s, one)
+      for (const one of plan.yard.bars ?? []) length(s, one)
+      for (const one of plan.yard.boats ?? []) boat(s, (m, n) => { const a = (one.bow * Math.PI) / 180; return on([one.at[0] + m * Math.cos(a) - n * Math.sin(a), one.at[1] + m * Math.sin(a) + n * Math.cos(a)]) }, one, base + one.z)
+    }
     for (const one of plan.flights ?? []) flight(t, on(one.from), on(one.to), base + one.z[0], base + one.z[1], one.wide, paint, one.rail ?? 'bars')
   }
   // The rest, wall by wall.
@@ -671,6 +911,7 @@ export function furnishBlock(t: Tools, b: SceneBuilding, stretches: Stretch[], f
     const what = w.shut || low < 2.1 ? {} : plan?.other ? plan.other({ long: w.s.long, low, ...onPlan(plan, w.s) }) : usual(make ?? 'flats', { long: w.s.long, low, storeys, each, facing: w.facing, plain: !!plan, door: w === entry ? (led ? off(w, f.path!).m : w.s.long / 2) : undefined }, b, roll, n, cooled)
     if (what) elevation(t, w.s.a, w.s.b, w.s.foot, crest, base, what, paint, roll, n, count)
   }
+  if (!plan?.tops && make !== 'deck') strew(t, b, roll)
   return count
 }
 
@@ -683,10 +924,11 @@ const seen = 'USGS lidar of January 2025 seen from the side, County aerial of 20
  * reach to the street with plain ends. In the court, at both ends and behind, the wall lies open through both floors to a landing with
  * the doors on it, and a straight stair climbs to each along the wall.
  */
-const aroundCourt = (at: Two, u: Two, flip?: number): Plan => ({
+const aroundCourt = (at: Two, u: Two, flip?: number, more?: Partial<Plan>): Plan => ({
   at,
   u,
   flip,
+  ...more,
   read: seen,
   fronts: [
     { line: [20.95, 1.75, 0.95, 1.75], bare: [[10.3, 14.6]], open: [{ m: [4.75, 12.05], z: [0.05, 5.4], deep: 1.9, floors: [3.15], rows: [doors([0.05, 3.17], [6.1, 10.9]), one('awning', 1.1, 1, [1.1, 4.2], [8.5])] }] },
@@ -745,10 +987,39 @@ const medicalEnd = ([l, r]: Two) => ({
   ] satisfies Band[],
 })
 const towerFloors = [6.4, 9.1, 11.85, 14.55, 17.2, 19.8, 22.45, 25.1]
+/** The salmon pink of its stair towers and of the band round its roof, in the photograph from Bayshore. */
+const salmon = '#d6ad9e'
+/** A gallery of the tower at the bridge along one piece of its outline: floors with a rail of thin bars, and a door and a wide window to each home behind it. */
+const towerGallery = (line: Box, m0: number, m1: number, homes: number): Front => {
+  const at = spread(m0 + 0.15, m1 - 0.15, homes)
+  const z = [3.5, ...towerFloors.map((f) => f + 0.03)]
+  return { line, foot: 3.3, rule: false, bands: [{ m: [m0, m1], z: [27.62, 28.67], out: 0.03, tone: salmon }], open: [{ m: [m0 + 0.06, m1 - 0.06], z: [3.45, 27.5], deep: 1.6, floors: towerFloors, rail: 'pale', back: '#cfc7ba', rows: m1 - m0 < 2.4 ? [doors(z, at)] : [doors(z, at.map((m) => m - (m1 - m0) / homes / 2 + 0.75)), one('slider', Math.min(1.9, (m1 - m0) / homes - 1.8), 1.35, z.map((f) => f + 0.78), at.map((m) => m + 0.62))] }] }
+}
+/** One of its three fronts to the water: balconies the whole width of each floor, deep in shade between white slabs, with white piers between the homes. */
+const towerFront = (u: number, v0: number, v1: number, piers: number[]): Front => ({
+  line: [u, v0, u, v1],
+  foot: 3.3,
+  rule: false,
+  open: [v0 + 0.12, ...piers, v1 - 0.12].flatMap((l, i, all): Open[] => {
+    const r = all[i + 1]
+    if (r === undefined) return []
+    const [p, q] = [l + 0.12, r - 0.12]
+    return [{ m: [p, q], z: [3.45, 27.4], deep: 2, floors: towerFloors, rail: 'pale', back: '#746f67', rows: [{ as: 'patio', size: [3.5, 2.25], z: [3.5, ...towerFloors.map((z) => z + 0.03)], m: spread(p, q, Math.max(1, Math.floor((q - p) / 4))), panes: 3 }] }]
+  }),
+  bands: [
+    ...[v0 + 0.12, ...piers, v1 - 0.12].map((m): Band => ({ m: [m - 0.13, m + 0.13], z: [3.3, 27.62], out: 0.08, tone: '#f3f1eb' })),
+    { m: [v0, v1], z: [27.36, 27.64], out: 0.08, tone: '#f3f1eb' },
+    { m: [v0, v1], z: [27.64, 28.67], out: 0.03, tone: salmon },
+  ],
+})
 const slabFloors = [5.05, 7.9, 10.75, 13.65, 16.5, 19.4, 22.6]
 const slabBays: Two[] = [[2.6, 5.4], [8, 14.6], [17, 23], [25.4, 32.4], [34.5, 41], [43.4, 49.6], [52.2, 55]]
 /** The balconies of one bay of the slab in the park, floor over floor. */
 const slabBay = ([l, r]: Two): Open => ({ m: [l, r], z: [5, 25.4], deep: 1.5, floors: slabFloors, rail: 'solid', high: 0.7, rows: [{ as: 'patio', size: [Math.min(3.4, r - l - 0.6), 2.2], z: slabFloors.map((z) => z + 0.03), m: [(l + r) / 2], panes: 3 }] })
+/** The roof frame of that slab, bay by bay: slotted, closed with a slab, and the ribs between the bays. The last figure is whether a bay is on the south edge. */
+const slots: [l: number, r: number, south: boolean][] = [[2.4, 5.5, true], [11, 14.3, true], [19.9, 23.2, true], [28.9, 32.1, true], [38, 41, true], [46.8, 49.9, true], [7.7, 11, false], [34.1, 37.4, false], [42.9, 46.5, false], [51.8, 55.2, false]]
+const closed: typeof slots = [[7.6, 11, true], [16.4, 19.9, true], [25.3, 28.9, true], [34.2, 38, true], [42.9, 46.8, true], [51.8, 55.4, true], [2.4, 5.6, false], [11, 14.4, false], [28.6, 32.2, false], [37.4, 41, false], [46.5, 49.8, false]]
+const ribs = [...slots, ...closed].flatMap(([l, r, south]): [number, boolean][] => [[l, south], [r, south]])
 /** Open ground under a building that stands on columns. */
 const under = (m: Two): Open => ({ m, z: [0.05, 4.7], deep: 4.5, back: '#8f8878', rows: [{ as: 'fixed', size: [3, 2.3], z: [0.2], m: spread(m[0], m[1], Math.max(1, Math.round((m[1] - m[0]) / 7.5))), panes: 3 }] })
 /** A pale awning over a window of the upper floor. */
@@ -761,6 +1032,9 @@ const stairs = (ways: Two[]) => ({
   open: ways.map(([l, r]): Open => ({ m: [l + 0.15, r - 0.15], z: [0.05, 2.5], deep: 1.6, rows: [doors([0.05], r - l > 2.2 ? [l + 0.75, r - 0.75] : [(l + r) / 2])] })),
   bands: ways.map((m): Band => ({ m, z: [3.55, 4.6], out: 0.9, tone: 'wall' })),
 })
+/** The white of the screen along the roof of the block by the park, steel, and the two platforms for its machines. */
+const [screen, steel] = ['#f2efe7', '#9da19f']
+const platforms: Box[] = [[24.5, 8.5, 31.5, 13.2], [49, 10.8, 57, 14]]
 const parkFloors = [2.85, 5.55, 8.25, 10.95, 13.65]
 const parkBay = ([l, r]: Two): Open => ({ m: [l, r], z: [2.8, 15.9], deep: 1.4, floors: parkFloors, rail: 'solid', high: 0.88, rows: [{ as: 'patio', size: [2.4, 2.1], z: parkFloors.map((z) => z + 0.03), m: spread(l, r, Math.max(1, Math.round((r - l) / 4.2))) }] })
 const carsUnder = ([l, r]: Two): Open => ({ m: [l, r], z: [0.05, 2.45], deep: 5, posts: Math.max(0, Math.round((r - l) / 6) - 1), post: 0.4, back: night })
@@ -768,6 +1042,8 @@ const seawallFloors = [3.1, 6.2, 9.3, 12.45]
 /** A corner or a bay of open porches, one over another, over the parking. */
 const porches = ([l, r]: Two, posts: number): Open => ({ m: [l, r], z: [3.75, 15], deep: 1.7, floors: [3.95, 7.75, 11.65], rail: 'bars', posts, post: 0.34, rows: [{ as: 'patio', size: [2.6, 2.4], z: [3.98, 7.78, 11.68], m: spread(l, r, Math.max(1, Math.round((r - l) / 4))), panes: 3 }] })
 /** A long side of the block with the way through: two stacks of balconies, the way, and the windows between, each with a sill and a head that stand forward. */
+/** The openings of the parking on a closed ground floor. No picture shows it: they are what such floors have, and estimated. */
+const airing = (...m: number[]): Row => ({ as: 'louver', size: [1.9, 0.95], z: [1.75], m })
 const courtSide = (one_: Two, two: Two, way: Two, windows: number[], small: number[]) => ({
   open: [{ m: way, z: [0.05, 3.35], deep: 6, back: night }] satisfies Open[],
   bal: [one_, two].map((m): Bal => ({ m, z: [3.95, 7.75, 11.65], deep: 1.35, rail: 'bars', fins: true })),
@@ -775,17 +1051,44 @@ const courtSide = (one_: Two, two: Two, way: Two, windows: number[], small: numb
     { as: 'patio', size: [2.8, 2.4], z: [3.98, 7.78, 11.68], m: [one_, two].map(([l, r]) => (l + r) / 2), panes: 3 },
     { as: 'slider', size: [1.35, 1.7], z: [4.75, 8.55, 12.45], m: windows },
     { as: 'slider', size: [1.2, 1.5], z: [4.85, 8.65, 12.55], m: small },
+    airing(...spread(Math.min(one_[0], two[0]) - 3, way[0] - 0.8, 3), ...spread(way[1] + 0.8, Math.max(one_[1], two[1]) + 3, 3)),
   ] satisfies Row[],
   bands: windows.flatMap((m) => [4.75, 8.55, 12.45].flatMap((z): Band[] => [{ m: [m - 0.8, m + 0.8], z: [z - 0.22, z - 0.04], out: 0.3, tone: 'trim' }, { m: [m - 0.8, m + 0.8], z: [z + 1.74, z + 1.9], out: 0.22, tone: 'trim' }])),
 })
 
 /** The buildings whose fronts were read. */
 export const plans: Record<string, Plan> = {
-  'city-252762': aroundCourt([440.15, -362.16], [0.89959, -0.43673]),
+  'city-252762': aroundCourt([440.15, -362.16], [0.89959, -0.43673], undefined, {
+    // The pipes and the stains lie where the aerial has them.
+    tops: [
+      {
+        z: 5.83,
+        pipes: [[12, 2.5], [13.3, 4.5], [5.3, 6.5], [5.5, 7.7], [15.8, 8.3], [14.5, 9.3], [18.1, 13.3], [19.7, 14.5], [18.1, 23.2], [16, 25.8], [18.1, 24.6], [19.7, 31.2], [14.5, 36.4], [15.5, 37.5], [5.4, 37.8], [5.3, 38.8], [13.2, 41.8], [12, 43]],
+        stains: ([[4, 9.6, 5, 4.4, '#77776f'], [5, 5.4, 4.2, 3.4], [13.4, 21, 3.6, 4], [16.6, 18, 2.6, 3.4], [17, 24, 3, 4.4], [13.5, 31, 1.4, 3, '#83837b'], [12.6, 36, 3.2, 2.4], [5, 41.3, 3.4, 2.8, '#77776f'], [5, 36.2, 4, 2.8], [18, 40.6, 3, 2.4]] as [number, number, number, number, string?][]).map(([u, v, a, c, tone]) => ({ at: [u, v] as Two, size: [a, c] as Two, tone })),
+      },
+    ],
+  }),
   'city-211604': aroundCourt([413.59, -417.05], [0.89799, -0.44001]),
   'city-374847': aroundCourt([356.78, -338.67], [0.8996, -0.43671]),
   'city-289206': aroundCourt([417.87, -300.54], [0.90127, -0.43325], 21.6),
-  'city-337900': aroundCourt([391.2, -355.37], [0.89973, -0.43644], 21.6),
+  'city-337900': aroundCourt([391.2, -355.37], [0.89973, -0.43644], 21.6, {
+    tops: [{ z: 5.81, pipes: [[6.2, 8.6], [7.3, 7.9], [15.6, 8.8], [18.9, 12.9], [15.2, 38.2], [6, 36.9]], exhausts: [[7.1, 8.4], [6.2, 38.6], [15.6, 37.5]], stains: [{ at: [19, 33.4], size: [2.1, 1.1], tone: '#3a3733' }, { at: [5.8, 34], size: [6, 4.4] }, { at: [14, 22], size: [4, 6] }, { at: [8, 5.4], size: [6, 3] }] }],
+    // What stands round the pool that the homes on both sides of it share.
+    yard: {
+      name: 'By the pool',
+      read: 'County aerial of December 2022: the shelter, the tables under their umbrellas and the chairs lie where it shows them. How high they are is estimated.',
+      blocks: [
+        ...([[12.6, 46.1], [11.1, 46.1], [9.7, 46.1], [8.2, 46.1], [4.7, 46.3], [13.1, 58.6], [11.5, 58.6], [9.8, 58.6], [8.1, 58.6], [6.4, 58.6]] as Two[]).flatMap(([u, v]): Block[] => [{ at: [u - 0.32, v, u + 0.32, v + 1.75], z: [0.22, 0.36], tone: '#f1efe8' }, { at: [u - 0.32, v > 50 ? v + 1.45 : v, u + 0.32, v > 50 ? v + 1.8 : v + 0.35], z: [0.3, 0.78], tone: '#f1efe8' }]),
+        ...([[1.4, 51.2], [3.2, 51.2], [1.4, 55.1], [3.2, 55.1], [21.4, 57.9], [26.1, 57.9], [21.4, 60.3], [26.1, 60.3]] as Two[]).map(([u, v]): Block => ({ at: [u - 0.07, v - 0.07, u + 0.07, v + 0.07], z: [0, 2.35], tone: '#d8d3c6' })),
+        ...([[23.6, 47.6], [2.4, 47.5], [3.3, 58], [23.3, 58.7]] as Two[]).flatMap(([u, v]): Block[] => [{ at: [u - 0.03, v - 0.03, u + 0.03, v + 0.03], z: [0, 2.3], tone: '#8f8b82' }, { at: [u - 0.5, v - 0.5, u + 0.5, v + 0.5], z: [0.66, 0.72], tone: '#eeebe2' }]),
+      ],
+      slabs: [
+        ...([[23.6, 47.6], [2.4, 47.5], [3.3, 58]] as Two[]).map(([u, v]): Slab => ({ at: [u - 1.1, v - 1.1, u + 1.1, v + 1.1], ring: Array.from({ length: 8 }, (_, i): Two => [u + 1.1 * Math.cos((i * Math.PI) / 4), v + 1.1 * Math.sin((i * Math.PI) / 4)]), z: 2.25, thick: 0.14, tone: '#efece3' })),
+        { at: [21.2, 57.7, 26.3, 60.5], z: 2.5, thick: 0.14, tone: '#8b8880' },
+      ],
+      bars: [{ along: 'v', ends: [50.9, 55.4], section: [[1.05, 2.3], [3.55, 2.3], [2.3, 3.2]], tone: '#a3a097' }],
+    },
+  }),
   // Half of that design, of 1960, with its court to the east and a gallery along the whole west side.
   'city-272413': {
     at: [371.82, -395.96],
@@ -851,34 +1154,46 @@ export const plans: Record<string, Plan> = {
     at: [301.71, -795.4],
     u: [0.7685, 0.6398],
     read: seen,
+    door: '#6b4034',
     fronts: [
       {
-        line: [60.3, 1.5, 2.9, 1.5],
+        line: [60.3, 1.2, 1.35, 1.2],
         open: [
-          { m: [49, 56.2], z: [0.05, 5.6], deep: 1.4, floors: [3.35], rows: [doors([0.05, 3.37], [50.4, 54.8]), one('awning', 1.6, 1.1, [1.05, 4.3], [52.6])] },
-          { m: [6.2, 13.4], z: [0.05, 5.6], deep: 1.4, floors: [3.35], rows: [doors([0.05, 3.37], [7.6, 12]), one('awning', 1.6, 1.1, [1.05, 4.3], [9.8])] },
-          { m: [26.8, 35.4], z: [0.05, 5.6], deep: 2.2, floors: [3.2], rail: 'bars', gap: [29.4, 32.7], rows: [doors([0.05, 3.22], [28.1, 34.2])] },
+          { m: [48.6, 55.7], z: [0.05, 5.45], deep: 1.4, floors: [3.2], rail: 'bars', rows: [doors([0.05, 3.22], [50, 54.4]), one('slider', 1.7, 1.15, [1, 4.15], [52.2])] },
+          { m: [5.7, 12.1], z: [0.05, 5.45], deep: 1.4, floors: [3.2], rail: 'bars', rows: [doors([0.05, 3.22], [7, 11]), one('slider', 1.7, 1.15, [1, 4.15], [9])] },
+          { m: [26.3, 35], z: [0.05, 5.45], deep: 2.2, floors: [3.2], rail: 'bars', gap: [29.4, 32.9], rows: [doors([0.05, 3.22], [27.8, 33.9])] },
         ],
       },
-      { line: [2.9, 1.5, 2.9, 20.2], bare: [[12.4, 19.6]], rows: [doors([0.05, 3.22], [14])] },
-      { line: [60.3, 20.2, 60.3, 1.5], bare: [[12.4, 19.6]], rows: [doors([0.05, 3.22], [14])] },
-      { line: [11.5, 12, 26.6, 12], rows: [doors([0.05], [15, 23])] },
-      { line: [36.8, 12, 51.6, 12], rows: [doors([0.05], [40.2, 48.2])] },
+      { line: [1.35, 1.2, 1.35, 21.25], open: [{ m: [11.6, 17.4], z: [0.05, 5.4], deep: 1.4, floors: [3.2], rail: 'bars', gap: [16.2, 17.4], posts: 1, post: 0.16, rows: [doors([0.05, 3.22], [13.4])] }] },
+      { line: [60.3, 21.25, 60.3, 1.2], open: [{ m: [11.6, 17.4], z: [0.05, 5.4], deep: 1.4, floors: [3.2], rail: 'bars', gap: [16.2, 17.4], posts: 1, post: 0.16, rows: [doors([0.05, 3.22], [13.4])] }] },
+      // Round each court runs a gallery on posts under the eave, with the doors of the homes on both floors and a window to each beside its door.
+      { line: [11.7, 13.2, 25.1, 13.2], rule: false, open: [{ m: [11.75, 25.05], z: [0.05, 5.35], deep: 1.35, floors: [3.15], rail: 'bars', gap: [18.5, 19.95], posts: 3, post: 0.16, rows: [doors([0.05, 3.17], [14.1, 22.6]), one('slider', 1.9, 1.2, [0.95, 4.1], [16.4, 20.4])] }] },
+      { line: [36.7, 13.2, 50.1, 13.2], rule: false, open: [{ m: [36.75, 50.05], z: [0.05, 5.35], deep: 1.35, floors: [3.15], rail: 'bars', gap: [41.9, 43.35], posts: 3, post: 0.16, rows: [doors([0.05, 3.17], [39.2, 47.7]), one('slider', 1.9, 1.2, [0.95, 4.1], [41.4, 45.4])] }] },
+      { line: [11.7, 18, 11.7, 13.2], rule: false, open: [{ m: [13.3, 17.95], z: [0.05, 5.35], deep: 1.35, floors: [3.15], rail: 'bars', rows: [doors([0.05, 3.17], [15.6])] }] },
+      { line: [50.1, 13.2, 50.1, 18], rule: false, open: [{ m: [13.3, 17.95], z: [0.05, 5.35], deep: 1.35, floors: [3.15], rail: 'bars', rows: [doors([0.05, 3.17], [15.6])] }] },
+      { line: [25.1, 13.2, 25.1, 21.1], rule: false, rows: [one('slider', 1.7, 1.2, [0.95, 4.05], [15.4, 18.9])] },
+      { line: [36.7, 21.1, 36.7, 13.2], rule: false, rows: [one('slider', 1.7, 1.2, [0.95, 4.05], [15.4, 18.9])] },
     ],
     slabs: [
-      { at: [49, -0.2, 55.9, 1.55], z: 3.35, rails: 'nwe' },
-      { at: [6.4, -0.2, 13.4, 1.55], z: 3.35, rails: 'nwe' },
-      { at: [1.1, 12, 2.9, 16.2], z: 3.2, rails: 'nw' },
-      { at: [60.3, 12, 62, 16.7], z: 3.2, rails: 'ne' },
+      { at: [49, -0.15, 55.6, 1.25], z: 3.2, rails: 'nwe' },
+      { at: [5.8, -0.15, 12, 1.25], z: 3.2, rails: 'nwe' },
+      // The landings half way up the two stairs in the courts.
+      { at: [16.95, 16.65, 19.9, 18], z: 1.58, thick: 0.24, rails: 's', as: 'solid', tone: '#d8d4c8' },
+      { at: [41.95, 16.65, 44.95, 18], z: 1.58, thick: 0.24, rails: 's', as: 'solid', tone: '#d8d4c8' },
     ],
     flights: [
-      { from: [29.3, 0.95], to: [32.7, 0.95], z: [0, 3.2], wide: 1.1 },
-      { from: [1.7, 20.6], to: [1.7, 16.2], z: [0, 3.2], wide: 1.1 },
-      { from: [61.4, 20.6], to: [61.4, 16.7], z: [0, 3.2], wide: 1.1 },
+      { from: [29.6, 0.6], to: [32.9, 0.6], z: [0, 3.2], wide: 1.1 },
+      { from: [0.7, 20.6], to: [0.7, 17.3], z: [0, 3.2], wide: 1.1 },
+      { from: [60.95, 20.6], to: [60.95, 17.3], z: [0, 3.2], wide: 1.1 },
+      // An open stair of concrete stands in each court: up to a landing, and back to the gallery between closed parapets.
+      { from: [17.65, 14.5], to: [17.65, 16.7], z: [0, 1.58], wide: 1.3 },
+      { from: [19.22, 16.7], to: [19.22, 13.2], z: [1.58, 3.15], wide: 1.35, rail: 'solid' },
+      { from: [44.25, 14.5], to: [44.25, 16.7], z: [0, 1.58], wide: 1.3 },
+      { from: [42.65, 16.7], to: [42.65, 13.2], z: [1.58, 3.15], wide: 1.35, rail: 'solid' },
     ],
-    blocks: [{ at: [10.4, 20, 26.6, 20.2], z: [0, 0.9] }, { at: [36.8, 20, 52.8, 20.2], z: [0, 0.9] }],
+    // A low white wall curves round the foot of each, with plants inside it.
+    walls: [18.4, 43.5].map((u): Partition => ({ line: Array.from({ length: 13 }, (_, i): Two => [u + 1.95 * Math.cos((Math.PI * (i / 12) * 1.16) - 0.25), 17.55 + 1.95 * Math.sin((Math.PI * (i / 12) * 1.16) - 0.25)]), z: [-0.05, 0.5], thick: 0.22, tone: '#ebe8df' })),
   },
-  // Round a court to the south, of 1965. Stairs climb along the street wall and along both sides to landings with the upper doors.
   'city-411992': {
     at: [216.66, -730.21],
     u: [0.8214, 0.5704],
@@ -1097,14 +1412,79 @@ export const plans: Record<string, Plan> = {
   'city-695574': {
     at: [-235.77, -1614.62],
     u: [0.993, 0.1185],
-    read: seen,
+    read: seen + ', and a photograph from Bayshore of February 2023',
+    slab: '#f1efe9',
+    rail: '#e4e4df',
+    door: '#7f6d60',
+    heads: { from: 30, tone: salmon },
     fronts: [
-      ...([[0.6, 0.2, 28.6], [4.4, 30.4, 47.6], [10, 50.7, 76]] as const).map(([u, v0, v1]): Front => ({ line: [u, v0, u, v1], foot: 3.3, rule: false, open: [{ m: [v0 + 0.35, v1 - 0.35], z: [3.45, 27.5], deep: 1.9, floors: towerFloors, rail: 'glass', rows: [{ as: 'patio', size: [3.3, 2.2], z: [3.5, ...towerFloors.map((z) => z + 0.03)], m: spread(v0 + 0.6, v1 - 0.6, Math.round((v1 - v0) / 4.7)), panes: 3 }] }] })),
-      ...([[2.6, 28.7, 4.4, 30.4], [7.3, 47.7, 10, 50.7]] as Box[]).map((line): Front => ({ line, foot: 3.3, rule: false, open: [{ m: [0.1, Math.hypot(line[2] - line[0], line[3] - line[1]) - 0.1], z: [3.45, 27.5], deep: 1.1, floors: towerFloors, rail: 'glass', rows: [{ as: 'patio', size: [1.7, 2.2], z: [3.5, ...towerFloors.map((z) => z + 0.03)], m: [Math.hypot(line[2] - line[0], line[3] - line[1]) / 2] }] }] })),
-      ...([[20.2, 15.6, 28.4], [20.2, 34.5, 42.2], [29.6, 54.7, 60.6]] as const).map(([u, v0, v1]): Front => ({ line: [u, v1, u, v0], foot: 3.3, rule: false, open: [{ m: [v0 + 0.1, v1 - 0.1], z: [3.45, 27.5], deep: 1.6, floors: towerFloors, rail: 'bars', rows: [doors([3.5, ...towerFloors.map((z) => z + 0.03)], spread(v0, v1, Math.round((v1 - v0) / 3.9)).map((m) => m - 0.9)), one('slider', 1.5, 1.2, [4.4, ...towerFloors.map((z) => z + 0.95)], spread(v0, v1, Math.round((v1 - v0) / 3.9)).map((m) => m + 0.8))] }] })),
-      { line: [9.8, 76.1, 29.6, 76.1], rule: false, open: [{ m: [9.9, 12.2], z: [3.45, 27.5], deep: 1.9, floors: towerFloors, rail: 'glass' }], bands: towerFloors.map((z): Band => ({ m: [12.3, 29.6], z: [z - 0.22, z], out: 0.07, tone: 'trim' })) },
+      towerFront(0.6, 0.2, 28.6, [9.6, 19.1]),
+      towerFront(4.4, 30.4, 47.6, [35.4]),
+      towerFront(10, 50.7, 76, [63.3]),
+      ...([[2.6, 28.7, 4.4, 30.4], [7.3, 47.7, 10, 50.7]] as Box[]).map((line): Front => ({ line, foot: 3.3, rule: false, bands: [{ m: [0, Math.hypot(line[2] - line[0], line[3] - line[1])], z: [27.64, 28.67], out: 0.03, tone: salmon }], open: [{ m: [0.1, Math.hypot(line[2] - line[0], line[3] - line[1]) - 0.1], z: [3.45, 27.4], deep: 1.1, floors: towerFloors, rail: 'pale', back: '#746f67', rows: [{ as: 'patio', size: [1.7, 2.2], z: [3.5, ...towerFloors.map((z) => z + 0.03)], m: [Math.hypot(line[2] - line[0], line[3] - line[1]) / 2] }] }] })),
+      // The galleries on the street side follow every turn of the wall: the returns of their rails run on through the slanting pieces.
+      towerGallery([20.2, 28.4, 20.2, 15.6], 15.6, 28.4, 3),
+      towerGallery([20.5, 42.4, 20.5, 34.5], 34.5, 42.4, 2),
+      towerGallery([23.4, 45.4, 20.6, 42.5], 0, 4, 1),
+      towerGallery([26.5, 50.6, 26.5, 45.4], 45.4, 50.6, 1),
+      towerGallery([30.2, 54.4, 26.4, 50.6], 0, 5.3, 1),
+      towerGallery([30, 60.7, 30, 54.5], 54.5, 60.7, 2),
+      towerGallery([20.5, 7.5, 18.6, 7.5], 18.6, 20.5, 1),
+      // The end toward the bridge: a stack of small windows, and at the corner the open side of the balconies.
+      { line: [9.5, 0.1, 0.6, 0], rule: false, rows: [one('slider', 1, 1.1, [4.4, ...towerFloors.map((z) => z + 0.95)], [5.4])], open: [{ m: [0.75, 2.35], z: [3.45, 27.4], deep: 0.5, floors: towerFloors, rail: 'pale', back: '#5d5a55' }], bands: [...towerFloors.map((z): Band => ({ m: [2.5, 9.5], z: [z - 0.14, z - 0.06], out: 0.02, tone: 'trim' })), { m: [0.6, 9.5], z: [27.64, 28.67], out: 0.03, tone: salmon }] },
+      { line: [9.8, 76.1, 29.6, 76.1], rule: false, rows: [one('slider', 1, 1.1, [4.4, ...towerFloors.map((z) => z + 0.95)], [16.6, 24.4])], open: [{ m: [9.9, 12.2], z: [3.45, 27.4], deep: 1.9, floors: towerFloors, rail: 'pale', back: '#746f67' }], bands: [...towerFloors.map((z): Band => ({ m: [12.3, 29.6], z: [z - 0.14, z - 0.06], out: 0.02, tone: 'trim' })), { m: [9.8, 29.6], z: [27.64, 28.67], out: 0.03, tone: salmon }] },
     ],
-    other: ({ long, low }) => (low < 9 ? (low > 2.4 && long > 5 ? { open: [{ m: [0.4, long - 0.4], z: [0.9, Math.min(2.6, low - 0.4)], deep: 4, posts: Math.max(0, Math.round(long / 5) - 1), post: 0.4, back: night }] } : {}) : { bands: towerFloors.map((z) => ({ m: [0, long], z: [z - 0.22, z], out: 0.07, tone: 'trim' })), rows: long > 5 ? [one('slider', 1.6, 1.3, towerFloors.map((z) => z + 0.85), [long / 2])] : long > 3.4 && low < 29 ? [one('slider', 0.9, 1.1, towerFloors.map((z) => z + 1.05), [long / 2])] : [] }),
+    // The parking deck is open under its floor. The three stair towers are blank and pink, and what is left of the main walls has nothing but the joints of its floors.
+    other: ({ long, low }) =>
+      low < 9
+        ? low > 2.4 && long > 5 ? { tone: '#e9e6de', open: [{ m: [0.4, long - 0.4], z: [0.9, Math.min(2.6, low - 0.4)], deep: 4, posts: Math.max(0, Math.round(long / 5) - 1), post: 0.4, back: night }] } : { tone: '#e9e6de' }
+        : low > 30
+          ? { tone: salmon }
+          : { bands: [...towerFloors.map((z): Band => ({ m: [0, long], z: [z - 0.14, z - 0.06], out: 0.02, tone: 'trim' })), { m: [0, long], z: [27.64, 28.67], out: 0.03, tone: salmon }] },
+    walls: [
+      // The white wall round the deck, which goes down beside the ramp, and the two walls of the slit between the ramp and the building with the posts in it.
+      { line: [[25.6, 12], [39.9, 25], [41.6, 33], [43.4, 42.3]], z: [2.9, 4.3], thick: 0.22, tone: '#f2f0ea' },
+      { line: [[43.4, 42.3], [45, 50], [46.4, 65], [46.6, 71]], z: [2.9, 4.3, -0.1, 1.2], thick: 0.22, tone: '#f2f0ea' },
+      { line: [[28.5, 53], [28.5, 42.4], [29, 42.4], [30.5, 53], [30.5, 60.7]], z: [2.6, 4.3], thick: 0.22, tone: '#f2f0ea' },
+    ],
+    blocks: [44.2, 45.8, 47.4, 49, 50.6].map((v): Block => ({ at: [28.6, v - 0.12, 29 + (v - 42.4) * 0.14, v + 0.12], z: [3.4, 4.1], tone: '#d8d5cc' })),
+    tops: [
+      {
+        z: 27.89,
+        // Eight rows of small round condensers, each row on a frame of its own, one to a home.
+        fans: ([[6.9, 13.6, 5.7, 5.7, 8], [8.6, 15.3, 14.5, 14.5, 8], [8.3, 15.1, 23.8, 23.8, 8], [9, 15.7, 34.1, 34.1, 8], [9.1, 15.9, 42.1, 42.1, 8], [14.7, 21.5, 53.1, 53.1, 8], [18.3, 24.7, 61.7, 61.7, 7], [14, 24.8, 70.5, 71.7, 11]] as const).map(([u0, u1, v0, v1, n]) => ({ at: Array.from({ length: n }, (_, i): Two => [u0 + ((u1 - u0) * i) / (n - 1), v0 + ((v1 - v0) * i) / (n - 1)]), size: 0.84, up: [0.35, 1.32] as Two, tone: '#d6d6d0' })),
+        ducts: [...([[6.4, 14.1, 5.7, 5.7], [8.1, 15.8, 14.5, 14.5], [7.8, 15.6, 23.8, 23.8], [8.5, 16.2, 34.1, 34.1], [8.6, 16.4, 42.1, 42.1], [14.2, 22, 53.1, 53.1], [17.8, 25.2, 61.7, 61.7], [13.5, 25.3, 70.45, 71.75]] as const).map(([u0, u1, v0, v1]) => ({ path: [[u0, v0], [u1, v1]] as Two[], wide: 0.55, deep: 0.1, up: 0.36, tone: '#77766f' })), ...([[11.8, 13], [11.6, 22.5], [12.1, 33], [12.4, 40.9], [18, 51.9], [21.4, 60.6], [19.5, 69.9]] as Two[]).map(([u, v]) => ({ path: [[u - 0.35, v], [u + 0.35, v]] as Two[], wide: 0.7, deep: 0.8, up: 0.85, tone: '#c4c4bd' }))],
+        pipes: [[4.6, 10.5], [16.8, 19.6], [7, 29.8], [17.2, 38.2], [9.4, 45], [12.6, 57.4], [26.4, 58.6], [13.2, 66], [27, 73]],
+        // Where the old covering was mended, and the streaks of the weather between the seams (aerial of 2023).
+        patches: [
+          ...([[2.6, 11, 14, 0.5], [3, 13.4, 9, 0.3], [2.6, 21.1, 13.6, 0.55], [4.2, 24.6, 13, 0.3], [5, 27.2, 15, 0.4], [7, 29.3, 17, 0.35], [6.8, 31.9, 13, 0.5], [6.8, 36.3, 17, 0.45], [7, 39.4, 10.4, 0.3], [7.6, 44.9, 20, 0.6], [9.4, 47.3, 22, 0.35], [11.4, 49.6, 17.4, 0.5], [13.6, 55.9, 28, 0.5], [16, 57.6, 27, 0.3], [12.8, 59.6, 19, 0.4], [13, 64.2, 23.4, 0.45], [13.2, 66.7, 26, 0.35], [13.2, 73.4, 28, 0.6], [13.4, 75.2, 25, 0.3], [4, 7.6, 16.6, 0.4], [3, 16, 16, 0.3], [2.8, 19, 18.4, 0.35], [8, 34.8, 19, 0.3], [9.6, 52, 13.4, 0.4], [14, 62.4, 17.4, 0.3], [20.8, 69, 28.6, 0.35]] as const).map(([u0, v, u1, wide], i) => ({ at: [u0, v, u1, v + wide] as Box, tone: [-0.09, -0.06, -0.12][i % 3] })),
+          ...([[6.4, 10.4, 7.6, 10.8], [3, 12.2, 4.2, 12.6], [5.8, 12.4, 8, 12.8], [3.8, 14.8, 11.8, 16], [10, 17.2, 15, 18], [3.6, 17, 6, 17.4], [12.6, 28, 15, 30.4], [2.6, 23, 4.2, 23.4], [5.2, 23.6, 7, 24], [18, 41.6, 19.8, 42.4], [6.2, 42.6, 8.2, 43], [12.6, 66.9, 14, 67.3], [20.4, 74.3, 23, 74.7]] as Box[]).map((at) => ({ at, tone: 0.1 })),
+        ],
+      },
+    ],
+    // The parking deck lies about 3.2 meters over the street, and its ramp falls to the south.
+    cars: ([[36.9, 26.2, -56, 3.2, 2, '#7d2a35'], [39, 38, 0, 3.2, 0, '#f0f0ec'], [39.4, 40.6, 0, 3.2, 2, '#ecece8'], [40.7, 43, 0, 3.13, 2, '#e4e4e0'], [41.5, 48.6, 180, 2.57, 1, '#d9dbda'], [42.3, 57, 0, 1.73, 0, '#5b665f'], [42.2, 60.1, 0, 1.42, 0, '#c3c7ca'], [42.2, 32.7, 0, 3.2, 0, '#c3c7ca'], [3.6, 49, 180, 3.2, 2, '#ecece8'], [3, 56.8, 180, 3.2, 1, '#cfd1d1'], [3.4, 59.6, 180, 3.2, 1, '#b9bdc0']] as const).map(([u, v, nose, z, body, paint]): Car => ({ at: [u, v], nose, z, body, paint })),
+    yard: {
+      name: 'Docks',
+      read: 'The boardwalk piers and the piles as the lidar of January 2025 and the aerial of 2023 have them. Boats come and go: these lay there in the photograph, and their make is an estimate.',
+      slabs: [
+        { at: [-45.1, 8.7, -9.8, 10.8], z: -0.1, thick: 0.22, tone: '#a79c88' },
+        { at: [-18.4, 1.4, -17, 17.6], z: -0.12, thick: 0.2, tone: '#a79c88' },
+        { at: [-27.3, 1.5, -25.6, 17.7], z: -0.12, thick: 0.2, tone: '#a79c88' },
+        { at: [-36, -2.3, -34.2, 18], z: -0.12, thick: 0.2, tone: '#a79c88' },
+        { at: [-45.1, 4.5, -42.6, 14.5], z: -0.12, thick: 0.2, tone: '#a79c88' },
+        { at: [-19, 61.6, -10.4, 63.4], z: -0.1, thick: 0.22, tone: '#a79c88' },
+        { at: [-12.4, 58, -11, 65], z: -0.1, thick: 0.22, tone: '#a79c88' },
+      ],
+      blocks: ([[-17.7, -1.3], [-13.7, -1.2], [-13.7, 4], [-13.9, 21.1], [-18.1, 21.2], [-22.3, 21.1], [-26.6, 21], [-35.1, 21], [-44.1, 20.9], [-22.2, -1.5], [-26.6, -1.6], [-35.3, -3], [-40.8, 0.8], [-43.8, -1.8], [-11.7, 39.9], [-15.3, 48.8], [-20, 48.8], [-30.1, 48.8], [-34.8, 48.8], [-39.8, 49], [-44.9, 48.8], [-18.5, 62.6], [-19.3, 52.4], [-15, 52.4], [-19.3, 60.9], [-15, 60.9], [-18.4, 8.6], [-27.4, 8.6], [-36, 8.6], [-45, 8.6], [-22.5, 10.9], [-31, 10.9], [-40, 10.9], [-13.8, 10.9]] as Two[]).map(([u, v]): Block => ({ at: [u - 0.14, v - 0.14, u + 0.14, v + 0.14], z: [-3, 1.35], tone: '#8a7d6a' })),
+      boats: [
+        { at: [-15.4, 14.6], bow: 92, long: 7.6, wide: 2.6, z: -1.85, cover: '#3f4a52' },
+        { at: [-22.2, 5.2], bow: 268, long: 7.2, wide: 2.5, z: -1.85 },
+        { at: [-24, 14], bow: 90, long: 6.6, wide: 2.4, z: -1.85, tone: '#dfe3e4' },
+        { at: [-31.6, 3.6], bow: 270, long: 8, wide: 2.7, z: -1.85 },
+        { at: [-17.1, 56.6], bow: 91, long: 8.3, wide: 2.8, z: -0.9 },
+      ],
+    },
   },
   // The eight-story slab of 1973 in the park by the water: seven floors on columns, with balconies between broad piers on both long sides, a stack of balconies at the
   // end of each corridor, and a terrace all round the top floor.
@@ -1112,6 +1492,33 @@ export const plans: Record<string, Plan> = {
     at: [135.15, -1422.86],
     u: [0.8997, -0.4366],
     read: seen,
+    slab: '#eeebe2',
+    walls: [
+      // The four walls on the roof, each in two lengths with the peak between them, and the low walls along the ends.
+      ...[11.2, 18.9].flatMap((v): Partition[] => [
+        { line: [[2, v], [6, v]], z: [25.7, 26.95, 25.7, 27.65], thick: 0.34, tone: '#f4f2ec' },
+        { line: [[6, v], [16.8, v]], z: [25.7, 27.65, 25.7, 27], thick: 0.34, tone: '#f4f2ec' },
+        { line: [[55.6, v], [51.2, v]], z: [25.7, 26.95, 25.7, 27.65], thick: 0.34, tone: '#f4f2ec' },
+        { line: [[51.2, v], [40.7, v]], z: [25.7, 27.65, 25.7, 27], thick: 0.34, tone: '#f4f2ec' },
+      ]),
+      { line: [[2.25, 6.85], [2.25, 23.2]], z: [25.42, 26.58], thick: 0.5, tone: '#f4f2ec' },
+      { line: [[55.35, 6.85], [55.35, 23.2]], z: [25.42, 26.58], thick: 0.5, tone: '#f4f2ec' },
+      // The yard with the generator, behind the low wing.
+      { line: [[28.4, 0.2], [28.4, -4], [36.5, -4], [36.5, 0.2]], z: [-0.05, 3.3], thick: 0.4 },
+      // The slanting wall beside the way up from the deck to the machine room, and the frame of pipe over the open well.
+      { line: [[20.95, 6.4], [20.95, 10.6]], z: [25.7, 28.95, 25.7, 26.85], thick: 1, tone: '#f4f2ec' },
+      { line: [[23.4, 5.7], [23.4, 3.2]], z: [29.15, 29.25], thick: 0.1, tone: '#d9d2bb' },
+      { line: [[26.3, 5.7], [26.3, 3.2]], z: [29.15, 29.25], thick: 0.1, tone: '#d9d2bb' },
+      { line: [[23.4, 5.7], [26.3, 5.7]], z: [29.15, 29.25], thick: 0.1, tone: '#d9d2bb' },
+    ],
+    tops: [
+      {
+        z: 25.75,
+        pipes: [[14.8, 13.2], [33.6, 11.3], [42.4, 11.9], [29, 16.2], [25.6, 18.2], [44, 20.6]],
+        stains: ([[7, 13.6, 4, 2.2], [12, 14.2, 3.6, 4], [5.4, 15.8, 3, 1.6], [31, 12, 6, 5], [33.4, 15.6, 7, 4], [37, 18, 5, 5], [29.6, 19.4, 4, 3], [48.6, 14.2, 4.4, 2.4], [23.6, 19.4, 5, 2.6], [12, 21, 2.6, 1.4], [18.4, 17, 4, 5]] as const).map(([u, v, a, c]) => ({ at: [u, v] as Two, size: [a * 0.85, c] as Two, tone: '#95938a' })),
+      },
+      { z: 30.95, ducts: [{ path: [[18.9, 4.5], [18.9, 5.3]], wide: 0.7, deep: 0.24, up: 0.24, tone: '#d7d4ca' }] },
+    ],
     fronts: [
       { line: [2.1, 21.6, 56, 21.6], rule: false, open: [under([2.9, 55.2]), ...slabBays.map(slabBay)] },
       { line: [56, 8.3, 28.2, 8.3], rule: false, open: [under([28.6, 55.2]), ...slabBays.filter(([l]) => l > 30).map(slabBay)] },
@@ -1123,8 +1530,18 @@ export const plans: Record<string, Plan> = {
       { at: [2.1, 7, 15.7, 8.5], z: 22.62 },
       { at: [34.2, 7, 56, 8.3], z: 22.62 },
       { at: [56.4, 19.6, 58.9, 22], z: 2.8, rails: 'es', as: 'solid' },
+      ...closed.map(([l, r, south]): Slab => ({ at: south ? [l, 21.6, r, 22.97] : [l, 7.07, r, 8.45], z: 25.8, thick: 0.3, tone: '#dedbd1' })),
+      ...ribs.map(([m, south]): Slab => ({ at: south ? [m - 0.13, 21.6, m + 0.13, 22.97] : [m - 0.13, 7.07, m + 0.13, 8.45], z: 25.86, thick: 0.44, tone: '#f4f2ec' })),
     ],
-    blocks: ([[2.1, 5.6], [10.4, 15], [19.4, 23.6], [28.4, 32.6], [37.4, 41], [45.8, 50]] as Two[]).flatMap(([l, r]): Block[] => [{ at: [l, 22.85, r, 23.05], z: [22.6, 24.3] }, ...(l > 34 || r < 15.5 ? [{ at: [l, 7.05, r, 7.25], z: [22.6, 24.3] } as Block] : [])]),
+    // On its roof a white frame runs along both long edges, the breadth of the balconies out from the deck, closed with slabs in some bays, slotted over
+    // the terraces and open beside the piers. Four white walls stand on the roof, highest near the ends, and a low one runs along each end.
+    bars: [
+      { along: 'u', ends: [2, 55.6], section: [[22.96, 25.42], [22.96, 25.86], [23.2, 25.86], [23.2, 25.42]], tone: '#f4f2ec' },
+      { along: 'u', ends: [2, 14.4], section: [[6.85, 25.42], [6.85, 25.86], [7.08, 25.86], [7.08, 25.42]], tone: '#f4f2ec' },
+      { along: 'u', ends: [28.6, 55.6], section: [[6.85, 25.42], [6.85, 25.86], [7.08, 25.86], [7.08, 25.42]], tone: '#f4f2ec' },
+      ...slots.flatMap(([l, r, south]) => [0.36, 0.72, 1.06].map((k): Bar => ({ along: 'u', ends: [l, r], section: ((n) => [[n - 0.08, 25.5], [n - 0.08, 25.82], [n + 0.08, 25.82], [n + 0.08, 25.5]] as Two[])(south ? 21.7 + k : 7.08 + k), tone: '#f4f2ec' }))),
+    ],
+    blocks: [{ at: [29.6, -2.6, 34.2, -0.9] as Box, z: [0, 2.25] as Two, tone: '#b3b4ae' }, ...([[2.1, 5.6], [10.4, 15], [19.4, 23.6], [28.4, 32.6], [37.4, 41], [45.8, 50]] as Two[]).flatMap(([l, r]): Block[] => [{ at: [l, 22.85, r, 23.05], z: [22.6, 24.3] }, ...(l > 34 || r < 15.5 ? [{ at: [l, 7.05, r, 7.25], z: [22.6, 24.3] } as Block] : [])])],
     flights: [
       { from: [58.3, 16.2], to: [58.3, 19.6], z: [0, 2.8], wide: 1.1, rail: 'solid' },
       { from: [57, 19.6], to: [57, 16.4], z: [2.8, 5.05], wide: 1.1, rail: 'solid' },
@@ -1136,6 +1553,67 @@ export const plans: Record<string, Plan> = {
     at: [385.24, -782.76],
     u: [0.7297, 0.6838],
     read: seen,
+    slab: '#efece4',
+    // Along the street the roof ends in a white screen that slants down behind, in three lengths that step back with the front, with a white ledge at its
+    // foot over the top balconies, thin white walls standing square to it on the deck, and a lattice of steel where the first length is open.
+    bars: [
+      ...([[6, 10.6], [18.7, 31.8]] as Two[]).map((ends): Bar => ({ along: 'u', ends, section: [[2.7, 16.2], [2.7, 18.1], [3.1, 18.1], [4.25, 16.74], [4.9, 16.68], [4.9, 16.2]], tone: screen })),
+      { along: 'u', ends: [10.6, 18.7], section: [[2.7, 16.2], [2.7, 16.68], [4.9, 16.68], [4.9, 16.2]], tone: screen },
+      { along: 'u', ends: [31.8, 57.35], section: [[4.78, 16.2], [4.78, 18.5], [5.15, 18.5], [6.5, 16.74], [7.4, 16.68], [7.4, 16.2]], tone: screen },
+      { along: 'u', ends: [57.35, 66.05], section: [[6.78, 16.2], [6.78, 18.1], [7.2, 18.1], [8.5, 16.8], [9.1, 16.68], [9.1, 16.2]], tone: screen },
+    ],
+    walls: [
+      { line: [[6.15, 2.7], [6.15, 7.2]], z: [16.2, 18.1], tone: screen },
+      { line: [[31.75, 2.7], [31.75, 7.4]], z: [16.2, 18.1], tone: screen },
+      { line: [[57.35, 4.8], [57.35, 9.1]], z: [16.2, 18.1], tone: screen },
+      { line: [[65.95, 6.8], [65.95, 11.2]], z: [16.2, 18.1], tone: screen },
+      { line: [[65.95, 11.2], [65.95, 25.4], [57.5, 25.4]], z: [16.2, 16.85], thick: 0.16, tone: screen },
+      { line: [[31.8, 4.95], [41.3, 4.95]], z: [18.4, 19.35], thick: 0.14, tone: '#d5d6d1' },
+      ...[17.3, 18.1, 18.8, 19.5].map((z): Partition => ({ line: [[10.6, 4.5], [18.7, 4.5]], z: [z - 0.09, z], thick: 0.09, tone: steel })),
+      { line: [[6.2, 20.05], [31.8, 20.05]], z: [16.2, 16.72], thick: 0.16, tone: screen },
+      { line: [[31.95, 21.85], [48.7, 21.85]], z: [16.2, 16.72], thick: 0.16, tone: screen },
+      { line: [[53.1, 21.85], [57.4, 21.85]], z: [16.2, 16.72], thick: 0.16, tone: screen },
+    ],
+    blocks: [
+      ...([[10.6, 4, 8.4], [18.75, 4, 8.4], [27.5, 3.4, 8.4], [35.8, 5.6, 10.6], [40.1, 5.6, 10.6], [44.3, 5.6, 10.6], [53.1, 5.6, 10.6], [61.4, 7.6, 12.6]] as const).map(([u, v0, v1]): Block => ({ at: [u - 0.15, v0, u + 0.15, v1], z: [16.2, 18], tone: screen })),
+      ...spread(10.1, 19.2, 7).map((u): Block => ({ at: [u - 0.05, 4.44, u + 0.05, 4.56], z: [16.6, 19.5], tone: steel })),
+      // The legs of the two platforms.
+      ...platforms.flatMap(([u0, v0, u1, v1]) => spread(u0, u1, 4).flatMap((u) => [v0 + 0.1, v1 - 0.1].map((v): Block => ({ at: [u - 0.07, v - 0.07, u + 0.07, v + 0.07], z: [16.3, 17.1], tone: '#7d8280' })))),
+    ],
+    slabs: [
+      ...([[4.7, 1.6, 32.8, 2.9], [4.7, 2.8, 6.2, 5.5], [31.7, 3.7, 58.6, 5], [31.7, 2.8, 32.8, 3.8], [57.3, 6, 67, 7], [57.3, 4.9, 58.6, 6.1], [65.9, 6.9, 67, 9.7]] as Box[]).map((at): Slab => ({ at, z: 16.66, thick: 0.42, tone: screen })),
+      ...platforms.map((at): Slab => ({ at, z: 17.25, thick: 0.16, rails: 'nesw', tone: '#8a8f8d' })),
+    ],
+    rail: '#8d9290',
+    tops: [
+      {
+        z: 16.35,
+        fans: [
+          { at: [[8, 15.2], [9, 15.2], [10, 15.2], [8, 17.6], [9.6, 17.6], [19.8, 15.5], [20.7, 15.5], [21.5, 15.5], [20.2, 17.7], [21.3, 17.7], [24.3, 15.5], [25.3, 15.5], [26, 15.5], [24.4, 17.7], [25.9, 17.7], [37, 15.4], [38.6, 15.4], [37, 17.5], [38.6, 17.5], [44.5, 17.8], [45.5, 17.8], [46.4, 17.8], [44.6, 19.6], [46, 19.6], [51.3, 17.8], [52.3, 17.8], [53, 17.8], [51.4, 19.6], [52.8, 19.6], [62.5, 18.6], [63.5, 18.6], [64.2, 18.6], [62.6, 21.1], [64.1, 21.1]], size: 0.8, up: [0.08, 0.95] },
+        ],
+        // The white machines on the two platforms.
+        packs: [
+          { at: [24.7, 9, 25.8, 12.8], up: [0.9, 3], fans: 1 },
+          { at: [26.4, 9.2, 29, 10.4], up: [0.9, 3.1] },
+          { at: [26.6, 11.4, 28.4, 12.5], up: [0.9, 3] },
+          ...[51.2, 52.4, 53.6].map((u) => ({ at: [u, 11.6, u + 1, 13] as Box, up: [0.9, 3.1] as Two })),
+        ],
+        // Trays of cable and ducts across the deck.
+        ducts: [
+          { path: [[6, 14.2], [32.4, 14.2]], wide: 0.45, deep: 0.12, up: 0.3 },
+          { path: [[6, 11], [24, 11]], wide: 0.7, deep: 0.25, up: 0.42 },
+          { path: [[14.4, 5], [14.4, 10.8]], wide: 0.7, deep: 0.25, up: 0.42 },
+          { path: [[32, 13.3], [38.5, 13.3], [42, 16.4], [54, 16.4], [55.5, 15.8], [65.4, 15.8]], wide: 1.1, deep: 0.2, up: 0.36 },
+          { path: [[32.6, 14], [32.6, 21.4]], wide: 0.4, deep: 0.12, up: 0.24 },
+          { path: [[65.2, 16], [65.2, 25]], wide: 0.8, deep: 0.25, up: 0.42 },
+          { path: [[22.5, 16.9], [24.5, 16.9]], wide: 0.4, deep: 0.3, up: 0.4 },
+          { path: [[47.5, 18.8], [50.4, 18.8]], wide: 0.4, deep: 0.3, up: 0.4 },
+        ],
+        pipes: [[8.8, 8.6], [10.4, 8.4], [12.6, 8.7], [15.2, 8.7], [17.6, 8.6], [9, 10], [9, 12.6], [34.4, 9.6], [46, 12.2], [60.2, 14], [29, 18.6]],
+        exhausts: [[33.4, 18.4]],
+        stains: ([[20, 11.8, 6, 2.4], [12, 13, 5, 1.6], [28.6, 16.6, 4, 3], [36.6, 11, 5, 2.4], [48.6, 19.6, 3, 2], [59.4, 20.4, 5, 3], [44.6, 13.4, 5, 2], [16, 18.8, 6, 1.4]] as const).map(([u, v, a, c]) => ({ at: [u, v] as Two, size: [a, c] as Two })),
+      },
+    ],
     fronts: [
       { line: [31.8, 2.8, 6.1, 2.8], top: 16, rule: false, rows: [one('slider', 1.5, 1.3, parkFloors.map((z) => z + 0.85), [16.6])], open: [carsUnder([6.5, 31.4]), ...([[6.6, 10.2], [10.8, 14.2], [18.9, 22.7], [23.3, 27.1], [27.7, 31.3]] as Two[]).map(parkBay)] },
       { line: [57.3, 4.9, 31.8, 4.9], top: 16, rule: false, rows: [one('slider', 1.3, 1.3, parkFloors.map((z) => z + 0.85), [39.4])], open: [carsUnder([32.2, 56.9]), ...([[33.9, 36.9], [42, 44.6], [45.3, 48.9], [49.5, 53], [53.7, 57]] as Two[]).map(parkBay)] },
@@ -1154,7 +1632,7 @@ export const plans: Record<string, Plan> = {
     read: seen,
     fronts: [],
     other: () => undefined,
-    blocks: ([[33.6, 1.7], [37.6, 0.9], [42.4, 0.7], [47.2, 0.7], [52, 1.3], [56.6, 2.4], [60, 2.8], [63.8, 3.3], [66.6, 3.9]] as Two[]).map(([u, v]): Block => ({ at: [u - 0.12, v - 0.12, u + 0.12, v + 0.12], z: [0, 1.95], tone: 'trim' })),
+    blocks: ([[8, 1.5], [14, 1.5], [20, 1.5], [26, 1.5], [34.8, 0.4], [37.6, 0.4], [42.4, 1.5], [48.2, 1.5], [53.8, 2.7], [57.2, 3.4], [61.6, 4.1], [65.8, 4.7]] as Two[]).map(([u, v]): Block => ({ at: [u - 0.12, v - 0.12, u + 0.12, v + 0.12], z: [0, 2.5], tone: 'trim' })),
   },
   // Four floors of homes over parking, under a seamed hip roof with a raised corner at two ends. Balconies stand in stacks at the corners and on the long
   // sides, and an open way of five meters leads through the middle.
@@ -1166,16 +1644,16 @@ export const plans: Record<string, Plan> = {
     fronts: [
       { line: [1.8, 7.9, 1.8, 39.4], top: 14.7, rule: false, ...courtSide([12.7, 17.4], [31.9, 36.4], [22, 27.2], [19, 23.6, 25.7, 30.2], [10.3, 38]) },
       { line: [27.5, 41, 27.4, 7.2], top: 14.7, rule: false, ...courtSide([31.5, 36], [12, 16.7], [22, 27.8], [18.2, 23, 25.1, 29.6], [9.6, 38.6]) },
-      { line: [1.2, 39.4, 1.2, 48.1], top: 14.7, rule: false, open: [porches([39.7, 47.8], 2)] },
-      { line: [1.2, 48.1, 8.2, 48.1], top: 14.7, rule: false, open: [porches([1.5, 7.9], 1)] },
-      { line: [28.2, 7.2, 28.2, 0.4], top: 14.7, rule: false, open: [porches([0.7, 6.9], 1)] },
-      { line: [28.2, 0.4, 18.3, 0.4], top: 14.7, rule: false, open: [porches([18.6, 27.9], 2)] },
-      { line: [18.3, 2.1, 7, 2.1], top: 14.7, rule: false, open: [porches([7.6, 14.8], 1)], rows: [one('slider', 1.5, 1.6, [4.85, 8.6, 12.5], [16.5])] },
-      { line: [8.2, 47, 22.5, 47], top: 14.7, rule: false, open: [porches([15.4, 21.4], 1)], rows: [one('slider', 1.5, 1.6, [4.85, 8.6, 12.5], [9.8, 13.2])] },
-      { line: [7, 1.4, 0.9, 1.4], rule: false, rows: [one('slider', 1.4, 1.6, [4.85, 8.6, 12.5], [2.6, 5.2])] },
-      { line: [0.9, 1.4, 0.9, 7.9], rule: false, rows: [one('slider', 1.4, 1.6, [4.85, 8.6, 12.5], [3.2, 6])] },
-      { line: [22.5, 47.3, 28.5, 47.2], rule: false, rows: [one('slider', 1.4, 1.6, [4.85, 8.6, 12.5], [24.2, 26.9])] },
-      { line: [28.5, 47.2, 28.5, 41], rule: false, rows: [one('slider', 1.4, 1.6, [4.85, 8.6, 12.5], [42.6, 45.5])] },
+      { line: [1.2, 39.4, 1.2, 48.1], top: 14.7, rule: false, open: [porches([39.7, 47.8], 2)], rows: [airing(41.8, 45.7)] },
+      { line: [1.2, 48.1, 8.2, 48.1], top: 14.7, rule: false, open: [porches([1.5, 7.9], 1)], rows: [airing(4.7)] },
+      { line: [28.2, 7.2, 28.2, 0.4], top: 14.7, rule: false, open: [porches([0.7, 6.9], 1)], rows: [airing(3.8)] },
+      { line: [28.2, 0.4, 18.3, 0.4], top: 14.7, rule: false, open: [porches([18.6, 27.9], 2)], rows: [airing(21, 25.6)] },
+      { line: [18.3, 2.1, 7, 2.1], top: 14.7, rule: false, open: [porches([7.6, 14.8], 1)], rows: [one('slider', 1.5, 1.6, [4.85, 8.6, 12.5], [16.5]), airing(9.6, 13.2)] },
+      { line: [8.2, 47, 22.5, 47], top: 14.7, rule: false, open: [porches([15.4, 21.4], 1)], rows: [one('slider', 1.5, 1.6, [4.85, 8.6, 12.5], [9.8, 13.2]), airing(10.6, 14.6, 18.6)] },
+      { line: [7, 1.4, 0.9, 1.4], rule: false, rows: [one('slider', 1.4, 1.6, [4.85, 8.6, 12.5], [2.6, 5.2]), airing(3.9)] },
+      { line: [0.9, 1.4, 0.9, 7.9], rule: false, rows: [one('slider', 1.4, 1.6, [4.85, 8.6, 12.5], [3.2, 6]), airing(4.6)] },
+      { line: [22.5, 47.3, 28.5, 47.2], rule: false, rows: [one('slider', 1.4, 1.6, [4.85, 8.6, 12.5], [24.2, 26.9]), airing(25.5)] },
+      { line: [28.5, 47.2, 28.5, 41], rule: false, rows: [one('slider', 1.4, 1.6, [4.85, 8.6, 12.5], [42.6, 45.5]), airing(44)] },
     ],
   },
   // Four floors over a closed ground floor, looking east over the seawall. Three bays stand forward there, open in front from pier to pier, with a closed parapet at each floor.
@@ -1186,6 +1664,29 @@ export const plans: Record<string, Plan> = {
     fronts: [
       ...([[22.3, 6.5, 13.1], [22.8, 18.7, 25.3], [23.2, 30.8, 37.4]] as const).map(([u, v0, v1]): Front => ({ line: [u, v1, u, v0], rule: false, open: [{ m: [v0 + 0.3, v1 - 0.3], z: [2.95, 15], deep: 2.1, floors: seawallFloors, rail: 'solid', high: 0.75, rows: [{ as: 'patio', size: [4.6, 2.25], z: seawallFloors.map((z) => z + 0.03), m: [(v0 + v1) / 2], panes: 4 }] }] })),
       { line: [2.4, 39, 19.6, 39], rule: false, rows: [{ as: 'patio', size: [2.2, 2.2], z: seawallFloors.map((z) => z + 0.03), m: [4.95, 16.1] }, one('slider', 1.6, 1.4, seawallFloors.map((z) => z + 0.85), [8.8, 12.2])], bal: [{ m: [3.4, 6.5], z: seawallFloors, deep: 1.8, rail: 'solid', high: 0.75 }, { m: [14.5, 17.7], z: seawallFloors, deep: 1.8, rail: 'solid', high: 0.75 }] },
+      // The north end: a bay with a flat roof to the west, and beside it the wall stands back behind a terrace over the ground floor. Windows and doors on it are set as on the south end.
+      { line: [10, 0.4, 0.8, 0.4], rule: false, rows: [one('slider', 1.6, 1.4, [0.95, ...seawallFloors.map((z) => z + 0.85)], [2.9, 7.9])] },
+      { line: [18.8, 3.2, 10, 3.2], foot: 3.1, rule: false, rows: [{ as: 'patio', size: [2.4, 2.2], z: [3.13], m: [12.4, 16.4] }, one('slider', 1.8, 1.4, seawallFloors.slice(1).map((z) => z + 0.85), [12.4, 16.4])] },
+      { line: [18.8, 6.4, 18.8, 3.2], foot: 3.1, rule: false, rows: [{ as: 'patio', size: [1.8, 2.2], z: seawallFloors.map((z) => z + 0.03), m: [5.1] }] },
+      { line: [22.2, 0.4, 10, 0.4], rule: false, rows: [one('slider', 1.5, 1.1, [1.1], [12.6, 16.4, 20])] },
+    ],
+    slabs: seawallFloors.slice(1).map((z): Slab => ({ at: [18.8, 3.3, 21.9, 6.4], ring: [[18.8, 3.3], [21.9, 6.4], [18.8, 6.4]], z })),
+    walls: [
+      ...seawallFloors.slice(1).map((z): Partition => ({ line: [[18.85, 3.4], [21.85, 6.4]], z: [z, z + 0.75], thick: 0.12 })),
+      // The terrace has a low wall round it, and so have the two between the bays. The flat roofs lie between two higher walls each.
+      { line: [[10.1, 0.5], [22.1, 0.5], [22.2, 6.4]], z: [3, 3.85], thick: 0.2 },
+      { line: [[22.65, 13.1], [22.65, 18.7]], z: [2.4, 3.3], thick: 0.2 },
+      { line: [[23.05, 25.3], [23.05, 30.8]], z: [2.4, 3.3], thick: 0.2 },
+      ...([[[18.9, 6.4], [22.7, 6.5]], [[19, 13], [22.8, 13]], [[19.3, 18.8], [23.2, 18.75]], [[19.5, 25.2], [23.4, 25.2]], [[19.8, 30.9], [23.6, 30.9]], [[20, 37.4], [23.7, 37.4]]] as Two[][]).map((line): Partition => ({ line, z: [15.3, 16.25], thick: 0.3, tone: '#f3f1ec' })),
+      { line: [[0.8, 0.3], [0.8, 4.4]], z: [15.3, 16.7], thick: 0.34, tone: '#f3f1ec' },
+      { line: [[9.8, 0.3], [9.8, 3.8]], z: [15.3, 16.3], thick: 0.34, tone: '#f3f1ec' },
+    ],
+    // A round table and its chairs on the terrace, and pots along its wall (aerial).
+    blocks: [
+      { at: [14.6, 1.4, 15.5, 2.3], z: [3.78, 3.85], tone: '#eceae3' },
+      { at: [14.98, 1.78, 15.12, 1.92], z: [3.1, 3.78], tone: '#c9c6bd' },
+      ...([[13.9, 1.6], [15.9, 1.7], [14.8, 0.95], [14.9, 2.55]] as Two[]).map(([u, v]): Block => ({ at: [u, v, u + 0.42, v + 0.42], z: [3.1, 3.55], tone: '#4a443e' })),
+      ...([[18.2, 0.9], [19.6, 0.9], [21, 1], [21.3, 2.6], [21.4, 4.2], [11.4, 0.85]] as Two[]).flatMap(([u, v]): Block[] => [{ at: [u, v, u + 0.45, v + 0.45], z: [3.1, 3.5], tone: '#9a5f49' }, { at: [u - 0.12, v - 0.12, u + 0.57, v + 0.57], z: [3.5, 4.05], tone: '#5f7340' }]),
     ],
   },
   // Homes on two floors with a gallery along the court. Eight posts carry it, over a low wall at the ground.

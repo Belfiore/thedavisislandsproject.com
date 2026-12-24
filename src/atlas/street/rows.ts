@@ -44,6 +44,13 @@ type Known = {
    * and are entered from the side, so many metres (`side`) behind the garages' front.
    */
   plan?: { bay: number; door: number; leaf?: number; lobby?: boolean; side?: number }
+  /** A flat ledge round the block at the height of its roof, and how far it stands out. */
+  ledge?: { z: number; out: number }
+  /**
+   * What stands on the roof terraces, by the home counted from the left: boxes on the row's own plan, which begins at a place of the scene and
+   * runs along `u`, with v square to it on the right.
+   */
+  kit?: { at: XY; u: XY; things: { home: number; box: [u0: number, v0: number, u1: number, v1: number]; z: XY; tone: string }[] }
   /** A garage stands before each home, under one roof with the next one's: its door is in the end of that wing, and the front door in the house beside it. */
   wing?: boolean
 }
@@ -55,6 +62,14 @@ const garagesBehind: Known = { floors: [0.15, 3], plan: { bay: 0.3, door: 0.78, 
 const garagesBehindTurned: Known = { ...garagesBehind, plan: { bay: 0.7, door: 0.22, leaf: 2.6 } }
 /** Nine homes in two rows across the street from those: a garage for two cars before each, and the walk between two garages. */
 const garagesBefore: Known = { floors: [0.15, 3.1], plan: { bay: 0.4, door: 0.86, leaf: 4.9 } }
+/** A table with four chairs round it, and its umbrella where it has one, on a terrace `z` meters up. */
+const table = (home: number, u: number, v: number, z: number, tone: string, shade?: string): NonNullable<Known['kit']>['things'] => [
+  { home, box: [u - 0.5, v - 0.5, u + 0.5, v + 0.5], z: [z + 0.68, z + 0.74], tone },
+  { home, box: [u - 0.05, v - 0.05, u + 0.05, v + 0.05], z: [z, z + (shade ? 2.3 : 0.68)], tone },
+  ...([[-0.95, 0], [0.95, 0], [0, -0.95], [0, 0.95]] as const).map(([p, q]) => ({ home, box: [u + p - 0.23, v + q - 0.23, u + p + 0.23, v + q + 0.23] as [number, number, number, number], z: [z + 0.1, z + 0.5] as XY, tone })),
+  ...(shade ? [{ home, box: [u - 1.05, v - 1.05, u + 1.05, v + 1.05] as [number, number, number, number], z: [z + 2.15, z + 2.3] as XY, tone: shade }] : []),
+]
+const thing = (home: number, u: number, v: number, long: number, deep: number, z: number, high: number, tone: string) => ({ home, box: [u - long / 2, v - deep / 2, u + long / 2, v + deep / 2] as [number, number, number, number], z: [z, z + high] as XY, tone })
 const known: Record<string, Known> = {
   // Four rows of the middle of the century. From the air the drives run up to the ends of the wings.
   'row-city-108916': { wing: true },
@@ -63,15 +78,59 @@ const known: Record<string, Known> = {
   'row-city-263475': { wing: true },
   // Rows whose walls go up past the flat roof as a rim, or have rooms standing on it. The County's record has the number of
   // floors and the lidar the height of the flat roof or of the eave: the floors lie evenly under that.
-  'row-city-149857': { floors: [0.15, 3.45, 6.75] },
-  'row-city-665952': { floors: [0.15, 3.4, 6.65] },
+  // What stands on the terraces of these two is what the aerial of December 2022 shows there, at the heights such things have.
+  'row-city-149857': {
+    floors: [0.15, 3.45, 6.75],
+    kit: {
+      at: [187.83, -814.77],
+      u: [-0.5592, -0.829],
+      things: [
+        ...table(0, 3.7, 12, 10.3, '#8d8478'),
+        ...table(1, 11.2, 11.8, 10.3, '#5b534a', '#6f665b'),
+        thing(1, 15.2, 12.3, 1.3, 2, 10.3, 0.45, '#8f8678'),
+        thing(2, 18.6, 12.8, 1.2, 0.8, 10.3, 0.6, '#4a423b'),
+        thing(2, 22.8, 11.9, 0.7, 1.2, 10.3, 0.5, '#4a423b'),
+        thing(3, 24.5, 11.6, 0.9, 2.2, 10.3, 0.5, '#8b8172'),
+        thing(3, 25.4, 13.1, 0.8, 0.8, 10.3, 0.5, '#d8d2c4'),
+        thing(3, 30.2, 12, 0.7, 1.6, 10.3, 0.5, '#8b8172'),
+        thing(4, 32.6, 12.2, 0.8, 2.4, 10.3, 0.55, '#3f3a33'),
+        thing(4, 34.6, 11.5, 2.2, 0.8, 10.3, 0.55, '#3f3a33'),
+        thing(4, 34.6, 13.3, 2.2, 0.8, 10.3, 0.55, '#3f3a33'),
+        thing(4, 34.7, 12.4, 1.1, 0.6, 10.3, 0.35, '#8a7c5f'),
+        thing(4, 37.4, 12.4, 0.8, 2.6, 10.3, 0.55, '#3f3a33'),
+      ],
+    },
+  },
+  'row-city-665952': {
+    floors: [0.15, 3.4, 6.65],
+    kit: {
+      at: [200.41, -996.79],
+      u: [-0.1822, -0.9833],
+      things: [
+        ...table(0, 4.6, 2.9, 9.9, '#6b6963', '#8d8b83'),
+        ...table(0, 5.6, 14.8, 9.9, '#6b5a4a'),
+        thing(0, 1.4, 6.6, 0.6, 1.2, 9.9, 0.45, '#a38f6e'),
+        thing(1, 10.7, 16.2, 1.3, 0.7, 9.9, 0.5, '#4c4b49'),
+        thing(1, 13, 14.7, 0.8, 2.4, 9.9, 0.55, '#b9b2a3'),
+        // The last home but one has two frames of white bars with a couch under each, a pair of deck chairs and a seat round a table.
+        ...([[28, 1.6], [30.7, 1.4]] as const).flatMap(([u, v]) => [...([[-1, -0.9], [1, -0.9], [-1, 0.9], [1, 0.9]] as const).map(([p, q]) => thing(4, u + p, v + q, 0.09, 0.09, 9.9, 2.2, '#efeee8')), ...([-0.9, 0.9] as const).map((q) => thing(4, u, v + q, 2.1, 0.09, 12, 0.1, '#efeee8')), ...([-1, 1] as const).map((p) => thing(4, u + p, v, 0.09, 1.8, 12, 0.1, '#efeee8'))]),
+        thing(4, 28, 1.7, 1.5, 1.2, 9.9, 0.45, '#cfc5b2'),
+        thing(4, 29, 4.5, 0.75, 1.9, 9.9, 0.35, '#ebe6da'),
+        thing(4, 30, 4.7, 0.75, 1.9, 9.9, 0.35, '#ebe6da'),
+        thing(4, 27.9, 15.4, 0.9, 2.3, 9.9, 0.7, '#a2906f'),
+        thing(4, 30.2, 14.3, 0.8, 0.8, 9.9, 0.5, '#55534e'),
+        thing(4, 32.4, 15.3, 0.8, 2.5, 9.9, 0.55, '#e2ddd0'),
+        thing(4, 31.3, 17.2, 2.4, 0.7, 9.9, 0.55, '#e2ddd0'),
+      ],
+    },
+  },
   'row-city-220906': { floors: [0.15, 3.8, 7.4] },
   'row-city-196394': { floors: [0.15, 3.8, 7.4] },
   'row-city-653262': { floors: [0.15, 3.6, 7.1] },
   'row-city-653270': { floors: [0.15, 3.6, 7] },
   'row-lid-+035-065': { floors: [0.15, 3.6, 7] },
   'row-lid-+033-147': { floors: [0.15, 3.15, 6.15, 9.35] },
-  'row-osm-522962779': { floors: [0.15, 3.5, 6.85, 10.35] },
+  'row-osm-522962779': { floors: [0.15, 3.5, 6.85, 10.35], ledge: { z: 10.2, out: 0.8 } },
   // Read off the lidar of January 2025 seen from the front and from behind: the returns off the slabs lie in lines, and
   // those off the chimneys and the party walls in blocks. The photograph from the air shows the same from above.
   'row-city-440650': { floors: [0.15, 2.9, 5.6], chimney: { wide: 2.6, out: 0.95, top: 11 }, shelf: { level: 2, out: 0.95 }, decks: { at: [[2.9, 2.6], [5.7, 1.6]], out: 3.1, top: 8 } },
@@ -310,6 +369,21 @@ export function furnishRow(t: Tools, b: SceneBuilding, stretches: Stretch[], f: 
           if (p === r && place!.n === place!.of - 1) railing(front.s, [q, 0], [q, far - 0.04], z, paint.rail)
         }
       }
+    }
+    if (read.ledge)
+      for (const w of faces) {
+        if (w.low > f.ground + 1 || Math.abs(w.high - f.ground - read.ledge.z) > 1.8 || w.s.long < 1) continue
+        const z = f.ground + read.ledge.z
+        slab(w.s, 0, w.s.long, z - 0.22, z, read.ledge.out, shaded(f.wall, 0.06), shaded(f.wall, 0.06))
+      }
+    for (const one of read.kit?.things ?? []) {
+      if (one.home !== place!.n) continue
+      const { at, u: [ux, uz] } = read.kit!
+      const on = (p: number, q: number) => street(at[0] + ux * p - uz * q, at[1] + uz * p + ux * q) as XY
+      const [u0, v0, u1, v1] = one.box
+      const ring = [on(u0, v0), on(u1, v0), on(u1, v1), on(u0, v1)]
+      const area = ring.reduce((k, p, i) => k + p[0] * ring[(i + 1) % 4][1] - ring[(i + 1) % 4][0] * p[1], 0)
+      t.slab(one.tone, area < 0 ? ring.reverse() : ring, f.ground + one.z[0], f.ground + one.z[1])
     }
     if (back && read.decks) {
       const { at, out, top } = read.decks

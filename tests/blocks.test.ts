@@ -58,6 +58,9 @@ test('the larger buildings are taken over, and houses, shops and small offices a
   assert.ok(small.length > 2 && small.every((b) => !taken.includes(b)))
 })
 
+/** Where the lidar has something higher on a roof than the rule allows for: the steel frame round the machines on the block by the park. */
+const frames: Record<string, number> = { 'city-176930': 19.6 }
+
 test('every one is whole, stands on its outline and under its roof, and is the same on every visit', () => {
   const others = every.filter((b) => b.look && crownOf(b) && !b.open && !plans[b.id] && !byHand[b.id] && furnishBlock(new Tools([], 'test'), b, [], { wall: '#dddddd', trim: '#eeeeee', roof: '#999999', ground: 0 }))
   for (const id of [...all, ...others.map((b) => b.id)]) {
@@ -67,7 +70,7 @@ test('every one is whole, stands on its outline and under its roof, and is the s
     assert.ok(fitted.faces.length < (b.area > 8000 ? 35000 : 17000), `${id}: ${fitted.faces.length} faces`)
     const rings = [...b.ring.map(local), ...crownOf(b)!.faces.flatMap((f) => f.rings.flat().map((p) => { const [x, , z] = world(p[0], p[1], 0) as Vec; return [x, z] as [number, number] }))]
     const [w, e, n, s] = [Math.min(...rings.map((p) => p[0])), Math.max(...rings.map((p) => p[0])), Math.min(...rings.map((p) => p[1])), Math.max(...rings.map((p) => p[1]))]
-    const highest = (world(0, 0, 0) as Vec)[1] + grade(b) + Math.max(...crownOf(b)!.faces.map((f) => f.high))
+    const highest = (world(0, 0, 0) as Vec)[1] + grade(b) + Math.max((frames[id] ?? 0) - 1.1, ...crownOf(b)!.faces.map((f) => f.high))
     for (const f of model.flatMap((p) => p.faces)) {
       assert.match(f[0], /^#[0-9a-f]{6}$/, `${id}: ${f[0]} is no color`)
       for (const p of corners(f)) assert.ok(p.every(Number.isFinite), `${id}: a corner is nowhere`)
@@ -133,7 +136,12 @@ test('the floors that the lidar shows from the side are there: shelves, gallerie
     for (const [v0, v1] of [[-0.1, 1.45], [25.55, 27.1]]) assert.equal(slabs('city-311124', z).filter((s) => s[1] > v0 - 0.1 && s[3] < v1 + 0.1 && s[2] - s[0] > 6.5 && s[3] - s[1] > 1.2).length, 3, `at ${z} m`)
   // The tower at the bridge: eight floors of balconies from end to end of its three blocks toward the water.
   for (const z of [6.4, 9.1, 11.85, 14.55, 17.2, 19.8, 22.45, 25.1])
-    for (const [u, v] of [[0.6, 14], [4.4, 39], [10, 63]]) assert.ok(slabs('city-695574', z).some((s) => s[0] < u + 0.4 && s[2] > u + 1.5 && s[1] < v - 6 && s[3] > v + 6), `no balcony at ${z} m`)
+    for (const [u, v] of [[0.6, 14], [4.4, 39], [10, 63]]) {
+      // Piers stand between the balconies of one home and the next, so the floor is looked for a meter at a time.
+      const floor = slabs('city-695574', z).filter((s) => s[0] < u + 0.4 && s[2] > u + 1.5)
+      const there = Array.from({ length: 12 }, (_, k) => v - 5.5 + k).filter((q) => floor.some((s) => s[1] < q + 0.3 && s[3] > q - 0.3))
+      assert.ok(there.length >= 11, `no balcony at ${z} m by ${v}`)
+    }
   // The slab in the park: seven balconies a floor to the south.
   for (const z of [5.05, 7.9, 10.75, 13.65, 16.5, 19.4]) assert.ok(slabs('city-755139', z).filter((s) => s[3] > 21.4 && s[1] > 19.5 && s[2] - s[0] > 2.5).length >= 7, `at ${z} m`)
   // The five of one design have a landing at each end, over the foot of a stair.
@@ -170,4 +178,66 @@ test('the roofs and walls set straight for them name their source, and nobody is
     assert.ok([row.source].flat().every((s) => place.sources[s as string]) && row.date && row.why && ['measured', 'estimated', 'interpreted'].includes(row.confidence as string), id)
   }
   for (const [id, look] of Object.entries<Record<string, { source: string; date: string; confidence: string }>>(place.looks.buildings)) for (const one of Object.values(look)) assert.ok(place.sources[one.source] && one.date && one.confidence, id)
+})
+
+/** The faces of one part of a building on its own plan, each with its color. */
+const partOf = (id: string, name: string) => {
+  const own = onPlan(id)
+  return (drawn(id).model.find((p) => p.name === `${name} • ${id}`)?.faces ?? []).map((f) => ({ color: f[0], at: corners(f).map(own) }))
+}
+const span = (at: Vec[], k: number) => [Math.min(...at.map((p) => p[k])), Math.max(...at.map((p) => p[k]))]
+
+test('the towers have what the photographs and the aerial show on them', () => {
+  // The tower at the bridge: its stair towers are salmon above the roof, and eight rows of small condensers stand on it.
+  const id = 'city-695574'
+  const { heads, tops, cars } = plans[id]
+  assert.ok(partOf(id, 'Building').some(({ color, at }) => color === heads!.tone && span(at, 2)[1] > 30), 'no salmon tower')
+  assert.equal(tops!.flatMap((t) => t.fans ?? []).length, 8)
+  assert.ok(tops!.flatMap((t) => t.fans ?? []).every((f) => f.at.length >= 7 && f.at.length <= 11))
+  // The cars stand on the parking deck and its ramp, over the street and under the first gallery.
+  const stood = partOf(id, 'Cars')
+  assert.ok(cars!.length >= 8 && stood.length > 0 && stood.length < 2500, `${stood.length} faces in ${cars!.length} cars`)
+  assert.ok(stood.every(({ at }) => span(at, 2)[0] > 1.2 && span(at, 2)[1] < 5.4))
+  // The slab in the park: four fins on its roof. The block by the park: a white screen along the street with fins behind it.
+  for (const [one, least] of [['city-755139', 4], ['city-176930', 6]] as const) {
+    const deck = Math.min(...plans[one].tops!.map((t) => t.z))
+    const tall = partOf(one, 'Dressing').filter(({ at }) => span(at, 2)[0] > deck - 0.6 && span(at, 2)[1] - span(at, 2)[0] > 0.55 && Math.hypot(span(at, 0)[1] - span(at, 0)[0], span(at, 1)[1] - span(at, 1)[0]) > 2)
+    assert.ok(tall.length >= least, `${one}: ${tall.length} walls stand on its roof`)
+  }
+})
+
+test('a stair stands in each court of the apartments by the pool, and the condominium has windows at its north end', () => {
+  const courts = partOf('city-164558', 'Dressing')
+  for (const [u0, u1] of [[16.9, 20], [41.9, 45]]) assert.ok(courts.some(({ at }) => at.every((p) => p[0] > u0 - 0.2 && p[0] < u1 + 0.2 && p[1] > 16.4 && p[1] < 18.2 && Math.abs(p[2] - 1.58) < 0.1)), `no landing between ${u0} and ${u1}`)
+  const north = partOf('city-440683', 'Dressing').filter(({ color, at }) => color === glass && at.every((p) => p[1] < 3.8))
+  const floors = new Set(north.map(({ at }) => Math.round((span(at, 2)[0] - 0.9) / 3)))
+  assert.ok(floors.size >= 4, `glass on ${floors.size} floors of the north end`)
+})
+
+test('flat roofs of which no more is known have pipes and stains by rule, and say so', () => {
+  let strewn = 0
+  for (const b of every) {
+    if (!b.look || !crownOf(b) || b.open || byHand[b.id] || plans[b.id]?.tops) continue
+    if (furnishBlock(new Tools([], 'test'), b, [], { wall: '#dddddd', trim: '#eeeeee', roof: '#999999', ground: 0 }) === undefined) continue
+    const { model } = drawn(b.id)
+    const [on, film] = ['Roof fittings', 'Roof film'].map((name) => model.find((p) => p.name === `${name} • ${b.id}`))
+    if (!on?.faces.length) continue
+    strewn++
+    assert.equal(on.from?.confidence, 'estimated', b.id)
+    assert.equal(film?.lay, 'paint', b.id)
+    assert.ok(on.faces.length < 2500, `${b.id}: ${on.faces.length} faces in pipes`)
+    const top = (world(0, 0, 0) as Vec)[1] + grade(b) + Math.max(...crownOf(b)!.faces.map((f) => f.high))
+    for (const p of on.faces.flatMap(corners)) assert.ok(p.every(Number.isFinite) && p[1] < top + 1.1, b.id)
+  }
+  assert.ok(strewn >= 15, `${strewn} roofs`)
+})
+
+test('what stands on the ground round them was read, and nothing is laid twice', () => {
+  const { grounds } = JSON.parse(readFileSync('data/scene/places/larger-buildings.json', 'utf8')) as { grounds: Record<string, { id: string; source?: unknown; date?: string; confidence?: string; why?: string }[]> }
+  for (const [list, rows] of Object.entries(grounds)) {
+    const ids = rows.flatMap((r) => r.id ?? [])
+    assert.equal(new Set(ids).size, ids.length, `${list}: an id is used twice`)
+    for (const r of rows) assert.ok(r.why || (r.source && r.date && r.confidence), `${list} ${r.id} names no source`)
+  }
+  for (const id of ['poo-4219--3112', 'bar-3944--3382', 'pav-1680--8524']) assert.ok(grounds.misread.some((r) => r.id === id), id)
 })
