@@ -884,7 +884,7 @@ export function start(
     // The shadow map is drawn again when the view or the sun has moved, and not at all once the sun is down.
     renderer.shadowMap.needsUpdate = fresh && by.casts
     // A map drawn wide for a move holds the shadows of the ground beside the view as well.
-    if (fresh) castInto(frame && gliding ? { ...frame, across: frame.across * margin, deep: frame.deep * margin } : frame, target, [...(isle?.patches ?? []), ...(yard?.casting ?? []), ...(decksOver?.patches ?? []), ...(landing?.patches ?? []), ...(deck ? [deck.near] : [])])
+    if (fresh) castInto(frame && gliding ? { ...frame, across: frame.across * margin, deep: frame.deep * margin } : frame, target, [...(isle?.patches ?? []), ...(yard?.casting ?? []), ...(decksOver?.patches ?? []), ...(landing?.patches ?? []), ...(deck ? [deck.near] : [])], walk ? 0 : texel)
     fresh = false
     // On the street, on a screen wide enough to carry it, corners and recesses are shaded,
     // at the level that draws them.
