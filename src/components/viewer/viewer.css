@@ -127,6 +127,10 @@ dialog.lightbox::backdrop {
   align-items: center;
   gap: 6px;
 }
+/* Until the picture can be zoomed, its controls only keep their place. */
+.zoomControls[data-waiting='true'] {
+  visibility: hidden;
+}
 .zoomLevel {
   min-width: 3.4em;
   text-align: center;

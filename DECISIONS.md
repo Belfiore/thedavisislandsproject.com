@@ -72,7 +72,6 @@ The pair list lives in `src/content/village-adjacency.json` until research deliv
 
 `codex/east-davis` is merged. Its 19 files were already on this branch unchanged, so the merge keeps this branch's tree. Four buildings are Codex's hand-built models, refitted to the measured widths and heights: Bank OZK, Little Palm, Bay Isle and Kiki's. For the other fourteen Codex drew a generic shop row, and this branch's building-specific fronts are kept. Detail that the quality pass had removed is restored from Codex: full oak canopies, parapets with copings, café tables, the awnings and sign at 234, and the number at 340. Heights stay at the lidar survey values, which are 0.5 to 1.4 m lower than Codex's estimates.
 
-
 ## The street survey is the present street, and only that
 
 Research delivered a street survey on 17 December 2026 (`research/datasets/streetscape/`, branch `research/village-frontage-signage`, merged at `780932d`). `npm run catalog` compiles it to `src/content/streetscape.generated.json` and the scene reads it from there. It is used for the year 2026 and for no other year: `surveyed(year)` is true only for the present. The years 2022 to 2025 keep the looks, planting and lamps read by eye from the dated views.
@@ -380,7 +379,6 @@ The four island events (two crashes, a fire, a landing) are pinned as diamonds f
 ## City-directory counts are shown beside the lots, as secondary
 
 Research's island-wide counts from the Tampa city directories (1931 to 1961, as Kite-Powell tabulated them, src-4219) are shown in the year panel from 1931 until the 1965 reading, labelled Unverified, with their claims and sources. They count listed addresses, not standing buildings, and are never added to or compared as equal with the lot readings. The compiler fails if a count loses its claim or its class changes.
-
 
 ## Every record opens in one drawer, and the record decides only its modules
 
@@ -1643,7 +1641,6 @@ street, most were within a few levels of the aerial. What was off was something 
 - **A deep eave two storeys up has no post** unless there is a row of them: about 120 buildings had a lone one.
 - **A live oak forks well under its leaves**, on a trunk a sixth thicker than before.
 
-
 ## The ground is made when a view reaches it (2026-12-24)
 
 With the real curbs, drives, fences and pools of the whole island, the first picture took about twice as long to come as after phase 2:
@@ -1661,10 +1658,33 @@ all of it was made before anything was shown, though a close view takes in a few
 
 What this does not cure is the size of the record: `grounds.generated.json` is most of what the map now loads beyond phase 2.
 
+## A view is measured at night, in a storm and at the lowest level too (2026-12-24)
+
+The speed of phase 3 was first measured in the brief's six views, by day and at the best picture level. All six were within the 15%. Views
+outside them were not: a street at night, a landmark, the middle zooms and the lowest level took 78 to 119% longer on a phone, and the storm
+replay twice as long, so that two of its browser tests ran out of time.
+
+- **A shadow is looked up once and not five times where a machine draws slowly, and not at all at night** (`atlasShade`, `src/atlas/surface.ts`).
+  The soft edge took more than any other single thing. At night the lamps give the light and nothing casts by the moon.
+- **A mesh of fewer than 800 triangles is one patch** (`few`, `src/atlas/patches.ts`): sending it in nine takes the page longer than drawing what is
+  out of view.
+- **A tree under 14 pixels wide is one mass where no plant is drawn in detail** (`boulder`, `src/atlas/flora.ts`): a wider view, night, a slow
+  machine. On the lower levels plants are drawn as if from a little farther off.
+- **In the replay each plant takes the form that its width on the screen is worth to that eye** (`aloft`, `src/atlas/flora.ts`). They used to go by
+  their distance from the middle of the view, which drew leaves on trees far behind it. They are chosen five times a second at most while the eye moves.
+- **Rejected:** trimming the leaf cards to the shape of the leaves. It was built and measured, gained nothing, and was taken out again.
+
+Night on a residential street is still 58 to 76% slower than after phase 2, because that street now has its real lamps, drives, fences and
+crowns. It costs about two thirds of the same street by day. The replay's page also holds more memory: 394 MB of script heap, from 253.
+
+## Both places pass, and phase 5 may start (2026-12-24)
+
+The owner approved Villa de Leon and the residential block as the standard for the rest of the island.
+
 ## The bridges are the measured ones, and they land (2026-12-24)
 
 Both bridges to Bayshore, their three ramps and the two bridges over the canals are drawn from the 2025 lidar: the height of
-the deck every 2.5 m, its edges and kerbs, the parapets, the piers that show from above. What stands under a deck can not be
+the deck every 2.5 m, its edges and curbs, the parapets, the piers that show from above. What stands under a deck can not be
 seen from the air, and says so: the depth of the beams comes from the few places where the lidar sees them, and where the
 piers are hidden they follow the spacing of the ones that show.
 
@@ -1679,10 +1699,9 @@ piers are hidden they follow the spacing of the ones that show.
   cars pass along Bayshore without visiting the island. No count of Bayshore's traffic is in this repository: its numbers are
   the atlas's own.
 - **Where the photograph and the lidar differ, the lidar decides.** The photograph is of December 2022, the lidar of January
-  2025, after the storms of 2024. Lines a few metres long that the lidar can not follow, like the mouth of a ramp, were read by
+  2025, after the storms of 2024. Lines a few meters long that the lidar can not follow, like the mouth of a ramp, were read by
   eye from the photograph and are marked with it.
 - **The City's lamp list is a list, not a survey.** Some of its lamps stand in the middle of a road. Each was looked for in
   the lidar and then in the photograph. Nine that neither shows are left out.
 - **A bridge has two forms.** From afar it is one light mesh. The rails, joints, lamps and paint are built piece by piece in
   the browser's idle moments when a view comes near, and one bridge is never drawn in both forms at once.
-
