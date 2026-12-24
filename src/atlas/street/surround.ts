@@ -1408,15 +1408,16 @@ export type Around = { building: SceneBuilding; massing: Massing }
  * (level 1 in the data) always carry their roofs. Those a block away (level 2) are drawn twice:
  * in full, and as level-topped masses for the street-level view and the wide map.
  */
-export type Detail = 'near' | 'far, full' | 'far, plain' | 'all'
+export type Detail = 'near' | 'near, plain' | 'far, full' | 'far, plain' | 'all'
 /** Buildings around the Village and, with them, the tree crowns. */
 export function surroundings(model: Model, detail: Detail = 'all', dressed = false): Around[] {
-  const mine = around.filter((b) => detail === 'all' || (detail === 'near') === (b.lod === 1))
-  const others = dressed && detail !== 'far, plain' ? crowd(around) : undefined
+  const mine = around.filter((b) => detail === 'all' || detail.startsWith('near') === (b.lod === 1))
+  const bare = detail.endsWith('plain')
+  const others = dressed && !bare ? crowd(around) : undefined
   const shown = mine.map((b): Around => {
     const t = new Tools(model, 'Building • ' + b.id)
     t.part.from = sourceOf(b)
-    const far = detail === 'far, plain'
+    const far = bare
     const own = dressed && !far && b.look ? drawn[b.id] : undefined
     if (own) {
       const { wall, deck, slope, rim } = dress(b)

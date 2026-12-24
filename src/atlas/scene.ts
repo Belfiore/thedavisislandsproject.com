@@ -284,8 +284,8 @@ export function start(
   // The land of an earlier year, from dated maps, in place of today's ground.
   const past = geography ? eras(geography) : undefined
   if (past) scene.add(past.group)
-  // Helen Wainwright, drawn only in 1926. The circuit is made once from the land that year draws.
-  const swimPath = (() => {
+  // Helen Wainwright, drawn only in 1926. The circuit is made once from the land that year draws, when that year is first shown.
+  const swimCourse = () => {
     const land = landAt(1926)
     if (!geography || !land) return undefined
     const ids = new Set(swimLandIds(land))
@@ -293,11 +293,17 @@ export function start(
       .filter((o) => ids.has(o.id))
       .flatMap((o) => (o.polygons ?? []).flatMap((polygon) => polygon.map((ring) => ring.map(local) as XY[])))
     return swimCircuit(rings)
-  })()
-  const swimmer = swimPath ? swimFigure() : undefined
-  if (swimmer) {
-    swimmer.visible = false
-    scene.add(swimmer)
+  }
+  let swimPath: ReturnType<typeof swimCourse>, swimmer: ReturnType<typeof swimFigure> | undefined
+  let swimMade = false
+  /** Whether she can be shown: her course and her figure are made here the first time they are asked for. */
+  const swimReady = () => {
+    if (!swimMade) {
+      swimMade = true
+      swimPath = swimCourse()
+      if (swimPath) scene.add((swimmer = swimFigure()))
+    }
+    return !!swimmer
   }
   const swimPose = poseOfSwim()
   let swimRun = 0,
@@ -550,7 +556,7 @@ export function start(
   const astir = () => stirring && level.flow && !!view && !view.walk && !reduced.matches && !document.hidden && seen
   /** True when the 1926 swimmer is on the map. */
   const swimWanted = () =>
-    !!swimmer && !!swimPath && !!view && swimShown(view.year, view.stories !== false) && !view.village && !view.walk
+    !!view && swimShown(view.year, view.stories !== false) && !view.village && !view.walk && swimReady()
   /** True when she may be seen to swim: on the map, in sight, without reduced motion or `life=0`, and the machine keeping up. */
   const swimming = () => swimWanted() && lively && level.flow && !reduced.matches && !document.hidden && seen && !labouring()
   /** True when the last two frames each took too long for the water to be worth moving. */
@@ -641,12 +647,11 @@ export function start(
    * under reduced motion. No timer of her own.
    */
   function swim(time: number) {
-    if (!swimmer || !swimPath) return
     const wanted = swimWanted()
-    swimmer.visible = wanted
-    if (!wanted) {
+    if (swimmer) swimmer.visible = wanted
+    if (!wanted || !swimmer || !swimPath) {
       swimThen = NaN
-      tellSwim('off')
+      if (geography) tellSwim('off')
       return
     }
     const moving = swimming()

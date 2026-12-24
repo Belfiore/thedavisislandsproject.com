@@ -96,16 +96,21 @@ export function shoreField(land: XY[][], size = cell, within?: { west: number; n
   const width = Math.max(1, Math.ceil((Math.min(Math.max(...xs) + margin, within?.east ?? Infinity) - west) / size)),
     height = Math.max(1, Math.ceil((Math.min(Math.max(...zs) + margin, within?.south ?? Infinity) - north) / size))
   const dry = new Uint8Array(width * height)
-  // Each row is filled between the pairs of shore edges it crosses.
-  for (let row = 0; row < height; row++) {
-    const z = north + (row + 0.5) * size
-    const hits: number[] = []
-    for (const ring of land)
-      for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
-        const [ax, az] = ring[i],
-          [bx, bz] = ring[j]
-        if (az > z !== bz > z) hits.push(ax + ((z - az) / (bz - az)) * (bx - ax))
+  // Each row is filled between the pairs of shore edges it crosses. An edge is handed to the rows it spans, a few of a thousand.
+  const crossed: number[][] = Array.from({ length: height }, () => [])
+  for (const ring of land)
+    for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+      const [ax, az] = ring[i],
+        [bx, bz] = ring[j]
+      if (az === bz) continue
+      const last = Math.min(height - 1, Math.ceil((Math.max(az, bz) - north) / size))
+      for (let row = Math.max(0, Math.floor((Math.min(az, bz) - north) / size) - 1); row <= last; row++) {
+        const z = north + (row + 0.5) * size
+        if (az > z !== bz > z) crossed[row].push(ax + ((z - az) / (bz - az)) * (bx - ax))
       }
+    }
+  for (let row = 0; row < height; row++) {
+    const hits = crossed[row]
     hits.sort((a, b) => a - b)
     for (let k = 0; k + 1 < hits.length; k += 2) {
       const from = Math.max(0, Math.ceil((hits[k] - west) / size - 0.5)),

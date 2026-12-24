@@ -343,9 +343,9 @@ test('a form with no plants has no mesh, and every tree is drawn once at every d
   const green = flora(plants)
   const meshes = green.group.children as T.InstancedMesh[]
   assert.ok(meshes.every((m) => surveyed.includes(m.name as Kind) && m.instanceMatrix.count > 0))
-  // Two levels for each model that has a plant, and one mass a kind.
+  // A plain level for each model that has a plant, and one mass a kind. The detailed level is made when a plant is first seen that close.
   const models = new Set(plants.map((p) => p.kind + formFor(p))).size
-  assert.equal(meshes.length, models * 2 + surveyed.length - low.length)
+  assert.equal(meshes.length, models + surveyed.length - low.length)
   const count = () => Object.fromEntries(surveyed.map((kind) => [kind, meshes.filter((m) => m.name === kind).reduce((n, m) => n + m.count, 0)]))
   const all = Object.fromEntries(surveyed.map((kind) => [kind, 9]))
   green.detail(false, new T.Vector3(), 300)
@@ -353,6 +353,8 @@ test('a form with no plants has no mesh, and every tree is drawn once at every d
   assert.ok(meshes.every((m) => m.visible === m.count > 0))
   green.detail(true, new T.Vector3(60, 0, 0), 60)
   assert.deepEqual(count(), all)
+  const close = meshes.filter((m) => m.userData.form === 'near')
+  assert.ok(close.length > 0 && close.length <= models && close.every((m) => m.count > 0), `${close.length} detailed forms of ${models}`)
   green.detail(false, new T.Vector3(), 2000, true)
   assert.deepEqual(count(), { ...all, ...Object.fromEntries(low.map((kind) => [kind, 0])) }, 'a shrub is smaller than a pixel from there')
   // Each is drawn whole but for its trunk. Its corners were once counted as they are kept and not as they are drawn, and the island had no trees from afar.
@@ -366,6 +368,9 @@ test('a form with no plants has no mesh, and every tree is drawn once at every d
   green.dispose()
 
   const few = flora([tree('royal', 1), tree('royal', 2)])
+  assert.equal(few.group.children.length, 2)
+  // A scene that counts what it holds on the card has every form from the start.
+  few.steady()
   assert.equal(few.group.children.length, 3)
   few.dispose()
 })

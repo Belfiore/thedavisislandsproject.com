@@ -392,10 +392,13 @@ test('in a close view only the trees in the frame are detailed, and from the str
   const drawn = (sharp: number) => {
     const green = flora(plants)
     green.detail(true, new T.Vector3(), 180, true, { ...frame, sharp })
-    return (green.group.children[0] as T.InstancedMesh).geometry.drawRange.count
+    return Math.min(detailed(green).geometry.drawRange.count, detailed(green).geometry.index!.count)
   }
-  const whole = (fitted.group.children[0] as T.InstancedMesh).geometry.index!.count
-  assert.ok(drawn(24) === whole && drawn(5) < whole * 0.6 && drawn(5) > whole * 0.25)
+  // The detailed form is modelled when the first tree is seen that close, and comes after the plain ones.
+  const detailed = (green: ReturnType<typeof flora>) => (green.group.children as T.InstancedMesh[]).find((m) => m.userData.form === 'near')!
+  assert.equal(detailed(flora(plants)), undefined)
+  const whole = detailed(fitted).geometry.index!.count
+  assert.ok(drawn(24) === whole && drawn(9) < whole * 0.6 && drawn(9) > whole * 0.25, `${drawn(9)} of ${whole}`)
   // A tree beside the view whose shade falls into it is there for the shadow pass and not for the picture.
   const shady = flora(plants)
   shady.detail(true, new T.Vector3(), 180, true, { ...frame, sharp: 1.5, fall: [6, 0] })
@@ -497,7 +500,7 @@ test('greenery is instanced: one mesh a kind and level of detail, detailed only 
   // what it did (72) on purpose: from afar it was a smooth lump, and now it is boughs of leaves over a dark body, which is
   // what most visitors see. Over the 24,766 surveyed plants the costliest view that draws trees plainly is 1.39 million
   // triangles (0.62 million with the old forms), the costliest with near trees 1.09 million, and the whole island 0.26.
-  const oaks = meshes.filter((m) => m.name === 'oak').map((m) => ({ near: m.geometry.getAttribute('position').count / 3 > 300, cost: (m.geometry.index ? m.geometry.index.count : m.geometry.getAttribute('position').count) / 3 }))
+  const oaks = meshes.filter((m) => m.name === 'oak').sort((a, b) => +(a.userData.form === 'dot') - +(b.userData.form === 'dot')).map((m) => ({ near: m.geometry.getAttribute('position').count / 3 > 300, cost: (m.geometry.index ? m.geometry.index.count : m.geometry.getAttribute('position').count) / 3 }))
   const massOak = oaks.pop()!.cost
   const [near, plainOak] = [true, false].map((close) => Math.max(...oaks.filter((o) => o.near === close).map((o) => o.cost)))
   assert.ok(near > 300 && near <= 900 && plainOak > 20 && plainOak <= 160 && massOak === 16, `${near}, ${plainOak} and ${massOak} triangles an oak`)

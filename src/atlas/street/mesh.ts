@@ -529,7 +529,7 @@ export function skirts(buildings: SceneBuilding[]) {
 }
 /**
  * The blocks around the Village today, dressed, with the lidar's tree crowns drawn as trees. The
- * buildings a block away come at two levels of detail, built when first wanted: `detail(true)`
+ * buildings come at two levels of detail, built when first wanted: `detail(true)`
  * shows their roofs, `detail(false)` level-topped masses. The trees within `reach` metres of
  * `centre` are drawn in detail when `trees` is set. With `pieces`, the buildings are drawn in
  * patches, as the squares of the island are (islandMesh, below).
@@ -542,17 +542,21 @@ export function surroundMesh(pieces = false) {
     const drawn = surroundings(parts, detail, true)
     let mesh: T.Object3D = layer(parts, true)
     // As the rest of the island is: in patches, of which a view draws those in sight, and of each what is wide enough for it.
-    if (pieces && detail !== 'far, plain') {
+    const bare = detail.endsWith('plain')
+    if (pieces && !bare) {
       const whole = mesh as T.Mesh
       const patches = byFinish(whole).map((one) => patched(one))
       mesh = new T.Group().add(...patches, ...whole.children)
       cut.push({ of: mesh, parts: patches })
     }
-    if (detail !== 'far, plain') mesh.add(skirts(drawn.map((d) => d.building)))
+    if (!bare) mesh.add(skirts(drawn.map((d) => d.building)))
     group.add(mesh)
     return mesh
   }
-  tier('near')
+  // In patches, the blocks next to the Village too are masses until a view comes close or stands on the street: most of the
+  // work of building them is for what cannot be seen from over the island.
+  let beside: T.Object3D | undefined = pieces ? undefined : tier('near'),
+    besidePlain: T.Object3D | undefined
   // Each crown stands where the lidar found it, as tall and as wide. The street's own trees are the survey's.
   const trees = flora(canopy ? grove(canopy) : [])
   group.add(trees.group)
@@ -570,6 +574,11 @@ export function surroundMesh(pieces = false) {
       else plain ??= tier('far, plain')
       if (full) full.visible = close
       if (plain) plain.visible = !close
+      const by = !pieces || close || only === 'street'
+      if (by) beside ??= tier('near')
+      else besidePlain ??= tier('near, plain')
+      if (beside) beside.visible = by
+      if (besidePlain) besidePlain.visible = !by
       let changed = false
       for (const { of, parts } of cut) if (of.visible) for (const p of parts) if ((p.userData.thin as (sharp: number) => boolean)(frame?.sharp ?? Infinity)) changed = true
       return trees.detail(fine, centre, reach, only, frame) || changed

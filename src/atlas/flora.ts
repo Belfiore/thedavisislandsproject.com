@@ -2288,7 +2288,7 @@ export function flora(given: Plant[], ground = 0.5, least = 0) {
   const grows = [1, 1, 1].map((value) => ({ value }))
   const [leafy, leafyPlain, leafyShrub] = grows.map((grow) => foliage(leaves, grow))
   const shadow = foliageShadow(leaves)
-  type Set = { kind: Kind; of: Plant[]; matrices: Float32Array; tints: Float32Array; stands: Float32Array; near?: T.InstancedMesh; far?: T.InstancedMesh; dot?: T.InstancedMesh }
+  type Set = { kind: Kind; of: Plant[]; matrices: Float32Array; tints: Float32Array; stands: Float32Array; near?: T.InstancedMesh; far?: T.InstancedMesh; dot?: T.InstancedMesh; /** Makes `near`, which has to be modelled first: when a plant is first seen that close. */ make: () => T.InstancedMesh }
   const sets: Set[] = []
   /** Which of a kind's single masses are drawn: every one, none, or those a rule picks. */
   type Which = 'all' | 'none' | ((p: Plant) => boolean)
@@ -2340,6 +2340,8 @@ export function flora(given: Plant[], ground = 0.5, least = 0) {
       }
       untrimmed = trim
       trims.push(trim)
+      // One made while the map is open takes the share that holds then.
+      trim()
     }
     // Some plants are only there for the shadow they throw into the view.
     let shown = 0
@@ -2377,13 +2379,19 @@ export function flora(given: Plant[], ground = 0.5, least = 0) {
     for (const [which, { near, far }] of models.entries()) {
       const of = sorted.get(kind + ':' + which)
       if (!of) continue
-      const set: Set = { kind, of, matrices: new Float32Array(of.length * 16), tints: new Float32Array(of.length * 3), stands: new Float32Array(of.length * 4) }
+      const set: Set = {
+        kind,
+        of,
+        matrices: new Float32Array(of.length * 16),
+        tints: new Float32Array(of.length * 3),
+        stands: new Float32Array(of.length * 4),
+        make: () => (set.near ??= mesh(kind, `${kind} ${which} near`, near, of.length, kind === 'shrub' ? leafyShrub : leafy)),
+      }
       of.forEach((p, i) => {
         placing(p, ground).toArray(set.matrices, i * 16)
         tint(p).toArray(set.tints, i * 3)
         set.stands.set(standing(p), i * 4)
       })
-      set.near = mesh(kind, `${kind} ${which} near`, near, of.length, kind === 'shrub' ? leafyShrub : leafy)
       if (far && of.some(measured)) set.far = mesh(kind, `${kind} ${which} far`, far, of.length, kind === 'shrub' ? leafyShrub : leafyPlain)
       sets.push(set)
       first ??= set
@@ -2426,10 +2434,12 @@ export function flora(given: Plant[], ground = 0.5, least = 0) {
    * Gives a mesh the plants to `keep`, nearest first where their `depth` is told. Those that are not `seen` come last, and
    * only cast. Where told which `cast`, those come first, and the rest are only seen.
    */
-  function fill(mesh: T.InstancedMesh | undefined, set: Set, keep: (i: number) => boolean, { depth, seen, cast }: { depth?: (i: number) => number; seen?: (i: number) => boolean; cast?: (i: number) => boolean } = {}) {
-    if (!mesh) return
+  function fill(form: 'near' | 'far', set: Set, keep: (i: number) => boolean, { depth, seen, cast }: { depth?: (i: number) => number; seen?: (i: number) => boolean; cast?: (i: number) => boolean } = {}) {
+    if (form === 'far' && !set.far) return
     let n = 0
     let kept = set.of.map((_, i) => i).filter(keep)
+    if (form === 'near' && !set.near && !kept.length) return
+    const mesh = form === 'near' ? set.make() : set.far!
     const shown = seen ? kept.filter(seen) : kept
     if (shown.length < kept.length) kept = [...shown, ...kept.filter((i) => !seen!(i))]
     const casting = cast && kept.filter(cast)
@@ -2472,7 +2482,7 @@ export function flora(given: Plant[], ground = 0.5, least = 0) {
       x: of((p) => p.x, Float32Array),
       z: of((p) => p.z, Float32Array),
       wide: of(breadth, Float32Array),
-      leaves: of((p) => (!set.near ? Infinity : plainly(p) ? fineFrom(p) : shrubFrom), Float32Array),
+      leaves: of((p) => (plainly(p) ? fineFrom(p) : shrubFrom), Float32Array),
       plain: of((p) => (!plainly(p) ? Infinity : p.kind === 'hedge' ? 0 : p.kind === 'shrub' ? shrubFrom : massFrom), Float32Array),
       below: of((p) => (set.kind === 'shrub' || set.kind === 'hedge' ? none : mass), Uint8Array),
     }
@@ -2511,8 +2521,8 @@ export function flora(given: Plant[], ground = 0.5, least = 0) {
     sets.forEach((set, k) => {
       if (set.dot) set.dot.castShadow = true
       if (set.kind === 'shrub') for (const m of [set.near, set.far]) if (m) m.castShadow = true
-      fill(set.near, set, (i) => forms[k][i] === near)
-      fill(set.far, set, (i) => forms[k][i] === far)
+      fill('near', set, (i) => forms[k][i] === near)
+      fill('far', set, (i) => forms[k][i] === far)
       set.of.forEach((p, i) => forms[k][i] === mass && massed.add(p))
     })
     for (const show of masses) show((p) => massed.has(p))
@@ -2581,14 +2591,14 @@ export function flora(given: Plant[], ground = 0.5, least = 0) {
         }
         const close = (i: number) => on && away(i) < wanted && worth(i) && (!frame || framed(frame, set.of[i].x - centre.x, set.of[i].z - centre.z))
         const turn = ((frame?.bearing ?? 0) * Math.PI) / 180
-        if (set.kind === 'shrub') for (const m of [set.near, set.far]) if (m) m.castShadow = street || (frame?.sharp ?? Infinity) >= shrubShade
         // On the street the shadow map lies close about the eye.
         const about = street ? (i: number) => away(i) < shadeOff : undefined
         // The shade of a clump that small is under a pixel wide.
         if (set.dot) set.dot.castShadow = !street && set.kind !== 'areca'
         const depth = frame && ((i: number) => set.of[i].x * Math.sin(turn) - set.of[i].z * Math.cos(turn))
-        fill(set.near, set, close, { depth, cast: about })
-        fill(set.far, set, (i) => next !== 'dot' && !(next === 'trees' && set.kind === 'shrub') && measured(set.of[i]) && !massed(set.of[i]) && kept(i) && !close(i) && !(street && away(i) > massOff), { depth: fitted ? (i) => (seen(i) ? 0 : 1e6) + depth!(i) : undefined, seen, cast: about })
+        fill('near', set, close, { depth, cast: about })
+        fill('far', set, (i) => next !== 'dot' && !(next === 'trees' && set.kind === 'shrub') && measured(set.of[i]) && !massed(set.of[i]) && kept(i) && !close(i) && !(street && away(i) > massOff), { depth: fitted ? (i) => (seen(i) ? 0 : 1e6) + depth!(i) : undefined, seen, cast: about })
+        if (set.kind === 'shrub') for (const m of [set.near, set.far]) if (m) m.castShadow = street || (frame?.sharp ?? Infinity) >= shrubShade
       }
       for (const show of masses) show(whole ? (fitted || least ? (p) => (!least || extent(p).radius * 2 >= least * radius) && (!fitted || inFrame(fitted, p) || castsIn(fitted, p)) : 'all') : street ? (p) => Math.hypot(p.x - centre.x, p.z - centre.z) > Math.max(massOff, wanted) && Math.hypot(p.x - centre.x, p.z - centre.z) < lostOff : fitted ? (p) => massed(p) && (inFrame(fitted, p) || castsIn(fitted, p)) : 'none', !whole)
       return true
@@ -2601,7 +2611,7 @@ export function flora(given: Plant[], ground = 0.5, least = 0) {
      */
     steady() {
       steady = true
-      for (const set of sets) for (const mesh of [set.near, set.far, set.dot]) if (mesh) mesh.visible = true
+      for (const set of sets) for (const mesh of [set.make(), set.far, set.dot]) if (mesh) mesh.visible = true
     },
     dispose() {
       for (const set of sets)
