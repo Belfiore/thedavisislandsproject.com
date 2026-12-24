@@ -199,6 +199,48 @@
     "source": "county-aerial-2023",
     "date": "2022-12",
     "confidence": "measured"
+   },
+   {
+    "id": "poo--2405--15442",
+    "why": "its outline ran off the square, and it has a white coping all round",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "id": "pav-1834--14202",
+    "why": "a pale piece of lawn in the sun: nothing is paved along that side",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "id": "pav-1919--14240",
+    "why": "a pale piece of lawn in the sun: nothing is paved along that side",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "id": "pav-1415--14023",
+    "why": "a stub of the walk that runs on to the drive, traced whole below",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "id": "pav-5538--6445",
+    "why": "one paving over the bays, the building and the pool deck; the three are traced one by one below",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "id": "poo-5690--6369",
+    "why": "its short ends were rounded: it is a rectangle with soft corners, and steps in one of them",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
    }
   ],
   "cleared": [
@@ -427,6 +469,16 @@
     "source": "county-aerial-2023",
     "date": "2022-12",
     "confidence": "interpreted"
+   },
+   {
+    "id": "relaid--2451--15414",
+    "in": "pav--2451--15414",
+    "color": "#efeadd",
+    "surface": "concrete",
+    "why": "the terrace is paved in a pale cream, nearly white in the sun, and was read in the shadow of the tower",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
    }
   ],
   "paving": [
@@ -1667,6 +1719,270 @@
     "source": "county-aerial-2023",
     "date": "2022-12",
     "confidence": "measured"
+   },
+   {
+    "id": "pav--2482--15643",
+    "ring": [
+     [
+      -82.4605672,
+      27.9360284
+     ],
+     [
+      -82.4605256,
+      27.9363384
+     ],
+     [
+      -82.4605115,
+      27.9363369
+     ],
+     [
+      -82.4605463,
+      27.9360471
+     ],
+     [
+      -82.4604642,
+      27.9360266
+     ],
+     [
+      -82.4604662,
+      27.9360113
+     ],
+     [
+      -82.4605681,
+      27.9360221
+     ]
+    ],
+    "use": "walk",
+    "surface": "concrete",
+    "color": "#d6cfbf",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "id": "pav--2527--15626",
+    "ring": [
+     [
+      -82.4605616,
+      27.936215
+     ],
+     [
+      -82.4605414,
+      27.9362129
+     ],
+     [
+      -82.4605719,
+      27.9359862
+     ],
+     [
+      -82.4605921,
+      27.9359883
+     ]
+    ],
+    "use": "walk",
+    "surface": "concrete",
+    "color": "#d1c9b7",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "id": "pav-5449--6461",
+    "ring": [
+     [
+      -82.4525793,
+      27.9280042
+     ],
+     [
+      -82.4525231,
+      27.9280262
+     ],
+     [
+      -82.4523436,
+      27.9276645
+     ],
+     [
+      -82.4523942,
+      27.9276447
+     ],
+     [
+      -82.4524806,
+      27.927812
+     ]
+    ],
+    "use": "parking",
+    "surface": "concrete",
+    "color": "#cbc1ae",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "id": "pav-5501--6448",
+    "ring": [
+     [
+      -82.4525231,
+      27.9280262
+     ],
+     [
+      -82.4525096,
+      27.9280315
+     ],
+     [
+      -82.4523772,
+      27.9277648
+     ],
+     [
+      -82.4523815,
+      27.9277621
+     ],
+     [
+      -82.4523335,
+      27.9276655
+     ],
+     [
+      -82.4523423,
+      27.9276621
+     ]
+    ],
+    "use": "service",
+    "surface": "brick",
+    "color": "#b08a72",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "id": "pav-5634--6360",
+    "ring": [
+     [
+      -82.4523787,
+      27.9277632
+     ],
+     [
+      -82.4523629,
+      27.9277694
+     ],
+     [
+      -82.4523465,
+      27.9277364
+     ],
+     [
+      -82.4521922,
+      27.9277968
+     ],
+     [
+      -82.4521975,
+      27.9278076
+     ],
+     [
+      -82.4521622,
+      27.9278214
+     ],
+     [
+      -82.4521174,
+      27.9277334
+     ],
+     [
+      -82.4523316,
+      27.9276416
+     ],
+     [
+      -82.452341,
+      27.9276606
+     ],
+     [
+      -82.4523299,
+      27.927665
+     ]
+    ],
+    "use": "pool-deck",
+    "surface": "paver",
+    "color": "#d2b9a0",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "id": "pav-4066--1593",
+    "ring": [
+     [
+      -82.4538631,
+      27.9234641
+     ],
+     [
+      -82.4538508,
+      27.9234591
+     ],
+     [
+      -82.4538757,
+      27.9234112
+     ],
+     [
+      -82.453888,
+      27.9234162
+     ]
+    ],
+    "use": "patio",
+    "surface": "paver",
+    "color": "#75685a",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "interpreted"
+   },
+   {
+    "id": "pav-4164--1554",
+    "ring": [
+     [
+      -82.4537667,
+      27.9234246
+     ],
+     [
+      -82.4537528,
+      27.9234189
+     ],
+     [
+      -82.4537728,
+      27.9233804
+     ],
+     [
+      -82.4537867,
+      27.9233861
+     ]
+    ],
+    "use": "patio",
+    "surface": "paver",
+    "color": "#75685a",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "interpreted"
+   },
+   {
+    "id": "pav-4178--1548",
+    "ring": [
+     [
+      -82.4537517,
+      27.9234185
+     ],
+     [
+      -82.4537395,
+      27.9234135
+     ],
+     [
+      -82.4537595,
+      27.923375
+     ],
+     [
+      -82.4537717,
+      27.92338
+     ]
+    ],
+    "use": "patio",
+    "surface": "paver",
+    "color": "#75685a",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "interpreted"
    }
   ],
   "pools": [
@@ -1741,6 +2057,161 @@
     "deep": "#8fc3c0",
     "area": 94.5,
     "deck": "#d9d0bd",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "id": "poo--2405--15445",
+    "ring": [
+     [
+      -82.4604697,
+      27.9359894
+     ],
+     [
+      -82.4604046,
+      27.9359825
+     ],
+     [
+      -82.4604178,
+      27.9358844
+     ],
+     [
+      -82.4604828,
+      27.9358913
+     ]
+    ],
+    "deep": "#8fc7c6",
+    "area": 70.6,
+    "deck": "#f8f5ee",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "id": "poo-5690--6366",
+    "ring": [
+     [
+      -82.4521905,
+      27.9277812
+     ],
+     [
+      -82.4521868,
+      27.9277819
+     ],
+     [
+      -82.4521831,
+      27.9277814
+     ],
+     [
+      -82.45218,
+      27.9277796
+     ],
+     [
+      -82.4521778,
+      27.9277768
+     ],
+     [
+      -82.4521647,
+      27.9277504
+     ],
+     [
+      -82.4521639,
+      27.9277471
+     ],
+     [
+      -82.4521645,
+      27.9277438
+     ],
+     [
+      -82.4521665,
+      27.927741
+     ],
+     [
+      -82.4521696,
+      27.9277391
+     ],
+     [
+      -82.4522477,
+      27.9277085
+     ],
+     [
+      -82.4522514,
+      27.9277078
+     ],
+     [
+      -82.4522551,
+      27.9277084
+     ],
+     [
+      -82.4522583,
+      27.9277102
+     ],
+     [
+      -82.4522604,
+      27.9277129
+     ],
+     [
+      -82.4522735,
+      27.9277393
+     ],
+     [
+      -82.4522744,
+      27.9277426
+     ],
+     [
+      -82.4522737,
+      27.9277459
+     ],
+     [
+      -82.4522717,
+      27.9277487
+     ],
+     [
+      -82.4522686,
+      27.9277506
+     ]
+    ],
+    "deep": "#79b3ae",
+    "shelf": {
+     "ring": [
+      [
+       -82.4522627,
+       27.9277179
+      ],
+      [
+       -82.4522571,
+       27.9277196
+      ],
+      [
+       -82.4522503,
+       27.9277193
+      ],
+      [
+       -82.4522448,
+       27.9277161
+      ],
+      [
+       -82.4522417,
+       27.927711
+      ],
+      [
+       -82.4522477,
+       27.9277086
+      ],
+      [
+       -82.4522536,
+       27.9277082
+      ],
+      [
+       -82.4522578,
+       27.92771
+      ]
+     ],
+     "color": "#b9d2ca"
+    },
+    "area": 51.7,
+    "deck": "#dcc7ae",
     "source": "county-aerial-2023",
     "date": "2022-12",
     "confidence": "measured"
@@ -2954,6 +3425,2406 @@
     "source": "county-aerial-2023",
     "date": "2022-12",
     "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4565443,
+      27.9345167
+     ],
+     [
+      -82.4564885,
+      27.9345407
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4564865,
+      27.9345391
+     ],
+     [
+      -82.4564321,
+      27.9345625
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4566453,
+      27.9344184
+     ],
+     [
+      -82.4565896,
+      27.9344425
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4563012,
+      27.934483
+     ],
+     [
+      -82.45625,
+      27.9345051
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4565321,
+      27.9344945
+     ],
+     [
+      -82.4564764,
+      27.9345185
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4564744,
+      27.9345169
+     ],
+     [
+      -82.45642,
+      27.9345403
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4566332,
+      27.9343962
+     ],
+     [
+      -82.4565774,
+      27.9344203
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4562891,
+      27.9344608
+     ],
+     [
+      -82.4562379,
+      27.9344829
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.45652,
+      27.9344723
+     ],
+     [
+      -82.4564643,
+      27.9344963
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4564622,
+      27.9344946
+     ],
+     [
+      -82.4564079,
+      27.9345181
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4566211,
+      27.934374
+     ],
+     [
+      -82.4565653,
+      27.9343981
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4562769,
+      27.9344386
+     ],
+     [
+      -82.4562257,
+      27.9344607
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4565079,
+      27.93445
+     ],
+     [
+      -82.4564521,
+      27.9344741
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4564501,
+      27.9344724
+     ],
+     [
+      -82.4563957,
+      27.9344959
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4566089,
+      27.9343518
+     ],
+     [
+      -82.4565532,
+      27.9343759
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4562648,
+      27.9344164
+     ],
+     [
+      -82.4562136,
+      27.9344385
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4564958,
+      27.9344278
+     ],
+     [
+      -82.45644,
+      27.9344519
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.456438,
+      27.9344502
+     ],
+     [
+      -82.4563836,
+      27.9344737
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4565968,
+      27.9343296
+     ],
+     [
+      -82.456541,
+      27.9343537
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4562527,
+      27.9343942
+     ],
+     [
+      -82.4562015,
+      27.9344163
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4564836,
+      27.9344056
+     ],
+     [
+      -82.4564279,
+      27.9344297
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4564258,
+      27.934428
+     ],
+     [
+      -82.4563715,
+      27.9344515
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4565847,
+      27.9343074
+     ],
+     [
+      -82.4565289,
+      27.9343315
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4562405,
+      27.934372
+     ],
+     [
+      -82.4561893,
+      27.9343941
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4564715,
+      27.9343834
+     ],
+     [
+      -82.4564157,
+      27.9344075
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4564137,
+      27.9344058
+     ],
+     [
+      -82.4563593,
+      27.9344293
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4565725,
+      27.9342852
+     ],
+     [
+      -82.4565168,
+      27.9343093
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4562284,
+      27.9343498
+     ],
+     [
+      -82.4561772,
+      27.9343719
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4564594,
+      27.9343612
+     ],
+     [
+      -82.4564036,
+      27.9343853
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4564016,
+      27.9343836
+     ],
+     [
+      -82.4563472,
+      27.9344071
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4565604,
+      27.934263
+     ],
+     [
+      -82.4565047,
+      27.934287
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4562163,
+      27.9343276
+     ],
+     [
+      -82.4561651,
+      27.9343497
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4564472,
+      27.934339
+     ],
+     [
+      -82.4563915,
+      27.9343631
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4563895,
+      27.9343614
+     ],
+     [
+      -82.4563351,
+      27.9343849
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4565483,
+      27.9342408
+     ],
+     [
+      -82.4564925,
+      27.9342648
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4562041,
+      27.9343054
+     ],
+     [
+      -82.456153,
+      27.9343275
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4564351,
+      27.9343168
+     ],
+     [
+      -82.4563793,
+      27.9343409
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4563773,
+      27.9343392
+     ],
+     [
+      -82.4563229,
+      27.9343627
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4565361,
+      27.9342186
+     ],
+     [
+      -82.4564804,
+      27.9342426
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.456192,
+      27.9342832
+     ],
+     [
+      -82.4561408,
+      27.9343053
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.456423,
+      27.9342946
+     ],
+     [
+      -82.4563672,
+      27.9343187
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4563652,
+      27.934317
+     ],
+     [
+      -82.4563108,
+      27.9343405
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.456524,
+      27.9341964
+     ],
+     [
+      -82.4564683,
+      27.9342204
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4561799,
+      27.934261
+     ],
+     [
+      -82.4561287,
+      27.934283
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4564108,
+      27.9342724
+     ],
+     [
+      -82.4563551,
+      27.9342964
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4563531,
+      27.9342948
+     ],
+     [
+      -82.4562987,
+      27.9343183
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4565119,
+      27.9341742
+     ],
+     [
+      -82.4564561,
+      27.9341982
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4561677,
+      27.9342388
+     ],
+     [
+      -82.4561166,
+      27.9342608
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4563987,
+      27.9342502
+     ],
+     [
+      -82.456343,
+      27.9342742
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4563409,
+      27.9342726
+     ],
+     [
+      -82.4562865,
+      27.9342961
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4564998,
+      27.934152
+     ],
+     [
+      -82.456444,
+      27.934176
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4561556,
+      27.9342166
+     ],
+     [
+      -82.4561044,
+      27.9342386
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4563866,
+      27.934228
+     ],
+     [
+      -82.4563308,
+      27.934252
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4563288,
+      27.9342504
+     ],
+     [
+      -82.4562744,
+      27.9342738
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4564876,
+      27.9341298
+     ],
+     [
+      -82.4564319,
+      27.9341538
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4561435,
+      27.9341944
+     ],
+     [
+      -82.4560923,
+      27.9342164
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4563744,
+      27.9342058
+     ],
+     [
+      -82.4563187,
+      27.9342298
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4563167,
+      27.9342282
+     ],
+     [
+      -82.4562623,
+      27.9342516
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4564755,
+      27.9341076
+     ],
+     [
+      -82.4564197,
+      27.9341316
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4561314,
+      27.9341722
+     ],
+     [
+      -82.4560802,
+      27.9341942
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4563623,
+      27.9341836
+     ],
+     [
+      -82.4563066,
+      27.9342076
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4563045,
+      27.934206
+     ],
+     [
+      -82.4562502,
+      27.9342294
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4564634,
+      27.9340854
+     ],
+     [
+      -82.4564076,
+      27.9341094
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4561192,
+      27.93415
+     ],
+     [
+      -82.456068,
+      27.934172
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4563502,
+      27.9341614
+     ],
+     [
+      -82.4562944,
+      27.9341854
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4562924,
+      27.9341838
+     ],
+     [
+      -82.456238,
+      27.9342072
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4564512,
+      27.9340632
+     ],
+     [
+      -82.4563955,
+      27.9340872
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4561071,
+      27.9341278
+     ],
+     [
+      -82.4560559,
+      27.9341498
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4563381,
+      27.9341392
+     ],
+     [
+      -82.4562823,
+      27.9341632
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4562803,
+      27.9341616
+     ],
+     [
+      -82.4562259,
+      27.934185
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4564391,
+      27.934041
+     ],
+     [
+      -82.4563833,
+      27.934065
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.456095,
+      27.9341056
+     ],
+     [
+      -82.4560438,
+      27.9341276
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4563259,
+      27.934117
+     ],
+     [
+      -82.4562702,
+      27.934141
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4562681,
+      27.9341394
+     ],
+     [
+      -82.4562138,
+      27.9341628
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.456427,
+      27.9340188
+     ],
+     [
+      -82.4563712,
+      27.9340428
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4560828,
+      27.9340834
+     ],
+     [
+      -82.4560316,
+      27.9341054
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4563138,
+      27.9340948
+     ],
+     [
+      -82.456258,
+      27.9341188
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.456256,
+      27.9341172
+     ],
+     [
+      -82.4562016,
+      27.9341406
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4564148,
+      27.9339966
+     ],
+     [
+      -82.4563591,
+      27.9340206
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4560707,
+      27.9340612
+     ],
+     [
+      -82.4560195,
+      27.9340832
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4563017,
+      27.9340726
+     ],
+     [
+      -82.4562459,
+      27.9340966
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4562439,
+      27.934095
+     ],
+     [
+      -82.4561895,
+      27.9341184
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4564027,
+      27.9339744
+     ],
+     [
+      -82.456347,
+      27.9339984
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4560586,
+      27.9340389
+     ],
+     [
+      -82.4560074,
+      27.934061
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4562895,
+      27.9340504
+     ],
+     [
+      -82.4562338,
+      27.9340744
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4562318,
+      27.9340728
+     ],
+     [
+      -82.4561774,
+      27.9340962
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4563906,
+      27.9339522
+     ],
+     [
+      -82.4563348,
+      27.9339762
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4562774,
+      27.9340282
+     ],
+     [
+      -82.4562216,
+      27.9340522
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4562196,
+      27.9340506
+     ],
+     [
+      -82.4561652,
+      27.934074
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4563784,
+      27.93393
+     ],
+     [
+      -82.4563227,
+      27.933954
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4562653,
+      27.934006
+     ],
+     [
+      -82.4562095,
+      27.93403
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4562075,
+      27.9340284
+     ],
+     [
+      -82.4561531,
+      27.9340518
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4563663,
+      27.9339078
+     ],
+     [
+      -82.4563106,
+      27.9339318
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4562531,
+      27.9339838
+     ],
+     [
+      -82.4561974,
+      27.9340078
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4561954,
+      27.9340062
+     ],
+     [
+      -82.456141,
+      27.9340296
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.456241,
+      27.9339616
+     ],
+     [
+      -82.4561853,
+      27.9339856
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4561832,
+      27.933984
+     ],
+     [
+      -82.4561289,
+      27.9340074
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4564881,
+      27.9345409
+     ],
+     [
+      -82.4561845,
+      27.9339852
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4563801,
+      27.9346265
+     ],
+     [
+      -82.4563285,
+      27.9346488
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4563699,
+      27.9346079
+     ],
+     [
+      -82.4563183,
+      27.9346301
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4563801,
+      27.9346265
+     ],
+     [
+      -82.4563699,
+      27.9346079
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4563681,
+      27.9346086
+     ],
+     [
+      -82.4563706,
+      27.9346307
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4563585,
+      27.9346128
+     ],
+     [
+      -82.456361,
+      27.9346348
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4563489,
+      27.9346169
+     ],
+     [
+      -82.4563514,
+      27.9346389
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4563393,
+      27.934621
+     ],
+     [
+      -82.4563418,
+      27.9346431
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4563297,
+      27.9346252
+     ],
+     [
+      -82.4563322,
+      27.9346472
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4563535,
+      27.9345778
+     ],
+     [
+      -82.4563019,
+      27.9346001
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4563431,
+      27.9345587
+     ],
+     [
+      -82.4562915,
+      27.934581
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4563535,
+      27.9345778
+     ],
+     [
+      -82.4563431,
+      27.9345587
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4563413,
+      27.9345595
+     ],
+     [
+      -82.4563439,
+      27.9345819
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4563317,
+      27.9345637
+     ],
+     [
+      -82.4563343,
+      27.9345861
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4563221,
+      27.9345678
+     ],
+     [
+      -82.4563247,
+      27.9345902
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4563125,
+      27.9345719
+     ],
+     [
+      -82.4563151,
+      27.9345944
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4563029,
+      27.9345761
+     ],
+     [
+      -82.4563056,
+      27.9345985
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4563258,
+      27.9345271
+     ],
+     [
+      -82.4562742,
+      27.9345493
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4563194,
+      27.9345153
+     ],
+     [
+      -82.4562677,
+      27.9345376
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4563258,
+      27.9345271
+     ],
+     [
+      -82.4563194,
+      27.9345153
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4563176,
+      27.9345161
+     ],
+     [
+      -82.4563162,
+      27.9345312
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.456308,
+      27.9345202
+     ],
+     [
+      -82.4563066,
+      27.9345353
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4562984,
+      27.9345244
+     ],
+     [
+      -82.456297,
+      27.9345395
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4562888,
+      27.9345285
+     ],
+     [
+      -82.4562874,
+      27.9345436
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4562792,
+      27.9345326
+     ],
+     [
+      -82.4562778,
+      27.9345478
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4568409,
+      27.9347744
+     ],
+     [
+      -82.4567836,
+      27.9348182
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4567836,
+      27.9348182
+     ],
+     [
+      -82.4567649,
+      27.9348544
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4567649,
+      27.9348544
+     ],
+     [
+      -82.4567549,
+      27.9348857
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4568561,
+      27.9348
+     ],
+     [
+      -82.4568409,
+      27.9347744
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4568703,
+      27.9347538
+     ],
+     [
+      -82.4568602,
+      27.9347993
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4567831,
+      27.9348174
+     ],
+     [
+      -82.4567979,
+      27.9348301
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4567758,
+      27.9348868
+     ],
+     [
+      -82.4567545,
+      27.9348869
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4568488,
+      27.9346999
+     ],
+     [
+      -82.456814,
+      27.9347479
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.456814,
+      27.9347479
+     ],
+     [
+      -82.4567672,
+      27.9347882
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4567672,
+      27.9347882
+     ],
+     [
+      -82.456756,
+      27.934774
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4568372,
+      27.9347139
+     ],
+     [
+      -82.4568173,
+      27.9347064
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4568261,
+      27.9347307
+     ],
+     [
+      -82.4568057,
+      27.9347224
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4568136,
+      27.9347471
+     ],
+     [
+      -82.4567942,
+      27.9347364
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4525658,
+      27.928006
+     ],
+     [
+      -82.4525167,
+      27.9280065
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4525538,
+      27.9279818
+     ],
+     [
+      -82.4525047,
+      27.9279823
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4525418,
+      27.9279576
+     ],
+     [
+      -82.4524926,
+      27.9279581
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4525298,
+      27.9279334
+     ],
+     [
+      -82.4524806,
+      27.9279339
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4525178,
+      27.9279092
+     ],
+     [
+      -82.4524686,
+      27.9279098
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4525058,
+      27.927885
+     ],
+     [
+      -82.4524566,
+      27.9278856
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4524938,
+      27.9278609
+     ],
+     [
+      -82.4524446,
+      27.9278614
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4524818,
+      27.9278367
+     ],
+     [
+      -82.4524326,
+      27.9278372
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4524697,
+      27.9278125
+     ],
+     [
+      -82.4524206,
+      27.927813
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4524577,
+      27.9277883
+     ],
+     [
+      -82.4524086,
+      27.9277888
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4524457,
+      27.9277641
+     ],
+     [
+      -82.4523966,
+      27.9277646
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4524337,
+      27.9277399
+     ],
+     [
+      -82.4523846,
+      27.9277404
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4524217,
+      27.9277157
+     ],
+     [
+      -82.4523725,
+      27.9277162
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4524097,
+      27.9276915
+     ],
+     [
+      -82.4523605,
+      27.927692
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "line": [
+     [
+      -82.4523977,
+      27.9276673
+     ],
+     [
+      -82.4523485,
+      27.9276678
+     ]
+    ],
+    "color": "#dcdcd4",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
    }
   ],
   "decks": [
@@ -3872,6 +6743,78 @@
     "source": "county-aerial-2023",
     "date": "2022-12",
     "confidence": "measured"
+   },
+   {
+    "id": "mark-1441--13963",
+    "line": [
+     [
+      -82.4566545,
+      27.9345489
+     ],
+     [
+      -82.4564168,
+      27.9346513
+     ]
+    ],
+    "width": 0.16,
+    "color": "yellow",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "id": "mark-1654--14009",
+    "line": [
+     [
+      -82.456324,
+      27.9346497
+     ],
+     [
+      -82.4563146,
+      27.9346327
+     ]
+    ],
+    "width": 0.85,
+    "color": "yellow",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "id": "mark-1681--13955",
+    "line": [
+     [
+      -82.4562973,
+      27.934601
+     ],
+     [
+      -82.4562878,
+      27.9345836
+     ]
+    ],
+    "width": 0.85,
+    "color": "yellow",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "id": "mark-1706--13902",
+    "line": [
+     [
+      -82.4562696,
+      27.9345503
+     ],
+     [
+      -82.4562641,
+      27.9345401
+     ]
+    ],
+    "width": 0.85,
+    "color": "yellow",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
    }
   ],
   "barriers": [
@@ -4047,6 +6990,48 @@
     "source": "county-aerial-2023",
     "date": "2022-12",
     "confidence": "interpreted"
+   },
+   {
+    "id": "bar-4053--1596",
+    "line": [
+     [
+      -82.4538727,
+      27.9234596
+     ],
+     [
+      -82.4538927,
+      27.9234211
+     ]
+    ],
+    "kind": "hedge",
+    "material": "hedge",
+    "height": 1.2,
+    "width": 0.8,
+    "color": "#5f6e42",
+    "source": "usgs-lidar-2025",
+    "date": "2025-01",
+    "confidence": "measured"
+   },
+   {
+    "id": "bar-4157--1521",
+    "line": [
+     [
+      -82.4537843,
+      27.9233757
+     ],
+     [
+      -82.4537695,
+      27.9233696
+     ]
+    ],
+    "kind": "hedge",
+    "material": "hedge",
+    "height": 1.1,
+    "width": 0.9,
+    "color": "#5f6e42",
+    "source": "usgs-lidar-2025",
+    "date": "2025-01",
+    "confidence": "measured"
    }
   ],
   "sidewalks": [
@@ -4169,6 +7154,103 @@
      ]
     ],
     "width": 1.15,
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "id": "walk-1355--14133",
+    "line": [
+     [
+      -82.4565423,
+      27.9346133
+     ],
+     [
+      -82.456643,
+      27.9347986
+     ],
+     [
+      -82.4566841,
+      27.9348471
+     ]
+    ],
+    "width": 1.35,
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "id": "walk-1288--14301",
+    "line": [
+     [
+      -82.4566868,
+      27.9348479
+     ],
+     [
+      -82.4566836,
+      27.9348834
+     ],
+     [
+      -82.4566882,
+      27.9349185
+     ],
+     [
+      -82.4567093,
+      27.9349696
+     ]
+    ],
+    "width": 1.5,
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "id": "walk-1411--14096",
+    "line": [
+     [
+      -82.4565883,
+      27.9347108
+     ],
+     [
+      -82.4565444,
+      27.9347298
+     ]
+    ],
+    "width": 1.4,
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "id": "walk-1461--13985",
+    "line": [
+     [
+      -82.4566824,
+      27.9345484
+     ],
+     [
+      -82.4563497,
+      27.9346918
+     ]
+    ],
+    "width": 1.5,
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "id": "walk-1803--13718",
+    "line": [
+     [
+      -82.4563377,
+      27.9346894
+     ],
+     [
+      -82.455998,
+      27.9340676
+     ]
+    ],
+    "width": 1.5,
     "source": "county-aerial-2023",
     "date": "2022-12",
     "confidence": "measured"
@@ -4654,6 +7736,409 @@
     "source": "county-aerial-2023",
     "date": "2022-12",
     "confidence": "interpreted"
+   },
+   {
+    "ring": [
+     [
+      -82.4565538,
+      27.9344123
+     ],
+     [
+      -82.4565521,
+      27.934413
+     ],
+     [
+      -82.4565459,
+      27.9344016
+     ],
+     [
+      -82.4565429,
+      27.9344029
+     ],
+     [
+      -82.4565425,
+      27.9343935
+     ],
+     [
+      -82.4565506,
+      27.9343996
+     ],
+     [
+      -82.4565475,
+      27.9344009
+     ]
+    ],
+    "turn": "ahead",
+    "color": "white",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "ring": [
+     [
+      -82.4565072,
+      27.9344093
+     ],
+     [
+      -82.4565088,
+      27.9344086
+     ],
+     [
+      -82.456515,
+      27.9344199
+     ],
+     [
+      -82.456518,
+      27.9344186
+     ],
+     [
+      -82.4565184,
+      27.934428
+     ],
+     [
+      -82.4565104,
+      27.9344219
+     ],
+     [
+      -82.4565134,
+      27.9344206
+     ]
+    ],
+    "turn": "ahead",
+    "color": "white",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "ring": [
+     [
+      -82.4563723,
+      27.9344905
+     ],
+     [
+      -82.4563707,
+      27.9344912
+     ],
+     [
+      -82.4563645,
+      27.9344798
+     ],
+     [
+      -82.4563615,
+      27.9344811
+     ],
+     [
+      -82.4563611,
+      27.9344717
+     ],
+     [
+      -82.4563691,
+      27.9344778
+     ],
+     [
+      -82.4563661,
+      27.9344791
+     ]
+    ],
+    "turn": "ahead",
+    "color": "white",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "ring": [
+     [
+      -82.4563258,
+      27.9344875
+     ],
+     [
+      -82.4563274,
+      27.9344868
+     ],
+     [
+      -82.4563336,
+      27.9344981
+     ],
+     [
+      -82.4563366,
+      27.9344968
+     ],
+     [
+      -82.456337,
+      27.9345062
+     ],
+     [
+      -82.4563289,
+      27.9345001
+     ],
+     [
+      -82.456332,
+      27.9344988
+     ]
+    ],
+    "turn": "ahead",
+    "color": "white",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "ring": [
+     [
+      -82.4563599,
+      27.9340575
+     ],
+     [
+      -82.4563583,
+      27.9340582
+     ],
+     [
+      -82.4563521,
+      27.9340468
+     ],
+     [
+      -82.4563491,
+      27.9340481
+     ],
+     [
+      -82.4563487,
+      27.9340388
+     ],
+     [
+      -82.4563567,
+      27.9340448
+     ],
+     [
+      -82.4563537,
+      27.9340461
+     ]
+    ],
+    "turn": "ahead",
+    "color": "white",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "ring": [
+     [
+      -82.4563134,
+      27.9340545
+     ],
+     [
+      -82.456315,
+      27.9340538
+     ],
+     [
+      -82.4563212,
+      27.9340652
+     ],
+     [
+      -82.4563242,
+      27.9340639
+     ],
+     [
+      -82.4563246,
+      27.9340732
+     ],
+     [
+      -82.4563165,
+      27.9340672
+     ],
+     [
+      -82.4563196,
+      27.9340659
+     ]
+    ],
+    "turn": "ahead",
+    "color": "white",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "ring": [
+     [
+      -82.4561785,
+      27.9341357
+     ],
+     [
+      -82.4561769,
+      27.9341364
+     ],
+     [
+      -82.4561707,
+      27.934125
+     ],
+     [
+      -82.4561676,
+      27.9341263
+     ],
+     [
+      -82.4561673,
+      27.934117
+     ],
+     [
+      -82.4561753,
+      27.934123
+     ],
+     [
+      -82.4561723,
+      27.9341243
+     ]
+    ],
+    "turn": "ahead",
+    "color": "white",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "ring": [
+     [
+      -82.4561319,
+      27.9341327
+     ],
+     [
+      -82.4561336,
+      27.934132
+     ],
+     [
+      -82.4561398,
+      27.9341434
+     ],
+     [
+      -82.4561428,
+      27.9341421
+     ],
+     [
+      -82.4561432,
+      27.9341514
+     ],
+     [
+      -82.4561351,
+      27.9341454
+     ],
+     [
+      -82.4561381,
+      27.9341441
+     ]
+    ],
+    "turn": "ahead",
+    "color": "white",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   }
+  ],
+  "areas": [
+   {
+    "name": "The lot south of the slab in the park, its rows of bays north of the middle",
+    "ring": [
+     [
+      -82.4567271,
+      27.9344855
+     ],
+     [
+      -82.4562701,
+      27.9346825
+     ],
+     [
+      -82.4561016,
+      27.934374
+     ],
+     [
+      -82.4565586,
+      27.934177
+     ]
+    ]
+   },
+   {
+    "name": "The same lot south of its middle",
+    "ring": [
+     [
+      -82.4565382,
+      27.9341396
+     ],
+     [
+      -82.4560812,
+      27.9343366
+     ],
+     [
+      -82.4559437,
+      27.934085
+     ],
+     [
+      -82.4564007,
+      27.933888
+     ]
+    ]
+   },
+   {
+    "name": "The east bays between them",
+    "ring": [
+     [
+      -82.4563209,
+      27.9342794
+     ],
+     [
+      -82.4561016,
+      27.934374
+     ],
+     [
+      -82.4560812,
+      27.9343366
+     ],
+     [
+      -82.4563005,
+      27.9342421
+     ]
+    ]
+   },
+   {
+    "name": "The west bays between them",
+    "ring": [
+     [
+      -82.4565586,
+      27.934177
+     ],
+     [
+      -82.4563995,
+      27.9342455
+     ],
+     [
+      -82.4563791,
+      27.9342082
+     ],
+     [
+      -82.4565382,
+      27.9341396
+     ]
+    ]
+   },
+   {
+    "name": "The bays along the drive before that slab",
+    "ring": [
+     [
+      -82.456948,
+      27.9347865
+     ],
+     [
+      -82.4567378,
+      27.9348771
+     ],
+     [
+      -82.4566557,
+      27.9347269
+     ],
+     [
+      -82.456866,
+      27.9346363
+     ]
+    ]
    }
   ]
  },
@@ -6367,7 +9852,7 @@
     ],
     "date": "2025-01",
     "confidence": "measured",
-    "why": "The outline of the City lies one to two meters off the walls the lidar shows from the side, and the measured planes left scraps where the rims of the four flat bays meet the hip roof. The lidar has one hip roof, four flat bays between low walls, and terraces over the ground floor at the north end and between the bays. The walls are placed where their returns stand.",
+    "why": "The outline of the City lies one to two meters off the walls the lidar shows from the side, and the measured planes left scraps where the rims of the four flat bays meet the hip roof. The lidar has one hip roof, four flat bays between low walls, and terraces over the ground floor at the north end and between the bays. The walls are placed where their returns stand. On its street side the photograph shows two flat white skylights in the slope and two short pipes, where the lidar had read chimneys.",
     "instead": [
      [
       -82.4524043,
@@ -6867,6 +10352,68 @@
        27.9278103
       ]
      ]
+    ],
+    "units": [
+     {
+      "at": [
+       -82.452384,
+       27.92787
+      ],
+      "long": 1.15,
+      "wide": 0.95,
+      "turn": 66,
+      "base": 17.6,
+      "top": 17.85,
+      "kind": "dome"
+     },
+     {
+      "at": [
+       -82.4524007,
+       27.9278634
+      ],
+      "long": 0.75,
+      "wide": 0.75,
+      "turn": 66,
+      "base": 16.7,
+      "top": 16.95,
+      "kind": "dome"
+     },
+     {
+      "at": [
+       -82.4524536,
+       27.9279576
+      ],
+      "long": 0.2,
+      "wide": 0.2,
+      "turn": 66,
+      "base": 16.6,
+      "top": 17.3,
+      "kind": "vent"
+     },
+     {
+      "at": [
+       -82.4523437,
+       27.9278034
+      ],
+      "long": 0.2,
+      "wide": 0.2,
+      "turn": 66,
+      "base": 17.9,
+      "top": 18.6,
+      "kind": "vent"
+     },
+     {
+      "at": [
+       -82.4524276,
+       27.9280498
+      ],
+      "long": 0.9,
+      "wide": 0.5,
+      "turn": 154,
+      "base": 15.65,
+      "top": 16.69,
+      "kind": "chimney"
+     }
     ]
    },
    "city-440644": {
@@ -14294,7 +17841,20 @@
       "color": "#77736a"
      }
     ],
-    "units": []
+    "units": [
+     {
+      "at": [
+       -82.4538133,
+       27.9235029
+      ],
+      "long": 1.2,
+      "wide": 0.45,
+      "turn": 115,
+      "base": 6.85,
+      "top": 6.98,
+      "kind": "skylight"
+     }
+    ]
    },
    "city-440612": {
     "source": [
@@ -14725,7 +18285,20 @@
       "color": "#a3a098"
      }
     ],
-    "units": []
+    "units": [
+     {
+      "at": [
+       -82.4536988,
+       27.9234594
+      ],
+      "long": 1.2,
+      "wide": 0.45,
+      "turn": 115,
+      "base": 6.85,
+      "top": 6.98,
+      "kind": "dome"
+     }
+    ]
    },
    "osm-522962782": {
     "source": [
@@ -16639,6 +20212,331 @@
       "base": 11.3,
       "top": 12.3,
       "kind": "plant"
+     }
+    ]
+   },
+   "city-323279": {
+    "source": [
+     "usgs-lidar-2025",
+     "county-aerial-2023"
+    ],
+    "date": "2025-01",
+    "confidence": "measured",
+    "why": "The crown of a tree that stands over its north side was read into the roof, so that its edge ran in a wave and stood higher there, and the outline of the City lies two and a half meters north of the walls. The aerial shows straight edges with one step, and the lidar one level at 5.46 meters.",
+    "instead": [
+     [
+      -82.4540063,
+      27.9252812
+     ],
+     [
+      -82.4540734,
+      27.9253596
+     ],
+     [
+      -82.453924,
+      27.9253785
+     ]
+    ],
+    "faces": [
+     {
+      "ring": [
+       [
+        -82.4541379,
+        27.9253139
+       ],
+       [
+        -82.4540555,
+        27.9253501
+       ],
+       [
+        -82.4540422,
+        27.9253263
+       ],
+       [
+        -82.4538874,
+        27.9253943
+       ],
+       [
+        -82.4538388,
+        27.9253071
+       ],
+       [
+        -82.4540759,
+        27.9252028
+       ]
+      ],
+      "h": [
+       5.46,
+       5.46,
+       5.46,
+       5.46,
+       5.46,
+       5.46
+      ]
+     }
+    ],
+    "walls": [
+     [
+      [
+       -82.4541338,
+       27.9253127
+      ],
+      [
+       -82.4540568,
+       27.9253465
+      ],
+      [
+       -82.4540435,
+       27.9253226
+      ],
+      [
+       -82.4538888,
+       27.9253907
+      ],
+      [
+       -82.4538428,
+       27.9253083
+      ],
+      [
+       -82.4540746,
+       27.9252064
+      ]
+     ]
+    ]
+   },
+   "city-409235": {
+    "source": [
+     "usgs-lidar-2025"
+    ],
+    "date": "2025-01",
+    "confidence": "measured",
+    "why": "The board that stands round the front half of this roof was read as five scraps of roof lying over one another. The lidar has one deck, 0.3 meters higher along the street than at the back, and the board is drawn in src/atlas/street/blocks.ts at the heights it was read at.",
+    "instead": [
+     [
+      -82.4581058,
+      27.9340369
+     ],
+     [
+      -82.4579963,
+      27.9340454
+     ],
+     [
+      -82.4580718,
+      27.9341305
+     ],
+     [
+      -82.4581027,
+      27.9341778
+     ],
+     [
+      -82.4580249,
+      27.9340829
+     ]
+    ],
+    "faces": [
+     {
+      "ring": [
+       [
+        -82.4582439,
+        27.9341236
+       ],
+       [
+        -82.4581248,
+        27.9342084
+       ],
+       [
+        -82.4580857,
+        27.9341651
+       ],
+       [
+        -82.4580953,
+        27.9341583
+       ],
+       [
+        -82.4580535,
+        27.934112
+       ],
+       [
+        -82.4580493,
+        27.934115
+       ],
+       [
+        -82.4580056,
+        27.9340665
+       ],
+       [
+        -82.4580098,
+        27.9340636
+       ],
+       [
+        -82.4579692,
+        27.9340185
+       ],
+       [
+        -82.4579597,
+        27.9340252
+       ],
+       [
+        -82.4579203,
+        27.9339816
+       ],
+       [
+        -82.4580394,
+        27.9338968
+       ]
+      ],
+      "h": [
+       5.49,
+       5.81,
+       5.81,
+       5.79,
+       5.79,
+       5.8,
+       5.8,
+       5.79,
+       5.79,
+       5.81,
+       5.81,
+       5.49
+      ]
+     }
+    ],
+    "walls": [
+     [
+      [
+       -82.458241,
+       27.9341234
+      ],
+      [
+       -82.4581253,
+       27.9342057
+      ],
+      [
+       -82.4580884,
+       27.9341649
+      ],
+      [
+       -82.4581003,
+       27.9341564
+      ],
+      [
+       -82.4580578,
+       27.9341092
+      ],
+      [
+       -82.458053,
+       27.9341126
+      ],
+      [
+       -82.4580105,
+       27.9340654
+      ],
+      [
+       -82.4580152,
+       27.934062
+      ],
+      [
+       -82.4579727,
+       27.9340148
+      ],
+      [
+       -82.4579608,
+       27.9340233
+      ],
+      [
+       -82.457924,
+       27.9339824
+      ],
+      [
+       -82.4580397,
+       27.9339001
+      ]
+     ]
+    ],
+    "units": [
+     {
+      "at": [
+       -82.4581626,
+       27.9341515
+      ],
+      "long": 1.7,
+      "wide": 1.0,
+      "turn": 52,
+      "base": 5.66,
+      "top": 6.69,
+      "kind": "plant"
+     },
+     {
+      "at": [
+       -82.4581076,
+       27.9340888
+      ],
+      "long": 1.7,
+      "wide": 0.9,
+      "turn": 52,
+      "base": 5.66,
+      "top": 6.81,
+      "kind": "plant"
+     },
+     {
+      "at": [
+       -82.4580796,
+       27.9340568
+      ],
+      "long": 1.7,
+      "wide": 0.9,
+      "turn": 52,
+      "base": 5.66,
+      "top": 6.73,
+      "kind": "plant"
+     },
+     {
+      "at": [
+       -82.4580421,
+       27.9340153
+      ],
+      "long": 1.8,
+      "wide": 0.9,
+      "turn": 52,
+      "base": 5.66,
+      "top": 6.74,
+      "kind": "plant"
+     },
+     {
+      "at": [
+       -82.4580219,
+       27.9339933
+      ],
+      "long": 1.7,
+      "wide": 0.9,
+      "turn": 52,
+      "base": 5.66,
+      "top": 6.73,
+      "kind": "plant"
+     },
+     {
+      "at": [
+       -82.4579963,
+       27.9339641
+      ],
+      "long": 1.7,
+      "wide": 0.7,
+      "turn": 52,
+      "base": 5.66,
+      "top": 6.8,
+      "kind": "plant"
+     },
+     {
+      "at": [
+       -82.4579877,
+       27.9339562
+      ],
+      "long": 0.5,
+      "wide": 0.4,
+      "turn": 142,
+      "base": 5.66,
+      "top": 6.0,
+      "kind": "vent"
      }
     ]
    }
