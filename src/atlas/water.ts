@@ -232,10 +232,11 @@ export const tones = {
 }
 
 /**
- * Today's bay as it looks from the air (the aerials of 2023 to 2025): dark green-blue where it is deep, olive
- * over the shallows, and nowhere turquoise. As shown on the screen. Earlier years keep the colours above.
+ * Today's bay as it looks from the air (the aerials of 2021 to 2023): blue-green out in the open, dark olive along the island's
+ * own walls, near black over the dredged channels, amber on the banks, and nowhere turquoise. As shown on the screen. Earlier
+ * years keep the colours above.
  */
-export const seen = { shallow: '#83793a', coast: '#26515a', deep: '#22495a', channel: '#0b1f2a' }
+export const seen = { shallow: '#83793a', coast: '#28433d', deep: '#1f4d58', channel: '#0b1f1d' }
 
 /**
  * Where the bottom of the bay shows through and where the water is dark, as two winters of aerials show it
@@ -350,10 +351,10 @@ void main() {
     body = mix(shore * stain[1], deep * stain[2], smoothstep(0.0, 0.35, offshore));
     body = mix(body, deep * stain[3], bottom.y * 0.82);
     // The banks are amber sand, with dark grass along their outer edge and in patches.
-    float bank = smoothstep(0.14, 0.72, bottom.x + ((b.z - 0.42) * 0.3 + (c.z - 0.42) * 0.36) * smoothstep(0.0, 0.1, bottom.x));
+    float bank = smoothstep(0.1, 0.86, bottom.x + ((b.z - 0.42) * 0.16 + (c.z - 0.42) * 0.18) * smoothstep(0.0, 0.1, bottom.x));
     float grass = bank * smoothstep(0.42, 0.6, b.z * 0.5 + c.z * 0.5) * (1.0 - smoothstep(0.55, 0.95, bottom.x)) + bank * 0.25 * smoothstep(0.5, 0.7, b.z);
     body = mix(body, shallow * stain[0] * (0.78 + 0.4 * c.z), bank * 0.88);
-    body = mix(body, shallow * stain[0] * vec3(0.3, 0.42, 0.5), grass * 0.6);
+    body = mix(body, shallow * stain[0] * vec3(0.3, 0.42, 0.5), grass * 0.4);
     // The wind comes down in patches: ruffled water is a little darker and sparkles, the slicks between are pale and smooth.
     gust = smoothstep(0.3, 0.62, d.z * 0.55 + c.z * 0.45);
     body *= mix(1.07, 0.94, gust);
@@ -392,8 +393,13 @@ void main() {
   // Against the seawall: a pale wash where the bottom shows, and a thin bright line at the wall.
   float near = 1.0 - smoothstep(0.0, 0.035, offshore);
   colour = mix(colour, shallow * stain[0] * mix(1.12, 0.92, today), near * mix(0.3, 0.22, today));
-  float foamBand = today > 0.5 ? 0.008 : 0.0035;
-  colour = mix(colour, foam, (1.0 - smoothstep(0.0, foamBand, offshore)) * (0.26 + 0.2 * a.z) * coast * mix(1.0, 0.72, today));
+  if (today > 0.5) {
+    // Today a broken line a hand or two wide, where the chop slaps the wall, and next to nothing of it in the quiet of a canal.
+    float lap = 1.0 - smoothstep(0.0, (0.35 + 0.9 * a.z) / ${reach.toFixed(1)}, offshore);
+    colour = mix(colour, foam, lap * smoothstep(0.34, 0.62, a.z * 0.6 + b.z * 0.4) * (0.12 + 0.3 * gust) * coast);
+  } else {
+    colour = mix(colour, foam, (1.0 - smoothstep(0.0, 0.0035, offshore)) * (0.26 + 0.2 * a.z) * coast);
+  }
   gl_FragColor = vec4(colour, 1.0);
   #include <colorspace_fragment>
   #include <fog_fragment>

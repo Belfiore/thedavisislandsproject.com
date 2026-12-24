@@ -1,7 +1,7 @@
 // What was drawn by hand, for the compile steps. Three files hold the first of it (grounds-by-hand-2026.json,
 // roofs-by-hand-2026.json, looks-by-hand-2026.json). Every place finished since has a file of its own in
 // data/scene/places/, with up to three parts in the same formats: `grounds`, `roofs` and `looks`. They are read
-// as one here. No two may speak of the same building in the same part: neither would then be the one that counts.
+// as one here. A place may also put right a tree of the street survey (`surveyed`, scripts/compile-streetscape.mjs). No two may speak of the same building in the same part: neither would then be the one that counts.
 import assert from 'node:assert/strict'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 
@@ -17,7 +17,7 @@ export function byHand(part, folder = 'data/scene/') {
     const place = read(folder + 'places/' + file)
     assert.equal(place.period, 'present', `${file} is of the present day`)
     assert.ok(place.name && place.note && place.sources, `${file} says what it is, how it was made and from what`)
-    for (const key of Object.keys(place)) assert.ok(['period', 'built', 'name', 'note', 'sources', ...parts].includes(key), `${file}: unknown part ${key}`)
+    for (const key of Object.keys(place)) assert.ok(['period', 'built', 'name', 'note', 'sources', 'surveyed', ...parts].includes(key), `${file}: unknown part ${key}`)
     if (!place[part]) continue
     any = true
     all.sources = { ...place.sources, ...all.sources }

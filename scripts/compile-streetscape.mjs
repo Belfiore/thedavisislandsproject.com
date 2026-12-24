@@ -80,6 +80,14 @@ const trees = table('village-trees-2026.csv').map((r) => ({
   sources: refs(r.source_refs),
 }))
 for (const t of trees) assert.ok(t.at && ((t.height && t.crown) || t.heightRange), 'Tree without a place or size: ' + t.id)
+// What a photograph shows a tree of the survey to be, where its shape in the lidar said something else.
+const seenAs = 'data/scene/places/village.json'
+for (const row of (existsSync(seenAs) && JSON.parse(readFileSync(seenAs, 'utf8')).surveyed) || []) {
+  const t = trees.find((t) => t.id === row.id)
+  if (!t) continue
+  assert.ok(row.why && row.source && row.date && row.confidence, `${row.id}: no provenance`)
+  Object.assign(t, { kind: row.kind, species: row.species, speciesEvidence: 'interpretation', crown: row.crown ?? t.crown })
+}
 
 // ── Street lights ──────────────────────────────────────────────────────────
 const lights = table('village-streetlights-2026.csv').map((r) => {

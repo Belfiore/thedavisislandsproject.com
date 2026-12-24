@@ -43,5 +43,8 @@
     "confidence": "estimated"
    }
   ]
- }
+ },
+  "surveyed": [
+    {"id": "tre-6203", "kind": "palm", "species": "date palm (Phoenix), by the photograph", "crown": 6.4, "why": "a single palm of long gray-green feather leaves round one middle, 6.4 m across, on the corner bed. The lidar's crown there runs on into the oak beside it and was taken for a broadleaf tree", "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"}
+  ]
 }

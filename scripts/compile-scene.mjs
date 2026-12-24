@@ -547,11 +547,14 @@ const onStreet = ([x, z]) => {
   const [station, offset] = [e * sin + s * cos, e * cos - s * sin]
   return Math.abs(offset) < 18 && station > -8 && station < long + 8
 }
+// Where that survey has no tree and the lidar saw a good crown, the lidar's stands: five oaks of the parking lots along the street.
+const walked = existsSync(new URL('../src/content/streetscape.generated.json', import.meta.url)) ? JSON.parse(readFileSync(new URL('../src/content/streetscape.generated.json', import.meta.url), 'utf8')).trees.map((t) => metres(t.at)) : []
+const missed = ([x, z, tall, wide]) => tall >= 60 && wide >= 20 && !walked.some(([e, s]) => Math.hypot(e - x / 10, s - z / 10) < Math.max(2, wide * 0.08))
 // The trees around the Village come with the first page, and the rest of the island's with its buildings.
 const around = (built?.scope?.corners ?? []).map(metres)
 const near = (row) => around.length > 2 && inside([row[0] / 10, row[1] / 10], around)
 const canopy = grown
-  ? { source: 'usgs-lidar-2025', date: '2025', confidence: 'measured', kinds: species, greens, trees: plants.filter((row) => near(row) && !onStreet(row)) }
+  ? { source: 'usgs-lidar-2025', date: '2025', confidence: 'measured', kinds: species, greens, trees: plants.filter((row) => near(row) && (!onStreet(row) || missed(row))) }
   : crowns
     ? { source: 'usgs-lidar-2025', date: '2025', confidence: 'estimated', kinds: ['oak'], greens: [], trees: crowns.trees.map((t) => [...metres(lonLat(t.at, t.id)), t.height, t.radius, 0].map((n) => Math.round(n * 10)).concat(-1, -1)) }
     : null

@@ -116,7 +116,8 @@ def main():
         import warnings
 
         warnings.simplefilter('ignore')
-        shoal = np.nanmean([r[0] for r in readings], axis=0) * 0.5 + np.nanmax([r[0] for r in readings], axis=0) * 0.5
+        # A bank lies there on both flights. What shows on one alone is mud behind a boat, or a cloud.
+        shoal = np.nanmean([r[0] for r in readings], axis=0) * 0.25 + np.nanmin([r[0] for r in readings], axis=0) * 0.75
         gloom = np.nanmean([r[1] for r in readings], axis=0)
         apart = np.nanmean(np.abs(readings[0][0] - readings[1][0]) > 0.5)
     shoal, gloom = settle(shoal, 0.9), settle(gloom, 1.0)

@@ -10,7 +10,7 @@ import type { Face, Model } from '../src/atlas/street/parts'
 import { crownOf, box, inScope, inset, levels as steps, mass, outline, replaced, smooth, surroundings, type XY } from '../src/atlas/street/surround'
 import { Tools } from '../src/atlas/street/parts'
 import { exchange } from '../src/atlas/street/exchange'
-import { surveyed } from '../src/content/streetscape'
+import { survey, surveyed } from '../src/content/streetscape'
 import { partyWalls, present, unitsOf } from '../src/content/village'
 import {
   canopy,
@@ -225,14 +225,21 @@ test('the pool landmark keeps its own model, and its buildings are not drawn a s
   assert.equal(around.length, sceneBuildings.length - 18 - pool.length)
 })
 
-test('no tree crown from the lidar stands on the boulevard, where the street survey rules', () => {
-  // Whole decimetres of the scene's own frame. The street's trees between the shopfronts are the survey's.
+test('a tree from the lidar stands on the boulevard only where the street survey has none', () => {
+  // Whole decimetres of the scene's own frame. The street's trees between the shopfronts are the survey's. It left out five oaks of the
+  // parking lots, which the lidar and the photograph both show.
+  let missed = 0
   for (const [east, south, height, radius] of canopy!.trees) {
     const [s, d] = street(east / 10, south / 10)
-    assert.ok(!(Math.abs(d) < 18 && s >= -8 && s <= length + 8), `crown at ${s.toFixed(0)}, ${d.toFixed(0)}`)
+    if (Math.abs(d) < 18 && s >= -8 && s <= length + 8) {
+      missed++
+      const near = Math.min(...survey.trees.map((t) => Math.hypot(...local(t.at).map((v, i) => v - [east, south][i] / 10))))
+      assert.ok(height >= 60 && near >= Math.max(2, radius * 0.08), `crown at ${s.toFixed(0)}, ${d.toFixed(0)}, ${near.toFixed(1)} m from the survey's`)
+    }
     // The smallest are the clipped beds, from 0.3 m up, and hedges a person can look over.
     assert.ok(height >= 3 && height < 350 && radius >= 2 && radius <= 160, `a crown ${height / 10} m tall and ${radius / 10} m in radius`)
   }
+  assert.equal(missed, 5)
 })
 
 test('mapped blocks give way to the scene data: inside the covered area to this file, beyond it to the island file', () => {
