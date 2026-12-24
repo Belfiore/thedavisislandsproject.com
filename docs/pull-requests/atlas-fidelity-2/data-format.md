@@ -184,7 +184,7 @@ photograph (`2022-12`), and `2026-12` for what was copied from OpenStreetMap. A 
 `grounds-2026.json`: `compile-grounds.mjs` leaves out every row of paving, every pool, painted line and outline of artificial
 grass whose middle lies in an area. A lot that reaches over the edge of an area is traced whole or not at all.
 `paving`, `pools` and `stalls` are as in that file. `joints` may also be a list of strips, where a drive has two kinds.
-`beds`: `{"id", "ring", "holes", "cover": "mulch|groundcover|rock|sand", "color", "plants": "low|mixed|tall|none", "area", ...}`,
+`beds`: `{"id", "ring", "holes", "cover": "mulch|groundcover|rock|sand", "color", "plants": "low|mixed|tall|grasses|sparse|none", "area", ...}`,
 the planted and mulched places round the houses. They lie on no paving, pool, street, sidewalk or house.
 
 - Outlines were drawn over the County aerial at 8 cm a pixel, and curves have a point every third of a metre or so. They
@@ -193,15 +193,24 @@ the planted and mulched places round the houses. They lie on no paving, pool, st
   surface in the sun, and mulch and ground cover are judged throughout.
 - `estimated` marks what lies under crowns or in deep shade, and paving that shows only in gaps.
 - `plants` is about how high a bed is grown. The single shrubs are not in the file: `scripts/bedded.mjs` sets them as dressing,
-  0.9 to 1.7 m wide and 0.4 to 1.7 m high, a few of one kind and then a few of the next, so that they touch and the mulch shows
-  as a rim. In the compiled file a shrub has five figures: east, south, height, radius and kind (0 to 5).
+  0.9 to 1.7 m wide and 0.4 to 1.7 m high, most of a bed of one kind and a few plants of a second together in it, so that they touch
+  and the mulch shows as a rim. `grasses` is a bed of loose olive grass, `sparse` one of small plants with the mulch open between them.
+  In the compiled file a shrub has five figures: east, south, height, radius and kind (0 to 5, and 6 for those two).
+- A bed may lie on an earlier one: a worn patch, a strip of bare sand, the track of a machine in a field. It is drawn a hair over the
+  other and shades over into it. The field itself is a bed of `groundcover` with `plants` `none`.
+- Where the lidar of 2025 finds a lot cleared that was built on in the photograph, nothing shows its ground in color. The places of
+  its bare patches are those where the light that came back to the lidar was weak, their colors a guess, and all of it is `interpreted`.
+- `pools` may have a `shelf`: `{"ring", "color"}`, the shallow ledge along the side, where its edge is as plain to see as the pool's own.
 - The court of Villa de Leon and the medallion before its gate are not here. They are drawn with the building.
 
 - `decks`: the bays painted on the roof of a parking deck, `{"id", "building", "color", "bays": [{"row", "line", "up"}]}`. `up` is the
   height of a line's two ends above the ground beside the building, read off the roof the lidar has there. The cars on the
   deck are dressing, as in the drives.
 - `misread`: rows of the other files that are left out, each with `why`: what the building's own model already draws, and what the
-  photographs show to be something else. `plants` corrects the kind (`kind`) or the color (`tone`) of a single tree.
+  photographs show to be something else. `plants` corrects the kind (`kind`) or the color (`tone`) of a single tree. `kind` is the form it
+  is drawn with, so a plant that has none of its own has the nearest, and `why` says what it is.
+- `relaid`: `{"id", "in", "color", "surface", "why"}`, the tone and the covering of the piece of the script's paving that `in` names, read
+  again by eye. Its outline stays.
 
 Some rows set right what the scripts read of the streets and what stands beside them. They hold wherever they lie, inside the
 areas or not, and each has `source`, `date` and `confidence`:
@@ -216,18 +225,33 @@ areas or not, and each has `source`, `date` and `confidence`:
 - `paving` with `"over": true` lies on a carriageway: the refuge of a crossing, the paved tip of an island. It is drawn above the
   street, so it must not reach under the medallion before the Villa.
 - `islands`: `{"id", "in", "ring"}`, a planted place cut out of the piece of the script's paving that `in` names.
-- `barriers`: rows as in `barriers-2026.json`. The material `brick` is a low plain wall without piers.
+- `barriers`: rows as in `barriers-2026.json`. The material `brick` is a low plain wall without piers. `leaves` is the green of a hedge,
+  where it is darker or paler than most.
 - `pillars`: `{"id", "at", "height", "width", "turn", "color"}`, a square pillar that stands by itself. `turn` is the bearing of a side.
 - `gateways`: `{"id", "ring", "height", "color"}`, a small flat roof on four posts over a gate. `height` is that of its top.
 - `cars`: `{"id", "at", "bearing", "body": "saloon|tall|pickup", "paint"}`, the cars that stood in two lots when the photograph was taken.
   `paint` is a place from 0 to 99 in the list of paints in `src/atlas/cars.ts`.
 - `grown`: trees as in `trees-2026.json`, with `why`: what stands in the lidar and was not told apart there. `compile-scene.mjs` adds them.
+  `trunk` is where the foot stands, when that is not under the middle of the crown. An old oak with an open crown is two rows or more:
+  the tree, and the far ends of its limbs.
 - `moved`: `{"id", "from", "to", "why"}`, a pole or lamp that stands elsewhere than its row says, with the ends of its lines.
 
 Some things are done by rule over the whole island. A pole or a lamp whose place lies in a carriageway is stood at the nearest
 place behind the curb, and its arm still points over the street. A drive, a walk or a terrace that ends at a house is drawn out
 1.1 m under the edge of its roof, for the wall stands up to 0.8 m inside that. A pool cage stands on paving of the kind that most of
-it covers.
+it covers, and a side of it that ends less than 2 m from its house is drawn on to the wall.
+
+Some of what the map draws on the ground is dressing, made by rule in `src/atlas/yards.ts` and `compile-grounds.mjs`, and is in no data file:
+
+- **Slab joints.** Concrete whose joints nobody traced has them every 3 to 4.5 m on drives and lots and every 1.5 m on sidewalks, square
+  to its own longest side. They are a picture laid over the sheet, so they cost no triangle and fade with distance. Where one of
+  these joints lies is not known.
+- **The sidewalk over a drive.** A drive of concrete is drawn over the sidewalk that crosses it, and only the joint on either side of the
+  walk shows: `x` in the compiled file. The two are one slab there, as on the ground.
+- **Curbs.** A curb is a line a hand wide, near the tone of its street, with a soft edge of sand and fallen leaves on the street beside it.
+  In the compiled file each curb runs with its street on its right, and `beside` says which street that is.
+- **Where two streets meet** each shades over into the other at the corners they share.
+- **Cages.** The beams run both ways at even steps of about 2.5 m, along the cage's longer side and across it. Their places are not measured.
 
 Two things are left out by rule and not by name, because the lidar saw one thing twice. What it read as a boathouse, a lift or a
 pile under a roof of `outbuildings-2026.json` is that roof. A hedge, a wall or a wooden fence as tall as an eave that runs

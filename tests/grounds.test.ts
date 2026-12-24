@@ -162,8 +162,8 @@ test('the bay has its own colours today, and an earlier year the ones it always 
 })
 
 // ---- The two places traced by hand (data/scene/grounds-by-hand-2026.json).
-const kinds = ['paving', 'pools', 'beds', 'stalls', 'gutters', 'cleared', 'kerbs', 'sidewalks', 'paint', 'tones', 'islands', 'barriers', 'pillars', 'gateways', 'cars', 'grown', 'moved'] as const
-type Traced = Row & { ring: [number, number][]; line?: [number, number][]; cover?: string; plants?: string; joints?: unknown; at?: [number, number]; of?: string[]; why?: string; height?: number }
+const kinds = ['paving', 'pools', 'beds', 'stalls', 'gutters', 'cleared', 'kerbs', 'sidewalks', 'paint', 'tones', 'islands', 'barriers', 'pillars', 'gateways', 'cars', 'grown', 'moved', 'relaid'] as const
+type Traced = Row & { ring: [number, number][]; line?: [number, number][]; cover?: string; plants?: string; joints?: unknown; at?: [number, number]; of?: string[]; in?: string; surface?: string; color?: string; why?: string; height?: number }
 const byHand = file('grounds-by-hand') as { areas: { name: string; ring: [number, number][] }[] } & Record<(typeof kinds)[number], Traced[]>
 /** Scene decimetres. */
 const flat = (ring: [number, number][]) => ring.flatMap(([lon, lat]) => [(lon + 82.458) * 984325.7, (27.922 - lat) * 1108181.8])
@@ -235,12 +235,15 @@ test('a traced bed lies on no paving, pool, street, walk or house, and its shrub
   const { strips, shrubs } = grounds.planting!
   let stood = 0
   const near: number[][] = []
+  // Loose grass and small plants set apart stand only in the beds that were seen to have them.
+  const loose = byHand.beds.filter((row) => ['grasses', 'sparse'].includes(row.plants!)).map((row) => flat(row.ring))
   for (let i = 0; i < shrubs.length; i += 5) {
     const [x, z, tall, wide, kind] = shrubs.slice(i, i + 5)
     if (!byHand.areas.some((a) => holds(flat(a.ring), x, z))) continue
     stood++
     near.push([x, z, wide])
-    assert.ok(tall >= 4 && tall <= 17 && wide >= 3 && wide <= 9 && kind >= 0 && kind < 6, `a shrub ${tall} high and ${wide} wide of kind ${kind}`)
+    assert.ok(tall >= 4 && tall <= 17 && wide >= 3 && wide <= 9 && kind >= 0 && kind < 7, `a shrub ${tall} high and ${wide} wide of kind ${kind}`)
+    assert.equal(kind === 6, loose.some((r) => holds(r, x, z)), `a shrub of kind ${kind} at ${x / 10}, ${z / 10}`)
     assert.ok(!on(pools, x, z) && !on(roads, x, z), `a shrub in a pool or a street at ${x / 10}, ${z / 10}`)
   }
   assert.ok(stood > 1200 && stood < 3500, `${stood} shrubs in the two places`)
@@ -335,6 +338,83 @@ test('the joints of a drive lie in it, and a dark strip stays dark between white
   assert.ok(lightness(jointTone('concrete', '#ebe6d6', '#4a4a44')) < lightness(laidAs('concrete', '#ebe6d6')) * 0.45)
   assert.ok(lightness(jointTone('concrete', '#e9e1cb', '#b6b09f')) > lightness(laidAs('concrete', '#e9e1cb')) * 0.65)
 })
+
+test('concrete whose joints nobody traced has them as a picture, along its own sides, and at no cost in triangles', () => {
+  const yard = yards(grounds)
+  const sheets = yard.group.children.filter((c): c is T.Mesh => c instanceof T.Mesh && !!(c.material as T.Material).userData.atlasFlat)
+  const slabs = (sheets[0].material as T.MeshLambertMaterial).map!
+  assert.ok(sheets.length > 10 && slabs.generateMipmaps, 'far off the joints fade by themselves')
+  // The metres across from one joint to the next, of every edge of a triangle that has slabs at all.
+  const [concrete, other] = [stuffs.indexOf('concrete'), [0, 0]]
+  let jointed = 0
+  for (const { geometry } of sheets) {
+    const { uv, stuff } = geometry.attributes
+    assert.ok(uv, 'a flat sheet without places on the slabs')
+    for (let i = 0; i < uv.count; i += 3) {
+      const same = [1, 2].every((k) => uv.getX(i) === uv.getX(i + k) && uv.getY(i) === uv.getY(i + k))
+      if (same) continue
+      if (stuff.getX(i) === concrete) jointed++
+      else other[0]++
+    }
+  }
+  assert.ok(jointed > 4000, `${jointed} triangles of concrete in slabs`)
+  assert.equal(other[0], 0, 'joints on something that is not concrete')
+  yard.dispose()
+})
+
+test('a sidewalk that runs on over a drive leaves two joints on it, and every curb knows its street, on its right', () => {
+  const crossed = grounds.paving.filter((p) => p.x)
+  assert.ok(crossed.length > 900, `${crossed.length} drives with a sidewalk over them`)
+  for (const { r, s, u, x } of crossed) {
+    assert.ok(s === 'concrete' && ['driveway', 'service', 'parking'].includes(u), `${u} of ${s}`)
+    for (const line of x!) assert.ok(line.length >= 4 && Math.hypot(line[0] - line.at(-2)!, line[1] - line.at(-1)!) > 9, 'a joint too short to see')
+    assert.ok(r.length >= 6)
+  }
+  assert.equal(grounds.beside!.length, grounds.kerbs.length)
+  let right = 0
+  grounds.kerbs.forEach((p, n) => {
+    const street = grounds.roads[grounds.beside![n]]
+    const i = Math.floor(p.length / 4) * 2 - (p.length % 4 ? 0 : 2)
+    const [dx, dz] = [p[i + 2] - p[i], p[i + 3] - p[i + 1]]
+    const long = Math.hypot(dx, dz) || 1
+    if (street && holds(street.r, (p[i] + p[i + 2]) / 2 - (dz / long) * 6, (p[i + 1] + p[i + 3]) / 2 + (dx / long) * 6)) right++
+  })
+  assert.ok(right > grounds.kerbs.length * 0.94, `${right} of ${grounds.kerbs.length} curbs have the street on their right`)
+})
+
+test('a piece of paving read again keeps its outline and takes the tone and the covering that were seen', () => {
+  const script = file('grounds').paving as Traced[]
+  assert.ok(byHand.relaid.length > 0)
+  for (const row of byHand.relaid) {
+    const was = script.find((p) => p.id === row.in)
+    assert.ok(was && row.why, `${row.id}: no such paving, or no reason`)
+    const [x, z] = middleOf(flat(was!.ring))
+    assert.ok(grounds.paving.some((p) => p.c === row.color && p.s === row.surface && Math.hypot(...([x, z].map((v, k) => v - middleOf(p.r)[k]) as [number, number])) < 40), `${row.id} is not laid`)
+  }
+})
+
+test('a worn patch lies a hair over the field it is worn into and shades over into it', () => {
+  const worn = grounds.beds!.filter((b) => b.o)
+  assert.ok(worn.length >= 10, `${worn.length} worn patches`)
+  for (const { n, r } of worn) assert.ok(n! >= 1 && n! <= 3 && grounds.beds!.some((b) => b.r !== r && holds(b.r, ...middleOf(r))))
+  // No sheet of a bed reaches up to the next covering over it.
+  assert.ok(0.54 + 3 * 0.0012 < 0.5445)
+})
+
+test('a shelf in a pool lies in it and is paler, and a cage is a grid of even panels that leans on its house', () => {
+  const shelved = grounds.pools.filter((p) => p.s)
+  assert.equal(shelved.length, 1)
+  for (const { r, c, s } of shelved) {
+    assert.ok(holds(r, ...middleOf(s!.r)) && lightness(s!.c) > lightness(c) + 50)
+    for (let i = 0; i < s!.r.length; i += 2) assert.ok(holds(inwardOf(r, -0.5), s!.r[i], s!.r[i + 1]), 'a shelf that runs out of its pool')
+  }
+  const houses = ['scene', 'island'].flatMap((name) => (JSON.parse(readFileSync(`src/content/${name}.generated.json`, 'utf8')).buildings as { ring: [number, number][] }[]).map((b) => flat(b.ring)))
+  const caged = grounds.pools.filter((p) => p.g)
+  const leaning = caged.filter(({ g }) => houses.some((h) => Math.abs(h[0] - g!.r[0]) < 600 && Math.abs(h[1] - g!.r[1]) < 600 && g!.r.some((_, i) => i % 2 === 0 && holds(h, g!.r[i], g!.r[i + 1]))))
+  assert.ok(leaning.length > caged.length * 0.5, `${leaning.length} of ${caged.length} cages reach their house`)
+})
+/** An outline in decimetres moved in by so many. */
+const inwardOf = (r: number[], by: number) => inward(Array.from({ length: r.length / 2 }, (_, i): [number, number] => [r[i * 2], r[i * 2 + 1]]), by).flat()
 
 test('an arrow on a lane is one whole shape the size of a real one, and lies on the street', () => {
   const arrows = grounds.arrows ?? []

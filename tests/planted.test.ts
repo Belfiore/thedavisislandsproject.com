@@ -3,6 +3,8 @@ import assert from 'node:assert/strict'
 // @ts-expect-error: a plain ES module without types
 import { planted } from '../scripts/planted.mjs'
 // @ts-expect-error: a plain ES module without types
+import { bedded } from '../scripts/bedded.mjs'
+// @ts-expect-error: a plain ES module without types
 import { inside } from '../scripts/parked.mjs'
 import { grounds } from '../src/content/grounds'
 
@@ -53,6 +55,19 @@ test('shrubs along a wall stand in runs of one kind and touch', () => {
   assert.ok(pairs.filter(([a, b]) => b[0] - a[0] <= a[3] + b[3] + 1).length > pairs.length * 0.8, 'most of them touch')
   assert.ok(pairs.filter(([a, b]) => a[4] === b[4]).length > pairs.length * 0.6, 'the next is mostly of the same kind')
   assert.ok(new Set(front.map((s) => s[4])).size > 1, 'and there is more than one kind')
+})
+
+test('a garden is planted with two kinds at most, a bed that was traced too, so that neither looks like confetti', () => {
+  for (let k = 0; k < 30; k++) {
+    const by = (r: number[]) => r.map((v, i) => v + (i % 2 ? 0 : k * 370))
+    const { shrubs } = planted({ houses: [{ ...house, ring: by(ring), drive: undefined, path: undefined }], paved: [], others: [by(ring)], trees: [] })
+    assert.ok(new Set((shrubs as number[][]).map((s) => s[4])).size <= 2)
+    const bed = { r: by([0, -200, 90, -200, 90, -140, 0, -140]), plants: 'mixed' }
+    const stood = bedded({ beds: [bed], houses: [], trees: [] }) as number[][]
+    assert.ok(stood.length > 12 && new Set(stood.map((s) => s[4])).size <= 2, `${stood.length} shrubs`)
+    // Every one of them touches the next: none stands by itself.
+    for (const [x, z, , r] of stood) assert.ok(stood.some(([p, q, , s]) => (p !== x || q !== z) && Math.hypot(p - x, q - z) <= r + s + 2), `a shrub alone at ${x}, ${z}`)
+  }
 })
 
 test('the island has beds along its fronts, whole figures each', () => {
