@@ -98,7 +98,12 @@ Pool site way [1053697726](https://www.openstreetmap.org/way/1053697726) locates
 
 **G16 · Reference photographs of buildings**, 124 of them, listed one by one with author, license and date in [references.md](docs/pull-requests/atlas-fidelity-2/references.md). They were looked at to write `data/scene/looks-by-hand-2026.json`; none is a texture and none is in Git. Wall colors come only from the color ones, 2003 to 2023, and each says which photograph and when.
 
-- **The largest gap on the island.** No street-level source could be used for wall colors. Google Street View does not allow it, Mapillary needs a token this project does not have, and KartaView could not be reached over a verified connection. So the wall color of all but a few dozen buildings is a default chosen for the era and the material, and says `estimated`.
+**G17 · Street View wall colors**, December 2026. `data/scene/wall-colors-street-2026.json` holds the wall color, and where it could be told the trim, of 577 priority buildings: 272 along Davis Boulevard, East Davis Boulevard and Columbia Drive, with landmarks and the eight townhomes; 76 multi-family and commercial buildings; 229 houses, including the Ladoga Avenue block. Each sample has `source` "Google Street View, December 2026", a date and a confidence of high, medium or low. [scripts/scene/walls.py](scripts/scene/walls.py) writes those colors into `looks-2026.json` only where the wall is still a default. A hand-authored photograph, the Village survey, and any other reading already on the wall stay. [scripts/scene/looks.py](scripts/scene/looks.py) applies the same rule when it rebuilds the file.
+
+- **Rights.** The views were looked at and measured. No Street View picture is in Git, in the site, or used as a texture.
+- **What is kept.** Building id, wall color, optional trim, confidence, source, date, and the month of the view. No owner, folio or street address.
+- **The eight townhomes.** Front and alley elevations were read by eye: one continuous 2-storey stucco row, walls `#ccc4b6`, trim `#f0eee9`, barrel-tile roof, raised stoops with arched transoms, and 2-car garage doors on the west alley. Those readings are in `looks-by-hand-2026.json`. The City outlines still hold the published gaps; the walls drawn for the present day stand on the party line.
+- **What is still a default.** Of 2,132 buildings in `looks-2026.json`, 615 now have a wall color read from a photograph, the Village survey, an aerial lean, or Street View. 1,517 still carry a default chosen for the era and the material, marked `estimated`. Five airport buildings are in the sample and left for that phase.
 
 ### Rebuild and review
 

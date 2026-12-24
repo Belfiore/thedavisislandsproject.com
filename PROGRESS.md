@@ -1,3 +1,15 @@
+# Street View wall colors for 577 buildings, and the eight townhomes as one row · December 24, 2026
+
+Branch `cursor/street-view-wall-colors-d3f5`, from main. Not merged and not deployed. `/timeline` is untouched. Nothing under `research/` was edited. Present day only: 1926, 1952 and 1987 are unchanged. Bridges, Bayshore, tennis, the ball field, water, the airport, the dog beach, the boat ramp and the ground-data split were left alone.
+
+**Wall colors.** 577 priority buildings were sampled from Google Street View in December 2026 and calibrated to daylight. The samples live in `data/scene/wall-colors-street-2026.json` and `scripts/scene/walls.py` writes them into `looks-2026.json` only where the wall was still a default. Villa de Leon stays rose from its photograph. The Village survey fronts stay as research recorded them. Each sample keeps source "Google Street View, December 2026", the date, and high, medium or low confidence, mapped onto the looks file as interpreted or estimated. No Street View picture is in Git.
+
+**The eight townhomes** east of the Village (`city-51680` to `city-244095`) are drawn as one continuous 2-storey attached stucco row: walls `#ccc4b6`, trim `#f0eee9`, barrel-tile roof, raised stoops with arched transoms, and 2-car garage doors on the west alley. The City outlines still hold their published gaps; the walls drawn today stand on the party line.
+
+**Known and default,** of 2,132 buildings in `looks-2026.json`: wall color 615 read, 1,517 still a default marked estimated. Five airport buildings are in the sample and held back for that phase. Roof color is unchanged.
+
+**Checks (2026-12-24).** `npm run typecheck` clean. `npm test` 673 of 673. `python3 -m unittest discover -s tests -p 'test_*.py'` 11 of 11. `npm run build` passes, 1,088 pages. Targeted Playwright: `atlas-light`, `buildings`, `village-view` and `street`, 20 of 20.
+
 # Villa de Leon and one residential block finished; streets, yards and gardens over the whole island · December 24, 2026
 
 Branch `claude/atlas-fidelity-2-phase-3`, from the phase 2 branch `claude/peaceful-mendel-49h9l3`. Not merged and not deployed. `/timeline` is untouched. Nothing under `research/` was edited. Phase 3 of [docs/atlas-fidelity-2-prompt.md](docs/atlas-fidelity-2-prompt.md): two places finished by hand, as the standard for the rest. Phase 5, the building system, waits for the owner's word on them. Item by item in [the checklist](docs/pull-requests/atlas-fidelity-2/checklist.md).
