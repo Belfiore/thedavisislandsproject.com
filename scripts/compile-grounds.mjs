@@ -242,6 +242,10 @@ for (const place of own('cuts')) {
       for (let i = 0; i < p.length; i += 2) assert.ok(!within(p[i], p[i + 1]), `${row.id} lies in ${place.id}: run scripts/scene/mend.py`)
     }
 }
+/** Fences whose make was read again by eye, by the shadow they throw: the line and the height stay the lidar's. */
+const remade = new Map(own('remade').map((row) => [vouched(row, 'made otherwise').id, row]))
+for (const row of fences?.barriers ?? []) if (remade.has(row.id)) Object.assign(row, { kind: remade.get(row.id).kind ?? row.kind, material: remade.get(row.id).material, ...(remade.get(row.id).width ? { width: remade.get(row.id).width } : {}) })
+for (const id of remade.keys()) assert.ok(fences?.barriers.some((row) => row.id === id), `${id} is a barrier of the survey`)
 const barriers = [...(fences?.barriers ?? []).map((row) => [row, 1]), ...own('barriers').map((row) => [row, 10])].flatMap(([row, fine]) => {
   vouched(row, 'barrier')
   const p = flat(row.line, fine)

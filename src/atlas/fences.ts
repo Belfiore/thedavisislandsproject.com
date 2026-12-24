@@ -17,7 +17,7 @@ import { patched } from './patches'
 import { area, clamp, Corners, distinct, number, wider, type P, type Sheet, type XY } from './sheet'
 import { sheer } from './surface'
 
-export type Make = 'chain-link' | 'windscreen' | 'picket' | 'wood' | 'vinyl' | 'stucco' | 'block' | 'brick' | 'iron' | 'balustrade' | 'net'
+export type Make = 'chain-link' | 'windscreen' | 'picket' | 'rails' | 'wood' | 'vinyl' | 'stucco' | 'block' | 'brick' | 'iron' | 'balustrade' | 'net'
 /** How a gate opens: one leaf, a pair, one that slides on a rail, one under a garden arch, a clear gap, or the pipe across the way into a park. */
 export type Leaf = 'single' | 'double' | 'sliding' | 'arch' | 'open' | 'pipe'
 /** The height of the ground at a place, in scene meters, where it is not level. */
@@ -56,7 +56,7 @@ export type Kit = { frame: Sheet; panels: Panels }
 /** The level of the lawns, which a fence stands on where it is told no other. */
 export const lawn = 0.5
 /** The tone each make has where none was read. */
-export const usual: Record<string, string> = { 'chain-link': '#8f9592', windscreen: '#24493b', picket: '#f2efe6', stucco: '#e8dfcd', brick: '#a47e6b', iron: '#23272a', wood: '#8f7355', vinyl: '#f1efe9', block: '#cdc8bd', balustrade: '#e9e2d2', net: '#4b524f' }
+export const usual: Record<string, string> = { 'chain-link': '#8f9592', windscreen: '#24493b', picket: '#f2efe6', rails: '#f1efe9', stucco: '#e8dfcd', brick: '#a47e6b', iron: '#23272a', wood: '#8f7355', vinyl: '#f1efe9', block: '#cdc8bd', balustrade: '#e9e2d2', net: '#4b524f' }
 
 const channel = (h: string, i: number) => parseInt(h.slice(1 + i * 2, 3 + i * 2), 16)
 const joined = (rgb: number[]) => '#' + rgb.map((v) => Math.round(clamp(v, 0, 255)).toString(16).padStart(2, '0')).join('')
@@ -352,6 +352,11 @@ function run(kit: Kit, f: Fence, line: XY[], ends: [boolean, boolean]) {
         const y = low + (high - low) * k
         for (const side of f.make === 'vinyl' ? [-1, 1] : [1]) s.quad([p[0] + nx * side, y - 0.045, p[1] + nz * side], [q[0] + nx * side, y - 0.045, q[1] + nz * side], [q[0] + nx * side, y + 0.045, q[1] + nz * side], [p[0] + nx * side, y + 0.045, p[1] + nz * side], f.make === 'vinyl' ? edge : toned(tone, -0.08))
       }
+      continue
+    }
+    if (f.make === 'rails') {
+      // Three boards from post to post and nothing between them, as beside a paddock.
+      for (const k of [0.3, 0.62, 0.92]) s.bar([p[0], a + f.high * k, p[1]], [q[0], b + f.high * k, q[1]], 0.1, hex)
       continue
     }
     const kind: Weave = f.make === 'picket' ? 'picket' : f.make === 'iron' ? 'iron' : f.make === 'net' ? 'net' : 'link'

@@ -22,7 +22,7 @@ export type Pool = {
 }
 export type Cage = { r: Flat; h: number; e: number[]; w: number[]; f: string; a?: number[]; c?: string; s?: Paved }
 export type BarrierKind = 'fence' | 'wall' | 'hedge' | 'rail' | 'gate' | 'net' | 'backstop' | 'seawall'
-export type BarrierMaterial = 'chain-link' | 'windscreen' | 'picket' | 'stucco' | 'iron' | 'wood' | 'vinyl' | 'block' | 'brick' | 'hedge' | 'balustrade'
+export type BarrierMaterial = 'chain-link' | 'windscreen' | 'picket' | 'stucco' | 'iron' | 'wood' | 'vinyl' | 'block' | 'brick' | 'hedge' | 'balustrade' | 'rails'
 export type Barrier = { k: BarrierKind; m: BarrierMaterial; /** Height and width in decimetres. */ t: number; w?: number; c?: string; /** The green of a hedge's leaves, where it was read by eye. */ g?: string; /** The coping of a wall, the band along the top of a net or a field's fence. */ e?: string; /** From which height to which a windscreen hangs, in decimetres. */ s?: [low: number, high: number]; /** How far the middle of a net hangs under its ends, in centimetres. */ y?: number; /** Its gates: where along the line the middle of each stands and how wide it is, in decimetres, and which kind it is (0 one leaf, 1 a pair, 2 one that slides, 3 a garden arch, 4 a gap, 5 a pipe); for a gate that was seen, how tall its leaf is where the fence runs on over it, and 1 where it stood open. */ o?: [at: number, wide: number, kind: number, tall?: number, ajar?: 1][]; p: Flat }
 /** Street lamps of one make, four figures each: east and south and height in decimetres, and the bearing its arm points. */
 export type Lamps = { k: 'al' | 'concrete' | 'wood' | 'globe'; p: number[] }

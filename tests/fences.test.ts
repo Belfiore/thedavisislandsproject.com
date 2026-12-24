@@ -35,7 +35,7 @@ const boxOf = (places: ArrayLike<number>) => {
 }
 const placesOf = (s: { geometry(): { getAttribute(name: string): { array: ArrayLike<number> } } }) => s.geometry().getAttribute('position').array
 
-const makes: Make[] = ['chain-link', 'windscreen', 'picket', 'wood', 'vinyl', 'stucco', 'block', 'brick', 'iron', 'balustrade', 'net']
+const makes: Make[] = ['chain-link', 'windscreen', 'picket', 'rails', 'wood', 'vinyl', 'stucco', 'block', 'brick', 'iron', 'balustrade', 'net']
 const seenThrough = new Set<Make>(['chain-link', 'windscreen', 'picket', 'iron', 'net'])
 
 test('fences: every make stands on the ground, is as high as it was measured and keeps to its line', () => {

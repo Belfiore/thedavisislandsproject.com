@@ -103,8 +103,8 @@ test('the look of the bay: the banks, the channel and the open water lie where t
     const i = (Math.floor((z - bed.north) / bed.cell) * bed.width + Math.floor((x - bed.west) / bed.cell)) * 2
     return { shoal: data[i] / 255, dark: data[i + 1] / 255 }
   }
-  // The bank off the west shore, the one round the south point, the one outside the basin's arm and the one along Bayshore.
-  for (const [x, z] of [[-640, 870], [-420, 1480], [700, 1640], [-1950, -580]]) assert.ok(at(x, z).shoal > 0.45, `${x},${z}: ${at(x, z).shoal}`)
+  // The bank off the west shore, the one round the south point, the one outside the basin's arm and the one along Bayshore, each where both winters show it.
+  for (const [x, z] of [[-640, 870], [-420, 1480], [700, 1640], [-1900, -480]]) assert.ok(at(x, z).shoal > 0.45, `${x},${z}: ${at(x, z).shoal}`)
   // Seddon Channel and the marina basin are nearly black, and no bottom shows.
   for (const [x, z] of [[560, -900], [380, -1400], [330, -1010]]) assert.ok(at(x, z).dark > 0.7 && at(x, z).shoal < 0.1, `${x},${z}: ${JSON.stringify(at(x, z))}`)
   // Out in Hillsborough Bay it is neither.

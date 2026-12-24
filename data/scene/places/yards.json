@@ -23,6 +23,18 @@
   }
  },
  "grounds": {
+  "remade": [
+   {"id": "bar-3131--5057", "material": "rails", "why": "its shadow on the lawn is three thin lines between posts, with grass between them", "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"},
+   {"id": "bar--1917-9712", "material": "rails", "why": "its shadow is one thin line a meter off, with grass in between", "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"},
+   {"id": "bar--1063-7584", "material": "picket", "why": "its shadow on the sidewalk is half as dark as that of a board, with the posts darker in it", "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"},
+   {"id": "bar--590-11021", "kind": "wall", "width": 0.2, "material": "stucco", "why": "a white wall with square piers every 2.5 meters and a full shadow", "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"},
+   {"id": "bar--1001-7744", "material": "picket", "why": "a hair-thin white line with its posts as dots, about a meter high: an open fence, of which kind the photograph does not tell", "source": "county-aerial-2023", "date": "2022-12", "confidence": "estimated"},
+   {"id": "bar--1440--7905", "material": "picket", "why": "a hair-thin white line with its posts as dots, about a meter high: an open fence, of which kind the photograph does not tell", "source": "county-aerial-2023", "date": "2022-12", "confidence": "estimated"},
+   {"id": "bar--1500--8066", "material": "picket", "why": "a hair-thin white line with its posts as dots, about a meter high: an open fence, of which kind the photograph does not tell", "source": "county-aerial-2023", "date": "2022-12", "confidence": "estimated"},
+   {"id": "bar-167-13601", "material": "picket", "why": "a hair-thin white line with its posts as dots, about a meter high: an open fence, of which kind the photograph does not tell", "source": "county-aerial-2023", "date": "2022-12", "confidence": "estimated"},
+   {"id": "bar-3436--5109", "material": "picket", "why": "a hair-thin white line with its posts as dots, about a meter high: an open fence, of which kind the photograph does not tell", "source": "county-aerial-2023", "date": "2022-12", "confidence": "estimated"},
+   {"id": "bar-5601--4838", "material": "picket", "why": "a hair-thin white line with its posts as dots, about a meter high: an open fence, of which kind the photograph does not tell", "source": "county-aerial-2023", "date": "2022-12", "confidence": "estimated"}
+  ],
   "misread": [
    {"id": "poo-7458-1824", "why": "the roofs beside the pool, taken for its water; the pool lies northeast of them, under its cage", "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"},
    {"id": "bar-2522--10560", "why": "the west side of a white walled enclosure, read as a fence of wood: drawn again with its other sides", "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"},
