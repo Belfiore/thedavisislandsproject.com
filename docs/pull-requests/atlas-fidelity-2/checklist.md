@@ -134,3 +134,26 @@ The two places are Villa de Leon with its court, corner and neighbors, `/explore
 | [x] | A far and a close form of each, the close one built in idle moments | `src/atlas/bridges.ts`, `bayshore.ts`, `scene.ts` | `tests/bridges.test.ts`, `tests/bayshore.test.ts` |
 | [x] | Three rounds against the photograph from straight above, meter for meter; the last with life, at night and at the lower picture levels | | `scripts/scene/places.py`, `scripts/atlas-places.json` |
 | [x] | Before, after and the aerial side by side for nineteen places | [phase-4](phase-4) | |
+
+## Phase 5: the building system (section 5A)
+
+| | Item | Where | Held by |
+|---|---|---|---|
+| [x] | Tampa General: every wing from the lidar, with its windows, plant, stack, mast, garages, helipads, dock and yards | `src/atlas/street/hospital.ts`, `data/scene/places/tampa-general.json` | `tests/hospital.test.ts` |
+| [x] | The Taneja Tower as a building site, its height an estimate from its floors and marked as one | `src/atlas/street/hospital.ts` | `tests/hospital.test.ts` |
+| [x] | Palace of Florence and Palmerin from their photographs, with court, ground, walks, lanes and crosswalks | `src/atlas/street/apartment-houses.ts` | `tests/apartment-houses.test.ts` |
+| [x] | The Mirasol rebuilt from lidar and photographs: links, penthouse, balconies, stairs, pool, site walls, docks | `src/atlas/street/mirasol.ts` | `tests/mirasol.test.ts` |
+| [x] | The eight townhomes as one building; 27 rows with 124 homes as one each; 41 more groups with their shared walls closed | `src/atlas/street/townhomes.ts`, `rows.ts` | `tests/rows.test.ts` |
+| [ ] | No slot of light between the homes of any row | 29 homes in 13 groups keep their own walls | needs a front view of each |
+| [x] | Administration Building, Fire Station 17, Garden Club, Junior League | `src/atlas/street/civic.ts` | `tests/civic.test.ts` |
+| [x] | Tennis clubhouse, marina buildings and docks, yacht club, Roy Jenkins Pool | `src/atlas/street/waterside.ts`, `marina.ts` | `tests/waterside.test.ts`, `tests/boats.test.ts` |
+| [x] | 220 East's cover, with its string lights; every shop roof with the plant the aerial and lidar show; awnings, doors, shopfront glass | `src/atlas/street/shop-fronts.ts`, `shop-fronts-south.ts`, `shops.ts` | `tests/shops.test.ts`, `tests/fronts.test.ts` |
+| [x] | Bay Isle's court as it is: paving, piers, fountain, tables | `src/atlas/street/bay-isle.ts` | `tests/shops.test.ts` |
+| [x] | Towers, apartment blocks and offices: 34 read one by one, 25 by rule | `src/atlas/street/blocks.ts`, `data/scene/places/larger-buildings.json` | `tests/blocks.test.ts` |
+| [x] | Thirteen houses with a free photograph, each a model of its own | `src/atlas/street/photographed-houses.ts`, `photographed-houses-south.ts` | their two tests |
+| [x] | Every other house: front to its street, door, garage, porch, windows of its age, chimney, trim, roof material by record | `src/atlas/street/house.ts` | `tests/house.test.ts`, `tests/houses.test.ts` |
+| [x] | Walls meet at every corner, no wall under an eave, frames before their glass | `src/atlas/street/roof.ts`, `mesh.ts` | `tests/enclosure.test.ts` |
+| [x] | The lower picture levels keep the colors, the tiles and the trunks | `src/atlas/surface.ts`, `flora.ts` | `tests/surface.test.ts`, `tests/flora.test.ts` |
+| [x] | Windows whole, the last hour of sun warm, the Village lit after dark | `src/atlas/light.ts`, `street/mesh.ts`, `day-clock.ts` | `tests/light.test.ts`, `tests/lit-walls.test.ts` |
+| [ ] | A real wall color for every building | 18 of 2,381 read with confidence | needs street-level photographs |
+

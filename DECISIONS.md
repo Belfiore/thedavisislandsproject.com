@@ -1743,3 +1743,38 @@ The site said "dark canopy over front patio with string lights" and drew none. T
 side of the patio, on the left hand of one who stands in the street, lowest along its open side and rising toward the wall of 230. The City's
 outline takes this cover for a wing of the building, and that is why a blank wall stood here. No source shows what carries it, so its posts are
 ordinary steel ones, where the seams of the cloth fall.
+
+## Walls meet, and an eave is not a wall (2026-12-24)
+
+The walls of today's buildings are drawn under the edges of their measured roofs. Three faults of that are put right by one rule each, for every
+building on the island (`src/atlas/street/roof.ts`):
+
+- **Every upright corner is closed.** Where two roofs of different height met, the wall under the higher one ended at a slit through which the lawn
+  behind could be seen: 969 slits wider than 10 cm on 646 houses. A loose end now runs to the wall it was meant to meet (116 buildings).
+- **A step of the roof that hangs outside the outline is an eave.** Up to 1.1 m out it carries no wall. It had one, with windows in it.
+- **Glass, frames and blinds are set back alike.** Walls are pushed back a little in depth so that they do not shine through roofs. Glass was not,
+  so it swallowed its own frame from a short way off.
+
+## The plain picture levels keep the colors (2026-12-24)
+
+The two lower picture levels leave out grain and leaves so that a slow machine can draw them. They also left out the sheen of glass and metal and
+the rows of the tiles, and so the same house had another color on another machine. Both are worked out once a corner now, and not at every point of the picture. A crown at the lowest
+level has a trunk of six triangles, because it floated over its shadow. The view of the whole island leaves the trunks out.
+
+## A hedge does not stand in the bay, nor a car in a tree (2026-12-24)
+
+The lidar takes the edge of a dock or a boat for a low hedge in places. Where the middle of a hedge lies over water it is not drawn (71 of 5,473
+lengths): the photograph shows no hedge at any of them. Cars placed by rule keep clear of trunks, shrubs, fences and the cars seen in the
+photograph. Eighty-five stood in a trunk. Two still do.
+
+## The last hour of the day is warm, and rooms are lit before the street is dark (2026-12-24)
+
+Under the sun of 17:00 in December the land was gray against bright water. Today's light grows stronger and warmer as the sun comes down, the water
+dims with it, and windows begin to show while the sun is still up. Earlier years keep their light, and so does the fixed sun the map opens with.
+Which windows are lit is a rule, not a record, as before. The shops of the Village are lit first and a third of them stay lit after closing.
+
+## Houses that were photographed are models of their own (2026-12-24)
+
+Thirteen houses have a free photograph of their street front, most of 2007. They were ordinary houses by rule with a list of openings laid on the
+front. They are now drawn from the photograph on their measured outline and roof. Where the lidar of 2025 or the aerial of 2023 differ from the
+photograph, the newer one decides: house 9's old side balcony is gone, for instance. The sides no photograph shows are ordinary and say `estimated`.
