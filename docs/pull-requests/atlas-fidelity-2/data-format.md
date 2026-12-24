@@ -27,6 +27,7 @@ Source ids: `usgs-lidar-2025`, `county-aerial-2023`, `county-record-2026` (Prope
 | File | Script | What it holds |
 | --- | --- | --- |
 | `roofs-2026.json` | `roofs.py` | The real shape of every roof: its planes, levels, towers, dormers, plant and chimneys |
+| `roofs-by-hand-2026.json` | by eye from the lidar and the aerial photograph | Roofs of that file put right: planes, small parts, tones and walls of the buildings named in it |
 | `helipads-2026.json` | by eye from `cloud.py` | The two rooftop helipads of the hospital: place, height, size and bearing |
 | `trees-2026.json` | `trees.py` | Every tree and large shrub on the island: place, height, crown, kind |
 | `looks-2026.json` | `looks.py` | Colour, material, windows' era, storeys, balconies, porches, garages of every building |
@@ -54,6 +55,25 @@ compass bearing downhill. `turn` is the compass bearing of the unit's long side.
 `skylight`, `solar`, `hatch` or `other`. A face can have a `kind` too: `parapet` for the raised rim of a
 flat roof, `screen` for the screen over a pool or the bars of a pergola, which is no roof. `fit` is the median distance of the returns from the faces, `cover` the
 share of the roof's returns that lie within 0.15 m of one.
+
+When the map is made `scripts/compile-scene.mjs` draws an eave straight that the lidar read as a run of small steps
+(`scripts/straighten.mjs`), and moves the outline under a roof it lies to one side of (`scripts/leaning.mjs`): the City
+traced its outlines on a photograph in which tall houses lean. Both leave the record as it is.
+
+### roofs-by-hand-2026.json
+
+`buildings`: keyed by building id, laid over the record of `roofs-2026.json` with the same id. Every record has `source` (one
+id or a list, all in the file's `sources`), `date`, `confidence` and `why`: what was wrong and what is seen instead. The rest is optional:
+
+- `instead`: places as `[lon, lat]`. The measured planes under them are left out. A place under which there is none stops the build.
+- `faces`: planes to add, in the form of `roofs-2026.json` and on its heights. One can have a `color` and a `cover` (a `roofMaterial`)
+  of its own, and the `kind` `pergola`: four corners and a `color`, drawn as bars on posts, the upper ones along its first side.
+- `units`: what stands on the roof, in place of the whole measured list. `dome` is a white plastic skylight.
+- `tones`: `{"at", "color", "cover"}` for the highest plane over a place that keeps its measured shape.
+- `walls`: rings the walls stand on, where the outline does not lie under the roof. The first is the outer one.
+- `edge`: how deep the board round the roof is, in metres.
+
+A `color` is what the surface reflects, as in `looks-2026.json`. The curve in `surround.ts` (`sunlit`) turns it into the tone of the map.
 
 ### trees-2026.json
 
