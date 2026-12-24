@@ -77,7 +77,8 @@ test('the forms keep to their budget of triangles', () => {
     const far = models.map((m) => triangles(m.far!().geometry()))
     for (const near of models.map((m) => triangles(m.near().geometry()))) assert.ok(near <= (palms.includes(kind) ? 700 : 900), `${near} triangles a near ${kind}`)
     for (const n of far) assert.ok(n <= 160, `${n} triangles a far ${kind}`)
-    if (dot) assert.equal(triangles(dot().geometry()), 20)
+    // Twenty for the crown, and the six of the trunk under it, which the view of the whole island leaves out.
+    if (dot) assert.equal(triangles(dot().geometry()), 26)
     cost += ((mix[kind] ?? 0) * far.reduce((n, v) => n + v, 0)) / far.length
   }
   const mean = cost / Object.values(mix).reduce((n, v) => n + v, 0)

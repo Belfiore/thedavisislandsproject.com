@@ -918,8 +918,9 @@ function hedge(near: boolean) {
 }
 
 /**
- * A tree in the view of the whole island, where a crown is a few pixels across: twenty triangles,
- * with no trunk. A crown is one uneven mass of its kind's greens and a palm is a star of fronds.
+ * A tree in the view of the whole island, where a crown is a few pixels across: twenty triangles.
+ * A crown is one uneven mass of its kind's greens and a palm is a star of fronds. Its trunk comes last,
+ * and is drawn only where such a tree is seen from nearer by, on a slow machine or after dark.
  */
 function mass(at: V, radii: V, tones: string[], seed: number, tall: number, shade = 0.7, shoulder = 0.5) {
   const form = new Form()
@@ -956,11 +957,19 @@ function mass(at: V, radii: V, tones: string[], seed: number, tall: number, shad
   form.fit({ low: 0, natural: 1 }, tall)
   // It fills the whole of its outline, where a crown of leaves has gaps at the edge: drawn in to cover as much ground.
   for (let i = 0; i < form.positions.length; i++) if (i % 3 !== 1) form.positions[i] *= 0.87
+  return stood(form, 0.62 * tall, 0.1, bark.smooth)
+}
+/** The corners of the trunk under a mass, which are its last. */
+const trunkCorners = 18
+/** Stands a mass on a trunk of three sides, `up` high. */
+function stood(form: Form, up: number, thick: number, wood: string) {
+  form.stem([[0, 0, 0], [0, up, 0]], [thick * 1.15, thick * 0.85], 3, [hex(wood).multiplyScalar(0.62), hex(wood).multiplyScalar(0.8)])
   return form
 }
-function star(natural: number, tones: string[], lift: number, wide: number) {
+function star(natural: number, tones: string[], lift: number, wide: number, thick = 0.08, wood = bark.palm) {
   const form = new Form()
-  const [low, high] = [ramp(tones.map(hex), 0.3), ramp(tones.map(hex), 0.95)]
+  // No frond of it shades another, so it is toned down to the mean of the head it stands for.
+  const [low, high] = [ramp(tones.map(hex), 0.2).multiplyScalar(0.62), ramp(tones.map(hex), 0.8).multiplyScalar(0.8)]
   const heart: V = [0, natural - lift, 0]
   for (let i = 0; i < 10; i++) {
     const a = (i / 10) * Math.PI * 2 + 0.2 * chance(i, 661),
@@ -970,7 +979,7 @@ function star(natural: number, tones: string[], lift: number, wide: number) {
     const corners = [point(0.02, base), point(0.6, base + lift * (up ? 0.1 : 0), -wide), point(up ? 0.9 : 1.05, base - lift * (up ? 0.3 : 0.9)), point(0.6, base + lift * (up ? 0.1 : 0), wide)]
     for (const k of [0, 2, 1, 0, 3, 2]) form.put(corners[k], normal(corners[k][0] - heart[0], corners[k][1] - heart[1] + 0.8, corners[k][2] - heart[2]), k === 0 ? low : high)
   }
-  return form.fit({ low: 0, natural: 1 })
+  return stood(form.fit({ low: 0, natural: 1 }), (natural - lift * 0.4) / natural, thick, wood)
 }
 
 type Make = { near: () => Form; far?: () => Form }
@@ -982,11 +991,11 @@ const makes = (draw: (near: boolean, which: number) => Form, count = 1): Make[] 
 export const forms: Record<Kind, { models: Make[]; dot?: () => Form }> = {
   oak: { models: makes(oak, 4), dot: () => mass([0, 1.0, 0], [1, 0.5, 1], greens.oak, 1, 1.62) },
   broadleaf: { models: makes(broadleaf, 3), dot: () => mass([0, 1.2, 0], [1, 0.8, 1], greens.broadleaf, 2, 1) },
-  sabal: { models: makes(sabal, 2), dot: () => star(5, greens.sabal, 0.9, 0.36) },
-  royal: { models: makes(royal), dot: () => star(5, greens.royal, 0.5, 0.2) },
+  sabal: { models: makes(sabal, 2), dot: () => star(5, greens.sabal, 0.9, 0.36, 0.11, bark.sabal) },
+  royal: { models: makes(royal), dot: () => star(5, greens.royal, 0.5, 0.2, 0.09, bark.royal) },
   coconut: { models: makes(coconut, 2), dot: () => star(4, greens.coconut, 0.6, 0.22) },
   queen: { models: makes(queen), dot: () => star(4.4, greens.queen, 0.7, 0.24) },
-  date: { models: makes(date), dot: () => star(3.4, greens.date, 0.9, 0.36) },
+  date: { models: makes(date), dot: () => star(3.4, greens.date, 0.9, 0.36, 0.14, bark.date) },
   fan: { models: makes(fan), dot: () => star(10, greens.fan, 0.9, 0.36) },
   conifer: { models: makes(conifer, 2), dot: () => mass([0, 2.2, 0], [1, 2.4, 1], greens.norfolk, 3, 1, 0.85, 0.26) },
   crape: { models: makes(crape), dot: () => mass([0, 1.8, 0], [1, 0.5, 1], greens.crape, 4, 1) },
@@ -1768,7 +1777,7 @@ export function flora(plants: Plant[], ground = 0.5, least = 0) {
   const sets: Set[] = []
   /** Which of a kind's single masses are drawn: every one, none, or those a rule picks. */
   type Which = 'all' | 'none' | ((p: Plant) => boolean)
-  const masses: ((which: Which) => void)[] = []
+  const masses: ((which: Which, trunks?: boolean) => void)[] = []
   // True when every form is sent to the card whether or not it has a plant to draw (`steady`, below).
   let steady = false
   /** The share of a detailed crown's cards of leaves that is drawn (leafShare). */
@@ -1867,7 +1876,8 @@ export function flora(plants: Plant[], ground = 0.5, least = 0) {
     const m = (first.dot = mesh(kind, `${kind} dot`, dot, each.length, palms.has(kind) ? plain : clumps))
     // The view of the whole island shows them all and nothing moves in it, so they are set down once for it.
     let held: Which = 'none'
-    masses.push((which) => {
+    masses.push((which, trunks = true) => {
+      m.geometry.setDrawRange(0, trunks ? Infinity : m.geometry.getAttribute('position').count - trunkCorners)
       if (typeof which === 'function' || (which === 'all' && held !== 'all')) {
         const shown = typeof which === 'function' ? each.filter(({ p }) => which(p)) : each
         shown.forEach(({ matrix, tint }, n) => {
@@ -2053,7 +2063,7 @@ export function flora(plants: Plant[], ground = 0.5, least = 0) {
         fill(set.near, set, close, { depth, cast: about })
         fill(set.far, set, (i) => next !== 'dot' && !(next === 'trees' && set.kind === 'shrub') && measured(set.of[i]) && !massed(set.of[i]) && kept(i) && !close(i) && !(street && away(i) > massOff), { depth: fitted ? (i) => (seen(i) ? 0 : 1e6) + depth!(i) : undefined, seen, cast: about })
       }
-      for (const show of masses) show(next === 'dot' ? (least ? (p) => extent(p).radius * 2 >= least * radius : 'all') : street ? (p) => Math.hypot(p.x - centre.x, p.z - centre.z) > Math.max(massOff, wanted) && Math.hypot(p.x - centre.x, p.z - centre.z) < lostOff : fitted ? (p) => massed(p) && (inFrame(fitted, p) || castsIn(fitted, p)) : 'none')
+      for (const show of masses) show(next === 'dot' ? (least ? (p) => extent(p).radius * 2 >= least * radius : 'all') : street ? (p) => Math.hypot(p.x - centre.x, p.z - centre.z) > Math.max(massOff, wanted) && Math.hypot(p.x - centre.x, p.z - centre.z) < lostOff : fitted ? (p) => massed(p) && (inFrame(fitted, p) || castsIn(fitted, p)) : 'none', next !== 'dot')
       return true
     },
     /**

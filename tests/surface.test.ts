@@ -159,3 +159,13 @@ test('a pixel looks at the shadow map as often as the scene says: five times, on
   assert.doesNotMatch(text, /if \( frustumTest \)/)
   assert.equal(shared.atlasShade.value, 5)
 })
+
+test('surfaces: without the grain a pane, a metal roof and a tiled one keep their look, worked out at the corners of a face', () => {
+  const source = readFileSync('src/atlas/surface.ts', 'utf8')
+  // One table says how bright each is, for the picture with the grain and for the one without it.
+  assert.equal(source.match(/sheenGLSL\('/g)?.length, 2)
+  const light = source.slice(source.indexOf('#if defined(ATLAS_LIT) && !defined(ATLAS_GRAIN)'), source.indexOf('#if defined(ATLAS_LIT) && defined(ATLAS_GRAIN)'))
+  assert.ok(light.includes('atlasRows') && light.includes('atlasSheen') && !light.includes('texture2D'), 'and no picture is read for it')
+  // Years before the present are drawn as they were.
+  assert.ok(source.includes('atlasRows = vec4(0.0);\n    if (atlasToday > 0.5) {'))
+})

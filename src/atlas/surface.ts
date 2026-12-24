@@ -233,6 +233,27 @@ export const bayBytes = (along: number, up: number): [number, number] => [
 /** Reads the bytes back, as the shader does. */
 export const bayAt = (bytes: readonly [number, number]): [number, number] => [(bytes[0] - 1) / bay.across - bay.shift, bytes[1] / bay.up - bay.shift]
 
+/** The sky in a flat bright surface: how much of it is mirrored toward the eye. */
+const mirrorGLSL = /* glsl */ `
+float atlasMirror(vec3 facing, vec3 toEye, float plain, float glancing) {
+  vec3 back = reflect(-toEye, facing);
+  float skyward = smoothstep(-0.15, 0.45, (vec4(back, 0.0) * viewMatrix).y);
+  return (plain + glancing * pow(1.0 - max(dot(toEye, facing), 0.0), 3.0)) * skyward;
+}`
+const fixed = (n: number) => (Number.isInteger(n) ? n.toFixed(1) : String(+n.toFixed(5)))
+const numberOf = (made: string) => stuffs.indexOf(made as Finish)
+/** How much of the sky a flat bright surface mirrors straight up. */
+const sheens = { glass: 0.2, metal: 0.13, tile: 0.045 }
+const sheenGLSL = (made: string) =>
+  `${made} == ${stuffs.indexOf('metal-seam')} ? ${fixed(sheens.metal)} : ${made} == ${stuffs.indexOf('pool')} ? ${fixed(sheenOfWater)} : ${made} == ${stuffs.indexOf('slate')} || ${made} == ${stuffs.indexOf('flat-tile')} ? ${fixed(sheens.tile)} : 0.0`
+/** The rows of a roof laid in pieces, for a machine too slow for the pieces: how dark a row is at its foot, and how round its tiles are. */
+const rowsGLSL = (['barrel-tile', 'flat-tile', 'shingle', 'slate'] as const)
+  .map((made) => {
+    const { piece, round = 0, lap = 0, row = [0, 0] } = laid[made]!
+    // The line under a row and the shade up to it, as one slope of the same depth.
+    return `if (made == ${numberOf(made)}) atlasRows = vec4(lies / vec2(${piece.map(fixed).join(', ')}), ${fixed(lap + row[0] * 0.5)}, ${fixed(round * 0.5)});`
+  })
+  .join('\n        else ')
 const vertexHead = /* glsl */ `
 #ifdef ATLAS_GRAIN
 varying vec3 atlasWorld;
@@ -243,6 +264,13 @@ varying float atlasStuff;
 #ifdef ATLAS_LIT
 attribute vec3 bay;
 varying vec3 atlasBay;
+#ifndef ATLAS_GRAIN
+attribute float stuff;
+uniform float atlasToday;
+varying float atlasSheen;
+varying vec4 atlasRows;
+${mirrorGLSL}
+#endif
 #endif
 #if defined(ATLAS_GLASS) || defined(ATLAS_LIT)
 attribute float glow;
@@ -265,20 +293,34 @@ const vertexBody = /* glsl */ `
   #endif
   #ifdef ATLAS_LIT
     atlasBay = bay;
+    #ifndef ATLAS_GRAIN
+    // Without the grain the colors stay those of the picture with it: the sky in a pane, a metal roof and a slate is worked
+    // out at the corners of a face, and a tiled roof keeps its rows and nothing finer. For the present day only.
+    atlasSheen = 0.0;
+    atlasRows = vec4(0.0);
+    if (atlasToday > 0.5) {
+      int made = int(stuff + 0.5);
+      float sheen = glow > 0.002 ? ${sheens.glass} : ${sheenGLSL('made')};
+      if (sheen > 0.0) {
+        vec3 toEye = isOrthographic ? vec3(0.0, 0.0, 1.0) : normalize(-mvPosition.xyz);
+        vec3 looks = normalize(transformedNormal);
+        // One more than what it mirrors: a pane that mirrors no sky still mirrors the yard.
+        atlasSheen = 1.0 + atlasMirror(dot(looks, toEye) < 0.0 ? -looks : looks, toEye, sheen, sheen * 3.0);
+      }
+      vec3 up = normalize(mat3(modelMatrix) * objectNormal);
+      float level = abs(up.y);
+      if (made > 1 && level >= 0.2 && level < 0.985) {
+        vec2 fall = normalize(up.xz), at = (modelMatrix * vec4(transformed, 1.0)).xz;
+        vec2 lies = vec2(dot(at, vec2(-fall.y, fall.x)), -dot(at, fall) / max(level, 0.3));
+        ${rowsGLSL}
+      }
+    }
+    #endif
   #endif
   #if defined(ATLAS_GLASS) || defined(ATLAS_LIT)
     atlasPane = glow;
   #endif
 `
-/** The sky in a flat bright surface: how much of it is mirrored toward the eye. */
-const mirrorGLSL = /* glsl */ `
-float atlasMirror(vec3 facing, vec3 toEye, float plain, float glancing) {
-  vec3 back = reflect(-toEye, facing);
-  float skyward = smoothstep(-0.15, 0.45, (vec4(back, 0.0) * viewMatrix).y);
-  return (plain + glancing * pow(1.0 - max(dot(toEye, facing), 0.0), 3.0)) * skyward;
-}`
-const fixed = (n: number) => (Number.isInteger(n) ? n.toFixed(1) : String(+n.toFixed(5)))
-const numberOf = (made: string) => stuffs.indexOf(made as Finish)
 /** One branch of the shader a covering: its figures from `laid`, written out as constants. */
 const laidOf = (which: Finish[]) =>
   Object.entries(laid)
@@ -347,6 +389,10 @@ float atlasCovering(int made, vec2 at, vec2 foot) {
 #ifdef ATLAS_LIT
 varying vec3 atlasBay;
 uniform float atlasHomes;
+#ifndef ATLAS_GRAIN
+varying float atlasSheen;
+varying vec4 atlasRows;
+#endif
 #endif
 #if defined(ATLAS_GLASS) || defined(ATLAS_LIT)
 varying float atlasPane;
@@ -444,11 +490,30 @@ const fragmentBody = /* glsl */ `
       diffuseColor.rgb *= tone * (1.0 + vec3(0.18, 0.0, -0.22) * atlasWarm);
     }
     #endif
+    #if defined(ATLAS_LIT) && !defined(ATLAS_GRAIN)
+    {
+      if (atlasRows.z > 0.0) {
+        vec2 seen = 1.0 - smoothstep(0.25, 0.7, fwidth(atlasRows.xy));
+        diffuseColor.rgb *= 1.0 + (fract(atlasRows.y) - 0.5) * atlasRows.z * seen.y - cos(atlasRows.x * 6.2831853) * atlasRows.w * seen.x;
+      }
+      if (atlasSheen > 0.5) {
+        float mirror = max(atlasSheen - 1.0, 0.0);
+        vec3 seen = atlasSky * mirror;
+        if (atlasPane > 0.002) {
+          float yard = min(1.0, diffuseColor.g * 32.0);
+          diffuseColor.rgb *= 0.86 + 0.28 * atlasPane;
+          seen += atlasSky * vec3(0.52, 0.56, 0.5) * max(0.0, 0.2 + 0.07 * atlasPane - mirror) * yard;
+        }
+        diffuseColor.rgb *= 1.0 - mirror;
+        totalEmissiveRadiance += seen * (1.0 - atlasGlow * 0.85);
+      }
+    }
+    #endif
     #if defined(ATLAS_LIT) && defined(ATLAS_GRAIN)
     {
       // What shines among the walls and roofs: a window's glass, seamed metal, slate and glazed tile, and water.
       int bright = int(atlasStuff + 0.5);
-      float sheen = atlasPane > 0.002 ? 0.2 : bright == ${stuffs.indexOf('metal-seam')} ? 0.13 : bright == ${stuffs.indexOf('pool')} ? ${fixed(sheenOfWater)} : bright == ${stuffs.indexOf('slate')} || bright == ${stuffs.indexOf('flat-tile')} ? 0.045 : 0.0;
+      float sheen = atlasPane > 0.002 ? ${sheens.glass} : ${sheenGLSL('bright')};
       if (sheen > 0.0) {
         float mirror = atlasMirror(normal, isOrthographic ? vec3(0.0, 0.0, 1.0) : normalize(vViewPosition), sheen, sheen * 3.0);
         vec3 seen = atlasSky * mirror;
