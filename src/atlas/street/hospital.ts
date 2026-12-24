@@ -478,6 +478,8 @@ function southFace(t: Tools) {
   for (const z of [12.45, up.change, 20.05, 23.35]) joint(s, z, 0, split)
   s.t.quad(paint.dun, s.at(split, up.soffit), s.at(split, up.soffit, -0.25), s.at(split, up.edge, -0.25), s.at(split, up.edge))
   curtain(t, at(split, -0.25), at(s.long, -0.25), up.soffit)
+  // Where the straight glass meets the curved bay a post closes the corner, from the ceiling of the drive to the roof (estimated).
+  t.slab(paint.cream, [[-0.3, -0.45], [0.25, -0.45], [0.25, 0.08], [-0.3, 0.08]].map(([m, out]) => at(s.long + m, out)).reverse(), up.soffit, up.edge)
   for (const c of [6.45, 17.7]) post(s, c, -0.5, 1.7, 1.7, 0, up.soffit + 0.35, paint.pier)
   // Under it the wall lies back from the columns, as it does behind the bow.
   t.quad(paint.soffit, s.at(0, up.soffit), s.at(s.long, up.soffit), s.at(s.long, up.soffit, -9), s.at(0, up.soffit, -9))
@@ -570,13 +572,25 @@ function below(t: Tools) {
       t.quad(paint.pale, [...edge[i], p + 0.85], [...edge[i + 1], q + 0.85], [...lid[i + 1], q + 0.85], [...lid[i], p + 0.85])
     }
   }
-  const hood = line('-236,-1729.9 -230.8,-1725 -223.6,-1720.6 -213.2,-1717.6 -212.2,-1720.4 -219.4,-1724 -220.2,-1729.2')
-  t.slab(paint.kerb, hood, 8.55, 9.15, paint.roof)
-  t.slab(paint.shade, grown(hood, 0.9).slice(0, 4).concat(hood.slice(0, 4).reverse()), 7.85, 7.98)
-  for (const p of grown(hood, -0.8).slice(0, 4)) column(t, p, 0.7, 0, 8.55, paint.pier)
+  // Along its curved edge the canopy has a sunshade like that of the roof: the lidar has the outer line, and the aerial the dark
+  // gaps between the slats and the edge of the canopy a meter behind it. Three slats lie on brackets that stand on that edge.
+  const brow = grown(line('-236,-1729.9 -232.4,-1726 -228.8,-1722.7 -223.2,-1719.9 -217.5,-1718.2 -212.6,-1717.4'), -0.95, true)
+  t.slab(paint.kerb, [...brow, ...line('-212.2,-1720.4 -219.4,-1724 -220.2,-1729.2')], 8.55, 9.15, paint.roof)
+  for (const [p, q] of [[0.14, 0.34], [0.46, 0.66], [0.78, 0.98]]) t.slab(paint.shade, [...grown(brow, q, true), ...grown(brow, p, true).reverse()], 8.88, 8.94)
+  for (let i = 0; i + 1 < brow.length; i++) {
+    const s = new Side(t, brow[i], brow[i + 1])
+    const n = Math.max(1, Math.round(s.long / 1.55))
+    for (let k = 0; k < n; k++) for (const [e, f] of [[-0.05, 0.05], [0.05, -0.05]]) {
+      const m = (s.long * (k + 0.5)) / n + e
+      t.quad(paint.shade, s.at(m, 8.62), s.at(m, 8.8, 0.96), s.at(m, 8.88, 0.96), s.at(m, 8.88))
+      if (e < f) t.quad(paint.shade, s.at(m, 8.62), s.at(m + 0.1, 8.62), s.at(m + 0.1, 8.8, 0.96), s.at(m, 8.8, 0.96))
+    }
+  }
+  const feet = grown(brow, -0.45, true)
+  for (const [i, k] of [[0, 0.25], [1, 0.4], [3, 0], [4, 0.75]]) column(t, between(feet[i], feet[i + 1], k), 0.7, 0, 8.55, paint.pier)
   // The low curved front beside it, of two floors, with its garden wall at the foot.
-  const podium = line('-219.6,-1728 -219,-1724.4 -214,-1721.9 -207.8,-1719 -201.5,-1718.7 -196,-1719.6 -190.6,-1721.4 -185,-1724.2 -180.2,-1727.5 -182.4,-1730.8 -202.6,-1733.8')
-  mass(t, { ring: podium, foot: 0, deck: 13.05, top: 13.6, wall: paint.dun, roof: paint.roof, sides: { 9: null, 10: null }, rows: floors([1.1, 5.2, 9.4], { wide: 2.6, high: 1.8, pace: 3.6, lights: 2, glass: blue, frame: '#d8d6cf' }) })
+  const podium = line('-219.65,-1729.1 -219.6,-1728 -219,-1724.4 -214,-1721.9 -207.8,-1719 -201.5,-1718.7 -196,-1719.6 -190.6,-1721.4 -185,-1724.2 -180.2,-1727.5 -182.4,-1730.8 -202.6,-1733.8')
+  mass(t, { ring: podium, foot: 0, deck: 13.05, top: 13.6, wall: paint.dun, roof: paint.roof, sides: { 10: null, 11: null }, rows: floors([1.1, 5.2, 9.4], { wide: 2.6, high: 1.8, pace: 3.6, lights: 2, glass: blue, frame: '#d8d6cf' }) })
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -684,8 +698,9 @@ function center(model: Model, id: number, tint: Tint) {
   const cover = line('-181,-1730.8 -178.8,-1726.8 -156,-1723.6 -142.6,-1736.4 -135.4,-1736.8 -134.3,-1740.35 -145,-1742.05 -159.3,-1727.8')
   t.slab(paint.pier, cover, 5.2, 5.64, paint.roof)
   for (const p of line('-178.6,-1727.8 -170,-1726.4 -162,-1725.4 -156.4,-1724.6 -149.6,-1730.8 -143,-1737.2 -136,-1737.8')) column(t, p, 0.55, 0, 5.2, paint.pier)
-  // The rest of the roof steps: a strip to the north, a lower roof to the east, the deck of the plant.
-  mass(t, { ring: '-138.8,-1786.4 -186.2,-1793.4 -187,-1787.9 -176.6,-1784.6 -139,-1779.2', foot: 16.5, deck: 20.6, top: 21.2, wall: brick, sides: { 0: null, 1: null } })
+  // The rest of the roof steps: a strip to the north, a lower roof to the east, the deck of the plant. The strip has its wall at
+  // the west end too: without it a window of the great slab behind it was seen through the step.
+  mass(t, { ring: '-138.8,-1786.4 -186.2,-1793.4 -187,-1787.9 -176.6,-1784.6 -139,-1779.2', foot: 16.5, deck: 20.6, top: 21.2, wall: brick, sides: { 0: null } })
   mass(t, { ring: '-121,-1783.9 -139,-1786.6 -144.9,-1742.2 -134,-1740.4 -129.1,-1771.6 -128,-1779.3 -121,-1778.3', deck: 12.8, top: 13.4, wall: tint.wall, sides: { 0: null, 1: null, 2: floors([1, 5.9, 9.6], { wide: 3, high: 1.8, pace: 4.4, lights: 3 }), 3: null, 4: null, 5: null, 6: null } })
   mass(t, { ring: '-154.2,-1768.4 -177.6,-1772.2 -179,-1761 -163.6,-1758.6 -154.2,-1757.6', foot: 16.7, deck: 18.5, top: 18.65, wall: paint.steel })
   // The great slab: eight bays of ribbon windows between bands of brick on both long sides, and blank ends.
@@ -1497,9 +1512,22 @@ function entrance(model: Model, id: number) {
   for (const [i, p] of out.entries()) t.rod(paint.pier, [...between(p, along[i], 0.1), 0], [...between(p, along[i], 0.1), 5.5], 0.2, 0.2, 8)
 }
 
+/**
+ * Square shades along the promenade: the lidar of 2025 has six, each 3 m to a side and 2.8 m high, a little lower in the middle
+ * than at the rim, and the aerial of winter 2022/23 has the two bare arms of each from corner to corner. The mast in the
+ * middle and the pale cloth are estimated.
+ */
+function shades(t: Tools) {
+  for (const [x, z, turn] of [[46.9, -1782.2, 24], [54.25, -1765.35, 20], [59.3, -1749, 20], [67.9, -1734.6, 20], [70.5, -1729.35, 20], [70.7, -1724.45, 24]]) {
+    const corner = (k: number): V => [x + 2.12 * Math.cos(((turn + 45 + k * 90) * PI) / 180), -z - 2.12 * Math.sin(((turn + 45 + k * 90) * PI) / 180), 2.9]
+    for (let k = 0; k < 4; k++) t.quad(k % 2 ? '#e9e5da' : '#e2ded2', corner(k + 1), corner(k), [x, -z, 2.76])
+    t.rod(paint.steel, [x, -z, 0], [x, -z, 2.76], 0.05, 0.05, 6)
+  }
+}
 /** The plant on the shore: the yellow block with its cooling yard, as the photograph of 2009 has it, and the taller part built north of it since. */
 function plant(model: Model, id: number) {
   seawall(group(model, 'Seawall • ' + id, id, wallSeen), eastShore)
+  shades(group(model, 'Shades on the promenade • ' + id, id))
   const t = group(model, 'Central plant • ' + id, id)
   // Between the road and the promenade runs a low guard rail, pale yellow in the aerial. The lidar of 2025 has it just under a
   // meter high and 22 m long; its three lengths and its posts are the ordinary make.
@@ -1854,7 +1882,9 @@ function stalls(t: Tools, a: XY, b: XY, z: (k: number) => number, o: { full?: nu
   for (const way of o.both ? [1, -1] : [1]) {
     for (let i = 0; i <= n; i++) {
       const h = z(i / n) + 0.02
-      t.quad(stripe, s.at(i * pace - 0.07, h), s.at(i * pace + 0.07, h), s.at(i * pace + 0.07, h, deep * way), s.at(i * pace - 0.07, h, deep * way))
+      // Both ways round they face the sky: a stroke that faced the deck was lit from under it, and was lost from far off.
+      const [p, q] = [i * pace + 0.07 * way, i * pace - 0.07 * way]
+      t.quad(stripe, s.at(p, h), s.at(q, h), s.at(q, h, deep * way), s.at(p, h, deep * way))
     }
     for (let i = 0; i < n; i++) {
       const roll = Math.abs(Math.sin((i + 1) * 12.9898 + (o.seed ?? 1) * 78.233 + way) * 43758.5453) % 1

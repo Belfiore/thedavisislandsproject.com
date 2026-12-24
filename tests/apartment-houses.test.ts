@@ -279,6 +279,14 @@ test('the tile of the Palace is the pale tan of the Palmerin, as in the aerial, 
   assert.ok(one[0] - one[2] < 60, pf.tones.slope)
 })
 
+test('the tiles are drawn as a light mixed tan, paler on the Palace, whose slopes face away from the sun', () => {
+  // The faces of the slopes, by the covering they are laid with: the ends of the tiles and their mouths are mixed from the same clay.
+  const laidIn = (h: typeof pf) => h.model.flatMap((p) => p.faces.filter((f) => p.finish?.[f[0]] === 'barrel-tile').map((f) => channels(f[0])))
+  const [one, two] = [pf, pm].map((h) => { const all = laidIn(h); assert.ok(all.length >= 3); return [0, 1, 2].map((k) => all.reduce((n, c) => n + c[k], 0) / all.length) })
+  for (const c of [one, two]) assert.ok(c[0] > c[1] && c[1] > c[2] && c[2] > c[0] * 0.64, c.map(Math.round).join())
+  assert.ok(one[1] > two[1] + 15, `${one.map(Math.round)} beside ${two.map(Math.round)}`)
+})
+
 test('the walls of the Palace are laid where they stand, and its north side has the low hedges of the lidar', () => {
   // The shade at the foot of the walls follows this ring: it has no step narrower than a stride to fold over in.
   const [x0, z0] = local(pf.b.ring[0])
