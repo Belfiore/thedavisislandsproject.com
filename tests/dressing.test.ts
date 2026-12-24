@@ -9,7 +9,10 @@ import * as T from 'three'
 import { local, type AtlasData } from '../src/atlas/geo'
 import { dispose, earth, geometry, undergrowth } from '../src/atlas/geometry'
 import { chance, crown, extent, flora, framed, grove, placing, planting, shades, type Grounds, type Plant, type XY } from '../src/atlas/flora'
-import { berthed, afloat, craft, fixed, fuelDock, harbour, hoistQuay, lengths, marina, moorings, rampPiers, spines, trailerPark } from '../src/atlas/marina'
+import { berths, docks as measuredDocks, lifts } from '../src/atlas/docks'
+import { lawn } from '../src/atlas/fences'
+import { presentShore } from '../src/atlas/shore'
+import { berthed, afloat, craft, fixed, fuelDock, harbour, hoistQuay, lengths, marina, moorings, pierRemains, rampPiers, spines, trailerPark } from '../src/atlas/marina'
 import { shoreField, waterLevel } from '../src/atlas/water'
 import type { Face, Model } from '../src/atlas/street/parts'
 import { finishOf } from '../src/atlas/street/parts'
@@ -32,6 +35,11 @@ const land = atlas.land.map((ring) => ring.map((p) => local(p) as XY))
 const shore = shoreField(land)
 const tops = (faces: Face[]) => faces.reduce((top, [, ...corners]) => Math.max(top, ...(corners as number[][]).map((c) => c[1])), -Infinity)
 const area = (ring: XY[]) => Math.abs(ring.reduce((n, [x, y], i) => n + x * ring[(i + 1) % ring.length][1] - ring[(i + 1) % ring.length][0] * y, 0) / 2)
+/** How far a place lies from a side of an outline. */
+const toSide = ([x, z]: XY, [ax, az]: XY, [bx, bz]: XY) => {
+  const t = Math.max(0, Math.min(1, ((x - ax) * (bx - ax) + (z - az) * (bz - az)) / ((bx - ax) ** 2 + (bz - az) ** 2 || 1)))
+  return Math.hypot(x - ax - (bx - ax) * t, z - az - (bz - az) * t)
+}
 const inside = ([x, y]: XY, ring: XY[]) => {
   let hit = false
   for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
@@ -455,8 +463,8 @@ test('greenery is instanced: one mesh a kind and level of detail, detailed only 
   const meshes = green.group.children as T.InstancedMesh[]
   // An oak is one of four models, a sabal or a shrub one of two, so that neighbours are not one tree at two sizes. Each
   // model has a mesh near and far (a planted shrub or hedge only near) and a kind of tree one more for the whole island:
-  // twenty here at most, of which a view draws ten or fewer from afar and four over the whole island.
-  assert.ok(meshes.length <= 20 && meshes.every((m) => m instanceof T.InstancedMesh && m.castShadow && !m.receiveShadow), `${meshes.length} meshes`)
+  // twenty-three here at most, of which a view draws ten or fewer from afar and four over the whole island.
+  assert.ok(meshes.length <= 23 && meshes.every((m) => m instanceof T.InstancedMesh && m.castShadow && !m.receiveShadow), `${meshes.length} meshes`)
   assert.equal(Object.values(green.counts).reduce((n, v) => n + v, 0), plants.length)
   const triangles = (m: T.InstancedMesh) => ((m.geometry.index ? m.geometry.index.count : m.geometry.getAttribute('position').count) / 3) * m.count
   const drawn = (kind: string) => meshes.filter((m) => m.name === kind).reduce((n, m) => n + m.count, 0)
@@ -481,15 +489,16 @@ test('greenery is instanced: one mesh a kind and level of detail, detailed only 
   assert.ok(green.detail(false, new T.Vector3(), 2000, true))
   assert.equal(drawn('oak'), green.counts.oak)
   assert.ok(meshes.reduce((n, m) => n + triangles(m), 0) < far / 2, 'the view of the whole island is the cheapest')
-  // Measured, a detailed oak is 836 to 900 triangles, a plain one 138 to 154, and one mass 26: twenty of crown and,
-  // since the crowns were seen floating at the plainest picture level, six of trunk, which the whole island leaves out. A plain oak costs twice
+  // Measured, a detailed oak is 836 to 900 triangles, a plain one 138 to 154, and one mass 16: ten of crown and,
+  // since the crowns were seen floating at the plainest picture level, six of trunk, which the whole island leaves out. The crown had twenty
+  // until the island got 13,000 more plants, and at the few pixels it is seen at ten look the same. A plain oak costs twice
   // what it did (72) on purpose: from afar it was a smooth lump, and now it is boughs of leaves over a dark body, which is
   // what most visitors see. Over the 24,766 surveyed plants the costliest view that draws trees plainly is 1.39 million
   // triangles (0.62 million with the old forms), the costliest with near trees 1.09 million, and the whole island 0.26.
   const oaks = meshes.filter((m) => m.name === 'oak').map((m) => ({ near: m.geometry.getAttribute('position').count / 3 > 300, cost: (m.geometry.index ? m.geometry.index.count : m.geometry.getAttribute('position').count) / 3 }))
   const massOak = oaks.pop()!.cost
   const [near, plainOak] = [true, false].map((close) => Math.max(...oaks.filter((o) => o.near === close).map((o) => o.cost)))
-  assert.ok(near > 300 && near <= 900 && plainOak > 20 && plainOak <= 160 && massOak === 26, `${near}, ${plainOak} and ${massOak} triangles an oak`)
+  assert.ok(near > 300 && near <= 900 && plainOak > 20 && plainOak <= 160 && massOak === 16, `${near}, ${plainOak} and ${massOak} triangles an oak`)
   let gone = 0
   for (const m of meshes) m.geometry.addEventListener('dispose', () => gone++)
   green.dispose()
@@ -519,18 +528,34 @@ test('the island is planted within a budget, with lawns and asphalt under it, an
 
 test('docks and boats: every boat floats clear of the shore and of its neighbours, the same on every visit', () => {
   const docks = marina(atlas, shore)
-  const { decks, piles, boats, buoys, gear, ramp } = docks.plan
+  const { decks, piles, boats, buoys, gear } = docks.plan
   assert.ok(boats.length > 120 && boats.length < 340, `${boats.length} boats`)
   assert.ok(decks.length > 100 && piles.length > 300 && buoys.length >= 3)
   // Every pier and dock the map records is drawn.
   const piers = [...atlas.areas.filter((a) => a.kind === 'pier'), ...atlas.lines.filter((l) => l.kind === 'pier')]
   const mapped = piers.map((p) => p.id)
   assert.ok(mapped.length >= 8)
-  for (const id of mapped) assert.ok(decks.some((d) => d.mapped === id), `mapped pier ${id} is not drawn`)
+  // Of the two beside the old seaplane ramp the aerial of 2023 shows bare piles in the water, and two lengths of deck on the south one.
+  const [bare, broken] = rampPiers
+  for (const id of mapped) if (id !== bare) assert.ok(decks.some((d) => d.mapped === id), `mapped pier ${id} is not drawn`)
+  assert.ok(!decks.some((d) => d.mapped === bare) && decks.filter((d) => d.mapped === broken).length === 2)
+  const outlines = rampPiers.map((id) => atlas.areas.find((a) => a.id === id)!.p.map(local) as XY[])
+  for (const [x, z] of pierRemains.piles) {
+    assert.ok(piles.some((p) => p.x === x && p.z === z))
+    const off = Math.min(...outlines.flatMap((ring) => ring.slice(1).map(([bx, bz], i) => {
+          const [ax, az] = ring[i]
+          const t = Math.min(1, Math.max(0, ((x - ax) * (bx - ax) + (z - az) * (bz - az)) / ((bx - ax) ** 2 + (bz - az) ** 2)))
+          return Math.hypot(x - ax - t * (bx - ax), z - az - t * (bz - az))
+        })))
+    assert.ok(off < 1.6, `a pile at ${x}, ${z} stands ${off.toFixed(1)} m from the pier it was part of`)
+  }
+  const privately = new Set(measuredDocks.map((d) => d.ring[0].join()))
   for (const d of decks) {
     assert.ok(d.ring.length >= 3 && (d.of === 'timber' || d.of === 'concrete'))
     // Fixed piers stand at one level, floats ride at another, and gangways slope between the two.
-    assert.ok(d.top >= afloat - 0.01 && d.top <= fixed + 0.01, `a deck at ${d.top}`)
+    // The private docks behind the houses have each the height the lidar gave it, from a float up to a step over the lawn.
+    const [low, high] = privately.has(d.ring[0].join()) ? [waterLevel + 0.3, lawn + 0.121] : [afloat - 0.01, fixed + 0.01]
+    assert.ok(d.top >= low && d.top <= high, `a deck at ${d.top}`)
   }
   for (const p of piles) assert.ok(p.top > waterLevel + 0.5 && p.top < 4)
   const kinds = new Set(boats.map((b) => b.kind))
@@ -539,24 +564,33 @@ test('docks and boats: every boat floats clear of the shore and of its neighbour
   for (const b of boats) {
     // In the water, with at least a couple of metres between its middle and any land. A boat
     // ashore is on its trailer, its dolly or the sand, and on the land.
-    if (b.ashore) assert.ok(onLand(b.x, b.z), `a ${b.kind} ashore in the water at ${b.x.toFixed(0)}, ${b.z.toFixed(0)}`)
+    // One on a lift hangs in it over the water, behind a house.
+    if (b.ashore === 'lift') assert.ok(!presentShore.some((ring) => inside([b.x, b.z], ring)) && lifts.some((l) => Math.hypot(l.at[0] - b.x, l.at[1] - b.z) < 2.6), `a ${b.kind} hangs in no lift at ${b.x.toFixed(0)}, ${b.z.toFixed(0)}`)
+    else if (b.ashore) assert.ok(onLand(b.x, b.z), `a ${b.kind} ashore in the water at ${b.x.toFixed(0)}, ${b.z.toFixed(0)}`)
     else {
-      assert.ok(shore.toLand(b.x, b.z) >= 2, `a ${b.kind} aground at ${b.x.toFixed(0)}, ${b.z.toFixed(0)}`)
-      assert.ok(!onLand(b.x, b.z))
+      // One behind a house was seen in January 2025, so it is held to the shore of today: the older outline runs under the ketch
+      // that lies along the mangroves at -138, -878. One tied up along a seawall lies half her width from it.
+      const seen = berths.find((l) => l.at[0] === b.x && l.at[1] === b.z)
+      const off = seen ? Math.min(...presentShore.map((ring) => (inside([b.x, b.z], ring) ? 0 : Math.min(...ring.map((p, i) => toSide([b.x, b.z], p, ring[(i + 1) % ring.length])))))) : shore.toLand(b.x, b.z)
+      assert.ok(off >= (seen ? Math.min(2, seen.wide / 2 - 0.3) : 2), `a ${b.kind} aground at ${b.x.toFixed(0)}, ${b.z.toFixed(0)}`)
+      assert.ok(seen || !onLand(b.x, b.z))
     }
     assert.ok(!b.sailing || (b.kind === 'dinghy' && !b.ashore), 'only a dinghy afloat is under sail')
     const [low, high] = lengths[b.kind]
     // The boats at the pier of the Mirasol have the length the lidar gives them. A big open boat there is up to 12 m long.
-    const most = berthed.some(([, x, z]) => x === b.x && z === b.z) ? 12 : high
-    assert.ok(b.length >= Math.min(low, 5.5) && b.length <= most && b.tone >= 0 && b.tone <= 1, `${b.kind} ${b.length}`)
+    // So have those behind the houses, from 4 m up.
+    const home = berths.some((l) => l.at[0] === b.x && l.at[1] === b.z)
+    const most = berthed.some(([, x, z]) => x === b.x && z === b.z) ? 12 : home ? 14.5 : high
+    assert.ok(b.length >= (home ? 4 : Math.min(low, 5.5)) && b.length <= most && b.tone >= 0 && b.tone <= 1, `${b.kind} ${b.length}`)
   }
   // No two boats lie in one berth. Prams on their dollies stand closer than boats afloat do.
   // So do the keelboats in the club's yard: side by side on trailers, 3 m apart in the aerial, each a little over 2 m wide.
+  // Two on twin lifts behind a house hang as close: the lidar has them 3.2 m apart, neither more than 2.5 m wide.
   const parked = (b: (typeof boats)[number]) => b.ashore === 'trailer'
   const small = (b: (typeof boats)[number]) => b.ashore === 'dolly' || b.kind === 'kayak'
   for (let i = 0; i < boats.length; i++)
     for (let j = i + 1; j < boats.length; j++)
-      assert.ok(Math.hypot(boats[i].x - boats[j].x, boats[i].z - boats[j].z) > (small(boats[i]) && small(boats[j]) ? 1.5 : parked(boats[i]) && parked(boats[j]) ? 2.8 : 3.4), `boats ${i} and ${j} overlap`)
+      assert.ok(Math.hypot(boats[i].x - boats[j].x, boats[i].z - boats[j].z) > (small(boats[i]) && small(boats[j]) ? 1.5 : parked(boats[i]) && parked(boats[j]) ? 2.8 : boats[i].ashore === 'lift' && boats[j].ashore === 'lift' ? 3 : 3.4), `boats ${i} and ${j} overlap`)
   const near = (x: number, z: number, r: number) => boats.filter((b) => Math.hypot(b.x - x, b.z - z) < r)
   const share = (list: typeof boats, of: string[]) => list.filter((b) => of.includes(b.kind)).length / list.length
   // Slips stand only along the piers the map draws: each run of slips lies on its mapped pier.
@@ -595,15 +629,11 @@ test('docks and boats: every boat floats clear of the shore and of its neighbour
   const hoists = gear.filter((g) => g.kind === 'hoist')
   assert.equal(hoists.length, 3)
   for (const h of hoists) assert.ok(onLand(h.x, h.z) && shore.toWater(h.x, h.z) < 8 && h.x > hoistQuay.west && h.x < hoistQuay.east)
-  // The Seaplane Basin: a few boats at moorings, the ramp between its two mapped piers, rigs in
+  // The Seaplane Basin: a few boats at moorings (its old ramp is part of the shore, tests/shore.test.ts), rigs in
   // the trailer park and kayaks at the beach. No slips.
   const moored = boats.filter((b) => !b.ashore && b.x > moorings.west && b.x < moorings.east && b.z > moorings.north && b.z < moorings.south && b.kind !== 'kayak')
   assert.ok(moored.length >= 4 && moored.length <= 12, `${moored.length} boats at moorings`)
   assert.equal(buoys.length, moored.filter((b) => b.kind === 'sloop' || b.kind === 'racer').length)
-  assert.ok(ramp && ramp.lanes === 2 && ramp.width >= 9.6 && ramp.width <= 18)
-  assert.ok(onLand(...ramp.head) && !onLand(...ramp.foot))
-  const [north, south] = rampPiers.map((id) => (atlas.areas.find((a) => a.id === id)!.p.map(local) as XY[]).reduce((n, p) => n + p[1], 0) / atlas.areas.find((a) => a.id === id)!.p.length)
-  for (const end of [ramp.head, ramp.foot]) assert.ok(end[1] > Math.min(north, south) && end[1] < Math.max(north, south), 'the ramp is not between its two piers')
   assert.ok(boats.filter((b) => b.ashore === 'trailer' && b.x > trailerPark.west && b.x < trailerPark.east && b.z > trailerPark.north && b.z < trailerPark.south).length >= 4, 'no rigs in the trailer park')
   assert.ok(boats.filter((b) => b.kind === 'kayak').length >= 4)
   // Sailboats carry masts: the tallest things afloat are the keelboats.
@@ -622,6 +652,7 @@ test('docks and boats: every boat floats clear of the shore and of its neighbour
       return [p.reduce((n, q) => n + q[0], 0) / p.length, p.reduce((n, q) => n + q[1], 0) / p.length]
     }),
     { blocks: atlas.buildings.map((b) => b.p.map(local) as XY[]), ways: atlas.lines.filter((l) => l.kind !== 'pier').map((l) => l.p.map(local) as XY[]) },
+    { docks: measuredDocks, berths },
   )
   assert.deepEqual(again.boats, boats)
   // Batched: the decks with the ramp and the gear, the piles, every boat in one mesh, and the buoys.
@@ -634,7 +665,8 @@ test('docks and boats: every boat floats clear of the shore and of its neighbour
   })
   assert.equal(calls, 4)
   assert.equal(docks.cost.draws, 4)
-  assert.ok(docks.cost.fleet < 70000, `${docks.cost.fleet} triangles of boats`)
+  // Forty more boats were seen behind the houses than had been made up for them (tests/boats.test.ts).
+  assert.ok(docks.cost.fleet < 68000, `${docks.cost.fleet} triangles of boats`)
   docks.dispose()
   assert.equal(gone, calls)
 })

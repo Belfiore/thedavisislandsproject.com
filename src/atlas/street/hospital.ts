@@ -897,8 +897,8 @@ function northern(model: Model, id: number, tint: Tint) {
     back.pane(k % 3 ? '#d8d6cd' : paint.room, m - 1.2, m + 1.2, 1.2, 4.2, 0.07)
   }
   t.slab(paint.concrete, line('-145,-1861.2 -159,-1863.3 -159.3,-1861.1 -145.3,-1859'), 0, 1.15)
-  // Trucks where the lidar has them: three with their backs to the dock at the west end, one in the open bay, and two long bins beside it.
-  for (const [x, z, long] of [[-183.6, -1869, 6.4], [-186.4, -1865, 9.6], [-188, -1861, 9.6]] as const) truck(t, [x, -z], 171.5, long)
+  // Two trucks where the aerial of December 2022 has them, clear of the painted crossing. A third stood in a recess that is roofed over here.
+  for (const [x, z, long] of [[-178.65, -1865.5, 5.6], [-179.75, -1861.9, 8]] as const) truck(t, [x, -z], 171.5, long)
   truck(t, [-153.6, 1867.4], 82, 7)
   for (const x of [-150.4, -147]) t.slab('#4a6456', [[x - 1.1, 1862.6], [x + 1.1, 1862.3], [x + 1.8, 1868], [x - 0.4, 1868.3]], 0.15, 2.7)
   // The brick block to the east of the docks with its ducts, and the lower one in front: a white band, dark windows, a white band.

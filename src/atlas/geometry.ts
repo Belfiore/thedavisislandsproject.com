@@ -229,13 +229,17 @@ function building(batch: Surface, b: Building) {
   const roof = own?.roof ?? (b.levels && b.levels >= 5 ? '#cbc5ae' : palette[b.id % palette.length])
   batch.solid(p, 0.5, h + 0.5, roof, own?.wall ?? '#f8e9cb', b.id)
 }
+/** The kinds of ground that belong to the airfield. */
+const airside = new Set(['runway', 'apron', 'helipad'])
 /**
  * The ground of the island and what stands on it at every distance: the land behind its
- * seawall, and the mapped parks, pitches and paving.
+ * seawall, and the mapped parks, pitches and paving. The land is the old outline's, for the earlier years. What is mapped on
+ * it is shown today only, and `trim` cuts it back to today's shore (shore.ts).
  */
-export function geometry(data: AtlasData) {
+export function geometry(data: AtlasData, trim: (shape: XY[]) => XY[] = (shape) => shape) {
   const land = new Surface(),
     paved = new Surface(),
+    strips = new Surface(),
     greens = new Surface(),
     ways = new Surface(),
     crossings = new Surface(),
@@ -267,9 +271,10 @@ export function geometry(data: AtlasData) {
     land.ribbon(p, 0.95 * inland, 1.22 * inland, 0.53, earth.shade)
   }
   for (const a of data.areas) {
-    const points = a.p.map(local)
     // The piers are built by the marina, deck and piles together.
     if (a.kind === 'pier') continue
+    const points = trim(a.p.map(local))
+    if (points.length < 3) continue
     if (a.kind === 'swimming_pool') {
       const water = atPool(a.id) ? coarse : paved
       water.solid(points, 0.5, 4.25, '#22bcc8', '#f4e8cf', a.id)
@@ -278,7 +283,7 @@ export function geometry(data: AtlasData) {
     } else if (courts.has(a.id)) {
       // A clay court inside a pale surround, and a click on it opens the landmark it belongs to.
       greens.solid(points, 0.5, 0.64, fills.clay, undefined, a.id)
-    } else (lawnlike.has(a.kind) ? greens : paved).solid(points, 0.5, a.kind === 'runway' ? 0.88 : 0.62, fills[a.kind] ?? '#c7c3ab', undefined, landmarkOfWay(a.id) ? a.id : 0)
+    } else (lawnlike.has(a.kind) ? greens : airside.has(a.kind) ? strips : paved).solid(points, 0.5, a.kind === 'runway' ? 0.88 : 0.62, fills[a.kind] ?? '#c7c3ab', undefined, landmarkOfWay(a.id) ? a.id : 0)
   }
   // Parks, gardens and pitches lie in a mesh of their own, for the same reason as the streets below.
   // The streets as the map has them, one width to a kind. They are kept apart from the rest of the
@@ -290,7 +295,7 @@ export function geometry(data: AtlasData) {
     if (kind === 'pier') continue
     const points = p.map(local)
     const w = widths[kind] ?? 7
-    const modern = kind === 'taxiway' ? paved : points.every(ashore) ? ways : crossings
+    const modern = kind === 'taxiway' ? strips : points.every(ashore) ? ways : crossings
     if (kind === 'footway' || kind === 'path' || kind === 'cycleway') {
       modern.ribbon(points, -w / 2, w / 2, 0.66, earth.walk)
       continue
@@ -315,6 +320,9 @@ export function geometry(data: AtlasData) {
 
   // Today's paving, parks and far-off blocks take the present scene's surfaces. The land has a mottle of its own.
   const ground = paved.mesh(undefined, true)
+  // The mapped runways and taxiways are apart for the same reason again: the measured airfield takes their place.
+  const airstrips = strips.mesh(undefined, true)
+  airstrips.receiveShadow = true
   const meadows = greens.mesh(undefined, true)
   meadows.receiveShadow = true
   const mapped = ways.mesh(undefined, true)
@@ -325,9 +333,9 @@ export function geometry(data: AtlasData) {
   poolOverview.castShadow = poolOverview.receiveShadow = true
   const streetOverview = streetBlocks.mesh(undefined, true)
   streetOverview.castShadow = streetOverview.receiveShadow = true
-  town.add(ground, meadows, mapped, over, poolOverview, streetOverview)
+  town.add(ground, airstrips, meadows, mapped, over, poolOverview, streetOverview)
   ground.receiveShadow = true
-  return { terrain, town, ground, greens: meadows, ways: mapped, crossings: over, poolOverview, streetOverview }
+  return { terrain, town, ground, strips: airstrips, greens: meadows, ways: mapped, crossings: over, poolOverview, streetOverview }
 }
 /**
  * The shrubs and hedges against the walls. Every tree on the island comes from the lidar

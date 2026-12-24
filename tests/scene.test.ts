@@ -230,8 +230,8 @@ test('no tree crown from the lidar stands on the boulevard, where the street sur
   for (const [east, south, height, radius] of canopy!.trees) {
     const [s, d] = street(east / 10, south / 10)
     assert.ok(!(Math.abs(d) < 18 && s >= -8 && s <= length + 8), `crown at ${s.toFixed(0)}, ${d.toFixed(0)}`)
-    // The smallest are shrubs and hedges a person can look over.
-    assert.ok(height >= 5 && height < 350 && radius >= 2 && radius <= 160, `a crown ${height / 10} m tall and ${radius / 10} m in radius`)
+    // The smallest are the clipped beds, from 0.3 m up, and hedges a person can look over.
+    assert.ok(height >= 3 && height < 350 && radius >= 2 && radius <= 160, `a crown ${height / 10} m tall and ${radius / 10} m in radius`)
   }
 })
 

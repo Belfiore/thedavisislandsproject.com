@@ -740,7 +740,7 @@ export const yachtClub = 'city-272510',
   boatShed = 'osm-477368821',
   gearSheds = 'osm-477368822',
   tipHut = 'osm-477368815'
-const club = { white: '#f3f3ef', plank: '#a49a8b', boards: '#b8b8b1', slab: '#c9c4b6', dim: '#5e6467', tray: '#e9eae6', chair: '#eeeeea', tank: '#ecedea', yard: '#77756c', deck: '#d8cbb2', floor: '#d3c9b8', coping: '#e2dccd', stair: '#96c6c4', line: '#4b858f', counter: '#8d7a66' }
+const club = { white: '#f3f3ef', plank: '#a49a8b', boards: '#b8b8b1', slab: '#c9c4b6', dim: '#5e6467', tray: '#e9eae6', chair: '#eeeeea', tank: '#ecedea', yard: '#77756c', deck: '#e3dccb', floor: '#d3c9b8', coping: '#e2dccd', stair: '#96c6c4', line: '#4b858f', counter: '#8d7a66' }
 /** Where the roof of the clubhouse grows flatter, and how high it is there, at its eave and under the lantern: metres from its middle and from the ground. */
 const crown = { middle: [-0.1, -0.35] as XY, eave: 16.65, knee: 10.95, top: 1.75, z: [7.15, 8.65, 12.45] as const }
 /** A round table with four chairs. */
@@ -1014,16 +1014,12 @@ function drawYachtClub(model: Model, id: number, tint: Tint) {
   water.box(club.chair, -22.7, 2.2, 0.4, 0.5, 0.5, 0.07)
   water.quad(club.chair, [-22.5, 1.95, 0.1], [-22.5, 2.45, 0.1], [-22.45, 2.45, 0.92], [-22.45, 1.95, 0.92])
 
-  // Outside the fence eleven sailing dinghies under their covers, the first of them blue, and the bank of broken rock
-  // between the lawn and the bay. Both in a frame that lies with the map.
+  // Outside the fence eleven sailing dinghies under their covers, the first of them blue, in a frame that lies with the
+  // map. The bank of broken rock between the lawn and the bay is part of the island's shore (shore.ts).
   const flat = turned(698.6, 1573.4, 0)
   const fleet = open(model, id, flat, 'Yacht club • dinghies', seen('Eleven in a row along the fence in the aerial, one blue. Their number and place are those of that day.', 'interpreted'), paints)
   for (let i = 0; i < 11; i++) hull(fleet, [-40.7 + 1.45 * i, -9.2 - 0.6 * i], 69 + 4 * Math.sin(i * 2.4), 4.2, 1.45, 0.28, i ? shaded('#dedde2', 0.05 * Math.sin(i * 1.9)) : '#5d86ad', 0.3)
-  boulders(open(model, id, flat, 'Yacht club • rocks on the shore', seen('A bank of broken rock and concrete six metres wide along the bay, seen in the aerial. Which rock lies where is dressing.', 'interpreted'), Object.fromEntries(rubble.map((c) => [c, 'concrete']))))
 }
-const rubble = ['#cdc6b6', '#bfb7a6', '#aca492', '#968f7e', '#7d7966']
-/** Where the land of the club ends at the bay, round its west point and along the south: places of the scene on the shore line of the map. */
-export const rockyShore: XY[] = [[606, 1537.6], [596, 1536.7], [584, 1541.3], [580.1, 1544.5], [579.4, 1549.4], [594.4, 1563.4], [618.4, 1574.1], [653.5, 1599.3], [684.9, 1609.4], [728.1, 1625.3], [755.6, 1626.5], [801.5, 1637]]
 /** A number from 0 to 1 that is the same on every visit: the `k`th of the `n`th thing. */
 const roll = (n: number, k: number) => {
   const v = Math.sin(n * 12.9898 + k * 78.233) * 43758.5453
@@ -1037,29 +1033,6 @@ function lump(t: Tools, n: number, x: number, y: number, top: number, size: numb
     foot = [0, 1, 2, 3].map((j) => corner(j, 1.12, top - 0.62))
   t.quad(color, lid[0], lid[1], lid[2], lid[3])
   for (let j = 0; j < 4; j++) t.quad(color, foot[j], foot[(j + 1) % 4], lid[(j + 1) % 4], lid[j])
-}
-/** Broken rock along the shore, from a little over the lawn down to the water: each a lump of five faces with its top askew, over a bed that hides the cap and the wall the map gives every shore. */
-function boulders(t: Tools) {
-  const pace = 1.5
-  let n = 0
-  for (let i = 0; i + 1 < rockyShore.length; i++) {
-    const [a, b] = [rockyShore[i], rockyShore[i + 1]]
-    const long = Math.hypot(b[0] - a[0], b[1] - a[1])
-    const [ux, uz] = [(b[0] - a[0]) / long, (b[1] - a[1]) / long]
-    // Narrower on the north of the point, and east of the club, where it is half under bushes.
-    const wide = i < 3 || i > 8 ? 4.4 : 5.8
-    const bed = (d: number, z: number, along: number): V => [a[0] + ux * along + uz * d - 698.6, 1573.4 - (a[1] + uz * along - ux * d), z]
-    t.quad(rubble[3], bed(-0.05, 0.26, 0), bed(-0.05, 0.26, long), bed(1.4, 0.26, long), bed(1.4, 0.26, 0))
-    t.quad(rubble[4], bed(-3, -1.8, -0.8), bed(-3, -1.8, long + 0.8), bed(-0.05, 0.26, long), bed(-0.05, 0.26, 0))
-    for (let s = 0; s < long; s += pace)
-      for (let d = -2.4; d < wide; d += d < 0.4 ? 1.1 : pace, n++) {
-        if (d > wide - pace && roll(n, 9) < 0.35) continue
-        const [along, off] = [s + (roll(n, 1) - 0.5) * 0.9, d + (roll(n, 2) - 0.5) * 0.8]
-        const [x, y] = [a[0] + ux * along + uz * off - 698.6, 1573.4 - (a[1] + uz * along - ux * off)]
-        const top = off < 0.2 ? 0.52 + (off - 0.2) * 0.62 : 0.56 - 0.36 * (off / wide)
-        lump(t, n, x, y, top, 0.58 + 0.62 * roll(n, 3), rubble[off < -1.5 ? 4 : Math.min(3, Math.floor(roll(n, 5) * 3.4) + (off < 0.4 ? 1 : 0))])
-      }
-  }
 }
 /**
  * The keelboats that stand on trailers in the club's yard, as the aerial shows them: the middle of each in the scene, the

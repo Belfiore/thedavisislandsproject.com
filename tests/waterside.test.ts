@@ -13,7 +13,8 @@ import { drawn } from '../src/atlas/street/models'
 import type { Face, Model } from '../src/atlas/street/parts'
 import { dress } from '../src/atlas/street/surround'
 import { waterLevel } from '../src/atlas/water'
-import { basinHouse, bend, boatShed, clubAshore, gearSheds, marinaEdge, marinaHouse, models, poolDecks, poolToday, poolWays, rockyShore, tennisClub, tipHut, turned, yachtClub, yachtPool, yachtWater } from '../src/atlas/street/waterside'
+import { rings } from '../src/atlas/shore'
+import { basinHouse, bend, boatShed, clubAshore, gearSheds, marinaEdge, marinaHouse, models, poolDecks, poolToday, poolWays, tennisClub, tipHut, turned, yachtClub, yachtPool, yachtWater } from '../src/atlas/street/waterside'
 
 type XY = [number, number]
 /** The ground beside each of them, in the scene. */
@@ -155,11 +156,14 @@ test('the yacht club has a veranda on both floors, an open undercroft, its terra
   const posts = points(floors).filter((p) => { const [u, v] = [p[0] - at(0, 0, 0)[0], p[2] - at(0, 0, 0)[2]]; return Math.abs(Math.hypot(u, v)) > 15 })
   assert.ok(Math.max(...posts.map((p) => p[1])) - lawn > 6.8 && Math.min(...posts.map((p) => p[1])) - lawn < 0.2)
   assert.ok(Math.abs(over(part(club, 'terrace'), at(-7, -20, 0)[0], at(-7, -20, 0)[2]) - 0.3) < 0.9)
-  // The rocks lie along the shore line of the map, reach the water, and no lump stands higher than a knee over the lawn.
-  const rocks = part(club, 'rocks on the shore')
-  assert.ok(up(rocks) < 0.9 && low(rocks) + lawn < waterLevel)
-  for (const p of points(rocks)) assert.ok(Math.min(...rockyShore.slice(1).map((b, i) => away([p[0], p[2]], rockyShore[i], b))) < 8.5)
-  for (const p of rockyShore.slice(1, -1)) assert.ok(Math.min(...land.flatMap((ring) => ring.map((q) => Math.hypot(q[0] - p[0], q[1] - p[1])))) < 0.5, `${p} is no corner of the shore`)
+  // The rock is part of the shore the island is drawn on today (src/atlas/shore.ts), and no longer the club's: round the point and all along the south of the grounds.
+  const line = rings[0].line
+  for (const [x, z] of [[581, 1547], [596, 1566], [650, 1598], [700, 1613], [745, 1626], [800, 1634]]) {
+    const near = line.reduce((best, p, i) => (Math.hypot(p[0] - x, p[1] - z) < Math.hypot(line[best][0] - x, line[best][1] - z) ? i : best), 0)
+    const { kind, rock } = rings[0].stretches.find((s) => near >= s.at && near < s.at + s.count)!
+    assert.ok(Math.hypot(line[near][0] - x, line[near][1] - z) < 12, `the shore is not near ${x}, ${z}`)
+    assert.deepEqual([kind, rock], ['riprap', 'pale'], `${x}, ${z}`)
+  }
   // Eleven dinghies on the lawn, clear of the rocks.
   assert.ok(points(part(club, 'dinghies')).every((p) => ashore([p[0], p[2]])))
 })

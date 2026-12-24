@@ -610,7 +610,16 @@ const fireStation: Draw = (model, id, tint) => {
   }
   const c = part('rear cover', seen)
   const [lo, hi] = [cover.top - 0.12, cover.top]
-  c.quad(p.ribs, [cover.l, cover.front, hi], [cover.r, cover.front, hi], [cover.r, cover.back, lo], [cover.l, cover.back, lo])
+  // Its sheets run out from the bay in some fifteen ribs, white, with the pans between them gray with dirt: from above it is striped.
+  const ribs = 15
+  for (let k = 0; k < ribs; k++) {
+    const each = (cover.r - cover.l) / ribs
+    const [u0, u1, u2] = [0, 0.54, 1].map((t) => cover.l + each * (k + t))
+    const rib = (u: number, w: number, up: number): V => [u, w, (w === cover.front ? hi : lo) + up]
+    c.quad('#efede6', rib(u0, cover.front, 0.05), rib(u1, cover.front, 0.05), rib(u1, cover.back, 0.05), rib(u0, cover.back, 0.05))
+    c.quad('#99978c', rib(u1, cover.front, 0.012), rib(u2, cover.front, 0.012), rib(u2, cover.back, 0.012), rib(u1, cover.back, 0.012))
+    for (const u of [u0, u1]) c.quad('#c4c1b7', rib(u, cover.front, 0.012), rib(u, cover.front, 0.05), rib(u, cover.back, 0.05), rib(u, cover.back, 0.012))
+  }
   hoop(c, trim, box(cover.l, cover.r, cover.front, cover.back), lo - 0.18, box(cover.l, cover.r, cover.front, cover.back), lo + 0.02)
   c.quad(p.under, [cover.l, cover.front, lo - 0.1], [cover.r, cover.front, lo - 0.1], [cover.r, cover.back, lo - 0.1], [cover.l, cover.back, lo - 0.1])
   for (const v of [cover.front + 4.4, cover.back - 0.3]) for (const u of [cover.l + 0.2, cover.r - 0.2]) c.box(p.steel, u, v, -0.3, 0.16, 0.16, lo + 0.2)
@@ -696,6 +705,30 @@ const fireStation: Draw = (model, id, tint) => {
   const [wu, wv] = place(786.05, 18.8)
   yard.rod('#8a7a66', [wu, wv, -0.1], [wu, wv, 15.35], 0.17, 0.11, 7)
   yard.rod(p.steel, [wu, wv, 9], [...place(786.5, 19.7), 9.12], 0.04, 0.04, 5)
+  // Three long boxes on wheels, side by side by the cover: in the lidar of January 2025, as the four units on the lawn, and not in
+  // the photograph of two years before. Each has a roof as flat as a table, 2.6 to 3 m up, and at the outer end of the longest the
+  // bar it is towed by. So they are trailers, and were taken for canopies. The third runs in under the cover: how far is estimated,
+  // and so are their paint, wheels and doors.
+  for (const [from, to, high] of [[[777.95, 31.1], [788.25, 24.7], 2.62], [[781.95, 34.2], [790.3, 29.55], 3.03], [[787.25, 35.95], [792.15, 33.15], 2.93]] as [XY, XY, number][]) {
+    const [a, b] = [place(...from), place(...to)]
+    const whole = Math.hypot(b[0] - a[0], b[1] - a[1])
+    const [ex, ey] = [(b[0] - a[0]) / whole, (b[1] - a[1]) / whole]
+    const at = (m: number, off: number): XY => [a[0] + ex * m - ey * off, a[1] + ey * m + ex * off]
+    const body = [at(0, -1.24), at(whole, -1.24), at(whole, 1.24), at(0, 1.24)]
+    hoop(yard, '#e4e4df', body, 0.62, body, high - 0.08)
+    yard.slab('#b9bbb7', grown(body, 0.03), high - 0.1, high, '#eeeeea')
+    hoop(yard, '#8f9492', grown(body, 0.02), 0.58, grown(body, 0.02), 0.72)
+    for (const off of [-1.27, 1.27]) {
+      yard.quad('#d3d4cf', [...at(whole * 0.62, off), 0.8], [...at(whole * 0.62 + 0.9, off), 0.8], [...at(whole * 0.62 + 0.9, off), high - 0.35], [...at(whole * 0.62, off), high - 0.35])
+      for (const m of [0.34, 0.43]) {
+        const [near, far] = [at(whole * m, off * 0.98), at(whole * m, off * 0.78)]
+        yard.rod('#2c2e2e', [...near, 0.38], [...far, 0.38], 0.38, 0.38, 10)
+      }
+    }
+    // The frame it is drawn by, and the foot it rests on.
+    for (const off of [-0.8, 0.8]) yard.rod('#4b4f4e', [...at(whole, off), 0.6], [...at(whole + 1.35, 0), 0.6], 0.06, 0.06, 4)
+    yard.rod('#4b4f4e', [...at(whole + 1.2, 0), 0], [...at(whole + 1.2, 0), 0.75], 0.05, 0.05, 5)
+  }
   // The box beside the tank, taken for the generator that runs on the gas.
   const [gx, gy] = place(768.5, 27.8)
   yard.slab(p.concrete, square([gx, gy], 1.9, 1.9), -0.1, 0.12)

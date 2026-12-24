@@ -246,7 +246,7 @@ export function inView(meshes: T.InstancedMesh[]) {
   const all = meshes.map(sifted)
   let held: Frame | undefined
   const last = new T.Vector3(Infinity, 0, 0)
-  return (frame: Frame | undefined, centre: T.Vector3) => {
+  return (frame: Frame | undefined, centre: T.Vector3, among?: (away: number) => boolean) => {
     if (!frame) {
       if (!held) return false
       held = undefined
@@ -258,7 +258,7 @@ export function inView(meshes: T.InstancedMesh[]) {
     if (held && !turned && last.distanceTo(centre) < beyond * 0.6 && Math.abs(frame.across - held.across) < held.across * 0.05 && Math.abs(frame.deep - held.deep) < held.deep * 0.05) return false
     held = frame
     last.copy(centre)
-    for (const one of all) one.keep((x, z) => shades(frame, x - centre.x, z - centre.z, highest, beyond))
+    for (const one of all) one.keep((x, z) => shades(frame, x - centre.x, z - centre.z, highest, beyond) && (!among || among(Math.hypot(x - centre.x, z - centre.z))))
     return true
   }
 }

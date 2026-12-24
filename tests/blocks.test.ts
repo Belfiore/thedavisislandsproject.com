@@ -251,7 +251,9 @@ test('what stands on the ground round them was read, and nothing is laid twice',
   for (const id of ['poo-4219--3112', 'bar-3944--3382', 'pav-1680--8524']) assert.ok(grounds.misread.some((r) => r.id === id), id)
   // The garden before the apartments is green, the loop by the slab in the park reaches round its first bays, and the walk beside it is one line.
   type Place = [number, number]
-  const paved = (grounds.paving as unknown as { id: string; ring: Place[]; holes?: Place[][] }[]).map((p) => ({ id: p.id, ring: p.ring.map(local) }))
+  // Part of it was traced again with the lots of the whole island (data/scene/places/ground.json).
+  const lots = (JSON.parse(readFileSync('data/scene/places/ground.json', 'utf8')) as { grounds: { paving: unknown[] } }).grounds.paving
+  const paved = ([...grounds.paving, ...lots] as unknown as { id: string; ring: Place[]; holes?: Place[][] }[]).map((p) => ({ id: p.id, ring: p.ring.map(local) }))
   const over = (x: number, z: number) => paved.filter(({ ring }) => ring.reduce((n, [a, b], i) => {
     const [c, d] = ring.at(i - 1)!
     return b > z !== d > z && x < ((c - a) * (z - b)) / (d - b) + a ? !n : n
