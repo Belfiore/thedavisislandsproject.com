@@ -13,7 +13,7 @@ import { afloat, craft, fixed, fuelDock, harbour, hoistQuay, lengths, marina, mo
 import { shoreField, waterLevel } from '../src/atlas/water'
 import type { Face, Model } from '../src/atlas/street/parts'
 import { finishOf } from '../src/atlas/street/parts'
-import { campus, dress, glazed, island, levels, outline, pads, plain, ridgeTone, tiers, tints, toEdge, crownOf, helipads, aired, sunlit } from '../src/atlas/street/surround'
+import { campus, dress, glazed, island, levels, outline, pads, plain, ridgeTone, tiers, tints, toEdge, crownOf, helipads, aired, sunlit, toned } from '../src/atlas/street/surround'
 import { garages, hangars, wings } from '../src/content/landmarks'
 import { planted } from '../src/atlas/street/props'
 import { promenade } from '../src/atlas/street/promenade'
@@ -64,6 +64,8 @@ test('the dressing never moves a measured height, and says that it is illustrati
     // Walls and roofs take the colours read for this building, and the dressing's own tones where none was read.
     const own = new Set(Object.values(dress(b)))
     own.add(ridgeTone(dress(b).slope, b.look?.cover))
+    // A slope is a shade darker or lighter than its roof by the way it faces, and a few planes were read by themselves.
+    for (const f of crownOf(b)?.faces ?? []) for (const paint of [dress(b).slope, dress(b).deck]) own.add(toned(f, paint))
     for (const [paint] of mass.faces) assert.ok(own.has(paint) || all.has(paint), `${b.id} ${paint}`)
     // A material is named only for a building whose record names one.
     if (mass.finish) assert.ok(b.look, `${b.id} is finished with nothing on record`)

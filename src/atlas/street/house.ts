@@ -142,16 +142,17 @@ export function window_(s: Side, m: number, z: number, wide: number, high: numbe
   if (o.ledge) s.block(o.ledge, l - 0.14, r + 0.14, z - o.border - 0.08, z - o.border + 0.01, 0.14)
   if (o.shutter) for (const [p, q] of [[l - o.border - wide * 0.42, l - o.border], [r + o.border, r + o.border + wide * 0.42]]) s.pane(o.shutter, p, q, z - 0.04, top + 0.04, 0.06)
 }
-/** A front door in its frame, with a light over or in it, on its step. */
-export function door(s: Side, m: number, floor: number, ground: number, o: { leaf: string; frame: string; arch: boolean; double?: boolean; glazed?: boolean; step?: string }) {
+/** A front door in its frame, with a light over or in it, on its step. `room` is how high the wall is over its sill: under a low roof there is none for a light. */
+export function door(s: Side, m: number, floor: number, ground: number, o: { leaf: string; frame: string; arch: boolean; double?: boolean; glazed?: boolean; step?: string; room?: number }) {
   const wide = o.double ? 1.7 : 1,
     high = 2.15
+  const over = (o.room ?? 9) - 0.08 > high + (o.arch ? wide / 2 + 0.14 : 0.42)
   const [l, r] = [m - wide / 2, m + wide / 2]
-  s.pane(o.frame, l - 0.14, r + 0.14, floor, floor + high + (o.arch ? 0 : 0.42), 0.035)
-  if (o.arch) {
+  s.pane(o.frame, l - 0.14, r + 0.14, floor, floor + high + (!over ? 0.1 : o.arch ? 0 : 0.42), 0.035)
+  if (over && o.arch) {
     s.arch(o.frame, l - 0.14, r + 0.14, floor + high, wide / 2 + 0.14, 0.035)
     s.arch(glass, l, r, floor + high + 0.03, wide / 2 - 0.02, 0.05)
-  } else s.pane(glass, l, r, floor + high + 0.06, floor + high + 0.34, 0.05)
+  } else if (over) s.pane(glass, l, r, floor + high + 0.06, floor + high + 0.34, 0.05)
   s.pane(o.leaf, l, r, floor + 0.03, floor + high, 0.055)
   const leaves = o.double ? 2 : 1,
     each = wide / leaves
@@ -339,7 +340,7 @@ export function furnish(t: Tools, b: SceneBuilding, stretches: Stretch[], f: Fit
       const m = ended ? spots[0] : spots[Math.floor(roll(10) * Math.min(3, spots.length))]
       const covered = look.porch && !shop && w.high - floor > 2.6 && clear(w, m - 1.7, m + 1.7)
       if (covered) portico(w.s, m, floor, f.ground, w.high, { wall: f.wall, trim: frame, roof: f.roof }, style)
-      door(w.s, m, floor, f.ground, { leaf: pick(style.doors, 11), frame, arch: style.arch && !shed, double, glazed: shop || (!home && !shed) || style === styles['modern-2010s'], step: shed ? undefined : '#cfc8ba' })
+      door(w.s, m, floor, f.ground, { leaf: pick(style.doors, 11), frame, arch: style.arch && !shed, double, glazed: shop || (!home && !shed) || style === styles['modern-2010s'], step: shed ? undefined : '#cfc8ba', room: w.high - floor })
       w.taken.push([m - half - (covered ? 0.7 : 0.35), m + half + (covered ? 0.7 : 0.35)])
       counts.doors++
     }

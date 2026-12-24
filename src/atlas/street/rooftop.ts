@@ -4,7 +4,7 @@
 import { cap, grown, hoop, level, type XY } from './masonry'
 import { shaded } from './house'
 import { glass, type Tools } from './parts'
-import { heightAt, over, pitchedFrom, type Plane, type Unit } from './roof'
+import { heightAt, over, pitchedFrom, type Pergola, type Plane, type Unit } from './roof'
 import type { V } from './route'
 
 const steel = '#b9bcb7',
@@ -12,7 +12,8 @@ const steel = '#b9bcb7',
   shade = '#4a4f50',
   curbing = '#c3c2ba',
   cell = '#2b3547',
-  frame = '#8f979c'
+  frame = '#8f979c',
+  dome = '#eef0ee'
 
 /** The four corners of a unit with its long side first, its middle, and its size. */
 function plan(ring: XY[]) {
@@ -77,6 +78,47 @@ function solar(t: Tools, ring: XY[], base: number, top: number, floor: number, f
     }
   if (!under) t.quad(dull, [...mix(0, 1), base], [...mix(1, 1), base], lift(1, 1), lift(0, 1))
 }
+/**
+ * A pergola: rafters every 0.32 m with their ends standing out past the beam, thinner bars across them every half metre,
+ * and a post at each corner. `floor` is the height roofs are measured from and `foot` where the posts start.
+ */
+export function pergola(t: Tools, { ring, color }: Pergola, floor: number, foot: number) {
+  const at = (u: number, v: number, down: number): V => {
+    const [a, b, c, d] = ring
+    return [0, 1, 2].map((k) => a[k] * (1 - u) * (1 - v) + b[k] * u * (1 - v) + c[k] * u * v + d[k] * (1 - u) * v + (k === 2 ? floor - down : 0)) as V
+  }
+  const [long, wide] = [Math.hypot(ring[1][0] - ring[0][0], ring[1][1] - ring[0][1]), Math.hypot(ring[3][0] - ring[0][0], ring[3][1] - ring[0][1])]
+  // One bar as its top and its two sides, `half` as wide to each side and `deep` high.
+  const bar = (p: (side: number, down: number) => [V, V], down: number, deep: number) => {
+    const [[a, b], [c, d]] = [p(-1, down), p(1, down)]
+    const [[e, f], [g, h]] = [p(-1, down + deep), p(1, down + deep)]
+    t.quad(color, a, b, d, c)
+    t.quad(shaded(color, -0.12), a, b, f, e)
+    t.quad(shaded(color, -0.12), c, d, h, g)
+  }
+  const [rafters, across] = [Math.max(2, Math.round(long / 0.32)), Math.max(2, Math.round(wide / 0.5))]
+  const tail = 0.14 / wide
+  for (let i = 0; i <= rafters; i++) bar((side, down) => [at(i / rafters + (side * 0.035) / long, -tail, down), at(i / rafters + (side * 0.035) / long, 1 + tail, down)], 0.05, 0.12)
+  for (let i = 0; i <= across; i++) bar((side, down) => [at(0, i / across + (side * 0.045) / wide, down), at(1, i / across + (side * 0.045) / wide, down)], 0, 0.05)
+  for (const v of [0, 1]) bar((side, down) => [at(0, v + (side * 0.06) / wide, down), at(1, v + (side * 0.06) / wide, down)], 0.17, 0.2)
+  for (const [u, v] of [[0, 0], [1, 0], [1, 1], [0, 1]]) {
+    const [x, y, z] = at(u, v, 0.37)
+    t.box(color, x, y, foot, 0.15, 0.15, z - foot)
+  }
+}
+/** A skylight on its curb, lying along the slope it is let into: a pane, or a dome of white plastic. */
+function light(t: Tools, ring: XY[], base: number, top: number, floor: number, faces: Plane[], pane: string) {
+  const mid = plan(ring).mix(0.5, 0.5)
+  const under = faces.reduce<Plane | undefined>((best, f) => (over(f, ...mid) && (!best || heightAt(f, ...mid) > heightAt(best, ...mid)) ? f : best), undefined)
+  // On a slope it stands a hand's breadth proud, whatever the highest return on it was.
+  const slope = under && under.pitch >= pitchedFrom ? under : undefined
+  const at = ([x, y]: XY, up: number): V => [x, y, slope ? floor + heightAt(slope, x, y) + up : base + up]
+  const high = slope ? 0.14 : Math.max(0.06, top - base - 0.04)
+  ring.forEach((p, i) => t.quad(curbing, at(p, -0.05), at(ring[(i + 1) % 4], -0.05), at(ring[(i + 1) % 4], high), at(p, high)))
+  const corners = (r: XY[], up: number) => r.map((p) => at(p, up)) as [V, V, V, V]
+  t.quad(curbing, ...corners(ring, high))
+  t.quad(pane, ...corners(grown(ring, -0.07), high + 0.02))
+}
 /** Draws one unit. `floor` is the height roofs are measured from, `wall` the building's own wall tone. */
 export function unit(t: Tools, u: Unit, floor: number, wall: string, faces: Plane[]) {
   const [base, top] = [floor + u.base, floor + u.top]
@@ -90,10 +132,7 @@ export function unit(t: Tools, u: Unit, floor: number, wall: string, faces: Plan
     t.rod(dull, [...c, base - 0.1], [...c, top], r * 0.7, r * 0.7, 7)
     return t.rod(steel, [...c, top - Math.min(0.16, (top - base) * 0.5)], [...c, top + 0.02], r, r * 0.8, 9)
   }
-  if (u.kind === 'skylight') {
-    t.slab(curbing, u.ring, base - 0.05, top - 0.04)
-    return level(t, glass, grown(u.ring, -0.07), top - 0.02)
-  }
+  if (u.kind === 'skylight' || u.kind === 'dome') return light(t, u.ring, base, top, floor, faces, u.kind === 'dome' ? dome : glass)
   if (u.kind === 'hatch') {
     t.slab(curbing, u.ring, base - 0.05, top)
     return cap(t, dull, [...mix(0.05, 0.02), top], [...mix(0.95, 0.02), top], 0.03)

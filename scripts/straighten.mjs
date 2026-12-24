@@ -97,6 +97,16 @@ function within(faces, outline, band) {
   }
   const edges = outline.map(([x, z], i) => [outline[(i + 1) % outline.length][0] - x, outline[(i + 1) % outline.length][1] - z])
   const main = bearing(edges)
+  // A wall that stands askew to the rest has an eave askew with it: the directions of the outline's other long sides.
+  const turns = [main, main + Math.PI / 2]
+  const askew = (a, b) => {
+    const off = Math.abs(((a - b) % Math.PI) + Math.PI) % Math.PI
+    return Math.min(off, Math.PI - off)
+  }
+  for (const [dx, dz] of [...edges].sort((p, q) => Math.hypot(...q) - Math.hypot(...p))) {
+    const turn = Math.atan2(dz, dx)
+    if (Math.hypot(dx, dz) >= least && turns.every((t) => askew(t, turn) > 0.05)) turns.push(turn)
+  }
   const moved = new Map()
   const used = new Set()
   for (const start of next.keys()) {
@@ -107,7 +117,7 @@ function within(faces, outline, band) {
     const taken = new Set()
     // The longest runs first, along either of the house's directions.
     const runs = []
-    for (const turn of [main, main + Math.PI / 2]) {
+    for (const turn of turns) {
       const [ux, uz] = [Math.cos(turn), Math.sin(turn)]
       const along = loop.map(([x, z]) => x * ux + z * uz),
         off = loop.map(([x, z]) => -x * uz + z * ux)

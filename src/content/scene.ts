@@ -23,8 +23,14 @@ export type SceneWall = { with: string; status: string; research: string; city_g
  * `u` holds what stands on it: [east, south, length, width, bearing of the length, foot, top, kind]. Centimetres,
  * east and south of the outline's first corner and above the ground, and whole degrees; a kind is its place in
  * `unitKinds` (src/atlas/street/roof.ts).
+ * `lean` is how far the outline has to be moved to lie under this roof, in whole centimetres east and south
+ * (scripts/leaning.mjs): the walls are drawn there.
+ *
+ * The rest was corrected by hand (data/scene/roofs-by-hand-2026.json). `dyed` holds the planes with a colour of their
+ * own, by their place in `f`, and `bars` the pergolas: the four corners of each, as in `f`, and its colour. `walls` is
+ * where the walls stand, rings of [east, south], in place of the outline, and `edge` how deep the edge of the roof is.
  */
-export type RoofShape = { f: number[][][]; u?: number[][] }
+export type RoofShape = { f: number[][][]; u?: number[][]; lean?: [east: number, south: number]; dyed?: Record<string, [color: string, cover?: RoofCover]>; bars?: [corners: number[], color: string][]; walls?: number[][]; edge?: number }
 export type RoofCover = 'barrel-tile' | 'flat-tile' | 'shingle' | 'metal-seam' | 'membrane' | 'gravel' | 'slate' | 'concrete'
 export type WallMaterial = 'stucco' | 'block' | 'brick' | 'siding' | 'stone' | 'glass' | 'metal' | 'concrete'
 /**

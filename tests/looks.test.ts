@@ -9,7 +9,7 @@ import type { RoofShape } from '../src/content/scene'
 import { sceneBuildings } from '../src/content/scene'
 import { islandBuildings } from '../src/content/island'
 import { islandTrees } from '../src/content/trees'
-import { above, eaveDepth, edges, enclosure, heightAt, planes, profile, raise } from '../src/atlas/street/roof'
+import { above, eaveDepth, edges, enclosure, heightAt, nearest, planes, profile, raise } from '../src/atlas/street/roof'
 import { Tools, type Face, type Model } from '../src/atlas/street/parts'
 import { street, world } from '../src/atlas/street/route'
 import { sunlit } from '../src/atlas/street/surround'
@@ -78,8 +78,10 @@ test('no wall is raised round ground that has no roof on it', () => {
   near(round(enclosure(faces, [ground], 3)), 36, 0.1)
   // The outline takes in a court six metres deep past the end of the house: the end wall stays under the roof's end.
   near(round(enclosure(faces, [[at(0, 0), at(16, 0), at(16, 8), at(0, 8)]], 3)), 36, 0.1)
-  // A wall a little outside the roof is only an eave cut short, and stays where the outline has it.
-  near(round(enclosure(faces, [[at(0, 0), at(10.4, 0), at(10.4, 8), at(0, 8)]], 3)), 36.8, 0.1)
+  // A wall a little outside the roof is only an eave cut short. It comes in under the edge, or it would stand open at its top.
+  const beside = enclosure(faces, [[at(0, 0), at(10.4, 0), at(10.4, 8), at(0, 8)]], 3)
+  near(round(beside), 36, 0.1)
+  for (const r of beside) for (const p of [r.a, r.b]) assert.ok(above(faces, ...p) || nearest(faces, ...p).far < 0.02, `a wall at ${p} has no roof over it`)
 })
 
 test('a narrow flat between two slopes is their ridge, and a wide one keeps its own covering', () => {

@@ -294,10 +294,10 @@ function brickwork() {
  * One material for each finish, in the order of the geometry's groups. `surfaces` gives walls,
  * roofs, paving and glass the atlas's surfaces (surface.ts); a small repeated prop goes without,
  * as do brick walls, which have a pattern of their own. Each surface a material takes is one more
- * shader to compile, so they are given only where they show.
+ * shader to compile, so they are given only where they show. `today` is for the buildings of the present day.
  */
-const finished = (surfaces = true) => [
-  surfaces ? solid() : new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }),
+const finished = (surfaces = true, today = false) => [
+  surfaces ? solid(today) : new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }),
   new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide, map: brickwork() }),
   // Glass and metal catch the sun; walls do not. Neither has a grain to show. Metal is drawn by
   // the same shader as glass: it carries no pane number, so nothing of glass is drawn on it.
@@ -312,7 +312,10 @@ const finished = (surfaces = true) => [
   new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6 }),
 ]
 // Every wall, roof and pavement takes the atlas's surfaces: grain, courses, shade at the foot.
-const solid = () => surfaced(new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }))
+// The walls under a roof read off the lidar are seen nearly edge-on from above, and the depth of such a sliver is out by
+// as much as it changes over a pixel: it came through the roof as a dotted line along the eaves. `today` sets every
+// face back by just that much, so a steep wall lies behind the roof it stands under. The street of earlier years has none.
+const solid = (today = false) => surfaced(new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide, ...(today ? { polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 0 } : {}) }))
 /** One draw call for every copy of a repeated prop, such as a street tree. */
 function copies(part: Part) {
   const mesh = new T.InstancedMesh(triangles([part]).geo, finished(false), part.instances!.length)
@@ -329,9 +332,9 @@ function copies(part: Part) {
   mesh.raycast = () => {}
   return mesh
 }
-function layer(parts: Model) {
+function layer(parts: Model, today = false) {
   const { geo, ids } = triangles(parts.filter((p) => !p.ghost && !p.instances))
-  const mesh = new T.Mesh(geo, finished())
+  const mesh = new T.Mesh(geo, finished(true, today))
   mesh.userData.ids = ids
   mesh.castShadow = mesh.receiveShadow = true
   const signs = parts.flatMap((p) => p.signs)
@@ -454,7 +457,7 @@ export function surroundMesh() {
   const tier = (detail: Detail) => {
     const parts: Model = []
     const drawn = surroundings(parts, detail, true)
-    const mesh = layer(parts)
+    const mesh = layer(parts, true)
     if (detail !== 'far, plain') mesh.add(skirts(drawn.map((d) => d.building)))
     group.add(mesh)
     return mesh
@@ -493,7 +496,7 @@ export const square = 400
 export function islandMesh(buildings: (SceneBuilding & { mapped?: number })[], pieces = false) {
   const group = new T.Group()
   // Nothing is known of these buildings' finishes, so one matt material serves every square.
-  const matt = solid()
+  const matt = solid(true)
   type Square = { list: typeof buildings; at: T.Vector3; plain: T.Mesh; full?: T.Mesh; used: number }
   const lists = new Map<string, typeof buildings>()
   for (const b of buildings) {

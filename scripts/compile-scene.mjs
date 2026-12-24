@@ -8,6 +8,7 @@
 // file of their own, which the atlas fetches apart from its first page.
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { strict as assert } from 'node:assert'
+import { leaning } from './leaning.mjs'
 import { straightened } from './straighten.mjs'
 
 const folder = process.env.SCENE_ROOT ?? 'data/scene/'
@@ -28,6 +29,8 @@ const crowns = read('canopy-2026.json')
 const isle = read('island-2026.json')
 const sources = { ...(built?.sources ?? {}), ...(street?.sources ?? {}), ...(crowns?.sources ?? {}) }
 const roofs = read('roofs-2026.json')
+// Roofs put right by eye, laid over the ones the lidar's planes gave.
+const redrawn = read('roofs-by-hand-2026.json')
 const looks = read('looks-2026.json')
 const byHand = read('looks-by-hand-2026.json')
 const grown = read('trees-2026.json')
@@ -46,27 +49,65 @@ const from = (corner) => {
   return ([lon, lat]) => [Math.round(((lon + 82.458) * 98432.57 - x0) * 100), Math.round(((27.922 - lat) * 110818.18 - z0) * 100)]
 }
 const cm = (metres) => Math.round(metres * 100)
-const kinds = ['plant', 'chimney', 'vent', 'skylight', 'solar', 'hatch', 'other']
+const kinds = ['plant', 'chimney', 'vent', 'skylight', 'solar', 'hatch', 'other', 'dome']
+const holdsPlace = (ring, [x, z]) => {
+  let hit = false
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) if (ring[i][1] > z !== ring[j][1] > z && x < ((ring[j][0] - ring[i][0]) * (z - ring[i][1])) / (ring[j][1] - ring[i][1]) + ring[i][0]) hit = !hit
+  return hit
+}
+/** A measured roof with what was drawn by hand laid over it: planes in place of the ones named, and its own list of what stands on it. */
+function corrected(id, roof) {
+  const hand = redrawn?.buildings[id]
+  if (!hand) return roof
+  assert.ok(hand.why && levels.includes(hand.confidence) && hand.date && [hand.source].flat().every((s) => redrawn.sources[s]), `${id}: a roof drawn by hand says from what, when, how sure and why`)
+  for (const face of hand.faces ?? []) assert.ok(!face.kind || face.kind === 'parapet' || face.kind === 'pergola', `${id}: unknown kind of plane ${face.kind}`)
+  // A plane is named by a place in it. One that names nothing was meant for a roof that has since been measured again.
+  const gone = new Set((hand.instead ?? []).flatMap((at) => {
+    const under = roof.faces.flatMap((face, i) => (holdsPlace(face.ring, lonLat(at, id)) ? [i] : []))
+    assert.ok(under.length, `${id}: no measured plane at ${at}`)
+    return under
+  }))
+  return { ...roof, faces: [...roof.faces.filter((_, i) => !gone.has(i)), ...(hand.faces ?? [])], units: hand.units ?? roof.units }
+}
 /** The planes of a roof as the app reads them (RoofShape in src/content/scene.ts). */
 function shapeOf(id, ring) {
-  const roof = roofs?.buildings[id]
-  if (!roof?.faces?.length) return
+  if (!roofs?.buildings[id]?.faces?.length) return
+  const [roof, hand] = [corrected(id, roofs.buildings[id]), redrawn?.buildings[id]]
   const place = from(ring[0])
   const flat = (corners, heights) => {
     assert.equal(corners.length, heights.length, `${id}: a roof corner has no height`)
     return corners.flatMap((p, i) => [...place(lonLat(p, id)), cm(heights[i])])
   }
   // A screen over a pool is no roof, and is left to the drawing of the grounds.
-  const f = roof.faces.filter((face) => face.kind !== 'screen').map((face) => [flat(face.ring, face.h), ...(face.holes ?? []).map((h) => flat(h.ring, h.h))])
+  const drawn = roof.faces.filter((face) => face.kind !== 'screen' && face.kind !== 'pergola')
+  const f = drawn.map((face) => [flat(face.ring, face.h), ...(face.holes ?? []).map((h) => flat(h.ring, h.h))])
   if (!f.length) return
   // An edge that is straight on the house is drawn straight. Terraced homes keep theirs, where they meet.
   const kept = byHand?.buildings?.[id]?.group ?? looks?.buildings?.[id]?.group
-  const straight = kept ? f : straightened(f, ring.map((p) => place(lonLat(p, id))))
+  // So do the planes drawn by hand and those that meet them.
+  const straight = kept || hand?.faces ? f : straightened(f, ring.map((p) => place(lonLat(p, id))))
   const u = (roof.units ?? []).map((one) => {
     assert.ok(kinds.includes(one.kind), `${id}: unknown thing on the roof ${one.kind}`)
     return [...place(lonLat(one.at, id)), cm(one.long), cm(one.wide), Math.round(one.turn), cm(one.base), cm(one.top), kinds.indexOf(one.kind)]
   })
-  return { f: straight, ...(u.length ? { u } : {}) }
+  // Where the walls stand, if the outline lies to one side of the roof. Homes in a row keep theirs, where they meet.
+  const lean = kept || hand?.walls ? undefined : leaning(straight.map(([r]) => Array.from({ length: r.length / 3 }, (_, i) => [r[i * 3], r[i * 3 + 1]])), ring.slice(0, -1).map((p) => place(lonLat(p, id))), cm(Math.max(...roof.faces.flatMap((face) => face.h))))
+  // The planes with a colour of their own: those drawn with one, and the highest of the others over each place named.
+  const dyed = {}
+  if (hand?.faces) for (const [n, face] of drawn.entries()) if (face.color) dyed[n] = [face.color, ...(face.cover ? [face.cover] : [])]
+  for (const { at, color, cover } of hand?.tones ?? []) {
+    const [x, z] = place(lonLat(at, id))
+    const over = straight.flatMap(([r], n) => (holdsPlace(Array.from({ length: r.length / 3 }, (_, i) => [r[i * 3], r[i * 3 + 1]]), [x, z]) ? [[Math.max(...r.filter((_, i) => i % 3 === 2)), n]] : []))
+    assert.ok(over.length, `${id}: no plane to colour at ${at}`)
+    dyed[over.sort((a, b) => b[0] - a[0])[0][1]] = [color, ...(cover ? [cover] : [])]
+  }
+  for (const [color] of Object.values(dyed)) assert.match(color, /^#[0-9a-f]{6}$/, `${id}: ${color} is not a colour`)
+  const bars = roof.faces.filter((face) => face.kind === 'pergola').map((face) => {
+    assert.ok(face.ring.length === 4 && /^#[0-9a-f]{6}$/.test(face.color), `${id}: a pergola has four corners and a colour`)
+    return [flat(face.ring, face.h), face.color]
+  })
+  const walls = hand?.walls?.map((r) => r.flatMap((p) => place(lonLat(p, id))))
+  return { f: straight, ...(u.length ? { u } : {}), ...(lean ? { lean } : {}), ...(Object.keys(dyed).length ? { dyed } : {}), ...(bars.length ? { bars } : {}), ...(walls ? { walls } : {}), ...(hand?.edge ? { edge: cm(hand.edge) } : {}) }
 }
 // The name of each look in the app, by its name in the data.
 const named = { wall: 'wall', trim: 'trim', wallMaterial: 'made', roof: 'roof', roofMaterial: 'cover', roof2: 'roof2', era: 'era', built: 'built', use: 'use', storeys: 'storeys', front: 'front', garage: 'garage', porch: 'porch', balconies: 'balconies', group: 'group' }
@@ -334,6 +375,7 @@ writeFileSync(
 console.log(`Scene 2026 · ${buildings.length} buildings · ${parking.length} parking spaces · ${paint?.lines.length ?? 0} paint lines · ${canopy?.trees.length ?? 0} tree crowns`)
 
 // The island outside the Village blocks. A building held by both files would be drawn twice.
+for (const id of Object.keys(redrawn?.buildings ?? {})) assert.ok([...(built?.buildings ?? []), ...(isle?.buildings ?? [])].some((b) => b.id === id), `${id}: a roof drawn by hand for no building`)
 const isleSources = { ...(extra?.sources ?? {}), ...(isle?.sources ?? {}) }
 const island = [...(isle?.buildings ?? []), ...(extra?.buildings ?? [])].map(compiled(isleSources))
 assert.equal(new Set(island.map((b) => b.id)).size, island.length, 'Island building ids repeat')
