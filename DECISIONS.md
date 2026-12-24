@@ -1658,3 +1658,28 @@ all of it was made before anything was shown, though a close view takes in a few
   the ground for phones, which would be another file to keep true.
 
 What this does not cure is the size of the record: `grounds.generated.json` is most of what the map now loads beyond phase 2.
+
+
+## A view is measured at night, in a storm and at the lowest level too (2026-12-24)
+
+The speed of phase 3 was first measured in the brief's six views, by day and at the best picture level. All six were within the 15%. Views
+outside them were not: a street at night, a landmark, the middle zooms and the lowest level took 78 to 119% longer on a phone, and the storm
+replay twice as long, so that two of its browser tests ran out of time.
+
+- **A shadow is looked up once and not five times where a machine draws slowly, and not at all at night** (`atlasShade`, `src/atlas/surface.ts`).
+  The soft edge took more than any other single thing. At night the lamps give the light and nothing casts by the moon.
+- **A mesh of fewer than 800 triangles is one patch** (`few`, `src/atlas/patches.ts`): sending it in nine takes the page longer than drawing what is
+  out of view.
+- **A tree under 14 pixels wide is one mass where no plant is drawn in detail** (`boulder`, `src/atlas/flora.ts`): a wider view, night, a slow
+  machine. On the lower levels plants are drawn as if from a little farther off.
+- **In the replay each plant takes the form that its width on the screen is worth to that eye** (`aloft`, `src/atlas/flora.ts`). They used to go by
+  their distance from the middle of the view, which drew leaves on trees far behind it. They are chosen five times a second at most while the eye moves.
+- **Rejected:** trimming the leaf cards to the shape of the leaves. It was built and measured, gained nothing, and was taken out again.
+
+Night on a residential street is still 58 to 76% slower than after phase 2, because that street now has its real lamps, drives, fences and
+crowns. It costs about two thirds of the same street by day. The replay's page also holds more memory: 394 MB of script heap, from 253.
+
+
+## Both places pass, and phase 5 may start (2026-12-24)
+
+The owner approved Villa de Leon and the residential block as the standard for the rest of the island.
