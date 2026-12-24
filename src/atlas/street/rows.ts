@@ -65,6 +65,14 @@ type Known = {
     loggias?: { home: number; u: XY; v: number; z: XY; deep: number }[]
     /** A raised landing at the end wall of the first home and its flight of steps along the wall: its box, where the steps end, how high its walls go. */
     landing?: { box: [u0: number, v0: number, u1: number, v1: number]; to: number; floor: number; wall: number }
+    /** Every window of the street wall, where the lidar shows them: from and to along the row, foot and head. No others are laid out there. */
+    panes?: { home: number; u: XY; z: XY; level: number }[]
+    /** Roofs of four slopes over a square room that stands on the roof: the box of their eave, the heights of eave and point, and their color. They are of ribbed metal. */
+    points?: { home: number; box: [u0: number, v0: number, u1: number, v1: number]; z: XY; tone: string }[]
+    /** Walls with an arch in them that stand across a drive: the line, how thick, and at places along it the height of the opening's head, or of the ground at a pier, and of the wall's top. */
+    arches?: { home: number; line: [XY, XY]; thick: number; at: [m: number, foot: number, top: number][] }[]
+    /** The line of the wall those windows are in. */
+    front?: number
   }
   /** No balcony stands out of its walls. The lidar, which finds the slabs of balconies, has none there. */
   flush?: true
@@ -148,7 +156,9 @@ const known: Record<string, Known> = {
   },
   // Slices of the lidar across the second: nothing stands out over the alley. On the street each home has a white parapet that
   // stands half a meter before the wall, a gray canopy under it over the narrow part, and a shallow one between the floors
-  // under the wide part; the way in lies back under a white front. The aerial shows the same canopies past the parapet.
+  // under the wide part; the way in lies back under a white front. The aerial shows the same canopies past the parapet. Light goes
+  // through glass, so the windows are the gaps between the returns off that wall: one as wide as each part, on two floors, and a low
+  // one beside the way in. The last home has a parapet that is high at its two ends only, and one canopy.
   'row-city-665952': {
     floors: [0.15, 3.4, 6.65],
     flush: true,
@@ -163,12 +173,15 @@ const known: Record<string, Known> = {
         thing(0, 1.4, 6.6, 0.6, 1.2, 9.9, 0.45, '#a38f6e'),
         thing(1, 10.7, 16.2, 1.3, 0.7, 9.9, 0.5, '#4c4b49'),
         thing(1, 13, 14.7, 0.8, 2.4, 9.9, 0.55, '#b9b2a3'),
-        ...([[0, 0.32, 4.5, 4.5, 7], [1, 7, 11, 11, 13.6], [2, 13.6, 17.6, 17.6, 20.1], [3, 20.1, 24.3, 24.3, 26.8], [4, 26.8, 31, 31, 33.3], [5, 35.2, 39.6, 33.3, 35.2]] as const).flatMap(([home, p, q, l, r]) => [
+        ...([[0, 0.32, 4.5, 4.5, 7], [1, 7, 11, 11, 13.6], [2, 13.6, 17.6, 17.6, 20.1], [3, 20.1, 24.3, 24.3, 26.8], [4, 26.8, 31, 31, 33.3]] as const).flatMap(([home, p, q, l, r]) => [
           { home, box: [p, 18.4, q, 18.86] as [number, number, number, number], z: [9.15, 11.12] as XY, tone: 'wall' },
-          { home, box: [p + 0.6, 18.4, q - 0.3, 19.05] as [number, number, number, number], z: [5.62, 5.78] as XY, tone: '#8f9190' },
+          { home, box: [p + 0.6, 18.4, q - 0.1, 19.05] as [number, number, number, number], z: [5.62, 5.78] as XY, tone: '#8f9190' },
           { home, box: [l + 0.45, 18.4, r - 0.45, 19.4] as [number, number, number, number], z: [9.05, 9.2] as XY, tone: '#8f9190' },
-          { home, box: [l + 0.3, 18.4, r - 0.3, 18.78] as [number, number, number, number], z: [2.9, 4.25] as XY, tone: 'wall' },
+          { home, box: [l + 0.3, 18.4, r - 0.3, 18.78] as [number, number, number, number], z: [2.75, 4.1] as XY, tone: 'wall' },
         ]),
+        { home: 5, box: [33.4, 18.4, 35, 18.86], z: [9.15, 11.12], tone: 'wall' },
+        { home: 5, box: [37.5, 18.4, 39.6, 18.86], z: [9.15, 11.12], tone: 'wall' },
+        { home: 5, box: [34.5, 18.4, 37.95, 19.05], z: [5.62, 5.78], tone: '#8f9190' },
         // The last home but one has two frames of white bars with a couch under each, a pair of deck chairs and a seat round a table.
         ...([[28, 1.6], [30.7, 1.4]] as const).flatMap(([u, v]) => [...([[-1, -0.9], [1, -0.9], [-1, 0.9], [1, 0.9]] as const).map(([p, q]) => thing(4, u + p, v + q, 0.09, 0.09, 9.9, 2.2, '#efeee8')), ...([-0.9, 0.9] as const).map((q) => thing(4, u, v + q, 2.1, 0.09, 12, 0.1, '#efeee8')), ...([-1, 1] as const).map((p) => thing(4, u + p, v, 0.09, 1.8, 12, 0.1, '#efeee8'))]),
         thing(4, 28, 1.7, 1.5, 1.2, 9.9, 0.45, '#cfc5b2'),
@@ -179,9 +192,32 @@ const known: Record<string, Known> = {
         thing(4, 32.4, 15.3, 0.8, 2.5, 9.9, 0.55, '#e2ddd0'),
         thing(4, 31.3, 17.2, 2.4, 0.7, 9.9, 0.55, '#e2ddd0'),
       ],
+      front: 18.4,
+      panes: [
+        ...([[0, 1, 4.3], [1, 7.5, 10.9], [2, 14, 17.4], [3, 20.7, 24.1], [4, 27.1, 30.7], [5, 34.5, 37.9]] as const).flatMap(([home, p, q]) => [{ home, u: [p, q] as XY, z: [3.55, 5.55] as XY, level: 1 }, { home, u: [p, q] as XY, z: [6.9, 9.03] as XY, level: 2 }]),
+        ...([[0, 5.2, 6.7], [1, 11.8, 13.2], [2, 18.4, 19.8], [3, 24.9, 26.4], [4, 31.5, 32.9]] as const).flatMap(([home, p, q]) => [{ home, u: [p, q] as XY, z: [4.18, 5.5] as XY, level: 1 }, { home, u: [p, q] as XY, z: [7.1, 8.98] as XY, level: 2 }]),
+        ...([[0, 1.1, 2.7], [0, 5.25, 6.7], [1, 7.6, 9.3], [1, 11.8, 13.25], [2, 14.2, 15.9], [2, 18.4, 19.8], [3, 20.8, 22.5], [3, 25, 26.5], [4, 27.2, 29.7], [4, 31.6, 33], [5, 33.9, 35.2]] as const).map(([home, p, q]) => ({ home, u: [p, q] as XY, z: [1.1, 2.6] as XY, level: 0 })),
+      ],
     },
   },
-  'row-city-220906': { floors: [0.15, 3.8, 7.4] },
+  // The lidar has a room of 3.7 meters square on the corner of the last home, open on all sides over a parapet between its posts, under a
+  // steep roof whose four slopes meet at 19.2 meters, and from there a wall with a low arch across the drive to the row beside it.
+  // The aerial shows the roof pale green with ribs, and the top of the wall white.
+  'row-city-220906': {
+    floors: [0.15, 3.8, 7.4],
+    kit: {
+      at: [202.51, -813.63],
+      u: [0.523, 0.853],
+      things: [
+        ...([[0.37, 0.35], [3.42, 0.35], [0.37, 3.32], [3.42, 3.32]] as const).map(([u, v]) => ({ home: 3, box: [u, v, u + 0.7, v + 0.7] as [number, number, number, number], z: [10.9, 13.65] as XY, tone: 'wall' })),
+        ...([[2, 0.35, 2.5, 0.65], [2, 3.72, 2.5, 4.02], [0.37, 1.95, 0.67, 2.45], [3.82, 1.95, 4.12, 2.45]] as [number, number, number, number][]).map((box) => ({ home: 3, box, z: [10.9, 13.65] as XY, tone: 'wall' })),
+        ...([[0.37, 0.35, 4.12, 0.63], [0.37, 3.74, 4.12, 4.02], [0.37, 0.35, 0.65, 4.02], [3.84, 0.35, 4.12, 4.02]] as [number, number, number, number][]).map((box) => ({ home: 3, box, z: [10.9, 11.75] as XY, tone: 'wall' })),
+        { home: 3, box: [0.37, 0.35, 4.12, 4.02], z: [13.6, 15.05], tone: 'wall' },
+      ],
+      points: [{ home: 3, box: [0, 0, 4.49, 4.37], z: [15.15, 19.2], tone: '#bdd2c8' }],
+      arches: [{ home: 3, line: [[-9.57, 3.42], [0.35, 3.46]], thick: 0.58, at: [[0, 0.3, 6.75], [0.5, 0.3, 6.75], [0.5, 4.4, 6.75], [1.2, 4.95, 7.15], [2, 5.5, 7.65], [3, 5.85, 7.95], [3.9, 5.92, 8.02], [4.8, 5.8, 7.88], [5.8, 5.3, 7.4], [6.6, 4.7, 6.92], [7.05, 4.3, 6.78], [7.05, 0.3, 6.78], [8.1, 0.3, 6.8], [8.1, 3.6, 6.8], [9.92, 3.6, 6.8]] }],
+    },
+  },
   'row-city-196394': { floors: [0.15, 3.8, 7.4] },
   'row-city-653262': { floors: [0.15, 3.6, 7.1] },
   'row-city-653270': { floors: [0.15, 3.6, 7] },
@@ -191,7 +227,20 @@ const known: Record<string, Known> = {
   // Read off the lidar of January 2025 seen from the front and from behind: the returns off the slabs lie in lines, and
   // those off the chimneys and the party walls in blocks. The photograph from the air shows the same from above.
   'row-city-440650': { floors: [0.15, 2.9, 5.6], chimney: { wide: 2.6, out: 0.95, top: 11 }, shelf: { level: 2, out: 0.95 }, decks: { at: [[2.9, 2.6], [5.7, 1.6]], out: 3.1, top: 8 } },
-  'row-city-169196': garagesBehind,
+  // Between its garages lie three courts behind white walls (data/scene/places/larger-buildings.json). The aerial shows a dark green awning over
+  // each of the two doors of the first, and before every garage roof, against the house, a strip that is nearly white.
+  'row-city-169196': {
+    ...garagesBehind,
+    kit: {
+      at: [300, -342],
+      u: [0.8979, -0.4402],
+      things: [
+        ...([[0, 18.67, 23.52, -1.84, 0.53], [1, 10.3, 14.4, -2.45, -0.08], [2, 5.62, 10.3, -2.45, -0.09], [3, -2.8, 1.4, -1.93, 0.49], [4, -7.29, -2.8, -1.93, 0.48], [5, -16.2, -11.8, -2.51, -0.19], [6, -20.28, -16.2, -2.51, -0.19]] as const).map(([home, u0, u1, v0, v1]) => ({ home, box: [u0 + 0.02, v0, u1, v1] as [number, number, number, number], z: [4.08, 4.21] as XY, tone: '#dbd9ce' })),
+        { home: 1, box: [14.55, -2.5, 16.5, -1.6], z: [2.5, 2.66], tone: '#5b7f70' },
+        { home: 0, box: [16.75, -1.95, 18.7, -1.05], z: [2.5, 2.66], tone: '#5b7f70' },
+      ],
+    },
+  },
   'row-city-238131': garagesBehindTurned,
   'row-city-139259': garagesBefore,
   'row-city-366456': garagesBefore,
@@ -508,7 +557,7 @@ export function furnishRow(t: Tools, b: SceneBuilding, stretches: Stretch[], f: 
     }
   }
   /** What was read of the row on its own plan. */
-  function placed({ at, u: [ux, uz], things, leans = [], oriels = [], loggias = [], landing }: NonNullable<Known['kit']>) {
+  function placed({ at, u: [ux, uz], things, leans = [], oriels = [], loggias = [], landing, panes: glass = [], front: line = 0, points = [], arches = [] }: NonNullable<Known['kit']>) {
     const on = (p: number, q: number) => street(at[0] + ux * p - uz * q, at[1] + uz * p + ux * q) as XY
     const box = (tone: string, u0: number, v0: number, u1: number, v1: number, z0: number, z1: number) => {
       const ring = [on(u0, v0), on(u1, v0), on(u1, v1), on(u0, v1)]
@@ -568,6 +617,35 @@ export function furnishRow(t: Tools, b: SceneBuilding, stretches: Stretch[], f: 
       railing(s, [l, -0.06], [r, -0.06], lo, paint.rail)
       counts.balconies++
       counts.windows++
+    }
+    for (const { box: [u0, v0, u1, v1], z: [eaves, top], tone } of mine(points)) {
+      t.part.finish = { ...t.part.finish, [tone]: 'metal-seam' }
+      const ring = [on(u0, v0), on(u1, v0), on(u1, v1), on(u0, v1)]
+      if (ring.reduce((k, p, i) => k + p[0] * ring[(i + 1) % 4][1] - ring[(i + 1) % 4][0] * p[1], 0) < 0) ring.reverse()
+      const tip: V = [...on((u0 + u1) / 2, (v0 + v1) / 2), f.ground + top]
+      ring.forEach((p, i) => t.quad(tone, [...p, f.ground + eaves], [...ring[(i + 1) % 4], f.ground + eaves], tip))
+      box(shaded(f.wall, 0.1), u0 + 0.05, v0 + 0.05, u1 - 0.05, v1 - 0.05, eaves - 0.14, eaves - 0.01)
+    }
+    for (const { line: [[p0, q0], [p1, q1]], thick, at: list } of mine(arches)) {
+      const long = Math.hypot(p1 - p0, q1 - q0)
+      const [x, y] = [(p1 - p0) / long, (q1 - q0) / long]
+      const spot = (m: number, side: number, z: number): V => [...on(p0 + x * m - (y * thick * side) / 2, q0 + y * m + (x * thick * side) / 2), f.ground + z]
+      for (let i = 1; i < list.length; i++) {
+        const [[m, foot, top], [n, foot1, top1]] = [list[i - 1], list[i]]
+        // Where the foot changes at one place, that is the cheek of a pier.
+        if (n - m < 0.01) {
+          t.quad(f.wall, spot(m, -1, foot), spot(m, 1, foot), spot(m, 1, foot1), spot(m, -1, foot1))
+          continue
+        }
+        t.quad(f.wall, spot(m, 1, foot), spot(n, 1, foot1), spot(n, 1, top1), spot(m, 1, top))
+        t.quad(f.wall, spot(n, -1, foot1), spot(m, -1, foot), spot(m, -1, top), spot(n, -1, top1))
+        t.quad(shaded(f.wall, 0.12), spot(m, 1, top), spot(n, 1, top1), spot(n, -1, top1), spot(m, -1, top))
+        t.quad(shaded(f.wall, -0.1), spot(m, -1, foot), spot(n, -1, foot1), spot(n, 1, foot1), spot(m, 1, foot))
+      }
+    }
+    for (const { u: [p, q], z: [z0, z1], level } of mine(glass)) {
+      const [one] = beside(on(p, line), on(q, line), 0.9).sort((g, h) => h.n - h.m - (g.n - g.m))
+      if (one && one.n - one.m > 0.6) set({ kind: 'window', level }, one.w, (one.m + one.n) / 2, one.n - one.m, f.ground + z0, z1 - z0)
     }
     if (landing && place!.n === 0) {
       const { box: [u0, v0, u1, v1], to, floor: high, wall: rim } = landing
@@ -631,6 +709,7 @@ export function furnishRow(t: Tools, b: SceneBuilding, stretches: Stretch[], f: 
         if (w) set({ kind: 'door', level: 0 }, w, ahead(w.s.at(0, 0)) < ahead(w.s.at(w.s.long, 0)) ? 1.1 : w.s.long - 1.1, 1.02, floor, Math.min(2.12, w.high - floor - 0.14)), (gate = 9)
       }
     }
+    if (way === 'front' && read.kit?.panes) continue
     // The ground floor: a wide window to the street and glass doors to the garden, beside whatever is there already.
     for (let i = 0; i < beats; i++) {
       const at = beat(i)

@@ -144,6 +144,9 @@ test('the floors that the lidar shows from the side are there: shelves, gallerie
     }
   // The slab in the park: seven balconies a floor to the south.
   for (const z of [5.05, 7.9, 10.75, 13.65, 16.5, 19.4]) assert.ok(slabs('city-755139', z).filter((s) => s[3] > 21.4 && s[1] > 19.5 && s[2] - s[0] > 2.5).length >= 7, `at ${z} m`)
+  // At both its ends an outside stair comes down by a landing.
+  const ends = slabs('city-755139', 2.8).filter((s) => s[1] > 19.7 && s[3] < 22.4)
+  assert.ok(ends.some((s) => s[0] >= 0 && s[2] < 2.2) && ends.some((s) => s[0] > 55.9 && s[2] < 57.7), 'a landing is missing at an end')
   // The five of one design have a landing at each end, over the foot of a stair.
   for (const id of ['city-252762', 'city-211604', 'city-374847', 'city-289206', 'city-337900']) {
     const at = slabs(id, 3.15)
@@ -204,6 +207,10 @@ test('the towers have what the photographs and the aerial show on them', () => {
     const tall = partOf(one, 'Dressing').filter(({ at }) => span(at, 2)[0] > deck - 0.6 && span(at, 2)[1] - span(at, 2)[0] > 0.55 && Math.hypot(span(at, 0)[1] - span(at, 0)[0], span(at, 1)[1] - span(at, 1)[0]) > 2)
     assert.ok(tall.length >= least, `${one}: ${tall.length} walls stand on its roof`)
   }
+  // The back of that screen is a smooth sheet, and takes no grain of shingles.
+  const { fitted } = drawn('city-176930')
+  const backs = plans['city-176930'].bars!.flatMap((one) => one.slope ?? [])
+  assert.ok(backs.length === 4 && backs.every((c) => fitted.finish?.[c] === 'membrane' && fitted.faces.some((f) => f[0] === c)))
 })
 
 test('a stair stands in each court of the apartments by the pool, and the condominium has windows at its north end', () => {
@@ -242,4 +249,15 @@ test('what stands on the ground round them was read, and nothing is laid twice',
     for (const r of rows) assert.ok(r.why || (r.source && r.date && r.confidence), `${list} ${r.id} names no source`)
   }
   for (const id of ['poo-4219--3112', 'bar-3944--3382', 'pav-1680--8524']) assert.ok(grounds.misread.some((r) => r.id === id), id)
+  // The garden before the apartments is green, the loop by the slab in the park reaches round its first bays, and the walk beside it is one line.
+  type Place = [number, number]
+  const paved = (grounds.paving as unknown as { id: string; ring: Place[]; holes?: Place[][] }[]).map((p) => ({ id: p.id, ring: p.ring.map(local) }))
+  const over = (x: number, z: number) => paved.filter(({ ring }) => ring.reduce((n, [a, b], i) => {
+    const [c, d] = ring.at(i - 1)!
+    return b > z !== d > z && x < ((c - a) * (z - b)) / (d - b) + a ? !n : n
+  }, false)).map((p) => p.id)
+  for (const [x, z] of [[4, -1338], [7, -1334.5], [0.5, -1343], [-4, -1352.5]]) assert.deepEqual(over(x, z), [], `paving over the garden at ${x}, ${z}`)
+  for (const [x, z] of [[110, -1400], [101, -1411], [116, -1415], [118, -1388], [125, -1428]]) assert.ok(over(x, z).length, `no paving at ${x}, ${z}`)
+  assert.deepEqual(over(125, -1403), [])
+  assert.equal(grounds.sidewalks.filter((r) => ['walk-1355--14133', 'walk-1288--14301'].includes(r.id)).length, 1)
 })
