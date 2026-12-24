@@ -125,7 +125,7 @@ The two places are Villa de Leon with its court, corner and neighbors, `/explore
 | [x] | Dog beach sand, mangroves, fences into the water | `src/atlas/south.ts`, `waterfront.ts` | `tests/south.test.ts`, `tests/waterfront.test.ts` |
 | [x] | Ramp lot paved, trailers in stalls, breakwater, floating docks | `src/atlas/south.ts`, `marina.ts` | `tests/south.test.ts`, `tests/dressing.test.ts` |
 | [x] | Truck-and-trailer rigs that swing in the turns | `src/atlas/life/rigs.ts` | drawn with map life |
-| [x] | Terminal drawn as the terminal, not a hangar | `src/atlas/street/terminal.ts` | `tests/landmarks.test.ts`, `tests/south.test.ts` |
+| [x] | Terminal drawn as the terminal, not a hangar, with Street View walls of December 2026 | `src/atlas/street/terminal.ts` | `tests/landmarks.test.ts`, `tests/south.test.ts` |
 | [x] | Pale runways, no edge lines, aprons, tie-downs, fuel, windsock | `geometry.ts`, `waterfront.ts`, `airport-ground.ts` | `tests/waterfront.test.ts`, `tests/south.test.ts` |
 | [x] | Twice the walkers, three times the cyclists, children, people at the places they use | `life/traffic.ts`, `life/index.ts`, `life/spots.ts` | `tests/atlas-life-traffic.test.ts`, `tests/south.test.ts` |
 | [x] | Before and after for the four places, and busy-hour life views | [phase-7](phase-7) | looked at at `atlaslevel=0` |

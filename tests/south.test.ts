@@ -10,7 +10,8 @@ import { rates } from '../src/atlas/life/traffic'
 import { room } from '../src/atlas/life'
 import { southEnd } from '../src/atlas/south'
 import { airportGround } from '../src/atlas/airport-ground'
-import { terminalId } from '../src/atlas/street/terminal'
+import { drawTerminal, terminalId } from '../src/atlas/street/terminal'
+import type { Model } from '../src/atlas/street/parts'
 import { fills } from '../src/atlas/geometry'
 
 const atlas = JSON.parse(readFileSync('public/atlas.json', 'utf8')) as AtlasData
@@ -29,6 +30,15 @@ test('the terminal is not dressed as a hangar', () => {
   assert.equal(terminalId, 'city-318208')
   assert.ok(!hangars.has('city-318208'))
   assert.equal(hangars.size, 10)
+})
+
+test('the terminal and its wing show the Street View colours of December 2026', () => {
+  const model: Model = []
+  drawTerminal(model, 0, { wall: '#fff', trim: '#fff', tile: '#fff', deck: '#fff' })
+  const colors = new Set(model.flatMap((p) => p.faces.map((f) => f[0])))
+  for (const hex of ['#e9eae6', '#9eaab3', '#35332e', '#1c2a30', '#cfc9ba', '#e5e4dc', '#982429', '#4a6560'])
+    assert.ok(colors.has(hex), `missing ${hex}`)
+  assert.match(model[0]?.from?.source ?? '', /Google Street View, December 2026/)
 })
 
 test('trailers in the ramp lot stand in the paved stalls, not on the grass', () => {

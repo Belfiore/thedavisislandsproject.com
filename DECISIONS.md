@@ -1644,7 +1644,7 @@ street, most were within a few levels of the aerial. What was off was something 
 
 ## The south end, the airport and the life of today (2026-12-24)
 
-- **The terminal is not a hangar.** `city-318208` was on the airport landmark's building list and so took hangar doors and hangar paint. It is drawn by hand from the lidar and the aerial (`src/atlas/street/terminal.ts`). The older wing `city-350201` is drawn with it, close to.
+- **The terminal is not a hangar.** `city-318208` was on the airport landmark's building list and so took hangar doors and hangar paint. It is drawn by hand from the lidar, the aerial and Google Street View, December 2026 (`src/atlas/street/terminal.ts`). The linked west wing `city-350201` is drawn with it, close to. No Street View image is kept.
 - **Runways are the pale grey of the aerial**, and they have no solid edge lines. Threshold stripes are painted. Earlier years do not show today's town, so they are unchanged.
 - **Trailers stand in the ramp lot's stalls**, hitched to a pickup or standing in a stall. None is left on the grass.
 - **Busy hours hold more people.** `rates.foot` is twice as often, `rates.cycle` three times, and `room` is raised so the extra people are drawn. The day's rhythm is unchanged.

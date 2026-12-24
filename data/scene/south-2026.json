@@ -30,7 +30,7 @@
     "wash": { "at": [1168, 1238], "source": "owner-2026-12", "date": "2026-12", "confidence": "estimated" }
   },
   "airport": {
-    "terminal": { "id": "city-318208", "linked": "city-350201", "source": "usgs-lidar-2025", "date": "2025-01", "confidence": "measured" },
+    "terminal": { "id": "city-318208", "linked": "city-350201", "source": "usgs-lidar-2025", "date": "2025-01", "confidence": "measured", "look": "Google Street View, December 2026" },
     "runway": { "color": "#c4bba8", "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted", "note": "pale warm grey, no edge lines; flagged in pull request 91" },
     "apron": { "ring": [[718, 965], [800, 965], [800, 1037], [718, 1037]], "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted" },
     "tieDown": { "ring": [[937, 1017], [993, 1017], [993, 1040], [937, 1040]], "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted" },

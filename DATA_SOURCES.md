@@ -98,7 +98,9 @@ Pool site way [1053697726](https://www.openstreetmap.org/way/1053697726) locates
 
 **G16 · Reference photographs of buildings**, 124 of them, listed one by one with author, license and date in [references.md](docs/pull-requests/atlas-fidelity-2/references.md). They were looked at to write `data/scene/looks-by-hand-2026.json`; none is a texture and none is in Git. Wall colors come only from the color ones, 2003 to 2023, and each says which photograph and when.
 
-- **The largest gap on the island.** No street-level source could be used for wall colors. Google Street View does not allow it, Mapillary needs a token this project does not have, and KartaView could not be reached over a verified connection. So the wall color of all but a few dozen buildings is a default chosen for the era and the material, and says `estimated`.
+**G16a · Google Street View, December 2026.** Outdoor panoramas of Peter O. Knight Airport terminal `city-318208` and its linked west wing `city-350201` were looked at on December 24, 2026, from 17 to 19 m. They are the visual reference for those two buildings' walls, glass, doors, canopy, planters and colours in `data/scene/looks-by-hand-2026.json` and `src/atlas/street/terminal.ts`. No panorama is kept, shown or committed. The Davis Island Yacht Club clubhouse `city-272510` has no Street View coverage behind its private gate and still needs an owner photograph.
+
+- **The largest gap on the island.** For almost every other building, no street-level source could be used for wall colors. Mapillary needs a token this project does not have, and KartaView could not be reached over a verified connection. So the wall color of all but a few dozen buildings is a default chosen for the era and the material, and says `estimated`.
 
 ### Rebuild and review
 
