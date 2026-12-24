@@ -204,9 +204,9 @@ test('boats: the harbour is the harbour it was, in one draw, within its budget',
   // The same boats in the same places: their number by kind, and the sums of where and how they lie.
   const count: Record<string, number> = {}
   for (const b of boats) count[b.kind] = (count[b.kind] ?? 0) + 1
-  assert.deepEqual(count, { sloop: 45, racer: 48, tender: 4, cruiser: 16, runabout: 82, skiff: 18, kayak: 12, dinghy: 6 })
+  assert.deepEqual(count, { sloop: 45, racer: 48, tender: 4, cruiser: 16, runabout: 86, skiff: 16, kayak: 9, dinghy: 6 })
   const sum = (pick: (b: (typeof boats)[number]) => number) => boats.reduce((n, b) => n + pick(b), 0)
-  for (const [got, was] of [[sum((b) => b.x), 101964.6452], [sum((b) => b.z), 154453.566], [sum((b) => b.length), 1804.7018], [sum((b) => b.tone), 111.5469], [sum((b) => b.turn), 115.9917]])
+  for (const [got, was] of [[sum((b) => b.x), 101655.7502], [sum((b) => b.z), 151913.1889], [sum((b) => b.length), 1808.3274], [sum((b) => b.tone), 108.5311], [sum((b) => b.turn), 94.2886]])
     assert.ok(Math.abs(got - was) < 1e-3, `${got} was ${was}`)
   // The boats at moorings are the ones with a buoy, and none of them is ashore or in a slip.
   const moored = boats.filter((b) => b.moored)

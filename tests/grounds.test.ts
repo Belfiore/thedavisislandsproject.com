@@ -319,7 +319,8 @@ test('what the streets show wrong by hand is left out and put right, and nothing
 })
 
 test('what lies on a carriageway is a tip, a refuge or a painted lane, and never the ground of the medallion at the gate', () => {
-  const over = grounds.paving.filter((p) => p.o)
+  // The rim of a pool and the floor of a court can lie over other paving too. No street runs there.
+  const over = grounds.paving.filter((p) => p.o && p.u !== 'patio' && p.u !== 'pool-deck')
   // The painted ones are the green of the bicycle lanes and their crossings, traced by hand like the rest.
   const green = over.filter(({ c }) => { const [r, g, b] = [1, 3, 5].map((i) => parseInt((c ?? '#000000').slice(i, i + 2), 16)); return g > r + 12 && g > b })
   assert.ok(over.length - green.length > 0 && over.length - green.length < 40, `${over.length} of which ${green.length} are green lanes`)
