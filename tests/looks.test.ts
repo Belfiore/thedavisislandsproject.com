@@ -200,7 +200,11 @@ test('the trees stand on the island as the lidar found them, each of a known kin
 })
 
 test('Street View wall colors fill defaults and leave a higher reading alone', () => {
-  assert.equal(Object.keys(streetColors.buildings).length, 577)
+  assert.equal(Object.keys(streetColors.buildings).length, 1404)
+  for (const id of ['city-134427', 'city-355762', 'city-370071', 'city-43088']) {
+    assert.equal(streetColors.buildings[id], undefined, `${id}: a user-contributed photosphere stayed in the sample`)
+    assert.equal(looks.buildings[id]?.wall?.source, 'default', `${id}: a left-out sample still colors the wall`)
+  }
   assert.equal(streetColors.sources['street-view-2026'].title, 'Google Street View, December 2026')
   let applied = 0
   for (const [id, sample] of Object.entries(streetColors.buildings)) {
@@ -223,7 +227,7 @@ test('Street View wall colors fill defaults and leave a higher reading alone', (
     assert.equal(wall?.value, sample.wallColor, id)
     applied++
   }
-  assert.ok(applied >= 564, `${applied} sampled walls applied`)
+  assert.equal(applied, 1392, `${applied} sampled walls applied`)
   assert.equal(looks.buildings['osm-522963576']!.wall!.value, '#cd949d')
   assert.equal(byHand.buildings['osm-522963576']!.wall!.value, '#cd949d')
   for (const id of ['city-51680', 'city-374119', 'city-187107', 'city-388606', 'city-21645', 'city-83776', 'city-238060', 'city-244095']) {

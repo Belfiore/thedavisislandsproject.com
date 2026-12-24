@@ -1661,7 +1661,7 @@ What this does not cure is the size of the record: `grounds.generated.json` is m
 
 ## Street View wall colors fill a default, and never a higher reading (2026-12-24)
 
-Phase 2 left wall color as the largest gap: an aerial does not show a wall, and no street-level source was in the repository. 577 priority buildings now have a color sampled from Google Street View in December 2026, calibrated to daylight, in `data/scene/wall-colors-street-2026.json`.
+Phase 2 left wall color as the largest gap: an aerial does not show a wall, and no street-level source was in the repository. 1,404 buildings now have a color sampled from Google Street View in December 2026, calibrated to daylight, in `data/scene/wall-colors-street-2026.json`. Four first-pass readings from user-contributed photospheres are left out.
 
 - **The sample is a source, with its grade.** Each reading keeps source "Google Street View, December 2026", the date, and high, medium or low confidence. In `looks-2026.json` high and medium are `interpreted`, low is `estimated`. No picture is kept, and none is used as a texture.
 - **A higher reading stays.** A wall already read from a licensed photograph, the Village survey, or an aerial lean is not overwritten. Villa de Leon stays rose from its photograph. `scripts/scene/walls.py` and `scripts/scene/looks.py` apply that rule.
