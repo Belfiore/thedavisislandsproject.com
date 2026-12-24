@@ -165,9 +165,6 @@
       {"id": "bar-3735--10768", "line": [[-82.4542269, 27.931724], [-82.4541842, 27.9317087]], "kind": "hedge", "material": "hedge", "height": 1.0, "width": 0.9, "color": "#6b7646", "leaves": "#6b7646", "source": "usgs-lidar-2025", "date": "2025-01", "confidence": "interpreted"}
     ],
     "cars": [
-      {"id": "car-7842-272", "at": [-82.4500331, 27.9217546], "bearing": 118, "body": "saloon", "paint": 4, "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"},
-      {"id": "car-7925-323", "at": [-82.4499488, 27.9217085], "bearing": 62, "body": "pickup", "paint": 10, "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"},
-      {"id": "car-7940-353", "at": [-82.4499336, 27.9216815], "bearing": 62, "body": "pickup", "paint": 10, "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"},
       {"id": "car-3319--10513", "at": [-82.4546281, 27.9314867], "bearing": 46, "body": "saloon", "paint": 65, "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"},
       {"id": "car-3342--10489", "at": [-82.4546048, 27.9314651], "bearing": 46, "body": "tall", "paint": 65, "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"},
       {"id": "car-3359--10466", "at": [-82.4545875, 27.9314443], "bearing": 46, "body": "saloon", "paint": 48, "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"},

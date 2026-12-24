@@ -14,8 +14,10 @@ import { standCar } from '../src/atlas/cars'
 import { headsOf, poles } from '../src/atlas/poles'
 import { stuffs } from '../src/atlas/street/parts'
 import { underfoot } from '../src/atlas/surface'
-import { baySurface, seen, shoreField, tones } from '../src/atlas/water'
+import { landward, presentShore, trimmer } from '../src/atlas/shore'
+import { baySurface, cell, seen, shoreField, tones } from '../src/atlas/water'
 import { framed, type Frame } from '../src/atlas/flora'
+import { street } from '../src/atlas/street/route'
 import { hedgerows, inward, jointTone, laidAs, lawnTones, poolTone, posts, yards } from '../src/atlas/yards'
 
 const file = (name: string) => JSON.parse(readFileSync(`data/scene/${name}-2026.json`, 'utf8'))
@@ -23,9 +25,14 @@ const levels = new Set(['measured', 'estimated', 'interpreted'])
 type Row = { id?: string; source?: string; date?: string; confidence?: string }
 const lightness = (hex: string) => [1, 3, 5].reduce((n, i, k) => n + parseInt(hex.slice(i, i + 2), 16) * [0.3, 0.59, 0.11][k], 0)
 
+/** Whether a place is on the shops' street, whose walks, crossings and curbs stand a hand higher than the rest of the ground (src/atlas/mainstreet.ts). */
+const byShops = (x: number, z: number) => {
+  const [s, d] = street(x, z)
+  return s > -15 && s < 360 && Math.abs(d) < 32
+}
 /** The ground with every square of it made, and the one sheet for the view from afar. */
-function everywhere() {
-  const yard = yards(grounds)
+function everywhere(of = grounds) {
+  const yard = yards(of)
   yard.detail(true)
   assert.ok(!yard.waiting)
   yard.detail(false, 0.3)
@@ -62,13 +69,14 @@ test('the ground is laid level and face up: no sheet is lit from below, and none
     const { position, normal } = mesh.geometry.attributes
     triangles += position.count / 3
     for (let i = 0; i < position.count; i++) {
-      assert.ok(position.getY(i) > 0.3 && position.getY(i) < 0.9, `something lies at ${position.getY(i)}`)
-      assert.ok(normal.getY(i) > -0.02, `a sheet faces down at ${[0, 1, 2].map((k) => position.getComponent(i, k).toFixed(3))}, stuff ${mesh.geometry.attributes.stuff.getX(i)}`)
+      assert.ok(position.getY(i) > 0.3 && position.getY(i) < (byShops(position.getX(i), position.getZ(i)) ? 0.95 : 0.9), `something lies at ${position.getY(i)}`)
+      assert.ok(normal.getY(i) > -0.02, `a sheet faces down at ${[0, 1, 2].map((k) => position.getComponent(i, k).toFixed(3))}, stuff ${mesh.geometry.attributes.stuff?.getX(i)}`)
     }
   }
   assert.ok(triangles < 420000, `${triangles} triangles on the ground`)
   // What stands up from it is drawn only close to, and says when that changes.
-  const upright = yard.group.children.filter((c) => c instanceof T.Group)
+  // The cars are apart: one is some five meters long, and is there in the view of a neighborhood (tests/lots.test.ts).
+  const upright = yard.group.children.filter((c) => c instanceof T.Group && c.name !== 'Parked cars')
   assert.ok(upright.length > 20 && upright.every((g) => !g.visible))
   assert.equal(yard.detail(true), true)
   assert.equal(yard.detail(true), false)
@@ -82,7 +90,9 @@ test('streets are gray and no two need match; a lot read in the shade is no dark
     const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16))
     assert.ok(Math.max(r, g, b) - Math.min(r, g, b) <= 16, `${hex} is not a gray`)
     assert.ok(g >= Math.min(r, b), `${hex} is mauve`)
-    assert.ok(lightness(hex) >= 80 && lightness(hex) <= 180, hex)
+    // This ended at 180 while every street was read with the shade on it. In the sun the oldest side streets are as pale as 200, and
+    // twelve carriageways of concrete or shell, most by the river, by the airfield and at the yacht club, reach 200 to 215 on the photograph.
+    assert.ok(lightness(hex) >= 80 && lightness(hex) <= 218, hex)
   }
 })
 
@@ -137,16 +147,27 @@ test('a car is the size of a car, stands on its wheels, and is in a drive', () =
   const cars = grounds.cars!
   assert.ok(cars.length / 5 > 500)
   const kept = grounds.paving.filter((p) => p.u === 'driveway' || p.u === 'parking' || p.u === 'service' || p.u === 'plaza')
+  // Until December 2026 the cars were stood in the drives by rule, and only those placed by hand might be at a curb. They are
+  // now where the lidar of January 2025 found them: in drives and lots, along the curb of a street, some on the slabs of a
+  // front yard, and with their middle on the paving or no farther than 0.6 m beside it.
   const inside = (x: number, z: number, r: number[]) => {
     let odd = false
     for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) if (r[i + 1] > z !== r[j + 1] > z && x < ((r[j] - r[i]) * (z - r[i + 1])) / (r[j + 1] - r[i + 1]) + r[i]) odd = !odd
     return odd
   }
-  // The cars placed by hand come last. Those may stand at the curb of a street, where the photograph shows them.
-  const curb = cars.length - ((laidOver('grounds') as { cars?: unknown[] }).cars?.length ?? 0) * 5
-  let out = 0
-  for (let i = 0; i < cars.length; i += 5) if (!kept.some((p) => inside(cars[i], cars[i + 1], p.r)) && !(i >= curb && grounds.roads.some((r) => inside(cars[i], cars[i + 1], r.r)))) out++
+  const hard = [...grounds.paving, ...grounds.roads].map(({ r }) => ({ r, x0: Math.min(...r.filter((_, i) => i % 2 === 0)) - 6, x1: Math.max(...r.filter((_, i) => i % 2 === 0)) + 6 }))
+  const beside = [[0, 0], [6, 0], [-6, 0], [0, 6], [0, -6], [4, 4], [-4, 4], [4, -4], [-4, -4]]
+  let [out, home, turf] = [0, 0, 0]
+  // Beside the boat ramp and the river people park on the grass. Those cars were traced one by one and are the last of the list.
+  const last = cars.length - (laidOver('grounds') as { cars: unknown[] }).cars.length * 5
+  for (let i = 0; i < cars.length; i += 5) {
+    const [x, z] = [cars[i], cars[i + 1]]
+    if (kept.some((p) => inside(x, z, p.r))) home++
+    else if (!hard.some(({ r, x0, x1 }) => x > x0 && x < x1 && beside.some(([a, b]) => inside(x + a, z + b, r)))) i < last ? out++ : turf++
+  }
+  assert.ok(home > (cars.length / 5) * 0.7, `${home} of ${cars.length / 5} cars are in a drive or a lot`)
   assert.equal(out, 0, `${out} cars stand on the grass`)
+  assert.ok(turf < 40, `${turf} traced cars on the grass`)
 })
 
 test('every lamp the City lists has its lit head, and lamps, poles and lines are drawn close to only', () => {
@@ -162,24 +183,28 @@ test('every lamp the City lists has its lit head, and lamps, poles and lines are
 
 test('the bay has its own colours today, and an earlier year the ones it always had', () => {
   const bay = baySurface()
-  const { today, stain } = (bay.mesh.material as T.ShaderMaterial).uniforms
+  const material = bay.mesh.material as T.ShaderMaterial,
+    { stain } = material.uniforms
+  // Which of the two is drawn is settled in the program, and not asked at every pixel.
+  const today = () => 'TODAY' in material.defines
   const plain = () => stain.value.every((v: T.Vector3) => v.x === 1 && v.y === 1 && v.z === 1)
-  assert.ok(today.value === 0 && plain())
+  assert.ok(!today() && plain())
   bay.today(true)
-  assert.ok(today.value === 1 && !plain())
+  assert.ok(today() && !plain())
   bay.today(false)
-  assert.ok(today.value === 0 && plain())
-  // No part of today's water is turquoise: that is a color with little red and much green.
-  for (const hex of Object.values(seen)) {
+  assert.ok(!today() && plain())
+  // No part of today's water is turquoise: that is a light color with little red in it. The banks are sand, and may be lighter than the rest.
+  for (const [part, hex] of Object.entries(seen)) {
     const c = new T.Color(hex).getHSL({ h: 0, s: 0, l: 0 }, T.SRGBColorSpace)
-    assert.ok(c.s < 0.6 && c.l < 0.35, hex)
+    assert.ok(c.s < 0.7 && c.l < (part === 'shallow' ? 0.4 : 0.3), hex)
+    if (part === 'shallow') assert.ok(c.h < 0.2, `${hex} is amber`)
   }
   assert.equal(tones.shallow, '#63c4b4')
   bay.dispose()
 })
 
 // ---- The two places traced by hand (data/scene/grounds-by-hand-2026.json).
-const kinds = ['paving', 'pools', 'beds', 'stalls', 'gutters', 'cleared', 'kerbs', 'sidewalks', 'paint', 'tones', 'islands', 'barriers', 'pillars', 'gateways', 'cars', 'grown', 'moved', 'relaid'] as const
+const kinds = ['paving', 'pools', 'beds', 'stalls', 'gutters', 'cleared', 'kerbs', 'sidewalks', 'paint', 'tones', 'islands', 'barriers', 'pillars', 'gateways', 'pergolas', 'cars', 'grown', 'moved', 'relaid'] as const
 type Traced = Row & { ring: [number, number][]; line?: [number, number][]; cover?: string; plants?: string; joints?: unknown; at?: [number, number]; of?: string[]; in?: string; surface?: string; color?: string; why?: string; height?: number }
 const byHand = file('grounds-by-hand') as { areas: { name: string; ring: [number, number][] }[] } & Record<(typeof kinds)[number], Traced[]>
 /** Scene decimetres. */
@@ -203,8 +228,9 @@ const within = (r: number[]) => byHand.areas.some((a) => holds(flat(a.ring), ...
 
 test('what was traced by hand says where it was read, and stands in place of what the script read there', () => {
   const names = new Set<string>()
+  // Every pergola found since stands in the file of its own part (data/scene/places).
   for (const key of kinds)
-    for (const row of byHand[key]) {
+    for (const row of key === 'pergolas' ? (byHand[key] ?? []) : byHand[key]) {
       assert.ok(row.source && row.source !== 'default' && row.date && levels.has(row.confidence!), `${key} ${row.id}: no source, date or confidence`)
       if (row.id) assert.ok(!names.has(row.id) && names.add(row.id), `${row.id} twice`)
     }
@@ -238,7 +264,8 @@ test('a traced bed lies on no paving, pool, street, walk or house, and its shrub
     const [xs, zs] = [0, 1].map((k) => bed.r.filter((_, i) => i % 2 === k))
     for (let x = Math.min(...xs) + 1; x < Math.max(...xs); x += 4)
       for (let z = Math.min(...zs) + 1; z < Math.max(...zs); z += 4) {
-        if (!on([bed], x, z)) continue
+        // The beds along the shops' street lie on the ground that mainstreet.ts lays over all of this.
+        if (!on([bed], x, z) || byShops(x / 10, z / 10)) continue
         places++
         const at = `a bed at ${x / 10}, ${z / 10}`
         assert.ok(!on(paved, x, z), `${at} lies on paving`)
@@ -290,19 +317,21 @@ test('what the streets show wrong by hand is left out and put right, and nothing
   const cleared = (laidOver('grounds') as unknown as { cleared: typeof byHand.cleared }).cleared
   const rings = (what: string) => cleared.filter((row) => row.of!.includes(what)).map((row) => flat(row.ring))
   const half = ([[a, b], [c, d]]: [number, number][]) => flat([[(a + c) / 2, (b + d) / 2]]) as [number, number]
+  const misread = new Set((laidOver('grounds') as unknown as { misread: { id: string }[] }).misread.map((row) => row.id))
   const wrong = streets.paint.rows.filter((row: { line: [number, number][] }) => rings('paint').some((r) => holds(r, ...half(row.line)))).length
-  // 38 until the landmarks were traced: the two apartment houses stand at junctions whose crosswalks and lanes were laid again whole.
-  assert.ok(wrong > 15 && wrong < 200, `${wrong} strokes left out`)
+  // What one hand traced and a second look put right is left out by its name. The shops' street, whose paint is in mainstreet.ts, and the lots traced since make it some 230. 38 until the landmarks were traced: the two apartment houses stand at junctions whose crosswalks and lanes were laid again whole.
+  assert.ok(wrong > 15 && wrong < 280, `${wrong} strokes left out`)
   const beyond = streets.paint.rows.filter((row: { line: [number, number][] }) => across(...half(row.line))).length
-  assert.equal(grounds.marks.reduce((n, m) => n + m.p.length / 5, 0), streets.paint.rows.length - beyond - wrong + (laidOver('grounds') as { paint: unknown[] }).paint.length)
+  assert.equal(grounds.marks.reduce((n, m) => n + m.p.length / 5, 0), streets.paint.rows.length - beyond - wrong + (laidOver('grounds') as { paint: Row[] }).paint.filter((row) => !misread.has(row.id!)).length + file('airfield').paint.rows.length, 'as many strokes as there are rows, those of the airfield with them')
   for (const row of cleared) assert.ok(row.why, `${row.id} does not say why`)
   // A street whose tone was read again has it, and the side street is paler than the boulevard: by 8 or 9 of 255 in the
   // photograph. (This asked for 10 until December 2026, from a first and coarser reading.)
   const [side, boulevard] = byHand.tones.map((row) => grounds.roads.find((r) => r.o && holds(r.r, ...(flat([row.at!]) as [number, number])))!.c)
   assert.ok(lightness(side) > lightness(boulevard) + 6, `${side} beside ${boulevard}`)
-  // A gutter is about half a metre wide and runs along the edge of a street.
-  assert.equal(grounds.gutters!.length, byHand.gutters.length)
-  const edges = grounds.roads.flatMap(({ r, h = [] }) => [r, ...h])
+  // A gutter is about half a meter wide and runs along the edge of a street, of a lot or of a private drive. The bands
+  // of concrete that were traced round private drives and lots are a foot wide.
+  assert.equal(grounds.gutters!.length, (laidOver('grounds') as { gutters: unknown[] }).gutters.length)
+  const edges = [...grounds.roads, ...grounds.paving.filter((p) => ['parking', 'service', 'driveway'].includes(p.u))].flatMap(({ r, h = [] }) => [r, ...h])
   const off = (x: number, z: number) => Math.min(...edges.filter((r) => Math.abs(r[0] - x) < 3000 && Math.abs(r[1] - z) < 3000).map((r) => {
     let least = Infinity
     for (let i = 0; i < r.length; i += 2) {
@@ -313,7 +342,7 @@ test('what the streets show wrong by hand is left out and put right, and nothing
     return least
   }))
   for (const { w, p } of grounds.gutters!) {
-    assert.ok(w >= 30 && w <= 70, `a gutter ${w} cm wide`)
+    assert.ok(w >= 28 && w <= 70, `a gutter ${w} cm wide`)
     for (let i = 0; i < p.length; i += 2) assert.ok(off(p[i], p[i + 1]) < 12, `a gutter ${off(p[i], p[i + 1]).toFixed(0)} dm off the street at ${p[i] / 10}, ${p[i + 1] / 10}`)
   }
 })
@@ -331,7 +360,11 @@ test('what lies on a carriageway is a tip, a refuge or a painted lane, and never
 
 test('pillars, a small gate and the cars of two lots stand where they were seen', () => {
   assert.equal(grounds.pillars!.reduce((n, l) => n + l.p.length / 5, 0), (laidOver('grounds') as { pillars: unknown[] }).pillars.length)
-  for (const { p } of grounds.pillars!) for (let i = 0; i < p.length; i += 5) assert.ok(p[i + 2] >= 8 && p[i + 2] <= 25 && p[i + 3] >= 3 && p[i + 3] <= 9, `a pillar ${p[i + 2]} by ${p[i + 3]}`)
+  for (const { p } of grounds.pillars!) for (let i = 0; i < p.length; i += 5) {
+    // The short posts round a lot of grass or shell are two hands wide at most, and no pillar is as low.
+    const post = p[i + 2] === 7 || p[i + 2] === 8
+    assert.ok(post ? p[i + 3] >= 1 && p[i + 3] <= 9 : p[i + 2] >= 8 && p[i + 2] <= 25 && p[i + 3] >= 3 && p[i + 3] <= 9, `a pillar ${p[i + 2]} by ${p[i + 3]}`)
+  }
   assert.equal(grounds.gateways!.length, byHand.gateways.length)
   const cars = grounds.cars!.slice(-byHand.cars.length * 5)
   for (let i = 0; i < cars.length; i += 5) for (let j = 0; j < i; j += 5) assert.ok(Math.hypot(cars[i] - cars[j], cars[i + 1] - cars[j + 1]) > 20, 'two cars in one place')
@@ -475,7 +508,8 @@ test('an arrow on a lane is one whole shape the size of a real one, and lies on 
 test('what was read a second time or misread is left out: the row names it, says why, and exists', () => {
   const hand = file('grounds-by-hand') as { misread: (Row & { why: string })[]; plants: (Row & { why: string; kind: string })[] }
   const [ground, fences, trees] = [file('grounds'), file('barriers'), file('trees')]
-  const known = new Set([...ground.docks, ...ground.paving, ...fences.barriers, ...trees.trees].map((row: Row) => row.id))
+  // Some that a hand had left out the list of trees now leaves out itself, by a rule, and says so in `left`.
+  const known = new Set([...ground.docks, ...ground.paving, ...fences.barriers, ...trees.trees, ...(trees.left ?? [])].map((row: Row) => row.id))
   for (const row of [...hand.misread, ...hand.plants]) {
     assert.ok(known.has(row.id), `${row.id} is in no file`)
     assert.ok(row.why && row.source && row.date && levels.has(row.confidence!), `${row.id}: no reason, source or date`)
@@ -484,10 +518,11 @@ test('what was read a second time or misread is left out: the row names it, says
   const roofs = (file('outbuildings').buildings as { over: string; footprint: { ring: [number, number][] } }[]).filter((b) => b.over === 'water').map((b) => flat(b.footprint.ring))
   assert.equal(grounds.docks!.filter((d) => d.k === 'boathouse' && roofs.some((r) => holds(r, ...middleOf(d.r)))).length, 0)
   // 607 were read as docks. 11 of them are pieces of Bayshore's seawall, which has ground of its own.
-  // A place finished by hand may name one more as misread: the pier of the Mirasol is drawn with the house.
+  // A place finished by hand may name one more as misread: the pier of the Mirasol is drawn with the house, and three readings
+  // are terraces and grass behind the seawall.
   const named = new Set((laidOver('grounds') as { misread: Row[] }).misread.map((row) => row.id))
   const later = (ground.docks as (Row & { kind: string })[]).filter((d) => d.kind === 'dock' && named.has(d.id) && !hand.misread.some((row) => row.id === d.id)).length
-  assert.ok(later <= 3, `${later} docks left out`)
+  assert.ok(later <= 5, `${later} docks left out`)
   assert.equal(grounds.docks!.filter((d) => d.k === 'dock').length, 596 - later, 'the docks themselves stay')
 })
 
@@ -526,7 +561,9 @@ test('the shader of what lies flat knows every covering that is laid on the grou
       flat++
       for (let i = 0; i < stuff.count; i += 3) assert.ok(known.has(stuff.getX(i)), stuffs[stuff.getX(i)] + ' is not drawn by it')
       const up = m.geometry.getAttribute('normal')
-      for (let i = 0; i < up.count; i += 3) assert.ok(up.getY(i) > 0.99, 'something that does not lie flat')
+      const at = m.geometry.getAttribute('position')
+      // The face of the raised curb along the shops is a hand high and has no covering but its own concrete.
+      for (let i = 0; i < up.count; i += 3) assert.ok(up.getY(i) > 0.99 || (byShops(at.getX(i), at.getZ(i)) && at.getY(i) < 0.95), 'something that does not lie flat')
     } else for (let i = 0; i < stuff.count; i += 3) if (stuffs[stuff.getX(i)] === 'pool') water++
   })
   assert.ok(flat > 10 && water > 1000, `${flat} flat sheets, ${water} pieces of water`)
@@ -595,13 +632,16 @@ test('a car stands in a drive clear of the trunks and of the other cars', () => 
   assert.ok(struck <= 4, `${struck} of ${cars.length} cars stand in a trunk`)
 })
 
+/** The record as the squares are cut from it: back to today's shore, once, when the site is built (scripts/compile-tiles.ts). */
+const ashore = landward(grounds, trimmer(shoreField(presentShore, cell, undefined, true)))
+
 test('a view of tiled ground draws what the whole record draws, once its squares have arrived', async () => {
   const overview = JSON.parse(readFileSync('src/content/grounds-overview.generated.json', 'utf8')) as typeof grounds & { tiles: string[] }
-  const tiled = yards(overview, {
+  const tiled = yards(overview, undefined, {
     keys: overview.tiles,
     load: (key) => Promise.resolve(JSON.parse(readFileSync(`public/grounds/${key}.json`, 'utf8'))),
   })
-  const all = everywhere()
+  const all = everywhere(ashore)
   const within = (yard: ReturnType<typeof yards>, frame: Frame, at: T.Vector3) => {
     let [n, sum] = [0, 0]
     yard.group.traverse((o) => {
@@ -645,12 +685,20 @@ test('the ground tiles hold every close record, once, and the overview is what a
   const overview = JSON.parse(readFileSync('src/content/grounds-overview.generated.json', 'utf8')) as typeof grounds & { tiles: string[]; hold: number[][] }
   const tiles = overview.tiles.map((key) => JSON.parse(readFileSync(`public/grounds/${key}.json`, 'utf8')))
   const count = (key: 'paving' | 'pools' | 'kerbs' | 'barriers') => tiles.reduce((n, tile) => n + (tile[key]?.length ?? 0), 0)
-  assert.equal(count('paving'), grounds.paving.length)
-  assert.equal(count('pools'), grounds.pools.length)
-  assert.equal(count('kerbs'), grounds.kerbs.length)
-  assert.equal(tiles.reduce((n, tile) => n + (tile.walks?.length ?? 0), 0), grounds.walks.length)
-  assert.equal(tiles.reduce((n, tile) => n + tile.barriers.length, 0), grounds.barriers.filter((b) => b.k !== 'hedge').length)
-  assert.equal(overview.hold.length, grounds.paving.filter((p) => p.s !== 'turf').length)
+  // The airfield, which has heights of its own, stays whole, in the overview.
+  const whole = ashore.paving.filter((p) => p.y !== undefined).length
+  assert.ok(whole > 300)
+  assert.equal(overview.paving.filter((p) => p.y !== undefined).length, whole)
+  assert.equal(count('paving'), ashore.paving.length - whole)
+  assert.equal(count('pools'), ashore.pools.length)
+  assert.equal(count('kerbs'), ashore.kerbs.length)
+  assert.equal(tiles.reduce((n, tile) => n + (tile.walks?.length ?? 0), 0), ashore.walks.length)
+  assert.equal(tiles.reduce((n, tile) => n + tile.barriers.length, 0), ashore.barriers.filter((b) => b.k !== 'hedge').length)
+  assert.equal(overview.hold.length, ashore.paving.filter((p) => p.s !== 'turf').length)
+  // And what each square holds of the paint, the bays, the tracks and the cages is all there is of them.
+  const figures = (rows: { p: unknown[] }[] = []) => rows.reduce((n, r) => n + r.p.length, 0)
+  for (const key of ['marks', 'bays', 'stalls', 'pillars'] as const) assert.equal(tiles.reduce((n, tile) => n + figures(tile[key]), 0), figures(ashore[key]), key)
+  for (const key of ['tracks', 'cages', 'pergolas', 'gutters', 'arrows', 'gateways', 'docks'] as const) assert.equal(tiles.reduce((n, tile) => n + tile[key].length, 0), ashore[key]?.length ?? 0, key)
   assert.ok(overview.paving.every((p) => !p.j), 'the overview carries no joints')
   assert.ok(overview.tiles.length > 20 && overview.tiles.length < 120, `${overview.tiles.length} tiles`)
   const raw = readFileSync('src/content/grounds-overview.generated.json').length
