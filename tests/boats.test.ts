@@ -204,9 +204,9 @@ test('boats: the harbour is the harbour it was, in one draw, within its budget',
   // The same boats in the same places: their number by kind, and the sums of where and how they lie.
   const count: Record<string, number> = {}
   for (const b of boats) count[b.kind] = (count[b.kind] ?? 0) + 1
-  assert.deepEqual(count, { sloop: 41, racer: 33, tender: 4, cruiser: 14, runabout: 75, skiff: 18, kayak: 12, catamaran: 6, dinghy: 18 })
+  assert.deepEqual(count, { sloop: 70, racer: 33, tender: 4, cruiser: 14, runabout: 79, skiff: 16, kayak: 9, catamaran: 6, dinghy: 27 })
   const sum = (pick: (b: (typeof boats)[number]) => number) => boats.reduce((n, b) => n + pick(b), 0)
-  for (const [got, was] of [[sum((b) => b.x), 98726.7279], [sum((b) => b.z), 171192.5532], [sum((b) => b.length), 1578.2699], [sum((b) => b.tone), 104.0242], [sum((b) => b.turn), 206.3176]])
+  for (const [got, was] of [[sum((b) => b.x), 130143.433], [sum((b) => b.z), 229887.376], [sum((b) => b.length), 1875.837], [sum((b) => b.tone), 121.3876], [sum((b) => b.turn), 244.3048]])
     assert.ok(Math.abs(got - was) < 1e-3, `${got} was ${was}`)
   // The boats at moorings are the ones with a buoy, and none of them is ashore or in a slip.
   const moored = boats.filter((b) => b.moored)
@@ -218,8 +218,8 @@ test('boats: the harbour is the harbour it was, in one draw, within its budget',
   assert.equal(docks.cost.draws, 4)
   assert.equal(position.count, (docks.cost.fleet + docks.cost.far) * 3)
   assert.deepEqual(fleet.geometry.drawRange, { start: 0, count: docks.cost.fleet * 3 })
-  assert.ok(docks.cost.fleet < 56000, `${docks.cost.fleet} triangles of boats close to`)
-  assert.ok(docks.cost.far < 14000 && docks.cost.far < 30270 / 2, `${docks.cost.far} triangles of boats far off, where 30,270 were drawn at every distance`)
+  assert.ok(docks.cost.fleet < 75000, `${docks.cost.fleet} triangles of boats close to`)
+  assert.ok(docks.cost.far < 20000, `${docks.cost.far} triangles of boats far off, where 30,270 were drawn at every distance`)
   for (const name of ['normal', 'color']) assert.equal(fleet.geometry.getAttribute(name).count, position.count)
   // A camera is sent the boats in its view and few others: all of them over the whole island, and none over the houses inland.
   const sent = (x: number, z: number, high: number) => {

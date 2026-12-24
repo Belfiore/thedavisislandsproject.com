@@ -127,7 +127,7 @@ const palette = [
   '#e8d8b7',
   '#bc7959',
 ]
-const fills: Record<string, string> = {
+export const fills: Record<string, string> = {
   park: '#9cba7b',
   garden: '#95b278',
   pitch: '#7bae7f',
@@ -135,7 +135,7 @@ const fills: Record<string, string> = {
   swimming_pool: '#24b4be',
   water: '#6dbcb2',
   // Dark asphalt for the runways and pale concrete for the aprons, so the airfield reads at a glance.
-  runway: '#6e7373',
+  runway: '#c4bba8',
   apron: '#cbc6b6',
   // The eight courts of the tennis complex are clay.
   clay: '#c27a58',

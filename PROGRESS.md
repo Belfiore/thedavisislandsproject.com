@@ -1,3 +1,19 @@
+# South end, airport, boats and life · December 24, 2026
+
+Branch `cursor/atlas-fidelity-phase-7-ab69`, from main at `09b03dd`. Not merged and not deployed. `/timeline` is untouched. Nothing under `research/` was edited. Bridges and Bayshore, tennis and ball-field geometry, and the bay water shader were left alone. Phase 7 of [docs/atlas-fidelity-2-prompt.md](docs/atlas-fidelity-2-prompt.md). Item by item in [the checklist](docs/pull-requests/atlas-fidelity-2/checklist.md).
+
+**The south end.** Trailers in the ramp lot stand in marked stalls, most of them hitched to a pickup. The breakwater off the ramp is drawn. Floating docks have gangways and piles. The dog beach has nearly white sand, a band of mangroves, and the fences already surveyed. The yacht club yard holds sailboats in rows, and more boats stand along the south shore road.
+
+**The airport.** The terminal `city-318208` is drawn as the terminal: off-white pavilion, butterfly canopy on one tapered pier, blue-gray tile bays and planters, dark glass and louvers, white double doors. The linked west wing `city-350201` has warm off-white stucco, a crimson entry alcove, teal window bays, an ADA canopy and a blue-gray plinth. Both were looked at in Google Street View, December 2026; no panorama is kept. It is no longer dressed as a hangar. Runways are pale grey, without the invented edge lines. Aprons, tie-downs, parked aircraft, fuel tanks, the windsock and helipad paint are laid from the aerial.
+
+**Life.** Walkers are offered twice as often, cyclists three times. Some walkers are children. People stand at the tennis, the ball field, café tables, the pool, the dog beach and the docks, by the day's rhythm. Truck-and-trailer rigs drive to the ramp, back in, park and leave, the trailer swinging in the turns.
+
+**Pictures.** Before and after for the terminal, the boat ramp, the dog beach and the yacht club, and busy-hour views of the Village, the beach and the trail, are in [phase-7](docs/pull-requests/atlas-fidelity-2/phase-7). Review pictures used `atlaslevel=0&at=fixed&life=0`. Levels 1 to 3 were looked at on the terminal.
+
+**Checks (2026-12-24).** `npm run typecheck` clean. `npm test` 678 of 678. `npm run build` passes, 1,088 pages. Targeted Playwright: `map-life`, `atlas-light`, `historical-atlas`, `landmarks`, `buildings` and `visual-identity`, 46 of 46. Speed, software rendering, still desktop frames at `atlaslevel=0`: overview 538 ms, Village 1,134 ms, walk 2,967 ms, marina 453 ms, residential 1,083 ms, 1952 228 ms. The 1952 view still draws 13 calls and 34,125 triangles.
+
+**Still wrong.** The yacht club clubhouse has no Street View coverage behind its private gate and still needs an owner photograph; it is still the measured mass. Parallel taxiways and some airport paint remain open. Shoreline rock and the water colour are phase 6.
+
 # Street View wall colors for 1,404 buildings, and the eight townhomes as one row · December 24, 2026
 
 Branch `cursor/street-view-wall-colors-d3f5`, from main. Not merged and not deployed. `/timeline` is untouched. Nothing under `research/` was edited. Present day only: 1926, 1952 and 1987 are unchanged. Bridges, Bayshore, tennis, the ball field, water, the airport, the dog beach, the boat ramp and the ground-data split were left alone.
@@ -71,6 +87,7 @@ Branch `cursor/atlas-fidelity-phase-6-eade`, from main at `09b03dd` (phase 3, pu
 **Speed.** Software rendering, desktop, still frames, `atlaslevel=0`: overview 584 ms, Village 1,061 ms, walk 2,283 ms, marina 409 ms, residential 1,039 ms, a past year 216 ms. These figures compare builds on this machine only.
 
 **Checks.** `npm run typecheck` clean. `npm test` 676 of 676. `npm run build` passes, 1,088 pages. Targeted Playwright: `atlas-light`, `historical-atlas` and `map-life`, 19 of 19.
+
 
 # Villa de Leon and one residential block finished; streets, yards and gardens over the whole island · December 24, 2026
 

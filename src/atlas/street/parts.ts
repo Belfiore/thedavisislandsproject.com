@@ -103,7 +103,7 @@ export const dark = '#262c30',
   bronze = '#6e5641',
   glass = '#294047',
   curb = '#d0cabe'
-const glazing = new Set([glass, '#354d53', '#537075', '#2e3a40'])
+const glazing = new Set([glass, '#354d53', '#537075', '#2e3a40', '#1c2a30', '#4a6560'])
 // Window frames, railings, lamp posts and rooftop plant.
 const metals = new Set([dark, bronze, '#43484d', '#3b342e', '#34373a', '#b4b7b6'])
 /** The finish of one face: the part's own, else glass or metal by the element's colour, else none. */

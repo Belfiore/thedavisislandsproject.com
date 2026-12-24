@@ -1738,3 +1738,11 @@ Phase 2 left wall color as the largest gap: an aerial does not show a wall, and 
 - **A higher reading stays.** A wall already read from a licensed photograph, the Village survey, or an aerial lean is not overwritten. Villa de Leon stays rose from its photograph. `scripts/scene/walls.py` and `scripts/scene/looks.py` apply that rule.
 - **The eight townhomes are one row.** Street View shows them touching, with one stucco color, white trim, a continuous barrel-tile roof, raised stoops and alley garage doors. The City outlines stay as published. For the present day the drawn walls stand on the party line between each pair, marked as an interpretation of that row. Earlier years are unchanged.
 - **Rejected:** writing the samples over hand-authored or Village colors; keeping Street View frames in Git; and closing the townhome gaps by editing the City outlines.
+
+## The south end, the airport and the life of today (2026-12-24)
+
+- **The terminal is not a hangar.** `city-318208` was on the airport landmark's building list and so took hangar doors and hangar paint. It is drawn by hand from the lidar, the aerial and Google Street View, December 2026 (`src/atlas/street/terminal.ts`). The linked west wing `city-350201` is drawn with it, close to. No Street View image is kept.
+- **Runways are the pale grey of the aerial**, and they have no solid edge lines. Threshold stripes are painted. Earlier years do not show today's town, so they are unchanged.
+- **Trailers stand in the ramp lot's stalls**, hitched to a pickup or standing in a stall. None is left on the grass.
+- **Busy hours hold more people.** `rates.foot` is twice as often, `rates.cycle` three times, and `room` is raised so the extra people are drawn. The day's rhythm is unchanged.
+- **Bridges, Bayshore, tennis and ball-field geometry, and the bay water shader were not touched**, so this work can merge beside those phases.

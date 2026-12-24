@@ -160,6 +160,28 @@ export function dog(): Form {
   return s.form()
 }
 
+/** A child: the same figure, shorter. */
+export function child(): Form {
+  const s = new Shape()
+  s.box(-0.08, 0.08, 0, 0.52, -0.13, 0.13, tone('#3e4450'))
+  s.box(-0.1, 0.1, 0.52, 0.98, -0.16, 0.16, white, true)
+  s.box(-0.08, 0.08, 1.0, 1.18, -0.08, 0.08, tone('#c39c7c'))
+  s.shade = [[0, 0.58, 0, 0.24, 1.18, 0.32]]
+  return s.form()
+}
+
+/** A boat trailer: rails, axle, wheels and tongue, facing +x. */
+export function trailer(): Form {
+  const s = new Shape()
+  const steel = tone('#565d61'),
+    tyre = tone('#24282b')
+  s.box(-2.1, 1.6, 0.28, 0.4, -0.55, 0.55, steel)
+  s.box(1.6, 2.5, 0.32, 0.42, -0.08, 0.08, steel)
+  for (const z of [-0.62, 0.62]) s.box(-0.35, 0.35, 0, 0.62, z - 0.08, z + 0.08, tyre)
+  s.shade = [[0, 0.3, 0, 4.6, 0.5, 1.3]]
+  return s.form()
+}
+
 /** Someone on a bicycle: two wheels, a frame in the mover's colour, and a rider leaning to the bars. */
 export function cyclist(): Form {
   const s = new Shape()
