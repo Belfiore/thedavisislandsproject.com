@@ -1,3 +1,13 @@
+# Approved atlas work of 24 December brought together · December 24, 2026
+
+Branch `cursor/integrate-approved-atlas-prs-60f0`, from main at `7b53f74` (phase 6, pull request #92). Not merged and not deployed. `/timeline` is untouched. Nothing under `research/` was edited. Pull requests #93 to #99 stay open.
+
+This branch holds, together: the phase 3 repair and the photo viewer (#97), the bridges and Bayshore (#99), Tier 1 landmarks, 220 East's canopy and era windows (#95), remaining eaves, attached rows, 71 solar roofs and north-slope shade (#96), 1,404 Street View wall colors and the eight 1997 townhomes (#94), the south end, airport terminal `city-318208` and wing `city-350201`, and busier life (#93), and 250 m ground tiles with 100 m storm-replay patches (#98). Phase 6 courts, fields, pools, trees and water from main stay. Present day only: 1926, 1952 and 1987 are unchanged.
+
+The looks test that a hand-authored wall is kept now reads the compiled look, so the terminal's Street View wall from phase 7 is not treated as overwritten.
+
+**Checks (2026-12-24).** `npm run typecheck` clean. `npm test` 739 of 739. `python3 -m unittest discover -s tests -p 'test_*.py'` 18 of 18. `npm run build` passes, 1,088 pages. Targeted Playwright, software rendering: `storm-theatre`, `buildings`, `landmarks`, `village-view`, `atlas-light`, `street` and `historical-atlas`, 49 tests. 48 passed at the first go. The phone walk of East Davis timed out waiting for the address to take `m=47.5`; the same test passed when run again by itself.
+
 # The close ground loads a square at a time; the storm replay keeps time on a processor · December 24, 2026
 
 Branch `cursor/atlas-ground-tiles-storms-1b5e`, from main after pull request #91. Not merged and not deployed. `/timeline` is untouched. Nothing under `research/` was edited.

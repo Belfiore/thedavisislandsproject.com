@@ -214,11 +214,12 @@ test('Street View wall colors fill defaults and leave a higher reading alone', (
     const wall = looks.buildings[id]?.wall
     const hand = byHand.buildings[id]?.wall
     if (hand) {
-      assert.equal(wall?.value, hand.value, `${id}: a hand-authored wall was overwritten`)
+      const drawn = all.find((b) => b.id === id)
+      assert.equal(drawn?.look?.wall, hand.value, `${id}: a hand-authored wall was overwritten`)
       continue
     }
     if (wall?.source === 'village-survey' || wall?.source?.startsWith('photo:') || wall?.source === 'naip-2023' || wall?.source === 'county-aerial-2023') continue
-    // The airport is left for its own phase: the sample is kept, the drawn wall is still the default.
+    // Airport buildings without a hand reading keep their default: the sample is held back.
     if (['city-244640', 'city-336607', 'city-192496', 'city-330361', 'city-76403', 'city-273281', 'city-176190', 'city-354037', 'city-270861', 'city-159443', 'city-318208', 'city-355762', 'osm-522955264'].includes(id)) {
       assert.equal(wall?.source, 'default', `${id}: airport wall changed`)
       continue
