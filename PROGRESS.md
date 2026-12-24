@@ -1,3 +1,31 @@
+# Villa de Leon and one residential block finished; streets, yards and gardens over the whole island · December 24, 2026
+
+Branch `claude/atlas-fidelity-2-phase-3`, from the phase 2 branch `claude/peaceful-mendel-49h9l3`. Not merged and not deployed. `/timeline` is untouched. Nothing under `research/` was edited. Phase 3 of [docs/atlas-fidelity-2-prompt.md](docs/atlas-fidelity-2-prompt.md): two places finished by hand, as the standard for the rest. Phase 5, the building system, waits for the owner's word on them. Item by item in [the checklist](docs/pull-requests/atlas-fidelity-2/checklist.md).
+
+**The two places.** Villa de Leon with its court, corner, street and neighbors (`/explore?cam=-165,-1395,12,180,50`), and the lots round `/explore?cam=-260,330,11,40,50`. The Villa has a model of its own: rose walls and white trim, the square tower with three arches under its own tiles, the balustraded loggia, balconies, the court with its fountain, gate, walks and planting. The ground of both places was traced from the aerial.
+
+**What the whole island got from it,** by rule and from measurements, today only:
+
+- **Streets as they are.** Carriageways, curbs, sidewalks, medians, lane lines, crossings, stop bars and turn arrows from the aerial and the lidar, in place of one width and one pale band for every road.
+- **Yards.** 5,087 pieces of paving with their material and color, 853 pools (133 of them under screens), 4,071 fences, walls and hedges, 1,363 docks, 249 small roofs no map has, planting along the house fronts, and the cars that stood in the drives.
+- **Lamps and lines.** 616 street lamps, 765 power poles and the wires between them.
+- **Houses.** Roofs and walls drawn in what they are made of, garage doors where a drive ends, front doors where a walk ends, windows by rule. Walls stand under their roofs: they came out through the eaves on 957 buildings.
+- **Trees.** Limbs, open crowns and leaves at the grain a photograph shows, palms with feathered fronds, each crown's own green.
+- **Light.** A stronger sun and deeper shade, set against the photograph, with light thrown back at walls by the paving. Weather on roofs, walls and roads as strong as the aerial has it.
+- **The first view.** The Village's shops no longer turn orange from afar, and flat roofs no longer show stripes.
+
+**Compared with photographs four times.** Each round, reviewers who had not seen the work were given only the reference and the picture, and ranked what differed. Round 1 named the ground, the light and the trees. Round 2 named walls outside roofs, the Villa's forecourt and flat parks. Round 3 put leaves that were too large and surfaces without texture first. Round 4 named roofs without texture, a blank half gable, soil and tracks on a cleared lot that is lawn, and oaks on limbs too thin. All of that was changed after it. Its marks, before those changes, were 7 of 10 for likeness and 6 of 10 for beauty, for both places.
+
+**Known and default,** of 2,132 buildings: roof shape 2,098 measured, 34 default. Roof color 1,814 measured, 214 estimated from the photograph, 104 default. Wall material 1,831 on record. Year built 1,840. Wall color 43 read, the rest a default for the building's material and age, marked as one. Windows are placed one by one on one building, the Villa.
+
+**The audit.** Phase 3 took 207 of the first pass's findings. Each place was drawn again and laid beside the aerial, and three reviewers judged the pairs: 94 are fixed, 5 are lots cleared since the photograph, 2 were no errors, 62 are better and still not right, 39 are as wrong as before, and 5 cannot be judged from above. Of all 780 findings, 458 are settled and 322 open, each with the phase that takes it.
+
+**Speed.** Software rendering, so the figures only compare builds. A still picture is no more than 14% slower than after phase 2 in any of the six views, at either size: the residential street is the slowest, 355 to 396 ms on a desktop and 252 to 286 ms on a phone, and the marina is a little faster. Against the build before phase 2 that street is 28% slower on a desktop, and the Village 19% faster. **Opening the map is 20 to 45% slower, past the 15% the brief allows.** It had doubled, and the ground and the roofs are now made only when a view reaches them. The island's data grew from 1.40 to 2.74 MB compressed. Loading it by area is left for phase 8.
+
+**Side by side.** Fifteen places, each after phase 2, as it is and in the public-domain aerial, are in [docs/pull-requests/atlas-fidelity-2/phase-3](docs/pull-requests/atlas-fidelity-2/phase-3).
+
+**Checks (2026-12-24).** `npm run typecheck` clean. `npm test` 671 of 671. `npm run build` passes, 1,088 pages. `npm run test:e2e`: all 404 pass, in six shards. One kept picture, the Village's light, was drawn again first, because it held an invented lawn where there is a parking lot, and trees that were not there. 1926, 1952 and 1987 against phase 2: outside the Village not a pixel differs, and in it none by more than one step in 255. The storm replay runs.
+
 # The map reads the real island: references, looks, roofs and trees · December 23, 2026
 
 Branch `claude/peaceful-mendel-49h9l3`, from main with main at `776bd8f` merged in. Not merged and not deployed. `/timeline` is untouched. Nothing under `research/` was edited. Phase 2 of [docs/atlas-fidelity-2-prompt.md](docs/atlas-fidelity-2-prompt.md): the references, the data and the first audit. Item by item in [the checklist](docs/pull-requests/atlas-fidelity-2/checklist.md).

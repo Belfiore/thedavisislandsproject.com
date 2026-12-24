@@ -107,8 +107,8 @@ const fine = 128
 /** The place in its slab of a corner `m` metres along or across it, in the bytes that say so. */
 const joint = (m: number, size: number) => (size ? clamp(Math.round((m / size) * fine), -32000, 32000) : fine / 2)
 /**
- * Room for the corners of a mesh, in the form the card takes them, which doubles when it is full. There are a million and a
- * half corners on the ground of the island: gathered in plain lists they kept the first picture waiting for a second.
+ * Room for the corners of a mesh, in the form the card takes them, which doubles when it is full. There are two million
+ * corners on the ground of the island, and gathering them in plain lists took twice as long.
  */
 class Corners {
   count = 0
@@ -759,8 +759,8 @@ class Plot {
 const patience = 40
 /**
  * The ground's meshes, a set to each square of the island: what lies flat, and what stands up from it (fences, walls,
- * cages), drawn only in a close view. A square is made the first time a view takes it in (`detail`), for all of them
- * together kept the first picture waiting for longer than everything else on the map.
+ * cages), drawn only in a close view. A square is made the first time a view takes it in (`detail`): all of them
+ * together would keep the first picture waiting.
  */
 export function yards(data: Grounds) {
   const group = new T.Group()

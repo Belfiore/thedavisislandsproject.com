@@ -108,5 +108,11 @@ The two places are Villa de Leon with its court, corner and neighbors, `/explore
 | [x] | The Village keeps its own roofs from afar, its palms are the island's palms, its crossings have their worn brick | `src/atlas/street/outline.ts`, `props.ts`, `promenade.ts` | `tests/island.test.ts`, `tests/palms.test.ts` |
 | [x] | Joints in concrete, soft curbs, streets that shade into each other, pool cages as an even grid | `src/atlas/yards.ts`, `scripts/compile-grounds.mjs` | `tests/grounds.test.ts` |
 | [x] | The largest lots without saw teeth, small waves whose repeat never lines up, no docks or boat lifts taken for shrubs | `scripts/scene/settle.py`, `src/atlas/water.ts`, `data/scene/grounds-by-hand-2026.json` | `tests/grounds.test.ts`, `tests/water.test.ts` |
+| [x] | Shingle with the grain of its tabs, no blank half to a gable, no lone tall posts, oaks on thicker limbs, and no soil or tracks on a lot that is lawn | `src/atlas/surface.ts`, `street/house.ts`, `street/surround.ts`, `flora.ts`, `data/scene/grounds-by-hand-2026.json` | `tests/surface.test.ts`, `tests/house.test.ts`, `tests/grounds.test.ts` |
+| [x] | The ground and the roofs made when a view reaches them, and none in view left out | `src/atlas/yards.ts`, `street/mesh.ts`, `src/atlas/scene.ts` | `tests/grounds.test.ts` "a square of ground is made", `tests/island.test.ts` "drawn in squares" |
+| [x] | No still picture more than 15% slower than after phase 2 | `src/atlas/patches.ts`, `flora.ts`, `surface.ts` | measured in all six views at both sizes, software rendering: 14% at most |
+| [ ] | The map opens no more than 15% slower than after phase 2 | `src/atlas/yards.ts`, `src/atlas/scene.ts` | measured, software rendering: 20 to 45% slower, down from about twice as slow. What is left is spread thin: more houses, roofs and ground to build, more shaders, and 1.3 MB more to load |
 | [x] | The 207 findings of the first audit that phase 3 took, each looked at again | [audit.md](audit.md) | three reviewers, pairs of map and aerial |
-| [x] | Earlier years drawn as before, to the pixel | | pictures of 1926, 1952 and 1987 set against phase 2 |
+| [x] | Earlier years drawn as before: not a pixel off outside the Village, and in it none by more than one step in 255 | | pictures of 1926, 1952 and 1987 set against phase 2 |
+| [x] | Before, after and the aerial side by side for fifteen places | [phase-3](phase-3) | |
+| [ ] | The owner's word on the two places, before phase 5 | | |
