@@ -71,3 +71,8 @@ export type Grounds = {
 
 /** What lies on and stands about the island's ground today. Present day only. */
 export const grounds: Grounds = data as unknown as Grounds
+
+/** The overview the map loads first, and one square of the close ground. */
+export type GroundOverview = Grounds & { tiles: string[]; hold: Flat[] }
+export type GroundTile = Pick<Grounds, 'kerbs' | 'paving' | 'pools' | 'stalls' | 'barriers'> &
+  Partial<Pick<Grounds, 'beside' | 'gutters' | 'walks' | 'marks' | 'arrows' | 'beds' | 'decks' | 'pillars' | 'gateways' | 'docks' | 'cars' | 'planting'>>

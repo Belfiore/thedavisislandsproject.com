@@ -1658,3 +1658,18 @@ all of it was made before anything was shown, though a close view takes in a few
   the ground for phones, which would be another file to keep true.
 
 What this does not cure is the size of the record: `grounds.generated.json` is most of what the map now loads beyond phase 2.
+
+## The close ground is loaded a square at a time (2026-12-24)
+
+The overview a view from afar draws stays one file: streets, walks, lawns, the broad paving, the pools, the hedges and the shrubs.
+Everything a nearer view adds — curbs, paint, drives, fences, cars, beds — is cut into the same 250 m squares the yards are drawn in
+(`scripts/compile-grounds.mjs`) and fetched when the view first reaches that square, with a neighbour's margin so a fence seated next door
+still stands in the picture. The sheet drawn from afar stays up until those squares arrive. The whole record remains for the tests. A nearer
+view no longer parses or parcels the rest of the island.
+
+## The storm replay on a processor leaves out the house dressing (2026-12-24)
+
+On GitHub's software renderer two storm tests ran out of time: a close chapter built every window and door of the houses in view, one
+400 m square a frame, and each of those frames took seconds. The replay now draws the island in 100 m patches, as the map does. On a
+processor it keeps the measured roofs and leaves out that dressing, and it builds every square the view wants in one turn, because a
+frame already costs more than a square. A machine with a graphics card still draws the dressed houses.

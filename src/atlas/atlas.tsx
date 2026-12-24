@@ -590,7 +590,21 @@ export default function Atlas({ memories }: { memories?: AtlasMemories }) {
     }
     // The island's measured buildings are a large file. It is fetched alongside the map and
     // added when it arrives, so the first view never waits for it.
-    const isle = Promise.all([import('@/content/island'), import('@/content/trees'), import('@/content/grounds')])
+    const isle = Promise.all([
+      import('@/content/island'),
+      import('@/content/trees'),
+      import('@/content/grounds-view').then((grounds) => {
+        // A close address already knows where it will look: fetch those squares while the scene starts.
+        const params = new URLSearchParams(location.search)
+        const year = Number(params.get('year') || 2026)
+        const cam = params.get('cam')?.split(',').map(Number)
+        if (year >= 2026) {
+          if (cam && cam.length >= 3 && cam[2] >= 2) grounds.prefetchGroundTiles(cam[0], cam[1], cam[2] >= 8 ? 4 : 6)
+          else if (params.get('walk') || location.pathname.startsWith('/village')) grounds.prefetchGroundTiles(414, -498, 4)
+        }
+        return grounds
+      }),
+    ])
     isle.catch(() => {})
     Promise.all([
       import('./scene'),
@@ -624,9 +638,12 @@ export default function Atlas({ memories }: { memories?: AtlasMemories }) {
           { level: pinnedLevel(location.search), flow: pinnedFlow(location.search), minute: (at, live) => ticked.current(at, live) },
         )
         setStatus('ready')
-        return isle.then(([m, { islandTrees }, { grounds }]) => {
+        return isle.then(([m, { islandTrees }, { groundsOverview, loadGroundTile }]) => {
           if (!live) return
-          engine.current?.island(m.islandBuildings, m.islandFor, islandTrees, grounds)
+          engine.current?.island(m.islandBuildings, m.islandFor, islandTrees, groundsOverview, {
+            keys: groundsOverview.tiles,
+            load: loadGroundTile,
+          })
           setMeasured(() => m.islandFor)
         })
       })

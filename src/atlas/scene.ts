@@ -37,7 +37,7 @@ import { appearance } from './street/looks'
 import { earlierHeight, nominal } from './street/fronts'
 import type { Walk } from './street/stops'
 import { geometry, dispose, details, poolModel, undergrowth } from './geometry'
-import { bedding, hedgerows, lawned, yards } from './yards'
+import { afar, bedding, hedgerows, lawned, yards, type GroundTiles } from './yards'
 import { headsOf, poles } from './poles'
 import { castInto, inView, patched } from './patches'
 import { courtPlants, kerbside } from './street/villa-de-leon'
@@ -696,6 +696,8 @@ export function start(
     // From the street, what is farther than the haze lets through is not drawn.
     const about = walk ? { across: walker.reach + 20, deep: walker.reach + 20, bearing: 0, tilt: 0 } : camera.zoom >= 5 ? frame : undefined
     const eye = walk ? walker.camera.position : target
+    // Squares of ground are fetched as soon as the view leaves the sheet drawn from afar, and made when the view first reaches them.
+    if (town.visible && yard && (!!walk || camera.zoom >= 5 || (frame?.sharp ?? 0) >= afar)) yard.prefetch(about ?? frame, eye)
     // Fences and pool cages are drawn once they are wider than a hair, and each square of ground is made when the view first reaches it.
     if (town.visible && yard?.detail(seenPlain && (!!walk || camera.zoom >= 5), seenPlain ? frame?.sharp : 0, about ?? frame, eye, cost)) fresh = true
     if (yard?.waiting) request()
@@ -1428,11 +1430,11 @@ export function start(
     if (list.length) scene.add((selected = selectedMesh(list)))
   }
   /** The island's measured buildings and trees, once fetched. */
-  function island(buildings: IslandBuilding[], find: (way: number) => IslandBuilding[], grown?: Grove, grounds?: Grounds) {
+  function island(buildings: IslandBuilding[], find: (way: number) => IslandBuilding[], grown?: Grove, grounds?: Grounds, tiles?: GroundTiles) {
     if (isle) return
     isle = islandMesh(buildings, true)
     if (grounds) {
-      yard = yards({ ...grounds, cars: [...(grounds.cars ?? []), ...kerbside] })
+      yard = tiles ? yards(grounds, { ...tiles, ready: () => request() }, kerbside) : yards({ ...grounds, cars: [...(grounds.cars ?? []), ...kerbside] })
       town.add(yard.group)
       shownLamps = grounds.lamps ?? []
       town.add((lines = poles(grounds)).group)

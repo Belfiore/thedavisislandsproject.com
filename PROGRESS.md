@@ -1,3 +1,13 @@
+# The close ground loads a square at a time; the storm replay keeps time on a processor · December 24, 2026
+
+Branch `cursor/atlas-ground-tiles-storms-1b5e`, from main after pull request #91. Not merged and not deployed. `/timeline` is untouched. Nothing under `research/` was edited.
+
+Phase 3 left the map opening 20 to 45% slower than after phase 2, past the 15% the brief allows, and two storm tests timed out on GitHub's software renderer. The close ground is now cut into 250 m squares and fetched as a view reaches them. The storm replay draws the island in patches, and on a processor it keeps the measured roofs without the windows and doors that a storm view cannot tell apart.
+
+**Speed.** All figures here come from software rendering, measured back to back against main on this machine. The scene scripts the map loads fell from 3.82 MB gzipped to 3.68 MB. Draw calls and triangles at rest match main in every bookmark, at both sizes. Opening the whole island is no slower: 4,422 to 3,471 ms to the first desktop frame. A close view comes to rest in about the same time, because it waits for the squares it shows. The tables are in the pull request.
+
+**Checks (2026-12-24).** `npm run typecheck` clean. `npm test` 673 of 673. `npm run build` passes. `tests/browser/storm-theatre.spec.ts` 8 of 8, in 7.0 minutes. `atlas-light` matches the kept Village picture. `historical-atlas`, `village-view`, `village`, `buildings` and `street` pass.
+
 # Villa de Leon and one residential block finished; streets, yards and gardens over the whole island · December 24, 2026
 
 Branch `claude/atlas-fidelity-2-phase-3`, from the phase 2 branch `claude/peaceful-mendel-49h9l3`. Not merged and not deployed. `/timeline` is untouched. Nothing under `research/` was edited. Phase 3 of [docs/atlas-fidelity-2-prompt.md](docs/atlas-fidelity-2-prompt.md): two places finished by hand, as the standard for the rest. Phase 5, the building system, waits for the owner's word on them. Item by item in [the checklist](docs/pull-requests/atlas-fidelity-2/checklist.md).
