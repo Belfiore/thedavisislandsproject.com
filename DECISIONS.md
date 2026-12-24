@@ -876,7 +876,9 @@ never finds a boat in both places.
   round the island well off the shore, and for every berth a way out to it that keeps off the
   land and the decks. It is not a charted channel, and no chart was used (M04, R25). Harbour
   Island is not drawn, so on the Seddon Channel side the lane is held near Davis Islands.
-- **Boats do not pass under the bridges.** The map has no water beyond them.
+- **Small motor boats pass slowly under the bridges** where their height clears the measured underside. Sailing boats and
+  cruisers never do. How many pass is the atlas's choice, and no tide is modelled. (Until 2026-12-24 none passed, because the
+  map had no water beyond the bridges.)
 - **Racing is drawn in the windows the brief gives and no others:** Thursday evenings from April
   16 to October 8, 2026; the Full Moon series on December 17, 2026 and January 21, February 18
   and March 18, 2027, about a 7 PM first warning; and an occasional Sunday afternoon. Which
@@ -1658,3 +1660,29 @@ all of it was made before anything was shown, though a close view takes in a few
   the ground for phones, which would be another file to keep true.
 
 What this does not cure is the size of the record: `grounds.generated.json` is most of what the map now loads beyond phase 2.
+
+## The bridges are the measured ones, and they land (2026-12-24)
+
+Both bridges to Bayshore, their three ramps and the two bridges over the canals are drawn from the 2025 lidar: the height of
+the deck every 2.5 m, its edges and kerbs, the parapets, the piers that show from above. What stands under a deck can not be
+seen from the air, and says so: the depth of the beams comes from the few places where the lidar sees them, and where the
+piers are hidden they follow the spacing of the ones that show.
+
+- **The tilt is the real one.** Measured, the clear height over mean high water is 10.2 to 12.0 ft at the channel of the north
+  bridge and 12.8 to 13.8 ft under the middle span of the south one. The City's code has 9.8 and 13.1 ft. Nothing was changed
+  to meet the code: high water is taken as 0.25 m NAVD88, and the lowest beam is not seen everywhere.
+- **The mainland behind Bayshore is drawn as ground, not as a plate:** its own height, lawns, streets, walks, trees and plain
+  blocks for the buildings. It ends a few blocks inland, where the far land goes on flat and pale.
+- **A walk only where there is one.** The north bridge has a sidewalk on each side of its road. The south bridge and its ramps
+  have none, so nobody walks or rides there. Golf carts stay on the island.
+- **Traffic goes on.** Cars come from Hyde Park and from Bayshore and go back there, up and down the measured slope, and other
+  cars pass along Bayshore without visiting the island. No count of Bayshore's traffic is in this repository: its numbers are
+  the atlas's own.
+- **Where the photograph and the lidar differ, the lidar decides.** The photograph is of December 2022, the lidar of January
+  2025, after the storms of 2024. Lines a few metres long that the lidar can not follow, like the mouth of a ramp, were read by
+  eye from the photograph and are marked with it.
+- **The City's lamp list is a list, not a survey.** Some of its lamps stand in the middle of a road. Each was looked for in
+  the lidar and then in the photograph. Nine that neither shows are left out.
+- **A bridge has two forms.** From afar it is one light mesh. The rails, joints, lamps and paint are built piece by piece in
+  the browser's idle moments when a view comes near, and one bridge is never drawn in both forms at once.
+

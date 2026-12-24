@@ -39,6 +39,7 @@ Source ids: `usgs-lidar-2025`, `county-aerial-2023`, `county-record-2026` (Prope
 | `wires-2026.json` | `wires.py` | Street lamps, power poles and the lines between them |
 | `outbuildings-2026.json` | `outbuildings.py` | Roofs no outline has: boathouses, sheds, pavilions, canopies, new houses |
 | `bridges-2026.json` | `bridges.py` | Deck profiles, widths, rails, piers, and Bayshore Boulevard where the bridges land |
+| `landing-2026.json` | `landing.py` | The ground of the mainland behind Bayshore: its shore, height, lawns, streets, walks and car parks |
 
 ### roofs-2026.json
 
@@ -361,3 +362,20 @@ across it, negative to the left, in the order left edge, left kerb, right kerb, 
 `node scripts/compile-bridges.mjs` lays it out in the scene's metres in `public/bridges.json` (types and `deckAt()` in
 `src/content/bridges.ts`). It also joins the roads and walks to the island's own (`roads`, `walks`, `gates`), names the
 streets they replace (`instead`), and marks where a small boat can pass (`passages`).
+
+### landing-2026.json
+
+The ground on which `bridges-2026.json` lands: the strip of the mainland from the bay to a few blocks behind Bayshore
+Boulevard, from the west ramp to Platt Street. `scripts/scene/landing.py` writes it after `bridges.py`, whose roads, walks and
+buildings it goes round. A ring closes by itself: its first point is not said again at its end.
+
+- `region`: the land that is drawn from this file. Its shore is the outer foot of the balustrade, or the bank. Its inland edge
+  stands for nothing on the ground: beyond it the plain far land begins.
+- `mainland`: the shore `replaces` of `data/port/port.json` without that land, and without the tongue of land the chart draws
+  over the water under the north bridge.
+- `ground`: a grid of 5 m cells from the lidar's bare ground. `navd88` in decimetres, row after row from the north-west;
+  `tones`, the lawn's color in the photograph.
+- `paved`: streets, drives, car parks, courts and walks, each with `surface`, `color` and `ring`. No two overlap, and none
+  overlaps a road, a walk or a building of `bridges-2026.json`. `interpreted` where trees or roofs hide most of it.
+- `paint`, `crossings`: white paint off the boulevard, read from the photograph.
+- `ledge`: the strip of concrete by the water below the balustrade. `cleared`: buildings of the older outlines that stand no more.
