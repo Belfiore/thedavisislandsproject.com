@@ -14,6 +14,8 @@ Branch `claude/atlas-fidelity-2-phase-4`, from the phase 3 branch. Not merged an
 
 **Speed.** Software rendering, so the figures only compare builds. Against phase 3 no view of the six is more than 8% slower at either size: the first view 211 to 223 ms on a desktop and 200 to 215 ms on a phone, the others within 3%. A view of the bridges themselves takes 344 ms where it took 149, and 226 ms where it took 99 on a phone, because there was a flat plate there before. That is less than a residential street takes (401 and 283 ms).
 
+**Checks.** `npm run typecheck` clean, `npm test` 718 of 718, the Python tests 18 of 18, `npm run build` passes. `npm run test:e2e`: 402 of 405 at the first go. The other three (the archive search on a phone, a timeline reset, the footer's links) passed three times out of three by themselves. 1926, 1952 and 1987 look as they did. The storm replay takes as long as before.
+
 **Side by side.** Nineteen places, each after phase 3, as it is and in the public-domain aerial, are in [docs/pull-requests/atlas-fidelity-2/phase-4](docs/pull-requests/atlas-fidelity-2/phase-4).
 
 **Still wrong.** The undersides are partly inferred: the lidar sees a beam's depth in a few places only. The mainland's buildings have no real walls. The tall ship at the Platt Street quay and the exercise yard by the boulevard are not drawn.
