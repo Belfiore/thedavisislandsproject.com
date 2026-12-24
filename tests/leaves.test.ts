@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import * as T from 'three'
 import { crown, leafBytes, leavesNight, oak, placing, type Plant } from '../src/atlas/flora'
 
-test('leaves: the sheet is three boughs and a solid square, the same on every visit, with clear air round each bough', () => {
+test('leaves: the sheet is three boughs and a square with no air in it, the same on every visit, with clear air round each bough', () => {
   const { data, size } = leafBytes()
   assert.equal(data.length, size * size * 4)
   assert.deepEqual([...leafBytes().data.slice(size * 400, size * 400 + 256)], [...data.slice(size * 400, size * 400 + 256)])
@@ -35,7 +35,16 @@ test('leaves: the sheet is three boughs and a solid square, the same on every vi
   }
   const solid = cell(3)
   assert.equal(solid.share, 1)
-  assert.equal(solid.tone, 1)
+  // A strip of it is white, for wood and whatever has a color of its own. The rest is dappled as leaves are, for the
+  // masses inside a crown: light and dark both, and about as light on the whole as the boughs over them.
+  const strip: number[] = [],
+    dapple: number[] = []
+  for (let j = 0; j < half; j++) for (let i = 0; i < half; i++) (i >= half * 0.82 ? strip : dapple).push(data[((half + j) * size + half + i) * 4] / 255)
+  assert.ok(strip.every((tone) => tone === 1))
+  dapple.sort((a, b) => a - b)
+  const mean = dapple.reduce((sum, tone) => sum + tone, 0) / dapple.length
+  assert.ok(mean > 0.55 && mean < 0.85, `the dapple is ${mean.toFixed(2)} on the whole`)
+  assert.ok(dapple[Math.floor(dapple.length * 0.1)] < 0.55 && dapple[Math.floor(dapple.length * 0.9)] > 0.85, 'light and dark leaves')
   // Clear air carries the leaves' mean tone, not white: a card seen small takes no pale fringe.
   assert.ok(data[0] < 240 && data[3] === 0)
   // Night darkening of the cards is off until the scene sets it: a day picture is the old one.
@@ -53,11 +62,15 @@ test('leaves: an oak is hearts and limbs under a shell of leaf cards, near and f
       normal = form.getAttribute('normal'),
       position = form.getAttribute('position'),
       leaf = form.getAttribute('leaf')
-    let outward = 0
+    let outward = 0,
+      wood = 0,
+      mass = 0
     for (let i = 0; i < corners; i++) {
       const [u, v] = [uv.getX(i), uv.getY(i)]
-      // The leaves are the left half of the sheet. Anything that is not a card reads its solid square, and a card one of the three boughs.
+      // The leaves are the left half of the sheet. Anything that is not a card reads the square with no air in it, and a card one of the three boughs.
       if (i < solid) assert.ok(u > 0.25 && u < 0.5 && v > 0.5)
+      // Of the two, wood reads the white strip and a mass of leaves the dapple, so that no mass shows bare between the cards.
+      if (i < solid) u > 0.455 ? wood++ : mass++
       else assert.ok(!(u > 0.25 && v > 0.5) && u >= 0 && u <= 0.5 && v >= 0 && v <= 1)
       if (i < solid) continue
       // A card is a point until the shader spreads its corners to face the eye, so each corner says how far it goes.
@@ -66,6 +79,7 @@ test('leaves: an oak is hearts and limbs under a shell of leaf cards, near and f
       const from = new T.Vector3(position.getX(i), position.getY(i) - 0.7, position.getZ(i)).normalize()
       if (from.dot(new T.Vector3(normal.getX(i), normal.getY(i), normal.getZ(i))) > 0.5) outward++
     }
+    assert.ok(wood > 0 && mass > 0, `${wood} corners of wood and ${mass} of leaves`)
     assert.ok(outward / (corners - solid) > 0.85, `${outward} of ${corners - solid} corners`)
   }
 })

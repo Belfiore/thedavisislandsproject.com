@@ -1248,7 +1248,7 @@ export function leafBytes() {
     for (let k = 0; k < (whole ? 5200 : 150); k++) {
       const inner = k < 34
       const turn = (k * 0.381966 + 0.2 * (any() - 0.5)) * Math.PI * 2 + cluster * 2,
-        out = inner ? 0.22 * Math.sqrt(any()) : 0.14 + 0.29 * Math.sqrt(any())
+        out = inner ? 0.22 * Math.sqrt(any()) : 0.13 + 0.275 * Math.sqrt(any())
       // One in four stands in the shade of the rest.
       const light = any() < 0.27 ? 0.4 + 0.2 * any() : 0.7 + 0.3 * any()
       // The dapple is laid over a whole crown and a bough over a piece of one: both have tufts of one size on the tree.

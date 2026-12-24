@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { courseRun, grainBytes, groundLevel, paneOf, strength } from '../src/atlas/surface'
+import { courseRun, grainBytes, groundLevel, loose, paneOf, strength, worn } from '../src/atlas/surface'
 import { cut, difference } from '../src/atlas/tone'
 import { linear, scaled, type RGB } from '../src/atlas/sky'
 import { survey } from '../src/content/streetscape'
@@ -11,7 +11,7 @@ test('surfaces: the grain is the same on every visit and centred, so a surface k
   const { data, size } = grainBytes()
   assert.equal(data.length, size * size * 4)
   assert.deepEqual([...grainBytes().data.slice(0, 64)], [...data.slice(0, 64)], 'made the same way twice')
-  for (const [c, name] of [[0, 'fine grain'], [1, 'broad patches'], [2, 'streaks']] as const) {
+  for (const [c, name] of [[0, 'fine grain'], [1, 'broad patches'], [2, 'streaks'], [3, 'stains']] as const) {
     let sum = 0,
       low = 255,
       high = 0
@@ -72,6 +72,27 @@ test('surfaces: the grain at its strongest stays under what the eye tells apart 
   assert.ok(courseRun > 0.3 && courseRun < 0.6, 'a course is the size of a row of roofing, not a stripe')
 })
 
+test('surfaces: the weather of the present day is seen, as it is in the photographs, and stays within what they show', () => {
+  // What the stains are: soft, a few metres across, and as far from the middle as they are in the tile.
+  const { data, size } = grainBytes()
+  let sum = 0
+  for (let at = 0; at < size * size; at++) sum += (data[at * 4 + 3] / 255 - 0.5) ** 2
+  const spread = Math.sqrt(sum / (size * size))
+  assert.ok(spread > 0.1 && spread < 0.25, `the stains are ${spread.toFixed(2)} from the middle`)
+  // On the aerials the lightness of one roof, road, drive or wall goes 2 to 12 levels of 255 either way, by the photograph's own steps.
+  for (const [name, by] of [...Object.entries({ roof: Math.hypot(worn.blotches, worn.streaks), flat: worn.ponds, wall: worn.trowel }), ...Object.entries(loose).flatMap(([made, l]) => (made === 'pool' ? [] : [[made, l.worn] as const]))]) {
+    const levels = 170 * by * spread
+    assert.ok(levels > 1.8 && levels < 12, `${name}: ${levels.toFixed(1)} levels`)
+  }
+  assert.equal(loose.pool!.worn, 0, 'water is not stained')
+  // It is a fact of today: an earlier year keeps its surfaces as they were drawn.
+  const source = readFileSync(new URL('../src/atlas/surface.ts', import.meta.url), 'utf8')
+  const shader = source.slice(source.indexOf('#elif defined(ATLAS_GRAIN)'), source.indexOf('#if defined(ATLAS_LIT) && defined(ATLAS_GRAIN)'))
+  assert.ok(shader.includes('bool now = atlasToday > 0.5;'))
+  for (const line of shader.split('\n').filter((l) => l.includes('worn.'))) assert.match(line, /if \(now|else if \(pitched\)|else tone/)
+  assert.ok(shader.indexOf('if (!now) tone') < shader.indexOf('worn.streaks'), 'the roofs of an earlier year come first')
+})
+
 test('surfaces: every window has a number of its own from 1 to 255, and nothing else has one', () => {
   const seen = new Set<number>()
   for (let part = 1; part < 400; part++)
@@ -95,9 +116,11 @@ test('surfaces: the grain is a define that a slow machine switches off, glass is
   // Every surfaced material of one kind is drawn by one program.
   assert.equal(wall.customProgramCacheKey(), surfaced(new T.MeshLambertMaterial()).customProgramCacheKey())
   const version = wall.version
+  const wet = surfaced(new T.MeshLambertMaterial(), { kept: true })
   grained(false)
   assert.ok(!('ATLAS_GRAIN' in wall.defines!) && wall.version > version, 'the grain goes, and the material is compiled again')
   assert.ok('ATLAS_GLASS' in glass.defines!, 'glass stays glass without the grain')
+  assert.ok('ATLAS_GRAIN' in wet.defines!, 'and water keeps the sky in it, on which its tone counts')
   grained(true)
   assert.ok('ATLAS_GRAIN' in wall.defines! && !('ATLAS_GRAIN' in glass.defines!))
   // For the first picture every patched material is drawn by the renderer's own shader, exactly as an unpatched one is.

@@ -211,8 +211,16 @@ class Sheet {
 }
 const number = (f: Finish) => stuffs.indexOf(f)
 
-/** A tone for water that lies under the sky the finish of a pool lays over it, so that with it the water has the color that was read. */
-const undersky = (hex: string) => '#' + [0, 1, 2].map((i) => Math.round(clamp(part(hex, i) * 1.38 - 67, 8, 235)).toString(16).padStart(2, '0')).join('')
+/** A tone for water that lies under the sky the finish of a pool lays over it (`sheenOfWater`), so that with it the water has the color that was read. Fitted to the pools of one block, drawn and measured. */
+const undersky = (hex: string) =>
+  '#' +
+  [
+    [1.14, 30],
+    [1.12, 23],
+    [1.2, 31],
+  ]
+    .map(([by, less], i) => Math.round(clamp(part(hex, i) * by - less, 8, 235)).toString(16).padStart(2, '0'))
+    .join('')
 /** The stone round a pool, 0.3 m wide. */
 const coping = '#d8cfbe'
 /**
@@ -586,6 +594,7 @@ export function yards(data: Grounds) {
   for (const p of data.pools) if (p.r.length >= 6) far.flat(eased(open(p.r), coarse, true), [], 0.645, poolTone(p.c))
 
   const matt = surfaced(new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }))
+  const wet = surfaced(new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }), { kept: true })
   const level = surfaced(new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }), { flat: true })
   // From as far off as the whole island a covering is finer than a pixel, and only its tone is left.
   const plain = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide })
@@ -599,7 +608,7 @@ export function yards(data: Grounds) {
   const flats: { whole: T.Mesh; near: T.Group }[] = [],
     uprights: T.Group[] = [],
     casting: T.Group[] = []
-  for (const [sheet, material] of [...[...lying.values()].map((s) => [s, level] as const), ...[...water.values()].map((s) => [s, matt] as const)]) {
+  for (const [sheet, material] of [...[...lying.values()].map((s) => [s, level] as const), ...[...water.values()].map((s) => [s, wet] as const)]) {
     if (sheet.empty) continue
     const m = new T.Mesh(sheet.geometry(), material)
     m.receiveShadow = true
@@ -666,6 +675,7 @@ export function yards(data: Grounds) {
     dispose() {
       group.traverse((o) => o instanceof T.Mesh && o.geometry.dispose())
       matt.dispose()
+      wet.dispose()
       level.dispose()
       plain.dispose()
       woven.dispose()
@@ -786,10 +796,10 @@ vec3 turf(vec2 at) {
   float patches = (lawnSpot(p / 9.7) * 0.45 + lawnSpot(p.yx / 2.9 + p * 0.13) * 0.55) * (1.0 - smoothstep(1.0, 3.0, pixel));
   // What is finer than a pixel is not worked out at all.
   float tufts = 0.0, blades = 0.0;
-  if (pixel < 0.8) tufts = lawnSpot(p.yx / 1.1 + p * 0.21) * (1.0 - smoothstep(0.25, 0.8, pixel));
-  if (pixel < 0.18) blades = lawnSpot(p * mat2(0.8, 0.6, -0.6, 0.8) / 0.22) * (1.0 - smoothstep(0.05, 0.18, pixel));
-  float light = 1.0 + 0.13 * patches + 0.24 * tufts + 0.26 * blades;
-  return vec3(1.0 + 0.2 * patches, 1.0, 1.0 - 0.06 * patches) * light;
+  if (pixel < 0.8) tufts = lawnSpot(p.yx / 0.62 + p * 0.21) * (1.0 - smoothstep(0.2, 0.7, pixel));
+  if (pixel < 0.3) blades = lawnSpot(p * mat2(0.8, 0.6, -0.6, 0.8) / 0.19) * (1.0 - smoothstep(0.08, 0.3, pixel));
+  float light = 1.0 + 0.15 * patches + 0.2 * tufts + 0.34 * blades;
+  return vec3(1.0 + 0.24 * patches + 0.05 * tufts, 1.0, 1.0 - 0.08 * patches) * light;
 }
 `
 
