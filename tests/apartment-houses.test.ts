@@ -159,6 +159,37 @@ test('nothing covers a window low in the tower, and no battlements cross the foo
   assert.deepEqual(loose, [])
 })
 
+/** Whether a face covers a place on the wall that runs along one axis of the house, `depth` being the other axis. */
+const covered = (c: number[][], depth: 0 | 1, wall: number, m: number, z: number, by = 0.2) =>
+  c.every((p) => Math.abs(p[depth] - wall) < by) && within([m, z], c.map((p): XY => [p[1 - depth], p[2]]))
+
+test('the open rooms of the Palace are rooms, and their inside shows on no outside wall', () => {
+  // The lidar reaches the floor of the tower's room at 15.55 m. Its walls are the pink of the house in shade, not black.
+  const room = pf.part('tower').filter((f) => pf.at(f).every((p) => p[0] > 0.3 && p[0] < 4.7 && p[1] > 0.3 && p[1] < 4.27 && p[2] > 15.5 && p[2] < 19.05))
+  const inside = new Set(room.filter((f) => { const c = pf.at(f); return Math.max(...c.map((p) => p[2])) - Math.min(...c.map((p) => p[2])) > 1 }).map((f) => f[0]))
+  assert.equal(inside.size, 1, 'the four walls of the room have one tone')
+  const [tone] = inside
+  assert.ok(channels(tone)[0] > 110 && channels(tone)[0] > channels(tone)[2] + 20, tone)
+  assert.ok(room.some((f) => pf.at(f).every((p) => Math.abs(p[2] - 15.55) < 0.01)), 'the room has no floor')
+  // A lining that ran on to the corner would draw a line down the wall next to it.
+  for (const f of pf.part('tower')) if (f[0] === tone) for (const [u, v] of pf.at(f)) assert.ok(u > 0.3 && u < 4.7 && v > 0.3 && v < 4.27, `the inside comes out at ${u.toFixed(2)}, ${v.toFixed(2)}`)
+  // One looks through it: no face stands across the middle arch of any side.
+  for (const [depth, wall, m] of [[1, 0, 2.62], [1, 4.57, 2.5], [0, 0, 2.3], [0, 5, 2.285]] as [0 | 1, number, number][])
+    assert.ok(!pf.part('tower').some((f) => covered(pf.at(f), depth, wall, m, 17.2, 0.4)), `the arch at ${wall} is walled up`)
+})
+
+test('the stack on the terrace stands where the lidar has it, and the sheets end where they are torn', () => {
+  const own = (name: string) => pf.part(name).map(pf.at)
+  const stack = [...own('walls'), ...own('trim')].filter((c) => c.every(([u, v, z]) => u > 10.8 && u < 11.8 && v > 6.9 && v < 8.05 && z > 14))
+  const all = stack.flat()
+  near(Math.max(...all.map((p) => p[2])), 15.13, 0.05, 'the top of the stack')
+  for (const [i, lo, hi] of [[0, 10.88, 11.75], [1, 7, 7.95]]) { near(Math.min(...all.map((p) => p[i])), lo, 0.05, 'the stack'); near(Math.max(...all.map((p) => p[i])), hi, 0.05, 'the stack') }
+  // The sheets slope from 12.2 m down toward the court. Behind them only bare beams cross the terrace.
+  const sheets = pf.model.flatMap((p) => p.faces.filter((f) => p.finish?.[f[0]] === 'metal-seam')).map(pf.at)
+  assert.ok(sheets.length > 3)
+  assert.ok(sheets.flat().every(([u, v]) => v > 4.8 && v < (u > 14.8 ? 8.6 : 9.2)), 'a sheet lies where the lidar has none')
+})
+
 test('the only words are the name on the plate in the court of the Palace', () => {
   assert.deepEqual(pf.model.flatMap((p) => p.signs.map((s) => s.text)), ['PALACE', 'of', 'FLORENCE'])
   for (const s of pf.model.flatMap((p) => p.signs)) for (const [x, y, z] of s.corners) {
@@ -179,6 +210,21 @@ test('the Palmerin opens to the boulevard in three pointed arches on two twisted
   // Between the piers and the columns the way in is clear up to where the arches spring.
   const walls = [...pm.part('walls'), ...pm.part('trim')]
   for (const u of [5.9, 8.43, 10.95]) assert.ok(!walls.some((f) => { const c = pm.at(f); return c.every((p) => p[1] < 0.6 && p[2] < 3) && Math.min(...c.map((p) => p[0])) < u - 0.3 && Math.max(...c.map((p) => p[0])) > u + 0.3 && Math.min(...c.map((p) => p[2])) > 0.8 }), `the arch at ${u} is walled up`)
+})
+
+test('the street door of the Palmerin is plain and tall, and no wall shows in the cream under its triple windows', () => {
+  const walls = [...pm.part('walls'), ...pm.part('trim')]
+  const door = pm.part('walls').filter((f) => Math.min(...channels(f[0])) > 180 && pm.at(f).every(([u, v, z]) => u > 26.7 && u < 28 && Math.abs(v - 5.6) < 0.2 && z > 0.8 && z < 3.2)).flatMap(pm.at)
+  near(Math.max(...door.map((p) => p[0])) - Math.min(...door.map((p) => p[0])), 1.12, 0.03, 'the width of the door')
+  near(Math.max(...door.map((p) => p[2])) - Math.min(...door.map((p) => p[2])), 2.22, 0.03, 'its height')
+  for (const z of [1.2, 2, 2.4, 2.9]) for (const u of [27.05, 27.35, 27.65]) {
+    const over = walls.filter((f) => covered(pm.at(f), 1, 5.56, u, z))
+    assert.ok(over.length && over.every((f) => Math.min(...channels(f[0])) > 180), `no glass in the door at ${u}, ${z}`)
+  }
+  // The carved base is one piece from side to side, on the boulevard and on the avenue.
+  const cream = pm.part('trim').filter((f) => Math.min(...channels(f[0])) > 140).map(pm.at)
+  for (const [depth, wall, from, to, foot, sill] of [[1, 5.56, 21.45, 25.55, 0.55, 1.5], [0, 29.37, 9.7, 13.9, 0.45, 1.1]] as [0 | 1, number, number, number, number, number][])
+    for (let m = from; m <= to; m += 0.05) for (const z of [foot, (foot + sill) / 2 - 0.013, sill]) assert.ok(cream.some((c) => covered(c, depth, wall, m, z)), `the wall shows at ${m.toFixed(2)}, ${z.toFixed(2)}`)
 })
 
 test('a scalloped cornice of cream runs under the eaves of the Palmerin, and a rosette stands between its arches', () => {
@@ -204,6 +250,15 @@ test('its tower stands behind the court, its tiles are laid at the measured heig
   const shades = pm.model.find((p) => p.name.endsWith('court umbrellas'))!
   assert.equal(shades.from?.confidence, 'estimated')
   assert.ok(pm.box(shades.faces)[2][1] < 3)
+  // The lidar of January 2025 has them 2.3 m across, their middles at these two places.
+  for (const [u, v] of [[4.54, 7.94], [11.98, 7.89]]) {
+    const cloth = shades.faces.map(pm.at).filter((c) => c.every((p) => p[2] > 2.4 && Math.hypot(p[0] - u, p[1] - v) < 1.3) && c.some((p) => Math.hypot(p[0] - u, p[1] - v) > 1)).flat()
+    near(Math.max(...cloth.map((p) => p[0])) - Math.min(...cloth.map((p) => p[0])), 2.2, 0.12, `the umbrella at ${u}`)
+  }
+  // The room of the tower has a floor from wall to wall, and the white deck beside it does not come out on the tower's wall.
+  const floors = pm.part('walls').map(pm.at).filter((c) => c.every((p) => Math.abs(p[2] - 11.68) < 0.01))
+  for (const at of [[-2, 15.75], [-4.3, 17], [0.45, 17.1], [-2, 18.45]] as XY[]) assert.ok(floors.some((c) => within(at, c.map((p): XY => [p[0], p[1]]))), `no floor at ${at}`)
+  assert.ok(!pm.part('roofs').flatMap(pm.at).some(([u, v, z]) => Math.abs(u - 0.55) < 0.02 && v > 15.7 && v < 18.5 && Math.abs(z - 11.2) < 0.02), 'the deck shows on the wall of the tower')
 })
 
 test('what no photograph shows says that it is estimated', () => {
@@ -216,6 +271,28 @@ test('both houses have the pink their sources show, the Palace the redder one, w
   for (const c of [wall('city-772075'), wall('city-772047')]) assert.ok(c[0] > c[1] + 30 && c[1] >= c[2], c.join())
   assert.ok(wall('city-772075')[1] < wall('city-772047')[1] - 20)
   for (const h of [pf, pm]) assert.ok(Math.min(...channels(h.tones.rim)) > 200, h.tones.rim)
+})
+
+test('the tile of the Palace is the pale tan of the Palmerin, as in the aerial, and no orange', () => {
+  const [one, two] = [pf.tones.slope, pm.tones.slope].map(channels)
+  one.forEach((c, i) => assert.ok(Math.abs(c - two[i]) < 12, `${pf.tones.slope} beside ${pm.tones.slope}`))
+  assert.ok(one[0] - one[2] < 60, pf.tones.slope)
+})
+
+test('the walls of the Palace are laid where they stand, and its north side has the low hedges of the lidar', () => {
+  // The shade at the foot of the walls follows this ring: it has no step narrower than a stride to fold over in.
+  const [x0, z0] = local(pf.b.ring[0])
+  const [ring] = pf.b.shape!.walls!.map((r) => Array.from({ length: r.length / 2 }, (_, i) => pf.own(x0 + r[i * 2] / 100, z0 + r[i * 2 + 1] / 100)))
+  ring.forEach((a, i) => { const b = ring[(i + 1) % ring.length]; assert.ok(Math.hypot(b[0] - a[0], b[1] - a[1]) > 1.2, `a step at ${a}`) })
+  for (const at of [[41.17, 0], [41.17, 22.88], [0, 22.88], [24.98, 0], [16.18, 15.28]]) assert.ok(ring.some((p) => Math.hypot(p[0] - at[0], p[1] - at[1]) < 0.05), `no corner at ${at}`)
+  // Clipped hedges a meter high along the wall, low loose plants before a part of them, and lawn from there to the walk.
+  const place = (p: number[]) => { const [x, z] = local(p as [number, number]); return pf.own(x, z) }
+  const hedges = florence.grounds.barriers.filter((r) => r.kind === 'hedge' && r.line.every((p) => place(p)[0] < 0))
+  assert.equal(hedges.length, 4)
+  for (const r of hedges) assert.ok(r.height <= 1.05 && r.source === 'usgs-lidar-2025', r.id)
+  const north = florence.grounds.beds.filter((r) => r.ring.every((p) => place(p)[0] < 0))
+  assert.ok(north.length > 0)
+  for (const r of north) assert.ok(r.plants === 'low' && r.area < 15, `${r.id}: ${r.area}`)
 })
 
 test('the ground round them says where each piece was read', () => {
