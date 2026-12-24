@@ -119,25 +119,26 @@ export function window_(s: Side, m: number, z: number, wide: number, high: numbe
   const [l, r] = [m - wide / 2, m + wide / 2],
     top = z + high
   const crown = o.arched ? Math.min(wide / 2, 0.55) : 0
-  // The frame stands proud of the wall and the glass lies back in it.
-  s.pane(o.frame, l - o.border, r + o.border, z - o.border, top + (crown ? 0 : o.border), 0.03)
+  // The frame sits on the wall; the glass lies back in the opening so the reveal takes the light.
+  s.pane(o.frame, l - o.border, r + o.border, z - o.border, top + (crown ? 0 : o.border), 0.025)
+  s.pane(dim, l - 0.02, r + 0.02, z - 0.02, top + (crown ? 0.02 : 0.02), -0.02)
   if (crown) {
-    s.arch(o.frame, l - o.border, r + o.border, top, crown + o.border, 0.03)
-    s.arch(glass, l, r, top, crown, 0.045)
+    s.arch(o.frame, l - o.border, r + o.border, top, crown + o.border, 0.025)
+    s.arch(glass, l, r, top, crown, -0.06)
   }
-  s.pane(glass, l, r, z, top, 0.045)
-  if (o.blind) s.pane(blind, l, r, top - high * o.blind, top, 0.05)
+  s.pane(glass, l, r, z, top, -0.07)
+  if (o.blind) s.pane(blind, l, r, top - high * o.blind, top, -0.04)
   // The head and one side of the opening throw their shade on the glass.
-  if (!crown) s.pane(dim, l, r, top - 0.13, top, 0.055)
-  s.pane(dim, l, l + 0.07, z, top - 0.13, 0.055)
+  if (!crown) s.pane(dim, l, r, top - 0.13, top, -0.05)
+  s.pane(dim, l, l + 0.07, z, top - 0.13, -0.05)
   const [across, up] = o.panes
   for (let i = 1; i < across; i++) {
     const at = l + (wide * i) / across
-    s.pane(o.frame, at - 0.025, at + 0.025, z, top, 0.065)
+    s.pane(o.frame, at - 0.025, at + 0.025, z, top, -0.04)
   }
   for (let i = 1; i < up; i++) {
     const at = z + (high * i) / up
-    s.pane(o.frame, l, r, at - 0.025, at + 0.025, 0.065)
+    s.pane(o.frame, l, r, at - 0.025, at + 0.025, -0.04)
   }
   if (o.ledge) s.block(o.ledge, l - 0.14, r + 0.14, z - o.border - 0.08, z - o.border + 0.01, 0.14)
   if (o.shutter) for (const [p, q] of [[l - o.border - wide * 0.42, l - o.border], [r + o.border, r + o.border + wide * 0.42]]) s.pane(o.shutter, p, q, z - 0.04, top + 0.04, 0.06)

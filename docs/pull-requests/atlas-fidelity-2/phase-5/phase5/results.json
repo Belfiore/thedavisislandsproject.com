@@ -1,0 +1,1803 @@
+{
+ "label": "phase5",
+ "base": "http://127.0.0.1:3131",
+ "query": "atlaslevel=0&at=fixed&life=0",
+ "software": true,
+ "at": "2026-12-24T06:46:26.011Z",
+ "results": [
+  {
+   "view": "overview",
+   "size": "desktop",
+   "address": "/explore?atlaslevel=0&at=fixed&life=0",
+   "load": {
+    "firstFrame": 2526,
+    "firstFrameJs": 211,
+    "atRest": 4999,
+    "framesToRest": 4,
+    "settled": true,
+    "wall": 6587,
+    "longestTask": 802
+   },
+   "scripts": {
+    "count": 38,
+    "raw": 13618700,
+    "gzip": 3878413,
+    "scene": [
+     {
+      "raw": 224757,
+      "gzip": 60252
+     },
+     {
+      "raw": 356667,
+      "gzip": 84412
+     },
+     {
+      "raw": 165451,
+      "gzip": 66984
+     }
+    ]
+   },
+   "still": {
+    "fresh": {
+     "frames": 10,
+     "gpu": {
+      "n": 10,
+      "median": 587.3,
+      "p90": 1100.5,
+      "max": 1100.5,
+      "mean": 666.4
+     },
+     "js": {
+      "n": 10,
+      "median": 3.1,
+      "p90": 6.8,
+      "max": 6.8,
+      "mean": 3.3
+     },
+     "draws": {
+      "n": 10,
+      "median": 123,
+      "p90": 123,
+      "max": 123,
+      "mean": 123
+     },
+     "triangles": {
+      "n": 10,
+      "median": 384864,
+      "p90": 384864,
+      "max": 384864,
+      "mean": 384864
+     },
+     "offscreenDraws": {
+      "n": 10,
+      "median": 57,
+      "p90": 57,
+      "max": 57,
+      "mean": 57
+     }
+    },
+    "flow": {
+     "frames": 1,
+     "gpu": {
+      "n": 1,
+      "median": 538.9,
+      "p90": 538.9,
+      "max": 538.9,
+      "mean": 538.9
+     },
+     "js": {
+      "n": 1,
+      "median": 2.1,
+      "p90": 2.1,
+      "max": 2.1,
+      "mean": 2.1
+     },
+     "draws": {
+      "n": 1,
+      "median": 66,
+      "p90": 66,
+      "max": 66,
+      "mean": 66
+     },
+     "triangles": {
+      "n": 1,
+      "median": 227399,
+      "p90": 227399,
+      "max": 227399,
+      "mean": 227399
+     },
+     "offscreenDraws": {
+      "n": 1,
+      "median": 0,
+      "p90": 0,
+      "max": 0,
+      "mean": 0
+     }
+    },
+    "all": {
+     "frames": 11,
+     "gpu": {
+      "n": 11,
+      "median": 585.8,
+      "p90": 860.9,
+      "max": 1100.5,
+      "mean": 654.8
+     },
+     "js": {
+      "n": 11,
+      "median": 2.7,
+      "p90": 4.3,
+      "max": 6.8,
+      "mean": 3.2
+     },
+     "draws": {
+      "n": 11,
+      "median": 123,
+      "p90": 123,
+      "max": 123,
+      "mean": 117.8
+     },
+     "triangles": {
+      "n": 11,
+      "median": 384864,
+      "p90": 384864,
+      "max": 384864,
+      "mean": 370549
+     },
+     "offscreenDraws": {
+      "n": 11,
+      "median": 57,
+      "p90": 57,
+      "max": 57,
+      "mean": 51.8
+     }
+    }
+   },
+   "draws": [
+    [
+     47714,
+     0,
+     0,
+     1
+    ],
+    [
+     20,
+     2155,
+     1,
+     1
+    ],
+    [
+     20,
+     2155,
+     0,
+     1
+    ],
+    [
+     30492,
+     0,
+     1,
+     1
+    ],
+    [
+     30492,
+     0,
+     0,
+     1
+    ],
+    [
+     12064,
+     0,
+     1,
+     1
+    ],
+    [
+     12064,
+     0,
+     0,
+     1
+    ],
+    [
+     20,
+     429,
+     1,
+     1
+    ],
+    [
+     20,
+     429,
+     0,
+     1
+    ],
+    [
+     6970,
+     0,
+     0,
+     1
+    ],
+    [
+     5386,
+     0,
+     0,
+     1
+    ],
+    [
+     4868,
+     0,
+     1,
+     1
+    ],
+    [
+     4868,
+     0,
+     0,
+     1
+    ],
+    [
+     4568,
+     0,
+     0,
+     1
+    ],
+    [
+     2282,
+     0,
+     1,
+     2
+    ],
+    [
+     2282,
+     0,
+     0,
+     2
+    ],
+    [
+     4322,
+     0,
+     1,
+     1
+    ],
+    [
+     4322,
+     0,
+     0,
+     1
+    ],
+    [
+     20,
+     210,
+     1,
+     1
+    ],
+    [
+     20,
+     210,
+     0,
+     1
+    ],
+    [
+     20,
+     188,
+     1,
+     1
+    ],
+    [
+     20,
+     188,
+     0,
+     1
+    ],
+    [
+     3248,
+     0,
+     0,
+     1
+    ],
+    [
+     2906,
+     0,
+     1,
+     1
+    ],
+    [
+     2906,
+     0,
+     0,
+     1
+    ],
+    [
+     2826,
+     0,
+     1,
+     1
+    ],
+    [
+     2826,
+     0,
+     0,
+     1
+    ],
+    [
+     2622,
+     0,
+     1,
+     1
+    ],
+    [
+     2622,
+     0,
+     0,
+     1
+    ],
+    [
+     2482,
+     0,
+     1,
+     1
+    ],
+    [
+     2482,
+     0,
+     0,
+     1
+    ],
+    [
+     2414,
+     0,
+     1,
+     1
+    ],
+    [
+     2414,
+     0,
+     0,
+     1
+    ],
+    [
+     2271,
+     0,
+     1,
+     1
+    ],
+    [
+     2271,
+     0,
+     0,
+     1
+    ],
+    [
+     2063,
+     0,
+     1,
+     1
+    ],
+    [
+     2063,
+     0,
+     0,
+     1
+    ],
+    [
+     1972,
+     0,
+     1,
+     1
+    ],
+    [
+     1972,
+     0,
+     0,
+     1
+    ],
+    [
+     1949,
+     0,
+     1,
+     1
+    ],
+    [
+     1949,
+     0,
+     0,
+     1
+    ],
+    [
+     1932,
+     0,
+     1,
+     1
+    ],
+    [
+     1932,
+     0,
+     0,
+     1
+    ],
+    [
+     1685,
+     0,
+     1,
+     1
+    ],
+    [
+     1685,
+     0,
+     0,
+     1
+    ],
+    [
+     1663,
+     0,
+     1,
+     1
+    ],
+    [
+     1663,
+     0,
+     0,
+     1
+    ],
+    [
+     1528,
+     0,
+     1,
+     1
+    ],
+    [
+     1528,
+     0,
+     0,
+     1
+    ],
+    [
+     1385,
+     0,
+     1,
+     1
+    ],
+    [
+     1385,
+     0,
+     0,
+     1
+    ],
+    [
+     1356,
+     0,
+     0,
+     1
+    ],
+    [
+     20,
+     65,
+     1,
+     1
+    ],
+    [
+     20,
+     65,
+     0,
+     1
+    ],
+    [
+     1184,
+     0,
+     1,
+     1
+    ],
+    [
+     1184,
+     0,
+     0,
+     1
+    ],
+    [
+     1177,
+     0,
+     1,
+     1
+    ],
+    [
+     1177,
+     0,
+     0,
+     1
+    ],
+    [
+     1152,
+     0,
+     1,
+     1
+    ],
+    [
+     1152,
+     0,
+     0,
+     1
+    ]
+   ],
+   "card": {
+    "programs": 30,
+    "textures": 15,
+    "buffers": 387,
+    "canvas": [
+     1051,
+     814
+    ],
+    "memory": {
+     "textures": 39.4,
+     "buffers": 25.1,
+     "renderbuffers": 0,
+     "canvas": 29.4,
+     "total": 93.9
+    },
+    "heap": 192.1
+   }
+  },
+  {
+   "view": "village",
+   "size": "desktop",
+   "address": "/explore?cam=414,-498,17,24,52&atlaslevel=0&at=fixed&life=0",
+   "load": {
+    "firstFrame": 3211,
+    "firstFrameJs": 621,
+    "atRest": 6822,
+    "framesToRest": 4,
+    "settled": true,
+    "wall": 8390,
+    "longestTask": 942
+   },
+   "scripts": {
+    "count": 38,
+    "raw": 13618700,
+    "gzip": 3878413,
+    "scene": [
+     {
+      "raw": 224757,
+      "gzip": 60252
+     },
+     {
+      "raw": 356667,
+      "gzip": 84412
+     },
+     {
+      "raw": 165451,
+      "gzip": 66984
+     }
+    ]
+   },
+   "still": {
+    "fresh": {
+     "frames": 10,
+     "gpu": {
+      "n": 10,
+      "median": 1059.8,
+      "p90": 1116.5,
+      "max": 1116.5,
+      "mean": 1067.2
+     },
+     "js": {
+      "n": 10,
+      "median": 5.6,
+      "p90": 7.7,
+      "max": 7.7,
+      "mean": 5.6
+     },
+     "draws": {
+      "n": 10,
+      "median": 270,
+      "p90": 270,
+      "max": 270,
+      "mean": 270
+     },
+     "triangles": {
+      "n": 10,
+      "median": 692382,
+      "p90": 692382,
+      "max": 692382,
+      "mean": 692382
+     },
+     "offscreenDraws": {
+      "n": 10,
+      "median": 91,
+      "p90": 91,
+      "max": 91,
+      "mean": 91
+     }
+    },
+    "flow": {
+     "frames": 0,
+     "gpu": {
+      "n": 0
+     },
+     "js": {
+      "n": 0
+     },
+     "draws": {
+      "n": 0
+     },
+     "triangles": {
+      "n": 0
+     },
+     "offscreenDraws": {
+      "n": 0
+     }
+    },
+    "all": {
+     "frames": 10,
+     "gpu": {
+      "n": 10,
+      "median": 1059.8,
+      "p90": 1116.5,
+      "max": 1116.5,
+      "mean": 1067.2
+     },
+     "js": {
+      "n": 10,
+      "median": 5.6,
+      "p90": 7.7,
+      "max": 7.7,
+      "mean": 5.6
+     },
+     "draws": {
+      "n": 10,
+      "median": 270,
+      "p90": 270,
+      "max": 270,
+      "mean": 270
+     },
+     "triangles": {
+      "n": 10,
+      "median": 692382,
+      "p90": 692382,
+      "max": 692382,
+      "mean": 692382
+     },
+     "offscreenDraws": {
+      "n": 10,
+      "median": 91,
+      "p90": 91,
+      "max": 91,
+      "mean": 91
+     }
+    }
+   },
+   "draws": [
+    [
+     96475,
+     0,
+     1,
+     1
+    ],
+    [
+     96475,
+     0,
+     0,
+     1
+    ],
+    [
+     836,
+     41,
+     0,
+     1
+    ],
+    [
+     30492,
+     0,
+     1,
+     1
+    ],
+    [
+     30492,
+     0,
+     0,
+     1
+    ],
+    [
+     616,
+     41,
+     1,
+     1
+    ],
+    [
+     25054,
+     0,
+     1,
+     1
+    ],
+    [
+     25054,
+     0,
+     0,
+     1
+    ],
+    [
+     884,
+     16,
+     0,
+     1
+    ],
+    [
+     13206,
+     0,
+     1,
+     1
+    ],
+    [
+     13206,
+     0,
+     0,
+     1
+    ],
+    [
+     10824,
+     0,
+     1,
+     1
+    ],
+    [
+     10824,
+     0,
+     0,
+     1
+    ],
+    [
+     664,
+     16,
+     1,
+     1
+    ],
+    [
+     482,
+     22,
+     0,
+     1
+    ],
+    [
+     9352,
+     0,
+     0,
+     1
+    ],
+    [
+     7432,
+     0,
+     1,
+     1
+    ],
+    [
+     7432,
+     0,
+     0,
+     1
+    ],
+    [
+     498,
+     14,
+     0,
+     1
+    ],
+    [
+     6970,
+     0,
+     0,
+     1
+    ],
+    [
+     5844,
+     0,
+     1,
+     1
+    ],
+    [
+     5844,
+     0,
+     0,
+     1
+    ],
+    [
+     5408,
+     0,
+     0,
+     1
+    ],
+    [
+     5386,
+     0,
+     0,
+     1
+    ],
+    [
+     848,
+     6,
+     0,
+     1
+    ],
+    [
+     434,
+     11,
+     0,
+     1
+    ],
+    [
+     4568,
+     0,
+     0,
+     1
+    ],
+    [
+     100,
+     45,
+     1,
+     1
+    ],
+    [
+     4465,
+     0,
+     0,
+     1
+    ],
+    [
+     100,
+     43,
+     0,
+     1
+    ],
+    [
+     188,
+     22,
+     1,
+     1
+    ],
+    [
+     376,
+     11,
+     1,
+     1
+    ],
+    [
+     376,
+     11,
+     0,
+     1
+    ],
+    [
+     628,
+     6,
+     1,
+     1
+    ],
+    [
+     900,
+     4,
+     0,
+     1
+    ],
+    [
+     446,
+     8,
+     0,
+     1
+    ],
+    [
+     154,
+     23,
+     0,
+     1
+    ],
+    [
+     3248,
+     0,
+     0,
+     1
+    ],
+    [
+     88,
+     35,
+     0,
+     1
+    ],
+    [
+     376,
+     8,
+     1,
+     1
+    ],
+    [
+     376,
+     8,
+     0,
+     1
+    ],
+    [
+     680,
+     4,
+     1,
+     1
+    ],
+    [
+     188,
+     14,
+     1,
+     1
+    ],
+    [
+     2542,
+     0,
+     0,
+     1
+    ],
+    [
+     2414,
+     0,
+     1,
+     1
+    ],
+    [
+     2414,
+     0,
+     0,
+     1
+    ],
+    [
+     118,
+     20,
+     0,
+     1
+    ],
+    [
+     2282,
+     0,
+     1,
+     1
+    ],
+    [
+     118,
+     19,
+     0,
+     1
+    ],
+    [
+     2238,
+     0,
+     1,
+     1
+    ],
+    [
+     148,
+     15,
+     0,
+     1
+    ],
+    [
+     96,
+     23,
+     1,
+     1
+    ],
+    [
+     434,
+     5,
+     0,
+     1
+    ],
+    [
+     2130,
+     0,
+     1,
+     1
+    ],
+    [
+     188,
+     11,
+     1,
+     1
+    ],
+    [
+     2030,
+     0,
+     1,
+     1
+    ],
+    [
+     18,
+     110,
+     1,
+     1
+    ],
+    [
+     18,
+     110,
+     0,
+     1
+    ],
+    [
+     98,
+     18,
+     1,
+     1
+    ],
+    [
+     1588,
+     0,
+     1,
+     1
+    ]
+   ],
+   "card": {
+    "programs": 36,
+    "textures": 14,
+    "buffers": 1001,
+    "canvas": [
+     1051,
+     814
+    ],
+    "memory": {
+     "textures": 40,
+     "buffers": 76.3,
+     "renderbuffers": 0,
+     "canvas": 29.4,
+     "total": 145.7
+    },
+    "heap": 218.7
+   }
+  },
+  {
+   "view": "residential",
+   "size": "desktop",
+   "address": "/explore?cam=-260,330,11,40,50&atlaslevel=0&at=fixed&life=0",
+   "load": {
+    "firstFrame": 2592,
+    "firstFrameJs": 278,
+    "atRest": 6705,
+    "framesToRest": 4,
+    "settled": true,
+    "wall": 8239,
+    "longestTask": 1078
+   },
+   "scripts": {
+    "count": 38,
+    "raw": 13618700,
+    "gzip": 3878413,
+    "scene": [
+     {
+      "raw": 224757,
+      "gzip": 60252
+     },
+     {
+      "raw": 356667,
+      "gzip": 84412
+     },
+     {
+      "raw": 165451,
+      "gzip": 66984
+     }
+    ]
+   },
+   "still": {
+    "fresh": {
+     "frames": 10,
+     "gpu": {
+      "n": 10,
+      "median": 1044.4,
+      "p90": 1966.6,
+      "max": 1966.6,
+      "mean": 1133
+     },
+     "js": {
+      "n": 10,
+      "median": 5.2,
+      "p90": 14.9,
+      "max": 14.9,
+      "mean": 6.2
+     },
+     "draws": {
+      "n": 10,
+      "median": 371,
+      "p90": 371,
+      "max": 371,
+      "mean": 371
+     },
+     "triangles": {
+      "n": 10,
+      "median": 585258,
+      "p90": 585258,
+      "max": 585258,
+      "mean": 585258
+     },
+     "offscreenDraws": {
+      "n": 10,
+      "median": 127,
+      "p90": 127,
+      "max": 127,
+      "mean": 127
+     }
+    },
+    "flow": {
+     "frames": 1,
+     "gpu": {
+      "n": 1,
+      "median": 1181.5,
+      "p90": 1181.5,
+      "max": 1181.5,
+      "mean": 1181.5
+     },
+     "js": {
+      "n": 1,
+      "median": 12.1,
+      "p90": 12.1,
+      "max": 12.1,
+      "mean": 12.1
+     },
+     "draws": {
+      "n": 1,
+      "median": 244,
+      "p90": 244,
+      "max": 244,
+      "mean": 244
+     },
+     "triangles": {
+      "n": 1,
+      "median": 335481,
+      "p90": 335481,
+      "max": 335481,
+      "mean": 335481
+     },
+     "offscreenDraws": {
+      "n": 1,
+      "median": 0,
+      "p90": 0,
+      "max": 0,
+      "mean": 0
+     }
+    },
+    "all": {
+     "frames": 11,
+     "gpu": {
+      "n": 11,
+      "median": 1044.4,
+      "p90": 1181.5,
+      "max": 1966.6,
+      "mean": 1137.4
+     },
+     "js": {
+      "n": 11,
+      "median": 5.2,
+      "p90": 12.1,
+      "max": 14.9,
+      "mean": 6.8
+     },
+     "draws": {
+      "n": 11,
+      "median": 371,
+      "p90": 371,
+      "max": 371,
+      "mean": 359.5
+     },
+     "triangles": {
+      "n": 11,
+      "median": 585258,
+      "p90": 585258,
+      "max": 585258,
+      "mean": 562551
+     },
+     "offscreenDraws": {
+      "n": 11,
+      "median": 127,
+      "p90": 127,
+      "max": 127,
+      "mean": 115.5
+     }
+    }
+   },
+   "draws": [
+    [
+     96475,
+     0,
+     1,
+     1
+    ],
+    [
+     100,
+     233,
+     1,
+     1
+    ],
+    [
+     482,
+     48,
+     0,
+     1
+    ],
+    [
+     100,
+     229,
+     0,
+     1
+    ],
+    [
+     154,
+     117,
+     0,
+     1
+    ],
+    [
+     96,
+     125,
+     1,
+     1
+    ],
+    [
+     148,
+     70,
+     0,
+     1
+    ],
+    [
+     6,
+     1603,
+     0,
+     1
+    ],
+    [
+     6,
+     1586,
+     0,
+     1
+    ],
+    [
+     188,
+     48,
+     1,
+     1
+    ],
+    [
+     32,
+     265,
+     0,
+     1
+    ],
+    [
+     434,
+     18,
+     0,
+     1
+    ],
+    [
+     7432,
+     0,
+     1,
+     1
+    ],
+    [
+     118,
+     61,
+     0,
+     1
+    ],
+    [
+     6970,
+     0,
+     0,
+     1
+    ],
+    [
+     98,
+     70,
+     1,
+     1
+    ],
+    [
+     6658,
+     0,
+     0,
+     1
+    ],
+    [
+     118,
+     56,
+     0,
+     1
+    ],
+    [
+     6484,
+     0,
+     0,
+     1
+    ],
+    [
+     446,
+     13,
+     0,
+     1
+    ],
+    [
+     5386,
+     0,
+     0,
+     1
+    ],
+    [
+     5309,
+     0,
+     0,
+     1
+    ],
+    [
+     5196,
+     0,
+     0,
+     1
+    ],
+    [
+     5129,
+     0,
+     0,
+     1
+    ],
+    [
+     5074,
+     0,
+     0,
+     1
+    ],
+    [
+     4960,
+     0,
+     0,
+     1
+    ],
+    [
+     4956,
+     0,
+     0,
+     1
+    ],
+    [
+     88,
+     56,
+     0,
+     1
+    ],
+    [
+     148,
+     32,
+     0,
+     1
+    ],
+    [
+     4605,
+     0,
+     0,
+     1
+    ],
+    [
+     4589,
+     0,
+     0,
+     1
+    ],
+    [
+     4568,
+     0,
+     0,
+     1
+    ],
+    [
+     4394,
+     0,
+     0,
+     1
+    ],
+    [
+     4347,
+     0,
+     0,
+     1
+    ],
+    [
+     4307,
+     0,
+     0,
+     1
+    ],
+    [
+     4282,
+     0,
+     0,
+     1
+    ],
+    [
+     148,
+     27,
+     0,
+     1
+    ],
+    [
+     3987,
+     0,
+     0,
+     1
+    ],
+    [
+     3908,
+     0,
+     0,
+     1
+    ],
+    [
+     3673,
+     0,
+     0,
+     1
+    ],
+    [
+     118,
+     10,
+     0,
+     3
+    ],
+    [
+     188,
+     18,
+     1,
+     1
+    ],
+    [
+     98,
+     32,
+     1,
+     1
+    ],
+    [
+     138,
+     22,
+     0,
+     1
+    ],
+    [
+     498,
+     6,
+     0,
+     1
+    ],
+    [
+     2906,
+     0,
+     1,
+     1
+    ],
+    [
+     2872,
+     0,
+     0,
+     1
+    ],
+    [
+     98,
+     29,
+     1,
+     1
+    ],
+    [
+     2826,
+     0,
+     1,
+     1
+    ],
+    [
+     10,
+     265,
+     1,
+     1
+    ],
+    [
+     86,
+     30,
+     1,
+     1
+    ],
+    [
+     2467,
+     0,
+     0,
+     1
+    ],
+    [
+     188,
+     13,
+     1,
+     1
+    ],
+    [
+     2395,
+     0,
+     1,
+     1
+    ],
+    [
+     2343,
+     0,
+     1,
+     1
+    ],
+    [
+     2271,
+     0,
+     1,
+     1
+    ],
+    [
+     2271,
+     0,
+     0,
+     1
+    ],
+    [
+     2156,
+     0,
+     1,
+     1
+    ],
+    [
+     2131,
+     0,
+     1,
+     1
+    ],
+    [
+     2091,
+     0,
+     1,
+     1
+    ]
+   ],
+   "card": {
+    "programs": 37,
+    "textures": 16,
+    "buffers": 681,
+    "canvas": [
+     1051,
+     814
+    ],
+    "memory": {
+     "textures": 41.2,
+     "buffers": 71.5,
+     "renderbuffers": 0,
+     "canvas": 29.4,
+     "total": 142
+    },
+    "heap": 324.8
+   }
+  }
+ ],
+ "chunks": {
+  "/_next/static/chunks/webpack-a56fb1092f7ef0d5.js": {
+   "url": "/_next/static/chunks/webpack-a56fb1092f7ef0d5.js",
+   "raw": 5530,
+   "gzip": 2752,
+   "three": false
+  },
+  "/_next/static/chunks/main-app-1c5ad88e0f3c7d15.js": {
+   "url": "/_next/static/chunks/main-app-1c5ad88e0f3c7d15.js",
+   "raw": 529,
+   "gzip": 233,
+   "three": false
+  },
+  "/_next/static/chunks/8500-4053435c9d8b3720.js": {
+   "url": "/_next/static/chunks/8500-4053435c9d8b3720.js",
+   "raw": 7758,
+   "gzip": 3288,
+   "three": false
+  },
+  "/_next/static/chunks/9252-f16892d05ac87a9d.js": {
+   "url": "/_next/static/chunks/9252-f16892d05ac87a9d.js",
+   "raw": 7699,
+   "gzip": 3018,
+   "three": false
+  },
+  "/_next/static/chunks/9221-b2317ebc1d5ef25a.js": {
+   "url": "/_next/static/chunks/9221-b2317ebc1d5ef25a.js",
+   "raw": 86497,
+   "gzip": 10770,
+   "three": false
+  },
+  "/_next/static/chunks/3102-21d144ec86e8d67e.js": {
+   "url": "/_next/static/chunks/3102-21d144ec86e8d67e.js",
+   "raw": 134110,
+   "gzip": 30002,
+   "three": false
+  },
+  "/_next/static/chunks/3794-5e6f11cbd71c30a3.js": {
+   "url": "/_next/static/chunks/3794-5e6f11cbd71c30a3.js",
+   "raw": 245089,
+   "gzip": 67806,
+   "three": false
+  },
+  "/_next/static/chunks/4bd1b696-592e908d1f592e43.js": {
+   "url": "/_next/static/chunks/4bd1b696-592e908d1f592e43.js",
+   "raw": 204659,
+   "gzip": 64306,
+   "three": false
+  },
+  "/_next/static/chunks/1760-e16117db3f3ca88d.js": {
+   "url": "/_next/static/chunks/1760-e16117db3f3ca88d.js",
+   "raw": 103950,
+   "gzip": 29806,
+   "three": false
+  },
+  "/_next/static/chunks/4099-7d9f5801018c0544.js": {
+   "url": "/_next/static/chunks/4099-7d9f5801018c0544.js",
+   "raw": 83143,
+   "gzip": 19507,
+   "three": false
+  },
+  "/_next/static/chunks/4945-88e7344b7c0caf78.js": {
+   "url": "/_next/static/chunks/4945-88e7344b7c0caf78.js",
+   "raw": 10166,
+   "gzip": 2731,
+   "three": false
+  },
+  "/_next/static/chunks/9635-c171c8aeb154cfbf.js": {
+   "url": "/_next/static/chunks/9635-c171c8aeb154cfbf.js",
+   "raw": 16440,
+   "gzip": 6236,
+   "three": false
+  },
+  "/_next/static/chunks/app/layout-6a5e31d0e2620310.js": {
+   "url": "/_next/static/chunks/app/layout-6a5e31d0e2620310.js",
+   "raw": 42581,
+   "gzip": 15183,
+   "three": false
+  },
+  "/_next/static/chunks/9243-86f9fe12f7f08e82.js": {
+   "url": "/_next/static/chunks/9243-86f9fe12f7f08e82.js",
+   "raw": 10902,
+   "gzip": 4234,
+   "three": false
+  },
+  "/_next/static/chunks/1635-e4c0954a9208dc66.js": {
+   "url": "/_next/static/chunks/1635-e4c0954a9208dc66.js",
+   "raw": 1603,
+   "gzip": 831,
+   "three": false
+  },
+  "/_next/static/chunks/bd904a5c-f0be0e2e6498dd33.js": {
+   "url": "/_next/static/chunks/bd904a5c-f0be0e2e6498dd33.js",
+   "raw": 224757,
+   "gzip": 60252,
+   "three": true
+  },
+  "/_next/static/chunks/b536a0f1-ebea677cab0ea047.js": {
+   "url": "/_next/static/chunks/b536a0f1-ebea677cab0ea047.js",
+   "raw": 356667,
+   "gzip": 84412,
+   "three": true
+  },
+  "/_next/static/chunks/6256-ee1c7aca2aa354d9.js": {
+   "url": "/_next/static/chunks/6256-ee1c7aca2aa354d9.js",
+   "raw": 166953,
+   "gzip": 37463,
+   "three": false
+  },
+  "/_next/static/chunks/6858-2cda4791f92bb4ff.js": {
+   "url": "/_next/static/chunks/6858-2cda4791f92bb4ff.js",
+   "raw": 62224,
+   "gzip": 14092,
+   "three": false
+  },
+  "/_next/static/chunks/1168-ae32182ac7a7dd84.js": {
+   "url": "/_next/static/chunks/1168-ae32182ac7a7dd84.js",
+   "raw": 133365,
+   "gzip": 31782,
+   "three": false
+  },
+  "/_next/static/chunks/930-ecdc7ef75afdd7bb.js": {
+   "url": "/_next/static/chunks/930-ecdc7ef75afdd7bb.js",
+   "raw": 125289,
+   "gzip": 18254,
+   "three": false
+  },
+  "/_next/static/chunks/app/explore/page-e70a928714b4a15b.js": {
+   "url": "/_next/static/chunks/app/explore/page-e70a928714b4a15b.js",
+   "raw": 233,
+   "gzip": 183,
+   "three": false
+  },
+  "/_next/static/chunks/app/page-9774f1d053200a2e.js": {
+   "url": "/_next/static/chunks/app/page-9774f1d053200a2e.js",
+   "raw": 17101,
+   "gzip": 6386,
+   "three": false
+  },
+  "/_next/static/chunks/4667-82200178428069a7.js": {
+   "url": "/_next/static/chunks/4667-82200178428069a7.js",
+   "raw": 598241,
+   "gzip": 73355,
+   "three": false
+  },
+  "/_next/static/chunks/8281-ae9ad46ba0878a27.js": {
+   "url": "/_next/static/chunks/8281-ae9ad46ba0878a27.js",
+   "raw": 280471,
+   "gzip": 76384,
+   "three": false
+  },
+  "/_next/static/chunks/1032.c61247b972cfed5b.js": {
+   "url": "/_next/static/chunks/1032.c61247b972cfed5b.js",
+   "raw": 39683,
+   "gzip": 9785,
+   "three": false
+  },
+  "/_next/static/chunks/819.d2bce650ce915c1e.js": {
+   "url": "/_next/static/chunks/819.d2bce650ce915c1e.js",
+   "raw": 165451,
+   "gzip": 66984,
+   "three": true
+  },
+  "/_next/static/chunks/2168.bd148a393fff1f90.js": {
+   "url": "/_next/static/chunks/2168.bd148a393fff1f90.js",
+   "raw": 1244512,
+   "gzip": 323229,
+   "three": false
+  },
+  "/_next/static/chunks/6172.54b520a247e78b8b.js": {
+   "url": "/_next/static/chunks/6172.54b520a247e78b8b.js",
+   "raw": 702015,
+   "gzip": 262140,
+   "three": false
+  },
+  "/_next/static/chunks/6757.d282152ce0c719a8.js": {
+   "url": "/_next/static/chunks/6757.d282152ce0c719a8.js",
+   "raw": 4395480,
+   "gzip": 1158987,
+   "three": false
+  },
+  "/_next/static/chunks/2565.7b99b4eba6750a1a.js": {
+   "url": "/_next/static/chunks/2565.7b99b4eba6750a1a.js",
+   "raw": 3847402,
+   "gzip": 1297606,
+   "three": false
+  },
+  "/_next/static/chunks/app/houses/page-99b10f3706a42248.js": {
+   "url": "/_next/static/chunks/app/houses/page-99b10f3706a42248.js",
+   "raw": 8336,
+   "gzip": 3327,
+   "three": false
+  },
+  "/_next/static/chunks/app/branding/page-12da3476b317bc8a.js": {
+   "url": "/_next/static/chunks/app/branding/page-12da3476b317bc8a.js",
+   "raw": 3273,
+   "gzip": 1409,
+   "three": false
+  },
+  "/_next/static/chunks/4610-1dbc2aeba4c694b6.js": {
+   "url": "/_next/static/chunks/4610-1dbc2aeba4c694b6.js",
+   "raw": 12794,
+   "gzip": 4541,
+   "three": false
+  },
+  "/_next/static/chunks/app/values/page-42b0511721b51a42.js": {
+   "url": "/_next/static/chunks/app/values/page-42b0511721b51a42.js",
+   "raw": 47031,
+   "gzip": 16287,
+   "three": false
+  },
+  "/_next/static/chunks/app/saved/page-fee8e2fccc40e5fc.js": {
+   "url": "/_next/static/chunks/app/saved/page-fee8e2fccc40e5fc.js",
+   "raw": 7691,
+   "gzip": 3393,
+   "three": false
+  },
+  "/_next/static/chunks/app/about/page-7a6c2439699913e5.js": {
+   "url": "/_next/static/chunks/app/about/page-7a6c2439699913e5.js",
+   "raw": 3431,
+   "gzip": 1651,
+   "three": false
+  },
+  "/_next/static/chunks/app/storms/page-1262155f1776cfe3.js": {
+   "url": "/_next/static/chunks/app/storms/page-1262155f1776cfe3.js",
+   "raw": 215644,
+   "gzip": 65808,
+   "three": false
+  }
+ }
+}

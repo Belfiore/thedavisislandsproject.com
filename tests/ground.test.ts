@@ -312,7 +312,7 @@ test('rooftop units stand on the Village roofs where the lidar shows them, today
   for (const p of roofs) {
     const b = sceneBuilding(p.ref!)!
     assert.ok(p.from && /lidar/i.test(p.from.source) && p.from.confidence === 'estimated')
-    assert.ok(p.faces.length <= b.roof.units!.length * 6)
+    assert.ok(p.faces.length <= b.roof.units!.length * 80 + 24)
     assert.ok(span(p).top <= 0.16 + b.height.top + 1.6, `${p.ref} plant stands ${span(p).top.toFixed(1)} m`)
   }
   const past: Model = []

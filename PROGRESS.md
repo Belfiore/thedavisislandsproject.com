@@ -1,3 +1,19 @@
+# Tier 1 landmarks, 220 East's canopy, shop roofs and era windows · December 24, 2026
+
+Branch `cursor/atlas-fidelity-phase-5-7de0`, from main at `09b03dd` (phase 3). Not merged and not deployed. `/timeline` is untouched. Nothing under `research/` was edited. Phase 5 of [docs/atlas-fidelity-2-prompt.md](docs/atlas-fidelity-2-prompt.md), scoped to Section 5A: the other Tier 1 landmarks, the Mirasol, 220 East's left-hand canopy, shop rooftop plant, and windows, doors and balconies by era. Villa de Leon's phase 3 model is unchanged. Bridges, tennis, water, the airport, the yacht club, Street View wall colours and the eight townhomes are left to their own pull requests. Item by item in [the checklist](docs/pull-requests/atlas-fidelity-2/checklist.md).
+
+**Landmarks drawn by hand,** from the lidar masses and the photographs in [references.md](docs/pull-requests/atlas-fidelity-2/references.md), today only: the Mirasol (`city-169177`) with its tower, wings, pool, site walls and docks; Palace of Florence; the Palmerin; the 1925 Administration Building; the Garden Club; the Junior League; the tennis clubhouse; Fire Station 17. Tampa General keeps its measured wings and gains a name panel and cooling plant. Bay Isle stays the Village street model, which already draws its arcade. From afar the plain mass still stands.
+
+**220 East.** The dark canopy on the left-hand patio is drawn from the survey and the aerial: about 10.5 m by 4 m, nearly flat, with thin posts and the string lights last seen in April 2022. Earlier years do not get it.
+
+**Shops and houses.** Village shop roofs draw the lidar's plant as coolers with fans, plus a hatch, a drain and the back of a sign. Ordinary windows sit back in the opening, with frames and sills, and a 1926 Mediterranean, a 1950s ranch and a 2015 house keep different windows. Balconies stay slabs and rails where the record has them.
+
+**Speed.** Software rendering. Still desktop frames at `atlaslevel=0`: overview 587 ms, Village 1,060 ms, residential 1,044 ms. Figures compare builds on this machine only.
+
+**Checks.** `npm run typecheck` clean. `npm test` 676 of 676. `npm run build` passes, 1,088 pages. Targeted Playwright: buildings, landmarks, village-view, atlas-light, 28 of 28.
+
+**Pictures.** After views at `atlaslevel=0&at=fixed&life=0` are in [phase-5](docs/pull-requests/atlas-fidelity-2/phase-5).
+
 # The bridges stand up and land on Bayshore · December 24, 2026
 
 Branch `claude/atlas-fidelity-2-phase-4`, from the phase 3 branch. Not merged and not deployed. `/timeline` is untouched. Nothing under `research/` was edited. Phase 4 of [docs/atlas-fidelity-2-prompt.md](docs/atlas-fidelity-2-prompt.md): the crossings. Item by item in [the checklist](docs/pull-requests/atlas-fidelity-2/checklist.md).
