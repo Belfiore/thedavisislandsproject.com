@@ -135,6 +135,30 @@ test('battlements run round every roof of the Palace, evenly and with a cut in e
   for (let i = 1; i < line.length; i++) assert.ok(line[i] - line[i - 1] < 0.45, `a gap at ${line[i]}`)
 })
 
+test('the air conditioners of the Palace stand in small groups on its roofs, as the aerial of 2022 has them', () => {
+  // Each has a round fan guard on top, laid as a ring of thin triangles about its middle.
+  const guards = pf.part('air conditioners').filter((f) => f[0] === '#565c5b')
+  const middles = [...new Set(guards.map((f) => pf.at(f)[0].slice(0, 2).map((n) => n.toFixed(2)).join()))].map((s) => s.split(',').map(Number))
+  assert.equal(middles.length, 32)
+  for (const [i, [u, v]] of middles.entries()) {
+    assert.ok(u > 0.6 && u < 40.6 && v > 0.6 && v < 22.3, `one at ${u}, ${v} hangs over the edge`)
+    assert.ok(middles.every(([p, q], k) => k === i || Math.hypot(p - u, q - v) > 0.74), `two in one place at ${u}, ${v}`)
+  }
+})
+
+test('nothing covers a window low in the tower, and no battlements cross the foot of the back stair\'s head', () => {
+  // The walls of the block rise past the tower's windows in the same plane.
+  const covers = (f: Face, depth: 0 | 1, m: number, z: number) => {
+    const c = pf.at(f)
+    return c.every((p) => Math.abs(p[depth]) < 0.03) && within([m, z], c.map((p): XY => [p[1 - depth], p[2]]))
+  }
+  const walls = [...pf.part('walls'), ...pf.part('tower'), ...pf.part('trim')]
+  for (const [depth, m, z] of [[1, 1.28, 13.6], [0, 3.1, 13.6], [0, 3.1, 14.1], [0, 1.42, 12.9], [0, 1.42, 13.6]] as [0 | 1, number, number][]) assert.equal(walls.filter((f) => covers(f, depth, m, z)).length, 0, `the window at ${m}, ${z}`)
+  // Of the wall there, only the round head of its window has corners between the roof and the tops of the battlements.
+  const loose = pf.part('walls').flatMap(pf.at).filter(([u, v, z]) => Math.abs(v - 22.88) < 0.4 && u > 17.4 && u < 20.1 && Math.abs(u - 18.95) > 0.3 && z > 10 && z < 10.4)
+  assert.deepEqual(loose, [])
+})
+
 test('the only words are the name on the plate in the court of the Palace', () => {
   assert.deepEqual(pf.model.flatMap((p) => p.signs.map((s) => s.text)), ['PALACE', 'of', 'FLORENCE'])
   for (const s of pf.model.flatMap((p) => p.signs)) for (const [x, y, z] of s.corners) {
@@ -155,6 +179,16 @@ test('the Palmerin opens to the boulevard in three pointed arches on two twisted
   // Between the piers and the columns the way in is clear up to where the arches spring.
   const walls = [...pm.part('walls'), ...pm.part('trim')]
   for (const u of [5.9, 8.43, 10.95]) assert.ok(!walls.some((f) => { const c = pm.at(f); return c.every((p) => p[1] < 0.6 && p[2] < 3) && Math.min(...c.map((p) => p[0])) < u - 0.3 && Math.max(...c.map((p) => p[0])) > u + 0.3 && Math.min(...c.map((p) => p[2])) > 0.8 }), `the arch at ${u} is walled up`)
+})
+
+test('a scalloped cornice of cream runs under the eaves of the Palmerin, and a rosette stands between its arches', () => {
+  const trim = pm.part('trim').filter((f) => channels(f[0])[0] > 150).map(pm.at)
+  // Its lower edge goes up and down in even scallops under the hipped roof of the arcade and under both of the high blocks.
+  for (const [u0, u1, z] of [[4, 13, 6.1], [-5.9, -1, 11.6], [18.4, 21.8, 8.25]]) {
+    const teeth = trim.filter((c) => c.every((p) => p[0] > u0 - 0.4 && p[0] < u1 + 0.4 && p[1] < 6 && Math.abs(p[2] - z) < 0.45))
+    assert.ok(teeth.length > (u1 - u0) * 2, `${teeth.length} faces from ${u0} to ${u1}`)
+  }
+  for (const u of [7.17, 9.685]) assert.ok(trim.some((c) => c.every((p) => Math.hypot(p[0] - u, p[2] - 5.22) < 0.34 && p[1] < 0)), `no rosette at ${u}`)
 })
 
 test('its tower stands behind the court, its tiles are laid at the measured heights, and the court has the fountain and the two umbrellas', () => {
@@ -193,4 +227,17 @@ test('the ground round them says where each piece was read', () => {
       for (const row of rows) assert.ok(row.source && row.date && levels.has(row.confidence!), `${place.name}, ${key} ${row.id}`)
     }
   }
+})
+
+test('the crosswalk before the Palace is a straight ladder, and the crossing of the bicycle lanes at the Palmerin is green', () => {
+  type Row = { line: number[][]; width: number; color: string }
+  const place = (h: typeof pf, p: number[]) => { const [x, z] = local(p as [number, number]); return h.own(x, z) }
+  // Bars from one edge line to the other, on both sides of the median, all of them level with one another.
+  const bars = (florence.grounds.paint as Row[]).filter((r) => r.color === 'white' && r.width > 0.6).map((r) => r.line.map((p) => place(pf, p)))
+  assert.equal(bars.length, 9)
+  for (const [[a, b], [c, d]] of bars) assert.ok(a > 14.2 && c < 18.2 && c - a > 2.9 && Math.abs(d - b) < 0.2, `a bar from ${a.toFixed(1)} to ${c.toFixed(1)}`)
+  const green = hotel.grounds.paving.filter((row) => 'over' in row && channels(row.color)[1] > channels(row.color)[0])
+  assert.equal(green.length, 37, 'four stretches of lane and thirty-three blocks')
+  for (const row of green) for (const p of row.ring) { const [u, v] = place(pm, p); assert.ok(u > 9 && u < 72 && v > -23 && v < -3, `a green piece at ${u.toFixed(1)}, ${v.toFixed(1)}`) }
+  for (const row of [...florence.grounds.cleared, ...hotel.grounds.cleared]) assert.ok(row.why.length > 30, row.id)
 })
