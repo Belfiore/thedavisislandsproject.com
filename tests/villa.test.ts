@@ -7,7 +7,7 @@ import { islandBuildings } from '../src/content/island'
 import { islandTrees } from '../src/content/trees'
 import { grove } from '../src/atlas/flora'
 import { dress } from '../src/atlas/street/surround'
-import { courtEaves, courtPlants, drawVillaDeLeon, inside, paints, patio, terrace, villaDeLeon, walks } from '../src/atlas/street/villa-de-leon'
+import { courtEaves, courtPlants, drawVillaDeLeon, inside, paints, patio, rose, terrace, villaDeLeon, walks } from '../src/atlas/street/villa-de-leon'
 import type { Face, Model } from '../src/atlas/street/parts'
 
 /** The most triangles the model may have. */
@@ -148,6 +148,30 @@ test('the pink is colder in the shade, never gray, and the glass is near black i
   assert.ok(panes.length > 200)
   for (const paint of new Set(panes)) assert.ok(light(paint) < 52, `${paint} is no dark pane`)
   assert.ok(light(paints.sash) > 235)
+})
+
+test('the pink changes slowly from the ground to the eave, and keeps its tone in the middle of a wall', () => {
+  const steps = rose.rise.map(([, by]) => by)
+  assert.ok(rose.rise.some(([high, by], i) => by.every((v) => v === 1) && high - rose.rise[i - 1][0] > 4), 'four metres of wall and more are the pink itself')
+  for (let i = 1; i < steps.length; i++)
+    for (const c of [0, 1, 2]) {
+      const rise = steps[i][c] - steps[i - 1][c]
+      assert.ok(rise >= 0 && rise < 0.025, `a step of ${rise.toFixed(3)} shows as a line`)
+    }
+})
+
+test('the stone round the main door is the white of the sills, and stands out of the wall', () => {
+  // The court front runs from its east corner to its west one; `out` is measured from it into the court.
+  const [a, b] = [[-157.48, -1491.11], [-165.03, -1489.16]]
+  const l = Math.hypot(b[0] - a[0], b[1] - a[1])
+  const place = (p: number[]) => { const [x, z] = [p[0] - a[0], p[2] - a[1]]; const [u, v] = [(b[0] - a[0]) / l, (b[1] - a[1]) / l]; return [x * u + z * v, v * x - u * z] }
+  const white = channels(tones.rim)
+  const near = part('center').filter((f) => corners(f).every((p) => { const [m, out] = place(p); return m > 2 && m < 6 && Math.abs(out) < 0.6 && p[1] - walk > 2.6 && p[1] - walk < 5 }))
+  const pale = near.filter(([paint]) => { const c = channels(paint); return Math.min(...c) > 0xd8 })
+  assert.ok(pale.length > 60, `${pale.length} faces`)
+  for (const [paint] of pale) { const c = channels(paint); assert.ok(c[2] - c[0] >= white[2] - white[0] - 2, `${paint} is beige beside ${tones.rim}`) }
+  const out = pale.flatMap((f) => corners(f).map((p) => Math.abs(place(p)[1])))
+  assert.ok(Math.max(...out) > 0.35 && Math.max(...out) < 0.5, `the top stands ${Math.max(...out).toFixed(2)} m out`)
 })
 
 test('the solar panels stand off the roof, and the garden wall runs into the corner pavilion', () => {

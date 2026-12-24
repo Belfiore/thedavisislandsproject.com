@@ -15,7 +15,7 @@
 // the sidewalk on the west. The court is a level platform 0.68 m over it, held by the garden wall.
 import { ShapeUtils, Vector2 } from 'three'
 import { glass, type Face, type Finish, type Model, type Part, type Provenance, Tools } from './parts'
-import { bars, dark, grown, hoop, level, parapet, sill, wall as walled, type Hole, type XY } from './masonry'
+import { bars, dark, grown, hoop, level, parapet, sill as molded, wall as walled, type Hole, type XY } from './masonry'
 import { Side, shaded } from './house'
 import type { V } from './route'
 import { chance, type Plant } from '../flora'
@@ -36,10 +36,12 @@ export const terrace = 0.68
 
 export type Tint = { wall: string; trim: string; tile: string; deck: string }
 /**
- * Molded cornices, the iron of gate and rails, cast stone, sashes a pale blue-white beside the trim
- * (photographs of 2006 and 2013: #ccd5d6 in the shade), flagstone and its joints.
+ * Molded cornices, the iron of gate and rails, sashes and French doors a pale blue-gray beside the warm
+ * white of the trim (photographs of 2006 and 2013: #afb6cf and #c1cbc8 in the shade, where the scene's
+ * light is the darker, so the paint is near the brightest such blue), flagstone and its joints. The cast
+ * stone round the doors is painted the white of the sills.
  */
-export const paints = { cornice: '#ede2ce', iron: '#edebe4', stone: '#efe9dd', sash: '#eaf5fa', flag: '#b9ad9a', joint: '#cbc2b0', brick: '#7a463c', step: '#a4705c' }
+export const paints = { cornice: '#ede2ce', iron: '#edebe4', sash: '#dcecff', flag: '#b9ad9a', joint: '#cbc2b0', brick: '#7a463c', step: '#a4705c' }
 /**
  * The glass, near black behind its pale frames in both photographs (#2c2833 to #434145): the lower
  * lights of a window, the top ones, which take a little of the sky, and a curtain behind some. So dark
@@ -52,13 +54,16 @@ const panes = { low: '#1d1622', high: '#262534', curtain: '#8e9196', depth: '#43
  * rose (#d5a9ac to #e6a3a9), so a wall is painted by how far it is turned to the map's fixed sun: `sun`
  * and `shade` are to be nudged here when the scene's light changes. On screen they give about #e8a5ae and
  * #ab7180: red is at its limit in the shade, so a lighter shade is the light's to give.
- * `low` is the warm light that lawn and paving throw on the foot of a wall: up to each height, in metres
- * above the sidewalk, that share more of each channel. `reveal` is the side and head of an opening.
+ * `rise` is the change from the ground to the eave, read on the shaded and the sunlit wall of the center:
+ * paler and colder the more sky it has, deeper and warmer toward the ground (2006: #cba3c2 under the
+ * eave, #c383a0 at the third floor, #b87084 at the first; 2013: #d0abb7 to #d1a5a8). About a third of it is
+ * painted: up to each height, in metres above the sidewalk, that share of each channel. The middle of a
+ * wall keeps the pink as it is. `reveal` is the side and head of an opening.
  */
 export const rose = {
   sun: [0.97, 0.985, 1.05] as Rgb,
   shade: [1.067, 1.03, 1.13] as Rgb,
-  low: [[1.35, [1.012, 1.034, 1]], [2.6, [1.006, 1.016, 1]]] as [number, Rgb][],
+  rise: [[0.9, [0.972, 0.945, 0.95]], [2.1, [0.982, 0.963, 0.967]], [3.6, [0.991, 0.982, 0.984]], [8.9, [1, 1, 1]], [10.6, [1, 1.012, 1.016]], [99, [1, 1.026, 1.034]]] as [number, Rgb][],
   reveal: -0.24,
 }
 /**
@@ -130,7 +135,7 @@ const crowns = (tile: string) => [times(tile, [1.25, 1.15, 1.06]), times(tile, [
  * drawn in follow it.
  */
 function blush(part: Part, pink: string) {
-  const kin = new Map([0, -0.05, -0.08, -0.13, -0.2, rose.reveal, -0.3].map((k) => [shaded(pink, k), k]))
+  const kin = new Map([0, -0.022, -0.05, -0.08, -0.13, -0.2, rose.reveal, -0.3].map((k) => [shaded(pink, k), k]))
   part.faces = part.faces.flatMap((face) => {
     const [paint, a, b, c, d] = face
     const k = kin.get(paint)
@@ -144,18 +149,23 @@ function blush(part: Part, pink: string) {
       part.finish![made] = 'stucco'
       return made
     }
-    // The foot of a wall, where a and b are its two lower corners and d stands over a.
-    if (k || level || !d || Math.abs(a[1] - b[1]) > 1e-6 || a[1] > lawn + 0.6) return [[tone(), a, b, c, d]] as Face[]
-    const up = (p: V, q: V, z: number): V => [p[0], z, p[2]].map((v, i) => (i === 1 ? Math.min(z, q[1]) : v)) as V
+    // An upright stretch of wall, where a and b are its two lower corners and d stands over a, is cut where the pink changes.
+    const upright = !k && !level && d && Math.abs(a[1] - b[1]) < 1e-6 && Math.hypot(a[0] - d[0], a[2] - d[2]) < 1e-6 && Math.hypot(b[0] - c[0], b[2] - c[2]) < 1e-6
+    const [low, tall] = [Math.min(a[1], b[1]) - lawn, Math.min(c[1], (d ?? c)[1]) - lawn]
+    const band = (z: number) => rose.rise.find(([high]) => z < high)![1]
+    if (!upright) return [[tone(level ? undefined : band((low + tall) / 2)), a, b, c, d]] as Face[]
+    const up = (p: V, z: number): V => [p[0], z + lawn, p[2]]
     const cuts: Face[] = []
     let [p, q] = [a, b]
-    for (const [high, by] of rose.low) {
-      if (Math.min(c[1], d[1]) <= lawn + high + 0.1) return [...cuts, [tone(by), p, q, c, d]] as Face[]
-      const [r, s] = [up(q, c, lawn + high), up(p, d, lawn + high)]
+    for (const [high, by] of rose.rise) {
+      // Not for a sliver: what is left of less than a hand goes with the stretch under it.
+      if (high < low + 0.25) continue
+      if (tall <= high + 0.25) return [...cuts, [tone(by), p, q, c, d]] as Face[]
+      const [r, s] = [up(q, high), up(p, high)]
       cuts.push([tone(by), p, q, r, s])
       ;[p, q] = [s, r]
     }
-    return [...cuts, [tone(), p, q, c, d]] as Face[]
+    return cuts
   })
 }
 /** A wall with its openings (masonry.ts), the sides and heads of these in the shade that lies in them, so that their depth shows. */
@@ -170,9 +180,11 @@ function wall(t: Tools, pink: string, a: XY, b: XY, foot: number, top: number | 
 
 // ---- Tiles.
 /**
- * The tile ends along the eave from a to b (outside on the right), scalloped over the cornice.
- * Each sits on a crown that the roof's shader draws, juts a hand past the edge, and sinks into
- * the slope, which climbs `rise` metres for every metre inward.
+ * The tile ends along the eave from a to b (outside on the right), a row of half rounds with dark
+ * mouths over the pale cornice (photograph of 2013). Each carries on a crown that the roof's shader
+ * draws, as wide as it, a hand past the edge; the bed of the slope covers what lies under it. The slope
+ * climbs `rise` metres for every metre inward. The mouth is a dark face before the pale one of the tile,
+ * so that the tile keeps its edge round it.
  */
 function ends(t: Tools, tile: string, a: XY, b: XY, z: number, rise: number, clear = 0.12) {
   const l = long(a, b),
@@ -184,15 +196,17 @@ function ends(t: Tools, tile: string, a: XY, b: XY, z: number, rise: number, cle
   for (let k = Math.floor((start - l) / pitch) - 1; k * pitch < start; k++) {
     const m = start - pitch * (k + 0.5)
     if (m < clear || m > l - clear) continue
-    // `out` is measured from the edge, outward.
-    const at = (out: number, r: number, i: number, sunk = 0): V => {
-      const [c, s] = [Math.cos((Math.PI * i) / n), Math.sin((Math.PI * i) / n)]
-      return [a[0] + u[0] * (m + r * c) + u[1] * out, a[1] + u[1] * (m + r * c) - u[0] * out, z - out * rise + r * s * 1.1 + sunk]
+    // `out` is measured from the edge, outward, and `by` is a share of the tile's own round.
+    const at = (out: number, i: number, by = 1): V => {
+      const [c, s] = [Math.cos((Math.PI * i) / n) * by, Math.sin((Math.PI * i) / n) * by]
+      return [a[0] + u[0] * (m + 0.4 * pitch * c) + u[1] * out, a[1] + u[1] * (m + 0.4 * pitch * c) - u[0] * out, z - 0.09 - out * rise + 0.135 * s]
     }
     const tone = tones[Math.floor(chance(k, Math.round(a[0] * 10), 5) * tones.length)]
     for (let i = 0; i < n; i++) {
-      t.quad(tone, at(0.07, 0.125, i), at(0.07, 0.125, i + 1), at(-0.5, 0.07, i + 1, -0.07), at(-0.5, 0.07, i, -0.07))
-      if (i) t.quad(shaded(clay.gap, -0.35), at(0.07, 0.125, 0), at(0.07, 0.125, i), at(0.07, 0.125, i + 1))
+      t.quad(tone, at(0.09, i), at(0.09, i + 1), at(-0.03, i + 1), at(-0.03, i))
+      if (!i) continue
+      t.quad(shaded(tone, -0.12), at(0.09, 0), at(0.09, i), at(0.09, i + 1))
+      t.quad(shaded(clay.gap, -0.55), at(0.094, 0, 0.74), at(0.094, i, 0.74), at(0.094, i + 1, 0.74))
     }
   }
 }
@@ -411,13 +425,13 @@ function doors(s: Side, h: Hole, trim: string, railed = true) {
     s.pane(panes.low, l, r, mid + 0.05, mid + (h.high * 0.5 - 0.12) / 2, back + 0.015)
     s.pane(panes.high, l, r, mid + (h.high * 0.5 - 0.12) / 2, h.z + h.high - 0.17, back + 0.015)
     s.pane(sash, l, r, mid + (h.high * 0.5 - 0.12) / 2 - 0.015, mid + (h.high * 0.5 - 0.12) / 2 + 0.015, back + 0.025)
-    s.pane('#8d9b9c', l, r, h.z + 0.24, mid - 0.09, back + 0.015)
+    s.pane(shaded(sash, -0.16), l, r, h.z + 0.24, mid - 0.09, back + 0.015)
     for (let i = 1; i < 5; i++) s.pane(sash, l + ((r - l) * i) / 5 - 0.018, l + ((r - l) * i) / 5 + 0.018, h.z + 0.24, mid - 0.09, back + 0.025)
   }
   s.pane(shaded(sash, -0.4), h.m - 0.012, h.m + 0.012, h.z + 0.04, h.z + h.high - 0.06, back + 0.02)
   const [l, r] = [h.m - h.wide / 2, h.m + h.wide / 2]
   ledge(s, l - 0.18, r + 0.18, h.z, trim, 0.22, 0.17)
-  if (railed) grille(s, paints.iron, l - 0.03, r + 0.03, h.z + 0.01, h.z + 0.98, 0.14, 0.095)
+  if (railed) grille(s, mixed(paints.iron, sash, 0.6), l - 0.03, r + 0.03, h.z + 0.01, h.z + 0.98, 0.14, 0.095)
 }
 /** Upright bars of white iron between two rails, returned to the wall at both ends. */
 function grille(s: Side, color: string, l: number, r: number, z0: number, z1: number, out: number, pace: number) {
@@ -455,10 +469,12 @@ export function drawVillaDeLeon(model: Model, id: number, tint: Tint) {
   const { wall: pink, tile, deck } = tint
   // The light that comes up from the ground is warm: the white is painted a little cold, or it would be beige in the shade.
   const trim = times(tint.trim, [1.03, 1.05, 1.09])
-  const { sash, stone } = paints
+  const { sash } = paints
+  // The stone round the doors is as white as the sills in both photographs.
+  const stone = trim
   const made: Record<string, Finish> = { [pink]: 'stucco', [tile]: 'barrel-tile', [deck]: 'membrane', [panes.low]: 'glass', [panes.high]: 'glass' }
   // Tiles that are modeled carry no drawn ones, and neither does the bed under them.
-  for (const tone of [...crowns(tile), clay.gap, clay.pale, shaded(clay.gap, -0.2), shaded(clay.gap, -0.35)]) made[tone] = 'concrete'
+  for (const tone of [...crowns(tile), ...crowns(tile).map((c) => shaded(c, -0.12)), clay.gap, clay.pale, shaded(clay.gap, -0.2), shaded(clay.gap, -0.55)]) made[tone] = 'concrete'
   const drawn: Part[] = []
   const tools = (name: string, ground = 0) => {
     const t = new Tools(model, 'Villa de Leon • ' + name, id, ground ? (x, y, z) => frame(x, y, z + ground) : frame)
@@ -468,6 +484,18 @@ export function drawVillaDeLeon(model: Model, id: number, tint: Tint) {
     return t
   }
   const foot = -0.35
+  /**
+   * The sill of a window, and under its two ends the faint runs that rain leaves on old stucco. The runs are
+   * drawn for the look of the wall: no photograph shows where they are.
+   */
+  const sill = (s: Side, l: number, r: number, z: number, color: string, proud: number, tall: number) => {
+    molded(s, l, r, z, color, proud, tall)
+    for (const [m, k] of [[l + 0.04, 1], [r - 0.04, -1]]) {
+      const wide = k * (0.13 + 0.12 * chance(Math.round(m * 10), Math.round(z * 10), 3)),
+        down = z - tall - 0.45 - 0.75 * chance(Math.round(m * 10), Math.round(z * 10), 4)
+      s.t.quad(shaded(pink, -0.022), s.at(m + wide * 0.25, down, 0.004), s.at(m + wide * 0.6, down, 0.004), s.at(m + wide, z - tall, 0.004), s.at(m, z - tall, 0.004))
+    }
+  }
 
   // ---- The three-storey ring under its white roofs.
   const t = tools('walls')
@@ -690,14 +718,14 @@ export function drawVillaDeLeon(model: Model, id: number, tint: Tint) {
     const entry: Hole = { m: 4, z: 0.75, wide: 0.98, high: 2.5, deep: 0.4 },
       upper: Hole = { m: 4, z: 4.93, wide: 0.82, high: 1.47, deep: 0.2 },
       third: Hole = { m: 4, z: 7.9, wide: 0.88, high: 1.45, deep: 0.2 }
-    const loggia: Hole = { m: 2.58, z: 10.36, wide: 4.2, high: 1.86, deep: 0.8 }
+    const loggia: Hole = { m: 2.58, z: 10.36, wide: 4.2, high: 1.86, deep: 1.15 }
     const s = wall(main, pink, east, west, foot, high, [...pairs, entry, upper, third, loggia])
     pairs.forEach((h) => doors(s, h, trim))
     casement(s, upper, sash, 2, 3)
     casement(s, third, sash, 2, 3)
     sill(s, 3.42, 4.58, 7.9, trim, 0.17, 0.18)
     plinth(main, pink, east, west, terrace, [[3.24, 4.76]])
-    portal(s, entry, upper)
+    portal(s, pink, trim, entry, upper)
     arcade(s, trim)
     crown(main, [front(4.2, 5.1), east, front(-4.2 + share - 0.4)], high)
   }
@@ -909,12 +937,12 @@ export function drawVillaDeLeon(model: Model, id: number, tint: Tint) {
   stack(-177.75, 1490.9, 0.8, roof, 12.75, 0.1)
   /**
    * A row of flat panels on a low rack, leaning south: its foot from left to right, how deep, and how many.
-   * The aerial of 2023 shows gray panels in thin pale frames, six in the long row and two in the short one,
+   * The aerial of 2023 shows pale green-gray panels (#a2a297 in its light) in thin pale frames, six in the long row and two in the short one,
    * their shade on the roof behind them, so they stand off it: 0.15 m at the foot and 0.4 m at the back.
    */
   const panels = (a: XY, b: XY, deepness: number, n: number) => {
     const s = new Side(upper, a, b),
-      rim = '#d9dedd',
+      rim = '#e9ece4',
       leg = '#a9afae'
     const up = (back: number, over = 0) => roof + 0.15 + (0.25 * back) / deepness + over
     /** A plate lying with the panels: from left to right, from front to back, and how high over their undersides. */
@@ -922,7 +950,7 @@ export function drawVillaDeLeon(model: Model, id: number, tint: Tint) {
     for (let i = 0; i < n; i++) {
       const [l, r] = [(s.long * i) / n + 0.02, (s.long * (i + 1)) / n - 0.02]
       plate(rim, l, r, 0, deepness, 0.05)
-      plate(i % 2 ? '#666f77' : '#626b73', l + 0.045, r - 0.045, 0.045, deepness - 0.045, 0.056)
+      plate(i % 2 ? '#959a90' : '#8f948b', l + 0.045, r - 0.045, 0.045, deepness - 0.045, 0.056)
       plate('#4b5052', l, r, 0, deepness, 0)
       for (const back of [0, deepness]) upper.quad(rim, s.at(l, up(back), -back), s.at(r, up(back), -back), s.at(r, up(back, 0.05), -back), s.at(l, up(back, 0.05), -back))
       for (const m of [l, r]) upper.quad(rim, s.at(m, up(0)), s.at(m, up(0, 0.05)), s.at(m, up(deepness, 0.05), -deepness), s.at(m, up(deepness), -deepness))
@@ -960,10 +988,12 @@ export function drawVillaDeLeon(model: Model, id: number, tint: Tint) {
  * round the head of the door, a half column on a pendant at each end, two carved shields, a carved
  * frieze under a flaring top, and the window over it in a frame that stands on two scrolls.
  */
-function portal(s: Side, door: Hole, above: Hole) {
-  const { stone } = paints,
-    shade = shaded(stone, -0.12),
-    soft = shaded(stone, -0.05),
+function portal(s: Side, pink: string, stone: string, door: Hole, above: Hole) {
+  // The court front is turned from the map's sun, so its relief is drawn in the shade that lies beside and under it.
+  const shade = shaded(stone, -0.2),
+    soft = shaded(stone, -0.06),
+    gloom = shaded(stone, -0.36),
+    field = shaded(stone, -0.13),
     m = door.m
   // Two leaves of dark wood with barred lights.
   dark(s, door, '#3f2a22')
@@ -975,61 +1005,71 @@ function portal(s: Side, door: Hole, above: Hole) {
   lining(s, door, shade, terrace)
   s.block(soft, m - 0.5, m + 0.5, terrace - 0.1, 0.77, 0.14, -0.4)
   // The panel, stepped at its foot where it meets the frame of the door.
-  s.block(stone, m - 1.5, m - 0.62, 2.98, 4.5, 0.08)
-  s.block(stone, m + 0.62, m + 1.5, 2.98, 4.5, 0.08)
-  s.block(stone, m - 0.62, m + 0.62, 3.25, 4.5, 0.08)
-  for (const k of [-1, 1]) s.t.quad(shade, s.at(m + k * 0.62, 2.98), s.at(m + k * 1.5, 2.98), s.at(m + k * 1.5, 2.98, 0.08), s.at(m + k * 0.62, 2.98, 0.08))
+  s.block(stone, m - 1.5, m - 0.62, 2.98, 4.5, 0.1)
+  s.block(stone, m + 0.62, m + 1.5, 2.98, 4.5, 0.1)
+  s.block(stone, m - 0.62, m + 0.62, 3.25, 4.5, 0.1)
+  for (const k of [-1, 1]) {
+    s.t.quad(gloom, s.at(m + k * 0.62, 2.98), s.at(m + k * 1.5, 2.98), s.at(m + k * 1.5, 2.98, 0.1), s.at(m + k * 0.62, 2.98, 0.1))
+    // The shade that it throws on the wall under it.
+    s.pane(shaded(pink, -0.2), Math.min(m + k * 0.75, m + k * 1.46), Math.max(m + k * 0.75, m + k * 1.46), 2.88, 2.98, 0.004)
+  }
   // The molded frame of the door, in two steps, with a small cornice over it.
   for (const k of [-1, 1]) {
     const [l, r] = k < 0 ? [m - 0.75, m - 0.49] : [m + 0.49, m + 0.75]
-    s.block(stone, l, r, terrace - 0.1, 3.4, 0.13)
-    s.block(soft, k < 0 ? l : r - 0.1, k < 0 ? l + 0.1 : r, terrace - 0.1, 3.4, 0.18)
-    s.pane(shade, k < 0 ? r - 0.07 : l + 0.04, k < 0 ? r - 0.04 : l + 0.07, terrace, 3.25, 0.135)
+    s.block(soft, l, r, terrace - 0.1, 3.4, 0.15)
+    s.block(stone, k < 0 ? l : r - 0.1, k < 0 ? l + 0.1 : r, terrace - 0.1, 3.4, 0.22)
+    s.pane(gloom, k < 0 ? l + 0.1 : r - 0.135, k < 0 ? l + 0.135 : r - 0.1, terrace, 3.38, 0.155)
+    s.pane(shade, k < 0 ? r - 0.07 : l + 0.04, k < 0 ? r - 0.04 : l + 0.07, terrace, 3.25, 0.155)
   }
-  s.block(stone, m - 0.75, m + 0.75, 3.25, 3.52, 0.13)
-  s.block(soft, m - 0.75, m + 0.75, 3.4, 3.52, 0.18)
-  ledge(s, m - 0.84, m + 0.84, 3.64, stone, 0.27, 0.13)
+  s.block(soft, m - 0.65, m + 0.65, 3.25, 3.4, 0.15)
+  s.block(stone, m - 0.75, m + 0.75, 3.4, 3.52, 0.22)
+  s.pane(gloom, m - 0.65, m + 0.65, 3.37, 3.4, 0.155)
+  ledge(s, m - 0.86, m + 0.86, 3.65, stone, 0.32, 0.13)
   for (const k of [-1, 1]) {
-    // The half column: a pendant, a molded foot, the shaft, and a leafy capital under its own block of the frieze.
+    // The half column, a hand clear of the panel: a pendant, a molded foot, the shaft, and a leafy capital
+    // under its own block of the frieze. The panel is in its shade on both sides.
     const c = m + k * 1.28
-    turned(s, stone, c, 0.17, [[2.72, 0.01], [2.77, 0.055], [2.83, 0.03], [2.94, 0.11], [2.98, 0.15], [3.06, 0.15], [3.08, 0.12], [3.13, 0.135], [3.17, 0.1], [4.06, 0.085], [4.08, 0.11], [4.16, 0.1], [4.3, 0.17]], 8)
-    for (const q of [-0.09, 0.09]) plate(s, soft, c + q, 4.24, 0.09, 0.12, 0.36, 0.2, 6)
-    s.block(stone, c - 0.18, c + 0.18, 4.3, 4.38, 0.37)
-    s.block(stone, c - 0.14, c + 0.14, 4.38, 4.86, 0.24)
-    s.pane(shade, c - 0.14, c + 0.14, 4.38, 4.4, 0.245)
-    // The carved shield: a pointed plate with a rolled edge and ribbons to either side.
-    const h = m + k * 0.92
+    s.pane(shade, c - 0.19, c + 0.19, 3, 4.3, 0.104)
+    turned(s, stone, c, 0.2, [[2.68, 0.01], [2.74, 0.06], [2.81, 0.035], [2.93, 0.12], [2.98, 0.165], [3.06, 0.165], [3.08, 0.13], [3.13, 0.145], [3.17, 0.1], [4.04, 0.09], [4.06, 0.12], [4.14, 0.11], [4.3, 0.18]], 8)
+    for (const q of [-0.1, 0.1]) plate(s, soft, c + q, 4.23, 0.1, 0.13, 0.4, 0.22, 6)
+    s.block(stone, c - 0.2, c + 0.2, 4.3, 4.38, 0.42)
+    s.block(stone, c - 0.15, c + 0.15, 4.38, 4.86, 0.28)
+    s.pane(gloom, c - 0.15, c + 0.15, 4.38, 4.41, 0.285)
+    // The carved shield: a pointed plate with a rolled edge, a pale bar across it, and ribbons to either side.
+    const h = m + k * 0.9
     const shield = (w: number, z0: number, z1: number, out: number, tone: string) => {
-      s.block(tone, h - w, h + w, z0 + (z1 - z0) * 0.4, z1, out, 0.07)
+      s.block(tone, h - w, h + w, z0 + (z1 - z0) * 0.4, z1, out, 0.09)
       s.t.quad(tone, s.at(h - w, z0 + (z1 - z0) * 0.4, out), s.at(h, z0, out), s.at(h + w, z0 + (z1 - z0) * 0.4, out))
     }
-    shield(0.19, 3.74, 4.24, 0.1, shade)
-    shield(0.14, 3.81, 4.2, 0.13, stone)
-    for (const q of [-1, 1]) scroll(s, soft, h + q * 0.24, 4.02, q * 0.12, 0.36, 0.1, 0.04)
+    shield(0.18, 3.74, 4.27, 0.125, gloom)
+    shield(0.145, 3.8, 4.24, 0.17, stone)
+    s.pane(shade, h - 0.025, h + 0.025, 3.88, 4.2, 0.174)
+    for (const q of [-1, 1]) scroll(s, shade, h + q * 0.2, 4.03, q * 0.1, 0.34, 0.13, 0.045)
     // The lantern beside the door.
     const at = m + k * 0.86
     s.block('#4c4a44', at - 0.02, at + 0.02, 3.18, 3.22, 0.2)
     turned(s, '#4c4a44', at, 0.2, [[2.88, 0.02], [2.94, 0.07], [3.12, 0.085], [3.2, 0.02]])
-    s.block(stone, c - 0.14, c + 0.14, 4.95, 5.06, 0.26)
+    s.block(stone, c - 0.14, c + 0.14, 4.95, 5.08, 0.3)
   }
   // The frieze: carving in low relief between two moldings, under a hollow that flares to the top.
-  s.block(stone, m - 1.5, m + 1.5, 4.38, 4.45, 0.17)
-  s.block(stone, m - 1.5, m + 1.5, 4.45, 4.76, 0.1)
-  s.pane(shaded(stone, -0.09), m - 1.1, m + 1.1, 4.48, 4.72, 0.105)
-  for (let i = 0; i < 12; i++) scroll(s, stone, m - 0.99 + i * 0.18, 4.6, i % 2 ? 0.155 : -0.155, 0.21, 0.125, 0.04)
-  for (const i of [-1, 0, 1]) plate(s, stone, m + i * 0.72, 4.6, 0.15, 0.17, 0.15, 0.1, 8)
-  const flare: [number, number][] = [[0.1, 4.74], [0.14, 4.8], [0.22, 4.85], [0.34, 4.88]]
+  s.block(stone, m - 1.5, m + 1.5, 4.38, 4.45, 0.2)
+  s.pane(shade, m - 1.09, m + 1.09, 4.3, 4.38, 0.104)
+  s.block(field, m - 1.5, m + 1.5, 4.45, 4.76, 0.12)
+  for (let i = 0; i < 12; i++) scroll(s, stone, m - 0.99 + i * 0.18, 4.6, i % 2 ? 0.155 : -0.155, 0.21, 0.15, 0.045)
+  for (const i of [-1, 0, 1]) plate(s, stone, m + i * 0.72, 4.6, 0.15, 0.17, 0.18, 0.12, 8)
+  const flare: [number, number][] = [[0.12, 4.74], [0.17, 4.8], [0.26, 4.85], [0.4, 4.88]]
   for (let i = 0; i + 1 < flare.length; i++) {
     const [[p, y], [q, z]] = [flare[i], flare[i + 1]]
-    s.t.quad(shaded(stone, -0.09 + i * 0.03), s.at(m - 1.4 - p, y, p), s.at(m + 1.4 + p, y, p), s.at(m + 1.4 + q, z, q), s.at(m - 1.4 - q, z, q))
+    s.t.quad(shaded(stone, -0.3 + i * 0.06), s.at(m - 1.4 - p, y, p), s.at(m + 1.4 + p, y, p), s.at(m + 1.4 + q, z, q), s.at(m - 1.4 - q, z, q))
     for (const k of [-1, 1]) s.t.quad(soft, s.at(m + k * (1.4 + p), y), s.at(m + k * (1.4 + p), y, p), s.at(m + k * (1.4 + q), z, q), s.at(m + k * (1.4 + q), z))
   }
-  s.block(stone, m - 1.75, m + 1.75, 4.88, 4.95, 0.35)
+  s.block(stone, m - 1.8, m + 1.8, 4.88, 4.95, 0.41)
   // The frame of the window over it, and the scrolls it stands on.
   for (const k of [-1, 1]) {
     const [l, r] = k < 0 ? [m - 0.65, m - 0.41] : [m + 0.41, m + 0.65]
-    s.block(stone, l, r, 4.95, 6.4, 0.1)
-    s.block(soft, k < 0 ? l : r - 0.1, k < 0 ? l + 0.1 : r, 4.95, 6.4, 0.16)
+    s.block(soft, l, r, 4.95, 6.4, 0.1)
+    s.block(stone, k < 0 ? l : r - 0.1, k < 0 ? l + 0.1 : r, 4.95, 6.4, 0.18)
+    s.pane(shade, k < 0 ? l + 0.1 : r - 0.13, k < 0 ? l + 0.13 : r - 0.1, 4.95, 6.48, 0.105)
     const c = m + k * 0.69
     plate(s, stone, c, 5.2, 0.33, 0.48, 0.17)
     plate(s, shade, c, 5.2, 0.24, 0.36, 0.18, 0.17)
@@ -1037,8 +1077,8 @@ function portal(s: Side, door: Hole, above: Hole) {
     // The neck that runs from the scroll up into the frame.
     for (const [z0, z1, w0, w1] of [[5.38, 5.52, 0.2, 0.12], [5.52, 5.75, 0.12, 0]]) s.t.quad(stone, s.at(m + k * 0.6, z0, 0.14), s.at(m + k * (0.65 + w0), z0, 0.14), s.at(m + k * (0.65 + w1), z1, 0.14), s.at(m + k * 0.6, z1, 0.14))
   }
-  s.block(stone, m - 0.65, m + 0.65, above.z + above.high, 6.64, 0.1)
-  s.block(soft, m - 0.65, m + 0.65, 6.5, 6.6, 0.16)
+  s.block(soft, m - 0.65, m + 0.65, above.z + above.high, 6.64, 0.1)
+  s.block(stone, m - 0.65, m + 0.65, 6.5, 6.6, 0.18)
   ledge(s, m - 0.7, m + 0.7, 6.68, stone, 0.2, 0.09)
 }
 
@@ -1049,20 +1089,27 @@ function portal(s: Side, door: Hole, above: Hole) {
  */
 function arcade(s: Side, trim: string) {
   const { sash } = paints,
-    shade = shaded(trim, -0.12)
+    shade = shaded(trim, -0.12),
+    dusk = '#6e7981'
   const [l, r, foot, head, spring] = [0.48, 4.68, 10.36, 12.22, 11.88]
-  const back = -0.72
-  // Behind: a wall in the shade, and in each bay a pair of windows with their blinds.
-  s.t.quad('#666f70', s.at(l, head - 0.01, -0.02), s.at(r, head - 0.01, -0.02), s.at(r, head - 0.01, back), s.at(l, head - 0.01, back))
-  s.pane('#7b8586', l, r, foot, head, back - 0.03)
+  const back = -1.05
+  // Behind: floor, sides, ceiling and wall in the shade, and in each bay a pair of windows with their blinds,
+  // set well back. Between the balusters there is only dark: the floor lies over the white roof that runs
+  // on under the center, with a step up to it behind the rail.
+  const floor = roof + 0.02
+  s.pane(dusk, l, r, foot, floor, -0.15)
+  s.t.quad(dusk, s.at(l, foot + 0.01), s.at(r, foot + 0.01), s.at(r, foot + 0.01, -0.15), s.at(l, foot + 0.01, -0.15))
+  for (const z of [floor, head - 0.01]) s.t.quad(dusk, s.at(l, z, -0.15), s.at(r, z, -0.15), s.at(r, z, back - 0.03), s.at(l, z, back - 0.03))
+  for (const m of [l + 0.01, r - 0.01]) s.t.quad(dusk, s.at(m, foot, -0.16), s.at(m, head, -0.16), s.at(m, head, back - 0.03), s.at(m, foot, back - 0.03))
+  s.pane(dusk, l, r, foot, head, back - 0.03)
   for (const k of [0, 1, 2]) {
     const m = 1.18 + 1.4 * k
     s.pane(sash, m - 0.64, m + 0.64, 10.98, 11.95, back)
-    s.pane('#98a3a4', m - 0.64, m + 0.64, 12, 12.18, back)
+    s.pane('#8a95a0', m - 0.64, m + 0.64, 12, 12.18, back)
     for (const q of [-1, 1]) {
       const [a, b] = [m + q * 0.31 - 0.265, m + q * 0.31 + 0.265]
       s.pane(glass, a, b, 11.05, 11.88, back + 0.012)
-      for (let i = 0; i < 6; i++) s.pane('#c3cac8', a + 0.02 + i * 0.086, a + 0.066 + i * 0.086, 11.05, 11.88, back + 0.02)
+      for (let i = 0; i < 6; i++) s.pane('#b9c6d2', a + 0.02 + i * 0.086, a + 0.066 + i * 0.086, 11.05, 11.88, back + 0.02)
     }
   }
   // The lintel, and under it a second step that ends in a block on either side.
@@ -1225,12 +1272,13 @@ function court(t: Tools) {
   flags(t, walks, 0.04, 0.86)
   flags(t, round(patio.x, patio.y, patio.r, 28), 0.034, 0.62)
 
-  // The fountain: eight sides of patterned tile, blue on white, under a brown rim.
+  // The fountain: eight sides of patterned tile, blue on white, between rows of dark tile, under a rim of tan stone.
   const [fx, fy] = [-164.15, 1498.95]
   const basin = round(fx, fy, 1.38, 8, 0.13)
   const navy = '#37313a',
     ivory = '#aea491',
-    rust = '#5d4036'
+    border = '#4b3b3a',
+    rim = '#aa9f8d'
   hoop(t, navy, basin, 0, basin, 0.86)
   basin.forEach((a, i) => {
     const s = new Side(t, a, basin[(i + 1) % 8])
@@ -1244,14 +1292,14 @@ function court(t: Tools) {
         for (let q = 0; q < 12; q++) s.t.quad(i % 2 ? '#7c7d88' : ivory, spoke(0.15, (q * Math.PI) / 6, 0.012), spoke(0.15, ((q + 1) * Math.PI) / 6, 0.012), spoke(0.122, ((q + 1) * Math.PI) / 6, 0.012), spoke(0.122, (q * Math.PI) / 6, 0.012))
         for (let q = 0; q < 8; q++) s.t.quad(q % 2 ? ivory : '#6f7a92', s.at(m, z, 0.014), spoke(0.045, ((q - 0.5) * Math.PI) / 4, 0.014), spoke(0.108, (q * Math.PI) / 4, 0.014), spoke(0.045, ((q + 0.5) * Math.PI) / 4, 0.014))
       }
-    s.block(rust, 0, s.long, 0.02, 0.08, 0.02)
-    s.block(rust, 0, s.long, 0.76, 0.86, 0.02)
+    s.block(border, 0, s.long, 0.02, 0.08, 0.02)
+    s.block(border, 0, s.long, 0.76, 0.86, 0.02)
   })
-  hoop(t, rust, grown(basin, 0.05), 0.84, grown(basin, 0.05), 0.92)
-  hoop(t, rust, grown(basin, 0.05), 0.92, grown(basin, -0.24), 0.92)
+  hoop(t, shaded(rim, -0.1), grown(basin, 0.05), 0.84, grown(basin, 0.05), 0.92)
+  hoop(t, rim, grown(basin, 0.05), 0.92, grown(basin, -0.24), 0.92)
   hoop(t, navy, grown(basin, -0.24), 0.92, grown(basin, -0.24), 0.6)
   level(t, '#4f8f8c', grown(basin, -0.23), 0.78)
-  const tan = '#b89a78'
+  const tan = '#ac9f89'
   const bowls: [z: number, r: number][] = [[0.74, 0.34], [0.96, 0.36], [1.04, 0.2], [1.36, 0.15], [1.46, 0.24], [1.55, 0.62], [1.66, 0.7], [1.68, 0.62], [1.62, 0.2], [1.88, 0.1], [1.98, 0.13], [2.07, 0.36], [2.14, 0.38], [2.15, 0.3], [2.12, 0.08], [2.28, 0.06], [2.38, 0.09], [2.45, 0.02]]
   for (let i = 0; i + 1 < bowls.length; i++) hoop(t, tan, round(fx, fy, bowls[i][1], 14), bowls[i][0], round(fx, fy, bowls[i + 1][1], 14), bowls[i + 1][0])
   level(t, '#6fa3a0', round(fx, fy, 0.6, 14), 1.67)
