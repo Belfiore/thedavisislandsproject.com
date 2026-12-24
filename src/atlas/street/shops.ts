@@ -88,6 +88,10 @@ export type Kit = {
   lamp: (t: Tools, x: number, z: number, paint?: string) => void
   /** Says that lamps hang at places in a frame, for the light they give after dark. */
   glow: (t: Tools, at: V[], size?: number, pool?: { at: V; reach: number }) => void
+  /** The light that falls from windows and lamps on the walk before them: a warm patch round each place, along the wall and out from it. */
+  spill: (t: Tools, at: XY[], reach: number) => void
+  /** A lantern on a wall, which is lit after dark. */
+  lantern: (t: Tools, x: number, z: number, y?: number) => void
 }
 
 export const white = '#f2f2ee'
@@ -386,12 +390,6 @@ export function set(t: Tools, x: number, y: number, { r = 0.4, high = 0.74, top 
     seat(t, x + (r + 0.27) * Math.cos(a), y + (r + 0.27) * Math.sin(a), z, a, chair)
   }
 }
-/** Two short bolts of light over a sign or a door: a lantern on the wall. */
-export function lantern(t: Tools, x: number, z: number, y = 0) {
-  bar(t, dark, x - 0.06, x + 0.06, z - 0.08, z + 0.12, y, 0.05)
-  t.box('#ffe2ad', x, y + 0.13, z - 0.1, 0.13, 0.13, 0.22)
-  t.box(dark, x, y + 0.13, z + 0.12, 0.17, 0.17, 0.05)
-}
 /** Lamps in strings are lit after dark as the windows are, so they are said to be glass. */
 export const lit = (t: Tools) => ((t.part.finish ??= {})[bulb] = 'glass')
 
@@ -406,8 +404,7 @@ export function fence(t: Tools, a: XY, b: XY, high: number, paint: string) {
 }
 
 
-/** Where the lamps of the shops hang, in the scene, with how far each one's glow reaches. Read by whoever lights the street after dark. */
-/** A lamp lit after dark, in the scene: where it hangs, how far its glow reaches round it, and the pool a string of them lays on the ground. */
+/** A lamp lit after dark, in the scene: where it hangs, how far its glow reaches round it, and the pool it lays on the ground. Light that only falls on the ground has no size. */
 export type Lit = { at: V; size: number; pool?: { at: V; reach: number } }
 /** Everything a building is laid out with: frames on each of its walls, and the small things that need more than one of them. */
 export function kit(model: Model, f: Front, look: Look, shop: Shop, body: Seen, lamps: Lit[]): Kit {
@@ -449,6 +446,20 @@ export function kit(model: Model, f: Front, look: Look, shop: Shop, body: Seen, 
     },
     glow(t, at, size = 0.3, pool) {
       at.forEach((p, i) => lamps.push({ at: t.point(...p), size, ...(pool && !i ? { pool: { at: t.point(...pool.at), reach: pool.reach } } : {}) }))
+    },
+    spill(t, at, reach) {
+      // Bright close to the shop and faint far out over the parking: a patch at each place and a wide one round every other
+      // place, a hand over the walk as the pools of the street lamps lie, or the ground would swallow them.
+      at.forEach(([x, y], i) => {
+        for (const far of i % 2 ? [reach] : [reach, reach * 2]) lamps.push({ at: t.point(x, y, 1), size: 0, pool: { at: t.point(x, y, 0.15), reach: far } })
+      })
+    },
+    lantern(t, x, z, y = 0) {
+      bar(t, dark, x - 0.06, x + 0.06, z - 0.08, z + 0.12, y, 0.05)
+      lit(t)
+      t.box(bulb, x, y + 0.13, z - 0.1, 0.13, 0.13, 0.22)
+      t.box(dark, x, y + 0.13, z + 0.12, 0.17, 0.17, 0.05)
+      k.glow(t, [[x, y + 0.2, z]], 0.55)
     },
   }
   return k

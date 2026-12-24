@@ -176,7 +176,7 @@ function triangles(parts: Model) {
       if (kind === 2) {
         const [x, y, z] = c ? [(a[0] + c[0]) / 2, (a[1] + c[1]) / 2, (a[2] + c[2]) / 2] : a
         if (!window || Math.abs(y - window.y) > reach || Math.hypot(x - window.x, z - window.z) > reach) window = { x, y, z, pane: paneOf(part.id, face) }
-        pane = part.vacant ? 255 : window.pane
+        pane = part.vacant ? 255 : part.shop ? Math.ceil(window.pane / 3) : window.pane
       }
       // A plain wall standing on the ground, of a part that asks: where each corner is in its bays and storeys.
       const lit = bays && part.bays && kind === 0 && d ? wallBays(a, b, c, d, part.bays.floor) : undefined

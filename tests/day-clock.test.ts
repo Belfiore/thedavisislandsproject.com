@@ -94,7 +94,7 @@ test('time of day: which windows are lit follows the hour, and each window keeps
   const lamps = (ms: number) => rig(sunAt(ms)).lamps
   const night = (ms: number) => nightOf(ms, lamps(ms))
   // No time of day, or daylight: nothing is lit.
-  const none = { lit: 0, homes: 0, glow: 0, boats: 0 }
+  const none = { lit: 0, shops: 0, homes: 0, glow: 0, boats: 0 }
   assert.deepEqual(nightOf(undefined, 1), none)
   assert.deepEqual(night(at(2026, 12, 19, 12, 30)), none)
   assert.deepEqual(nightOf(at(2026, 12, 19, 21, 0), 0), none)

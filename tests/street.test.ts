@@ -222,8 +222,10 @@ test('lettering always names a research business seen here that year', () => {
     const surveySigns = model.filter((p) => p.name.startsWith('Sign • '))
     assert.equal(surveySigns.length > 0, year === present, 'survey signs in ' + year)
     for (const { ref, text } of letters(model.filter((p) => !surveySigns.includes(p)))) {
-      // Street numbers come from the research address. Little Palm is the one name outside the catalog.
+      // Street numbers come from the research address. Two names are outside the catalog: Little Palm, and the name of the
+      // house on the wall at the corner of the Bay Isle court, which is no business and stands in the photographs of 2006 and 2007.
       if (/^\d+$/.test(text) || (text === 'LITTLEPALMCAFÉ' && year === present)) continue
+      if (ref === 'bld-0005' && year === present && ['BAYISLANDS', 'PLAZA', 'CIRCA1925'].includes(text)) continue
       assert.ok(allowed.has(squash(text)), `${text} in ${year}`)
       const item = record.find((f) => f.building === ref)!.looks.flatMap((l) => l.faces.flatMap((face) => face.items)).find((i) => i.kind === 'sign' && squash(i.text) === squash(text))
       assert.ok(item && item.kind === 'sign' && signed(item.business, ref!, year), `${text} lettered in ${year} without a sighting`)

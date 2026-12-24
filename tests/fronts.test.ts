@@ -68,7 +68,7 @@ test('220 East: its string lights hang under and along the canopy and are lit af
   const { along, out, height } = patioCoverRecord.measured
   for (const [s, o, z] of corners(bulbs)) assert.ok(s > along[0] - 0.3 && s < along[1] + 0.2 && o > out[0] - 0.3 && o < out[1] && z > 1.95 && z < height[1], `a bulb hangs at ${s.toFixed(1)}, ${o.toFixed(1)}, ${z.toFixed(1)}`)
   // Each bulb is told to the lamps, with a pool of light for the patio.
-  const near = shopLamps.filter((l) => Math.abs(street(l.at[0], l.at[2])[1]) < 26 && street(l.at[0], l.at[2])[0] > 88 && street(l.at[0], l.at[2])[0] < 94)
+  const near = shopLamps.filter((l) => l.size && street(l.at[0], l.at[2])[1] < 0 && street(l.at[0], l.at[2])[1] > -26 && street(l.at[0], l.at[2])[0] > 88 && street(l.at[0], l.at[2])[0] < 94)
   assert.equal(near.length, bulbs.length / 6)
   assert.equal(near.filter((l) => l.pool).length, 1)
   // The red and the teal umbrella of the survey stand over tables of the open patio.

@@ -26,6 +26,7 @@ export function walkEdge(s: number, side: -1 | 1) {
 /** How each furniture row is treated: drawn, or left out for a stated reason. */
 export type Placement = { id: string; drawn: boolean; why: string; station?: number; side?: -1 | 1; offset?: number }
 const notes: Record<string, string> = {
+  'fur-6214': 'Drawn with the building whose court it goes round (bay-isle.ts).',
   'fur-6212': 'The City sidewalk centrelines are not drawn. The walk is laid out from the kerb lines the lidar shows.',
   'fur-6231': 'Golf carts are vehicles and are not modelled.',
 }
@@ -81,33 +82,16 @@ export function furniture(model: Model): Placement[] {
     // The benches: each a quarter of the way round, 3 m from the middle.
     for (let k = 0; k < 3; k++)
       for (let i = 0; i < 5; i++) {
-        const at = (n: number): [number, number] => [s + Math.cos(((k + 0.5) * 2 * Math.PI) / 3 + (n - 2.5) * 0.28) * 3, d + Math.sin(((k + 0.5) * 2 * Math.PI) / 3 + (n - 2.5) * 0.28) * 3]
+        const way = [0.79, Math.PI, 4.84][k]
+        const at = (n: number): [number, number] => [s + Math.cos(way + (n - 2.5) * 0.14) * 3.4, d + Math.sin(way + (n - 2.5) * 0.14) * 3.4]
         const [a, b] = [at(i), at(i + 1)]
         const [dx, dy] = [b[0] - a[0], b[1] - a[1]]
         const l = Math.hypot(dx, dy)
-        const [nx, ny] = [(-dy / l) * 0.2, (dx / l) * 0.2]
+        const [nx, ny] = [(-dy / l) * 0.32, (dx / l) * 0.32]
         t.slab('#ddd6c6', [[a[0] - nx, a[1] - ny], [b[0] - nx, b[1] - ny], [b[0] + nx, b[1] + ny], [a[0] + nx, a[1] + ny]], step, step + 0.48)
       }
   }
-  // The courtyard fence: cream piers with caps, black pickets between them, along the front of the recess.
-  const fence = start('fur-6214', 'Courtyard fence', -1, 20.1, 'Black metal pickets between cream stucco piers with caps, across the front of the Bay Isle courtyard recess.', 157.5)
-  if (fence) {
-    const { t, d, from } = fence
-    const [a, b] = [152.2, 162.8]
-    const bays = 3
-    for (let i = 0; i <= bays; i++) {
-      const s = a + ((b - a) * i) / bays
-      t.box(cream, s, d, step, 0.45, 0.45, 1.5)
-      t.box('#f6efdc', s, d, step + 1.5, 0.56, 0.56, 0.09)
-    }
-    for (const z of [0.25, 1.2]) t.box(dark, (a + b) / 2, d, step + z, b - a, 0.035, 0.04)
-    const picket = prototype(model, 'Fence picket • fur-6214')
-    picket.rod(dark, [0, 0, 0], [0, 0, 1], 0.012, 0.012, 4)
-    for (let s = a + 0.35; s < b - 0.3; s += 0.14)
-      if (Math.abs(((s - a) / ((b - a) / bays)) % 1) > 0.07 && Math.abs(((s - a) / ((b - a) / bays)) % 1) < 0.93)
-        picket.part.instances!.push({ at: world(s, d, step + 0.12), scale: [1, 1.22, 1], turn: 0, from })
-  }
-  const box = start('fur-6215', 'Newspaper box', -1, 19.2, 'A red sidewalk box at the Bay Isle frontage.')
+  const box = start('fur-6215', 'Newspaper box', -1, 14.2, 'A red sidewalk box at the Bay Isle frontage.')
   if (box) {
     box.t.box(red, box.s, box.d, step + 0.1, 0.45, 0.42, 1.0)
     box.t.box('#2a2d30', box.s, box.d + 0.215, step + 0.62, 0.34, 0.01, 0.34)

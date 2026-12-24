@@ -1,12 +1,16 @@
 // Every building of East Davis Boulevard as it stands today, one after another: what was measured on it, and what its
 // front and its back are made of. How it is drawn is in shops.ts, where the sources are named too. The numbers of a
 // roof are lidar heights; the heights in a front are meters over the walk before it.
+//
+// After dark: no picture shows the street at night. The strings of lights and the lamps over the names are the survey's. The
+// lamps under the roofs and the light that falls from the windows on the walk are the ordinary ones of such a shop, stronger
+// before a restaurant than before an office. The record has no shop's hours, so none is said to close earlier than another.
 import type { V } from './route'
 import { Tools, dark, chalk } from './parts'
 import { awning, bar, bulb, entry, festoon, glazed, parasol, pierced, plate, roundTable, seat, shadeOf, type Hole } from './elements'
 import { soft } from './today'
 import { type XY } from './masonry'
-import { backDoor, bowed, dumpster, fence, hipped, hood, lantern, lit, louvre, meters, planting, post, roofs, set, shopfront, spout, surround, white, type Kit, type Shop } from './shops'
+import { backDoor, bowed, dumpster, fence, hipped, hood, lit, louvre, meters, planting, post, roofs, set, shopfront, spout, surround, white, type Kit, type Shop } from './shops'
 
 const black = '#222222',
   bronze = '#3b342e',
@@ -49,6 +53,8 @@ shops['bld-0018'] = {
     for (const d of [22.5, 28.3, 34, 39.5]) bowed(side, paint, bronze, d - 0.8, d + 0.8, 0.45, 3.1)
     bar(side, fascia, 19.3, 42.4, 2.75, 3.24, 0, 0.12)
     for (const d of [24.5, 31, 38]) bar(k.end(12.3, 'n'), '#2e3a40', d - 0.6, d + 0.6, 0.95, 2.1, 0, 0.03)
+    k.glow(south, [[20, -0.5, 2.3]], 0.55)
+    k.spill(south, [[20, 1.3]], 2.4)
   },
   back(k) {
     const t = k.rear(42.4)
@@ -104,6 +110,9 @@ shops['bld-0019'] = {
         // The coping of tiles between the low roof and the hall's.
     body.quad(clay, [27.2, 35.85, 4.72], [39.85, 35.85, 4.72], [39.85, 36.15, 4.98], [27.2, 36.15, 4.98])
     body.quad(clay, [27.2, 36.45, 4.74], [39.85, 36.45, 4.74], [39.85, 36.15, 4.98], [27.2, 36.15, 4.98])
+    k.glow(tower, [[24.2, -0.7, 3.3]], 0.9)
+    k.spill(tower, [[24.2, 1.4]], 3.4)
+    k.spill(wing, arches.map((h): XY => [(h.from + h.to) / 2, 1]), 2.4)
     const side = k.end(21.5, 'n')
     for (const d of [39.2, 42.2]) {
       const h: Hole = { from: d - 0.75, to: d + 0.75, base: 0.9, head: 2.9, arch: 0.6 }
@@ -180,6 +189,11 @@ shops['bld-0020'] = {
     k.glow(strings, festoon(strings, [[53.2, 0.16, 5], [56.8, 0.16, 5]], { sag: 0.04, every: 0.5 }))
     const tables = k.wall(20.6, 'Outdoor seating')
     for (const [x, y] of [[50.2, 2.2], [53.4, 2.4], [57.6, 2.4], [60.8, 2.2]]) set(tables, x, y, { r: 0.42, top: timber, chair: '#2f3336', seats: 4, turn: 0.78 })
+    k.spill(cover, [[50.4, 2.6], [54.2, 2.6], [58, 2.6], [61, 2.6]], 3.4)
+    // The two lanterns on the piers of 205 (fronts.ts).
+    const lanterns = k.wall(20.03, 'Lanterns of 205')
+    k.glow(lanterns, [[41.55, 0.95, 2.3], [46.19, 0.95, 2.3]], 0.6)
+    k.spill(lanterns, [[42, 1.8], [46.2, 1.8]], 2.9)
   },
   back(k) {
     const a = k.rear(44.7)
@@ -229,6 +243,8 @@ shops['bld-0021'] = {
     for (const x of [40.1, 41.95, 43.75, 45.55, 47.35]) post(roof, white, x, 2.26, 2.48, 0.2)
     const tables = k.wall(18, 'Outdoor seating')
     for (const [x, s] of [[41.1, 0], [43, 1], [44.8, 0], [46.5, 1]] as const) set(tables, x, 1.35, { r: 0.38, top: '#7d8183', chair: '#2f3336', seats: 2, turn: s ? 0.4 : -0.3 })
+    k.glow(roof, [41.1, 43.75, 46.4].map((x): V => [x, 1.4, 2.65]), 0.75)
+    k.spill(roof, [[41.4, 2], [43.75, 2], [46.1, 2]], 3)
   },
   back(k) {
     const t = k.rear(44)
@@ -277,7 +293,8 @@ shops['bld-0022'] = {
       roof.rod('#34373a', [x, 3.6, 0], [x, 3.6, 2.85], 0.045, 0.045, 6)
       bar(roof, '#34373a', x - 0.04, x + 0.04, 2.75, 2.85, 0, 3.6)
     }
-    for (const x of [68.6, 72.2]) lantern(k.wall(19.9, 'Lamps at the doors'), x - 0.95 * Math.sign(70.4 - x), 1.95)
+    for (const x of [68.6, 72.2]) k.lantern(k.wall(19.9, 'Lamps at the doors'), x - 0.95 * Math.sign(70.4 - x), 1.95)
+    k.spill(roof, [[64.8, 2.6], [68.6, 2.6], [72.2, 2.6], [76, 2.6]], 2.8)
   },
   back(k) {
     // The bays of the back wall step in and out by a meter, with doors under small white hoods where it steps back.
@@ -336,6 +353,7 @@ shops['bld-0023'] = {
     for (let i = 0; i < 5; i++) post(cloth, '#f4f4f2', 47.9 + i * 3.65, 2.3, 2.5, 0.32)
     const lamps = k.wall(18, 'Lamps on the parapet')
     for (const x of [48.3, 51.8, 55.3, 58.9, 62.5]) k.lamp(lamps, x, 4.15)
+    k.spill(lamps, [[49.4, 2.9], [53, 2.9], [57.2, 2.9], [61, 2.9]], 3.2)
     const tables = k.wall(18, 'Outdoor seating')
     for (const [x, y] of [[49.6, 1.25], [53, 1.25], [57.2, 1.25], [60.8, 1.25]]) set(tables, x, y, { r: 0.38, top: '#6f7375', chair: '#2f3336' })
     for (const [x, y] of [[59, 3.4], [54.4, 3.4]]) {
@@ -395,7 +413,10 @@ shops['bld-0024'] = {
     const cloth = k.wall(17.4, 'Red awning')
     awning(cloth, 84.3, 92, 3.02, 2.42, 0.16, { cloths: [red], valance: 0.2, y: 0.02 })
     const under = k.wall(19.3, 'Lamps under the roof')
-    for (const x of [81, 86.7, 90.6]) under.quad('#ffe2ad', [x - 0.15, 1, 3.04], [x + 0.15, 1, 3.04], [x + 0.15, 1.3, 3.04], [x - 0.15, 1.3, 3.04])
+    lit(under)
+    for (const x of [81, 86.7, 90.6]) under.quad(bulb, [x - 0.15, 1, 3.04], [x + 0.15, 1, 3.04], [x + 0.15, 1.3, 3.04], [x - 0.15, 1.3, 3.04])
+    k.glow(under, [81, 86.7, 90.6].map((x): V => [x, 1.15, 2.95]), 0.85)
+    k.spill(under, [[81, 2], [86.4, 2], [90.4, 2]], 3.3)
   },
   back(k) {
     const t = k.rear(43)
@@ -454,6 +475,7 @@ shops['bld-0025'] = {
     bar(cloth, steel, 65.45, 74.45, foot - 0.03, foot, y - 0.05, 0.03)
     const lamps = k.wall(26.9, 'Lamps on the edge of the roof')
     for (const x of [79.1, 80.8, 83.2, 85.1, 86.5, 92.3]) k.lamp(lamps, x, top - 0.02)
+    k.spill(lamps, [[65, 1.6], [69, 1.6], [73, 1.6], [79.5, 1.6], [84.2, 1.6]], 3.2)
     patio220(k)
   },
   back(k) {
@@ -513,7 +535,7 @@ function patio220(k: Kit) {
   // The lights: along the open side and the street edge, and back and forth under the cloth.
   const strings = at('String lights')
   lit(strings)
-  k.glow(strings, festoon(strings, seams.map((d): V => [s0 - 0.05, o(d) + (d < 16 ? 0.02 : 0), 2.44]), { sag: 0.2, every: 0.5, bulb }), 0.3, { at: [88.6, o(20.6), 0.5], reach: 7 })
+  k.glow(strings, festoon(strings, seams.map((d): V => [s0 - 0.05, o(d) + (d < 16 ? 0.02 : 0), 2.44]), { sag: 0.2, every: 0.5, bulb }), 0.3, { at: [88.6, o(20.6), 0.15], reach: 7 })
   k.glow(strings, festoon(strings, [[s0, o(15.55), 2.42], [91.4, o(15.55), 2.62], [s1, o(15.55), 2.8]], { sag: 0.12, every: 0.5, bulb }))
   k.glow(strings, festoon(strings, [[s0, o(18), 2.5], [s1, o(19.2), 2.85], [s0, o(20.4), 2.5], [s1, o(21.6), 2.85], [s0, o(22.8), 2.5], [s1, o(24), 2.85], [s0, o(25.1), 2.5]], { sag: 0.14, every: 0.6, bulb }))
   // The furniture, each piece where the aerial has it. The aerial shows the round tops; the chairs are read as dark.

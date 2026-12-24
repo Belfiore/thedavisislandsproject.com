@@ -136,14 +136,53 @@ test('the cover over the pumps before 311 is an open tray on four columns, under
 
 test('the lamps of the shops are lit where they hang, today only', () => {
   built(present)
-  assert.ok(shopLamps.length >= 60, `${shopLamps.length} lamps`)
-  for (const lamp of shopLamps) {
+  // What only falls on the walk has no size: it is a pool on the ground and no lamp.
+  const hung = shopLamps.filter((lamp) => lamp.size)
+  assert.ok(hung.length >= 60, `${hung.length} lamps`)
+  for (const lamp of hung) {
     const [s, d] = street(lamp.at[0], lamp.at[2])
     assert.ok(lamp.at[1] > 0.76 + 1.8 && lamp.at[1] < 0.76 + 7 && lamp.size > 0.1 && lamp.size < 1, `a lamp at ${s.toFixed(1)}, ${d.toFixed(1)} hangs at ${lamp.at[1].toFixed(2)}`)
   }
   const before = shopLamps.length
   built(present)
   assert.equal(shopLamps.length, before, 'the lamps are counted twice when the street is built again')
+})
+
+test('after dark light falls on the walk before every building of the boulevard, and lies on the ground', () => {
+  built(present)
+  const pools = shopLamps.flatMap((lamp) => (lamp.pool ? [{ ...lamp.pool, on: street(lamp.pool.at[0], lamp.pool.at[2]) }] : []))
+  for (const { at, reach, on } of pools) {
+    assert.ok(Math.abs(at[1] - 0.76 - 0.31) < 0.25, `a pool at ${on.map((n) => n.toFixed(1))} lies at ${at[1].toFixed(2)}`)
+    assert.ok(reach > 1 && reach <= 8, `a pool reaches ${reach} m`)
+  }
+  for (const f of record) {
+    const { masses } = shops[f.building]
+    const [s0, s1] = [Math.min(...masses.map((m) => m.s[0])), Math.max(...masses.map((m) => m.s[1]))]
+    assert.ok(pools.some(({ on: [s, d] }) => Math.sign(d) === f.side && s > s0 - 1 && s < s1 + 1), f.building + ' has no light before it')
+  }
+  // The string along the roof of the arcade, which the survey names, is lit from end to end.
+  const string = shopLamps.filter(({ at, size }) => size && Math.abs(street(at[0], at[2])[1] - 15.36) < 0.02)
+  assert.ok(string.length >= 50)
+})
+
+test('the court of Bay Isle has its ring of pavers, its low walls and its railings, and no red cloth over it', () => {
+  const court = now.filter((p) => p.ref === 'bld-0005')
+  const on = (name: string) => court.filter((p) => p.name === name).flatMap((p) => p.faces.flatMap((f) => points(f).map((c) => ({ paint: f[0], up: c[1] - 0.92, on: street(c[0], c[2]) }))))
+  // Gray paving, and brown pavers no farther from the fountain than the three ways out go.
+  const paving = on('Court')
+  assert.equal(new Set(paving.map((p) => p.paint)).size, 2)
+  for (const { paint, on: [s, d], up } of paving) {
+    assert.ok(up < 0.1 && s >= 145.9 && s <= 160.1 && d <= -16.9 && d >= -31.6, `the paving reaches ${s.toFixed(1)}, ${d.toFixed(1)}`)
+    if (paint === '#8a6a59') assert.ok(Math.hypot(s - 153.9, d + 23.45) < 8.7)
+  }
+  // The lidar of January 2025 has open ground between the wings and the fence: nothing hangs there, whatever stood there before.
+  const over = court.filter((p) => !/walls$|elevation|cornice|corner|awning|Lamps|Roof|units|Hedge/.test(p.name)).flatMap((p) => p.faces.flatMap((f) => points(f).map((c) => ({ up: c[1] - 0.92, on: street(c[0], c[2]) }))))
+  assert.ok(!over.some(({ up, on: [s, d] }) => up > 2 && s > 146.5 && s < 160 && d > -31 && d < -17), 'something hangs over the court')
+  // Eleven piers a hand under a meter, on the lines the lidar has them, and the name on the wall at the corner as the photograph has it.
+  const tops = on('Railings of the court').filter((p) => p.up > 0.95)
+  assert.ok(tops.length && tops.every(({ up, on: [s, d] }) => up < 1 && (Math.abs(d + 15.6) < 0.4 || Math.abs(s - 161.7) < 0.4)))
+  const words = court.filter((p) => p.name === 'Sign wall of the court').flatMap((p) => p.signs.map((s) => s.text))
+  assert.deepEqual(words, ['238', 'BAY ISLANDS', 'PLAZA', 'CIRCA 1925'])
 })
 
 test('nothing of today’s shops reaches an earlier year', () => {

@@ -352,6 +352,7 @@ function measuredToday(model: Model, f: Front, look: Look, shell: Seen, shop: Sh
       draw(along(model, f, face.wall, 'Street elevation', true), hang ? ({ ...item, ...hang } as Item) : item, c)
     }
   })
+  for (const part of model.slice(mark)) part.shop = true
   // A frame that nothing was drawn in is no part of the building. A sign left plain keeps its part, which says why.
   for (let i = model.length - 1; i >= mark; i--) if (!model[i].faces.length && !model[i].signs.length && !model[i].name.startsWith('Sign • ')) model.splice(i, 1)
 }

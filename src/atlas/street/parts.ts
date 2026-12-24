@@ -54,6 +54,8 @@ export type Part = {
    * it. Scene dressing for a building whose windows are not modelled. The exchange ignores it.
    */
   bays?: { floor: number }
+  /** A shop of today: its windows are lit first, and after closing three times the share of the others stays lit. */
+  shop?: true
   /** Nobody is in yet: its windows stay dark at night. */
   vacant?: true
   /**

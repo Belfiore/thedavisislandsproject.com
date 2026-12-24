@@ -1,5 +1,6 @@
 // The southern half of East Davis Boulevard as it stands today, from the long arcade to the lawn at 340. The numbers of a
 // roof are lidar heights; the heights in a front are meters over the walk before it. How it is drawn is in shops.ts.
+import type { V } from './route'
 import { Tools, dark, chalk } from './parts'
 import { Seen, awning, bar, bulb, entry, festoon, glazed, parasol, pierced, plate, shadeOf, vault, type Hole } from './elements'
 import { bays } from './looks'
@@ -11,7 +12,10 @@ const black = '#222222',
   silver = '#d5d7d3',
   steel = '#b3b6b1',
   slate = soft('#5A6270'),
-  navy = soft('#2B3442'),
+  // The tiles of the arcade: the aerial of winter 2022/23 has the slope a weathered gray in full sun, #86837c at its north end
+  // and #686866 at its south end. The survey's dark navy of December 2025 is an estimate from the street which its own note
+  // says light and compression shift, so the slope takes the measured gray, a shade darker for what the survey saw.
+  slope = '#72716c',
   timber = '#8a6a4a'
 
 export const south: Record<string, Shop> = {}
@@ -56,13 +60,13 @@ south['bld-0026'] = {
     shopfront(t, paint, a, b, 2.95, list.map((u, i) => ({ from: at(u.from) + 0.1, to: at(u.to) - 0.1, door: i % 2 ? ('from' as const) : ('to' as const), trim: black, head: 2.45, transom: 2.1, panes: u.to - u.from > 6 ? 4 : u.to - u.from > 4.4 ? 2 : 1 })), { deep: 0.14 })
     // The roof: a board along the eave, a slope of dark stone-coated tiles, and the upright back of it over the flat roofs.
     const body = k.body
-    ;(body.part.finish ??= {})[navy] = 'flat-tile'
+    ;(body.part.finish ??= {})[slope] = 'flat-tile'
     const [eave, foot] = [3.3, 2.58]
     const over = 15.4
     for (const [u, v, ridge] of [[93.3, 124.4, 4.9], [124.4, 160.9, 5.3]] as const) {
-      body.quad(navy, [u, over, eave], [v, over, eave], [v, 19.95, ridge], [u, 19.95, ridge])
+      body.quad(slope, [u, over, eave], [v, over, eave], [v, 19.95, ridge], [u, 19.95, ridge])
       body.quad(white, [u, 19.95, 3.4], [v, 19.95, 3.4], [v, 19.95, ridge], [u, 19.95, ridge])
-      body.quad(navy, [u, 19.8, ridge], [v, 19.8, ridge], [v, 20.1, ridge + 0.03], [u, 20.1, ridge + 0.03])
+      body.quad(slope, [u, 19.8, ridge], [v, 19.8, ridge], [v, 20.1, ridge + 0.03], [u, 20.1, ridge + 0.03])
       for (const s of [u, v]) body.quad(paint, [s, over, eave - 0.02], [s, 19.95, ridge], [s, 19.95, eave - 0.02])
     }
     const edge = k.wall(over, 'Eave of the arcade')
@@ -74,13 +78,16 @@ south['bld-0026'] = {
       post(edge, paint, s, -0.24, foot + 0.1, 0.48)
       bar(edge, '#e2e1da', s - 0.28, s + 0.28, 0, 0.16, 0.0, 0.04)
     }
-    // A ceiling lamp before each shop.
+    // A ceiling lamp before each shop, and between the piers the light of its window on the walk.
     lit(edge)
     for (const u of list) {
       const s = at((u.from + u.to) / 2)
       edge.quad(bulb, [s - 0.16, -0.85, foot + 0.2], [s + 0.16, -0.85, foot + 0.2], [s + 0.16, -1.15, foot + 0.23], [s - 0.16, -1.15, foot + 0.23])
-      k.glow(edge, [[s, -1, foot + 0.1]], 0.6)
+      k.glow(edge, [[s, -1, foot + 0.1]], 0.85)
     }
+    k.spill(edge, list.map((u): XY => [at((u.from + u.to) / 2), 0.6]), 3.6)
+    // The string of lights along the edge of the roof, which the survey saw in December 2025. Its bulbs are drawn in furniture.ts.
+    k.glow(edge, Array.from({ length: 55 }, (_, i): V => [95.8 + i * 1.2, 0.04, 2.55]), 0.6)
     const tables = k.wall(17.3, 'Outdoor seating')
     for (const s of [100, 101.9, 144.6, 146.2]) set(tables, s, 3.6, { r: 0.38, top: '#8b8f92', chair: '#2f3336' })
   },
@@ -155,6 +162,8 @@ south['bld-0027'] = {
     const cloth = k.wall(17.8, 'Navy awning')
     vault(cloth, 96.9, 98.45, 2.12, 0.62, 2.35, door, { skirt: 0.2, front: shadeOf(door, 0.05) })
     for (const x of [96.96, 98.39]) cloth.rod(steel, [x, 2.32, 0], [x, 2.32, 2.05], 0.028, 0.028, 6)
+    k.glow(cloth, [[97.65, 1.3, 2.2]], 0.5)
+    k.spill(cloth, [[97.65, 2]], 2.4)
     const side = k.end(93.2, 'n')
     for (const o of [24, 32]) {
       const h: Hole = { from: o - 0.55, to: o + 0.55, base: 4.75, head: 5.55 }
@@ -222,6 +231,8 @@ south['bld-0028'] = {
       for (const x of [a, b]) roof.quad(slate, [x, 0.1, 3.4], [x, 1.5, 3.4], [x, 1.5, 5.1], [x, 0.1, 5.1])
       bar(roof, trim, a - 0.05, b + 0.05, 5, 5.12, 1.5, 0.05)
     }
+    k.glow(roof, [102.9, 105.8, 108.6, 111.4, 114].map((x): V => [x, 1, 2.5]), 0.7)
+    k.spill(roof, [[103.4, 2], [108.6, 2], [113.4, 2]], 3.2)
     // Seven braces behind it, down to pitch pockets on the roof.
     const braces = k.body.group('Braces behind the front')
     for (const s of [104.8, 106.4, 108, 109.8, 111.4, 113.1, 115]) {
@@ -276,6 +287,8 @@ south['bld-0029'] = {
     for (const x of [116.2, 130.3]) roof.quad(paint, [x, 1.6, 2.72], [x, 0, 3.9], [x, 0, 2.72])
     bar(roof, trim, 116.2, 130.3, 2.58, 2.74, 1.56, 0.05)
     roof.quad('#e4e4de', [116.2, 1.58, 2.62], [130.3, 1.58, 2.62], [130.3, 0, 2.8], [116.2, 0, 2.8])
+    k.glow(roof, [118.1, 121.5, 125.8, 129.3].map((x): V => [x, 0.9, 2.55]), 0.8)
+    k.spill(roof, [[118.4, 2.2], [122, 2.2], [125.8, 2.2], [129, 2.2]], 3.3)
     const cloth = k.wall(17.8, 'Charcoal awnings')
     for (const h of upper) awning(cloth, h.from - 0.3, h.to + 0.3, 6.05, 5.52, 0.75, { cloths: ['#2e2e2e'], valance: 0.2 })
     // The square board with the round badge on it.
@@ -384,6 +397,7 @@ south['bld-0030'] = {
     body.quad(paint, [206.8, 33.4, 5.4], [219.7, 33.4, 5.4], [mid, 33.4, ridge - 0.05])
     const lamps = k.wall(28.7, 'Lamps on the gable')
     for (const x of [211.3, 215.1]) k.lamp(lamps, x, 6.05)
+    k.spill(lamps, [[208.3, 1.6], [213.2, 2], [218, 1.6]], 3.4)
     const side = k.end(201.6, 'n')
     for (const o of [33, 37, 41]) glazed(side, { from: o - 0.6, to: o + 0.6, base: 1, head: 2.6 }, 0.02, { trim: chalk, panes: 2 })
   },
@@ -459,6 +473,10 @@ south['bld-0031'] = {
       roof.quad('#e7e4d6', [a, 0, lo - 0.18], [b, 0, lo - 0.18], [b, out, lo - 0.18], [a, out, lo - 0.18])
       const n = Math.round((b - a) / 4.4)
       for (let i = 0; i <= n; i++) post(roof, paint, a + 0.2 + ((b - a - 0.4) * i) / n, out - 0.2, lo - 0.18, 0.34)
+      // A lamp in the ceiling between each two posts, and its light on the walk.
+      const between = Array.from({ length: n }, (_, i) => a + 0.2 + ((b - a - 0.4) * (i + 0.5)) / n)
+      k.glow(roof, between.map((x): V => [x, 0.9, lo - 0.3]), 0.85)
+      k.spill(roof, between.map((x): XY => [x, 1.9]), 3.4)
     }
     // 304 A: the blue cloth over its door, and the pale cover over its patio.
     const cover = k.wall(19.4, 'Patio cover')
@@ -468,8 +486,11 @@ south['bld-0031'] = {
     const strings = k.wall(19.4, 'String lights')
     lit(strings)
     k.glow(strings, festoon(strings, [[224.5, 4.2, 2.8], [226.8, 4.2, 2.8], [229.1, 4.2, 2.8]], { sag: 0.12 }))
+    k.spill(strings, [[226.8, 3]], 3.6)
     // The green front round the corner, under a cover of pale ribbed sheets on posts.
     const side = k.wall(24, 'Side front')
+    k.glow(side, [[258, -2, 2.5], [261, -4.5, 2.5], [258, -7, 2.5]], 0.8)
+    k.spill(side, [[259.6, 1.4], [259.6, -4.5]], 4)
     shopfront(side, green, 256.3, 262.4, 2.6, [{ from: 256.6, to: 259.4, trim: green, panes: 2 }, { from: 259.4, to: 262.2, trim: green, panes: 2 }])
     const lean = k.body.group('Cover at the side')
     ;(lean.part.finish ??= {})['#b9cbb8'] = 'metal-seam'
@@ -542,8 +563,9 @@ south['bld-0032'] = {
     for (const x of [234.6, 238.8, 243]) {
       band.box(dark, x, 0.16, 3.3, 0.4, 0.3, 0.06)
       band.quad(bulb, [x - 0.16, 0.05, 3.29], [x + 0.16, 0.05, 3.29], [x + 0.16, 0.28, 3.29], [x - 0.16, 0.28, 3.29])
-      k.glow(band, [[x, 0.16, 3.2]], 0.7)
+      k.glow(band, [[x, 0.16, 3.2]], 0.8)
     }
+    k.spill(band, [[230.6, 1.4], [234.8, 1.6], [238.8, 1.6], [242.8, 1.6]], 3.6)
     forecourt(k)
   },
   back(k) {
@@ -683,6 +705,8 @@ south['bld-0033'] = {
       body.quad(white, [...low[i], c - 0.14], [...low[j], c - 0.14], [...low[j], c], [...low[i], c])
       body.quad('#e4ddca', [...low[i], c - 0.12], [...low[j], c - 0.12], [...high[j], c - 0.12], [...high[i], c - 0.12])
     }
+    k.glow(tower, [[289.65, -0.6, 3.2]], 0.8)
+    k.spill(tower, [[289.65, 1.4]], 3)
     const guard = k.body.group('Yellow hoops')
     for (const [s, o] of [[268.4, 25.4], [268.4, 27], [273, 25.4], [273, 27]]) {
       guard.rod('#d9b02f', [s, o, 0], [s, o, 1], 0.06, 0.06, 7)
@@ -718,6 +742,10 @@ south['bld-0034'] = {
     const t = k.wall(26.6, 'North wing')
     bar(t, '#8e938f', 302.2, 305.4, 0, 2.2, 0, 0.03)
     for (let z = 0.3; z < 2.1; z += 0.3) bar(t, '#6f7471', 302.25, 305.35, z, z + 0.025, 0.03, 0.01)
+    // The row of bulbs along the edge of the cover over the patio (fronts.ts), and the light under it.
+    const cover = k.wall(26.1, 'Lamps of the patio cover')
+    k.glow(cover, Array.from({ length: 13 }, (_, i): V => [320.48 + i * 0.51, 6.85, 3.35]), 0.35)
+    k.spill(cover, [[323.5, 5.6]], 3.4)
   },
   back(k) {
     const t = k.rear(35.4)

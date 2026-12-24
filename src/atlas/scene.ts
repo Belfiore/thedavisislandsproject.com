@@ -544,6 +544,7 @@ export function start(
    * All of it is worked out from the instant alone, so the same time gives the same picture,
    * forward or back. With no time of day the sun is the fixed one and nothing is lit.
    */
+  let openShops = 0
   function shine(at: number) {
     const second = timed ? Math.floor(at / 1000) : -1
     if (second === litFor) return
@@ -552,6 +553,7 @@ export function start(
     leavesNight.value = timed ? light.map.lamps : 0
     const night = nightOf(timed ? at : undefined, light.map.lamps)
     surfaces.atlasLit.value = night.lit
+    openShops = night.shops
     surfaces.atlasGlow.value = night.glow
     surfaces.atlasHomes.value = night.homes
     harbour?.lights?.(night.boats)
@@ -771,7 +773,7 @@ export function start(
     if (festive && !shopGlow) scene.add((shopGlow = lampGlow(shopLamps.map(({ at, size, pool }, i) => ({ id: `shop-${i}`, form: 'lantern', head: at, pool: pool?.at ?? at, reach: pool?.reach ?? 0, size })))).mesh)
     if (shopGlow) {
       shopGlow.mesh.visible = festive
-      if (festive) shopGlow.glow(light.map.lamps)
+      if (festive) shopGlow.glow(light.map.lamps * (0.35 + 0.65 * openShops))
     }
     // And the City's lamps along every other street, once those are known.
     const beyond = !!lines && surveyed(view.year) && light.map.lamps > 0.01
