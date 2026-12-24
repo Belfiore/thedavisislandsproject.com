@@ -23,11 +23,11 @@ export type Instance = {
   turn: number
   from: Provenance
   /**
-   * A broadleaf tree's crown radius and height in metres, as placed. The web map draws such a
-   * tree as the island's one oak (flora.ts) at these sizes, in place of the prototype's own
-   * faces, which the exchange still receives.
+   * A tree's crown radius and height in metres, as placed. The web map draws it as the island's
+   * trees are drawn (flora.ts) at these sizes, an oak unless `kind` names a palm, in place of the
+   * prototype's own faces, which the exchange still receives.
    */
-  plant?: { radius: number; height: number }
+  plant?: { radius: number; height: number; kind?: 'sabal' | 'date' }
 }
 // `ref` is the research building. `ghost` marks a mass whose form is unknown for the year drawn.
 // A part with `instances` is a prototype: its faces are local, and each instance places a copy.

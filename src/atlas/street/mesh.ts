@@ -339,14 +339,18 @@ function layer(parts: Model, today = false) {
   mesh.castShadow = mesh.receiveShadow = true
   const signs = parts.flatMap((p) => p.signs)
   if (signs.length) mesh.add(lettering(signs))
-  // A surveyed broadleaf tree is drawn as the island's one oak, at the survey's place, crown and
+  // A surveyed tree is drawn as the island's oak or palm of its kind, at the survey's place, crown and
   // height: the street's trees and the trees beside them are then one kind of tree, drawn one way.
   const oaks: (Plant & { y: number })[] = []
   for (const p of parts) {
     if (!p.instances?.length) continue
     const rest = p.instances.filter((i) => !i.plant)
     for (const i of p.instances)
-      if (i.plant) oaks.push({ kind: 'oak', x: i.at[0], z: i.at[2], y: i.at[1], size: i.plant.radius, tall: i.plant.height, exact: true, turn: i.turn, tone: chance(Math.round(i.at[0] * 10), Math.round(i.at[2] * 10), 7) })
+      if (i.plant) {
+        const at = { x: i.at[0], z: i.at[2], y: i.at[1], turn: i.turn, tone: chance(Math.round(i.at[0] * 10), Math.round(i.at[2] * 10), 7) }
+        const { kind, radius, height } = i.plant
+        oaks.push(kind ? { ...at, kind, size: height, spread: radius } : { ...at, kind: 'oak', size: radius, tall: height, exact: true })
+      }
     if (rest.length) mesh.add(copies({ ...p, instances: rest }))
   }
   if (oaks.length) {

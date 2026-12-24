@@ -53,6 +53,8 @@ test('every other surveyed palm is still the cabbage palm, and no broadleaf tree
   promenade(model, present)
   const palms = model.filter((p) => p.instances && /^Palm/.test(p.name))
   const sources = new Map(palms.flatMap((p) => p.instances!.map((i) => [i.from.source, p.name] as const)))
+  // On the map each takes the form of the island's own palm of its kind, at its own height.
+  for (const { name, instances } of palms) for (const { plant } of instances!) assert.ok(plant && plant.height > 5 && plant.kind === (name === 'Palm' ? 'sabal' : 'date'), name)
   for (const p of planted()) {
     if (!p.drawn) continue
     if (p.tree.kind !== 'palm') assert.ok(!sources.has(p.tree.id), p.tree.id)

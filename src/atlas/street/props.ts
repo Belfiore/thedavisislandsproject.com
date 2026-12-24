@@ -298,7 +298,7 @@ export function planting(model: Model) {
       date.part.faces.length = 0
       const k = p.crown / 2 / reach
       datePalm(date, p.height, p.crown / 2, dateTrunk.drawn / 2 / k)
-      date.part.instances!.push({ at: world(p.station, p.offset, 0.15), scale: [k, p.height / top, k], turn: ((hash(p.tree.id) % 360) * Math.PI) / 180, from: treeSource(p) })
+      date.part.instances!.push({ at: world(p.station, p.offset, 0.15), scale: [k, p.height / top, k], turn: ((hash(p.tree.id) % 360) * Math.PI) / 180, from: treeSource(p), plant: { radius: p.crown / 2, height: p.height, kind: 'date' } })
       continue
     }
     const kind = p.tree.kind === 'palm' ? 'palm' : p.crown >= 7 ? 'large' : 'small'
@@ -311,7 +311,7 @@ export function planting(model: Model) {
       scale: [k, p.height / size[kind].top, k],
       turn: ((hash(p.tree.id) % 360) * Math.PI) / 180,
       from: treeSource(p),
-      ...(kind === 'palm' ? {} : { plant: { radius: crown / 2, height: p.height } }),
+      plant: { radius: crown / 2, height: p.height, ...(kind === 'palm' ? { kind: 'sabal' as const } : {}) },
     }
     proto.part.instances!.push(instance)
   }
