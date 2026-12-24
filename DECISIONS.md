@@ -1584,3 +1584,16 @@ wings and courts whose roof no source shows.
   that faces north is now up to 18% darker, as the photograph has it by a wider margin (0.56 of a roof's mean, here 0.73). It is light, not
   the roof's color, and the color on record is the mean of the slopes.
 - **Ten roofs near the two finished places are set right by hand** (`data/scene/roofs-by-hand-2026.json`), each with the reason.
+
+## Weather and leaves are drawn at the size a photograph shows them (2026-12-24)
+
+Two reviewers who had not seen the work before put the same two things first: leaves the size of a door, and surfaces with nothing on them.
+
+- **A stain is by chance, how strong it is was measured.** On the aerial one roof, road, drive or lawn goes 2 to 12 levels of 255 from one
+  place to the next. Today's surfaces now do the same (`worn`, `src/atlas/surface.ts`): streaks down a roof, a trowel's mottle on a wall, soft
+  blotches on paving. Where each one lies is scene dressing, like the grain under it, and no record says so. The mean stays the color on record.
+- **A crown's grain is a hand or two wide.** The leaf sheet has 150 small tufts to a bough where it had 30 large ones, and the masses inside a
+  crown carry the same pattern, so none shows as a bare ball.
+- **A pool can be dark.** The sky mirrored in the water was strong enough that no pool could be darker than a medium blue. It is a third of that now.
+  The water's own tone is set so that with the sky in it the pool has the color read from the photograph, fitted to 13 pools drawn and measured.
+- **Mowing stripes were left out.** The photograph shows them on a few lawns and not on others, and nothing says which have them today.
