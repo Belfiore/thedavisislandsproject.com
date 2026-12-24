@@ -102,6 +102,9 @@ export function rig(sun: Sun, stage: Stage = 'map'): Rig {
   // Direct light holds through the computed sunset (the sun 0.833° below the horizon) and is
   // gone by four degrees down, so dusk still has a warm sun and a shadow, and civil night does not.
   const direct = smooth(-3.6, 11, e)
+  // The hour before sunset is the warmest of the day: the sun lies along the streets and strikes the walls and the
+  // sides of the trees full on. Today's island is drawn so; it was flat and gray for the half hour before the lamps came on.
+  const gold = stage === 'today' ? smooth(-3.6, 1.5, e) * (1 - smooth(5, 20, e)) : 0
   // Day colours stay through sunset, so land and water keep the atlas teal and ivory rather than
   // falling toward night while the sun is still on the horizon.
   const day = smooth(-6.5, 3.2, e)
@@ -117,11 +120,11 @@ export function rig(sun: Sun, stage: Stage = 'map'): Rig {
   const haze = blend(air.horizon, linear(noon.haze), atlas)
   const backdrop = blend(stage === 'walk' ? blend(air.zenith, air.horizon, 0.55) : air.horizon, linear(noon.backdrop), atlas)
   // The water takes the day's light as a whole, warmed a little by a low sun; the sky in it is the haze's.
-  const wash = blend(blend(linear(nightlight.water), white, day), scaled(sunColour, 1.08), warm * 0.35)
+  const wash = blend(blend(linear(nightlight.water), white, stage === 'today' ? smooth(-6.5, 8, e) : day), scaled(sunColour, 1.08), warm * 0.35)
   const glow = direct > 0 ? scaled(times(sea.glint, [1, mix(sunColour[1] / linear(noon.sun)[1], 1, high), mix(sunColour[2] / linear(noon.sun)[2], 1, high)]), direct) : ([0, 0, 0] as RGB)
   return {
     toward: sunVector({ azimuth: sun.azimuth, elevation: Math.max(e, lowestLight) }),
-    sun: { colour: sunColour, strength: noon.direct * direct },
+    sun: { colour: sunColour, strength: noon.direct * direct * (1 + 1.7 * gold) },
     sky: { colour: skyColour, ground: scaled(blend(linear(night.ground), linear(noon.ground), day), 'bounce' in noon ? mix(1, noon.bounce, day * smooth(4, 30, e)) : 1), strength: mix(night.ambient, mix(low.ambient, noon.ambient, smooth(4, 30, e)), day) },
     haze,
     reach: 1 - 0.22 * air.low,
@@ -136,7 +139,8 @@ export function rig(sun: Sun, stage: Stage = 'map'): Rig {
       foam: times(sea.foam, wash),
     },
     exposure: 1,
-    lamps: 1 - smooth(-5, 0.5, e),
+    // Rooms are lit before the street is dark, so today's windows start to show while the sun is still up.
+    lamps: 1 - smooth(-5, stage === 'today' ? 3 : 0.5, e),
     casts: direct > 0.02,
     blur: noon.blur * (1 + 1.6 * (1 - smooth(6, 30, e))),
     unlit: blend(linear(nightlight.unlit), white, day),
