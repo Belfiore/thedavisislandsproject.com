@@ -17,7 +17,7 @@ import { garages, hangars, mainComplex, wings as mappedWings } from '../../conte
 import { local, type Building } from '../geo'
 import { atPool } from '../pool'
 import { Tools, type Face, type Model, type Provenance } from './parts'
-import { edges, enclosure, overhangs, pitchedFrom, planes, profile, raise, type Pergola, type Plane, type Unit, above, heightAt } from './roof'
+import { asRead, edges, enclosure, overhangs, pitchedFrom, planes, profile, raise, type Pergola, type Plane, type Unit, above, heightAt } from './roof'
 import { pergola, unit } from './rooftop'
 import { drawn } from './models'
 import { furnishBlock } from './blocks'
@@ -58,6 +58,19 @@ export function crownOf(b: SceneBuilding) {
     shapes.set(b, made)
   }
   return made.faces.length ? made : undefined
+}
+const leans = new WeakMap<SceneBuilding, boolean>()
+/**
+ * Whether any plane of a building's roof is pitched. The map asks it of every building before its first picture, to
+ * choose their colours, so it is read off the record and does not wait for the roof to be put together.
+ */
+export function pitchedRoof(b: SceneBuilding) {
+  let is = leans.get(b)
+  if (is === undefined) {
+    const read = b.shape?.f.length ? asRead(b.shape, b.ring[0]) : []
+    leans.set(b, (is = read.length ? read.some((f) => f.sloped) : b.roof.type === 'hip' || b.roof.type === 'gable'))
+  }
+  return is
 }
 
 const area = (ring: XY[]) => ring.reduce((n, [x, y], i) => n + x * ring[(i + 1) % ring.length][1] - ring[(i + 1) % ring.length][0] * y, 0) / 2
@@ -801,7 +814,7 @@ export function dress(b: SceneBuilding): Tones {
   if (!own) return clear(b, rest)
   const [roof, roof2] = [own.roof, own.roof2].map((color, i) => color && (([own.cover, own.cover2][i] === 'metal-seam') ? unmirrored(sunlit(color)) : sunlit(color)))
   // A roof read as pitched that turns out to have no slope is one thing, and has that one colour.
-  const pitched = crownOf(b)?.faces.some((f) => f.pitch >= pitchedFrom) ?? (b.roof.type === 'hip' || b.roof.type === 'gable')
+  const pitched = pitchedRoof(b)
   return clear(b, {
     // Brick is laid in a darker pattern of courses, which takes back what the curve gives it.
     wall: (own.wall && own.made === 'brick' ? (own.guess?.includes('wall') && !own.shot ? brick(own.wall) : sunlit(own.wall)) : own.wall && own.shot ? aired(own.wall) : own.wall) ?? rest.wall,
@@ -888,7 +901,7 @@ export const guessed = (b: SceneBuilding) => !(b.look?.wall && (b.look.shot || !
  */
 function clear(b: SceneBuilding, tones: Tones): Tones {
   if (!guessed(b)) return tones
-  const pitched = crownOf(b)?.faces.some((f) => f.sloped) ?? (b.roof.type === 'hip' || b.roof.type === 'gable')
+  const pitched = pitchedRoof(b)
   // The homes of a row have one paint, so it is held against the roofs of them all.
   const row = b.look?.row?.roofs?.length ? b.look.row.roofs.map(sunlit) : undefined
   const roofs = row ?? [pitched ? tones.slope : tones.deck]

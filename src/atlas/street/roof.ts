@@ -324,8 +324,27 @@ function settled(faces: Plane[]): Plane[] {
 
 /** The planes and units of a compiled roof, in street metres. Its figures are centimetres from the outline's first corner. */
 export function planes(shape: RoofShape, corner: Point): { faces: Plane[]; units: Unit[]; bars: Pergola[] } {
+  const place = placed(corner)
+  const laid = settled(asRead(shape, corner))
+  for (const f of laid) if (!f.sloped) laps(f, laid)
+  const units = (shape.u ?? []).map(([x, z, long, wide, turn, base, top, kind]): Unit => {
+    const [ux, uz] = [Math.sin((turn * Math.PI) / 180), -Math.cos((turn * Math.PI) / 180)]
+    const at = (u: number, v: number) => place(x + ux * u - uz * v, z + uz * u + ux * v)
+    const [l, w] = [long / 2, wide / 2]
+    const ring = [at(-l, -w), at(l, -w), at(l, w), at(-l, w)]
+    const twice = ring.reduce((n, [a, b], i) => n + a * ring[(i + 1) % 4][1] - ring[(i + 1) % 4][0] * b, 0)
+    return { ring: twice < 0 ? ring.reverse() : ring, base: base / 100, top: top / 100, kind: unitKinds[kind] ?? 'other' }
+  })
+  const bars = (shape.bars ?? []).map(([ring, color]): Pergola => ({ color, ring: [0, 3, 6, 9].map((i): P => [...place(ring[i], ring[i + 1]), ring[i + 2] / 100]) }))
+  return { faces: laid, units, bars }
+}
+const placed = (corner: Point) => {
   const [x0, z0] = local(corner)
-  const place = (x: number, z: number): XY => street(x0 + x / 100, z0 + z / 100) as XY
+  return (x: number, z: number): XY => street(x0 + x / 100, z0 + z / 100) as XY
+}
+/** A roof's planes one by one, as the record has them, before they are fitted to each other. To ask only whether a roof is pitched, this is enough, and it costs a tenth. */
+export function asRead(shape: RoofShape, corner: Point): Plane[] {
+  const place = placed(corner)
   const faces: Plane[] = []
   const tall = Math.max(...shape.f.map(([ring]) => ring.reduce((n, h, i) => (i % 3 === 2 ? Math.max(n, h) : n), 0))) / 100
   for (const [which, flat] of shape.f.entries()) {
@@ -380,18 +399,7 @@ export function planes(shape: RoofShape, corner: Point): { faces: Plane[]; units
       c = Math.abs(det) > 1e-6 ? (yz * xx - xz * xy) / det : 0
     faces.push({ rings, west, east, south, north, a: mid[2] - b * mid[0] - c * mid[1], b, c, pitch: Math.hypot(b, c), low, high, sloped: Math.hypot(b, c) >= pitchedFrom, ...(shape.dyed?.[which] ? { own: shape.dyed[which] } : {}) })
   }
-  const laid = settled(faces)
-  for (const f of laid) if (!f.sloped) laps(f, laid)
-  const units = (shape.u ?? []).map(([x, z, long, wide, turn, base, top, kind]): Unit => {
-    const [ux, uz] = [Math.sin((turn * Math.PI) / 180), -Math.cos((turn * Math.PI) / 180)]
-    const at = (u: number, v: number) => place(x + ux * u - uz * v, z + uz * u + ux * v)
-    const [l, w] = [long / 2, wide / 2]
-    const ring = [at(-l, -w), at(l, -w), at(l, w), at(-l, w)]
-    const twice = ring.reduce((n, [a, b], i) => n + a * ring[(i + 1) % 4][1] - ring[(i + 1) % 4][0] * b, 0)
-    return { ring: twice < 0 ? ring.reverse() : ring, base: base / 100, top: top / 100, kind: unitKinds[kind] ?? 'other' }
-  })
-  const bars = (shape.bars ?? []).map(([ring, color]): Pergola => ({ color, ring: [0, 3, 6, 9].map((i): P => [...place(ring[i], ring[i + 1]), ring[i + 2] / 100]) }))
-  return { faces: laid, units, bars }
+  return faces
 }
 
 /**
