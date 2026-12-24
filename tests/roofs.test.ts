@@ -190,14 +190,22 @@ test('a pergola is bars with the sky between them, on four posts', () => {
 
 test('no wall that is only a guess has the tone of the roof over it', () => {
   let count = 0
+  const held = new Set<string>()
   for (const b of islandBuildings) {
     if (!guessed(b)) continue
     count++
+    // A row has one paint under roofs of several colors. Where none of the defaults stands out from them all it keeps its own.
+    const over = b.look?.row?.roofs?.map(sunlit)
+    if (over && ![...tints.stucco, ...tints.block, ...tints.quiet].some((color) => over.every((roof) => contrast(color, roof) >= apart))) {
+      held.add(b.look!.group!)
+      continue
+    }
     const tones = dress(b)
     const pitched = crownOf(b)?.faces.some((f) => f.sloped) ?? (b.roof.type === 'hip' || b.roof.type === 'gable')
     assert.ok(contrast(tones.wall, pitched ? tones.slope : tones.deck) >= apart, `${b.id}: ${tones.wall} under ${pitched ? tones.slope : tones.deck}`)
   }
   assert.ok(count > 1500, `${count} walls no one has seen`)
+  assert.deepEqual([...held], ['row-osm-522962779'], 'only the two white houses under a white roof and a gray one')
   // A wall that was read off a photograph stays as it was read, whatever its roof.
   for (const b of all) if (b.look?.wall && b.look.made !== 'brick' && !b.look.shot && !b.look.guess?.includes('wall')) assert.equal(dress(b).wall, b.look.wall, b.id)
   assert.ok(contrast('#000000', '#ffffff') > 0.99 && contrast(tints.stucco[0], tints.stucco[0]) === 0)

@@ -1,0 +1,95 @@
+{
+ "period": "present",
+ "built": "2026-12-24",
+ "name": "The Palace of Florence",
+ "note": "The ground round the Palace of Florence as it lies today: the concrete walk that fills the space between the front and the lawn, the landing before the court, the lot south of the house and the slanting bays along the back lane, the planting on the north side, and the cars that stood there when the photograph was taken. Positions are GeoJSON WGS84 [longitude, latitude]; heights are meters over the ground. The house itself is drawn by src/atlas/street/apartment-houses.ts, and its colors stand in looks-by-hand-2026.json. Not known: what grows on the north side now, where the photograph has it in deep shade: the heights are those of the lidar, the kinds are read from their shape.",
+ "sources": {
+  "county-aerial-2023": {"title": "Hillsborough County aerial photograph, 2023 service (flown November 2022 to January 2023)", "url": "https://maps.hillsboroughcounty.org/arcgis/rest/services/Aerials/HC_Aerials_2023_WGS/ImageServer", "date": "2022-12", "research": "src-3207", "rights": "Terms of reuse not stated: only positions and colors measured from it are kept.", "method": "Edges, painted lines, plants and cars were read by eye in the photograph laid out along the walls of the building, 8 cm to a pixel. Colors are the middle of the sunlit cells of a surface."},
+  "usgs-lidar-2025": {"title": "USGS 3DEP lidar, FL_HillsboroughPinellas_B24 (2025)", "date": "2025", "research": "src-3205", "rights": "U.S. Government work, public domain.", "method": "Heights of unclassified returns above the bare ground on a 0.25 m grid, without roofs and wires, cut into crowns by a watershed whose basins are joined while the dip between them is slight and the whole is round."}
+ },
+ "grounds": {
+  "areas": [
+   {"name": "The Palace of Florence, its court, walks and lot", "ring": [[-82.4579501, 27.9344479], [-82.4575607, 27.9339775], [-82.4572431, 27.934185], [-82.4576578, 27.9346859], [-82.4577775, 27.9345943], [-82.4578648, 27.9345261]]}
+  ],
+  "cleared": [
+   {"id": "cle-palace-walk", "of": ["sidewalks"], "ring": [[-82.4578431, 27.9343476], [-82.4577829, 27.9342749], [-82.457742, 27.9343016], [-82.4578022, 27.9343743]], "why": "the walk before the Palace runs straight along its wall, all concrete from the wall to the lawn: the line read by the script swings out over the lawn at the corner", "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"}
+  ],
+  "paving": [
+   {"id": "pav-235--13658", "ring": [[-82.4579178, 27.9344836], [-82.4578711, 27.9345063], [-82.4578566, 27.9344888], [-82.4578877, 27.9344685], [-82.4578744, 27.9344616], [-82.4578654, 27.9344674], [-82.4577643, 27.9343453], [-82.4577692, 27.9343421], [-82.4577174, 27.9342796], [-82.4577125, 27.9342828], [-82.4576168, 27.9341672], [-82.457625, 27.9341618], [-82.4575057, 27.9340146], [-82.4575278, 27.9340002], [-82.4577468, 27.9342648], [-82.4579197, 27.9344645]], "use": "walk", "surface": "concrete", "color": "#d9d0b9", "area": 240.7, "joints": {"color": "#b7af9a", "width": 0.05, "lines": [[[-82.4578478, 27.9344431], [-82.4578805, 27.9344217]], [[-82.4578309, 27.9344228], [-82.4578637, 27.9344014]], [[-82.4578141, 27.9344024], [-82.4578468, 27.934381]], [[-82.4577972, 27.934382], [-82.4578299, 27.9343607]], [[-82.4577804, 27.9343617], [-82.4578131, 27.9343403]], [[-82.4577641, 27.934342], [-82.4577944, 27.9343223]], [[-82.4577479, 27.9343224], [-82.4577781, 27.9343026]], [[-82.4577316, 27.9343028], [-82.4577619, 27.934283]], [[-82.4577154, 27.9342832], [-82.4577456, 27.9342634]], [[-82.4576985, 27.9342628], [-82.4577288, 27.934243]], [[-82.4576817, 27.9342424], [-82.4577119, 27.9342227]], [[-82.4576648, 27.9342221], [-82.4576951, 27.9342023]], [[-82.457648, 27.9342017], [-82.4576782, 27.9341819]], [[-82.4576311, 27.9341814], [-82.4576614, 27.9341616]], [[-82.4576224, 27.9341557], [-82.4576445, 27.9341412]], [[-82.4576056, 27.9341353], [-82.4576277, 27.9341209]], [[-82.4575887, 27.934115], [-82.4576108, 27.9341005]], [[-82.4575719, 27.9340946], [-82.457594, 27.9340802]], [[-82.457555, 27.9340742], [-82.4575771, 27.9340598]], [[-82.4575382, 27.9340539], [-82.4575603, 27.9340394]], [[-82.4575213, 27.9340335], [-82.4575434, 27.9340191]]]}, "source": "county-aerial-2023", "date": "2022-12", "confidence": "measured"},
+   {"id": "pav-211--13615", "ring": [[-82.4577946, 27.9343233], [-82.4577479, 27.9342669], [-82.4577766, 27.9342482], [-82.4578241, 27.934304]], "use": "walk", "surface": "concrete", "color": "#d3cab4", "area": 27.5, "joints": {"color": "#b7af9a", "width": 0.05, "lines": [[[-82.4577781, 27.9343026], [-82.4578068, 27.9342839]], [[-82.4577619, 27.934283], [-82.4577905, 27.9342643]], [[-82.4578089, 27.9343139], [-82.4577626, 27.9342579]]]}, "source": "county-aerial-2023", "date": "2022-12", "confidence": "measured"},
+   {"id": "pav-133--13714", "ring": [[-82.4578534, 27.934389], [-82.4578465, 27.9343806], [-82.4578751, 27.9343619], [-82.4578825, 27.93437]], "use": "walk", "surface": "concrete", "color": "#d9d0b9", "area": 4.1, "source": "county-aerial-2023", "date": "2022-12", "confidence": "measured"},
+   {"id": "pav-283--13517", "ring": [[-82.4577022, 27.9342117], [-82.4576944, 27.9342022], [-82.4577226, 27.9341838], [-82.4577304, 27.9341932]], "use": "walk", "surface": "concrete", "color": "#d9d0b9", "area": 4.5, "source": "county-aerial-2023", "date": "2022-12", "confidence": "measured"},
+   {"id": "pav-394--13366", "ring": [[-82.4576023, 27.934091], [-82.4575683, 27.9340499], [-82.4575942, 27.9340263], [-82.4576359, 27.9340774]], "use": "service", "surface": "concrete", "color": "#dcd5c4", "area": 22.6, "source": "county-aerial-2023", "date": "2022-12", "confidence": "measured"},
+   {"id": "pav-478--13595", "ring": [[-82.4577165, 27.9346319], [-82.4576581, 27.9346756], [-82.4572597, 27.9341943], [-82.4574432, 27.9340778], [-82.4574552, 27.9340801], [-82.4575235, 27.9340354], [-82.4576254, 27.9341616], [-82.4574318, 27.934288]], "use": "parking", "surface": "asphalt", "color": "#a59f92", "area": 917.8, "source": "county-aerial-2023", "date": "2022-12", "confidence": "measured"}
+  ],
+  "stalls": [
+   {"line": [[-82.4574442, 27.9342777], [-82.4574075, 27.9342333]], "color": "#dcdcd4", "source": "county-aerial-2023", "date": "2022-12", "confidence": "measured"},
+   {"line": [[-82.4574664, 27.9342632], [-82.4574297, 27.9342188]], "color": "#dcdcd4", "source": "county-aerial-2023", "date": "2022-12", "confidence": "measured"},
+   {"line": [[-82.4574892, 27.9342483], [-82.4574525, 27.9342039]], "color": "#dcdcd4", "source": "county-aerial-2023", "date": "2022-12", "confidence": "measured"},
+   {"line": [[-82.4575114, 27.9342338], [-82.4574747, 27.9341894]], "color": "#dcdcd4", "source": "county-aerial-2023", "date": "2022-12", "confidence": "measured"},
+   {"line": [[-82.4575339, 27.9342191], [-82.4574972, 27.9341747]], "color": "#dcdcd4", "source": "county-aerial-2023", "date": "2022-12", "confidence": "measured"},
+   {"line": [[-82.4575568, 27.9342042], [-82.4575201, 27.9341598]], "color": "#dcdcd4", "source": "county-aerial-2023", "date": "2022-12", "confidence": "measured"},
+   {"line": [[-82.457579, 27.9341897], [-82.4575422, 27.9341453]], "color": "#dcdcd4", "source": "county-aerial-2023", "date": "2022-12", "confidence": "measured"},
+   {"line": [[-82.4576021, 27.9341745], [-82.4575654, 27.9341302]], "color": "#dcdcd4", "source": "county-aerial-2023", "date": "2022-12", "confidence": "measured"},
+   {"line": [[-82.4573734, 27.9341884], [-82.4573433, 27.934152]], "color": "#dcdcd4", "source": "county-aerial-2023", "date": "2022-12", "confidence": "measured"},
+   {"line": [[-82.4573961, 27.9341747], [-82.4573654, 27.9341376]], "color": "#dcdcd4", "source": "county-aerial-2023", "date": "2022-12", "confidence": "measured"},
+   {"line": [[-82.4574196, 27.9341605], [-82.4573883, 27.9341226]], "color": "#dcdcd4", "source": "county-aerial-2023", "date": "2022-12", "confidence": "measured"},
+   {"line": [[-82.4574427, 27.9341465], [-82.4574108, 27.9341079]], "color": "#dcdcd4", "source": "county-aerial-2023", "date": "2022-12", "confidence": "measured"},
+   {"line": [[-82.4574664, 27.9341332], [-82.4574333, 27.9340932]], "color": "#dcdcd4", "source": "county-aerial-2023", "date": "2022-12", "confidence": "measured"},
+   {"line": [[-82.4574891, 27.9341195], [-82.4574554, 27.9340788]], "color": "#dcdcd4", "source": "county-aerial-2023", "date": "2022-12", "confidence": "measured"},
+   {"line": [[-82.4575124, 27.9341065], [-82.4574775, 27.9340644]], "color": "#dcdcd4", "source": "county-aerial-2023", "date": "2022-12", "confidence": "measured"},
+   {"line": [[-82.4575353, 27.9340916], [-82.4575004, 27.9340494]], "color": "#dcdcd4", "source": "county-aerial-2023", "date": "2022-12", "confidence": "measured"},
+   {"line": [[-82.4573248, 27.9342128], [-82.457277, 27.9341931]], "color": "#dcdcd4", "source": "county-aerial-2023", "date": "2022-12", "confidence": "measured"},
+   {"line": [[-82.4573501, 27.9341991], [-82.4573159, 27.9341632]], "color": "#dcdcd4", "source": "county-aerial-2023", "date": "2022-12", "confidence": "measured"},
+   {"line": [[-82.45762, 27.9346266], [-82.4576276, 27.9345701]], "color": "#dcdcd4", "source": "county-aerial-2023", "date": "2022-12", "confidence": "measured"},
+   {"line": [[-82.4575966, 27.9345982], [-82.4576035, 27.934541]], "color": "#dcdcd4", "source": "county-aerial-2023", "date": "2022-12", "confidence": "measured"},
+   {"line": [[-82.4575728, 27.9345695], [-82.4575794, 27.934512]], "color": "#dcdcd4", "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"},
+   {"line": [[-82.457549, 27.9345408], [-82.4575553, 27.9344829]], "color": "#dcdcd4", "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"},
+   {"line": [[-82.457525, 27.9345117], [-82.4575313, 27.9344538]], "color": "#dcdcd4", "source": "county-aerial-2023", "date": "2022-12", "confidence": "measured"},
+   {"line": [[-82.4575009, 27.9344826], [-82.4575072, 27.9344247]], "color": "#dcdcd4", "source": "county-aerial-2023", "date": "2022-12", "confidence": "measured"},
+   {"line": [[-82.4574786, 27.9344557], [-82.4574837, 27.9343964]], "color": "#dcdcd4", "source": "county-aerial-2023", "date": "2022-12", "confidence": "measured"},
+   {"line": [[-82.4574551, 27.9344273], [-82.4574596, 27.9343673]], "color": "#dcdcd4", "source": "county-aerial-2023", "date": "2022-12", "confidence": "measured"},
+   {"line": [[-82.4574323, 27.9343997], [-82.4574362, 27.9343389]], "color": "#dcdcd4", "source": "county-aerial-2023", "date": "2022-12", "confidence": "measured"},
+   {"line": [[-82.4574088, 27.9343714], [-82.4574127, 27.9343106]], "color": "#dcdcd4", "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"},
+   {"line": [[-82.45762, 27.9346266], [-82.4576546, 27.9346028]], "color": "#dcdcd4", "source": "county-aerial-2023", "date": "2022-12", "confidence": "measured"},
+   {"line": [[-82.4576546, 27.9346028], [-82.4576276, 27.9345701]], "color": "#dcdcd4", "source": "county-aerial-2023", "date": "2022-12", "confidence": "measured"},
+   {"line": [[-82.4576304, 27.9346192], [-82.4576223, 27.9346094]], "color": "#dcdcd4", "source": "county-aerial-2023", "date": "2022-12", "confidence": "measured"},
+   {"line": [[-82.4576394, 27.9346134], [-82.457624, 27.9345948]], "color": "#dcdcd4", "source": "county-aerial-2023", "date": "2022-12", "confidence": "measured"},
+   {"line": [[-82.4576476, 27.934608], [-82.4576256, 27.9345815]], "color": "#dcdcd4", "source": "county-aerial-2023", "date": "2022-12", "confidence": "measured"}
+  ],
+  "beds": [
+   {"id": "bed-209--13907", "ring": [[-82.4577184, 27.9346295], [-82.4577711, 27.9345867], [-82.4578397, 27.9345324], [-82.4578699, 27.9345065], [-82.4578561, 27.9344897], [-82.4577841, 27.9345368], [-82.4577761, 27.9345271], [-82.4576836, 27.9345875]], "cover": "groundcover", "color": "#5f6b3b", "plants": "mixed", "area": 83.6, "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"},
+   {"id": "bed-619--13424", "ring": [[-82.457441, 27.9340781], [-82.4574302, 27.9340651], [-82.4573008, 27.9341495], [-82.4573111, 27.9341619]], "cover": "groundcover", "color": "#5f6b3b", "plants": "low", "area": 27.6, "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"}
+  ],
+  "barriers": [
+   {"id": "bar-180--13884", "line": [[-82.4578581, 27.9345013], [-82.4577752, 27.9345566]], "kind": "hedge", "material": "hedge", "height": 1.05, "width": 1.4, "color": "#5b6b3c", "source": "usgs-lidar-2025", "date": "2025-01", "confidence": "measured"},
+   {"id": "bar-273--13936", "line": [[-82.4577319, 27.9345697], [-82.4577139, 27.9345815]], "kind": "hedge", "material": "hedge", "height": 1.55, "width": 1.2, "color": "#5b6b3c", "source": "usgs-lidar-2025", "date": "2025-01", "confidence": "measured"},
+   {"id": "bar-509--13351", "line": [[-82.4575197, 27.9340239], [-82.4574469, 27.9340715]], "kind": "hedge", "material": "hedge", "height": 3.4, "width": 2.2, "color": "#6d7a3f", "source": "county-aerial-2023", "date": "2022-12", "confidence": "measured"}
+  ],
+  "grown": [
+   {"id": "tre-237--13914", "at": [-82.4577597, 27.9345561], "height": 4.8, "radius": 1.4, "base": 2.6, "kind": "queen", "why": "a clump of a small feather palm by the wall, by the lidar of January 2025; two winters before, taller palms stood here", "source": "usgs-lidar-2025", "date": "2025-01", "confidence": "interpreted"},
+   {"id": "tre-252--13917", "at": [-82.4577437, 27.9345581], "height": 2.9, "radius": 1.2, "base": 0.6, "kind": "queen", "why": "a clump of a small feather palm by the wall, by the lidar of January 2025; two winters before, taller palms stood here", "source": "usgs-lidar-2025", "date": "2025-01", "confidence": "interpreted"}
+  ],
+  "plants": [
+   {"id": "tre-196--13630", "kind": "queen", "why": "a young solitaire palm of the City tree list (Ptychosperma elegans), a feather palm, not a leafy tree", "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"},
+   {"id": "tre-217--13602", "kind": "queen", "why": "a young solitaire palm of the City tree list (Ptychosperma elegans), a feather palm, not a leafy tree", "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"}
+  ],
+  "cars": [
+   {"id": "car-556--13571", "at": [-82.4574347, 27.9342458], "bearing": 324, "body": "tall", "paint": 3, "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"},
+   {"id": "car-536--13556", "at": [-82.4574552, 27.9342324], "bearing": 324, "body": "saloon", "paint": 93, "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"},
+   {"id": "car-514--13539", "at": [-82.4574781, 27.9342174], "bearing": 324, "body": "saloon", "paint": 60, "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"},
+   {"id": "car-490--13522", "at": [-82.4575018, 27.9342019], "bearing": 324, "body": "saloon", "paint": 3, "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"},
+   {"id": "car-463--13367", "at": [-82.4575299, 27.9340621], "bearing": 144, "body": "saloon", "paint": 3, "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"},
+   {"id": "car-483--13385", "at": [-82.457509, 27.934078], "bearing": 144, "body": "tall", "paint": 60, "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"},
+   {"id": "car-505--13404", "at": [-82.457487, 27.9340957], "bearing": 144, "body": "pickup", "paint": 3, "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"},
+   {"id": "car-550--13437", "at": [-82.4574412, 27.9341256], "bearing": 144, "body": "saloon", "paint": 60, "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"},
+   {"id": "car-597--13465", "at": [-82.457394, 27.9341509], "bearing": 144, "body": "tall", "paint": 60, "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"},
+   {"id": "car-621--13478", "at": [-82.4573695, 27.9341624], "bearing": 144, "body": "saloon", "paint": 84, "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"},
+   {"id": "car-639--13498", "at": [-82.4573512, 27.9341799], "bearing": 144, "body": "tall", "paint": 60, "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"},
+   {"id": "car-498--13788", "at": [-82.457494, 27.9344423], "bearing": 6, "body": "saloon", "paint": 77, "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"},
+   {"id": "car-546--13723", "at": [-82.4574452, 27.9343834], "bearing": 6, "body": "tall", "paint": 3, "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"},
+   {"id": "car-594--13664", "at": [-82.4573962, 27.9343303], "bearing": 6, "body": "saloon", "paint": 30, "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"},
+   {"id": "car-674--13510", "at": [-82.4573154, 27.9341915], "bearing": 115, "body": "tall", "paint": 3, "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"}
+  ]
+ }
+}

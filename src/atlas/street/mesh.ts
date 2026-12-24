@@ -11,6 +11,7 @@ import { promenade } from './promenade'
 import { grade, island, selection, standing, surroundings, type Detail } from './surround'
 import { chance, flora, framed, grove, type Air, type Frame, type Plant } from '../flora'
 import { scaleFigures } from './ground'
+import { poolToday } from './waterside'
 import { Tools, finishOf, stuffs, type Finish, type Model, type Letters, type Part } from './parts'
 import { length, street, world, type V } from './route'
 import { patched } from '../patches'
@@ -578,6 +579,9 @@ export function islandMesh(buildings: (SceneBuilding & { mapped?: number })[], p
     mesh.castShadow = mesh.receiveShadow = true
     // From across the island a contact shadow is less than a pixel wide, so only the close view has one.
     if (!far) {
+      // The names over the doors of a building drawn by hand.
+      const signs = parts.flatMap((p) => p.signs)
+      if (signs.length && typeof document !== 'undefined') mesh.add(lettering(signs))
       const shade = skirts(list)
       if (pieces) {
         // The whole stays for a click to land on and is not drawn: its patches are.
@@ -675,7 +679,10 @@ export function islandMesh(buildings: (SceneBuilding & { mapped?: number })[], p
           s.full!.traverse((o) => {
             if (!(o instanceof T.Mesh)) return
             o.geometry.dispose()
-            if (o.material !== matt) (o.material as T.Material).dispose()
+            if (o.material === matt) return
+            const own = o.material as T.MeshBasicMaterial
+            own.map?.dispose()
+            own.dispose()
           })
           s.full = undefined
         }
@@ -687,6 +694,11 @@ export function islandMesh(buildings: (SceneBuilding & { mapped?: number })[], p
       for (const s of squares) if (s.full) s.full.visible = true
     },
   }
+}
+/** The Roy Jenkins Pool as it stands today, one mesh, for the landmark the scene swaps in close up. */
+export function poolMesh(data: AtlasData): T.Mesh | undefined {
+  const parts = poolToday([...data.buildings, ...data.areas].map((f) => f.id))
+  return parts && layer(parts, true)
 }
 /** The selected building on the island map: its measured mass in the selection's tones. */
 export function selectedMesh(list: SceneBuilding[]) {

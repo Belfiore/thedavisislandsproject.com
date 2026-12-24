@@ -29,10 +29,22 @@ export type SceneWall = { with: string; status: string; research: string; city_g
  * The rest was corrected by hand (data/scene/roofs-by-hand-2026.json). `dyed` holds the planes with a colour of their
  * own, by their place in `f`, and `bars` the pergolas: the four corners of each, as in `f`, and its colour. `walls` is
  * where the walls stand, rings of [east, south], in place of the outline, and `edge` how deep the edge of the roof is.
+ * The homes of an attached row have such `walls` too, laid under the roofs they share (scripts/rows.mjs). The first
+ * ring is the largest. One inside it is a court, and one outside it a part that stands by itself, as a garage does.
  */
 export type RoofShape = { f: number[][][]; u?: number[][]; lean?: [east: number, south: number]; dyed?: Record<string, [color: string, cover?: RoofCover]>; bars?: [corners: number[], color: string][]; walls?: number[][]; edge?: number }
 export type RoofCover = 'barrel-tile' | 'flat-tile' | 'shingle' | 'metal-seam' | 'membrane' | 'gravel' | 'slate' | 'concrete'
 export type WallMaterial = 'stucco' | 'block' | 'brick' | 'siding' | 'stone' | 'glass' | 'metal' | 'concrete'
+/**
+ * Where a home stands in a row of like homes, worked out in scripts/rows.mjs, so that all of them are drawn to one design.
+ * `n` counts from 0 at the left end as seen from the front, `of` is how many there are. `from` and `to` are the left and
+ * right ends of the home along its front, east and south in decimetres of the scene. `over` is true for a home that is the
+ * mirror of the first. `bay` and `door` say how far along the first home its drive and its walk come in, from 0 at the
+ * left to 1, and `back` that the drives come in from behind. `cars` is how many the door of its own garage lets in where the
+ * County's record calls that garage detached. `eave` is the height of the front walls of the row, in
+ * decimetres above the ground. `roofs` are the colors read for the roofs of the row, which its one paint has to stand out from.
+ */
+export type RowPlace = { n: number; of: number; from: [number, number]; to: [number, number]; over?: boolean; bay?: number; door?: number; back?: boolean; cars?: number; eave?: number; roofs?: string[] }
 /**
  * What a building looks like (data/scene/looks-2026.json). A field is here only where a source or a measurement
  * gives it; `guess` names the fields that are a believable default or worked out from something else. The renderer
@@ -62,9 +74,13 @@ export type Look = {
   /** Where a walk meets its wall, likewise: the front door stands there. */
   path?: [number, number]
   porch?: boolean
+  /** A roof on posts beside the house, for a car. */
+  carport?: boolean
   balconies?: boolean
   /** The attached row it belongs to. */
   group?: string
+  /** Its place in a row that was built as one. */
+  row?: RowPlace
   guess?: string[]
 }
 

@@ -17,6 +17,7 @@
 import * as T from 'three'
 import { chance } from './flora'
 import { local, type AtlasData } from './geo'
+import { clubAshore } from './street/waterside'
 import { waterLevel, type ShoreField } from './water'
 
 export type XY = [number, number]
@@ -123,8 +124,22 @@ export const rampPiers = [624251703, 624251704]
 /** The trailer park behind the ramp, the stretch of shore drawn as the dog beach, and the yacht club's grounds. */
 export const trailerPark = { west: 1088, east: 1198, north: 1218, south: 1322 }
 export const beach = { west: 935, east: 1072, north: 1385, south: 1572 }
-export const clubYard = { west: 690, east: 776, north: 1542, south: 1606 }
-export const clubLawn = { west: 596, east: 644, north: 1540, south: 1572 }
+/**
+ * The boats at the pier of the Mirasol, where the lidar of January 2025 found them: the kind nearest in size, the middle
+ * of each, the way its bow points and its length. The pier itself is drawn with the house (street/mirasol.ts).
+ */
+export const berthed: [kind: Craft, x: number, z: number, turn: number, length: number][] = [
+  ['runabout', 66.6, -1055.4, 2.21, 7.4],
+  ['runabout', 61.4, -1054, 2.21, 9.5],
+  ['runabout', 53.1, -1048.4, 2.16, 11.6],
+  ['runabout', 44.1, -1041.7, 2.21, 11.6],
+  ['runabout', 51.5, -1030.7, 2.15, 11.4],
+  ['cruiser', 56.7, -1034.5, -0.95, 11.9],
+  ['runabout', 65.8, -1040.8, 2.13, 10.2],
+  ['runabout', 69.1, -1043.4, -0.91, 10.2],
+]
+/** The water before it, where no dock is made up. */
+export const mirasolBasin = { west: 30, east: 90, north: -1080, south: -1012 }
 /** The stretch of the club's seawall where its three hoists stand, beside the small-boat dock. */
 export const hoistQuay = { west: 728, east: 772, north: 1528, south: 1552, count: 3 }
 
@@ -355,23 +370,10 @@ export function harbour(
     if (z >= hoistQuay.south || !clear(x, z, 2.5)) continue
     gear.push({ kind: 'hoist', x, z: z + 1.4, turn: Math.PI / 2, top: ground })
   }
-  // Its dry-sail yard: keelboats on their trailers with their masts up, rank by rank on open ground.
-  let yard = 0
-  for (let z = clubYard.north + 4, j = 0; z < clubYard.south; z += 10.5, j++)
-    for (let x = clubYard.west + 2, i = 0; x < clubYard.east; x += 4.4, i++) {
-      if (yard >= 14 || !open(x, z, 4.5, 3.5) || toWay(x, z) < 3 || gear.some((g) => Math.hypot(g.x - x, g.z - z) < 7) || chance(i, j, 91) > 0.6) continue
-      boat('racer', x, z, Math.PI / 2, 9100 + i * 17 + j, Infinity, { ashore: 'trailer' })
-      yard++
-    }
-  // Its small boats on the lawn at the point: catamarans on the grass and prams on their dollies.
-  let cats = 0,
-    prams = 0
-  for (let z = clubLawn.north + 3, j = 0; z < clubLawn.south; z += 7, j++)
-    for (let x = clubLawn.west, i = 0; x < clubLawn.east; x += 3.9, i++) {
-      if (!open(x, z, 3.5, 3) || toWay(x, z) < 2.5) continue
-      if (j % 2 === 0 && cats < 6) boat('catamaran', x, z, Math.PI / 2, 9300 + i * 13 + j + cats++ * 0, Infinity, { ashore: 'dolly' })
-      else if (j % 2 && prams < 12) for (const k of [-0.9, 0.9]) boat('dinghy', x + k, z, Math.PI / 2, 9400 + i * 13 + j + (k > 0 ? 500 : 0) + prams++ * 0, 2.6, { ashore: 'dolly' })
-    }
+  // Its dry-sail yard: the keelboats on their trailers with their masts up, each where the aerial of 2022 has it.
+  clubAshore.forEach(({ at: [x, z], bearing, long }, i) => {
+    if (open(x, z, 0.5)) boat('racer', x, z, Math.PI / 2 - (bearing * Math.PI) / 180, 9600 + i, Infinity, { length: long, ashore: 'trailer' })
+  })
   // And a handful of dinghies out sailing off its docks, on the same wind.
   for (let i = 0; i < 9; i++) {
     const x = 690 + 130 * chance(i, 95),
@@ -379,6 +381,7 @@ export function harbour(
     if (!wet(x, z) || shore.toLand(x, z) < 14 || !clear(x, z, 12) || boats.some((o) => Math.hypot(o.x - x, o.z - z) < 14)) continue
     boat('dinghy', x, z, 2.5 + (chance(i, 97) - 0.5) * 0.5, 9500 + i, Infinity, { sailing: true })
   }
+  berthed.forEach(([kind, x, z, turn, length], i) => boat(kind, x, z, turn, 9100 + i, Infinity, { length }))
   // Behind the waterfront houses: a private dock here and there, and a boat at most of them.
   const near = new Map<string, XY[]>()
   for (const h of homes) {
@@ -391,7 +394,7 @@ export function harbour(
     return false
   }
   const working = (x: number, z: number) =>
-    (x > 520 && z > 620) || z < -1380 || (x > 225 && x < 480 && z > -1050 && z < -835)
+    (x > 520 && z > 620) || z < -1380 || (x > 225 && x < 480 && z > -1050 && z < -835) || within(mirasolBasin, x, z)
   land.forEach((ring, r) => {
     let carried = 9
     for (let i = 1; i < ring.length; i++) {

@@ -15,6 +15,8 @@ import { atlasLoop } from './loop'
 import { boatAway } from './day-rhythm'
 import { nightOf } from './day-clock'
 import { lampGlow } from './lamps'
+import { shopLamps } from './street/fronts'
+import { present } from '../content/village'
 import { islandLife, type IslandLife } from './life'
 import { simClock, stride as clockStride } from './life/schedule'
 import { waterLife, type FarWater } from './life/waterways'
@@ -28,7 +30,7 @@ import { covers, extentFor, margin, type Cast } from './shadow-frame'
 import { bared, disposeSurfaces, grained, shared as surfaces, nowadays } from './surface'
 import { breeze, flora, grove, leavesNight, leavesReady } from './flora'
 import { shoulderGLSL } from './tone'
-import { figureMesh, islandMesh, selectedMesh, signLight, streetMesh, surroundMesh } from './street/mesh'
+import { figureMesh, islandMesh, poolMesh, selectedMesh, signLight, streetMesh, surroundMesh } from './street/mesh'
 import { streetCamera } from './street/camera'
 import { world } from './street/route'
 import { isFront, facing, lotBlock, walls } from './street/outline'
@@ -190,6 +192,7 @@ export function start(
   type Harbour = { away?: (isAway: (index: number) => boolean) => boolean; lights?: (share: number) => void }
   const harbour = docks as (typeof docks & Harbour) | undefined
   let lamps: ReturnType<typeof lampGlow> | undefined
+  let shopGlow: ReturnType<typeof lampGlow> | undefined
   // And what is painted or laid on the ground there: runway markings, court lines, sand, the basin's walk.
   const shoreside = waterfront(data)
   town.add(shoreside.ground, shoreside.paint)
@@ -660,7 +663,7 @@ export function start(
       }
       // Swap the simple forms for a single detailed mesh on closer modern views.
       if (!landmark && Math.hypot(poolX - detailCenter.x, poolZ - detailCenter.z) < 600) {
-        landmark = poolModel(data)
+        landmark = poolMesh(data) ?? poolModel(data)
         if (landmark) town.add(landmark)
       }
       neighborhood = details(data, detailCenter, !!landmark)
@@ -720,6 +723,13 @@ export function start(
     // After dark the surveyed lamps of the street glow, where the street itself is drawn: one mesh, made the first night it is needed.
     const glowing = close && surveyed(view.year) && light.map.lamps > 0.01
     if (glowing && !lamps) scene.add((lamps = lampGlow()).mesh)
+    // Today's strings of lights and the lamps over the shops' names glow too.
+    const festive = glowing && view.year === present
+    if (festive && !shopGlow) scene.add((shopGlow = lampGlow(shopLamps.map(({ at, size, pool }, i) => ({ id: `shop-${i}`, form: 'lantern', head: at, pool: pool?.at ?? at, reach: pool?.reach ?? 0, size })))).mesh)
+    if (shopGlow) {
+      shopGlow.mesh.visible = festive
+      if (festive) shopGlow.glow(light.map.lamps)
+    }
     // And the City's lamps along every other street, once those are known.
     const beyond = !!lines && surveyed(view.year) && light.map.lamps > 0.01
     if (beyond && !lanterns) scene.add((lanterns = lampGlow(headsOf(shownLamps))).mesh)

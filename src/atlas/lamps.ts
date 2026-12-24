@@ -14,7 +14,7 @@ import { survey, type SurveyLight } from '../content/streetscape'
 import { lanternHeight, placeOf } from './street/props'
 import { world, type V } from './street/route'
 
-export type Lamp = { id: string; form: SurveyLight['form']; head: V; pool: V; reach: number }
+export type Lamp = { id: string; form: SurveyLight['form']; head: V; pool: V; reach: number; /** Half the width of the glow round the lamp, in metres; a street lamp's by default. */ size?: number }
 
 /** The forms of pole the survey shows carrying a lamp. */
 export const lit = new Set<SurveyLight['form']>(['lantern', 'cobra'])
@@ -80,8 +80,9 @@ export function lampGlow(lamps: Lamp[] = lampHeads()) {
   for (const lamp of lamps)
     for (const [at, size, kind] of [
       [lamp.pool, lamp.reach, 0],
-      [lamp.head, 1.25, 1],
+      [lamp.head, lamp.size ?? 1.25, 1],
     ] as [V, number, number][])
+      if (size)
       for (const [x, y] of quad) {
         positions.push(...at)
         corners.push(x, y)

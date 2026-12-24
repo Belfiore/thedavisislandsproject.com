@@ -5,12 +5,15 @@ import { test } from 'node:test'
 import { islandBuildings } from '../src/content/island'
 import { sceneBuildings } from '../src/content/scene'
 import { adorn, crownOf, dress, island, mass, standing } from '../src/atlas/street/surround'
-import { furnish, styleOf } from '../src/atlas/street/house'
+import { furnish, hands, Side, styleOf } from '../src/atlas/street/house'
+import { Openings, panes } from '../src/atlas/street/masonry'
+import { drawn } from '../src/atlas/street/models'
 import { courtPlants, drawVillaDeLeon, villaDeLeon } from '../src/atlas/street/villa-de-leon'
 import { enclosure } from '../src/atlas/street/roof'
-import { street } from '../src/atlas/street/route'
+import { street, type V } from '../src/atlas/street/route'
 import { local } from '../src/atlas/geo'
-import { Tools, type Model } from '../src/atlas/street/parts'
+import { Tools, type Face, type Model } from '../src/atlas/street/parts'
+import { crest, datum } from './support/crest'
 
 const every = [...sceneBuildings, ...islandBuildings]
 const fitted = (b: (typeof every)[number]) => {
@@ -129,4 +132,109 @@ test('the island draws each building once, and a roof on posts has no walls', ()
   const open = islandBuildings.filter((b) => b.open)
   assert.ok(open.length > 100)
   for (const b of open) assert.ok(!b.look?.guess?.includes('open') && b.shape, b.id)
+})
+
+/** An ordinary house as the map draws it: its walls under its roof, then what is fitted to them. */
+const whole = (b: (typeof every)[number]) => {
+  const model: Model = []
+  adorn(model, b, mass(new Tools(model, 'Building • ' + b.id), b, false, 0.6, dress(b)), 1)
+  return model
+}
+const corners = ([, ...c]: Face) => c.filter((p): p is V => p !== undefined)
+const ordinary = every.filter((b) => (b.look?.use === 'house' || b.look?.use === 'duplex') && !b.open && !drawn[b.id] && !('village' in b && b.village))
+const middle = (list: number[]) => list.sort((p, q) => p - q)[list.length >> 1]
+
+test('every ordinary house stands under its measured roof and by its walls, and together they stay light enough for a phone', () => {
+  assert.ok(ordinary.length > 1600, `${ordinary.length} houses`)
+  let sum = 0
+  for (const b of ordinary) {
+    const model = whole(b)
+    // The walls and roofs were measured, and reach past the outline of the City's map in places: what is fitted stays by them.
+    // The stairs up to a raised floor reach out furthest, 2.7 m.
+    const mine = model.filter((p) => p.name.startsWith('Building')).flatMap((p) => p.faces).flatMap(corners)
+    const [w, e, n, s] = [0, 2].flatMap((k) => [mine.reduce((m, p) => Math.min(m, p[k]), Infinity), mine.reduce((m, p) => Math.max(m, p[k]), -Infinity)])
+    let count = 0
+    for (const part of model)
+      for (const face of part.faces) {
+        count += face[4] ? 2 : 1
+        for (const p of corners(face)) {
+          assert.ok(p.every(Number.isFinite), `${b.id}: a corner that is no number`)
+          // What stands on a roof was measured by itself (rooftop.ts) and may be higher than its planes.
+          if (part.name.startsWith('Building') || part.name.startsWith('Dressing')) assert.ok(p[1] - datum(b) <= crest(b) + 0.05, `${b.id}: ${part.name} rises to ${(p[1] - datum(b)).toFixed(2)} of ${crest(b)}`)
+          if (part.name.startsWith('Dressing')) assert.ok(p[0] > w - 3 && p[0] < e + 3 && p[2] > n - 3 && p[2] < s + 3, `${b.id}: something stands off the house`)
+        }
+      }
+    assert.ok(count < 6500, `${b.id} takes ${count} triangles`)
+    sum += count
+  }
+  // They were 659 each before their openings had any depth. A quarter more is what the map can carry.
+  assert.ok(sum / ordinary.length <= 824, `${Math.round(sum / ordinary.length)} triangles for a house`)
+})
+
+test('an opening is cut out of its wall, no larger than it is, and never where the wall does not stand', () => {
+  const t = new Tools([], 'test')
+  const at = (m: number, h: number): V => new Side(t, [0, 0], [10, 0]).at(m, h) as V
+  const side = new Side(t, [0, 0], [10, 0])
+  t.quad('#eeeeee', at(0, 0), at(10, 0), at(10, 3), at(0, 3))
+  const area = () => t.part.faces.filter(([paint]) => paint === '#eeeeee').reduce((n, face) => {
+    const c = corners(face).map((p) => [street(p[0], p[2])[0], p[1]])
+    return n + Math.abs(c.reduce((k, p, i) => k + p[0] * c[(i + 1) % c.length][1] - c[(i + 1) % c.length][0] * p[1], 0) / 2)
+  }, 0)
+  assert.ok(Math.abs(area() - 30) < 0.01, `${area()}`)
+  const cuts = new Openings(t.part, '#eeeeee')
+  assert.ok(cuts.cut(side, 1, 2, 1, 2.2))
+  assert.ok(cuts.cut(side, 4, 5, 0, 2.1))
+  assert.ok(!cuts.cut(side, 1.5, 2.5, 1, 2), 'two openings in one place')
+  assert.ok(!cuts.cut(side, 7, 8, 2, 3.4), 'an opening through the roof')
+  assert.ok(!cuts.cut(side, 7, 8, -1, 1), 'an opening under the foot of the wall')
+  cuts.done()
+  assert.ok(Math.abs(area() - (30 - 1.2 - 2.1)) < 0.02, `${area().toFixed(2)} square metres of wall are left`)
+})
+
+test('a house says how old it is: its windows have the shape of its years, and it stands as high as they asked', () => {
+  const glass = new Set(Object.values(panes))
+  const of = (era: string) => {
+    const wide: number[] = [],
+      foot: number[] = []
+    for (const b of ordinary.filter((b) => b.look!.era === era && !hands[b.id]).slice(0, 80)) {
+      const lights = whole(b).filter((p) => p.name.startsWith('Dressing')).flatMap((p) => p.faces).filter(([paint]) => glass.has(paint)).map(corners)
+      if (!lights.length) continue
+      for (const c of lights) {
+        const high = Math.max(...c.map((p) => p[1])) - Math.min(...c.map((p) => p[1]))
+        if (high > 0.3) wide.push(Math.max(...c.map((p) => Math.hypot(p[0] - c[0][0], p[2] - c[0][2]))) / high)
+      }
+      foot.push(Math.min(...lights.flat().map((p) => p[1])) - datum(b))
+    }
+    return { wide: middle(wide), foot: middle(foot) }
+  }
+  const [old, ranch, late] = ['mediterranean-1920s', 'ranch-1950s', 'contemporary-2000s'].map(of)
+  assert.ok(ranch.wide > old.wide * 1.25, `the windows of a ranch are ${ranch.wide.toFixed(2)} as wide as high, those of 1926 ${old.wide.toFixed(2)}`)
+  // The lowest glass is that of the doors, and so tells the floor. Since the flood maps a floor is raised.
+  assert.ok(ranch.foot > 0.1 && ranch.foot < 0.5, `a ranch with its floor at ${ranch.foot.toFixed(2)}`)
+  assert.ok(late.foot > ranch.foot + 0.5, `a house of the 2000s with its floor at ${late.foot.toFixed(2)}, a ranch at ${ranch.foot.toFixed(2)}`)
+  const kinds = new Set(ordinary.map((b) => JSON.stringify(styleOf(b))))
+  assert.ok(kinds.size >= 9, `${kinds.size} ways to build a house`)
+})
+
+test('what a photograph shows on the front of a house is drawn there', () => {
+  const shown = Object.entries(hands).filter(([, hand]) => hand.show?.length)
+  assert.equal(shown.length, 13)
+  for (const [id, hand] of shown) {
+    const b = every.find((b) => b.id === id)
+    assert.ok(b, `${id} is not on the map`)
+    const points = whole(b).filter((p) => p.name.startsWith('Dressing')).flatMap((p) => p.faces).flatMap(corners)
+    for (const o of hand.show!) {
+      const [foot, , high] = o.size
+      const base = datum(b) + foot
+      const near = points.filter((p) => Math.hypot(p[0] - o.at[0], p[2] - o.at[1]) < 3.4 && p[1] > base - 0.8 && p[1] < base + high + 1.6)
+      assert.ok(near.length >= 4, `${id}: no ${o.is} at ${o.at.join(', ')}`)
+    }
+  }
+})
+
+test('a balcony is drawn only where one is on record or in a photograph', () => {
+  const box: Parameters<typeof furnish>[2] = [[0, 0, 14, 0], [14, 0, 14, 12], [14, 12, 0, 12], [0, 12, 0, 0]].map(([a, c, d, e]) => ({ a: [a, c], b: [d, e], low: 0, high: 6.4 }))
+  const without = ordinary.filter((b) => !b.look!.balconies && !hands[b.id])
+  assert.ok(without.length > 1000)
+  for (const b of without.filter((_, i) => i % 8 === 0)) assert.equal(furnish(new Tools([], 'test'), b, box, { wall: '#eeeeee', trim: '#ffffff', roof: '#123456', ground: 0, roofed: true }).balconies, 0, `${b.id} has a balcony that nothing shows`)
 })

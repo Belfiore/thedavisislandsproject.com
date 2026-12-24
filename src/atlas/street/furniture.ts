@@ -67,17 +67,27 @@ export function furniture(model: Model): Placement[] {
   const plate = (t: Tools, s: number, d: number, z: number, w: number, h: number, paint: string) => t.box(paint, s, d, step + z, w, 0.012, h)
 
   // Bay Isle courtyard: the fountain stands behind the fence, in the recess of the front.
-  const fountain = start('fur-6213', 'Fountain', -1, 24, 'Three tiers, white, in the Bay Isle courtyard. Set in the middle of the recess in the building’s front.')
+  const fountain = start('fur-6213', 'Fountain', -1, 23.4, 'Three tiers, white, in the Bay Isle courtyard. Its middle, its width and the three curved benches round it are where the lidar of 2025 shows them.', 153.8)
   if (fountain) {
     const { t, s, d } = fountain
-    t.rod('#e9e6dc', [s, d, step], [s, d, step + 0.45], 1.5, 1.5, 16)
-    t.rod('#7fb0b4', [s, d, step + 0.45], [s, d, step + 0.47], 1.36, 1.36, 16)
+    t.rod('#e9e6dc', [s, d, step], [s, d, step + 0.45], 1.9, 1.9, 20)
+    t.rod('#7fb0b4', [s, d, step + 0.45], [s, d, step + 0.47], 1.74, 1.74, 20)
     t.rod('#f3f1e8', [s, d, step + 0.45], [s, d, step + 1.1], 0.16, 0.12, 10)
     t.rod('#f3f1e8', [s, d, step + 1.1], [s, d, step + 1.22], 0.3, 0.8, 14)
     t.rod('#f3f1e8', [s, d, step + 1.22], [s, d, step + 1.75], 0.11, 0.09, 10)
     t.rod('#f3f1e8', [s, d, step + 1.75], [s, d, step + 1.85], 0.2, 0.5, 12)
     t.rod('#f3f1e8', [s, d, step + 1.85], [s, d, step + 2.25], 0.07, 0.05, 8)
     t.rod('#f3f1e8', [s, d, step + 2.25], [s, d, step + 2.32], 0.12, 0.26, 10)
+    // The benches: each a quarter of the way round, 3 m from the middle.
+    for (let k = 0; k < 3; k++)
+      for (let i = 0; i < 5; i++) {
+        const at = (n: number): [number, number] => [s + Math.cos(((k + 0.5) * 2 * Math.PI) / 3 + (n - 2.5) * 0.28) * 3, d + Math.sin(((k + 0.5) * 2 * Math.PI) / 3 + (n - 2.5) * 0.28) * 3]
+        const [a, b] = [at(i), at(i + 1)]
+        const [dx, dy] = [b[0] - a[0], b[1] - a[1]]
+        const l = Math.hypot(dx, dy)
+        const [nx, ny] = [(-dy / l) * 0.2, (dx / l) * 0.2]
+        t.slab('#ddd6c6', [[a[0] - nx, a[1] - ny], [b[0] - nx, b[1] - ny], [b[0] + nx, b[1] + ny], [a[0] + nx, a[1] + ny]], step, step + 0.48)
+      }
   }
   // The courtyard fence: cream piers with caps, black pickets between them, along the front of the recess.
   const fence = start('fur-6214', 'Courtyard fence', -1, 20.1, 'Black metal pickets between cream stucco piers with caps, across the front of the Bay Isle courtyard recess.', 157.5)
@@ -136,7 +146,7 @@ export function furniture(model: Model): Placement[] {
   }
   // The 220 patio: the umbrellas are laid over the record's tables (see today.ts). Here, the
   // orange posts along its street edge.
-  const patio = start('fur-6220', 'Patio posts', -1, 19.8, 'Orange traffic posts at the street edge of the 220 patio. Their number is not recorded; one is drawn every 1.6 m across the patio front.', 84.4)
+  const patio = start('fur-6220', 'Patio posts', -1, 16, 'Orange traffic posts at the street edge of the 220 patio. Their number is not recorded; one is drawn every 1.6 m across the patio front.', 84.4)
   if (patio) {
     const cone = prototype(model, 'Traffic post • fur-6220')
     cone.rod(orange, [0, 0, 0], [0, 0, 1], 0.05, 0.04, 8)
@@ -206,14 +216,14 @@ export function furniture(model: Model): Placement[] {
     for (let s = 231.6; s <= 243.7; s += 1.6) if (Math.abs(s - (rack?.s ?? -99)) > 1.6) bollard.part.instances!.push({ at: world(s, guard.d, step), scale: [1, 1, 1], turn: 0, from: guard.from })
   }
   // Festoon lights along the arcade's roof edge: a line with a bulb every 0.6 m.
-  const lights = start('fur-6229', 'String lights', 1, 15.0, 'Festoon string lights along the roof edge of the east arcade. The string over the 220 patio was last seen in April 2022 and is not drawn.', 128.3)
+  const lights = start('fur-6229', 'String lights', 1, 15.36, 'Festoon string lights along the roof edge of the east arcade. The strings over the 220 patio are drawn with its awning (shop-fronts.ts).', 128.3)
   if (lights) {
     const { t, d, from } = lights
     const [a, b] = [95.2, 161.4]
-    t.box('#2a2d30', (a + b) / 2, d, step + 3.02, b - a, 0.012, 0.012)
+    t.box('#2a2d30', (a + b) / 2, d, step + 2.6, b - a, 0.012, 0.012)
     const bulb = prototype(model, 'Festoon bulb • fur-6229')
     bulb.rod('#f6e2a4', [0, 0, -0.09], [0, 0, 0], 0.035, 0.02, 6)
-    for (let s = a + 0.3; s < b; s += 0.6) bulb.part.instances!.push({ at: world(s, d, step + 3.02), scale: [1, 1, 1], turn: 0, from })
+    for (let s = a + 0.3; s < b; s += 0.6) bulb.part.instances!.push({ at: world(s, d, step + 2.6), scale: [1, 1, 1], turn: 0, from })
   }
   const pole = start('fur-6230', 'Utility pole', 1, 46.3, 'Wood utility poles with overhead lines stand in the alley behind the east arcade. One pole is drawn at the survey’s station; the others and the lines are not placed.')
   if (pole) {

@@ -13,7 +13,9 @@ const steel = '#b9bcb7',
   curbing = '#c3c2ba',
   cell = '#2b3547',
   frame = '#8f979c',
-  dome = '#eef0ee'
+  dome = '#eef0ee',
+  pit = '#474d4d',
+  blade = '#7e8482'
 
 /** The four corners of a unit with its long side first, its middle, and its size. */
 function plan(ring: XY[]) {
@@ -25,27 +27,186 @@ function plan(ring: XY[]) {
 }
 const disc = (c: XY, r: number, n = 12): XY[] => Array.from({ length: n }, (_, i) => [c[0] + r * Math.cos((i * 2 * Math.PI) / n), c[1] + r * Math.sin((i * 2 * Math.PI) / n)])
 
-/** An air conditioner: a steel box on a curb, louvred on its sides, with a fan or two on top. */
-function cooler(t: Tools, ring: XY[], base: number, top: number) {
-  const { long, wide, mix } = plan(ring)
-  const foot = Math.min(0.18, (top - base) * 0.2)
-  t.slab(curbing, grown(ring, -0.06), base, base + foot)
-  t.slab(steel, ring, base + foot, top)
-  // Dark bands of louvres round it, under a plain lid.
-  const [lo, hi] = [base + foot + (top - base) * 0.12, top - (top - base) * 0.14]
-  if (hi - lo > 0.2) {
-    const skin = grown(ring, 0.012)
-    const rows = Math.max(2, Math.min(5, Math.round((hi - lo) / 0.24)))
-    for (let i = 0; i < rows; i++) hoop(t, i % 2 ? dull : shade, skin, lo + ((hi - lo) * (i + 0.22)) / rows, skin, lo + ((hi - lo) * (i + 0.78)) / rows)
+/** A fan in the top of a unit: its opening, the guard round it, four blades and the motor in the middle. */
+function fan(t: Tools, c: XY, r: number, z: number, turn = 0.4) {
+  const n = r > 0.42 ? 12 : 10
+  level(t, pit, disc(c, r, n), z + 0.02)
+  hoop(t, dull, disc(c, r * 1.02, n), z, disc(c, r * 1.02, n), z + 0.075)
+  for (let i = 0; i < 4; i++) {
+    const a = turn + (i * Math.PI) / 2
+    const at = (k: number, by: number): V => [c[0] + r * k * Math.cos(a + by), c[1] + r * k * Math.sin(a + by), z + 0.045]
+    t.quad(blade, at(0.24, 0), at(0.9, -0.12), at(0.9, 0.34), at(0.26, 0.7))
   }
-  const fans = Math.max(1, Math.min(6, Math.round(long / Math.max(1.1, wide * 1.05))))
-  const r = Math.min(wide * 0.36, (long / fans) * 0.4, 0.62)
-  if (r < 0.2) return
-  for (let i = 0; i < fans; i++) {
-    const c = mix((i + 0.5) / fans, 0.5)
-    hoop(t, dull, disc(c, r), top, disc(c, r), top + 0.09)
-    level(t, shade, disc(c, r * 0.96), top + 0.05)
-    level(t, dull, disc(c, r * 0.28, 8), top + 0.07)
+  level(t, dull, disc(c, r * 0.26, 6), z + 0.06)
+}
+/**
+ * An air conditioner in one steel box, as shops and offices have: it stands on a curb, the coil and the fans are at one end
+ * and the air handler at the other, under a lid with its seams, with the hood for outside air on its end. `turn` puts the
+ * fans at the other end. Which end they are at is read from the aerial where the unit has been looked at.
+ */
+export function packaged(t: Tools, ring: XY[], base: number, top: number, { turn = false, tone = steel, fans }: { turn?: boolean; tone?: string; fans?: number } = {}) {
+  const { long, wide, mix: at } = plan(ring)
+  const mix = (u: number, v: number) => at(turn ? 1 - u : u, v)
+  const high = top - base
+  const foot = Math.min(0.3, high * 0.28)
+  t.slab(curbing, grown(ring, -0.09), base - 0.04, base + foot)
+  const body = grown(ring, -0.02)
+  hoop(t, tone, body, base + foot, body, top)
+  level(t, tone, grown(ring, 0.03), top)
+  hoop(t, shaded(tone, -0.1), grown(ring, 0.03), top - 0.05, grown(ring, 0.03), top)
+  // The coil: dark fins behind bars, on the three sides of the end the fans are at.
+  const coil = Math.min(0.55, Math.max(0.36, (wide * 1.05) / long))
+  const skin = 0.014
+  const side = (from: XY, to: XY, out: XY, lo: number, hi: number, paint: string) => {
+    const p = (q: XY, z: number): V => [q[0] + out[0] * skin, q[1] + out[1] * skin, z]
+    t.quad(paint, p(from, lo), p(to, lo), p(to, hi), p(from, hi))
+  }
+  const [ux, uy] = [(mix(1, 0)[0] - mix(0, 0)[0]) / long, (mix(1, 0)[1] - mix(0, 0)[1]) / long]
+  const [vx, vy] = [(mix(0, 1)[0] - mix(0, 0)[0]) / wide, (mix(0, 1)[1] - mix(0, 0)[1]) / wide]
+  const [lo, hi] = [base + foot + high * 0.08, top - high * 0.1]
+  const m = 0.05 / wide
+  if (hi - lo > 0.15) {
+    const faces: [XY, XY, XY][] = [[mix(0.03, 0), mix(coil, 0), [-vx, -vy]], [mix(0.03, 1), mix(coil, 1), [vx, vy]], [mix(0, m), mix(0, 1 - m), [-ux, -uy]]]
+    for (const [p, q, out] of faces) {
+      side(p, q, out, lo, hi, shade)
+      if (hi - lo > 0.42) side(p, q, [out[0] * 1.6, out[1] * 1.6], (lo + hi) / 2 - 0.025, (lo + hi) / 2 + 0.025, dull)
+    }
+    // The doors of the air handler: the dark joints between them.
+    for (const [v, out] of [[0, [-vx, -vy]], [1, [vx, vy]]] as [number, XY][])
+      for (const u of long > 2.6 ? [coil + 0.04, (1 + coil) / 2] : [coil + 0.05]) side(mix(u, v), mix(u + 0.022 / long, v), out, base + foot, top - 0.05, shade)
+  }
+  // The seams of the lid.
+  for (const u of long > 2.4 ? [coil + 0.02, (1 + coil) / 2 + 0.02] : [coil + 0.03]) {
+    const [p, q, r, s] = [mix(u, 0), mix(u + 0.03 / long, 0), mix(u + 0.03 / long, 1), mix(u, 1)]
+    t.quad(shaded(tone, -0.22), [...p, top + 0.012], [...q, top + 0.012], [...r, top + 0.012], [...s, top + 0.012])
+  }
+  const r = Math.min(wide * 0.31, long * coil * 0.38, 0.5)
+  const across = fans ?? (wide > 1.9 ? 2 : 1)
+  if (r > 0.18)
+    for (let i = 0; i < across; i++) fan(t, mix(coil / 2 + 0.01, across > 1 ? 0.28 + 0.44 * i : 0.5), across > 1 ? Math.min(r, wide * 0.2) : r, top, 0.4 + i)
+  // The hood over the outside air, sloping out from the far end.
+  if (high > 0.7 && long > 1.5) {
+    const h = (v: number, out: number, z: number): V => [mix(1, v)[0] + ux * out, mix(1, v)[1] + uy * out, z]
+    const [a, b, z0, z1] = [0.18, 0.82, base + foot + high * 0.16, top - high * 0.14]
+    t.quad(tone, h(a, 0, z1), h(b, 0, z1), h(b, 0.3, z0 + 0.08), h(a, 0.3, z0 + 0.08))
+    for (const v of [a, b]) t.quad(tone, h(v, 0, z1), h(v, 0, z0), h(v, 0.3, z0 + 0.08))
+  }
+}
+/** The outside half of a split system: a square cabinet of louvres between a pan and a lid, its one fan in the top, on two rails. */
+export function condenser(t: Tools, ring: XY[], base: number, top: number, { tone = steel }: { tone?: string } = {}) {
+  const { long, wide, mix } = plan(ring)
+  const foot = Math.min(0.12, (top - base) * 0.15)
+  for (const v of [0.2, 0.8]) {
+    const w = 0.05 / wide
+    t.slab(curbing, [mix(-0.05, v - w), mix(1.05, v - w), mix(1.05, v + w), mix(-0.05, v + w)], base - 0.03, base + foot)
+  }
+  const z = base + foot
+  const high = top - z
+  const body = grown(ring, -0.03)
+  hoop(t, shade, body, z, body, top - 0.03)
+  for (const [lo, hi] of [[0, 0.09], [0.31, 0.37], [0.58, 0.64], [0.87, 1]]) hoop(t, tone, ring, z + high * lo, ring, z + high * hi)
+  level(t, tone, ring, top)
+  for (const p of ring) {
+    const c: XY = [mix(0.5, 0.5)[0] - p[0], mix(0.5, 0.5)[1] - p[1]]
+    const q: XY = [p[0] + (c[0] * 0.12) / long, p[1]],
+      s: XY = [p[0], p[1] + (c[1] * 0.12) / wide]
+    t.quad(tone, [...q, z], [...p, z], [...p, top], [...q, top])
+    t.quad(tone, [...s, z], [...p, z], [...p, top], [...s, top])
+  }
+  fan(t, mix(0.5, 0.5), Math.min(wide, long) * 0.35, top)
+}
+/** An air conditioner as large as the lidar found it: a condenser where it is small and square, else one box with its fans. */
+function cooler(t: Tools, ring: XY[], base: number, top: number) {
+  const { long, wide } = plan(ring)
+  if (wide < 0.55 || top - base < 0.4) {
+    // Too small for a fan: a cabinet, a hood or a box on its curb.
+    t.slab(curbing, grown(ring, -0.05), base - 0.04, base + Math.min(0.12, (top - base) * 0.3))
+    t.slab(steel, ring, base + Math.min(0.12, (top - base) * 0.3), top)
+    return
+  }
+  if (long < 1.75 && long / wide < 1.35) return condenser(t, ring, base, top)
+  packaged(t, ring, base, top, { fans: Math.max(1, Math.min(3, Math.round(wide / 1.3))) })
+}
+/** The exhaust of a kitchen: a square curb, and the drum of an upblast fan on it, wider at its rim, open to the sky. */
+export function exhaust(t: Tools, c: XY, r: number, base: number, top: number, tone = '#a7aaa6') {
+  const h = Math.min(0.5, (top - base) * 0.42)
+  const q = r * 0.78
+  const foot: XY[] = [[c[0] - q, c[1] - q], [c[0] + q, c[1] - q], [c[0] + q, c[1] + q], [c[0] - q, c[1] + q]]
+  t.slab(tone, foot, base - 0.04, base + h)
+  hoop(t, tone, disc(c, r * 0.62), base + h, disc(c, r), base + h + (top - base - h) * 0.45)
+  hoop(t, shaded(tone, 0.16), disc(c, r), base + h + (top - base - h) * 0.45, disc(c, r), top)
+  level(t, pit, disc(c, r * 0.96), top - 0.06)
+  hoop(t, tone, disc(c, r * 0.5, 8), top - 0.05, disc(c, r * 0.16, 8), top + 0.06)
+  level(t, tone, disc(c, r * 0.16, 8), top + 0.06)
+}
+/** A turbine that the wind turns: a neck, and a ball of blades on it. */
+export function turbine(t: Tools, c: XY, r: number, base: number, top: number) {
+  const n = 12
+  const neck = base + (top - base) * 0.42
+  hoop(t, dull, disc(c, r * 0.72, n), base - 0.04, disc(c, r * 0.72, n), neck)
+  const steps: [number, number][] = [[0.72, 0], [1, 0.3], [0.98, 0.66], [0.55, 1]]
+  for (let k = 1; k < steps.length; k++)
+    for (let i = 0; i < n; i++) {
+      const [a, b] = [disc(c, r * steps[k - 1][0], n), disc(c, r * steps[k][0], n)]
+      const [lo, hi] = [neck + (top - neck) * steps[k - 1][1], neck + (top - neck) * steps[k][1]]
+      const j = (i + 1) % n
+      t.quad(i % 2 ? steel : shade, [...a[i], lo], [...a[j], lo], [...b[j], hi], [...b[i], hi])
+    }
+  level(t, steel, disc(c, r * 0.55, n), top)
+}
+/** A pipe through the roof in its flashing, with a rain cap where it is wide enough to have one. */
+export function stack(t: Tools, c: XY, r: number, base: number, top: number, tone = dull) {
+  hoop(t, shade, disc(c, r * 2.1, 8), base + 0.015, disc(c, r * 1.05, 8), base + 0.09)
+  hoop(t, tone, disc(c, r, 8), base, disc(c, r, 8), top)
+  if (r < 0.1) return level(t, pit, disc(c, r, 8), top)
+  hoop(t, tone, disc(c, r * 1.7, 8), top - 0.02, disc(c, r * 0.2, 8), top + r * 0.9)
+}
+/** A run of duct or pipe over a roof, square in section, through places in turn. Its height is that of its top. */
+export function run(t: Tools, pts: V[], wide: number, deep: number, tone: string) {
+  for (let i = 1; i < pts.length; i++) {
+    const [a, b] = [pts[i - 1], pts[i]]
+    const long = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1
+    const [nx, ny] = [(-(b[1] - a[1]) / long) * (wide / 2), ((b[0] - a[0]) / long) * (wide / 2)]
+    // Each length runs half its width on past the bend, so that two of them close the corner.
+    const [ex, ey] = [((b[0] - a[0]) / long) * (wide / 2), ((b[1] - a[1]) / long) * (wide / 2)]
+    const p = (q: V, k: number, on: number, down: number): V => [q[0] + nx * k + ex * on, q[1] + ny * k + ey * on, q[2] - down]
+    t.quad(shaded(tone, 0.08), p(a, 1, -1, 0), p(b, 1, 1, 0), p(b, -1, 1, 0), p(a, -1, -1, 0))
+    for (const k of [1, -1]) t.quad(tone, p(a, k, -1, 0), p(b, k, 1, 0), p(b, k, 1, deep), p(a, k, -1, deep))
+    if (deep > 0.12) for (const [q, on] of [[a, -1], [b, 1]] as [V, number][]) t.quad(tone, p(q, 1, on, 0), p(q, -1, on, 0), p(q, -1, on, deep), p(q, 1, on, deep))
+  }
+}
+/** Blocks under a pipe where it crosses a roof, one every two meters or so. */
+export function blocks(t: Tools, a: V, b: V, tone = '#6b665c') {
+  const long = Math.hypot(b[0] - a[0], b[1] - a[1])
+  const n = Math.max(1, Math.round(long / 2.2))
+  for (let i = 0; i < n; i++) {
+    const f = (i + 0.5) / n
+    const [x, y, z] = [0, 1, 2].map((k) => a[k] + (b[k] - a[k]) * f)
+    t.quad(tone, [x - 0.12, y - 0.12, z + 0.07], [x + 0.12, y - 0.12, z + 0.07], [x + 0.12, y + 0.12, z + 0.07], [x - 0.12, y + 0.12, z + 0.07])
+  }
+}
+/** One tone laid over another, by a share of it. */
+export function laid(under: string, over: string, share: number) {
+  const [a, b] = [under, over].map((hex) => parseInt(hex.slice(1), 16))
+  return '#' + [16, 8, 0].map((k) => Math.round(((a >> k) & 255) * (1 - share) + ((b >> k) & 255) * share).toString(16).padStart(2, '0')).join('')
+}
+/** A stain on a roof, where water has stood: a soft shape a hair above it that fades into the roof's own tone. `z` gives the roof under each place. */
+export function blot(t: Tools, deck: string, tone: string, [x, y]: XY, along: number, across: number, z: (x: number, y: number) => number, seed = 1, n = 18) {
+  // Its heart lies to one side of it, where the roof is lowest.
+  const heart: XY = [x + along * 0.13 * Math.cos(seed * 2.1), y + across * 0.13 * Math.sin(seed * 2.1)]
+  const ring = (k: number, c: XY) =>
+    Array.from({ length: n }, (_, i): V => {
+      const a = (i * 2 * Math.PI) / n
+      const r = k * (0.84 + 0.07 * Math.sin(2 * a + seed * 1.7) + 0.11 * Math.sin(3 * a + seed * 3.3) + 0.06 * Math.sin(5 * a + seed * 0.9))
+      const [u, v] = [c[0] + (along / 2) * r * Math.cos(a), c[1] + (across / 2) * r * Math.sin(a)]
+      return [u, v, z(u, v) + 0.012]
+    })
+  const [outer, inner] = [ring(1, [x, y]), ring(0.55, heart)]
+  const [pale, full] = [laid(deck, tone, 0.26), laid(deck, tone, 0.45)]
+  for (let i = 0; i < n; i++) {
+    const j = (i + 1) % n
+    t.quad(pale, outer[i], outer[j], inner[j], inner[i])
+    t.quad(full, inner[i], inner[j], [...heart, z(...heart) + 0.012])
   }
 }
 /** A chimney: its stack in the wall's own colour, and a cap standing off it. */

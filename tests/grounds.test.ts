@@ -4,6 +4,8 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import * as T from 'three'
+// @ts-expect-error: a plain ES module without types
+import { byHand as laidOver } from '../scripts/by-hand.mjs'
 import { grounds } from '../src/content/grounds'
 import { standCar } from '../src/atlas/cars'
 import { headsOf, poles } from '../src/atlas/poles'
@@ -137,8 +139,10 @@ test('a car is the size of a car, stands on its wheels, and is in a drive', () =
     for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) if (r[i + 1] > z !== r[j + 1] > z && x < ((r[j] - r[i]) * (z - r[i + 1])) / (r[j + 1] - r[i + 1]) + r[i]) odd = !odd
     return odd
   }
+  // The cars placed by hand come last. Those may stand at the curb of a street, where the photograph shows them.
+  const curb = cars.length - ((laidOver('grounds') as { cars?: unknown[] }).cars?.length ?? 0) * 5
   let out = 0
-  for (let i = 0; i < cars.length; i += 5) if (!kept.some((p) => inside(cars[i], cars[i + 1], p.r))) out++
+  for (let i = 0; i < cars.length; i += 5) if (!kept.some((p) => inside(cars[i], cars[i + 1], p.r)) && !(i >= curb && grounds.roads.some((r) => inside(cars[i], cars[i + 1], r.r)))) out++
   assert.equal(out, 0, `${out} cars stand on the grass`)
 })
 
@@ -269,7 +273,7 @@ test('what the streets show wrong by hand is left out and put right, and nothing
   const half = ([[a, b], [c, d]]: [number, number][]) => flat([[(a + c) / 2, (b + d) / 2]]) as [number, number]
   const wrong = streets.paint.rows.filter((row: { line: [number, number][] }) => rings('paint').some((r) => holds(r, ...half(row.line)))).length
   assert.ok(wrong > 15 && wrong < 40, `${wrong} strokes left out`)
-  assert.equal(grounds.marks.reduce((n, m) => n + m.p.length / 5, 0), streets.paint.rows.length - wrong + byHand.paint.length)
+  assert.equal(grounds.marks.reduce((n, m) => n + m.p.length / 5, 0), streets.paint.rows.length - wrong + (laidOver('grounds') as { paint: unknown[] }).paint.length)
   for (const row of byHand.cleared) assert.ok(row.why, `${row.id} does not say why`)
   // A street whose tone was read again has it, and the side street is paler than the boulevard: by 8 or 9 of 255 in the
   // photograph. (This asked for 10 until December 2026, from a first and coarser reading.)
@@ -430,7 +434,7 @@ const inwardOf = (r: number[], by: number) => inward(Array.from({ length: r.leng
 
 test('an arrow on a lane is one whole shape the size of a real one, and lies on the street', () => {
   const arrows = grounds.arrows ?? []
-  assert.equal(arrows.length, file('streets').arrows.rows.length)
+  assert.equal(arrows.length, file('streets').arrows.rows.length + ((laidOver('grounds') as { arrows?: unknown[] }).arrows?.length ?? 0))
   for (const { r, c } of arrows) {
     const [xs, zs] = [0, 1].map((k) => r.filter((_, i) => i % 2 === k))
     const long = Math.hypot(Math.max(...xs) - Math.min(...xs), Math.max(...zs) - Math.min(...zs)) / 10

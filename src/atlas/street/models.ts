@@ -10,8 +10,9 @@ import { models as civic } from './civic'
 import { models as waterside } from './waterside'
 import { models as hospital } from './hospital'
 import { models as townhomes } from './townhomes'
+import { models as shops } from './shop-fronts-south'
 
 /** Draws a building into a model under a picking id, in the tones the record or a default gives it. */
 export type Draw = (model: Model, id: number, tint: Tint, b: SceneBuilding) => void
 export type Models = Record<string, Draw>
-export const drawn: Models = { [villaDeLeon]: drawVillaDeLeon, ...mirasol, ...apartmentHouses, ...civic, ...waterside, ...hospital, ...townhomes }
+export const drawn: Models = { [villaDeLeon]: drawVillaDeLeon, ...mirasol, ...apartmentHouses, ...civic, ...waterside, ...hospital, ...townhomes, ...shops }

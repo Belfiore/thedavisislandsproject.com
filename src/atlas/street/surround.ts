@@ -22,6 +22,7 @@ import { pergola, unit } from './rooftop'
 import { drawn } from './models'
 import { furnishBlock } from './blocks'
 import { caps, furnish, shaded, styleOf, type Stretch } from './house'
+import { furnishRow } from './rows'
 import { street, world, type V } from './route'
 
 export type XY = [number, number]
@@ -49,10 +50,10 @@ export function crownOf(b: SceneBuilding) {
   if (!made) {
     made = planes(b.shape, b.ring[0])
     // A scrap of a plane that hangs in the air away from the walls, touching no other, is a branch or a sail.
-    const [walls] = plan(b)
+    const walls = plan(b)
     const all = made.faces
     const joined = (f: Plane) => all.some((g) => g !== f && g.west < f.east + 0.4 && g.east > f.west - 0.4 && g.south < f.north + 0.4 && g.north > f.south - 0.4 && f.rings[0].some((p) => g.rings[0].some((q) => Math.hypot(p[0] - q[0], p[1] - q[1]) < 0.4)))
-    const faces = all.filter((f) => Math.abs(area(f.rings[0].map((p): XY => [p[0], p[1]]))) > 12 || joined(f) || f.rings[0].some((p) => outside(walls, [p[0], p[1]]) < 0.6))
+    const faces = all.filter((f) => Math.abs(area(f.rings[0].map((p): XY => [p[0], p[1]]))) > 12 || joined(f) || f.rings[0].some((p) => astray(walls, [p[0], p[1]]) < 0.6))
     if (faces.length < all.length) made = { ...made, faces }
     shapes.set(b, made)
   }
@@ -76,7 +77,8 @@ export function outline(ring: [number, number][], lean: [east: number, south: nu
 const plan = (b: SceneBuilding): XY[][] => {
   const [x0, z0] = local(b.ring[0])
   const traced = b.shape?.walls?.map((ring) => Array.from({ length: ring.length / 2 }, (_, i) => street(x0 + ring[i * 2] / 100, z0 + ring[i * 2 + 1] / 100) as XY))
-  if (traced) return traced.map((ring, i) => (area(ring) < 0 === (i === 0) ? ring.reverse() : ring))
+  // The first is the house. Another inside it is a court, and one outside it a garage or a wing that stands by itself.
+  if (traced) return traced.map((ring, i) => (area(ring) < 0 === (i === 0 || !within(ring[0], traced[0])) ? ring.reverse() : ring))
   return [outline(b.ring, b.shape?.lean), ...(b.holes ?? []).map((h) => outline(h, b.shape?.lean).reverse())]
 }
 const cross = (a: XY, b: XY, c: XY, d: XY) => {
@@ -105,7 +107,8 @@ export function standing(b: SceneBuilding): XY[][] {
   const rings = plan(b)
   const faces = crownOf(b)?.faces ?? []
   const pitched = faces.reduce((n, f) => n + (f.pitch >= pitchedFrom ? 1 : 0), 0) > faces.length / 2
-  // An attached unit keeps its party walls where its neighbours have theirs.
+  // The homes of a row have their walls laid under their roofs already (scripts/rows.mjs). One that has not keeps its
+  // party walls where its neighbors have theirs.
   const by = pitched && !b.look?.group && !b.shape?.walls ? styleOf(b).eave : 0
   const back = by ? (inset(rings[0], by) ?? inset(smooth(rings[0], 0.7), by) ?? inset(rings[0], by / 2)) : undefined
   footprints.set(b, (made = back ? [back, ...rings.slice(1)] : rings))
@@ -125,6 +128,8 @@ function outside(ring: XY[], [x, y]: XY) {
   }
   return hit ? 0 : least
 }
+/** The same for a building whose walls stand in more than one ring: how far a point lies outside all of them. */
+const astray = (rings: XY[][], p: XY) => rings.reduce((n, ring, i) => (i === 0 || area(ring) > 0 ? Math.min(n, outside(ring, p)) : n), Infinity)
 /** The posts under a roof that reaches well past the walls: a porch, a carport, a covered terrace. */
 function posts(t: Tools, faces: Plane[], rings: XY[][], floor: number, color: string) {
   const stood: XY[] = [],
@@ -134,7 +139,7 @@ function posts(t: Tools, faces: Plane[], rings: XY[][], floor: number, color: st
     const ring = f.rings[0]
     const mid: XY = [ring.reduce((n, p) => n + p[0], 0) / ring.length, ring.reduce((n, p) => n + p[1], 0) / ring.length]
     for (const [x, y, z] of ring) {
-      if (z < 1.9 || z > 7 || outside(rings[0], [x, y]) < 2.2) continue
+      if (z < 1.9 || z > 7 || astray(rings, [x, y]) < 2.2) continue
       // A little in from the corner, under the roof it carries.
       const off = Math.hypot(mid[0] - x, mid[1] - y) || 1
       const at: XY = [x + ((mid[0] - x) / off) * Math.min(0.3, off), y + ((mid[1] - y) / off) * Math.min(0.3, off)]
@@ -834,15 +839,18 @@ export const guessed = (b: SceneBuilding) => !(b.look?.wall && (b.look.shot || !
 function clear(b: SceneBuilding, tones: Tones): Tones {
   if (!guessed(b)) return tones
   const pitched = crownOf(b)?.faces.some((f) => f.sloped) ?? (b.roof.type === 'hip' || b.roof.type === 'gable')
-  const roof = pitched ? tones.slope : tones.deck
-  if (contrast(tones.wall, roof) >= apart) return tones
+  // The homes of a row have one paint, so it is held against the roofs of them all.
+  const row = b.look?.row?.roofs?.length ? b.look.row.roofs.map(sunlit) : undefined
+  const roofs = row ?? [pitched ? tones.slope : tones.deck]
+  const nearest = (color: string) => Math.min(...roofs.map((roof) => contrast(color, roof)))
+  if (nearest(tones.wall) >= apart) return tones
   const others = (b.look?.made === 'brick' ? tints.brick.map(brick) : [...tints.stucco, ...tints.block, ...tints.quiet])
-    .filter((color) => contrast(color, roof) >= apart)
+    .filter((color) => nearest(color) >= apart)
     .map((color) => ({ color, far: contrast(color, tones.wall) }))
     .sort((p, q) => p.far - q.far)
   // The nearest few, in an order fixed by the id, so that two such houses side by side are seldom alike.
   const few = others.filter(({ far }) => far < others[0].far + 0.02)
-  return few.length ? { ...tones, wall: few[Math.floor(hashOf(b.id, 11) * few.length)].color } : tones
+  return few.length ? { ...tones, wall: few[Math.floor(hashOf(row ? b.look!.group! : b.id, 11) * few.length)].color } : tones
 }
 /**
  * The default: the same building always gets the same tones, from its id. Homes under pitched
@@ -1075,13 +1083,15 @@ function doors(t: Tools, ring: XY[], level: number) {
 }
 /** How high a wall between two levels of a roof has to be, in metres, before it is taken for a storey with windows in it. */
 const storeyed = 2.1
+/** The same over the garages of a row, whose roofs run up against the house between its floors: there the bedrooms look out over them. */
+const overGarage = 1.4
 /** The walls that stand between two levels of a roof, each stretch joined with the next in its line. */
-function upper(faces: Plane[], base: number): Stretch[] {
+function upper(faces: Plane[], base: number, least = storeyed): Stretch[] {
   const out: Stretch[] = []
   for (const { a, b, low } of edges(faces)) {
     if (!low) continue
     const one: Stretch = { a: [a[0], a[1]], b: [b[0], b[1]], low: base + Math.max(...low), high: base + Math.min(a[2], b[2]) }
-    if (one.high - one.low < storeyed) continue
+    if (one.high - one.low < least) continue
     const last = out.at(-1)
     const turn = last && (last.b[0] - last.a[0]) * (one.b[1] - one.a[1]) - (last.b[1] - last.a[1]) * (one.b[0] - one.a[0])
     if (last && Math.hypot(last.b[0] - one.a[0], last.b[1] - one.a[1]) < 0.1 && Math.abs(turn!) < 0.3) {
@@ -1090,14 +1100,14 @@ function upper(faces: Plane[], base: number): Stretch[] {
       last.high = Math.min(last.high, one.high)
     } else out.push(one)
   }
-  return out.filter((w) => w.high - w.low > storeyed && Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]) > 1.8)
+  return out.filter((w) => w.high - w.low > least && Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]) > 1.8)
 }
 /**
  * What stands on and in a building whose roof was read off the lidar: each unit where the lidar
  * found it, and rows of windows, still by rule, on the walls that have room for them.
  */
-/** Doors, windows and what goes with them: a larger building's from blocks.ts, any other's from house.ts. */
-const fitted: typeof furnish = (t, b, stretches, f) => furnishBlock(t, b, stretches, f) ?? furnish(t, b, stretches, f)
+/** Doors, windows and what goes with them: those of a row built as one from rows.ts, a larger building's from blocks.ts, any other's from house.ts. */
+const fitted: typeof furnish = (t, b, stretches, f) => furnishRow(t, b, stretches, f) ?? furnishBlock(t, b, stretches, f) ?? furnish(t, b, stretches, f)
 function fitOut(model: Model, b: SceneBuilding, id: number, against?: (p: XY) => boolean) {
   const real = crownOf(b)!
   const base = grade(b)
@@ -1126,7 +1136,7 @@ function fitOut(model: Model, b: SceneBuilding, id: number, against?: (p: XY) =>
   if (b.look) {
     // Every wall under the real roof, and every wall between two of its levels, gets the openings of its age.
     const walls_: Stretch[] = enclosure(real.faces, standing(b), b.height.eave).map((run) => ({ a: run.a, b: run.b, low: base, high: base + Math.min(run.za, run.zb) }))
-    fitted(t, b, walls_, { wall: tones.wall, trim: tones.rim, roof: tones.slope, ground: base, against, roofed: true, drive: b.look.drive && (street(b.look.drive[0] / 10, b.look.drive[1] / 10) as XY), path: b.look.path && (street(b.look.path[0] / 10, b.look.path[1] / 10) as XY), upper: upper(real.faces, base) })
+    fitted(t, b, walls_, { wall: tones.wall, trim: tones.rim, roof: tones.slope, ground: base, against, roofed: true, drive: b.look.drive && (street(b.look.drive[0] / 10, b.look.drive[1] / 10) as XY), path: b.look.path && (street(b.look.path[0] / 10, b.look.path[1] / 10) as XY), upper: upper(real.faces, base, b.look.row ? overGarage : storeyed) })
     return
   }
   if (!glazed(b)) return
@@ -1272,14 +1282,15 @@ export function replaced(b: Building) {
  */
 const crowd = (list: SceneBuilding[]) => {
   const all = list.map((b) => {
-    const ring = outline(b.ring)
-    const [xs, ys] = [ring.map((p) => p[0]), ring.map((p) => p[1])]
-    return { b, ring, box: [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)] }
+    // The homes of a row stand where their shared walls do, not where their outlines were drawn.
+    const rings = b.look?.group && b.shape?.walls ? standing(b).filter((ring) => area(ring) > 0) : [outline(b.ring)]
+    const [xs, ys] = [rings.flatMap((r) => r.map((p) => p[0])), rings.flatMap((r) => r.map((p) => p[1]))]
+    return { b, rings, box: [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)] }
   })
   return (own: SceneBuilding) => {
     const mine = all.find((o) => o.b === own)!.box
     const near = all.filter((o) => o.b !== own && o.box[0] < mine[1] + 3 && o.box[1] > mine[0] - 3 && o.box[2] < mine[3] + 3 && o.box[3] > mine[2] - 3)
-    return (p: XY) => near.some((o) => p[0] >= o.box[0] && p[0] <= o.box[1] && p[1] >= o.box[2] && p[1] <= o.box[3] && within(p, o.ring))
+    return (p: XY) => near.some((o) => p[0] >= o.box[0] && p[0] <= o.box[1] && p[1] >= o.box[2] && p[1] <= o.box[3] && o.rings.some((ring) => within(p, ring)))
   }
 }
 /** A distant outline: corners closer than `slack` to the line between their neighbours are dropped. */

@@ -4,6 +4,8 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { existsSync, readFileSync } from 'node:fs'
+// @ts-expect-error: a plain ES module without types
+import { byHand as drawnByHand } from '../scripts/by-hand.mjs'
 import { local, type Point } from '../src/atlas/geo'
 import type { RoofShape } from '../src/content/scene'
 import { sceneBuildings } from '../src/content/scene'
@@ -18,7 +20,8 @@ type Field = { value: unknown; source: string; date?: string | null; confidence:
 type File = { sources: Record<string, { title: string; rights: string }>; buildings: Record<string, Record<string, Field | null>> }
 const read = <T>(name: string): T | null => (existsSync(`data/scene/${name}`) ? (JSON.parse(readFileSync(`data/scene/${name}`, 'utf8')) as T) : null)
 const looks = read<File>('looks-2026.json')!
-const byHand = read<File>('looks-by-hand-2026.json')!
+// The first file of what was read by hand and those of the places finished since, as one.
+const byHand = drawnByHand('looks') as unknown as File
 const levels = ['measured', 'interpreted', 'estimated']
 const all = [...sceneBuildings, ...islandBuildings]
 
@@ -146,8 +149,22 @@ test('every reading of a building has a source, a level and a value of its kind'
 })
 
 test('a default is marked as one, all the way to the map', () => {
+  const readings = (id: string) => ({ ...looks.buildings[id], ...byHand.buildings[id] })
+  const near = (one: string, other: string) => [1, 3, 5].every((i) => Math.abs(parseInt(one.slice(i, i + 2), 16) - parseInt(other.slice(i, i + 2), 16)) <= 28)
   for (const b of all) {
-    const read = { ...looks.buildings[b.id], ...byHand.buildings[b.id] }
+    const read = readings(b.id)
+    // The homes of a row that was built as one have one paint, the one most of them were read or guessed in, and roofs
+    // that differ by no more than the noise of reading them have one color. That color was read on one of the row.
+    if (b.look?.row) {
+      const mates = all.filter((o) => o.look?.group === b.look!.group)
+      for (const field of ['wall', 'trim'] as const) if (b.look[field]) assert.ok(mates.some((o) => readings(o.id)[field]?.value && near(readings(o.id)[field]!.value as string, b.look![field]!)), `${b.id}: ${field} was read on no home of its row`)
+      for (const field of ['wall', 'trim'] as const) assert.equal(new Set(mates.map((o) => o.look![field])).size, 1, `${b.look.group}: its homes differ in ${field}`)
+      for (const field of ['roof', 'roof2'] as const) {
+        const f = read[field]
+        if (f?.value != null) assert.ok((['roof', 'roof2'] as const).some((k) => b.look![k] && near(b.look![k]!, f.value as string)), `${b.id}: ${field} did not reach the map`)
+      }
+      continue
+    }
     for (const field of ['wall', 'trim'] as const) {
       const f = read[field]
       if (!f || f.value == null) continue

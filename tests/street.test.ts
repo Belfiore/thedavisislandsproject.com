@@ -7,7 +7,7 @@ import { stops } from '../src/atlas/street/stops'
 import { record, front } from '../src/atlas/street/record'
 import { closedFrom, facing, isFront, measured, met, meetAt, reach, walls } from '../src/atlas/street/outline'
 import { appearance, bays, signed, viewDates, firstYear, lastYear, furnished, streetscape } from '../src/atlas/street/looks'
-import { buildings, nominal } from '../src/atlas/street/fronts'
+import { buildings, nominal, shops } from '../src/atlas/street/fronts'
 import { promenade, crossings, parking } from '../src/atlas/street/promenade'
 import type { Model, Part } from '../src/atlas/street/parts'
 import { planted, lane, young, lanternHeight, confidenceOf } from '../src/atlas/street/props'
@@ -117,9 +117,13 @@ test('each front sits on the measured outline and inside the surveyed height', (
     const survey = building(f.building)!.lidar.find((l) => l.epoch === 2025)!
     // Plant on the roof is small against the roof, so it stands above the roof's 98th percentile: it is checked on its own.
     const top = Math.max(...model.filter((p) => p.ref === f.building && p.name !== 'Rooftop units').flatMap((p) => p.faces.flatMap(([, ...v]) => v.map((c) => c![1]))))
-    // Nothing rises more than a parapet above the tallest surveyed point, or falls far short of the eave.
-    assert.ok(top - 0.76 <= survey.top! + 0.75, `${f.building} model top ${(top - 0.76).toFixed(2)} over lidar ${survey.top}`)
-    assert.ok(top - 0.76 >= (f.wall?.height ?? survey.edge!) - 0.1, `${f.building} model top ${(top - 0.76).toFixed(2)} under eave`)
+    // Nothing rises more than a parapet above the tallest surveyed point. The survey's top is a 98th percentile, so a chimney,
+    // a tower or a stepped front is not in it: a shop that has one gives the height the lidar itself has there as its `peak`.
+    const peak = Math.max(survey.top! + 0.75, shops[f.building].peak ?? 0)
+    assert.ok(peak <= survey.top! + 2.5, `${f.building} claims a peak of ${peak} m`)
+    assert.ok(top - 0.76 <= peak, `${f.building} model top ${(top - 0.76).toFixed(2)} over lidar ${peak}`)
+    // It does not fall far short of the eave either, which is measured from the ground beside the building.
+    assert.ok(top - 0.76 >= (f.wall?.height ?? survey.edge!) - 0.15, `${f.building} model top ${(top - 0.76).toFixed(2)} under eave`)
     assert.equal(facing(f.ways[0])!.height, f.wall?.height ?? survey.edge)
   }
 })
@@ -460,7 +464,8 @@ test('shared walls: each closes from the year of its earliest dated evidence, an
   assert.ok(pharmacy(2021)[0] - pharmacy(2022)[0] > 0.3, 'the north wall of 232 reaches 230 from 2022')
   assert.ok(Math.abs(pharmacy(2022)[1] - pharmacy(2021)[1]) < 1e-6 && Math.abs(pharmacy(2024)[1] - pharmacy(2021)[1]) < 1e-6, 'its south wall stays put until 2025')
   assert.ok(pharmacy(2025)[1] - pharmacy(2024)[1] > 0.3, 'the south wall of 232 reaches 234 from 2025')
-  assert.deepEqual(pharmacy(2025), pharmacy(present))
+  // Today's walls are laid out on the lidar, which has this row about a meter north of the City's outline of 2025.
+  pharmacy(present).forEach((end, i) => assert.ok(Math.abs(end - pharmacy(2025)[i]) < 1.6, `the walls of 232 end at ${end.toFixed(2)} today`))
   // 205 has no dated view of its own in 2025, so it is a plain block; its block still meets 211.
   assert.equal(appearance('bld-0020', 2025).shown, 'unknown')
   assert.deepEqual(appearance('bld-0020', 2025).shared.map((x) => x.with), ['bld-0022'])
@@ -479,12 +484,15 @@ test('the present street keeps the detail of the first street study', () => {
   promenade(parts, present)
   const named = (name: RegExp) => parts.filter((p) => name.test(p.name))
   const triangles = (list: typeof parts) => list.reduce((n, p) => n + p.faces.reduce((k, f) => k + f.length - 3, 0), 0)
-  // Every building has a parapet: wall faces rise above its roof deck.
+  // Every roof has the edge the lidar shows: a parapet that stands over the deck, or a metal edge flush with it.
   for (const f of record) {
     const shell = parts.find((p) => p.ref === f.building && / walls$/.test(p.name))!
-    const heights = shell.faces.flatMap((face) => (face.slice(1) as number[][]).map((c) => +c[1].toFixed(2)))
-    const top = Math.max(...heights)
-    assert.ok(heights.some((h) => top - h > 0.2 && top - h < 0.35), f.building + ' has no parapet')
+    const { masses, ground } = shops[f.building]
+    const heights = new Set(shell.faces.flatMap((face) => (face.slice(1) as number[][]).map((c) => (c[1] - 0.92 + ground).toFixed(2))))
+    for (const m of masses) {
+      assert.ok(heights.has(m.top[0].toFixed(2)), `${f.building} has no deck at ${m.top[0]} m`)
+      for (const up of Object.values(m.up ?? {}).flat()) assert.ok(up > Math.min(...m.top) && heights.has((up + 0.03).toFixed(2)), `${f.building} has no parapet cap at ${up} m`)
+    }
   }
   // Outdoor tables stand where the first study had them: 205–209, 210, 212, 218, the Village Shops, Oggi and Bay Isle.
   const seated = new Set(named(/^Outdoor seating$/).map((p) => p.ref))
@@ -492,7 +500,8 @@ test('the present street keeps the detail of the first street study', () => {
   // The Oggi name stands in front of the shop wall, and 340 carries its number.
   const lettering = parts.flatMap((p) => p.signs.map((s) => ({ text: s.text, ref: p.ref, out: Math.abs(street(s.corners[0][0], s.corners[0][2])[1]) })))
   const sign = lettering.find((s) => s.text === 'OGGI')!
-  assert.ok(19.6 - sign.out > 0.3, 'the Oggi sign is hidden behind the shop wall')
+  assert.equal(sign.ref, 'bld-0029')
+  assert.ok(shops['bld-0029'].walls[0] - sign.out > 0.02, 'the Oggi sign is hidden behind the shop wall')
   assert.ok(lettering.some((s) => s.text === '340' && s.ref === 'bld-0034'))
   // Street trees are as full as before the quality pass thinned them.
   const placed = (list: typeof parts) => list.reduce((n, p) => n + triangles([p]) * (p.instances ? p.instances.length : 1), 0)
