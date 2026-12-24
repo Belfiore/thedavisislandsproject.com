@@ -1721,3 +1721,11 @@ The formula that stacked upper floors on the innermost share of an outline (`tie
 - **From afar** the ordinary mass still stands, so a landmark does not cost a close view's triangles across the island.
 - **220 East's canopy** is the dark cover the survey and the aerial give, on the left-hand patio, with the string lights. The plainest awning is no longer the rule.
 - **A window sits back in its opening.** Frames, sills and the shade of the reveal are dressing; where a window stands is still estimated unless a photograph placed it.
+
+## Walls stay under a concave eave, attached rows meet, and recorded solar is drawn (2026-12-24)
+
+The 0.7 km of wall still outside a roof after phase 3 was mostly a straight piece whose ends sat under the roof and whose middle cut a jagged or concave eave. Each such piece is now brought in under the edge and split until the chord stays under the roof. A wall's height is the plane over it, so it no longer climbs through the eave. Straight eaves stay straight: pieces that share a line and stay under the roof are joined again.
+
+Attached townhouse and condo rows of one year, other than the eight of 1997, close their party walls on the middle of the gap, as the Village already does, moving no corner more than 1.6 m. The City outline stays as published. Detached houses on their own lots stay apart. A row of one year shares one roof colour.
+
+Solar panels recorded on the aerial are drawn on the roof. Where the oblongs could be told apart they stand there; otherwise one array stands on the largest slope, marked as the same reading. North-facing slopes take a deeper share of shade, nearer the photograph. Earlier years are unchanged.

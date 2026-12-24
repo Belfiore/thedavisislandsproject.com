@@ -1,3 +1,15 @@
+# Walls under their eaves, attached rows closed, solar panels drawn · December 24, 2026
+
+Branch `cursor/roof-eave-attached-solar-c030`, from main at `09b03dd`. Not merged and not deployed. `/timeline` is untouched. Nothing under `research/` was edited. The eight townhomes of 1997, bridges, courts, water, the airport and the south end are left to the branches that own them.
+
+**Eaves.** Walls that still stood outside or through a roof were chords across a jagged or concave eave, and heights carried on past the edge. Each stray wall is now brought in under the roof, split where a straight piece would leave it, and capped at the plane over it. Of 155 km of wall, 181 m still stand more than 8 cm outside a roof, against 748 m before; 29 m still come through, against 65 m.
+
+**Attached rows.** Twenty-six groups of three or more buildings stand less than 2.6 m apart. Townhouse and condo rows of one year now meet on the middle of the gap, moving no corner more than 1.6 m, and share one roof colour. Detached houses stay apart. The eight townhomes of 1997 are unchanged.
+
+**Roofs.** 71 roofs marked with solar panels now carry them: 44 from the oblongs read on the aerial, the rest as one array on the largest slope. A north-facing slope is darker than before, nearer the shade the photograph shows.
+
+**The audit.** Solar findings that were open for phase 5 are marked fixed or better. Other phase 5 roof-form and landmark findings that need a hand rebuild stay open.
+
 # Tier 1 landmarks, 220 East's canopy, shop roofs and era windows · December 24, 2026
 
 Branch `cursor/atlas-fidelity-phase-5-7de0`, from main at `09b03dd` (phase 3). Not merged and not deployed. `/timeline` is untouched. Nothing under `research/` was edited. Phase 5 of [docs/atlas-fidelity-2-prompt.md](docs/atlas-fidelity-2-prompt.md), scoped to Section 5A: the other Tier 1 landmarks, the Mirasol, 220 East's left-hand canopy, shop rooftop plant, and windows, doors and balconies by era. Villa de Leon's phase 3 model is unchanged. Bridges, tennis, water, the airport, the yacht club, Street View wall colours and the eight townhomes are left to their own pull requests. Item by item in [the checklist](docs/pull-requests/atlas-fidelity-2/checklist.md).
