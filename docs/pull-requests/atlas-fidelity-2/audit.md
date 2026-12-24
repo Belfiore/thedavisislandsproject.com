@@ -8,7 +8,7 @@ Positions are scene meters: x east and z south of [-82.458, 27.922]. A square `i
 
 ## First pass, 2026-12-23
 
-37 squares, 780 findings, 458 settled and 322 open, each with the phase that takes it: 9 in phase 4, 104 in phase 5, 117 in phase 6, 43 in phase 7, 49 in phase ?.
+37 squares, 780 findings, 458 settled and 322 open, each with the phase that takes it: 9 in phase 4, 104 in phase 5, 117 in phase 6, 43 in phase 7, and 49 docks and boats in phases 6 and 7.
 
 Phase 2 settled 359. Phase 3 took 207 more. Each place was drawn again and laid beside the same ground in the aerial (December 24, 2026), and three reviewers who had not done the work judged the pairs. 94 are fixed. 5 are lots cleared, or a boathouse gone, since the photograph: the lidar of 2025 shows bare ground there. 2 were no errors. 62 are better and still not right. 39 are as wrong as before, most of them at the airport, and 5 cannot be judged from above.
 
