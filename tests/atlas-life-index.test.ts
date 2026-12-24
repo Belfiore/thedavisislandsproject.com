@@ -8,6 +8,7 @@ import * as T from 'three'
 import { instantOf } from '../src/atlas/clock'
 import type { AtlasData } from '../src/atlas/geo'
 import { islandLife, type Look } from '../src/atlas/life'
+import { deckAt, type Bridges } from '../src/content/bridges'
 import { world, length } from '../src/atlas/street/route'
 
 const atlas = JSON.parse(readFileSync('public/atlas.json', 'utf8')) as AtlasData
@@ -35,5 +36,55 @@ test('a parked car is drawn and is not counted as moving, so a view of parked ca
   life.update(monday + 12.5 * 3600000, { ...look, x: 4000, z: 4000, reach: 100 })
   assert.equal(life.census().near, 0)
   assert.ok(life.census().total > 40)
+  life.dispose()
+})
+
+test('an island worked out a stream at a time beforehand is the same island', () => {
+  const bridges = JSON.parse(readFileSync('public/bridges.json', 'utf8')) as Bridges
+  const sim = monday + 17.2 * 3600000
+  const cold = islandLife(atlas, undefined, [], bridges),
+    warm = islandLife(atlas, undefined, [], bridges)
+  let calls = 0
+  while (warm.warm(sim)) calls++
+  assert.ok(calls > 6 && !warm.warm(sim))
+  cold.update(sim, look)
+  warm.update(sim, look)
+  assert.deepEqual(warm.census(), cold.census())
+  assert.ok(warm.census().total > 250)
+  cold.dispose()
+  warm.dispose()
+})
+
+test('a headlight’s pool of light lies clear of a bridge’s slope', () => {
+  const bridges = JSON.parse(readFileSync('public/bridges.json', 'utf8')) as Bridges
+  const life = islandLife(atlas, undefined, [], bridges)
+  const lights = life.group.children.find((c) => (c as T.InstancedMesh).isInstancedMesh && c.renderOrder === 3) as T.InstancedMesh
+  const place = new T.Matrix4(),
+    at = new T.Vector3()
+  const hidden: string[] = [],
+    high: string[] = []
+  let checked = 0
+  for (let k = 0; k < 40; k++) {
+    life.update(monday + 18.5 * 3600000 + k * 7000, { ...look, dark: 1 })
+    for (let i = 0; i < lights.count; i++) {
+      lights.getMatrixAt(i, place)
+      const e = place.elements
+      // The pools ahead of the cars are the ones seven meters long.
+      if (Math.abs(Math.hypot(e[0], e[2]) - 7) > 0.01) continue
+      const on = (x: number, z: number) => bridges.decks.map((d) => deckAt(d, x, z, 0)).filter((y): y is number => y !== undefined && Math.abs(y - e[13]) < 1.2)
+      for (const along of [-0.5, 0, 0.5]) {
+        at.set(along, 0, 0).applyMatrix4(place)
+        const road = on(at.x, at.z)
+        if (!road.length) continue
+        checked++
+        const under = Math.max(...road) - at.y
+        if (under > 0.02) hidden.push(`${under.toFixed(2)} m at ${at.x.toFixed(0)}, ${at.z.toFixed(0)}`)
+        if (under < -0.75) high.push(`${(-under).toFixed(2)} m at ${at.x.toFixed(0)}, ${at.z.toFixed(0)}`)
+      }
+    }
+  }
+  // All but a few, where a slope grows steeper just ahead.
+  assert.ok(checked > 200 && hidden.length < 0.03 * checked, `${hidden.length} of ${checked} under the road: ${hidden.slice(0, 12).join('; ')}`)
+  assert.ok(high.length < 0.03 * checked, `${high.length} of ${checked} well over the road: ${high.slice(0, 40).join('; ')}`)
   life.dispose()
 })

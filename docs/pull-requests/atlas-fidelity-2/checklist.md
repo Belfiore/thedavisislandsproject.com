@@ -115,7 +115,25 @@ The two places are Villa de Leon with its court, corner and neighbors, `/explore
 | [x] | The 207 findings of the first audit that phase 3 took, each looked at again | [audit.md](audit.md) | three reviewers, pairs of map and aerial |
 | [x] | Earlier years drawn as before: not a pixel off outside the Village, and in it none by more than one step in 255 | | pictures of 1926, 1952 and 1987 set against phase 2 |
 | [x] | Before, after and the aerial side by side for fifteen places | [phase-3](phase-3) | |
-| [ ] | The owner's word on the two places, before phase 5 | | |
+| [x] | The owner's word on the two places, before phase 5 | Villa de Leon and the residential block, both approved | the owner, 2026-12-24 |
+
+## Phase 4: the bridges and Bayshore (section 5B)
+
+| | Item | Where | Held by |
+|---|---|---|---|
+| [x] | Seven decks from the 2025 lidar: height every 2.5 m, crown and fall, edges, curbs, walks, joints | `scripts/scene/bridges.py`, `data/scene/bridges-2026.json` | `tests/bridges.test.ts` |
+| [x] | Clearance over the water set beside the City code's: 10.2 to 12.0 ft (9.8) on the north bridge, 12.8 to 13.8 ft (13.1) on the south | `data/scene/bridges-2026.json` | `tests/bridges.test.ts` |
+| [x] | Raised structures: slab, beams, caps, piers, retaining walls, parapets, rails, lamps, signs, painted lanes | `src/atlas/bridges.ts` | `tests/bridges.test.ts` |
+| [x] | The three ramps and their joins, one direction each, and the two canal bridges | `src/atlas/bridges.ts` | `tests/bridges.test.ts` |
+| [x] | Bayshore Boulevard: both carriageways, median with its paths, hedges and beds, curbs, paint, balustrade, walk by the water, lamps, signals | `src/atlas/bayshore.ts` | `tests/bayshore.test.ts` |
+| [x] | The mainland behind it as measured ground, with streets, walks, parking lots, trees and plain blocks for the buildings | `scripts/scene/landing.py`, `data/scene/landing-2026.json` | `tests/test_landing.py`, `tests/bayshore.test.ts` |
+| [x] | The chart's tongue of land under the north bridge taken away | `src/atlas/far-shore.ts` | `tests/bayshore.test.ts` |
+| [x] | Cars climb, cross, land and go on along Bayshore; none stops at a bridge's end | `src/atlas/life/roads.ts`, `traffic.ts` | `tests/atlas-life-bridges.test.ts` |
+| [x] | Walkers and cyclists only on the north bridge's walks and the walk by the bay; golf carts stay on the island | `src/atlas/life/traffic.ts` | `tests/atlas-life-bridges.test.ts` |
+| [x] | Small motor boats pass under the channel spans | `src/atlas/life/waterways.ts` | `tests/atlas-life-bridges.test.ts` |
+| [x] | A far and a close form of each, the close one built in idle moments | `src/atlas/bridges.ts`, `bayshore.ts`, `scene.ts` | `tests/bridges.test.ts`, `tests/bayshore.test.ts` |
+| [x] | Three rounds against the photograph from straight above, meter for meter; the last with life, at night and at the lower picture levels | | `scripts/scene/places.py`, `scripts/atlas-places.json` |
+| [x] | Before, after and the aerial side by side for nineteen places | [phase-4](phase-4) | |
 
 ## Phase 6: fences, courts, fields, pools, parking, trees and water (sections 5C and 5D)
 

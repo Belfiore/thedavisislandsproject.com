@@ -152,8 +152,8 @@ def returns(track, far):
 
 
 class Surface:
-    """The road surface at every metre of a track. The beam does not pass a deck, so the lowest
-    return in each half-metre cell of the lanes is the deck, and the median of the cells leaves out
+    """The road surface at every metre of a track. The beam does not pass a deck, so the lower
+    returns in each half-metre cell of the lanes are the deck, and the median of the cells leaves out
     the odd car. Where another deck passes over the road its height is carried across from both sides."""
 
     def __init__(self, track, points, half=1.6, cell=0.5, window=1.5):
@@ -168,7 +168,9 @@ class Surface:
                 continue
             key = np.floor((s[i:j] - at + window) / cell) * 100 + np.floor((d[i:j] + half) / cell)
             o = np.lexsort((y[i:j], key))
-            h[k] = np.median(y[i:j][o][np.r_[True, np.diff(key[o]) > 0]])
+            first = np.flatnonzero(np.r_[True, np.diff(key[o]) > 0])
+            many = np.diff(np.r_[first, len(o)])
+            h[k] = np.median(y[i:j][o][first + (many * 0.35).astype(int)])
         self.seen = np.isfinite(h)
         h = np.interp(self.s, self.s[self.seen], h[self.seen])
         # A stretch of under 45 m that stands 2 m over the road at both its ends is a bridge above it.
@@ -487,6 +489,11 @@ class Side:
     def __init__(self, section, surface, side, read):
         self.side, s = side, section.s
         self.kerb, self.rise, self.stepped = kerb(section, read['kerb'], side, read.get('reach', 0.5))
+        # A step this tall is the face of a parapet. The kerb runs in front of it, a narrow strip away.
+        parapet = self.rise > 0.33
+        if parapet.sum() > 20:
+            again = list(zip(s, np.where(parapet, self.kerb - side * 0.6, self.kerb)))
+            self.kerb, self.rise, self.stepped = kerb(section, again, side, 0.35)
         steady = percentile_filter(np.nan_to_num(section.mid, nan=9.0), 40, size=(5, 1))
         steady[steady > 1.5] = np.nan
 
@@ -516,6 +523,17 @@ class Side:
                     setattr(self, name, np.where(span & (np.isnan(now) | (np.abs(v) > np.abs(now))), v, now))
                 self.walled |= span
         self.edge = np.where(self.walled, self.outer, self.kerb)
+        # Where a road opens at its foot faster than a kerb can be followed from station to station, its lines are the ones
+        # read on the photograph.
+        for name, table in read.get('photo', {}).items():
+            span = (s >= table[0][0]) & (s <= table[-1][0])
+            seen = np.interp(s, *np.array(table).T)
+            if name == 'edge':
+                self.edge = np.where(span, seen, self.edge)
+                self.outer, self.inner = np.where(span, seen, self.outer), np.where(span, seen - side * 0.35, self.inner)
+            else:
+                self.kerb = np.where(span, seen, self.kerb)
+                self.edge = np.where(span & ~self.walled, seen, self.edge)
         self.walk_level = level(np.where(self.walled, self.inner - side * 0.35, self.kerb + side * 0.6))
 
 
@@ -724,10 +742,18 @@ def block(name, outline, source):
     color = roof_color(outline)
     record = {
         'id': name, 'ground_navd88': r2(ground), 'height': round(tallest, 1), 'color': color,
-        'blocks': [{'ring': C.lonlat(np.array(g.exterior.coords)[:-1]), 'top': round(h, 1)} for h, g in parts],
+        'blocks': [{'ring': C.lonlat(np.array(g.exterior.coords)[:-1]), 'top': round(h, 1), 'color': roof_color(alone(g, h, parts)) or color} for h, g in parts],
         'outline': source,
     }
     return told(record, LIDAR, 'measured')
+
+
+def alone(shape, height, parts):
+    """What shows of one level of a building from above: without the higher ones on it."""
+    from shapely.ops import unary_union
+
+    left = shape.difference(unary_union([g for h, g in parts if h > height + 0.5]))
+    return left if left.area > 6 else shape
 
 
 def roof_color(outline):
@@ -746,8 +772,12 @@ def roof_color(outline):
     return '#%02x%02x%02x' % tuple(int(v) for v in np.median(lit, axis=0))
 
 
+ONE_BUILDING = {'city-697444': ('city-697443', [(-641, -1833, -634, -1820), (-617.6, -1833, -615.9, -1817.5), (-632.5, -1849, -624, -1838.8)])}
+
+
 def massing():
-    from shapely.geometry import LineString
+    from shapely.geometry import LineString, Polygon, box
+    from shapely.ops import unary_union
 
     north, south = Track(chain(NORTHBOUND)), Track(chain(SOUTHBOUND))
     line = LineString(north.p[::8]).union(LineString(south.p[::8]))
@@ -757,7 +787,13 @@ def massing():
         return np.isfinite(d) and d > 0
 
     found, missed = [], []
-    for name, (outline, source) in sorted(outlines(line, 150, inland).items()):
+    known = outlines(line, 150, inland)
+    # Two outlines on the map that are one building on the photograph, joined on both sides of a light well.
+    for name, (other, between) in ONE_BUILDING.items():
+        if name in known and other in known:
+            whole = unary_union([known[name][0], known.pop(other)[0]] + [box(*b) for b in between]).buffer(0.3, join_style='mitre').buffer(-0.3, join_style='mitre')
+            known[name] = (Polygon(whole.exterior), known[name][1])
+    for name, (outline, source) in sorted(known.items()):
         b = block(name, outline, source)
         (found if b else missed).append(b or name)
     return found, missed
@@ -805,6 +841,13 @@ def upright(a, base, x, z, reach):
     return best[1:] if best else None
 
 
+# Lamps the lidar does not show at the City's place for them, with where the photograph has the foot of the post; and those of
+# which it has neither post nor shadow, in the middle of a road or on the open brick of the parking court. The City's place
+# stands for the rest, under trees.
+LAMPS_SEEN = {21777: (-130.8, -2155.4), 22093: (-172, -2134.6), 22221: (-196, -2035.5), 22382: (-230.6, -1994.5), 22587: (-264.3, -1958.4), 23121: (-374.5, -1850.6), 24090: (-602.4, -1773.6), 24396: (-709, -1722.9), 24404: (-711.2, -1685.8), 24495: (-745.2, -1699.9)}
+LAMPS_GONE = {21934, 22010, 22066, 22088, 22878, 24080, 24155, 24219, 24239}
+
+
 def lamp(head, poles):
     """A street lamp. The City's record says that there is one and of what kind, but can lie several
     metres off, so its post is the slender upright the lidar shows nearest the utility's record of a
@@ -824,7 +867,13 @@ def lamp(head, poles):
         record['pole'] = known[3].split(',')[0].split('(')[0].strip()
         record['pole_id'] = f'city-pole-{known[2]}'
     post = (upright(a, base, *known[:2], 2.5) if known else None) or upright(a, base, hx, hz, 8.5)
+    if not post and number in LAMPS_SEEN:
+        x, z = LAMPS_SEEN[number]
+        record |= {'at': C.lonlat([(x, z)])[0], 'base_navd88': r2(base), '_at': (x, z)}
+        return told(record, AERIAL, 'measured')
     if not post:
+        if number in LAMPS_GONE:
+            return None
         x, z = known[:2] if known else (hx, hz)
         record |= {'at': C.lonlat([(x, z)])[0], 'base_navd88': r2(base), '_at': (x, z)}
         return told(record, 'city-lights', 'estimated')
@@ -881,6 +930,8 @@ def crown(x, z, reach=3.0):
         if ring[k] < top * 0.35 or filled < 6 or (k > 5 and ring[k] > ring[k - 1] + 0.6):
             break
         radius = (k + 1) * 0.5
+    if (leaf & (away < radius)).sum() < 10:
+        return None
     base = float(np.percentile(h[leaf & (away < radius)], 4))
     return {'x': cx, 'z': cz, 'height': round(top, 1), 'radius': radius, 'base': round(min(base, top * 0.8), 1), 'ground': r2(ground)}
 
@@ -979,6 +1030,19 @@ WAVES = [[(214.6, -6.0), (216.5, -4.9), (218.8, -5.8), (221.0, -4.9), (222.5, -5
 # Trees in the median and two on the land side, by kind. The palms are of the Canary Island date type.
 TREES = [('north', s, -5.3, 'date') for s in (48.5, 59.5)] + [('north', s, -5.4, 'date') for s in (226, 287.5, 298, 309.5, 319, 331)] + [('north', s, -5.7, 'date') for s in (393.5, 415.5, 427, 437.5, 449)]
 TREES += [('north', s, -5.7, 'crape') for s in (242, 272, 346, 361, 464, 480, 494, 524.5)] + [('north', 508.5, -5.7, 'broadleaf')] + [('south', 22, 5.4, 'date'), ('south', 42.5, 6.3, 'date'), ('south', 49, 6.2, 'date')]
+# The trees on the lawn between the road and the bay, which the search for crowns leaves alone because the bridges stand there too,
+# and the palms on the land side that it can not tell from other trees. Each was seen on the photograph of 2022 and is kept only
+# where the lidar of 2025 still finds it.
+TREES += [('north', s, d, 'sabal') for s, d in ((1.5, 15.5), (80, 16), (84, 12), (86.5, 15.5), (93.5, 14.5), (204.5, 23), (212.5, 23.5), (219, 22), (248, 22), (251, 19.5), (347, 19.5), (352, 16), (356, 18), (353, 20),
+                                                (16, -27.5), (12, -21.5), (121, -19.5), (138, -25), (144, -27), (148, -24), (234, -26.5), (247, -27), (252, -26), (257, -24.5), (268, -25), (273.5, -21), (282.5, -22.5), (285, -26),
+                                                (375, -23), (377, -20), (463.5, -25), (466.5, -22), (475, -22), (479, -20), (633, -20), (638.5, -22), (655, -21), (659, -20), (747, -18), (757.5, -18),
+                                                (823, -17.5), (830.5, -17.5), (838.5, -17.5), (846.5, -18), (854, -17.5), (861.5, -18), (878, -18.5), (882.5, -19.5), (938, -20), (943, -16), (948, -20), (984, 14), (993, 14))]
+TREES += [('north', s, d, 'date') for s, d in ((273.5, 23), (309, -17), (321, -16.5), (360, -17.5), (378.5, 11.5), (382.5, 10.5), (571.5, 20.5), (571, 25), (675.5, -22.5), (681.5, -23.5), (815.5, -17.5), (893, -22.5))]
+TREES += [('north', s, d, 'royal') for s, d in ((157, -25.5), (173, -25.5))]
+TREES += [('north', s, d, 'crape') for s, d in ((20, 14), (27, 14.5), (36, 15), (286, 25), (655.5, 7), (682, 9), (698.5, 8), (726, 8), (803, 7.5), (812.5, 7), (825.5, 7.5), (845.5, 7), (855, 6.5), (867.5, 6.5))]
+TREES += [('north', s, d, 'broadleaf') for s, d in ((177.5, 16), (193, 17.5), (215.5, 14.5), (232, 23), (260.5, 22), (333, 18.5), (596, 27))] + [('north', s, d, 'oak') for s, d in ((953, 17), (963, 14))]
+# How wide the head of a palm grows at the most, by kind.
+PALMS = {'sabal': 2.6, 'date': 4.0, 'royal': 3.5}
 # The white frames beside the flyovers' columns, by s and d of the middle, length and width.
 FRAMES = [(398.5, -5.6, 3.2, 1.7), (411.6, -5.7, 2.6, 1.7), (539, -5.1, 2.4, 1.0), (554, -5.1, 3.0, 1.2)]
 # Raised islands on the land side, in (s, d) of the `south` track.
@@ -1015,13 +1079,13 @@ BEACONS = [(-830.5, -1611.1), (-822.1, -1603.3), (-816.6, -1593.0)]
 BRIDGES = [
     {
         'id': 'bridge-south', 'name': 'Davis Islands Bridge from South Hyde Park Avenue', 'kind': 'bridge', 'oneway': 'to-island', 'city': 105605, 'crosses': 'Bayshore Boulevard and the bay',
-        'track': [1029096353, 1029096352, 10980393, 29024668, 147293746, 106945323, 83743889], 'ways': [10980393, 29024668, 147293746, 106945323], 'whole': 573.70, 'reach': (20, 573), 'deck': (85.8, 490.9), 'water': [(155, 488)], 'slabs': (78.6, 498.5), 'lanes': 2,
+        'track': [1029096353, 1029096352, 10980393, 29024668, 147293746, 106945323, 83743889], 'ways': [10980393, 29024668, 147293746, 106945323], 'whole': 573.70, 'reach': (20, 573), 'deck': (85.8, 490.9), 'water': [(155, 488)], 'channel': (311.6, 332.4, 'The middle span of the water. Which span the city code means is not known.'), 'depth': (1.45, LIDAR, 'measured', 'From the road at the kerb down to the tops of the pier caps, which show at several piers.'), 'supports': [(85, 150, 'cap'), (150, 492, 'piles')], 'slabs': (78.6, 498.5), 'lanes': 2,
         'left': {'kerb': [(20, -8.0), (33, -6.5), (38, -4.3), (45, -4.0), (66, -5.0), (80, -5.0), (92, -4.5), (105, -3.7), (117, -3.4), (145, -3.4), (190, -3.6), (228, -3.8), (250, -4.0), (265, -4.8), (275, -5.2), (380, -5.3), (390, -5.9), (400, -7.0), (412, -8.5), (413.6, -3.2), (440, -3.4), (470, -3.5), (490, -3.6), (506, -3.8), (527, -3.6), (550, -4.0), (573, -4.2)],
                  'walls': [[(66, -5.5), (80, -5.6), (92, -5.0), (105, -4.2), (117, -3.9), (145, -4.0), (165, -4.1), (190, -4.2), (228, -4.4), (250, -4.5), (265, -5.3), (275, -5.8), (290, -5.9), (380, -5.9), (390, -6.6), (400, -7.7), (412, -9.4)], [(413.6, -3.8), (440, -4.1), (470, -4.1), (490, -4.2), (498, -4.1)]]},
-        'right': {'kerb': [(45, 9.0), (50, 7.8), (60, 7.2), (75, 6.8), (84, 6.7), (95, 5.3), (108, 4.6), (120, 4.5), (145, 4.5), (186, 4.2), (228.6, 4.0), (231, 9.6), (240, 8.8), (250, 7.6), (260, 6.6), (275, 6.2), (340, 6.2), (380, 6.1), (391, 5.8), (415, 4.9), (440, 4.2), (455, 4.0), (490, 4.1), (505, 4.0), (520, 3.8), (540, 3.8), (573, 4.0)],
+        'right': {'photo': {'kerb': [(17, 4.0), (45, 4.0), (46.2, 7.8), (50, 7.5), (58, 7.2), (66, 6.6), (69, 6.3)]}, 'kerb': [(20, 4.0), (45, 4.0), (46.2, 8.9), (50, 7.8), (60, 7.2), (75, 6.8), (84, 6.7), (95, 5.3), (108, 4.6), (120, 4.5), (145, 4.5), (186, 4.2), (228.6, 4.0), (231, 9.6), (240, 8.8), (250, 7.6), (260, 6.6), (275, 6.2), (340, 6.2), (380, 6.1), (391, 5.8), (415, 4.9), (440, 4.2), (455, 4.0), (490, 4.1), (505, 4.0), (520, 3.8), (540, 3.8), (573, 4.0)],
                   'walls': [[(48, 8.4), (60, 7.6), (75, 7.2), (85, 7.1), (95, 5.8), (108, 5.2), (120, 5.1), (145, 5.1), (165, 4.9), (186, 4.9), (210, 4.7), (228.6, 4.7)], [(231, 10.3), (240, 9.4), (250, 8.2), (260, 7.3), (265, 7.0), (275, 6.8), (340, 6.8), (380, 6.7), (391, 6.4), (415, 5.5), (440, 4.9), (455, 4.6), (472, 4.7), (490, 4.8), (505, 4.5), (520, 4.3)]]},
         'joints': [(87.4, 84.2), (103.3, 99.8), (117.7, 116.3), (130.6, 129.1), (145.6, 143.0), (164.7, 164.7), (186.2, 186.2), (207.5, 207.5), (226.7, 229.5), (248.6, 249.8), (269.8, 270.2), (290.8, 290.8), (311.6, 311.6), (332.4, 332.4), (353.2, 353.0), (374.0, 374.0), (394.3, 394.7), (414.7, 414.7), (433.7, 433.8), (452.0, 452.6), (470.7, 472.2), (489.8, 492.0)],
-        'caps': [164.7, 186.2, 207.5, 228.1, 249.2, 270.0, 290.8, 311.6, 332.4, 353.1, 374.0, 433.7, 452.3, 471.4],
+        'caps': [117.0, 129.9, 144.3, 164.7, 186.2, 207.5, 228.1, 249.2, 270.0, 290.8, 311.6, 332.4, 353.1, 374.0, 394.5, 433.7, 452.3, 471.4],
         'lines': [('lane', [(30, -0.5), (45, -0.2), (75, -0.9), (103, 0.0), (130, 0.6), (165, 0.4), (200, 0.1), (228, 0.2), (250, -0.1), (263, -0.8), (275, -1.1), (290, -0.7), (300, -0.4), (325, 0.0), (340, 0.3), (350, 0.7), (365, 0.8), (375, 1.0), (400, 0.8), (412, 0.6), (420, 0.3), (433, 0.1), (445, -0.1), (500, 0.0), (530, -0.1), (542, -0.2), (555, -0.6), (570, -0.5)], 44, 500, 'lane', 'dash', False),
                   ('lane', [(500, 0.0), (530, -0.1), (542, -0.2), (555, -0.6), (570, -0.5)], 527, 570, 'lane', 'dash', False), ('merge', [(238.5, 4.4), (250, 3.4), (262, 2.7), (270, 2.3), (281, 2.3)], 238.5, 281, 'lane', 'solid', False),
                   ('exit', [(381, -1.9), (394, -2.2), (400, -2.7), (406, -3.6)], 381, 406, 'gore', 'solid', False), ('exit', [(381, -2.1), (396, -2.4), (409, -2.4)], 394, 409, 'gore', 'solid', False),
@@ -1031,28 +1095,28 @@ BRIDGES = [
     },
     {
         'id': 'bridge-south-ramp-bayshore', 'name': 'On ramp from Bayshore Boulevard', 'kind': 'ramp', 'oneway': 'to-island', 'city': 105625, 'joins': 'bridge-south', 'crosses': 'the bay',
-        'track': [23982372, 10980390], 'ways': [23982372, 10980390], 'whole': 303.15, 'reach': (0, 262), 'deck': (117.6, 261.6), 'water': [(134, 261)], 'slabs': (110, 261.6), 'lanes': 1,
+        'track': [23982372, 10980390], 'ways': [23982372, 10980390], 'whole': 303.15, 'reach': (0, 262), 'deck': (117.6, 261.6), 'water': [(134, 261)], 'depth': (1.45, LIDAR, 'measured', 'From the road at the kerb down to the tops of the pier caps, which show at several piers.'), 'supports': [(117, 262, 'piles')], 'slabs': (110, 261.6), 'lanes': 1,
         'left': {'kerb': [(20, -2.6), (45, -2.6), (75, -2.4), (100, -2.4), (112, -2.6), (140, -2.7), (200, -2.5), (262, -2.4)], 'walls': [[(112, -3.1), (140, -3.3), (180, -3.2), (225, -3.0), (261.5, -2.8)]]},
         'right': {'kerb': [(0, 2.7), (45, 2.6), (75, 2.5), (100, 2.5), (106, 2.5), (140, 2.5), (180, 2.6), (225, 2.8), (262, 2.9)], 'walls': [[(106, 3.1), (120, 3.4), (140, 3.2), (180, 3.3), (225, 3.5), (262, 3.7)]]},
-        'joints': [(119.7, 115.5), (143.3, 139.0), (163.3, 163.3), (183.2, 183.2), (202.8, 202.8), (222.3, 222.3), (242.0, 242.0), (261.7, 261.5)], 'caps': [163.3, 183.2, 202.8, 222.3, 242.0, 261.6],
+        'joints': [(119.7, 115.5), (143.3, 139.0), (163.3, 163.3), (183.2, 183.2), (202.8, 202.8), (222.3, 222.3), (242.0, 242.0), (261.7, 261.5)], 'caps': [141.2, 163.3, 183.2, 202.8, 222.3, 242.0, 261.6],
         'lines': [], 'signs': [], 'cushions': [], 'crossings': [(81.3, -2.5, 2.5, 3.0, 'ladder')],
     },
     {
         'id': 'bridge-south-ramp-hospital', 'name': 'Off ramp to the hospital', 'kind': 'ramp', 'oneway': 'to-island', 'city': 105626, 'joins': 'bridge-south', 'crosses': 'the bay and Davis Boulevard',
-        'track': [83747956, 29048542, 27608223], 'ways': [83747956, 29048542, 27608223], 'whole': 236.24, 'reach': (34, 236), 'deck': (34.4, 172.7), 'water': [(35, 107)], 'slabs': (34.4, 181.8), 'lanes': 1,
+        'track': [83747956, 29048542, 27608223], 'ways': [83747956, 29048542, 27608223], 'whole': 236.24, 'reach': (34, 236), 'deck': (34.4, 172.7), 'water': [(35, 107)], 'depth': (1.45, 'default', 'estimated', 'As the main bridge, which was built with it. Nothing of its underside shows.'), 'supports': [(34, 107, 'piles'), (107, 175, 'cap')], 'slabs': (34.4, 181.8), 'lanes': 1,
         'left': {'kerb': [(34, -3.3), (50, -2.9), (60, -2.6), (75, -2.2), (100, -1.8), (125, -1.8), (150, -1.9), (170, -2.0), (195, -2.0), (215, -1.8), (225, -2.3), (236, -3.0)], 'walls': [[(34, -3.8), (50, -3.5), (60, -3.2), (75, -2.8), (100, -2.4), (125, -2.4), (150, -2.4), (170, -2.6), (195, -2.6), (215, -2.3), (225, -2.8), (235, -3.6)]]},
         'right': {'kerb': [(34, 2.2), (50, 2.3), (60, 2.5), (80, 3.1), (100, 3.4), (150, 3.4), (180, 3.4), (200, 3.3), (212, 2.9), (225, 3.0), (236, 5.6)], 'walls': [[(34, 2.8), (50, 2.9), (60, 3.1), (80, 3.7), (100, 4.0), (150, 4.0), (180, 3.8), (200, 3.8), (212, 3.4), (225, 3.4), (235, 5.7)]]},
-        'joints': [(34.8, 34.0), (57.8, 56.8), (80.9, 80.0), (104.2, 103.8), (123.7, 126.4), (147.0, 150.3), (171.0, 174.3)], 'caps': [80.4, 104.0],
+        'joints': [(34.8, 34.0), (57.8, 56.8), (80.9, 80.0), (104.2, 103.8), (123.7, 126.4), (147.0, 150.3), (171.0, 174.3)], 'caps': [57.3, 80.4, 104.0],
         'lines': [], 'signs': [], 'cushions': [],
     },
     {
         'id': 'bridge-north', 'name': 'Davis Islands Bridge to South Plant Avenue', 'kind': 'bridge', 'oneway': 'to-mainland', 'city': 105606, 'crosses': 'the bay and Bayshore Boulevard',
-        'track': [545294721, 23981484, 27495536, 545294713, 112979281], 'ways': [23981484, 27495536, 545294713], 'whole': 423.09, 'reach': (0, 420), 'deck': (186.1, 379.9), 'water': [(188, 239)], 'slabs': (180.5, 387.5), 'lanes': 2,
+        'track': [545294721, 23981484, 27495536, 545294713, 112979281], 'ways': [23981484, 27495536, 545294713], 'whole': 423.09, 'reach': (0, 420), 'deck': (186.1, 379.9), 'water': [(188, 239)], 'channel': (202.3, 214.1, 'The widest span of the old piers: 11.8 m from pier to pier, which fits the 34.7 ft of clear width in the City layer.'), 'depth': (1.45, LIDAR, 'measured', 'From the road at the kerb down to the tops of the pier caps, which show at several piers.'), 'depths': [(186.1, 230.0, 0.95), (230.0, 379.9, 1.45)], 'supports': [(186, 231, 'wall'), (231, 381, 'cap')], 'slabs': (180.5, 387.5), 'lanes': 2,
         'left': {'kerb': [(0, -5.2), (10, -4.3), (28, -4.1), (45, -4.7), (60, -5.5), (66, -6.3), (75, -7.5), (85, -8.1), (120, -8.0), (165, -7.8), (178, -7.2), (183, -6.6), (190, -5.4), (194.5, -4.0), (215, -3.8), (257, -3.8), (290, -4.0), (310, -4.3), (340, -4.4), (385, -4.3), (400, -4.2), (420, -4.2)],
-                 'walls': [[(194.5, -4.7), (215, -4.6), (240, -4.3), (257, -4.4), (290, -4.6), (310, -4.9), (340, -5.1), (360, -5.0), (387, -4.8)]], 'rails': [[(68, -10.6), (85, -10.6), (120, -10.5), (150, -10.4), (165, -10.1), (178, -9.6), (183, -9.1), (188, -8.1), (194, -7.1), (200, -6.7), (215, -6.4), (240, -6.2), (250, -5.5), (257, -5.0)]], 'walks': [(68, 257)]},
+                 'walls': [[(194.5, -4.7), (215, -4.6), (240, -4.3), (257, -4.4), (290, -4.6), (310, -4.9), (340, -5.1), (360, -5.0), (387, -4.8)]], 'rails': [[(68, -10.6), (85, -10.6), (120, -10.5), (150, -10.4), (165, -10.1), (178, -9.6), (183, -9.1), (188, -8.1), (194.4, -7.1)]], 'walks': [(68, 194.4)]},
         'right': {'kerb': [(0, 5.0), (15, 5.2), (45, 4.8), (60, 4.1), (64.5, 4.2), (66, 8.3), (70, 7.3), (78, 6.3), (90, 5.8), (130, 6.0), (165, 6.4), (178, 7.0), (184, 7.8), (193, 9.6), (194.5, 3.2), (240, 3.5), (260, 3.7), (280, 3.7), (300, 3.6), (320, 3.1), (340, 2.9), (360, 2.8), (385, 3.0), (420, 3.4)],
                   'walls': [[(194.5, 3.7), (240, 4.1), (260, 4.3), (280, 4.3), (300, 4.2), (320, 3.7), (340, 3.5), (360, 3.4), (387, 3.6)]], 'walks': [(78, 193)]},
-        'joints': [(186.1, 186.1), (202.0, 202.0), (214.0, 214.0), (221.7, 222.3), (230.0, 230.0), (249.0, 248.4), (266.2, 265.0), (288.4, 287.3), (304.7, 304.0), (323.3, 320.3), (342.2, 341.3), (361.0, 361.6), (380.5, 379.2)], 'caps': [202.0, 214.0, 222.0, 230.0],
+        'joints': [(186.1, 186.1), (194.4, 194.4), (202.3, 202.3), (214.0, 214.0), (221.7, 222.3), (230.0, 230.0), (249.0, 248.4), (266.2, 265.0), (288.4, 287.3), (304.7, 304.0), (323.3, 320.3), (342.2, 341.3), (361.0, 361.6), (380.5, 379.2)], 'caps': [194.4, 202.3, 214.0, 222.0, 230.0, 304.4, 321.8, 341.8, 361.3],
         'lines': [('lane', [(6, -0.4), (20, 0.7), (31, 0.5), (44, 0.0), (55, -0.6), (67, -1.9), (79, -3.0), (92, -3.5), (104, -3.5), (166, -3.6), (180, -3.0)], 6, 92, 'lane', 'dash', False), ('lane', [(92, -3.5), (104, -3.5), (166, -3.6), (180, -3.0)], 92, 181, 'lane', 'dash', False),
                   ('exit', [(64.6, 4.6), (69, 3.2), (80, 2.0), (87.4, 1.3)], 65, 87.4, 'lane', 'solid', False), ('exit', [(87.4, 1.2), (92, 1.0), (130, 1.0), (155, 0.9)], 89, 153.5, 'lane', 'dash', False), ('exit', [(161.5, 0.9), (180, 1.0)], 161.5, 180, 'gore', 'solid', False),
                   ('gore', [(173, 0.95), (180, 1.95)], 173, 180, 'gore', 'solid', False), ('lane', [(190, -1.1), (240, 0.1), (252, 0.0), (300, -0.3), (325, -0.7), (350, -0.8), (373, -0.5), (386, -0.5)], 189, 392, 'lane', 'dash', False)],
@@ -1060,10 +1124,10 @@ BRIDGES = [
     },
     {
         'id': 'bridge-north-ramp-bayshore', 'name': 'Off ramp to Bayshore Boulevard', 'kind': 'ramp', 'oneway': 'to-mainland', 'joins': 'bridge-north', 'crosses': 'the bay',
-        'track': [27495536, 27495523, 27495518], 'ways': [27495536, 27495523, 27495518], 'whole': 133.63, 'reach': (17, 133), 'deck': (17, 97), 'water': [(17, 82)], 'slabs': (17, 104), 'lanes': 1,
-        'left': {'kerb': [(17, -2.6), (40, -2.4), (58, -1.9), (70, -2.4), (95, -2.9), (110, -3.2), (118, -3.1), (123, -5.0)], 'walls': [[(58, -2.2), (70, -2.9), (95, -3.2)]]},
-        'right': {'kerb': [(17, 2.2), (40, 2.2), (60, 1.9), (80, 1.7), (100, 1.7), (113, 1.7), (125, 1.3), (131, 3.5)], 'walls': [[(20, 5.0), (40, 4.8), (60, 4.7), (80, 4.5), (97, 4.3)]], 'rails': [[(100, 4.3), (113, 4.0), (120, 4.6), (127, 6.0), (131, 7.6)]], 'walks': [(17, 131)]},
-        'joints': [(24.8, 24.8), (37.0, 37.0), (45.0, 45.0), (53.0, 53.0), (72.0, 72.0), (88.0, 88.0)], 'caps': [], 'lines': [], 'signs': [], 'cushions': [], 'crossings': [(112.8, -3.1, 1.6, 3.3, 'ladder')],
+        'track': [27495536, 27495523, 27495518], 'ways': [27495536, 27495523, 27495518], 'whole': 133.63, 'reach': (17, 133), 'deck': (17, 97), 'water': [(17, 82)], 'depth': (0.9, LIDAR, 'measured', 'From the road at the kerb down to the tops of the piers, which show at three of them.'), 'supports': [(17, 98, 'wall')], 'slabs': (17, 104), 'lanes': 1,
+        'left': {'kerb': [(17, -2.6), (40, -2.4), (58, -1.8), (66, -1.8), (73, -2.0), (81, -2.1), (89, -2.6), (95, -2.6), (106, -3.7), (112, -3.3), (117, -3.2), (121, -3.7), (123, -5.2)], 'photo': {'kerb': [(93, -3.3), (96, -4.2), (99, -4.2), (106, -3.8), (112, -3.3), (117, -3.2), (121, -3.7), (122.5, -5.2), (125, -6.8), (133, -7)]}, 'walls': [[(58, -2.1), (66, -2.1), (73, -2.3), (81, -2.4), (89, -2.9), (95, -2.9)]]},
+        'right': {'kerb': [(17, 2.2), (40, 2.2), (60, 1.9), (80, 1.7), (100, 1.7), (115, 1.8), (119, 1.55), (123, 1.25), (125.7, 1.4), (128.4, 2.5), (130.7, 5.5), (133, 8.5)], 'photo': {'kerb': [(112, 1.9), (115, 1.8), (119, 1.55), (123, 1.25), (125.7, 1.4), (128.4, 2.5), (130.7, 5.5), (133, 8.5)], 'edge': [(112, 5.0), (113, 5.0), (118, 5.3), (122, 5.9), (126, 6.8), (129.5, 8.4), (132.6, 11.4)]}, 'walls': [[(20, 5.0), (40, 4.8), (60, 4.7), (80, 4.5), (97, 4.3)]], 'rails': [[(100, 4.3), (107.5, 4.3), (113, 4.5), (118, 5.0), (122, 5.7), (126, 6.6), (129.5, 8.2), (132.6, 11.3)]], 'walks': [(17, 133)]},
+        'joints': [(24.8, 24.8), (37.0, 37.0), (45.0, 45.0), (53.0, 53.0), (72.0, 72.0), (88.0, 88.0)], 'caps': [24.8, 37.0, 45.0, 53.0], 'lines': [], 'signs': [], 'cushions': [], 'crossings': [(112.8, -3.1, 1.6, 3.3, 'ladder')],
     },
     {
         'id': 'bridge-davis-canal', 'name': 'West Davis Boulevard bridge', 'kind': 'bridge', 'oneway': None, 'city': 105608, 'crosses': 'Currituck Channel',
@@ -1101,9 +1165,14 @@ FOOTBRIDGE = {
         {'end': 'north-west', 'flights': [[(-451.2, -1836.0), (-449.6, -1836.8), (-453.4, -1840.3), (-451.9, -1841.1)], [(-451.6, -1841.4), (-450.2, -1842.2), (-448.9, -1836.8), (-447.4, -1837.9)]], 'landing': [(-453.4, -1840.3), (-454.5, -1842.0), (-451.1, -1843.8), (-450.1, -1842.2), (-451.9, -1841.1)]},
     ],
 }
-UNDERPASS = {'id': 'walk-under-flyover', 'name': 'The bay walk under the flyover', 'ways': [545294720], 'whole': 66.4}
+# The walk of the north bridge goes its own way from the old piers on. `outer` is its bay side edge in
+# metres along and across the bridge, from the lidar.
+UNDERPASS = {
+    'id': 'walk-under-flyover', 'name': 'The bay walk under the flyover', 'ways': [545294719, 545294720], 'width': 2.0,
+    'outer': [(194.4, -7.0), (200, -6.7), (207, -6.4), (240, -6.2), (246, -5.9), (250, -5.6), (255, -5.0), (260, -4.0), (265, -3.4), (270, -2.8), (275, -2.5), (280, -2.5), (285, -2.7), (290, -3.2), (295, -4.4), (300, -6.0), (305, -8.2), (307, -9.4)],
+}
 # Covered ways one storey up between hospital buildings, along their middle.
-SKYWALKS = [{'id': 'skywalk-hospital-north', 'name': 'Covered walk to the building at the north point', 'crosses': 'the service road', 'line': [(-113.4, -1899.5), (-115.4, -1879.5), (-119.8, -1834.5)], 'width': 4.0}]
+SKYWALKS = [{'id': 'skywalk-hospital-north', 'name': 'Covered walk to the building at the north point', 'crosses': 'the service road', 'line': [(-113.9, -1894.5), (-115.4, -1879.5), (-119.8, -1834.5)], 'width': 4.0}]
 
 
 def level_at(x, z, reach=0.35):
@@ -1132,6 +1201,7 @@ def footbridge(b):
         level.append(float(np.percentile(points['y'][near], 30)) if near.sum() > 8 else np.nan)
     level = np.array(level)
     ok = np.isfinite(level)
+    ok[[0, -1]] = False  # The stairs start there, and the lidar mixes the two.
     level = np.interp(s, s[ok], median_filter(level[ok], 3, mode='nearest'))
     band = (points['d'] > np.interp(points['s'], s, outer) - 0.3) & (points['d'] < np.interp(points['s'], s, outer) + 0.3) & (points['s'] > s[0]) & (points['s'] < s[-1])
     over = points['y'][band] - np.interp(points['s'][band], s, level)
@@ -1142,7 +1212,9 @@ def footbridge(b):
         landing = np.array(stair['landing'], float)
         middle = level_at(*landing.mean(axis=0), 0.6)
         flights = []
-        for f, (top, bottom) in zip(corners, ((float(np.interp(track.of(*corners[0][:2].mean(axis=0)[:, None], 20)[0][0], s, level)), middle), (middle, None))):
+        # The footway ends at the stair, where the lidar mixes the two: its height comes from a little way in.
+        tops = float(np.interp(np.clip(track.of(*corners[0][:2].mean(axis=0)[:, None], 20)[0][0], s[0] + 4, s[-1] - 4), s, level))
+        for f, (top, bottom) in zip(corners, ((tops, middle), (middle, None))):
             down = f[2:].mean(axis=0) - f[:2].mean(axis=0)
             length = float(np.hypot(*down))
             if bottom is None:
@@ -1159,27 +1231,28 @@ def footbridge(b):
     }, LIDAR, 'measured')
 
 
-def underpass():
-    """The bay walk where it leaves the bridge and dives under the flyover. The lidar cannot see it
-    there, so its height is carried across from where it can."""
-    read = UNDERPASS
-    track = Track(chain(read['ways']), smooth=2.0)
-    if abs(track.whole - read['whole']) > 0.5:
-        raise SystemExit(f"{read['id']}: the map's line is {track.whole:.1f} m long, not {read['whole']}. Read the tables again.")
-    points = returns(track, 2.5)
-    s = np.unique(np.r_[np.arange(0, track.stop, EVERY), track.stop])
+def underpass(b):
+    """The bay walk where it leaves the north bridge, falls beside the flyover and dives under it.
+    Where the flyover hides it from the lidar its height is carried across from where it shows."""
+    read, points = UNDERPASS, b['points']
+    s = np.unique(np.r_[np.arange(read['outer'][0][0], read['outer'][-1][0], EVERY), read['outer'][-1][0]])
+    outer = along(read['outer'], s)
+    below = points['y'] < b['surface'](points['s']) - np.where(points['s'] > 236, 1.5, -0.4)
+    off = points['d'] - np.interp(points['s'], s, outer)
     level = np.full(len(s), np.nan)
     for k, at in enumerate(s):
-        near = (np.abs(points['s'] - at) < 1.2) & (np.abs(points['d']) < 0.8)
+        near = below & (np.abs(points['s'] - at) < 1.0) & (off > 0.35) & (off < read['width'] - 0.3)
         y = points['y'][near]
-        if near.sum() > 20 and np.percentile(y, 80) - np.percentile(y, 20) < 0.3:
-            level[k] = np.median(y)
-    ends = np.interp(s, [s[0], s[-1]], [level[np.isfinite(level)][0], level[np.isfinite(level)][-1]])
-    level[level > ends + 1.5] = np.nan
+        if near.sum() > 15 and np.percentile(y, 80) - np.percentile(y, 20) < 0.35:
+            level[k] = np.percentile(y, 40)
     seen = np.isfinite(level)
+    level = np.interp(s, s[seen], median_filter(level[seen], 3, mode='nearest'))
+    over = points['y'] - np.interp(points['s'], s, level)
+    wall = below & (np.abs(off) < 0.35) & (points['s'] > s[0]) & (points['s'] < 262) & (over > 0.3) & (over < 1.6)
     return told({
-        'id': read['id'], 'name': read['name'], 'kind': 'walk under a bridge', 'ways': read['ways'], 'under': 'bridge-north', 'line': run(track, s), 'width': 3.0,
-        'navd88': [r2(v) for v in np.interp(s, s[seen], level[seen])], 'seen': [bool(v) for v in seen],
+        'id': read['id'], 'name': read['name'], 'kind': 'walk under a bridge', 'ways': read['ways'], 'under': 'bridge-north', 'width': read['width'],
+        'line': run(b['track'], s, outer + read['width'] / 2), 'navd88': [r2(v) for v in level], 'seen': [bool(v) for v in seen],
+        'wall': {'side': 'left', 'height': r2(np.percentile(over[wall], 93)) if wall.sum() > 50 else 1.0},
     }, LIDAR, 'measured')
 
 
@@ -1200,6 +1273,14 @@ def skywalk(read):
 
 
 # ---------------------------------------------------------------- a bridge as a record
+
+# What holds a deck up, as the lidar shows it from beside. The sizes named in `estimated` are usual values.
+SUPPORTS = {
+    'cap': {'kind': 'columns under a cap', 'cap_height': 0.6, 'cap_width': 1.0, 'reach': 0.2, 'columns': 2, 'column': 0.9, 'estimated': ['columns', 'column']},
+    'piles': {'kind': 'row of piles', 'cap_height': 0.6, 'cap_width': 0.9, 'reach': 0.0, 'pile_every': 2.3, 'lean_out': 0.6, 'pile': 0.5, 'estimated': ['cap_height', 'cap_width', 'pile']},
+    'wall': {'kind': 'solid pier', 'width': 1.3, 'nose': 1.8, 'nose_top_navd88': 2.1},
+}
+RAILED = {'pattern': 'solid parapet with a metal rail on posts', 'posts': 2.3}
 
 CITY = {}
 # What the city code asks of a boat's clear height under the two bay bridges, in feet over mean high
@@ -1224,6 +1305,13 @@ def span_of(b, side, run_, name='walls'):
     ok = span & np.isfinite(inner)
     if ok.sum() < 4:
         return None
+    edge = b['read'][side].get('photo', {}).get('edge')
+    if edge:
+        # Where it swings out faster than the lidar's cross sections follow, its line is the photograph's, and its width its own.
+        here, broad = span & (surface.s >= edge[0][0]) & (surface.s <= edge[-1][0]), float(np.median(np.abs(outer - inner)[ok]))
+        outer = np.where(here, np.interp(surface.s, *np.array(edge).T), outer)
+        inner, top = np.where(here, outer - k * broad, inner), np.where(here & ~ok, np.median(top[ok]), top)
+        ok |= here
     s = np.unique(np.r_[np.arange(a, z, EVERY), z])
     face = np.interp(s, surface.s[ok], gaussian_filter1d(median_filter(inner[ok], 5, mode='nearest'), 1.0, mode='nearest'))
     back = np.interp(s, surface.s[ok], gaussian_filter1d(median_filter(outer[ok], 5, mode='nearest'), 1.0, mode='nearest'))
@@ -1234,39 +1322,49 @@ def span_of(b, side, run_, name='walls'):
     high = np.where(np.abs(high - foot - rise) > 0.25, foot + rise, high)
     thick = float(np.median(np.abs(back - face)))
     back = np.where(np.abs(np.abs(back - face) - thick) > 0.25, face + k * thick, back)
-    return {'side': side, 'from': r2(a), 'to': r2(z), 'line': run(track, s, (face + back) / 2), 'width': r2(np.median(np.abs(back - face))), 'height': r2(np.median(high - foot)),
+    # Ten metres at a time: the top at the inner face, where a rail stands, and behind it, where only the parapet is.
+    p, tops, solid = b['points'], [], []
+    off = (p['d'] - np.interp(p['s'], s, face)) * k
+    over = p['y'] - surface(p['s']) - np.interp(p['s'], s, foot)
+    for q in np.arange(a, z, 10.0):
+        here = (p['s'] >= q) & (p['s'] < min(q + 10, z)) & (over > 0.15) & (over < 1.6)
+        for found, part in ((tops, here & (off > -0.1) & (off < 0.22) & (over > 0.3)), (solid, here & (off > 0.24) & (off < 0.4))):
+            if part.sum() > 20:
+                found.append(np.percentile(over[part], 93 if found is tops else 60))
+    if tops:
+        rise = float(np.median(tops))
+        high = foot + rise
+    return {'side': side, 'from': r2(a), 'to': r2(z), 'line': run(track, s, (face + back) / 2), 'width': r2(thick), 'height': r2(rise), '_solid': r2(np.median(solid)) if solid else None,
             'top_navd88': [r2(v) for v in surface(s) + high], '_seen': float(ok.sum() / span.sum())}
 
 
-def below(b, side, s0, s1, reach=0.45):
-    """The returns off the outer face of the deck and just beside it, under the road surface."""
-    p, surface, seen = b['points'], b['surface'], b[side]
-    k = {'left': -1, 'right': 1}[side]
-    edge = np.interp(p['s'], surface.s, seen.edge)
-    out = (p['d'] - edge) * k
-    ok = (p['s'] >= s0) & (p['s'] <= s1) & (out > -0.05) & (out < reach)
-    y = p['y'][ok] - surface(p['s'][ok])
-    return y[(y < -0.1) & (y > -6)]
+def underside(b, record, s):
+    """The lowest point of the deck across the road, NAVD88: the lower gutter less the depth there."""
+    surface = b['surface']
+    low = np.minimum(np.interp(s, surface.s, b['left'].gutter), np.interp(s, surface.s, b['right'].gutter))
+    depth = np.full(len(s), record['deck']['depth'])
+    for part in record['deck'].get('depths') or []:
+        depth[(s >= part['from']) & (s <= part['to'])] = part['depth']
+    return surface(s) + low - depth
 
 
 def clearance(b, record):
-    """How high the deck stands over mean high water, against the city code and the City's own
-    figures. The underside is the deck less the depth of slab and beams."""
-    read, surface = b['read'], b['surface']
-    a, z = read['deck']
-    over = read.get('water') or [(a, z)]
-    s = np.concatenate([np.arange(p, q + 0.1, 1.0) for p, q in over])
-    low = np.minimum(np.interp(s, surface.s, b['left'].gutter), np.interp(s, surface.s, b['right'].gutter))
-    under = surface(s) + low - record['deck']['depth']
-    best = int(under.argmax())
-    out = {'mean_high_water_navd88': MEAN_HIGH_WATER, 'highest_underside_navd88': r2(under[best]), 'at': point(b['track'], s[best]), 'clear_m': r2(under[best] - MEAN_HIGH_WATER), 'clear_ft': round((under[best] - MEAN_HIGH_WATER) / FOOT, 1), 'lowest_clear_m': r2(under.min() - MEAN_HIGH_WATER)}
-    if read['id'] in CODE:
-        out['city_code_ft'] = CODE[read['id']]
-        out['over_code_ft'] = round(out['clear_ft'] - CODE[read['id']], 1)
-    city = city_bridge(read.get('city')) or {}
-    if city.get('NAVVERTCLR'):
-        out['city_layer_ft'] = city['NAVVERTCLR']
-        out['over_city_layer_ft'] = round(out['clear_ft'] - city['NAVVERTCLR'], 1)
+    """How high the deck stands over mean high water: over all of the water, and in the span boats
+    use, which is what the city code and the City's own figures are held against."""
+    read = b['read']
+    over = read.get('water') or [read['deck']]
+    s = np.concatenate([np.arange(p, q + 0.1, 0.5) for p, q in over])
+    clear = underside(b, record, s) - MEAN_HIGH_WATER
+    best = int(clear.argmax())
+    out = {'mean_high_water_navd88': MEAN_HIGH_WATER, 'water': [[r2(p), r2(q)] for p, q in over], 'highest_m': r2(clear[best]), 'highest_at': point(b['track'], s[best]), 'lowest_m': r2(clear.min())}
+    if 'channel' in read:
+        p, q, note = read['channel']
+        in_span = clear[(s >= p) & (s <= q)]
+        feet = [round(float(v) / FOOT, 1) for v in (in_span.min(), in_span.max())]
+        out['channel'] = {'from': p, 'to': q, 'clear_m': [r2(in_span.min()), r2(in_span.max())], 'clear_ft': feet, 'city_code_ft': CODE[read['id']], 'over_code_ft': [round(v - CODE[read['id']], 1) for v in feet], 'note': note}
+        city = city_bridge(read.get('city')) or {}
+        if city.get('NAVVERTCLR'):
+            out['channel'] |= {'city_layer_ft': city['NAVVERTCLR'], 'city_layer_width_ft': city['NAVHORCLR']}
     return told(out, LIDAR, 'estimated')
 
 
@@ -1274,8 +1372,8 @@ def over_roads(b, record, roads):
     """How much room the deck leaves over each road that passes under it."""
     s = np.arange(b['read']['deck'][0], b['read']['deck'][1], 0.5)
     p = b['track'].at(s)
-    low = np.minimum(np.interp(s, b['surface'].s, b['left'].gutter), np.interp(s, b['surface'].s, b['right'].gutter))
-    under = b['surface'](s) + low - record['deck']['depth']
+    under = underside(b, record, s)
+    city = (city_bridge(b['read'].get('city')) or {}).get('VERTCLFUNDER')
     out = []
     for name, track, surface in roads:
         along_, across = track.of(p[:, 0], p[:, 1], 4.0)
@@ -1284,7 +1382,7 @@ def over_roads(b, record, roads):
         if ok.sum() < 3:
             continue
         k = np.flatnonzero(ok)[gap[ok].argmin()]
-        out.append(told({'road': name, 'at': C.lonlat(p[[k]])[0], 'road_navd88': r2(under[k] - gap[k]), 'underside_navd88': r2(under[k]), 'clear_m': r2(gap[k]), 'clear_ft': round(gap[k] / FOOT, 1)}, LIDAR, 'estimated'))
+        out.append(told({'road': name, 'at': C.lonlat(p[[k]])[0], 'road_navd88': r2(under[k] - gap[k]), 'underside_navd88': r2(under[k]), 'clear_m': r2(gap[k]), 'clear_ft': round(gap[k] / FOOT, 1), 'city_layer_ft': city or None}, LIDAR, 'estimated'))
     return out
 
 
@@ -1301,7 +1399,10 @@ def spans(b):
         if read['id'] == 'bridge-riviera-canal' or read['deck'][0] - 1 < middle < read['deck'][1] + 1:
             capped = any(abs(middle - c) < 1.5 for c in read['caps'])
             mine = {'id': key('pier', track, middle), 's': r2(middle), 'line': line, 'deck_navd88': r2(b['surface'](middle))}
-            (ends if n in (0, last) else piers).append(told(mine, AERIAL, 'measured' if capped else 'interpreted'))
+            for p, q, kind in read.get('supports', []):
+                if p <= middle <= q and n not in (0, last):
+                    mine['support'] = kind
+            (ends if n in (0, last) else piers).append(told(mine, LIDAR if capped else AERIAL, 'measured' if capped else 'interpreted'))
     if not read['joints']:
         # Nothing of its supports can be seen: abutments at the ends of the structure, two bents between.
         a, z = read['deck']
@@ -1340,6 +1441,69 @@ def crossing_record(track, s, a, b, width, style):
     return told({'id': key('crossing', track, s, a), 'line': run(track, np.array([s, s]), np.array([a, b])), 'width': width, 'style': style}, AERIAL, 'measured')
 
 
+def deck_lamps(b, heads):
+    """The lamps of a deck, straight from the lidar: a slender post at the edge, clear of everything
+    round it, with an arm that reaches in over the road. The City's record only gives their kind."""
+    p, surface, track = b['points'], b['surface'], b['track']
+    a, z = b['read']['deck']
+    left, right = (np.interp(p['s'], surface.s, b[side].edge) for side in ('left', 'right'))
+    over = p['y'] - surface(p['s'])
+    near = (p['s'] > a - 20) & (p['s'] < z + 20) & (p['d'] > left - 0.4) & (p['d'] < right + 0.4) & (over > 1.6) & (over < 13)
+    s, d, h = p['s'][near], p['d'][near], over[near]
+    cells = {}
+    for u, v, w in zip(s, d, h):
+        cells.setdefault((int(u // 0.4), int(v // 0.4)), set()).add(int(w / 0.5))
+    out = []
+    for (u, v), seen in sorted(cells.items(), key=lambda q: -len(q[1])):
+        if len(seen) < 9:
+            break
+        about = (np.abs(s - (u + 0.5) * 0.4) < 0.5) & (np.abs(d - (v + 0.5) * 0.4) < 0.5)
+        s0, d0 = float(np.median(s[about])), float(np.median(d[about]))
+        if any(abs(s0 - m['s']) < 3 for m in out):
+            continue
+        away = np.hypot(s - s0, d - d0)
+        top = float(np.percentile(h[away < 0.5], 99))
+        body = (h > 2) & (h < top - 1.5)
+        side = 'left' if d0 < 0 else 'right'
+        k = {'left': -1, 'right': 1}[side]
+        arm = (np.abs(s - s0) < 0.8) & ((d0 - d) * k > 0.6) & ((d0 - d) * k < 3.5) & (h > top - 1.0)
+        if top < 8 or top > 10.5 or (body & (away < 0.5)).sum() < 0.5 * (body & (away < 2)).sum() or arm.sum() < 20:
+            continue
+        reach = float(np.percentile((d0 - d[arm]) * k, 97))
+        foot = float(surface(s0))
+        x, y = track.at(s0, d0)[0]
+        known = [q for q in heads if math.hypot(q[0] - x, q[1] - y) < 25]
+        out.append(told({'id': key('lamp', track, s0, d0), 's': r2(s0), 'side': side, 'at': point(track, s0, d0), 'head': point(track, s0, d0 - k * reach), 'arm': r2(reach), 'arm_bearing': round((track.bearing(s0) - k * 90) % 360),
+                         'base_navd88': r2(foot), 'height': round(top, 1), 'light': known[0][3].split(',')[0].strip() if known else None}, LIDAR, 'measured'))
+    return sorted(out, key=lambda r: r['s'])
+
+
+def street_lamps(b, heads, poles):
+    """The lamps on a short bridge, from the City's record of each."""
+    read, track, surface, out = b['read'], b['track'], b['surface'], []
+    for head in heads:
+        s, d = track.of(np.array([head[0]]), np.array([head[1]]), 12)
+        if np.isfinite(d[0]) and read['deck'][0] - 5 < s[0] < read['deck'][1] + 5 and np.interp(s[0], surface.s, b['left'].edge) - 0.5 < d[0] < np.interp(s[0], surface.s, b['right'].edge) + 0.5:
+            found = lamp(head, poles)
+            if found:
+                s, d = track.of(*(np.array([v]) for v in found.pop('_at')), 12)
+                if np.isfinite(d[0]):
+                    out.append({**found, 's': r2(s[0]), 'side': 'left' if d[0] < 0 else 'right'})
+    return sorted(out, key=lambda r: r['s'])
+
+
+def sign(b, read):
+    """A sign over the road, with the top and the foot of what hangs from it."""
+    p, track, surface = b['points'], b['track'], b['surface']
+    lo, hi = sorted((read['from'], read['to']))
+    over = p['y'] - surface(p['s'])
+    here = (np.abs(p['s'] - read['s']) < 1.2) & (p['d'] > lo + 0.5) & (p['d'] < hi - 0.5) & (over > 3.5) & (over < 10)
+    record = {'id': key('sign', track, read['s'], read['from']), 'kind': read['kind'], 'line': run(track, np.array([read['s']] * 2), np.array([read['from'], read['to']]))}
+    if here.sum() > 20:
+        record |= {'under': r2(np.percentile(over[here], 2)), 'top': r2(np.percentile(over[here], 98)), 'road_navd88': r2(surface(read['s']))}
+    return told(record, LIDAR if here.sum() > 20 else AERIAL, 'measured')
+
+
 def bridge_record(b, heads, poles):
     read, track, surface = b['read'], b['track'], b['surface']
     city = city_bridge(read.get('city')) or {}
@@ -1352,17 +1516,16 @@ def bridge_record(b, heads, poles):
         'joins': read.get('joins'), 'built': city.get('YR_BUILT'), 'city_number': city.get('BRIDGENUM'), 'confidence': 'measured', 'source': LIDAR, 'date': WHEN[LIDAR],
     }
     # --- the deck
-    faces = np.concatenate([below(b, side, a, z) for side in ('left', 'right')])
     depth = read.get('depth')
     record['deck'] = {
         'from': r2(a), 'to': r2(z), 'slabs': list(read['slabs']), 'length': r2(z - a), 'width': [r2((right - left)[on].min()), r2((right - left)[on].max())],
         'surface': 'concrete' if read['id'] != 'bridge-davis-canal' else 'asphalt', 'color': tint(track, a + 5, z - 5, -1.0, 1.0), 'depth': depth[0] if depth else 0.6,
         'depth_from': {'source': depth[1], 'confidence': depth[2], 'note': depth[3]} if depth else {'source': 'default', 'confidence': 'estimated'},
+        'depths': [{'from': p, 'to': q, 'depth': v} for p, q, v in read.get('depths', [])] or None,
         'highest_navd88': r2(surface.h[on].max()), 'highest_at': point(track, surface.s[on][surface.h[on].argmax()]), 'grade': [round(float(np.gradient(gaussian_filter1d(surface.h, 3))[on].min()) * 100, 1), round(float(np.gradient(gaussian_filter1d(surface.h, 3))[on].max()) * 100, 1)],
     }
     if city.get('STRUCTURELENGTH'):
         record['deck']['city_length'] = r2(city['STRUCTURELENGTH'] * FOOT)
-    record['_faces'] = faces
     record['approaches'] = approaches(rows)
     record['stations'] = rows
     # --- kerbs, walks and barriers
@@ -1370,9 +1533,10 @@ def bridge_record(b, heads, poles):
     for side in ('left', 'right'):
         seen = b[side]
         table = read[side]
+        if (on & seen.stepped).sum() > 4:
+            curbs[side] = r2(np.median(seen.rise[on & seen.stepped]))
         for p, q in table.get('walks', []):
             part = (surface.s >= p) & (surface.s <= q)
-            stepped = part & seen.stepped
             inner = seen.inner
             wide = np.abs(inner - seen.kerb)[part & np.isfinite(inner)]
             s = np.arange(p, q + 0.1, 5.0)
@@ -1381,18 +1545,20 @@ def bridge_record(b, heads, poles):
             if len(wide):
                 good = np.isfinite(inner)
                 walk['outer'] = run(track, s, np.interp(s, surface.s[good], inner[good]))
+            walk['navd88'] = [r2(v) for v in surface(s) + np.interp(s, surface.s, seen.walk_level)]
             walks.append(told(walk, LIDAR, 'measured' if len(wide) else 'estimated'))
-            if stepped.sum() > 4:
-                curbs[side] = r2(np.median(seen.rise[stepped]))
         for name, kind in (('walls', 'parapet'), ('rails', 'rail')):
             for table_ in table.get(name, []):
                 found = span_of(b, side, table_)
                 if not found:
                     continue
                 sure = found.pop('_seen')
-                style = read.get('style', {}).get(f'{side}-{name}') or read.get('style', {}).get(name) or {}
-                found = {'id': key('rail', track, table_[0][0], table_[0][1]), 'kind': kind, **found, **style}
-                found['color'] = tint(track, max(table_[0][0], a), min(table_[-1][0], z), float(np.median([v for _, v in table_])) - 0.15, float(np.median([v for _, v in table_])) + 0.15) if table_[-1][0] > a else None
+                solid = found.pop('_solid')
+                if read['id'] not in ('bridge-davis-canal', 'bridge-riviera-canal') and solid:
+                    found |= {**RAILED, 'solid': solid}
+                found = {'id': key('rail', track, table_[0][0], table_[0][1]), 'kind': kind, **found}
+                middle = float(np.median([v for _, v in table_]))
+                found['color'] = tint(track, table_[0][0], table_[-1][0], middle - 0.15, middle + 0.15)
                 rails.append(told(found, LIDAR, 'measured' if sure > 0.6 else 'estimated'))
     record['kerb'] = curbs or None
     record['walks'] = walks
@@ -1402,16 +1568,13 @@ def bridge_record(b, heads, poles):
     record['crossings'] = [crossing_record(track, *c) for c in read.get('crossings', [])] or None
     # --- what holds it up, and what stands on it
     record['joints'], record['piers'], record['abutments'] = spans(b)
-    lamps = []
-    for head in heads:
-        s, d = track.of(np.array([head[0]]), np.array([head[1]]), 12)
-        if np.isfinite(d[0]) and read['deck'][0] - 5 < s[0] < read['deck'][1] + 5 and np.interp(s[0], surface.s, left) - 0.5 < d[0] < np.interp(s[0], surface.s, right) + 0.5:
-            found = lamp(head, poles)
-            if found:
-                s, d = track.of(*(np.array([v]) for v in found['_at']), 12)
-                lamps.append({**found, 's': r2(s[0]), 'side': 'left' if d[0] < 0 else 'right'})
-    record['lamps'] = sorted(lamps, key=lambda r: r['s'])
-    record['signs'] = [told({'id': key('sign', track, g['s'], g['from']), 'kind': g['kind'], 'line': run(track, np.array([g['s']] * 2), np.array([g['from'], g['to']]))}, AERIAL, 'measured') for g in read['signs']] or None
+    kinds = {n['support'] for n in record['piers'] if 'support' in n}
+    record['supports'] = {k: v for k, v in SUPPORTS.items() if k in kinds} or None
+    record['lamps'] = deck_lamps(b, heads) if read.get('supports') else street_lamps(b, heads, poles)
+    record['signs'] = [sign(b, g) for g in read['signs']] or None
+    if 'island' in read:
+        s, d = np.array(read['island']).T
+        record['island'] = told({'id': key('island', track, s[0], d[0]), 'kind': 'concrete', 'ring': run(track, s, d), 'height': 0.15}, AERIAL, 'estimated')
     record['cushions'] = [told({'id': key('cushion', track, p, d), 'kind': 'crash cushion', 'line': run(track, np.array([p, q]), np.array([d, d])), 'width': 0.8, 'height': 0.8}, AERIAL, 'estimated') for p, q, d in read['cushions']] or None
     record['clearance'] = clearance(b, record)
     return {k: v for k, v in record.items() if v is not None}
@@ -1492,6 +1655,8 @@ EDGE = [
     ('pipe rail', [('west', 609.9, 647.0, 1.5)]),
     ('balustrade', [[(-384.6, -1843.0), (-380.0, -1844.2), (-375.0, -1844.6), (-371.3, -1844.7)]]),
     ('balustrade', [('east', 4, 18, 1.4)]), ('balustrade', [('east', 20.5, 73, 1.4)]), ('balustrade', [('east', 75, 131.2, 1.4)]),
+    ('balustrade', [[(-184.0, -2031.2), (-171.9, -2019.6)]]), ('balustrade', [[(-171.0, -2020.1), (-163.0, -2028.4)]]), ('balustrade', [[(-162.0, -2030.3), (-154.0, -2038.6)]]),
+    ('balustrade', [[(-153.0, -2039.8), (-159.9, -2046.2)]]), ('balustrade', [[(-161.0, -2047.6), (-169.6, -2057.6)]]),
     ('balustrade', [('east', 133.3, 195, 1.4)]), ('balustrade', [('east', 197, 258, 1.4)]), ('balustrade', [('east', 291.5, 414, 1.4)]),
 ]
 GATES = [('east', 18, 20.5), ('east', 73, 75), ('east', 131.2, 133.3), ('east', 195, 197)]
@@ -1670,14 +1835,13 @@ def elevation(b, record, side='right', px=6.0, tall=3.0, row=400.0):
     for level, color in ((MEAN_HIGH_WATER, (60, 120, 255)), (2.0, (225, 225, 225)), (4.0, (225, 225, 225)), (6.0, (225, 225, 225)), (8.0, (225, 225, 225))):
         line([(s, level) for s in np.arange(track.start, track.stop, 10.0)], color)
     line([(r['s'], r['height_navd88']) for r in rows], (220, 0, 0), 2)
-    gutter = 0 if side == 'left' else 1
-    depth = record['deck']['depth']
-    line([(r['s'], r['gutters_navd88'][gutter] - depth) for r in rows if r['on'] == 'deck'], (0, 130, 0), 2)
+    on = np.array([r['s'] for r in rows if r['on'] == 'deck'])
+    line(list(zip(on, underside(b, record, on))), (0, 130, 0), 2)
     for r in record['rail']:
         if r['side'] == side:
             line(list(zip(np.unique(np.r_[np.arange(r['from'], r['to'], EVERY), r['to']]), r['top_navd88'])), (200, 0, 200), 2)
     for n in record['piers'] + record['abutments']:
-        line([(n['s'], float(surface(n['s'])) - depth), (n['s'], lowest)], (0, 0, 200), 2)
+        line([(n['s'], float(underside(b, record, np.array([n['s']]))[0])), (n['s'], lowest)], (0, 0, 200), 2)
     for m in record['lamps']:
         if m['side'] == side and m.get('height'):
             line([(m['s'], m['base_navd88']), (m['s'], m['base_navd88'] + m['height'])], (255, 140, 0), 2)
@@ -1698,9 +1862,11 @@ def tree_record(found, kind, named, species=None):
 
 
 def bayshore_trees(tracks, buildings):
-    """The trees along the boulevard: the ones read in the photograph, then the City's inventory,
-    then any other crown the lidar shows within 45 m of it."""
+    """The trees of the landing: the ones read in the photograph along the boulevard, then the City's
+    inventory, then any other crown the lidar shows on the ground that is drawn (landing.py)."""
+    from landing import INLAND
     from shapely import contains_xy
+    from shapely.geometry import LineString
     from shapely.ops import unary_union
 
     out, taken = [], []
@@ -1712,19 +1878,48 @@ def bayshore_trees(tracks, buildings):
 
     for name, s, d, kind in TREES:
         x, z = tracks[name].at(s, d)[0]
-        add(crown(x, z, 2.5), kind, AERIAL)
+        found = crown(x, z, 2.5)
+        # A palm beside an oak: the crown the lidar shows is of both.
+        if found and kind in PALMS and found['radius'] > PALMS[kind]:
+            found['radius'], found['base'] = PALMS[kind], max(found['base'], round(found['height'] * 0.55, 1))
+        add(found, kind, AERIAL)
     for x, z, _, common in city_points('city-trees', 'commonname'):
         if min(np.nanmin(np.r_[np.abs(t.of(np.array([x]), np.array([z]), 60)[1]), 99]) for t in tracks.values()) < 60:
             add(crown(x, z, 3.5), KINDS.get(common, 'broadleaf'), 'city-trees', common)
     roofs = unary_union([g for g in buildings]).buffer(1.0)
-    for x, z in peaks(tracks['south'], 46, roofs, contains_xy):
-        add(crown(x, z, 1.5), 'broadleaf', None)
+    edge = LineString(INLAND)
+    # How far the ground runs inland of the boulevard, and a crown's width short of its end.
+    track = tracks['south']
+    for x, z in peaks(track, 330, roofs, contains_xy):
+        found = crown(x, z, 1.5)
+        # A crown a metre or two across is a pole's arm, a wire or a thing on a roof. The next size up is one of those or a
+        # small palm, which the photograph tells apart by its green.
+        if not found or found['radius'] < 2 or (found['radius'] < 3 and not green(found)):
+            continue
+        # Within the ground: the way from the crown to the boulevard does not cross its inland edge.
+        p = np.array([found['x'], found['z']])
+        s, d = (float(v[0]) for v in track.of(*(np.array([v]) for v in p), 340))
+        if np.isfinite(d) and found['z'] > INLAND[-1][1] + 1.5 and edge.distance(LineString([p, track.at(s, 0)[0]])) > 3:
+            # Leaves only in the upper half, on a narrow crown: a palm. Most that stand here are cabbage palms.
+            palm = found['radius'] <= 3 and found['height'] > 4 and found['base'] >= 0.45 * found['height'] and green(found)
+            if palm:
+                found['radius'] = min(found['radius'], PALMS['sabal'])
+            add(found, 'sabal' if palm else 'broadleaf', None)
     return out
+
+
+def green(found):
+    """Whether the photograph shows leaves in the middle of a crown."""
+    x, z = found['x'], found['z']
+    r = photograph(x - 1.6, z - 1.6, x + 1.6, z + 1.6).reshape(-1, 3).astype(float)
+    r = r[r.sum(axis=1) > 0]
+    return len(r) > 50 and float(np.mean((r[:, 1] - r[:, 2]) / (r.mean(axis=1) + 1) > 0.16)) > 0.35
 
 
 def peaks(track, far, roofs, contains_xy, cell=0.5):
     """Tops of the canopy beside a track: the highest cell within a reach that grows with height."""
     from scipy.ndimage import gaussian_filter, maximum_filter
+    from trees import is_wire
 
     lo, hi = track.p.min(axis=0) - far, track.p.max(axis=0) + far
     found = []
@@ -1740,6 +1935,10 @@ def peaks(track, far, roofs, contains_xy, cell=0.5):
             ground[index[0][low], index[1][low]] = a['y'][low]
             coarse = np.nanmedian(ground)
             leaf = np.isin(a['c'], (1, 3, 4, 5))
+            over = a['y'] - coarse
+            high = np.flatnonzero(leaf & (over > 4) & (over < 28))
+            if len(high):
+                leaf[high[is_wire(a['x'][high] - x0 + 10, a['z'][high] - z0 + 10, over[high])]] = False
             top = np.zeros((n, n))
             np.maximum.at(top, (index[0][leaf], index[1][leaf]), a['y'][leaf] - coarse)
             many = np.zeros((n, n))
@@ -1894,12 +2093,16 @@ def build():
         b = bridge(read)
         measured[read['id']] = b
         record = bridge_record(b, heads, poles)
-        faces = record.pop('_faces')
-        for m in record['lamps']:
-            m.pop('_at')
-        print(f"{read['id']:30s} {len(record['stations'])} stations, deck {record['deck']['highest_navd88']} m at most, faces {np.percentile(faces, [2, 10, 50]).round(2) if len(faces) > 20 else None}, clear {record['clearance']['clear_ft']} ft")
+        clear = record['clearance']
+        print(f"{read['id']:30s} {len(record['stations'])} stations, deck {record['deck']['highest_navd88']} m at most, clear {clear.get('channel', clear).get('clear_ft', clear['highest_m'])}, {len(record['lamps'])} lamps")
         records.append(record)
+    # A lamp the City lists beside a deck is one of those found on it.
     taken = {m['id'] for r in records for m in r['lamps']}
+    for b in measured.values():
+        if b['read'].get('supports'):
+            s, d = b['track'].of(np.array([h[0] for h in heads]), np.array([h[1] for h in heads]), 10)
+            near = np.isfinite(d) & (s > b['read']['deck'][0]) & (s < b['read']['deck'][1])
+            taken |= {f'city-light-{h[2]}' for h, on in zip(heads, near) if on and '145W' in (h[3] or '')}
     north, south = Carriageway('north'), Carriageway('south')
     davis = measured['bridge-north']
     roads = [('Bayshore Boulevard toward downtown', north.track, north.surface), ('Bayshore Boulevard toward the south-west', south.track, south.surface), ('Davis Boulevard', davis['track'], davis['surface'])]
@@ -1908,7 +2111,7 @@ def build():
         if over:
             record['clearance']['over_roads'] = over
     bay, missed = landing(north, south, heads, poles, taken)
-    data = {'period': 'present', 'built': time.strftime('%Y-%m-%d'), 'note': NOTE, 'sources': sources(), 'counts': {}, 'bridges': records, 'footways': [footbridge(davis), underpass()] + [skywalk(r) for r in SKYWALKS], 'bayshore': bay}
+    data = {'period': 'present', 'built': time.strftime('%Y-%m-%d'), 'note': NOTE, 'sources': sources(), 'counts': {}, 'bridges': records, 'footways': [footbridge(davis), underpass(measured['bridge-north'])] + [skywalk(r) for r in SKYWALKS], 'bayshore': bay}
     data['counts'] = count(data)
     write(data)
     print(data['counts'])

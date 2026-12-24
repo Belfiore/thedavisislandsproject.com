@@ -187,6 +187,8 @@ export const shared = {
   /** The share of a home's windows lit, 0 to 1: for walls whose windows are not modelled (`baysOf`). */
   atlasHomes: { value: 0 },
   atlasGround: { value: groundLevel },
+  /** How many looks at the shadow map a pixel takes: five for a soft edge, one on a slow machine, none once the sun is down. */
+  atlasShade: { value: 5 },
   /** 1 in the present day, when walls of a known make are drawn as they are now; 0 in every earlier year. */
   atlasToday: { value: 0 },
 }
@@ -498,6 +500,20 @@ const fragmentBody = /* glsl */ `
     #endif
   }
 `
+/**
+ * The renderer's own reading of a shadow is five looks at the map for every pixel, a fifth of a picture's cost on a machine
+ * with no graphics card, and it is taken at night too. This is the same with as many looks as `shared.atlasShade` says.
+ */
+const shadeGLSL =
+  'uniform int atlasShade;\n' +
+  T.ShaderChunk.shadowmap_pars_fragment
+    .replaceAll('if ( frustumTest ) {', 'if ( frustumTest && atlasShade > 0 ) {')
+    .replace('if ( frustumTest && atlasShade > 0 ) {', 'if ( frustumTest && atlasShade == 1 ) shadow = texture( shadowMap, shadowCoord.xyz );\n\t\t\telse if ( frustumTest && atlasShade > 1 ) {')
+/** Has a lit material's shader read its shadows so. */
+export function shadowed(shader: T.WebGLProgramParametersWithUniforms) {
+  shader.uniforms.atlasShade = shared.atlasShade
+  shader.fragmentShader = shader.fragmentShader.replace('#include <shadowmap_pars_fragment>', shadeGLSL)
+}
 type Surfaced = T.MeshLambertMaterial | T.MeshPhongMaterial
 const patched = new Set<Surfaced>()
 let grainy = true
@@ -527,6 +543,7 @@ function dress(material: Surfaced) {
       shader.uniforms.atlasHomes = shared.atlasHomes
       shader.uniforms.atlasGround = shared.atlasGround
       shader.uniforms.atlasToday = shared.atlasToday
+      shadowed(shader)
       if (grain) grainTexture()
       shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>' + vertexHead).replace('#include <project_vertex>', '#include <project_vertex>' + vertexBody)
       shader.fragmentShader = shader.fragmentShader
@@ -581,9 +598,10 @@ export function bared(on: boolean) {
   bare = on
   for (const material of patched) dress(material)
 }
-/** Lets go of the grain's texture on the card. It is sent again when a surface is next drawn. */
+/** Lets go of the grain's texture on the card, which is sent again when a surface is next drawn, and leaves the shadows on for the next scene. */
 export function disposeSurfaces() {
   shared.atlasGrain.value?.dispose()
+  shared.atlasShade.value = 5
 }
 /** The pane number for a window: 1 to 255 as a byte, fixed by the part and the face. Never 0, which means not glass. */
 export const paneOf = (part: number, face: number) => 1 + Math.floor(scramble(part, face, 9) * 254.999)

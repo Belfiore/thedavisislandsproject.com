@@ -78,6 +78,13 @@ const traced = (r) => areas.some((a) => inside(a, ...(r.length > 4 ? middle(r) :
 // the lists it is `of`, a line where its middle lies in it.
 const struck = own('cleared').map((row) => (assert.ok(row.why && row.of.length, `${row.id} says what is left out there, and why`), { id: row.id, of: new Set(row.of), r: ring(row.ring, 10), hits: 0 }))
 const stands = (name, line) => !struck.some((place) => place.of.has(name) && inside(place.r, ...along(line)) && ++place.hits)
+// Bayshore, where the bridges land, has ground of its own height (landing-2026.json, drawn by bayshore.ts): what the survey of
+// the streets read there would lie through it a second time, flat.
+const landing = (read('landing-2026.json')?.region ?? []).map((r) => ring(r.ring ?? r))
+const across = (x, z) => landing.some((r) => inside(r, x, z))
+let overBay = 0
+/** Whether a row of the streets lies on this side of the water, by its middle. */
+const here = (row) => !across(...(row.ring ? middle(ring(row.ring)) : along(flat(row.line, 10)))) || (overBay++, false)
 /** The place half way along a line of [x, z] pairs run together. */
 const along = (p) => {
   const steps = []
@@ -170,7 +177,7 @@ const rows = (name) => {
   if (!list) return []
   const all = Array.isArray(list) ? list : list.rows
   for (const row of all) vouched({ source: list.source, date: list.date, confidence: list.confidence, ...row }, name)
-  return [...all.filter((row) => !row.line || stands(name, flat(row.line, 10))), ...own(name)]
+  return [...all.filter((row) => here(row) && (!row.line || stands(name, flat(row.line, 10)))), ...own(name)]
 }
 // The tone of a street where it was read again by eye, by a place on the piece it is the tone of.
 const tones = own('tones').map((row) => ({ id: row.id, at: flat([row.at]), c: hex(row.color, row.id) }))
@@ -257,6 +264,8 @@ const docks = (ground?.docks ?? []).filter((row) => !row.lost).flatMap((row) => 
   const r = ring(row.ring)
   // A roof over a slip is a building of its own, with what the lidar saw under it.
   if (row.kind !== 'dock' && roofs.some((roof) => roof.over === 'water' && inside(roof.r, ...middle(r)))) return []
+  // Bayshore's seawall and the steps in it.
+  if (across(...middle(r))) return []
   return r.length < 6 ? [] : [{ k: row.kind, r, h: Math.round((row.height ?? 1.2) * 10), ...(row.top ? { t: Math.round(row.top * 10) } : {}) }]
 })
 // The street lamps, the utility poles and the lines between them.
@@ -600,6 +609,7 @@ const out = {
 }
 writeFileSync('src/content/grounds.generated.json', JSON.stringify(out) + '\n')
 console.log(`Grounds · ${out.roads.length} carriageways · ${kerbs.length} curbs · ${walks.length} sidewalks · ${marks.reduce((n, m) => n + m.p.length / 5, 0)} painted strokes · ${arrows.length} arrows · ${out.paving.length} pieces of paving · ${out.pools.length} pools, ${out.pools.filter((p) => p.g).length} caged · ${barriers.length} fences, walls and hedges · ${docks.length} docks · ${cars.length / 5} cars in the drives`)
+console.log(`Bayshore · ${overBay} pieces of road, curb, walk and paint left to its own ground`)
 console.log(`Joints · ${crossings} edges of a sidewalk over a drive of concrete · ${beside.filter((n) => n >= 0).length} of ${kerbs.length} curbs beside a street`)
 console.log(`Beds · ${planting.strips.length} strips along the fronts of houses, ${planting.shrubs.length} shrubs in them`)
 if (areas.length) console.log(`By hand · ${areas.length} places · ${byHand.paving.length} pieces of paving, ${byHand.pools.length} pools, ${byHand.stalls.length} painted lines, ${decks.reduce((n, d) => n + d.p.length / 6, 0)} more on the roof of a parking deck · ${beds.length} beds with ${bushes.length} shrubs`)

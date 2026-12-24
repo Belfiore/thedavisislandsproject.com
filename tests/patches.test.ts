@@ -48,6 +48,20 @@ test('a mesh in patches draws every triangle once, close to its fellows, and sha
   whole.userData.ids.forEach((id: number, i: number) => assert.equal(id, 1000 + marks.getX(i * 3)))
 })
 
+test('a mesh of few triangles is one patch, and a patch with nothing wide enough for the view is not sent', () => {
+  assert.equal(parts(patched(ground())).length, 1)
+  const hairs = (casts: boolean) => {
+    const m = new T.Mesh(strips([0.05, 0.05, 0.05]), new T.MeshLambertMaterial())
+    m.castShadow = casts
+    return m
+  }
+  const thin = patched(hairs(false))
+  thin.userData.thin(0.5)
+  assert.ok(parts(thin).every((m) => !m.visible))
+  thin.userData.thin(100)
+  assert.ok(parts(thin).every((m) => m.visible && m.geometry.drawRange.count > 0))
+})
+
 test('triangles go widest first, and a view draws those worth a third of a pixel', () => {
   const g = strips(widths)
   const at = g.getAttribute('position').array
@@ -94,7 +108,7 @@ test('a pane is drawn at any distance and casts no shadow of its own; nor does a
 test('only what can throw a shadow into the view is asked for one, whichever way the sun stands', () => {
   const m = ground()
   m.castShadow = true
-  const patches = patched(m)
+  const patches = patched(m, undefined, 100)
   const frame = { across: 60, deep: 60, bearing: 0, tilt: 30 }
   const casting = () => parts(patches).filter((p) => p.castShadow)
   castInto(undefined, new T.Vector3(), [patches])
