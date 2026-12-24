@@ -338,7 +338,10 @@ const finished = (surfaces = true, today = false) => [
     { shininess: 140, specular: '#93a7b2' },
     { shininess: 38, specular: '#4d4c48' },
   ].map((shine) => {
-    const material = new T.MeshPhongMaterial({ vertexColors: true, side: T.DoubleSide, ...shine })
+    // Set back as far as the matt faces of today are (solid, below): else the bars, frames and blinds that stand a
+    // finger's breadth before their glass sink behind it, and a window seen from a little way off is a blank pane.
+    const back = today ? { polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 0 } : {}
+    const material = new T.MeshPhongMaterial({ vertexColors: true, side: T.DoubleSide, ...back, ...shine })
     return surfaces ? surfaced(material, { grain: false, glass: true }) : material
   }),
   // Road paint and paving joints: pulled toward the eye, so they never fight the paving for one depth.
