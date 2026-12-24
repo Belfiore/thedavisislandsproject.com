@@ -37,7 +37,9 @@ export const pose = (): Pose => ({ x: 0, y: 0, z: 0, turn: 0, slope: 0 })
 /** The side of a direction a right-hand lane is on: north-bound, east. */
 export const rightOf = (dx: number, dz: number): XZ => [-dz, dx]
 
-const lengthOf = (a: XZ, b: XZ) => Math.hypot(b[0] - a[0], b[1] - a[1])
+// (Math.sqrt() and not Math.hypot(), here and below: hypot guards against numbers no map holds, and takes several times as long.)
+const root = (dx: number, dz: number) => Math.sqrt(dx * dx + dz * dz)
+const lengthOf = (a: XZ, b: XZ) => root(b[0] - a[0], b[1] - a[1])
 
 /** A line with the points that repeat the one before taken out. */
 export function tidy(points: XZ[], least = 0.05): XZ[] {
@@ -137,7 +139,7 @@ export function pathOf(points: XZ[], heights: number | ArrayLike<number> = 0): P
     x[i] = line[i][0]
     z[i] = line[i][1]
     y[i] = typeof heights === 'number' ? heights : heights[i]
-    if (i) s[i] = s[i - 1] + Math.hypot(x[i] - x[i - 1], z[i] - z[i - 1])
+    if (i) s[i] = s[i - 1] + root(x[i] - x[i - 1], z[i] - z[i - 1])
   }
   for (let i = 0; i < n; i++) {
     const a = Math.max(0, i - 1),
@@ -155,7 +157,7 @@ export function pathOf(points: XZ[], heights: number | ArrayLike<number> = 0): P
       dx += (x[b] - x[i]) / l
       dz += (z[b] - z[i]) / l
     }
-    const l = Math.hypot(dx, dz) || 1
+    const l = root(dx, dz) || 1
     tx[i] = dx / l
     tz[i] = dz / l
   }
@@ -180,7 +182,7 @@ function segment(list: Float32Array, n: number, value: number) {
  * a corner it turns from one stretch's heading to the next, so nothing snaps round a bend.
  */
 export function place(path: Path, d: number, out: Pose, ease = 3): Pose {
-  const { n, x, y, z, s, tx, tz } = path
+  const { n, x, y, z, s } = path
   if (n < 2) {
     out.x = n ? x[0] : 0
     out.y = n ? y[0] : 0
@@ -190,13 +192,19 @@ export function place(path: Path, d: number, out: Pose, ease = 3): Pose {
     return out
   }
   const at = d <= 0 ? 0 : d >= path.length ? path.length : d
-  const i = segment(s, n, at)
+  return stood(path, segment(s, n, at), at, out, ease)
+}
+
+/** The same, on a segment that is known. */
+function stood(path: Path, i: number, at: number, out: Pose, ease: number): Pose {
+  const { n, x, y, z, s, tx, tz } = path
   const long = s[i + 1] - s[i] || 1e-6
   const f = (at - s[i]) / long
   out.x = x[i] + (x[i + 1] - x[i]) * f
   out.y = y[i] + (y[i + 1] - y[i]) * f
   out.z = z[i] + (z[i + 1] - z[i]) * f
-  out.slope = (y[i + 1] - y[i]) / long
+  const slope = (y[i + 1] - y[i]) / long
+  out.slope = slope
   let hx = (x[i + 1] - x[i]) / long,
     hz = (z[i + 1] - z[i]) / long
   const zone = Math.min(ease, long / 2)
@@ -207,10 +215,13 @@ export function place(path: Path, d: number, out: Pose, ease = 3): Pose {
       const w = since / zone
       hx = tx[i] + (hx - tx[i]) * w
       hz = tz[i] + (hz - tz[i]) * w
+      // The slope is eased from stretch to stretch in the same way: at a point it is the mean of the two that meet there.
+      if (i > 0) out.slope += ((y[i] - y[i - 1]) / (s[i] - s[i - 1] || 1e-6) - slope) * 0.5 * (1 - w)
     } else if (left < zone) {
       const w = left / zone
       hx = tx[i + 1] + (hx - tx[i + 1]) * w
       hz = tz[i + 1] + (hz - tz[i + 1]) * w
+      if (i + 2 < n) out.slope += ((y[i + 2] - y[i + 1]) / (s[i + 2] - s[i + 1] || 1e-6) - slope) * 0.5 * (1 - w)
     }
   }
   out.turn = Math.atan2(-hz, hx)
@@ -261,6 +272,8 @@ export type Pace = {
   grip?: number
   /** The least speed it is ever given, so that a stop takes a finite time. */
   least?: number
+  /** How far to either side of a point to look for how tight the bend is, in meters: left out, to the next points of the path. For a path whose points lie closer together in some places than in others. */
+  base?: number
 }
 
 /**
@@ -271,20 +284,24 @@ export type Pace = {
  */
 export function trackOf(path: Path, pace: Pace): Track {
   const { n, x, z, s } = path
-  const { cruise, caps, gain = 1.3, brake = 1.7, grip = 1.5, least = 0.4 } = pace
+  const { cruise, caps, gain = 1.3, brake = 1.7, grip = 1.5, least = 0.4, base = 0 } = pace
   const v = new Float32Array(n),
     t = new Float32Array(n)
   for (let i = 0; i < n; i++) {
     let most = Math.min(cruise, caps ? caps[i] : Infinity)
     if (i > 0 && i < n - 1) {
-      // The radius of the circle through this point and its two neighbours.
-      const ax = x[i] - x[i - 1],
-        az = z[i] - z[i - 1],
-        bx = x[i + 1] - x[i],
-        bz = z[i + 1] - z[i]
-      const a = Math.hypot(ax, az),
-        b = Math.hypot(bx, bz),
-        c = Math.hypot(ax + bx, az + bz)
+      // The radius of the circle through this point and its two neighbors, or the two so far off.
+      let p = i - 1,
+        q = i + 1
+      while (p > 0 && s[i] - s[p] < base) p--
+      while (q < n - 1 && s[q] - s[i] < base) q++
+      const ax = x[i] - x[p],
+        az = z[i] - z[p],
+        bx = x[q] - x[i],
+        bz = z[q] - z[i]
+      const a = root(ax, az),
+        b = root(bx, bz),
+        c = root(ax + bx, az + bz)
       const cross = Math.abs(ax * bz - az * bx)
       if (cross > 1e-9) most = Math.min(most, Math.sqrt((grip * a * b * c) / (2 * cross)))
     }
@@ -317,4 +334,46 @@ export function speedAt(track: Track, seconds: number): number {
   if (seconds >= track.duration) return v[path.n - 1]
   const i = segment(t, path.n, seconds)
   return v[i] + ((v[i + 1] - v[i]) * (seconds - t[i])) / (t[i + 1] - t[i] || 1e-6)
+}
+
+/** Where a thing on a track is, how it is turned, how far along it has come and how fast it goes, and which stretch of its path it is on. */
+export type Going = Pose & { d: number; v: number; i: number }
+export const going = (): Going => ({ x: 0, y: 0, z: 0, turn: 0, slope: 0, d: 0, v: 0, i: 0 })
+
+/**
+ * `along()`, `speedAt()` and `place()` at once, for what is asked for every mover in every frame: the three
+ * look for the same stretch of the path, and here it is looked for once. It begins at the stretch `out.i` holds,
+ * and leaves there the one it found: a mover that hands back its own from the last frame is nearly always on it still,
+ * or on the next. That saves the search and changes no answer.
+ */
+export function ride(track: Track, seconds: number, out: Going, ease = 3): Going {
+  const { path, t, v } = track
+  const { n, s } = path
+  if (seconds <= 0 || seconds >= track.duration || n < 2) {
+    out.d = seconds <= 0 || n < 2 ? 0 : path.length
+    out.v = n < 2 ? 0 : v[seconds <= 0 ? 0 : n - 1]
+    return place(path, out.d, out, ease) as Going
+  }
+  let i = out.i
+  if (!(i >= 0 && i < n - 1 && t[i] <= seconds && seconds < t[i + 1])) i = i >= 0 && i < n - 2 && t[i + 1] <= seconds && seconds < t[i + 2] ? i + 1 : segment(t, n, seconds)
+  out.i = i
+  const span = t[i + 1] - t[i] || 1e-6
+  const since = seconds - t[i]
+  const gained = ((v[i + 1] - v[i]) * since) / span
+  out.v = v[i] + gained
+  out.d = Math.min(s[i + 1], s[i] + v[i] * since + (gained * since) / 2)
+  return stood(path, i, out.d, out, ease) as Going
+}
+
+/** How many seconds after the start a thing on a track is `d` meters along it: `along()` the other way round. */
+export function when(track: Track, d: number): number {
+  const { path, t, v } = track
+  const { n, s } = path
+  if (d <= 0 || n < 2) return 0
+  if (d >= path.length) return track.duration
+  const i = segment(s, n, d)
+  const far = d - s[i],
+    span = t[i + 1] - t[i] || 1e-6
+  const gain = (v[i + 1] - v[i]) / span
+  return t[i] + (Math.abs(gain) < 1e-6 ? far / v[i] : (Math.sqrt(Math.max(0, v[i] * v[i] + 2 * gain * far)) - v[i]) / gain)
 }

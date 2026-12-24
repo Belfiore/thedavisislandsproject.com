@@ -34,13 +34,13 @@ export const kinds = ['walker', 'car', 'village', 'hospital', 'boat', 'cart', 'c
 export type Kind = (typeof kinds)[number]
 /** What each kind stands for. */
 export const kindNotes: Record<Kind, string> = {
-  walker: 'People on foot on the Davis Island Trail, Severn Avenue and the residential streets: joggers, dog walkers, residents out walking.',
-  car: 'Cars on the two bridges, Davis Boulevard and the island streets.',
+  walker: 'People on foot on the Davis Island Trail, Severn Avenue and the residential streets, over the north bridge and on the walk along Bayshore Boulevard: joggers, dog walkers, residents out walking.',
+  car: 'Cars on the two bridges and Bayshore Boulevard where they land, on Davis Boulevard and on the island streets.',
   village: 'Cars and people in the Village on East Davis Boulevard.',
   hospital: 'Traffic to and from Tampa General, on the hospital loop.',
-  boat: 'Boats under way from the marinas, the yacht club and the Seaplane Basin ramp.',
+  boat: 'Boats under way from the marinas, the yacht club and the Seaplane Basin ramp, and boats passing the island, small motor boats among them under the two bridges.',
   cart: 'Golf carts, on island roads only and never on the bridges.',
-  cyclist: 'Cyclists on the island streets and the trail.',
+  cyclist: 'Cyclists on the island streets and the trail, on the walks of the north bridge and along Bayshore Boulevard.',
   crew: 'Construction crews and trucks, only where the scene already shows construction or data supports it.',
   beachgoer: 'People, cars, carts and cyclists heading down Severn Avenue to Davis Islands Beach and the south tip.',
   anchored: 'Boats anchored off the south tip.',
@@ -89,8 +89,8 @@ export const patterns: Pattern[] = [
     key: 'early-morning',
     name: 'Early morning',
     basis: 'plausible assumption',
-    note: 'Joggers and dog walkers on the Davis Island Trail and Severn Avenue. Boats leaving the marinas and the Seaplane Basin ramp, more of them at a weekend.',
-    drives: 'Walkers on the trail and Severn Avenue; boats leaving their docks and the ramp.',
+    note: 'Joggers and dog walkers on the Davis Island Trail and Severn Avenue, and on the walk along Bayshore Boulevard, which is fuller now and toward evening than in the middle of the day. That walk’s share is the atlas’s own choice: no count of people there is in this repository. Boats leaving the marinas and the Seaplane Basin ramp, more of them at a weekend.',
+    drives: 'Walkers on the trail, Severn Avenue, the north bridge and the Bayshore walk; boats leaving their docks and the ramp.',
     applied: 'applied today',
     bumps: [
       { kind: 'walker', days: 'every', from: h(5, 30), to: h(8, 45), ramp: 45, level: 0.5 },
@@ -104,8 +104,8 @@ export const patterns: Pattern[] = [
     name: 'Weekday traffic',
     basis: 'described by Seb',
     also: { basis: 'plausible assumption', of: 'the levels, and the hospital’s share of the morning' },
-    note: 'Cars on the bridges and Davis Boulevard on a weekday, in the shape the owner’s brief of 2026-12-20 gives for a count on Davis Boulevard: quiet from about 2 to 5 AM, a morning peak around 7:15 AM, midday at about 60 to 70 percent of the evening peak, an evening peak from about 4 to 6 PM, activity continuing to about 8 PM, and quieter after about 9 PM. The count itself is not in this repository and was not read: the shape is as described, the levels are the atlas’s choice, and nothing here counts vehicles. No school bus or school drop-off is drawn.',
-    drives: 'Cars on the bridges, Davis Boulevard, the island streets and the hospital loop on a weekday.',
+    note: 'Cars on the bridges and Davis Boulevard on a weekday, in the shape the owner’s brief of 2026-12-20 gives for a count on Davis Boulevard: quiet from about 2 to 5 AM, a morning peak around 7:15 AM, midday at about 60 to 70 percent of the evening peak, an evening peak from about 4 to 6 PM, activity continuing to about 8 PM, and quieter after about 9 PM. The count itself is not in this repository and was not read: the shape is as described, the levels are the atlas’s choice, and nothing here counts vehicles. The cars that go by on Bayshore Boulevard without coming to the island keep the same hours. No count for Bayshore is in this repository: how many cars it has here, and how many of the island’s take it, are illustrative. No school bus or school drop-off is drawn.',
+    drives: 'Cars on the bridges, Bayshore Boulevard, Davis Boulevard, the island streets and the hospital loop on a weekday.',
     applied: 'applied today',
     bumps: [
       { kind: 'car', days: 'weekday', from: h(5, 0), to: h(21, 0), ramp: 90, level: 0.55 },

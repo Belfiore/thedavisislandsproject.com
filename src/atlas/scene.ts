@@ -423,6 +423,8 @@ export function start(
   // and no timer of its own: it is stood for each frame the one loop draws, and it keeps the loop
   // drawing through the water's own timer below, under the water's own rules.
   let life: IslandLife | undefined,
+    // The same, while its routes are being worked out.
+    waiting: IslandLife | undefined,
     lively = true,
     stirring = false,
     nearby = false,
@@ -467,13 +469,27 @@ export function start(
     // A shadow from the air falls on the land where there is land under it, and on the water where there is not.
     const ground = (x: number, z: number) =>
       shore && shore.toLand(x, z) > 0 ? (farWater && farWater.field.toLand(x, z) <= 0 ? farTop + 0.05 : waterLevel + 0.05) : 0.72
-    life = islandLife(data, undefined, [
-      ...(shore && docks ? [waterLife(shoreline, shore, docks.plan, farWater)] : []),
-      airLife(data, ground, () => roofPads),
-      ...(beyond ? [shipLife(beyond)] : []),
-    ])
-    town.add(life.group)
-    request()
+    const made = islandLife(
+      data,
+      undefined,
+      [...(shore && docks ? [waterLife(shoreline, shore, docks.plan, farWater, spans)] : []), airLife(data, ground, () => roofPads), ...(beyond ? [shipLife(beyond)] : [])],
+      spans,
+    )
+    // Who is about is worked out a stream at a time while nothing else is wanted, for the first picture asks for hundreds of routes at once.
+    const ready = () => {
+      making = 0
+      if (!lifeWanted()) {
+        waiting = undefined
+        return made.dispose()
+      }
+      if (made.warm(hours.time())) return void (making = idle(ready))
+      life = made
+      waiting = undefined
+      town.add(life.group)
+      request()
+    }
+    waiting = made
+    ready()
   }
   illuminate(fixedSun)
   const watcher = new IntersectionObserver(([entry]) => {
@@ -1683,6 +1699,7 @@ export function start(
       around.dispose()
       docks?.dispose()
       life?.dispose()
+      waiting?.dispose()
       if (swimmer) disposeSwim(swimmer)
       far?.dispose()
       decksOver?.dispose()
