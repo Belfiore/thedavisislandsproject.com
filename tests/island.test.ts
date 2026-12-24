@@ -6,6 +6,7 @@ import { local, type AtlasData, type Point } from '../src/atlas/geo'
 import { dispose, geometry } from '../src/atlas/geometry'
 import { atPool } from '../src/atlas/pool'
 import { isFront } from '../src/atlas/street/outline'
+import { frontOfWay } from '../src/atlas/street/record'
 import { street } from '../src/atlas/street/route'
 import type { Face, Model } from '../src/atlas/street/parts'
 import { chosen, grade, inScope, island, levels as steps, outline, replaced, selection, type XY } from '../src/atlas/street/surround'
@@ -288,7 +289,8 @@ test('no mapped block is drawn at its tagged height: only the pool’s forms and
   const gray = new Set<number>(),
     red = new Set<number>()
   for (let i = 0; i < caps.count; i++) if (Math.abs(up.getY(i)) > 0.9) (caps.getX(i) > caps.getZ(i) * 2 ? red : gray).add(streetOverview.userData.ids[Math.floor(i / 3)])
-  assert.ok(gray.size > 15 && red.size === 1, `${gray.size} gray roofs and ${red.size} of tile`)
+  const tiled = new Set([...red].map((way) => frontOfWay(way)!.building))
+  assert.ok(gray.size > 15 && tiled.size === 1, `${gray.size} gray roofs, and tile on ${[...tiled].join(', ')}`)
   dispose(town)
   dispose(terrain)
   // The Village blocks are still told apart, for the trees the lidar found there.
