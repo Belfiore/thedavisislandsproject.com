@@ -205,7 +205,7 @@ function lookOf(id) {
   }
   if (!Object.keys(out).length) return
   // Read off a photograph, and so what the wall reflects, as a roof's colour is (surround.ts, `sunlit`).
-  if (out.wall && /^photo:|aerial|naip/.test(all.wall.source)) out.shot = true
+  if (out.wall && /^photo:|aerial|naip|street-view/.test(all.wall.source)) out.shot = true
   partsOf(id, all, out, guess)
   return { ...out, ...(guess.length ? { guess } : {}) }
 }
@@ -313,8 +313,81 @@ const compiled = (sources) => (b) => {
     flags: b.flags ?? [],
   }
 }
+/** Scene metres of a [longitude, latitude], east and south of the origin. */
+const sceneMetres = ([lon, lat]) => [(lon + 82.458) * 98432.57, (27.922 - lat) * 110818.18]
+const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1])
+const closestOnSeg = (p, a, b) => {
+  const [dx, dy] = [b[0] - a[0], b[1] - a[1]]
+  const L = dx * dx + dy * dy || 1
+  const t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / L))
+  return [a[0] + dx * t, a[1] + dy * t]
+}
+const closestOnRing = (p, ring) => {
+  let best = [Infinity, p]
+  for (let i = 0; i < ring.length; i++) {
+    const q = closestOnSeg(p, ring[i], ring[(i + 1) % ring.length])
+    const d = dist(p, q)
+    if (d < best[0]) best = [d, q]
+  }
+  return best
+}
+/**
+ * Close the drawn walls of the 1997 townhome row onto the party line of each pair.
+ * The City outline is left as published.
+ */
+function closeTownhomes(every) {
+  const order = ['city-51680', 'city-374119', 'city-187107', 'city-388606', 'city-21645', 'city-83776', 'city-238060', 'city-244095']
+  const byId = Object.fromEntries(every.map((b) => [b.id, b]))
+  if (order.some((id) => !byId[id]?.shape)) return
+  const rings = Object.fromEntries(order.map((id) => [id, byId[id].ring.slice(0, -1).map(sceneMetres)]))
+  const closed = Object.fromEntries(order.map((id) => [id, rings[id].map((p) => p.slice())]))
+  for (let n = 0; n < order.length - 1; n++) {
+    const [a, b] = [order[n], order[n + 1]]
+    const mids = []
+    for (const p of rings[a]) {
+      const [d, q] = closestOnRing(p, rings[b])
+      if (d < 2.8) mids.push([(p[0] + q[0]) / 2, (p[1] + q[1]) / 2])
+    }
+    for (const p of rings[b]) {
+      const [d, q] = closestOnRing(p, rings[a])
+      if (d < 2.8) mids.push([(p[0] + q[0]) / 2, (p[1] + q[1]) / 2])
+    }
+    assert.ok(mids.length >= 4, `${a} and ${b}: too few points to close the party wall`)
+    const cx = mids.reduce((s, p) => s + p[0], 0) / mids.length
+    const cy = mids.reduce((s, p) => s + p[1], 0) / mids.length
+    let xx = 0,
+      yy = 0,
+      xy = 0
+    for (const p of mids) {
+      xx += (p[0] - cx) ** 2
+      yy += (p[1] - cy) ** 2
+      xy += (p[0] - cx) * (p[1] - cy)
+    }
+    const ang = 0.5 * Math.atan2(2 * xy, xx - yy)
+    const [ux, uy] = [Math.cos(ang), Math.sin(ang)]
+    const project = (p) => {
+      const t = (p[0] - cx) * ux + (p[1] - cy) * uy
+      return [cx + ux * t, cy + uy * t]
+    }
+    for (const [id, other] of [
+      [a, rings[b]],
+      [b, rings[a]],
+    ])
+      closed[id] = closed[id].map((p, k) => (closestOnRing(rings[id][k], other)[0] < 2.8 ? project(rings[id][k]) : p))
+  }
+  for (const id of order) {
+    const b = byId[id]
+    const [x0, z0] = sceneMetres(b.ring[0])
+    const wall = closed[id].flatMap(([x, z]) => [Math.round((x - x0) * 100), Math.round((z - z0) * 100)])
+    b.shape = { ...b.shape, walls: [wall] }
+  }
+}
 const buildings = (built?.buildings ?? []).map(compiled(sources))
 assert.equal(new Set(buildings.map((b) => b.id)).size, buildings.length, 'Building ids repeat')
+// The eight townhomes of 1997 are one attached row. The City drew each unit with a gap of 1.1 to
+// 2.3 m; Street View shows them touching. Present day only: the City outline stays in the record,
+// and the walls used for drawing stand on the party line between each pair.
+closeTownhomes(buildings)
 
 const parking = (street?.parking ?? []).map((p) => {
   assert.ok(sources[p.source] && levels.includes(p.confidence), `${p.id}: no provenance`)

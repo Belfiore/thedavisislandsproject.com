@@ -1729,3 +1729,12 @@ The 0.7 km of wall still outside a roof after phase 3 was mostly a straight piec
 Attached townhouse and condo rows of one year, other than the eight of 1997, close their party walls on the middle of the gap, as the Village already does, moving no corner more than 1.6 m. The City outline stays as published. Detached houses on their own lots stay apart. A row of one year shares one roof colour.
 
 Solar panels recorded on the aerial are drawn on the roof. Where the oblongs could be told apart they stand there; otherwise one array stands on the largest slope, marked as the same reading. North-facing slopes take a deeper share of shade, nearer the photograph. Earlier years are unchanged.
+
+## Street View wall colors fill a default, and never a higher reading (2026-12-24)
+
+Phase 2 left wall color as the largest gap: an aerial does not show a wall, and no street-level source was in the repository. 1,404 buildings now have a color sampled from Google Street View in December 2026, calibrated to daylight, in `data/scene/wall-colors-street-2026.json`. Four first-pass readings from user-contributed photospheres are left out.
+
+- **The sample is a source, with its grade.** Each reading keeps source "Google Street View, December 2026", the date, and high, medium or low confidence. In `looks-2026.json` high and medium are `interpreted`, low is `estimated`. No picture is kept, and none is used as a texture.
+- **A higher reading stays.** A wall already read from a licensed photograph, the Village survey, or an aerial lean is not overwritten. Villa de Leon stays rose from its photograph. `scripts/scene/walls.py` and `scripts/scene/looks.py` apply that rule.
+- **The eight townhomes are one row.** Street View shows them touching, with one stucco color, white trim, a continuous barrel-tile roof, raised stoops and alley garage doors. The City outlines stay as published. For the present day the drawn walls stand on the party line between each pair, marked as an interpretation of that row. Earlier years are unchanged.
+- **Rejected:** writing the samples over hand-authored or Village colors; keeping Street View frames in Git; and closing the townhome gaps by editing the City outlines.

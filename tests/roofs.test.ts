@@ -197,7 +197,7 @@ test('no wall that is only a guess has the tone of the roof over it', () => {
     const pitched = crownOf(b)?.faces.some((f) => f.sloped) ?? (b.roof.type === 'hip' || b.roof.type === 'gable')
     assert.ok(contrast(tones.wall, pitched ? tones.slope : tones.deck) >= apart, `${b.id}: ${tones.wall} under ${pitched ? tones.slope : tones.deck}`)
   }
-  assert.ok(count > 1500, `${count} walls no one has seen`)
+  assert.ok(count > 800, `${count} walls no one has seen`)
   // A wall that was read off a photograph stays as it was read, whatever its roof.
   for (const b of all) if (b.look?.wall && b.look.made !== 'brick' && !b.look.shot && !b.look.guess?.includes('wall')) assert.equal(dress(b).wall, b.look.wall, b.id)
   assert.ok(contrast('#000000', '#ffffff') > 0.99 && contrast(tints.stucco[0], tints.stucco[0]) === 0)

@@ -1,3 +1,15 @@
+# Street View wall colors for 1,404 buildings, and the eight townhomes as one row · December 24, 2026
+
+Branch `cursor/street-view-wall-colors-d3f5`, from main. Not merged and not deployed. `/timeline` is untouched. Nothing under `research/` was edited. Present day only: 1926, 1952 and 1987 are unchanged. Bridges, Bayshore, tennis, the ball field, water, the airport, the dog beach, the boat ramp and the ground-data split were left alone.
+
+**Wall colors.** 1,404 buildings were sampled from Google Street View in December 2026 and calibrated to daylight: 577 priority buildings, then 831 more houses and island-wide buildings. Four Pass 1 readings from user-contributed photospheres (`city-134427`, `city-355762`, `city-370071`, `city-43088`) are left out, and those walls are defaults again. The samples live in `data/scene/wall-colors-street-2026.json` and `scripts/scene/walls.py` writes them into `looks-2026.json` only where the wall was still a default. Villa de Leon stays rose from its photograph. The Village survey fronts stay as research recorded them. The eight townhomes keep the hand-authored colors. Each sample keeps source "Google Street View, December 2026", the date, and high, medium or low confidence, mapped onto the looks file as interpreted or estimated. No Street View picture is in Git.
+
+**The eight townhomes** east of the Village (`city-51680` to `city-244095`) are drawn as one continuous 2-storey attached stucco row: walls `#ccc4b6`, trim `#f0eee9`, barrel-tile roof, raised stoops with arched transoms, and 2-car garage doors on the west alley. The City outlines still hold their published gaps; the walls drawn today stand on the party line.
+
+**Known and default,** of 2,132 buildings in `looks-2026.json`: wall color 1,443 read, 689 still a default marked estimated. Four airport buildings are in the sample and held back for that phase. Roof color is unchanged.
+
+**Checks (2026-12-24).** `npm run typecheck` clean. `npm test` 673 of 673. `python3 -m unittest discover -s tests -p 'test_*.py'` 11 of 11. `npm run build` passes, 1,088 pages. Targeted Playwright: `atlas-light`, `buildings`, `village-view` and `street`, 20 of 20. The roofs test that counts walls no one has seen now expects more than 800, because 892 island walls are still a guess.
+
 # Walls under their eaves, attached rows closed, solar panels drawn · December 24, 2026
 
 Branch `cursor/roof-eave-attached-solar-c030`, from main at `09b03dd`. Not merged and not deployed. `/timeline` is untouched. Nothing under `research/` was edited. The eight townhomes of 1997, bridges, courts, water, the airport and the south end are left to the branches that own them.
