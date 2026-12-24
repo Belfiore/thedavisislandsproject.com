@@ -697,7 +697,7 @@ export function start(
     const about = walk ? { across: walker.reach + 20, deep: walker.reach + 20, bearing: 0, tilt: 0 } : camera.zoom >= 5 ? frame : undefined
     const eye = walk ? walker.camera.position : target
     // Fences and pool cages are drawn once they are wider than a hair, and each square of ground is made when the view first reaches it.
-    if (town.visible && yard?.detail(!!walk || (seenPlain && camera.zoom >= 5), seenPlain || walk ? frame?.sharp : 0, about ?? frame, eye, cost)) fresh = true
+    if (town.visible && yard?.detail(seenPlain && (!!walk || camera.zoom >= 5), seenPlain ? frame?.sharp : 0, about ?? frame, eye, cost)) fresh = true
     if (yard?.waiting) request()
     if (lines?.detail(!!walk || camera.zoom >= 5, about, eye)) fresh = true
     // The piles of a dock are hairs until the map is near enough for a dock to be more than a line.
@@ -789,20 +789,19 @@ export function start(
     // On the street, on a screen wide enough to carry it, corners and recesses are shaded,
     // at the level that draws them.
     const shaded = !!walk && view.shade !== false && width >= 750 && level.occlusion && landed
-    if (shaded) {
-      if (!shade) {
-        shade = occlusion(renderer, scene, walker.camera)
-        shade.resize(width, height, renderer.getPixelRatio())
-      }
-      shade.render()
-    } else {
-      // Asked for all together, the shaders of the first picture, and then of the second, are made ready side by side and not one after another.
-      if (readied < (landed ? 2 : 1)) {
-        readied = landed ? 2 : 1
-        renderer.compile(insight as unknown as T.Object3D, walk ? walker.camera : camera, scene)
-      }
-      renderer.render(scene, walk ? walker.camera : camera)
+    if (shaded && !shade) {
+      shade = occlusion(renderer, scene, walker.camera)
+      shade.resize(width, height, renderer.getPixelRatio())
     }
+    // Asked for all together, the shaders of the first picture, and then of the second, are made ready side by side and not one after another.
+    if (readied < (landed ? 2 : 1)) {
+      readied = landed ? 2 : 1
+      const ready = () => void renderer.compile(insight as unknown as T.Object3D, walk ? walker.camera : camera, scene)
+      if (shaded) shade!.before(ready)
+      else ready()
+    }
+    if (shaded) shade!.render()
+    else renderer.render(scene, walk ? walker.camera : camera)
     pace.drawn()
     if (gliding && !easing && !flight) {
       // The map has come to rest: if its shadows were drawn wide for the move, they are drawn once more, tight.
