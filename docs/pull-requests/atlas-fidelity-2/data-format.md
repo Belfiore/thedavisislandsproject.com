@@ -35,6 +35,8 @@ Source ids: `usgs-lidar-2025`, `county-aerial-2023`, `county-record-2026` (Prope
 | `grounds-2026.json` | `grounds.py` | Pools, cages, driveways, walks, patios, parking and its lines, docks and boat lifts |
 | `grounds-by-hand-2026.json` | traced by hand | Two places in full: paving, pools, planting beds and painted lines, in place of what `grounds.py` read there, and corrections of streets, fences, poles and trees |
 | `barriers-2026.json` | `barriers.py` | Fences, walls, hedges, windscreens and gates, with their height |
+| `streets-2026.json` | `streets.py` | The public streets: carriageways, curbs, sidewalks, paths, paint, arrows and stop signs |
+| `wires-2026.json` | `wires.py` | Street lamps, power poles and the lines between them |
 | `outbuildings-2026.json` | `outbuildings.py` | Roofs no outline has: boathouses, sheds, pavilions, canopies, new houses |
 | `bridges-2026.json` | `bridges.py` | Deck profiles, widths, rails, piers, and the Bayshore landing |
 
@@ -300,6 +302,24 @@ measured. Ids come from the middle of the line, so a line that is read again may
 
 Black iron and black chain-link hardly answer the lidar. Those round the public places and in front of some houses were
 traced by hand from the aerial; others in gardens are missing.
+
+### streets-2026.json
+
+Seven lists, each `{"source", "date", "confidence", "note", "rows"}`. A row that differs says so itself with its own
+`confidence` or `source`.
+
+`roads`: `{"ring", "holes", "surface": "asphalt|concrete|brick|paver", "color"}`, curb to curb, medians and islands cut out.
+`kerbs`: `{"line", "height"}`. `sidewalks`: `{"line", "width"}`, the middle of the slabs. `paths`: the same with `surface` and `color`.
+`paint`: `{"line", "width", "color": "white|yellow"}`, one row a stroke. `arrows`: `{"ring", "color", "turn"}`, the outline to fill.
+`stops`: `{"at", "faces", "kind": "stop|yield", "ref"}`, where `faces` is a compass bearing and `ref` the OpenStreetMap node.
+
+### wires-2026.json
+
+`lamps`: `{"at", "kind": "wood|al|globe", "height", "arm"}`. `poles`: `{"at", "height", "turn", "crossarm", "transformer"}`.
+`spans`: `{"line": [[lon, lat], [lon, lat]], "heights": [7.7, 7.7], "sag"}`, heights in meters above the ground at both ends.
+`arm` and `turn` are compass bearings. The lines are measured in the lidar. 604 of the 616 lamps and 746 of the 765 poles are
+`interpreted`: the City's list puts a lamp up to 15 m from its pole, so it is set on the nearest pole or line, and a pole stands
+where a line ends or is held up. Which pole carries a transformer is dressing.
 
 ### outbuildings-2026.json
 

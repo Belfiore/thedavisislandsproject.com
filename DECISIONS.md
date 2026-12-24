@@ -1641,3 +1641,20 @@ street, most were within a few levels of the aerial. What was off was something 
 - **A deep eave two storeys up has no post** unless there is a row of them: about 120 buildings had a lone one.
 - **A live oak forks well under its leaves**, on a trunk a sixth thicker than before.
 
+
+## The ground is made when a view reaches it (2026-12-24)
+
+With the real curbs, drives, fences and pools of the whole island, the first picture took about twice as long to come as after phase 2:
+all of it was made before anything was shown, though a close view takes in a few lots.
+
+- **A square of ground is made the first time a view takes it in** (`detail`, `src/atlas/yards.ts`), the nearest first, as the roofs already
+  were. From afar one plain sheet stands for all of it, and nothing else is made. Squares are 250 m and not 400.
+- **The first picture of the island is the one for a view from afar.** Roofs and fine ground come in the pictures after it, as the leaves of the
+  trees already did. A reader may see them arrive.
+- **The view decides which houses get their roofs**, and not a circle round its middle, which could miss a house in a corner of the frame.
+- **A machine that draws slowly builds more for each picture**, because a picture costs it more than a square does.
+- **A sheet seen through is drawn once.** Fences, screens, lettering and contact shadows were drawn as backs and then as fronts, with a shader for each.
+- **Rejected:** giving the first picture no ground at all, which is quicker still and shows an island without streets; and a coarser record of
+  the ground for phones, which would be another file to keep true.
+
+What this does not cure is the size of the record: `grounds.generated.json` is most of what the map now loads beyond phase 2.
