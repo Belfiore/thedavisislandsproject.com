@@ -511,7 +511,7 @@ const shapes: Record<Kind, Shape[]> = {
 }
 
 /**
- * A live oak: a short thick trunk, limbs reaching out low, and a broad dome of several boughs at
+ * A live oak: a short thick trunk that forks well under the leaves, limbs reaching out low, and a broad dome of several boughs at
  * uneven heights with shade between them. There are four: a wide old dome, a lopsided one with a
  * high shoulder, an upright young tree, and an open one whose boughs stand apart with daylight
  * between them, chosen by the crown's own shape (formFor).
@@ -525,8 +525,8 @@ export function oak(near: boolean, which = 0) {
       lobes: [...ring(7, 0.62, 0.72, 0.36, 0.27, 3), ...ring(4, 0.3, 0.98, 0.36, 0.27, 8), { at: [0.05, 1.1, -0.06], r: [0.3, 0.22, 0.3] }],
       body: [14, 1],
       low: 0.44,
-      fork: 0.36,
-      thick: 0.085,
+      fork: 0.23,
+      thick: 0.1,
       reach: 7,
       seed: 31,
     },
@@ -534,8 +534,8 @@ export function oak(near: boolean, which = 0) {
       lobes: [...ring(6, 0.6, 0.86, 0.38, 0.32, 5, 1.3), { at: [0.3, 1.3, 0.16], r: [0.42, 0.34, 0.42] }, { at: [-0.22, 1.12, -0.24], r: [0.38, 0.32, 0.38] }, { at: [-0.3, 1.0, 0.34], r: [0.32, 0.28, 0.32] }, { at: [0.12, 1.06, -0.46], r: [0.3, 0.25, 0.3] }],
       body: [14, 1],
       low: 0.5,
-      fork: 0.42,
-      thick: 0.09,
+      fork: 0.26,
+      thick: 0.105,
       reach: 6,
       seed: 57,
     },
@@ -543,8 +543,8 @@ export function oak(near: boolean, which = 0) {
       lobes: [...ring(5, 0.5, 1.15, 0.46, 0.42, 2), ...ring(4, 0.4, 1.72, 0.44, 0.42, 6), { at: [0.06, 2.12, 0.04], r: [0.4, 0.4, 0.4] }],
       body: [8, 2],
       low: 0.74,
-      fork: 0.72,
-      thick: 0.085,
+      fork: 0.46,
+      thick: 0.092,
       reach: 5,
       seed: 83,
     },
@@ -563,8 +563,8 @@ export function oak(near: boolean, which = 0) {
       ],
       body: [14, 1],
       low: 0.5,
-      fork: 0.4,
-      thick: 0.085,
+      fork: 0.25,
+      thick: 0.1,
       reach: 9,
       seed: 97,
     },

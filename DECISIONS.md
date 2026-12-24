@@ -1626,3 +1626,18 @@ pixel, so flat roofs no longer show stripes from afar. All three are today's onl
   An outline that is wrong under trees is not cured by that, and is left for tracing by hand.
 - **A test follows a measurement, not the other way round.** One asked the Villa's side street to be ten levels paler than the boulevard, from a
   first coarse reading. Measured again it is eight or nine, and the test now asks for that.
+
+## The eye is right about what it sees and not always about why (2026-12-24)
+
+The fourth round's reviewers called dark roofs too pale and streets too close to the sidewalks. Measured on 93 roofs and five stretches of
+street, most were within a few levels of the aerial. What was off was something else, and that is what changed:
+
+- **Shingle had no texture.** It had 0.3 levels of fine detail where the aerial has 2.3. Each tab now has its own tone (`speckle`,
+  `src/atlas/surface.ts`). Soft stains of the same strength were tried first, matched the numbers, and looked like camouflage.
+- **Only the darkest roofs were too light**, by up to a fifth, because the film's curve lifts them (`exposed`, `surround.ts`).
+- **Sidewalks were eight levels too dark.** The streets were right.
+- **Bare soil on a cleared lot was invented.** The lidar shows the lot bare of trees and house and nothing more, so it is grass.
+- **A gable is one wall.** It came as two halves, and half a gable could stand empty, two storeys high.
+- **A deep eave two storeys up has no post** unless there is a row of them: about 120 buildings had a lone one.
+- **A live oak forks well under its leaves**, on a trunk a sixth thicker than before.
+
