@@ -6,8 +6,12 @@
 // that it is not taken for part of what the atlas records. It is today's shore and is shown for
 // today only: the scene adds it to the group that an earlier year hides (ADR-3202).
 //
+// Where the ground of Bayshore was measured (bayshore.ts draws it), the mainland comes with that cut out of it, and the
+// two share an edge: no wall is drawn along it, since no water is there.
+//
 // One mesh, so one more draw.
 import * as T from 'three'
+import type { Landing } from '../content/bridges'
 import { Surface } from './geometry'
 import type { Port } from './port'
 import type { XZ } from './paths'
@@ -22,15 +26,53 @@ const top = farTop,
 
 const open = (ring: XZ[]) => (ring.length > 1 && ring[0][0] === ring[ring.length - 1][0] && ring[0][1] === ring[ring.length - 1][1] ? ring.slice(0, -1) : ring)
 
-export function farShore(port: Port) {
+/** How near, in metres, the edge of the landing has to lie to the mainland's for the two to be one. */
+const joined = 0.3
+/** Whether no land lies across the edge of the landing from one of its corners to the next: the mainland has no edge of its own there. */
+export function isWater(landing: Pick<Landing, 'mainland'>, a: XZ, b: XZ) {
+  return !along(landing.mainland, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
+}
+/** Whether a place lies on one of the rings. */
+function along(rings: Landing['mainland'], x: number, z: number, shared = joined) {
+  for (const ring of rings)
+    for (let i = 0; i < ring.length; i += 2) {
+      const j = (i + 2) % ring.length
+      const [ax, az, dx, dz] = [ring[i], ring[i + 1], ring[j] - ring[i], ring[j + 1] - ring[i + 1]]
+      // Most sides are far off, and are passed over without a root.
+      if ((ax < x - shared && ax + dx < x - shared) || (ax > x + shared && ax + dx > x + shared) || (az < z - shared && az + dz < z - shared) || (az > z + shared && az + dz > z + shared)) continue
+      const t = Math.min(1, Math.max(0, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1)))
+      if (Math.hypot(x - ax - dx * t, z - az - dz * t) < shared) return true
+    }
+  return false
+}
+const within = (ring: XZ[], [x, z]: XZ) => {
+  let inside = false
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) if (ring[i][1] > z !== ring[j][1] > z && x < ((ring[j][0] - ring[i][0]) * (z - ring[i][1])) / (ring[j][1] - ring[i][1]) + ring[i][0]) inside = !inside
+  return inside
+}
+/**
+ * The far lands as they are drawn, each its outline and then the water inside it: with the landing, its mainland in
+ * place of the port's. Which of the port's shores that is can not be told by name, since the one it calls 'mainland' is
+ * Hookers Point across the channel, and the land Bayshore runs along is 'land-1': it is the one whose outline the
+ * landing's own follows.
+ */
+export function farRings(port: Pick<Port, 'shores'>, landing?: Landing | null): XZ[][][] {
+  const replaced = (shore: Port['shores'][number]) => !!landing && !!shore.rings[0] && shore.rings[0].filter(([x, z]) => along(landing.mainland, x, z, 2)).length > shore.rings[0].length / 3
+  const rest = port.shores.filter((shore) => !replaced(shore)).map((shore) => shore.rings.map(open).filter((ring) => ring.length >= 3))
+  if (!landing) return rest.filter((rings) => rings.length)
+  const rings = landing.mainland.map((flat) => open(Array.from({ length: flat.length / 2 }, (_, i): XZ => [flat[i * 2], flat[i * 2 + 1]]))).filter((ring) => ring.length >= 3)
+  // A ring that lies in another is water in it, and one that does not is a piece of land.
+  const lands = rings.filter((ring, i) => !rings.some((other, j) => j !== i && within(other, ring[0])))
+  return [...lands.map((land) => [land, ...rings.filter((ring) => ring !== land && within(land, ring[0]))]), ...rest.filter((rings) => rings.length)]
+}
+
+export function farShore(port: Port, landing?: Landing | null) {
   const land = new Surface()
   const ground = new T.Color(farTone.land),
     wall = new T.Color(farTone.wall),
     wet = new T.Color(farTone.wet)
   const stain = waterLevel + 0.38
-  for (const shore of port.shores) {
-    const rings = shore.rings.map(open).filter((ring) => ring.length >= 3)
-    if (!rings.length) continue
+  for (const rings of farRings(port, landing)) {
     const [outer, ...holes] = rings
     const flat = rings.flat()
     const contour = (ring: XZ[]) => ring.map(([x, z]) => new T.Vector2(x, -z))
@@ -41,6 +83,7 @@ export function farShore(port: Port) {
       for (let i = 0; i < ring.length; i++) {
         const a = ring[i],
           b = ring[(i + 1) % ring.length]
+        if (landing && along(landing.region, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2)) continue
         land.tri([a[0], lip, a[1]], [a[0], stain, a[1]], [b[0], stain, b[1]], wall)
         land.tri([a[0], lip, a[1]], [b[0], stain, b[1]], [b[0], lip, b[1]], wall)
         land.tri([a[0], stain, a[1]], [a[0], -5, a[1]], [b[0], -5, b[1]], wet)

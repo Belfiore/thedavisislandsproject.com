@@ -96,6 +96,8 @@ export type Landing = {
   ground: { west: number; north: number; size: number; across: number; down: number; y: (number | null)[]; tones: string }
   /** The side streets, car parks and drives behind the boulevard. */
   paved: { surface: 'asphalt' | 'concrete' | 'brick'; color: string; ring: Plan; holes?: Plan[] }[]
+  /** The strip of concrete by the water at the foot of the balustrade. */
+  ledges: { y: number; ring: Plan }[]
 }
 /** A stretch of carriageway driven one way, from its first point to its last. */
 export type Stretch = { id: string; /** The junctions at its ends: one with a comma in it is a point of the atlas's own streets (life/roads.ts), "longitude,latitude" to seven places. */ from: string; to: string; deck?: string; kind: 'tertiary' | 'unclassified'; line: [x: number, y: number, z: number][] }

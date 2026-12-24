@@ -662,19 +662,18 @@ export default function Atlas({ memories }: { memories?: AtlasMemories }) {
       .then((data) => engine.current?.lots(data))
       .catch(() => (lotsFetched.current = false))
   }, [status, lotsAt])
-  // The port beyond the island is fetched once the map is up: Harbour Island, the far shores and the ships
-  // in the channel are today's, and the map waits for none of them. Without the file the island is as it was.
+  // What lies beyond the island is fetched once the map is up: Harbour Island, the far shores and the ships in the
+  // channel, and the bridges with Bayshore. All of it is today's, and the map waits for none of it. Without the files the island is as it was.
   useEffect(() => {
     if (status !== 'ready') return
     let live = true
-    fetch('/port.json')
-      .then((r) => (r.ok ? r.json() : Promise.reject(Error('No port'))))
-      .then((data) => {
-        if (live) engine.current?.port(data)
-      })
-      .catch(() => {
-        if (live) engine.current?.port()
-      })
+    const had = (file: string) =>
+      fetch(file)
+        .then((r) => (r.ok ? r.json() : undefined))
+        .catch(() => undefined)
+    Promise.all([had('/port.json'), had('/bridges.json')]).then(([port, bridges]) => {
+      if (live) engine.current?.port(port, bridges)
+    })
     return () => {
       live = false
     }

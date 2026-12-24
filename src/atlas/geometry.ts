@@ -238,6 +238,7 @@ export function geometry(data: AtlasData) {
     paved = new Surface(),
     greens = new Surface(),
     ways = new Surface(),
+    crossings = new Surface(),
     coarse = new Surface(),
     streetBlocks = new Surface()
   for (const polygon of data.land) {
@@ -282,14 +283,14 @@ export function geometry(data: AtlasData) {
   // Parks, gardens and pitches lie in a mesh of their own, for the same reason as the streets below.
   // The streets as the map has them, one width to a kind. They are kept apart from the rest of the
   // ground because the surveyed streets take their place where there are any (yards.ts). What
-  // leaves the shore, a bridge, was not surveyed with them and stays with the ground.
+  // leaves the shore, a bridge, is kept apart too: the measured bridges take its place (bridges.ts).
   const shores = data.land.map((ring) => ring.map(local))
   const ashore = ([x, z]: XY) => shores.some((ring) => inRing(x, z, ring))
   for (const { p, kind } of data.lines) {
     if (kind === 'pier') continue
     const points = p.map(local)
     const w = widths[kind] ?? 7
-    const modern = kind !== 'taxiway' && points.every(ashore) ? ways : paved
+    const modern = kind === 'taxiway' ? paved : points.every(ashore) ? ways : crossings
     if (kind === 'footway' || kind === 'path' || kind === 'cycleway') {
       modern.ribbon(points, -w / 2, w / 2, 0.66, earth.walk)
       continue
@@ -318,13 +319,15 @@ export function geometry(data: AtlasData) {
   meadows.receiveShadow = true
   const mapped = ways.mesh(undefined, true)
   mapped.receiveShadow = true
+  const over = crossings.mesh(undefined, true)
+  over.receiveShadow = true
   const poolOverview = coarse.mesh(undefined, true)
   poolOverview.castShadow = poolOverview.receiveShadow = true
   const streetOverview = streetBlocks.mesh(undefined, true)
   streetOverview.castShadow = streetOverview.receiveShadow = true
-  town.add(ground, meadows, mapped, poolOverview, streetOverview)
+  town.add(ground, meadows, mapped, over, poolOverview, streetOverview)
   ground.receiveShadow = true
-  return { terrain, town, ground, greens: meadows, ways: mapped, poolOverview, streetOverview }
+  return { terrain, town, ground, greens: meadows, ways: mapped, crossings: over, poolOverview, streetOverview }
 }
 /**
  * The shrubs and hedges against the walls. Every tree on the island comes from the lidar

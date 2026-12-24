@@ -988,6 +988,19 @@ WAVES = [[(214.6, -6.0), (216.5, -4.9), (218.8, -5.8), (221.0, -4.9), (222.5, -5
 # Trees in the median and two on the land side, by kind. The palms are of the Canary Island date type.
 TREES = [('north', s, -5.3, 'date') for s in (48.5, 59.5)] + [('north', s, -5.4, 'date') for s in (226, 287.5, 298, 309.5, 319, 331)] + [('north', s, -5.7, 'date') for s in (393.5, 415.5, 427, 437.5, 449)]
 TREES += [('north', s, -5.7, 'crape') for s in (242, 272, 346, 361, 464, 480, 494, 524.5)] + [('north', 508.5, -5.7, 'broadleaf')] + [('south', 22, 5.4, 'date'), ('south', 42.5, 6.3, 'date'), ('south', 49, 6.2, 'date')]
+# The trees on the lawn between the road and the bay, which the search for crowns leaves alone because the bridges stand there too,
+# and the palms on the land side that it can not tell from other trees. Each was seen on the photograph of 2022 and is kept only
+# where the lidar of 2025 still finds it.
+TREES += [('north', s, d, 'sabal') for s, d in ((1.5, 15.5), (80, 16), (84, 12), (86.5, 15.5), (93.5, 14.5), (204.5, 23), (212.5, 23.5), (219, 22), (248, 22), (251, 19.5), (347, 19.5), (352, 16), (356, 18), (353, 20),
+                                                (16, -27.5), (12, -21.5), (121, -19.5), (138, -25), (144, -27), (148, -24), (234, -26.5), (247, -27), (252, -26), (257, -24.5), (268, -25), (273.5, -21), (282.5, -22.5), (285, -26),
+                                                (375, -23), (377, -20), (463.5, -25), (466.5, -22), (475, -22), (479, -20), (633, -20), (638.5, -22), (655, -21), (659, -20), (747, -18), (757.5, -18),
+                                                (823, -17.5), (830.5, -17.5), (838.5, -17.5), (846.5, -18), (854, -17.5), (861.5, -18), (878, -18.5), (882.5, -19.5), (938, -20), (943, -16), (948, -20), (984, 14), (993, 14))]
+TREES += [('north', s, d, 'date') for s, d in ((273.5, 23), (309, -17), (321, -16.5), (360, -17.5), (378.5, 11.5), (382.5, 10.5), (571.5, 20.5), (571, 25), (675.5, -22.5), (681.5, -23.5), (815.5, -17.5), (893, -22.5))]
+TREES += [('north', s, d, 'royal') for s, d in ((157, -25.5), (173, -25.5))]
+TREES += [('north', s, d, 'crape') for s, d in ((20, 14), (27, 14.5), (36, 15), (286, 25), (655.5, 7), (682, 9), (698.5, 8), (726, 8), (803, 7.5), (812.5, 7), (825.5, 7.5), (845.5, 7), (855, 6.5), (867.5, 6.5))]
+TREES += [('north', s, d, 'broadleaf') for s, d in ((177.5, 16), (193, 17.5), (215.5, 14.5), (232, 23), (260.5, 22), (333, 18.5), (596, 27))] + [('north', s, d, 'oak') for s, d in ((953, 17), (963, 14))]
+# How wide the head of a palm grows at the most, by kind.
+PALMS = {'sabal': 2.6, 'date': 4.0, 'royal': 3.5}
 # The white frames beside the flyovers' columns, by s and d of the middle, length and width.
 FRAMES = [(398.5, -5.6, 3.2, 1.7), (411.6, -5.7, 2.6, 1.7), (539, -5.1, 2.4, 1.0), (554, -5.1, 3.0, 1.2)]
 # Raised islands on the land side, in (s, d) of the `south` track.
@@ -1812,7 +1825,11 @@ def bayshore_trees(tracks, buildings):
 
     for name, s, d, kind in TREES:
         x, z = tracks[name].at(s, d)[0]
-        add(crown(x, z, 2.5), kind, AERIAL)
+        found = crown(x, z, 2.5)
+        # A palm beside an oak: the crown the lidar shows is of both.
+        if found and kind in PALMS and found['radius'] > PALMS[kind]:
+            found['radius'], found['base'] = PALMS[kind], max(found['base'], round(found['height'] * 0.55, 1))
+        add(found, kind, AERIAL)
     for x, z, _, common in city_points('city-trees', 'commonname'):
         if min(np.nanmin(np.r_[np.abs(t.of(np.array([x]), np.array([z]), 60)[1]), 99]) for t in tracks.values()) < 60:
             add(crown(x, z, 3.5), KINDS.get(common, 'broadleaf'), 'city-trees', common)

@@ -34,6 +34,8 @@ export type Plant = {
   wide?: number
   /** The height of the lowest leaves in metres, where it is known. */
   base?: number
+  /** The height of the ground it stands on, where that is not the island's own. */
+  ground?: number
   /** The colour the aerial shows for this very crown, as a hex tone. */
   green?: string
   /** Radians about the vertical. */
@@ -1091,7 +1093,7 @@ export function formFor(p: Plant) {
 export function placing(p: Plant, ground = 0.5) {
   const m = new T.Matrix4()
   const turn = new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 1, 0), p.turn)
-  const at = new T.Vector3(p.x, ground, p.z)
+  const at = new T.Vector3(p.x, p.ground ?? ground, p.z)
   if (p.kind === 'hedge') return m.compose(at, turn, new T.Vector3(p.size, p.tall ?? 1.1, p.wide ?? 0.9))
   const { radius, height } = extent(p)
   const high = height / tallOf(p.kind)

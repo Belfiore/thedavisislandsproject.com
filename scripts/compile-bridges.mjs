@@ -177,7 +177,8 @@ const bayshore = {
   furniture: bay.furniture.map((f) => ({ kind: f.kind, bearing: f.bearing ?? null, ...(f.at ? { at: at(f.at) } : { line: flat(f.line) }), length: f.length ?? null, width: f.width ?? null })),
   signals: bay.signals.map((s) => ({ kind: s.kind, at: at(s.at), base: up(s.base_navd88), height: s.height, line: s.line ? flat(s.line) : null })),
   lamps: bay.lamps.map((l) => ({ id: l.id, at: at(l.at), base: up(l.base_navd88), height: l.height ?? 9, head: l.head ? at(l.head) : null, wood: /wood|WD/i.test(l.pole ?? ''), sure: l.confidence })),
-  massing: bay.massing.map((m) => ({ id: m.id, base: up(m.ground_navd88), color: m.color, blocks: m.blocks.map((b) => ({ ring: flat(b.ring), top: b.top })) })),
+  // A building the outlines still have and the lidar of 2025 finds bare ground under is gone.
+  massing: bay.massing.filter((m) => !landing?.cleared?.some((c) => c.id === m.id)).map((m) => ({ id: m.id, base: up(m.ground_navd88), color: m.color, blocks: m.blocks.map((b) => ({ ring: flat(b.ring), top: b.top })) })),
   trees: bay.trees.map((t) => ({ at: at(t.at), base: up(t.ground_navd88), height: t.height, radius: t.radius, leaves: t.base, kind: t.kind })),
 }
 assert.ok(!JSON.stringify(found).match(/owner|folio/i), 'No owner or folio belongs in the bridge file')
@@ -329,6 +330,7 @@ function shape(l) {
     mainland: l.mainland.map((r) => flat2(r)),
     ground: { west: x0, north: z0, size, across, down, y: l.ground.navd88.map((h) => (h == null ? null : up(h / 10))), tones: l.ground.tones },
     paved: l.paved.map((p) => ({ surface: p.surface, color: p.color, ring: flat(p.ring), ...(p.holes?.length ? { holes: p.holes.map((h) => flat(h)) } : {}) })),
+    ledges: (l.ledge ?? []).map((p) => ({ y: up(p.navd88), ring: flat(p.ring) })),
   }
 }
 function flat2(ring) {
