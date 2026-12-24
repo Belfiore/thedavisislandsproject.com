@@ -94,6 +94,9 @@ const both = (kind, place = 'ring') => [...(ground?.[kind] ?? []).filter((row) =
 // What is planted in the middle of a piece of the script's paving, by the name of the piece.
 const isles = Object.groupBy(own('islands'), (row) => row.in)
 for (const name of Object.keys(isles)) assert.ok(ground.paving.some((row) => row.id === name), `${name} is in no file`)
+// A piece of the script's paving whose tone or covering was read again by eye, where nothing else about it was traced.
+const relaid = new Map(own('relaid').map((row) => [row.in, (assert.ok(row.why, `${row.id} says why`), vouched(row, 'relaid'), row)]))
+for (const name of relaid.keys()) assert.ok(ground.paving.some((row) => row.id === name), `${name} is in no file`)
 const paving = both('paving').flatMap(([row, fine]) => {
   vouched(row, 'paving')
   const r = ring(row.ring, fine)
@@ -103,14 +106,15 @@ const paving = both('paving').flatMap(([row, fine]) => {
   const holes = [...(row.holes ?? []).map((h) => ring(h, fine)).filter((h) => h.length >= 6 && !isle.some((one) => inside(one, ...middle(h)))), ...isle]
   // The strips between its slabs, and the bands laid across it: the width in whole centimetres.
   const joints = [row.joints ?? []].flat().map((j) => ({ c: hex(j.color, row.id), w: Math.round(j.width * 100), l: j.lines.map((l) => flat(l, 10)).filter((l) => l.length >= 4) })).filter(({ w, l }) => w > 0 && l.length)
-  return [{ u: row.use, s: row.surface, c: hex(row.color, row.id), r, ...(row.over ? { o: 1 } : {}), ...(holes.length ? { h: holes } : {}), ...(joints.length ? { j: joints } : {}) }]
+  const again = relaid.get(row.id)
+  return [{ u: row.use, s: again?.surface ?? row.surface, c: hex(again?.color ?? row.color, row.id), r, ...(row.over ? { o: 1 } : {}), ...(holes.length ? { h: holes } : {}), ...(joints.length ? { j: joints } : {}) }]
 })
 const pools = both('pools').flatMap(([row, fine]) => {
   vouched(row, 'pool')
   const r = ring(row.ring, fine)
   if (r.length < 6) return []
   const over = row.cage?.ring ? ring(row.cage.ring) : undefined
-  return [{ r, c: hex(row.deep, row.id), ...(row.deck ? { d: hex(row.deck, row.id) } : {}), ...(over && over.length >= 6 ? { g: { r: over, h: Math.round((row.cage.height ?? 3) * 10) } } : {}) }]
+  return [{ r, c: hex(row.deep, row.id), ...(row.shelf ? { s: { r: ring(row.shelf.ring, fine), c: hex(row.shelf.color, row.id) } } : {}), ...(row.deck ? { d: hex(row.deck, row.id) } : {}), ...(over && over.length >= 6 ? { g: { r: over, h: Math.round((row.cage.height ?? 3) * 10) } } : {}) }]
 })
 const lines = new Map()
 for (const [row, fine] of both('stalls', 'line')) {
@@ -142,11 +146,16 @@ const beds = (byHand?.beds ?? []).flatMap((row) => {
   const holes = (row.holes ?? []).map((h) => ring(h, 10)).filter((h) => h.length >= 6)
   return r.length < 6 ? [] : [{ k: row.cover, c: hex(row.color, row.id), r, ...(holes.length ? { h: holes } : {}), plants: row.plants }]
 })
+// A worn patch in a rough field is a bed on a bed, and each lies a hair over those before it.
+beds.forEach((bed, i) => {
+  const n = beds.slice(0, i).filter(({ r, h = [] }) => inside(r, ...middle(bed.r)) && !h.some((hole) => inside(hole, ...middle(bed.r))))
+  if (n.length) Object.assign(bed, { n: Math.min(3, n.length), o: { k: n.at(-1).k, c: n.at(-1).c } })
+})
 const barriers = [...(fences?.barriers ?? []).map((row) => [row, 1]), ...own('barriers').map((row) => [row, 10])].flatMap(([row, fine]) => {
   vouched(row, 'barrier')
   const p = flat(row.line, fine)
   if (p.length < 4 || (fine === 1 && eave(row))) return []
-  return [{ k: row.kind, m: row.material, t: Math.max(3, Math.round(row.height * 10)), ...(row.width >= 0.12 ? { w: Math.round(row.width * 10) } : {}), ...(row.color ? { c: hex(row.color, row.id) } : {}), p }]
+  return [{ k: row.kind, m: row.material, t: Math.max(3, Math.round(row.height * 10)), ...(row.width >= 0.12 ? { w: Math.round(row.width * 10) } : {}), ...(row.color ? { c: hex(row.color, row.id) } : {}), ...(row.kind === 'hedge' && row.leaves ? { g: hex(row.leaves, row.id) } : {}), p }]
 })
 /** The single white posts of a gateway, five figures each: east and south, height and width in decimetres, and the bearing of a side. The tones stand apart. */
 const pillars = Object.entries(Object.groupBy(own('pillars'), (row) => hex(row.color, row.id))).map(([c, list]) => ({ c, p: list.flatMap((row) => [...flat([row.at], 10), Math.round(row.height * 10), Math.round(row.width * 10), Math.round(row.turn ?? 0)]) }))
@@ -366,6 +375,23 @@ for (const one of paving) {
   one.r = drawn
   drawnOut += done.size
 }
+// A cage leans on its house: a side of it that ends a little short of the wall is drawn on to it, for no grass grows between.
+let leant = 0
+for (const { g } of pools) {
+  if (!g) continue
+  const drawn = [...g.r]
+  let met = 0
+  for (let i = 0; i < g.r.length; i += 2) {
+    const wall = wallAt(g.r[i], g.r[i + 1], 20)
+    if (!wall || wall.d < -2) continue
+    drawn[i] = Math.round((g.r[i] + wall.n[0] * (wall.d + 4)) * 10) / 10
+    drawn[i + 1] = Math.round((g.r[i + 1] + wall.n[1] * (wall.d + 4)) * 10) / 10
+    met++
+  }
+  if (!met || !sound({ r: drawn }) || Math.abs(twice(drawn)) < Math.abs(twice(g.r))) continue
+  g.r = drawn
+  leant++
+}
 // A cage stands on its deck, and the deck reaches its foot on every side: what lies under the most of it lies under all of it.
 for (const { g } of pools) {
   if (!g) continue
@@ -395,9 +421,72 @@ planting.strips = planting.strips.filter((s) => !traced(s))
 planting.shrubs = planting.shrubs.filter(([x, z]) => !areas.some((a) => inside(a, x, z)))
 const bushes = bedded({ beds, houses, trees: trees26 })
 
+// Each curb is turned so that its street lies on its right, and keeps which street that is: the leaves and the sand that
+// gather there are drawn on that side, over that street's own tone.
+const streetList = kept(roads, 'carriageways')
+const streetsAt = filed(streetList.map((road, n) => ({ ...road, n })), (r) => r.r)
+const streetAt = (x, z) => streetsAt(x, z).find(({ r, h = [] }) => inside(r, x, z) && !h.some((hole) => inside(hole, x, z)))?.n
+const beside = kerbs.map((p, k) => {
+  const votes = new Map()
+  for (let i = 0; i + 3 < p.length; i += 2) {
+    const [dx, dz] = [p[i + 2] - p[i], p[i + 3] - p[i + 1]]
+    const long = Math.hypot(dx, dz)
+    if (!long) continue
+    for (const t of [0.2, 0.5, 0.8])
+      for (const side of [-1, 1]) {
+        const n = streetAt(p[i] + dx * t - (dz / long) * side * 5, p[i + 1] + dz * t + (dx / long) * side * 5)
+        if (n !== undefined) votes.set(n * side + (side > 0 ? 1 : -1), (votes.get(n * side + (side > 0 ? 1 : -1)) ?? 0) + long)
+      }
+  }
+  const best = [...votes].sort((a, b) => b[1] - a[1])[0]?.[0]
+  if (best === undefined) return -1
+  if (best < 0) kerbs[k] = p.flatMap((_, i) => (i % 2 ? [] : [p[p.length - i - 2], p[p.length - i - 1]]))
+  return Math.abs(best) - 1
+})
+// Where a sidewalk runs on over a drive of concrete it is one slab with it, and only the joints on either side of it show.
+const slim = (line, by) => {
+  const [[ax, az], [bx, bz]] = [line[0], line.at(-1)]
+  const long = Math.hypot(bx - ax, bz - az) || 1
+  const off = line.map(([x, z]) => Math.abs((x - ax) * (bz - az) - (z - az) * (bx - ax)) / long)
+  const at = off.indexOf(Math.max(...off))
+  return off[at] <= by ? [line[0], line.at(-1)] : [...slim(line.slice(0, at + 1), by), ...slim(line.slice(at), by).slice(1)]
+}
+const aprons = filed(paving.filter((p) => ['driveway', 'service', 'parking'].includes(p.u) && p.s === 'concrete' && !p.o), (p) => p.r)
+let crossings = 0
+for (const { w, p } of walks)
+  for (const side of [-1, 1]) {
+    const edge = []
+    for (let i = 0; i < p.length; i += 2) {
+      const [a, b] = [Math.max(0, i - 2), Math.min(p.length - 2, i + 2)]
+      const [dx, dz] = [p[b] - p[a], p[b + 1] - p[a + 1]]
+      const long = Math.hypot(dx, dz) || 1
+      edge.push([p[i] - ((dz / long) * w * side) / 2, p[i + 1] + ((dx / long) * w * side) / 2])
+    }
+    let run, over
+    const end = () => {
+      if (run?.length > 1) {
+        const line = slim(run, 0.6).flat().map((v) => Math.round(v * 10) / 10)
+        if (Math.hypot(line[0] - line.at(-2), line[1] - line.at(-1)) > 10) (over.x ??= []).push(line), crossings++
+      }
+      run = over = undefined
+    }
+    for (let i = 0; i + 1 < edge.length; i++) {
+      const [[ax, az], [bx, bz]] = [edge[i], edge[i + 1]]
+      const n = Math.max(1, Math.round(Math.hypot(bx - ax, bz - az)))
+      for (let k = 0; k <= n; k++) {
+        const at = [ax + ((bx - ax) * k) / n, az + ((bz - az) * k) / n]
+        const under = over && inside(over.r, ...at) && !over.h?.some((h) => inside(h, ...at)) ? over : aprons(...at).find((d) => inside(d.r, ...at) && !d.h?.some((h) => inside(h, ...at)))
+        if (under !== over) end()
+        if (under) (run ??= []).push(at), (over = under)
+      }
+    }
+    end()
+  }
+
 const out = {
-  roads: kept(roads, 'carriageways'),
+  roads: streetList,
   kerbs,
+  beside,
   ...(gutters.length ? { gutters } : {}),
   walks,
   marks,
@@ -412,7 +501,7 @@ const out = {
   ...(lychgates.length ? { gateways: lychgates } : {}),
   docks,
   cars: [...cars, ...stood],
-  beds: kept(beds, 'beds').map(({ plants, ...bed }) => ({ ...bed, ...(plants !== 'none' && bed.k !== 'rock' ? { p: 1 } : {}) })),
+  beds: kept(beds, 'beds').map(({ plants, ...bed }) => ({ ...bed, ...(!['none', 'sparse'].includes(plants) && bed.k !== 'rock' ? { p: 1 } : {}) })),
   planting: { strips: planting.strips.flat(), shrubs: [...planting.shrubs, ...bushes].flat() },
   traced: areas,
   lamps,
@@ -421,7 +510,8 @@ const out = {
 }
 writeFileSync('src/content/grounds.generated.json', JSON.stringify(out) + '\n')
 console.log(`Grounds · ${out.roads.length} carriageways · ${kerbs.length} curbs · ${walks.length} sidewalks · ${marks.reduce((n, m) => n + m.p.length / 5, 0)} painted strokes · ${arrows.length} arrows · ${out.paving.length} pieces of paving · ${out.pools.length} pools, ${out.pools.filter((p) => p.g).length} caged · ${barriers.length} fences, walls and hedges · ${docks.length} docks · ${cars.length / 5} cars in the drives`)
+console.log(`Joints · ${crossings} edges of a sidewalk over a drive of concrete · ${beside.filter((n) => n >= 0).length} of ${kerbs.length} curbs beside a street`)
 console.log(`Beds · ${planting.strips.length} strips along the fronts of houses, ${planting.shrubs.length} shrubs in them`)
 if (areas.length) console.log(`By hand · ${areas.length} places · ${byHand.paving.length} pieces of paving, ${byHand.pools.length} pools, ${byHand.stalls.length} painted lines, ${decks.reduce((n, d) => n + d.p.length / 6, 0)} more on the roof of a parking deck · ${beds.length} beds with ${bushes.length} shrubs`)
-console.log(`Set right · ${drawnOut} corners of paving drawn out under a wall · ${moved.length} poles moved behind the curb · ${struck.length} places cleared of misread paint and curbs · ${pillars.reduce((n, l) => n + l.p.length / 5, 0)} pillars · ${stood.length / 5} cars seen in the lots`)
+console.log(`Set right · ${drawnOut} corners of paving drawn out under a wall · ${leant} cages drawn up to one · ${moved.length} poles moved behind the curb · ${struck.length} places cleared of misread paint and curbs · ${pillars.reduce((n, l) => n + l.p.length / 5, 0)} pillars · ${stood.length / 5} cars seen in the lots`)
 console.log(`Lines · ${lamps.reduce((n, l) => n + l.p.length / 4, 0)} street lamps · ${poles.length / 5} utility poles · ${wires.length / 7} spans`)

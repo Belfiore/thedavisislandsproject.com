@@ -7,20 +7,22 @@ export type Paved = 'concrete' | 'paver' | 'asphalt' | 'gravel' | 'shell' | 'bri
 export type Flat = number[]
 /** The strips that part the slabs of a piece of paving, or the bands laid across it: a colour, a width in centimetres, and the lines. */
 export type Joints = { c: string; w: number; l: Flat[] }
-export type Paving = { u: Use; s: Paved; c: string; r: Flat; h?: Flat[]; j?: Joints[]; /** 1 where it lies on a carriageway: a refuge, the tip of an island. */ o?: 1 }
+export type Paving = { u: Use; s: Paved; c: string; r: Flat; h?: Flat[]; j?: Joints[]; /** Where the two edges of a sidewalk that runs on over it cross it. Dressing. */ x?: Flat[]; /** 1 where it lies on a carriageway: a refuge, the tip of an island. */ o?: 1 }
 /** A planted or mulched place beside a house, and what covers the ground in it. */
-export type Bed = { k: 'mulch' | 'groundcover' | 'rock' | 'sand'; c: string; r: Flat; h?: Flat[]; /** 1 where it is planted with shrubs that touch. */ p?: 1 }
+export type Bed = { k: 'mulch' | 'groundcover' | 'rock' | 'sand'; c: string; r: Flat; h?: Flat[]; /** 1 where it is planted with shrubs that touch. */ p?: 1; /** How many earlier beds it lies on, a worn patch in a rough field, and what the last of those is: the one shades over into the other. */ n?: number; o?: { k: Bed['k']; c: string } }
 export type Pool = {
   r: Flat
   /** The colour of the water, and of the deck round it where that was read. */
   c: string
   d?: string
+  /** The pale shallow shelf along its side, where that is as plain to see as the pool. */
+  s?: { r: Flat; c: string }
   /** The screened cage over it: its outline and its height in decimetres, and what most of the ground under it is paved with. */
   g?: { r: Flat; h: number; c?: string; s?: Paved }
 }
 export type BarrierKind = 'fence' | 'wall' | 'hedge' | 'rail' | 'gate' | 'net' | 'backstop' | 'seawall'
 export type BarrierMaterial = 'chain-link' | 'windscreen' | 'picket' | 'stucco' | 'iron' | 'wood' | 'vinyl' | 'block' | 'brick' | 'hedge' | 'balustrade'
-export type Barrier = { k: BarrierKind; m: BarrierMaterial; /** Height and width in decimetres. */ t: number; w?: number; c?: string; p: Flat }
+export type Barrier = { k: BarrierKind; m: BarrierMaterial; /** Height and width in decimetres. */ t: number; w?: number; c?: string; /** The green of a hedge's leaves, where it was read by eye. */ g?: string; p: Flat }
 /** Street lamps of one make, four figures each: east and south and height in decimetres, and the bearing its arm points. */
 export type Lamps = { k: 'al' | 'concrete' | 'wood' | 'globe'; p: number[] }
 export type Grounds = {
@@ -28,6 +30,8 @@ export type Grounds = {
   roads: { c: string; s: Paved; r: Flat; h?: Flat[]; /** 1 where the tone was read again by eye, and is not evened with the rest. */ o?: 1 }[]
   /** The curbs along them, as open lines, and the sidewalks with their width in decimetres. */
   kerbs: Flat[]
+  /** For each curb the place in `roads` of the street that lies on its right, or -1. */
+  beside?: number[]
   /** The flat bands of concrete along a street where they were traced, past the driveways too: the width in centimetres. */
   gutters?: { c: string; w: number; p: Flat }[]
   walks: { w: number; c?: string; p: Flat }[]

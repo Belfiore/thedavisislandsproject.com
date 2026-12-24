@@ -1,15 +1,15 @@
 // The planting beds along the fronts of houses. Few houses here meet the lawn in a bare line: most have a strip of
-// shrubs along the street side, a few of one kind and then a few of the next, grown together over their mulch. No
+// shrubs along the street side, most of them of one kind and a few of a second, grown together over their mulch. No
 // survey shows which, under the eaves and the trees, so this records nothing: it is dressing, estimated, like the cars
 // in the drives (parked.mjs). What it keeps true is what is known: no bed lies on paving, in a pool, against another
 // building, or across a door or a garage.
 import { chance, filed, inside } from './parked.mjs'
-import { kindOf } from './bedded.mjs'
+import { ofPair, pairOf } from './bedded.mjs'
 
 /** Which houses have beds, by what they are. */
 const homes = new Set(['house', 'duplex', 'townhouse', 'apartments', 'condo'])
-/** How near two shrubs in a row stand, as a share of their two reaches: they touch. */
-const touching = 0.93
+/** How near two shrubs in a row stand, as a share of their two reaches: their leaves mingle. */
+const touching = 0.87
 /**
  * Everything in decimetres. `houses` are { ring, use, front, drive, path, key }, `paved` and `pools` rings, `others` every
  * building's ring, `trees` rows of east, south, height, radius, `lawn` says whether a place is taken by something else.
@@ -32,7 +32,8 @@ export function planted({ houses, paved, others, trees, kept = [] }) {
     const [x0, z0] = ring
     const [fx, fz] = [Math.sin((front * Math.PI) / 180), -Math.cos((front * Math.PI) / 180)]
     // One house keeps one manner: how large its shrubs grow, and its beds as deep as they need, with a hand of mulch before them.
-    const wide = 5.3 + 1.1 * chance(x0, z0, 23),
+    const wide = 5.5 + 1.2 * chance(x0, z0, 23),
+      pair = pairOf(chance(x0, z0, 46), chance(x0, z0, 47)),
       tall = 6 + 5 * chance(x0, z0, 22),
       deep = wide * 1.85 + 2.5
     if (chance(x0, z0, 24) < 0.14) continue
@@ -67,7 +68,7 @@ export function planted({ houses, paved, others, trees, kept = [] }) {
         if (from !== undefined && to - from >= 15) {
           // From under the eave out onto the lawn.
           strips.push([at(from, -5), at(to, -5), at(to - 2, deep), at(from + 2, deep)].flat().map(Math.round))
-          // Runs of three to six of one kind, touching; now and then a plant is missing between two runs.
+          // Runs of three to six of one kind, grown together; now and then a small plant is missing between two runs.
           let left = 0,
             run = [0, 0, 0],
             before = 0
@@ -75,8 +76,8 @@ export function planted({ houses, paved, others, trees, kept = [] }) {
             if (!left--) {
               const n = (i) => chance(ax + m, az + k, i)
               left = 2 + Math.floor(n(26) * 4)
-              run = [wide * (0.84 + 0.32 * n(27)), tall * (0.75 + 0.5 * n(28)), kindOf(n(29))]
-              if (k && n(30) < 0.3) m += run[0] * 0.8
+              run = [wide * (0.84 + 0.32 * n(27)), tall * (0.75 + 0.5 * n(28)), ofPair(pair, n(29))]
+              if (k && n(30) < 0.14) m += run[0] * 0.6
             }
             const size = Math.min(run[0] * (0.92 + 0.16 * chance(ax + m, az + k, 31)), (to - from) / 2)
             m += before ? size * touching : size * 0.6
