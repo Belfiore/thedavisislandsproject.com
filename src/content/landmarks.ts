@@ -103,7 +103,8 @@ const ofWay = new Map<number, Landmark>(
 export const landmarkOfWay = (way: number) => ofWay.get(way)
 /** The measured buildings drawn as something other than a stucco block. */
 export const garages = new Set(hospital.scene.buildings.filter((b) => b.garage).map((b) => b.id))
-export const hangars = new Set(airfield.scene.buildings.map((b) => b.id))
+/** Hangars of the airfield. The terminal, city-318208, is on the landmark's list and is not a hangar. */
+export const hangars = new Set(airfield.scene.buildings.filter((b) => b.id !== 'city-318208').map((b) => b.id))
 export const wings = hospital.scene.wings ?? []
 export const mainComplex = hospital.scene.buildings[0]
 export const runways = airfield.scene.runways ?? []

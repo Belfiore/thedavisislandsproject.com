@@ -11,6 +11,9 @@ import { shades, turnedFrom, type Frame } from './flora'
 /** The side of a patch in metres: small beside a close view, and large beside a house. */
 export const patchSize = 100
 
+/** A mesh of fewer triangles than this is one patch: to send it in nine takes the page longer than to draw what is out of view. */
+const few = 800
+
 /** A triangle no wider than this, in metres, throws no shadow that the map's shadow could show: its cells are as wide. */
 export const slight = 0.2
 /** The least width of each triangle: its height over its longest side. */
@@ -108,7 +111,7 @@ export function reordered<A extends T.TypedArray>(from: A, order: Uint32Array, p
  * Puts the triangles of `mesh` in the order of its patches and returns the patches, for the caller to show in
  * its place. `ids`, one a triangle, are put in the same order and kept with the whole mesh as `userData.ids`.
  */
-export function patched(mesh: T.Mesh, ids?: ArrayLike<number>, size = patchSize) {
+export function patched(mesh: T.Mesh, ids?: ArrayLike<number>, size = mesh.geometry.getAttribute('position').count < few * 3 ? Infinity : patchSize) {
   const geometry = mesh.geometry
   // A pane lies in its wall, and the wall's shadow is its shadow.
   const glass = geometry.getAttribute('glow')?.array
@@ -129,7 +132,11 @@ export function patched(mesh: T.Mesh, ids?: ArrayLike<number>, size = patchSize)
     const first = from * 3
     let drawn = run * 3
     part.setDrawRange(first, drawn)
-    ranges.push((step) => part.setDrawRange(first, (drawn = upto[n][step] * 3)))
+    ranges.push((step) => {
+      part.setDrawRange(first, (drawn = upto[n][step] * 3))
+      // Nothing of it is wide enough for this view: it is not sent at all, unless its shadow is wanted.
+      m.visible = drawn > 0 || !!m.userData.casts
+    })
     box.makeEmpty()
     for (let i = from * 3; i < (from + run) * 3; i++) box.expandByPoint(corner.fromBufferAttribute(place, i))
     part.boundingBox = box.clone()

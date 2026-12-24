@@ -7,6 +7,7 @@
   python scripts/scene/looks.py read fed         the same from the federal photograph of January 2023
   python scripts/scene/looks.py tones            read colours and texture off the cut roofs
   python scripts/scene/looks.py sheet NAME ids   a contact sheet of roofs, to check by eye
+  python scripts/scene/looks.py walls            Street View wall colors into looks-2026.json, without rebuilding
   python scripts/scene/looks.py                  join to the County's records, write looks-2026.json
 
 Working files go in .local/looks, which Git ignores: crops of the County's photographs, the parcel
@@ -1688,6 +1689,10 @@ def build():
         without_panels(out[i])
         out[i]['solar'] = field(True, AIR, 'm', panels=[[[round(float(v), 7) for v in q] for q in C.lonlat(ring)] for _, ring in found_] or None)
     paint(every, out, joined, attached)
+    street = C.DATA / 'wall-colors-street-2026.json'
+    if street.exists():
+        from walls import apply_to
+        apply_to(out, json.loads(street.read_text())['buildings'], hand)
     for i, fields_ in hand.items():
         if i in out:
             out[i].update({k: v for k, v in fields_.items() if k in FIELDS})
@@ -1825,6 +1830,7 @@ def sources(hand):
         'osm': {'title': 'OpenStreetMap', 'url': 'https://www.openstreetmap.org/copyright', 'fetched': '2026-12-23', 'date': '2026-12', 'rights': 'ODbL, OpenStreetMap contributors', 'method': 'The line of each street, for the side a building fronts.'},
         'village-survey': {'title': 'Street survey of the Village (research)', 'fetched': '2026-12-23', 'date': '2022-04 to 2025-12', 'rights': 'Research of this project', 'method': 'Wall and trim colors of the 18 Village fronts and which of them share a wall, as the research of July 2026 recorded them by eye from Google Street View. Estimates, and not checked against another source.'},
         'owner-2026-12': {'title': 'What the owner of this project said about the island, December 2026', 'fetched': '2026-12-23', 'date': '2026-12', 'rights': 'Said for use in this project', 'method': 'The eight townhomes east of the Village are one attached row of 1997.'},
+        'street-view-2026': {'title': 'Google Street View, December 2026', 'fetched': '2026-12-24', 'date': '2026-12', 'rights': 'Looked at and measured only. No picture of it is kept or shown.', 'method': 'Wall and trim colors sampled from Street View and calibrated to daylight. Used only where no hand-authored photograph or Village survey already gives the wall. No picture is kept.'},
         NONE: {'title': 'A believable default', 'fetched': '2026-12-23', 'date': '2026-12', 'rights': 'None', 'method': 'Nothing shows the real one. Chosen for the era, the material and the roof, in an order fixed by the id, and never the same as a neighbor.'},
     }
     return {**listed, **{k: v for k, v in hand.items() if k not in listed}}
@@ -1867,6 +1873,9 @@ def main():
         streets()
     elif asked and asked[0] == 'sheet':
         sheet(asked[1], asked[2:])
+    elif asked and asked[0] == 'walls':
+        from walls import apply
+        apply()
     else:
         build()
 

@@ -22,7 +22,7 @@ import { islandMesh, surroundMesh } from '@/atlas/street/mesh'
 import { local, type AtlasData } from '@/atlas/geo'
 import { skyPalette } from '@/atlas/sky'
 import { wings } from '@/content/landmarks'
-import { flora, grove } from '@/atlas/flora'
+import { flora, grove, type Air } from '@/atlas/flora'
 import { sceneBuildings, type Grove } from '@/content/scene'
 import type { IslandBuilding } from '@/content/island'
 import { theatre } from '@/content/storm-theatre'
@@ -460,7 +460,10 @@ export function start(
   const docks = marina(atlas, shore)
   const shoreside = waterfront(atlas)
   const around = surroundMesh()
-  const isle = islandMesh(assets.island)
+  // Patches of 100 m, as the map draws them: a close view sends the card only what it shows.
+  // A machine drawing on the processor keeps the measured roofs and leaves out the windows and doors,
+  // which a storm view cannot tell apart and which made a close chapter take a minute to settle.
+  const isle = islandMesh(assets.island, true, !software)
   const trees = flora(grove(assets.trees))
   town.add(greenery.group, docks.group, shoreside.ground, shoreside.paint, around.group, isle.group, trees.group)
   scene.add(terrain, town)
@@ -660,7 +663,7 @@ export function start(
       shader.fragmentShader = shader.fragmentShader
         .replace(
           '#include <common>',
-          '#include <common>\n' + (bed ? '#define STORM_BED\n' : '') + glsl.soakPars,
+          '#include <common>\n' + (bed ? '#define STORM_BED\n' : '') + (sway ? '#define STORM_PLANT\n' : '') + glsl.soakPars,
         )
         .replace('#include <opaque_fragment>', glsl.soakFragment + '#include <opaque_fragment>')
     }
@@ -765,10 +768,12 @@ export function start(
         changed = true
         o.raycast = () => {}
         const lit = [o.material].flat().some((m) => m instanceof T.MeshLambertMaterial)
-        if (lotted && lit) dateLots(o)
-        // The atlas's plants are instanced meshes in a group it names Greenery.
+        // The atlas's plants are instanced meshes in a group it names Greenery. Those round the Village stand among its
+        // houses, and are none of them: a house's shadow would take the place of their leaves'.
         const plant = o instanceof T.InstancedMesh && o.parent?.name === 'Greenery'
-        for (const m of [o.material].flat()) soak(m, lotted && lit, false, plant)
+        const house = lotted && lit && !plant
+        if (house) dateLots(o)
+        for (const m of [o.material].flat()) soak(m, house, false, plant)
       })
     each(isle.group, true)
     each(around.group, true)
@@ -1434,6 +1439,12 @@ export function start(
     shadowNow = [0, 0, 0, 0, 0, 0]
   /** The view the roofs and leaves were last chosen for. */
   const detailWas = { x: NaN, z: NaN, distance: NaN }
+  /** The eye the plants are drawn for: far crowns are single masses, as they are on the map from afar. */
+  const air: Air = { eye: camera.position, sharp: 1, still: true }
+  /** When the plants were last chosen for it. */
+  let plantedAt = -Infinity
+  /** True where the houses round the Village have their roofs: near them, and once the island's squares are built. */
+  let housed = false
   /** True while a close view still has roof squares waiting to be built, one square a frame. */
   let roofsWaiting = false
   /** Frames still to draw with every built roof square shown, so the card uploads them. */
@@ -1661,15 +1672,26 @@ export function start(
       detailWas.x = target.x
       detailWas.z = target.z
       detailWas.distance = pose.distance
-      changed = greenery.detail(pose.distance < 900, target, span)
-      if (trees.detail(pose.distance < 900, target, span)) changed = true
-      if (around.detail(pose.distance < 1500, pose.distance < 900, target, span)) changed = true
+      housed = pose.distance < 1500
       roofsWaiting = true
+    }
+    // The plants go by where the eye is, which a turn of the view moves too. They are chosen a few times a second while it
+    // moves, for each choice draws the shadows again, and once more where it comes to rest. The page's own pixels are
+    // counted, so a change of the picture's level moves none of them.
+    air.sharp = height / (2 * Math.tan((camera.fov * degrees) / 2))
+    air.still = !moving
+    const leafy = pose.distance < 900
+    if (!moving || now - plantedAt > 200) {
+      plantedAt = now
+      changed = greenery.detail(leafy, target, span, air)
+      if (trees.detail(leafy, target, span, air)) changed = true
+      if (around.detail(housed, leafy, target, span, air)) changed = true
     }
     if (roofsWaiting) {
       // Built squares are kept, so the leak check sees a count that stands still once every
       // square a tour shows has been drawn, rather than squares let go and built again.
-      roofsWaiting = isle.detail(close, target, span, false, true)
+      // On the processor a frame already costs more than a square, so every square the view wants is built at once.
+      roofsWaiting = isle.detail(close, target, span, software, true)
       if (adopt()) changed = true
       // A square built while the camera is already leaving is hidden again before it is drawn.
       // Two frames with every built square shown upload those geometries now, not on a later visit.
@@ -1677,9 +1699,13 @@ export function start(
     }
     if (!roofsWaiting && uploadFrames > 0) {
       isle.reveal()
-      if (around.detail(true, pose.distance < 900, target, span)) changed = true
+      housed = true
+      if (around.detail(housed, leafy, target, span, air)) changed = true
       uploadFrames--
     }
+    // Fine triangles that are less than a pixel wide are left out, as the map already does.
+    const sharp = u.uScale.value / Math.max(1, pose.distance)
+    for (const patch of isle.patches) if (patch.userData.thin?.(sharp)) changed = true
     if (changed) probe?.detail()
     probe?.end('detail')
     probe?.begin('shadow')

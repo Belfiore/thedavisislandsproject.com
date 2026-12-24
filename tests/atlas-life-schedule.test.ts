@@ -2,7 +2,7 @@
 // frame fills, and timetables whose trips depend on their place alone.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { census, ends, faint, replay, simClock, timetable, weighted, type Trip } from '../src/atlas/life/schedule'
+import { census, ends, faint, replay, SECOND, simClock, timetable, weighted, type Trip } from '../src/atlas/life/schedule'
 
 test('followed live, the movers are on the atlas clock', () => {
   const clock = simClock()
@@ -116,4 +116,28 @@ test('a weighted choice follows its weights and gives nothing for no weight', ()
   assert.equal(weighted([1, 1, 2], 0.3), 1)
   assert.equal(weighted([1, 1, 2], 0.9), 2)
   assert.equal(weighted([0, 0], 0.5), -1)
+})
+
+test('a trip that is worked out later is the same trip, and is not made for a time it cannot be in', () => {
+  // The same trips given both ways: settled at once, and as a promise with how far from their place's time they can reach.
+  let made = 0
+  const trip = (n: number, at: number) => (n % 3 ? { from: at - 4 * SECOND, to: at + (20 + (n % 7) * 40) * SECOND, n } : undefined)
+  const whole = timetable(5 * SECOND, 10 * SECOND, 300 * SECOND, trip)
+  const later = timetable(5 * SECOND, 10 * SECOND, 300 * SECOND, (n, at) => (n % 3 ? { within: (30 + (n % 7) * 40) * SECOND, trip: () => (made++, trip(n, at)) } : undefined))
+  const of = (table: { each(sim: number, one: (t: { from: number; to: number; n: number }) => void): void }, sim: number) => {
+    const out: number[] = []
+    table.each(sim, (t) => out.push(t.n))
+    return out
+  }
+  const start = 1.7e12
+  // The clock set to a time, let run, and set back.
+  for (const sim of [start, start + 40, start + 1000, start + 3777, start + 90 * SECOND, start + 9000 * SECOND, start + 2000]) assert.deepEqual(of(later, sim), of(whole, sim))
+  assert.ok(of(later, start).length > 5)
+  // Set to a new time, it works out fewer than all the places a trip there could have come from.
+  made = 0
+  of(later, start + 5e7)
+  assert.ok(made > 0 && made < 45, `${made} worked out of some 62 places`)
+  // One that lasts longer than it said is not made at all: it would come into being in the middle of its way.
+  const wrong = timetable(5 * SECOND, 10 * SECOND, 300 * SECOND, (n, at) => ({ within: 30 * SECOND, trip: () => ({ from: at, to: at + 40 * SECOND, n }) }))
+  assert.deepEqual(of(wrong, start), [])
 })

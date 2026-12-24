@@ -405,11 +405,24 @@ function today(model: Model, id: string, shell: Tools, mark: number, a: Appearan
   if (data.roof.units?.length) {
     const roof = shell.group('Rooftop units')
     roof.part.from = { source: lidar, date: data.height.date ?? '2025', confidence: 'estimated', basis: 'Boxes standing more than 0.45 m above the roof deck in the lidar: plant, hoods and the like. Their sizes are to the nearest half metre.' }
-    for (const u of data.roof.units) {
+    for (const [i, u] of data.roof.units.entries()) {
       // Drawn from the deck as built here up to the height the lidar gives above its own deck.
       const top = 0.16 + (data.roof.deck ?? data.height.value) + u.height
-      if (top - deck >= 0.3) roof.box('#b4b7b6', u.s, u.d, deck, u.along, u.across, top - deck)
+      if (top - deck < 0.3) continue
+      const steel = i % 3 === 0 ? '#b9bcb7' : i % 3 === 1 ? '#9b9f9b' : '#a8ada8'
+      roof.box(steel, u.s, u.d, deck, u.along, u.across, top - deck)
+      roof.box('#4a4f50', u.s, u.d, deck + (top - deck) * 0.18, u.along * 0.92, u.across * 0.92, 0.06)
+      const fans = Math.max(1, Math.min(3, Math.round(u.along / 1.3)))
+      for (let k = 0; k < fans; k++) {
+        const at = u.s + (k - (fans - 1) / 2) * Math.min(1.1, u.along / fans)
+        roof.rod('#4a4f50', [at, u.d, top - 0.02], [at, u.d, top], Math.min(0.38, u.across * 0.32), Math.min(0.38, u.across * 0.32), 10)
+      }
     }
+    // Parapet drains, a hatch and the backs of signs: what a shop roof ordinarily has beside its plant.
+    const first = data.roof.units[0]
+    roof.box('#8d918c', first.s + first.along * 0.6, first.d + first.across * 0.7, deck, 0.35, 0.35, 0.18)
+    roof.box('#6d716c', first.s - first.along * 0.7, first.d - first.across * 0.6, deck, 0.9, 0.7, 0.12)
+    roof.box('#5c6160', first.s, first.d - first.across - 0.8, deck, 1.6, 0.08, 0.7)
   }
   const dates = a.look ? viewDates(a.look) : []
   const from: Provenance = {

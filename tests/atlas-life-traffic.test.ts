@@ -127,8 +127,8 @@ test('people are out early and again late, and few at night', () => {
   for (const minute of [7 * 60, 9 * 60 + 20, 17 * 60]) {
     const seen = about(monday + minute * 60000)
     const dogs = seen.filter((s) => s.model === 'dog')
-    assert.equal(dogs.length, seen.filter((s) => s.sort === 'dog-walker' && s.model === 'person').length)
-    for (const dog of dogs) assert.ok(seen.some((s) => s.sort === 'dog-walker' && s.model === 'person' && Math.hypot(s.x - dog.x, s.z - dog.z) < 3))
+    assert.equal(dogs.length, seen.filter((s) => s.sort === 'dog-walker' && (s.model === 'person' || s.model === 'child')).length)
+    for (const dog of dogs) assert.ok(seen.some((s) => s.sort === 'dog-walker' && (s.model === 'person' || s.model === 'child') && Math.hypot(s.x - dog.x, s.z - dog.z) < 3))
   }
 })
 
@@ -281,7 +281,7 @@ test('there is room for everything on the streets at its busiest', () => {
         for (const s of about(ms)) now[s.model] = (now[s.model] ?? 0) + 1
         for (const k in now) most[k] = Math.max(most[k] ?? 0, now[k])
       }
-  for (const model of ['saloon', 'tall', 'pickup', 'cart', 'person', 'dog', 'cyclist'] as const) {
+  for (const model of ['saloon', 'tall', 'pickup', 'cart', 'person', 'child', 'dog', 'cyclist'] as const) {
     assert.ok(most[model] > 0, model)
     assert.ok(most[model] <= 0.9 * room[model], `${model}: ${most[model]} at once, room for ${room[model]}`)
   }

@@ -1,6 +1,12 @@
 import { test, expect } from '@playwright/test'
 import { toRecord } from './timeline'
 
+// The photographs come from the archives themselves. Nothing here looks at them, and a page counts as open only once
+// they have arrived, so an archive that is slow to answer must not fail the test.
+test.beforeEach(({ page }) =>
+  page.route(/digitalcollections\.hcplc\.org|wikimedia\.org|digitalcommons\.usf\.edu|archive\.org|loc\.gov/, (r) => r.abort()),
+)
+
 test('the houses page is in the nav and keeps the three tiers apart', async ({ page }) => {
   const errors: string[] = []
   page.on('pageerror', (e) => errors.push(e.message))

@@ -9,7 +9,7 @@ import { surveyed } from '../../content/streetscape'
 import { canopy, surroundings as around, type SceneBuilding } from '../../content/scene'
 import { promenade } from './promenade'
 import { grade, island, selection, standing, surroundings, type Detail } from './surround'
-import { chance, flora, framed, grove, type Frame, type Plant } from '../flora'
+import { chance, flora, framed, grove, type Air, type Frame, type Plant } from '../flora'
 import { scaleFigures } from './ground'
 import { Tools, finishOf, stuffs, type Finish, type Model, type Letters, type Part } from './parts'
 import { length, street, world, type V } from './route'
@@ -534,7 +534,7 @@ export function surroundMesh() {
     group,
     /** How many buildings stand around the Village. */
     count: around.length,
-    detail(close: boolean, fine = close, centre = new T.Vector3(), reach = Infinity, only: boolean | 'street' = false, frame?: Frame) {
+    detail(close: boolean, fine = close, centre = new T.Vector3(), reach = Infinity, only: boolean | 'street' | Air = false, frame?: Frame) {
       if (close) full ??= tier('far, full')
       else plain ??= tier('far, plain')
       if (full) full.visible = close
@@ -556,7 +556,7 @@ export const square = 400
  * on: a triangle's id is the mapped way its building takes the place of. With `pieces`, a square in
  * a close view is drawn in patches of 100 m, and only those in sight (patches.ts).
  */
-export function islandMesh(buildings: (SceneBuilding & { mapped?: number })[], pieces = false) {
+export function islandMesh(buildings: (SceneBuilding & { mapped?: number })[], pieces = false, dressed = true) {
   const group = new T.Group()
   // Nothing is known of these buildings' finishes, so one matt material serves every square.
   const matt = solid(true)
@@ -569,7 +569,7 @@ export function islandMesh(buildings: (SceneBuilding & { mapped?: number })[], p
   }
   const draw = (list: typeof buildings, far: boolean) => {
     const parts: Model = []
-    island(parts, list, present, far, true)
+    island(parts, list, present, far, dressed)
     const { geo, ids } = triangles(parts)
     geo.clearGroups()
     geo.deleteAttribute('uv')

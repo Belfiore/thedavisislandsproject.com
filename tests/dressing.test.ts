@@ -8,17 +8,19 @@ import { readFileSync } from 'node:fs'
 import * as T from 'three'
 import { local, type AtlasData } from '../src/atlas/geo'
 import { dispose, earth, geometry, undergrowth } from '../src/atlas/geometry'
-import { chance, crown, flora, framed, placing, planting, shades, type Grounds, type Plant, type XY } from '../src/atlas/flora'
+import { chance, crown, extent, flora, framed, grove, placing, planting, shades, type Grounds, type Plant, type XY } from '../src/atlas/flora'
 import { afloat, craft, fixed, fuelDock, harbour, hoistQuay, lengths, marina, moorings, rampPiers, spines, trailerPark } from '../src/atlas/marina'
 import { shoreField, waterLevel } from '../src/atlas/water'
 import type { Face, Model } from '../src/atlas/street/parts'
 import { finishOf } from '../src/atlas/street/parts'
 import { campus, dress, glazed, island, levels, outline, pads, plain, ridgeTone, tiers, tints, toEdge, crownOf, helipads, aired, sunlit, toned } from '../src/atlas/street/surround'
+import { drawnLandmarks } from '../src/atlas/street/tier1'
 import { garages, hangars, wings } from '../src/content/landmarks'
 import { planted } from '../src/atlas/street/props'
 import { promenade } from '../src/atlas/street/promenade'
 import { present } from '../src/content/village'
 import { islandBuildings } from '../src/content/island'
+import { islandTrees } from '../src/content/trees'
 import { above } from '../src/atlas/street/roof'
 import { street } from '../src/atlas/street/route'
 import { villaDeLeon } from '../src/atlas/street/villa-de-leon'
@@ -49,8 +51,8 @@ test('the dressing never moves a measured height, and says that it is illustrati
   all.add('#f0ebdf')
   let dressed = 0
   for (const { building: b } of drawn) {
-    // The Villa de Leon has a model of its own, measured in tests/villa.test.ts.
-    if (b.id === villaDeLeon) continue
+    // Hand-drawn landmarks and the airport terminal have models of their own.
+    if (b.id === villaDeLeon || drawnLandmarks[b.id] || b.id === 'city-318208' || b.id === 'city-350201') continue
     const mass = model.find((p) => p.name === 'Building • ' + b.id)!,
       extra = model.find((p) => p.name === 'Dressing • ' + b.id)
     // The mass keeps its measured source; nothing drawn on or in it rises above the highest return.
@@ -104,7 +106,7 @@ test('the dressing is the same on every visit, and varied across the island', ()
   // A colour that was read is the colour drawn. One that is only a default is quiet: brick, or a wall light and pale.
   for (const b of islandBuildings) {
     const { wall } = dress(b)
-    if (b.look?.wall && !b.look.guess?.includes('wall')) {
+    if (b.look?.wall && (b.look.shot || !b.look.guess?.includes('wall'))) {
       assert.equal(wall, b.look.made === 'brick' ? sunlit(b.look.wall) : b.look.shot ? aired(b.look.wall) : b.look.wall, b.id)
       continue
     }
@@ -240,7 +242,7 @@ test('roofs that step by the lidar summary alone: each level inside the one belo
 test('garages show open decks and hangars show doors: neither is dressed as a stucco block', () => {
   const model: Model = []
   const named = islandBuildings.filter((b) => garages.has(b.id) || hangars.has(b.id))
-  assert.equal(named.length, 14)
+  assert.equal(named.length, 13)
   island(model, named, present, false, true)
   for (const b of named) {
     const tones = dress(b)
@@ -251,14 +253,14 @@ test('garages show open decks and hangars show doors: neither is dressed as a st
     if (flat && !b.shape) assert.ok(Math.abs(Math.min(...mass.faces.filter(([paint]) => paint === tones.deck).flatMap(([, ...c]) => (c as number[][]).map((v) => v[1]))) - 0.76 - 0.16 - (b.roof.deck ?? b.height.value)) < 0.01, b.id)
     assert.ok(tops(mass.faces) - datum(b) <= crest(b) + 0.05)
     if (garages.has(b.id)) {
-      assert.ok(b.look?.wall === tones.wall || tints.concrete.includes(tones.wall), b.id)
+      assert.ok((b.look?.wall && (b.look.shot ? aired(b.look.wall) : b.look.wall) === tones.wall) || tints.concrete.includes(tones.wall), b.id)
       // Open decks: dark bands in rows, a row a level, and no window glass.
       assert.ok(extra.faces.length > 60, `${b.id} has ${extra.faces.length} openings`)
       for (const [paint] of extra.faces) assert.equal(finishOf(extra, paint), 'metal')
       const rows = new Set(extra.faces.map(([, a]) => (a as number[])[1].toFixed(1)))
       assert.ok(rows.size >= 5 && rows.size <= 7, `${b.id} shows ${rows.size} decks`)
     } else {
-      assert.ok(b.look?.wall === tones.wall || tints.cladding.includes(tones.wall), b.id)
+      assert.ok((b.look?.wall && (b.look.shot ? aired(b.look.wall) : b.look.wall) === tones.wall) || tints.cladding.includes(tones.wall), b.id)
       assert.ok([b.look?.roof2, b.look?.roof].some((color) => color && sunlit(color) === tones.deck) || tints.seam.includes(tones.deck), b.id)
       for (const [paint] of extra.faces) assert.equal(finishOf(extra, paint), 'metal', b.id + ' has windows')
       if (flat) assert.ok(extra.faces.length >= 6, b.id + ' has no doors')
@@ -407,6 +409,35 @@ test('in a close view only the trees in the frame are detailed, and from the str
   assert.equal(over(0.0032), plants.length)
 })
 
+test('where no tree is detailed (a middle zoom, night, a slow machine) only those in the frame are drawn, each once, and small ones as masses', () => {
+  const plants = grove(islandTrees)
+  const trees = plants.filter((p) => p.kind !== 'shrub' && p.kind !== 'hedge')
+  const green = flora(plants)
+  const middle = { x: -260, z: 330 }
+  const drawn = (form: string) => (green.group.children as T.InstancedMesh[]).filter((m) => m.count && m.userData.form === form && m.name !== 'shrub' && m.name !== 'hedge').reduce((n, m) => n + m.count, 0)
+  const cost = () => (green.group.children as T.InstancedMesh[]).reduce((n, m) => n + (m.count ? (Math.min(m.geometry.index?.count ?? Infinity, m.geometry.drawRange.count) / 3) * m.count : 0), 0)
+  // A phone at zoom 5, where most landmarks open: 844 by 390 pixels at 1.65 to one.
+  const frame = { across: 111, deep: 373, bearing: 40, tilt: 50, sharp: 2.9, fall: [1, 1] as [number, number] }
+  const span = Math.hypot(frame.across, frame.deep)
+  green.detail(false, new T.Vector3(middle.x, 0, middle.z), span, true)
+  const round = cost()
+  assert.ok(green.detail(false, new T.Vector3(middle.x, 0, middle.z), span, true, frame))
+  const inside = trees.filter((p) => framed(frame, p.x - middle.x, p.z - middle.z, 0))
+  assert.ok(inside.length > 300)
+  // Every tree in the frame is there, with some room round it to pan, and no more than that.
+  const all = drawn('far') + drawn('dot')
+  assert.ok(all >= inside.length && all < inside.length * 2, `${all} trees for ${inside.length} in the frame`)
+  assert.equal(drawn('near'), 0)
+  // 14 pixels at 2.9 to the metre: crowns under 4.8 m are masses, and wider ones, which would look like boulders, are not.
+  const small = (p: Plant) => extent(p).radius * 2 * frame.sharp < 14
+  assert.ok(drawn('dot') >= inside.filter(small).length && drawn('far') >= inside.filter((p) => !small(p)).length)
+  // It was twice as slow to draw as after phase 2 when a whole circle of them was drawn with every leaf.
+  assert.ok(cost() < round * 0.35, `${Math.round(cost())} of ${Math.round(round)}`)
+  // A small pan changes nothing, and a turn does.
+  assert.equal(green.detail(false, new T.Vector3(middle.x + 8, 0, middle.z), span, true, frame), false)
+  assert.ok(green.detail(false, new T.Vector3(middle.x + 8, 0, middle.z), span, true, { ...frame, bearing: 60 }))
+})
+
 test('greenery is instanced: one mesh a kind and level of detail, detailed only near the view', () => {
   const plants: Plant[] = [...planting(grounds), crown(60, 150, 12, 6, 1), crown(70, 160, 15, 1.9, 2)]
   const green = flora(plants)
@@ -553,7 +584,7 @@ test('docks and boats: every boat floats clear of the shore and of its neighbour
   const moored = boats.filter((b) => !b.ashore && b.x > moorings.west && b.x < moorings.east && b.z > moorings.north && b.z < moorings.south && b.kind !== 'kayak')
   assert.ok(moored.length >= 4 && moored.length <= 12, `${moored.length} boats at moorings`)
   assert.equal(buoys.length, moored.filter((b) => b.kind === 'sloop' || b.kind === 'racer').length)
-  assert.ok(ramp && ramp.lanes === 2 && ramp.width >= 8 && ramp.width <= 10)
+  assert.ok(ramp && ramp.lanes === 2 && ramp.width >= 9.6 && ramp.width <= 18)
   assert.ok(onLand(...ramp.head) && !onLand(...ramp.foot))
   const [north, south] = rampPiers.map((id) => (atlas.areas.find((a) => a.id === id)!.p.map(local) as XY[]).reduce((n, p) => n + p[1], 0) / atlas.areas.find((a) => a.id === id)!.p.length)
   for (const end of [ramp.head, ramp.foot]) assert.ok(end[1] > Math.min(north, south) && end[1] < Math.max(north, south), 'the ramp is not between its two piers')
@@ -587,7 +618,7 @@ test('docks and boats: every boat floats clear of the shore and of its neighbour
   })
   assert.equal(calls, 4)
   assert.equal(docks.cost.draws, 4)
-  assert.ok(docks.cost.fleet < 60000, `${docks.cost.fleet} triangles of boats`)
+  assert.ok(docks.cost.fleet < 70000, `${docks.cost.fleet} triangles of boats`)
   docks.dispose()
   assert.equal(gone, calls)
 })

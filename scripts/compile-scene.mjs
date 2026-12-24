@@ -55,6 +55,44 @@ const holdsPlace = (ring, [x, z]) => {
   for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) if (ring[i][1] > z !== ring[j][1] > z && x < ((ring[j][0] - ring[i][0]) * (z - ring[i][1])) / (ring[j][1] - ring[i][1]) + ring[i][0]) hit = !hit
   return hit
 }
+/** Solar panels recorded on a roof, as units the map can draw. Corners come from the aerial where they could be told apart. */
+function solarOf(id, ring, roof) {
+  const solar = byHand?.buildings?.[id]?.solar ?? looks?.buildings?.[id]?.solar
+  if (!solar?.value) return []
+  const place = from(ring[0])
+  const panels = solar.panels ?? []
+  const made = []
+  for (const corners of panels) {
+    if (!Array.isArray(corners) || corners.length < 4) continue
+    const pts = corners.map((p) => place(lonLat(p, id)))
+    const [dx, dz] = [pts[1][0] - pts[0][0], pts[1][1] - pts[0][1]]
+    const [ex, ez] = [pts[3][0] - pts[0][0], pts[3][1] - pts[0][1]]
+    const long = Math.hypot(dx, dz),
+      wide = Math.hypot(ex, ez)
+    if (long < 80 || wide < 60) continue
+    const at = pts.reduce((s, p) => [s[0] + p[0] / pts.length, s[1] + p[1] / pts.length], [0, 0])
+    const turn = Math.round((Math.atan2(dx, -dz) * 180) / Math.PI)
+    const high = Math.max(...roof.faces.flatMap((face) => face.h))
+    made.push([...at.map(Math.round), cm(long / 100), cm(wide / 100), turn, cm(high + 0.08), cm(high + 0.22), kinds.indexOf('solar')])
+  }
+  if (made.length) return made
+  // The aerial found panels, but not as separate oblongs. One array is laid on the largest slope that faces south.
+  const faces = roof.faces.filter((face) => face.ring?.length >= 3)
+  if (!faces.length) return []
+  const south = faces
+    .map((face) => {
+      const n = face.ring.length
+      const ringM = face.ring.map((p) => place(p))
+      const mid = face.ring.reduce((s, p) => [s[0] + p[0] / n, s[1] + p[1] / n], [0, 0])
+      const area = Math.abs(ringM.reduce((s, p, i) => s + p[0] * ringM[(i + 1) % n][1] - ringM[(i + 1) % n][0] * p[1], 0) / 2) / 10000
+      return { face, mid, area }
+    })
+    .sort((a, b) => b.area - a.area)[0]
+  if (!south || south.area < 18) return []
+  const at = place(south.mid)
+  const high = Math.max(...south.face.h)
+  return [[...at.map(Math.round), cm(Math.min(6, Math.sqrt(south.area) * 0.7)), cm(Math.min(3.2, Math.sqrt(south.area) * 0.4)), 0, cm(high + 0.08), cm(high + 0.22), kinds.indexOf('solar')]]
+}
 /** A measured roof with what was drawn by hand laid over it: planes in place of the ones named, and its own list of what stands on it. */
 function corrected(id, roof) {
   const hand = redrawn?.buildings[id]
@@ -94,6 +132,7 @@ function shapeOf(id, ring) {
     assert.ok(kinds.includes(one.kind), `${id}: unknown thing on the roof ${one.kind}`)
     return [...place(lonLat(one.at, id)), cm(one.long), cm(one.wide), Math.round(one.turn), cm(one.base), cm(one.top), kinds.indexOf(one.kind)]
   })
+  for (const panel of solarOf(id, ring, roof)) u.push(panel)
   // Where the walls stand, if the outline lies to one side of the roof. Homes in a row keep theirs, where they meet.
   const lean = kept || hand?.walls ? undefined : leaning(straight.map(([r]) => Array.from({ length: r.length / 3 }, (_, i) => [r[i * 3], r[i * 3 + 1]])), ring.slice(0, -1).map((p) => place(lonLat(p, id))), cm(Math.max(...roof.faces.flatMap((face) => face.h))))
   // The planes with a colour of their own: those drawn with one, and the highest of the others over each place named.
@@ -114,7 +153,7 @@ function shapeOf(id, ring) {
   return { f: straight, ...(u.length ? { u } : {}), ...(lean ? { lean } : {}), ...(Object.keys(dyed).length ? { dyed } : {}), ...(bars.length ? { bars } : {}), ...(walls ? { walls } : {}), ...(hand?.edge ? { edge: cm(hand.edge) } : {}) }
 }
 // The name of each look in the app, by its name in the data.
-const named = { wall: 'wall', trim: 'trim', wallMaterial: 'made', roof: 'roof', roofMaterial: 'cover', roof2: 'roof2', era: 'era', built: 'built', use: 'use', storeys: 'storeys', front: 'front', garage: 'garage', porch: 'porch', balconies: 'balconies', group: 'group' }
+const named = { wall: 'wall', trim: 'trim', wallMaterial: 'made', roof: 'roof', roofMaterial: 'cover', roof2: 'roof2', era: 'era', built: 'built', use: 'use', storeys: 'storeys', front: 'front', garage: 'garage', porch: 'porch', balconies: 'balconies', group: 'group', attached: 'attached' }
 const pitchedKinds = ['barrel-tile', 'flat-tile', 'shingle', 'metal-seam', 'slate']
 /**
  * The data gives the larger part of a roof first, whichever part that is. The app wants the pitched
@@ -166,7 +205,7 @@ function lookOf(id) {
   }
   if (!Object.keys(out).length) return
   // Read off a photograph, and so what the wall reflects, as a roof's colour is (surround.ts, `sunlit`).
-  if (out.wall && /^photo:|aerial|naip/.test(all.wall.source)) out.shot = true
+  if (out.wall && /^photo:|aerial|naip|street-view/.test(all.wall.source)) out.shot = true
   partsOf(id, all, out, guess)
   return { ...out, ...(guess.length ? { guess } : {}) }
 }
@@ -274,8 +313,81 @@ const compiled = (sources) => (b) => {
     flags: b.flags ?? [],
   }
 }
+/** Scene metres of a [longitude, latitude], east and south of the origin. */
+const sceneMetres = ([lon, lat]) => [(lon + 82.458) * 98432.57, (27.922 - lat) * 110818.18]
+const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1])
+const closestOnSeg = (p, a, b) => {
+  const [dx, dy] = [b[0] - a[0], b[1] - a[1]]
+  const L = dx * dx + dy * dy || 1
+  const t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / L))
+  return [a[0] + dx * t, a[1] + dy * t]
+}
+const closestOnRing = (p, ring) => {
+  let best = [Infinity, p]
+  for (let i = 0; i < ring.length; i++) {
+    const q = closestOnSeg(p, ring[i], ring[(i + 1) % ring.length])
+    const d = dist(p, q)
+    if (d < best[0]) best = [d, q]
+  }
+  return best
+}
+/**
+ * Close the drawn walls of the 1997 townhome row onto the party line of each pair.
+ * The City outline is left as published.
+ */
+function closeTownhomes(every) {
+  const order = ['city-51680', 'city-374119', 'city-187107', 'city-388606', 'city-21645', 'city-83776', 'city-238060', 'city-244095']
+  const byId = Object.fromEntries(every.map((b) => [b.id, b]))
+  if (order.some((id) => !byId[id]?.shape)) return
+  const rings = Object.fromEntries(order.map((id) => [id, byId[id].ring.slice(0, -1).map(sceneMetres)]))
+  const closed = Object.fromEntries(order.map((id) => [id, rings[id].map((p) => p.slice())]))
+  for (let n = 0; n < order.length - 1; n++) {
+    const [a, b] = [order[n], order[n + 1]]
+    const mids = []
+    for (const p of rings[a]) {
+      const [d, q] = closestOnRing(p, rings[b])
+      if (d < 2.8) mids.push([(p[0] + q[0]) / 2, (p[1] + q[1]) / 2])
+    }
+    for (const p of rings[b]) {
+      const [d, q] = closestOnRing(p, rings[a])
+      if (d < 2.8) mids.push([(p[0] + q[0]) / 2, (p[1] + q[1]) / 2])
+    }
+    assert.ok(mids.length >= 4, `${a} and ${b}: too few points to close the party wall`)
+    const cx = mids.reduce((s, p) => s + p[0], 0) / mids.length
+    const cy = mids.reduce((s, p) => s + p[1], 0) / mids.length
+    let xx = 0,
+      yy = 0,
+      xy = 0
+    for (const p of mids) {
+      xx += (p[0] - cx) ** 2
+      yy += (p[1] - cy) ** 2
+      xy += (p[0] - cx) * (p[1] - cy)
+    }
+    const ang = 0.5 * Math.atan2(2 * xy, xx - yy)
+    const [ux, uy] = [Math.cos(ang), Math.sin(ang)]
+    const project = (p) => {
+      const t = (p[0] - cx) * ux + (p[1] - cy) * uy
+      return [cx + ux * t, cy + uy * t]
+    }
+    for (const [id, other] of [
+      [a, rings[b]],
+      [b, rings[a]],
+    ])
+      closed[id] = closed[id].map((p, k) => (closestOnRing(rings[id][k], other)[0] < 2.8 ? project(rings[id][k]) : p))
+  }
+  for (const id of order) {
+    const b = byId[id]
+    const [x0, z0] = sceneMetres(b.ring[0])
+    const wall = closed[id].flatMap(([x, z]) => [Math.round((x - x0) * 100), Math.round((z - z0) * 100)])
+    b.shape = { ...b.shape, walls: [wall] }
+  }
+}
 const buildings = (built?.buildings ?? []).map(compiled(sources))
 assert.equal(new Set(buildings.map((b) => b.id)).size, buildings.length, 'Building ids repeat')
+// The eight townhomes of 1997 are one attached row. The City drew each unit with a gap of 1.1 to
+// 2.3 m; Street View shows them touching. Present day only: the City outline stays in the record,
+// and the walls used for drawing stand on the party line between each pair.
+closeTownhomes(buildings)
 
 const parking = (street?.parking ?? []).map((p) => {
   assert.ok(sources[p.source] && levels.includes(p.confidence), `${p.id}: no provenance`)
@@ -330,6 +442,21 @@ if (grown) {
   // Those a photograph shows to be something else, each with its reason. The file has rows of other kinds too.
   const misread = new Set((hand?.misread ?? []).map((row) => row.id))
   const seen = new Map((hand?.plants ?? []).map((row) => (assert.ok(row.why && row.source && levels.includes(row.confidence), `${row.id}: no provenance`), [row.id, { ...(row.kind ? { kind: row.kind } : {}), ...(row.tone ? { tone: row.tone } : {}) }])))
+  // No trunk stands on a bridge. Where the lidar's lowest returns of a crown that hangs over one are taken for its foot, the
+  // tree is stood beside the bridge and leans in over it.
+  const spans = (read('bridges-2026.json')?.bridges ?? []).flatMap((b) => b.stations.slice(1).map((q, i) => [b.stations[i].left, q.left, q.right, b.stations[i].right].map(metres)))
+  const beyond = (p) => {
+    const over = spans.filter((ring) => inside(p, ring))
+    if (!over.length) return p
+    const ways = over.flatMap(([a, b, c, d]) => [[a, b, d], [d, c, a]]).map(([a, b, far]) => {
+      const [e, s] = [b[0] - a[0], b[1] - a[1]], len = Math.hypot(e, s) || 1
+      const out = Math.sign((far[0] - a[0]) * -s + (far[1] - a[1]) * e) * -1
+      const off = ((p[0] - a[0]) * -s + (p[1] - a[1]) * e) / len
+      const go = out * 0.8 - off
+      return { go: Math.abs(go), to: [p[0] + (-s / len) * go, p[1] + (e / len) * go] }
+    })
+    return ways.sort((a, b) => a.go - b.go).map((w) => w.to).find((to) => !spans.some((ring) => inside(to, ring))) ?? p
+  }
   for (const found of [...grown.trees, ...(hand?.grown ?? [])]) {
     const t = { ...found, ...seen.get(found.id) }
     if (roofed.has(t.id) || misread.has(t.id)) continue
@@ -341,7 +468,8 @@ if (grown) {
     // Australian pine: a tall, narrow crown the classifier called broadleaf. Drawn as a conifer.
     if ((t.kind === 'broadleaf' || t.kind === 'oak') && t.height >= 12 && t.radius <= 3.4 && t.height / t.radius >= 3.8) t.kind = 'conifer'
     // How far the foot of a leaning tree stands from the middle of its crown, where the lidar shows the trunk.
-    const foot = t.trunk ? metres(lonLat(t.trunk, t.id)).map((n, k) => Math.round((n - at[k]) * 10)) : []
+    const stood = t.trunk ? metres(lonLat(t.trunk, t.id)) : at
+    const foot = beyond(stood).map((n, k) => Math.round((n - at[k]) * 10))
     plants.push([...at, t.height, t.radius, t.base ?? 0].map((n) => Math.round(n * 10)).concat(place(species, t.kind), t.tone ? place(greens, green(t.tone)) : -1, foot.some(Boolean) ? foot : []))
   }
 }

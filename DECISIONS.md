@@ -72,7 +72,6 @@ The pair list lives in `src/content/village-adjacency.json` until research deliv
 
 `codex/east-davis` is merged. Its 19 files were already on this branch unchanged, so the merge keeps this branch's tree. Four buildings are Codex's hand-built models, refitted to the measured widths and heights: Bank OZK, Little Palm, Bay Isle and Kiki's. For the other fourteen Codex drew a generic shop row, and this branch's building-specific fronts are kept. Detail that the quality pass had removed is restored from Codex: full oak canopies, parapets with copings, café tables, the awnings and sign at 234, and the number at 340. Heights stay at the lidar survey values, which are 0.5 to 1.4 m lower than Codex's estimates.
 
-
 ## The street survey is the present street, and only that
 
 Research delivered a street survey on 17 December 2026 (`research/datasets/streetscape/`, branch `research/village-frontage-signage`, merged at `780932d`). `npm run catalog` compiles it to `src/content/streetscape.generated.json` and the scene reads it from there. It is used for the year 2026 and for no other year: `surveyed(year)` is true only for the present. The years 2022 to 2025 keep the looks, planting and lamps read by eye from the dated views.
@@ -380,7 +379,6 @@ The four island events (two crashes, a fire, a landing) are pinned as diamonds f
 ## City-directory counts are shown beside the lots, as secondary
 
 Research's island-wide counts from the Tampa city directories (1931 to 1961, as Kite-Powell tabulated them, src-4219) are shown in the year panel from 1931 until the 1965 reading, labelled Unverified, with their claims and sources. They count listed addresses, not standing buildings, and are never added to or compared as equal with the lot readings. The compiler fails if a count loses its claim or its class changes.
-
 
 ## Every record opens in one drawer, and the record decides only its modules
 
@@ -876,7 +874,9 @@ never finds a boat in both places.
   round the island well off the shore, and for every berth a way out to it that keeps off the
   land and the decks. It is not a charted channel, and no chart was used (M04, R25). Harbour
   Island is not drawn, so on the Seddon Channel side the lane is held near Davis Islands.
-- **Boats do not pass under the bridges.** The map has no water beyond them.
+- **Small motor boats pass slowly under the bridges** where their height clears the measured underside. Sailing boats and
+  cruisers never do. How many pass is the atlas's choice, and no tide is modelled. (Until 2026-12-24 none passed, because the
+  map had no water beyond the bridges.)
 - **Racing is drawn in the windows the brief gives and no others:** Thursday evenings from April
   16 to October 8, 2026; the Full Moon series on December 17, 2026 and January 21, February 18
   and March 18, 2027, about a 7 PM first warning; and an occasional Sunday afternoon. Which
@@ -1641,7 +1641,6 @@ street, most were within a few levels of the aerial. What was off was something 
 - **A deep eave two storeys up has no post** unless there is a row of them: about 120 buildings had a lone one.
 - **A live oak forks well under its leaves**, on a trunk a sixth thicker than before.
 
-
 ## The ground is made when a view reaches it (2026-12-24)
 
 With the real curbs, drives, fences and pools of the whole island, the first picture took about twice as long to come as after phase 2:
@@ -1665,3 +1664,100 @@ The tennis pads had been read as gray asphalt, and the ball-field clay as one ja
 
 - **Rejected:** inventing the ~90 County-counted pools the photograph and lidar do not show, without the County extra-feature cache in this session.
 - **Present day only.** Earlier years draw none of the fields, furniture or today's water.
+
+## A view is measured at night, in a storm and at the lowest level too (2026-12-24)
+
+The speed of phase 3 was first measured in the brief's six views, by day and at the best picture level. All six were within the 15%. Views
+outside them were not: a street at night, a landmark, the middle zooms and the lowest level took 78 to 119% longer on a phone, and the storm
+replay twice as long, so that two of its browser tests ran out of time.
+
+- **A shadow is looked up once and not five times where a machine draws slowly, and not at all at night** (`atlasShade`, `src/atlas/surface.ts`).
+  The soft edge took more than any other single thing. At night the lamps give the light and nothing casts by the moon.
+- **A mesh of fewer than 800 triangles is one patch** (`few`, `src/atlas/patches.ts`): sending it in nine takes the page longer than drawing what is
+  out of view.
+- **A tree under 14 pixels wide is one mass where no plant is drawn in detail** (`boulder`, `src/atlas/flora.ts`): a wider view, night, a slow
+  machine. On the lower levels plants are drawn as if from a little farther off.
+- **In the replay each plant takes the form that its width on the screen is worth to that eye** (`aloft`, `src/atlas/flora.ts`). They used to go by
+  their distance from the middle of the view, which drew leaves on trees far behind it. They are chosen five times a second at most while the eye moves.
+- **Rejected:** trimming the leaf cards to the shape of the leaves. It was built and measured, gained nothing, and was taken out again.
+
+Night on a residential street is still 58 to 76% slower than after phase 2, because that street now has its real lamps, drives, fences and
+crowns. It costs about two thirds of the same street by day. The replay's page also holds more memory: 394 MB of script heap, from 253.
+
+## Both places pass, and phase 5 may start (2026-12-24)
+
+The owner approved Villa de Leon and the residential block as the standard for the rest of the island.
+
+## The bridges are the measured ones, and they land (2026-12-24)
+
+Both bridges to Bayshore, their three ramps and the two bridges over the canals are drawn from the 2025 lidar: the height of
+the deck every 2.5 m, its edges and curbs, the parapets, the piers that show from above. What stands under a deck can not be
+seen from the air, and says so: the depth of the beams comes from the few places where the lidar sees them, and where the
+piers are hidden they follow the spacing of the ones that show.
+
+- **The tilt is the real one.** Measured, the clear height over mean high water is 10.2 to 12.0 ft at the channel of the north
+  bridge and 12.8 to 13.8 ft under the middle span of the south one. The City's code has 9.8 and 13.1 ft. Nothing was changed
+  to meet the code: high water is taken as 0.25 m NAVD88, and the lowest beam is not seen everywhere.
+- **The mainland behind Bayshore is drawn as ground, not as a plate:** its own height, lawns, streets, walks, trees and plain
+  blocks for the buildings. It ends a few blocks inland, where the far land goes on flat and pale.
+- **A walk only where there is one.** The north bridge has a sidewalk on each side of its road. The south bridge and its ramps
+  have none, so nobody walks or rides there. Golf carts stay on the island.
+- **Traffic goes on.** Cars come from Hyde Park and from Bayshore and go back there, up and down the measured slope, and other
+  cars pass along Bayshore without visiting the island. No count of Bayshore's traffic is in this repository: its numbers are
+  the atlas's own.
+- **Where the photograph and the lidar differ, the lidar decides.** The photograph is of December 2022, the lidar of January
+  2025, after the storms of 2024. Lines a few meters long that the lidar can not follow, like the mouth of a ramp, were read by
+  eye from the photograph and are marked with it.
+- **The City's lamp list is a list, not a survey.** Some of its lamps stand in the middle of a road. Each was looked for in
+  the lidar and then in the photograph. Nine that neither shows are left out.
+- **A bridge has two forms.** From afar it is one light mesh. The rails, joints, lamps and paint are built piece by piece in
+  the browser's idle moments when a view comes near, and one bridge is never drawn in both forms at once.
+
+## Tier 1 landmarks are drawn from their lidar masses (2026-12-24)
+
+The formula that stacked upper floors on the innermost share of an outline (`tiers()`) is no longer used for the Mirasol or the other Tier 1 landmarks of phase 5. Each is drawn from the masses in `data/scene/looks-by-hand-2026.json`, whose rings and heights are the 2025 lidar, with openings, towers, arcades and trim from the photographs listed in `docs/pull-requests/atlas-fidelity-2/references.md`. Villa de Leon keeps the model phase 3 gave it.
+
+- **Present day only.** An earlier year draws none of these models.
+- **From afar** the ordinary mass still stands, so a landmark does not cost a close view's triangles across the island.
+- **220 East's canopy** is the dark cover the survey and the aerial give, on the left-hand patio, with the string lights. The plainest awning is no longer the rule.
+- **A window sits back in its opening.** Frames, sills and the shade of the reveal are dressing; where a window stands is still estimated unless a photograph placed it.
+
+## Walls stay under a concave eave, attached rows meet, and recorded solar is drawn (2026-12-24)
+
+The 0.7 km of wall still outside a roof after phase 3 was mostly a straight piece whose ends sat under the roof and whose middle cut a jagged or concave eave. Each such piece is now brought in under the edge and split until the chord stays under the roof. A wall's height is the plane over it, so it no longer climbs through the eave. Straight eaves stay straight: pieces that share a line and stay under the roof are joined again.
+
+Attached townhouse and condo rows of one year, other than the eight of 1997, close their party walls on the middle of the gap, as the Village already does, moving no corner more than 1.6 m. The City outline stays as published. Detached houses on their own lots stay apart. A row of one year shares one roof colour.
+
+Solar panels recorded on the aerial are drawn on the roof. Where the oblongs could be told apart they stand there; otherwise one array stands on the largest slope, marked as the same reading. North-facing slopes take a deeper share of shade, nearer the photograph. Earlier years are unchanged.
+
+## Street View wall colors fill a default, and never a higher reading (2026-12-24)
+
+Phase 2 left wall color as the largest gap: an aerial does not show a wall, and no street-level source was in the repository. 1,404 buildings now have a color sampled from Google Street View in December 2026, calibrated to daylight, in `data/scene/wall-colors-street-2026.json`. Four first-pass readings from user-contributed photospheres are left out.
+
+- **The sample is a source, with its grade.** Each reading keeps source "Google Street View, December 2026", the date, and high, medium or low confidence. In `looks-2026.json` high and medium are `interpreted`, low is `estimated`. No picture is kept, and none is used as a texture.
+- **A higher reading stays.** A wall already read from a licensed photograph, the Village survey, or an aerial lean is not overwritten. Villa de Leon stays rose from its photograph. `scripts/scene/walls.py` and `scripts/scene/looks.py` apply that rule.
+- **The eight townhomes are one row.** Street View shows them touching, with one stucco color, white trim, a continuous barrel-tile roof, raised stoops and alley garage doors. The City outlines stay as published. For the present day the drawn walls stand on the party line between each pair, marked as an interpretation of that row. Earlier years are unchanged.
+- **Rejected:** writing the samples over hand-authored or Village colors; keeping Street View frames in Git; and closing the townhome gaps by editing the City outlines.
+
+## The south end, the airport and the life of today (2026-12-24)
+
+- **The terminal is not a hangar.** `city-318208` was on the airport landmark's building list and so took hangar doors and hangar paint. It is drawn by hand from the lidar, the aerial and Google Street View, December 2026 (`src/atlas/street/terminal.ts`). The linked west wing `city-350201` is drawn with it, close to. No Street View image is kept.
+- **Runways are the pale grey of the aerial**, and they have no solid edge lines. Threshold stripes are painted. Earlier years do not show today's town, so they are unchanged.
+- **Trailers stand in the ramp lot's stalls**, hitched to a pickup or standing in a stall. None is left on the grass.
+- **Busy hours hold more people.** `rates.foot` is twice as often, `rates.cycle` three times, and `room` is raised so the extra people are drawn. The day's rhythm is unchanged.
+- **Bridges, Bayshore, tennis and ball-field geometry, and the bay water shader were not touched**, so this work can merge beside those phases.
+
+## The close ground is loaded a square at a time (2026-12-24)
+
+The overview a view from afar draws stays one file: streets, walks, lawns, the broad paving, the pools, the hedges and the shrubs.
+Everything a nearer view adds — curbs, paint, drives, fences, cars, beds — is cut into the same 250 m squares the yards are drawn in
+(`scripts/compile-grounds.mjs`) and fetched when the view first reaches that square, with a neighbour's margin so a fence seated next door
+still stands in the picture. The sheet drawn from afar stays up until those squares arrive. The whole record remains for the tests. A nearer
+view no longer parses or parcels the rest of the island.
+
+## The storm replay on a processor leaves out the house dressing (2026-12-24)
+
+On GitHub's software renderer two storm tests ran out of time: a close chapter built every window and door of the houses in view, one
+400 m square a frame, and each of those frames took seconds. The replay now draws the island in 100 m patches, as the map does. On a
+processor it keeps the measured roofs and leaves out that dressing, and it builds every square the view wants in one turn, because a
+frame already costs more than a square. A machine with a graphics card still draws the dressed houses.

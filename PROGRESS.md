@@ -1,3 +1,101 @@
+# Approved atlas work of 24 December brought together · December 24, 2026
+
+Branch `cursor/integrate-approved-atlas-prs-60f0`, from main at `7b53f74` (phase 6, pull request #92). Not merged and not deployed. `/timeline` is untouched. Nothing under `research/` was edited. Pull requests #93 to #99 stay open.
+
+This branch holds, together: the phase 3 repair and the photo viewer (#97), the bridges and Bayshore (#99), Tier 1 landmarks, 220 East's canopy and era windows (#95), remaining eaves, attached rows, 71 solar roofs and north-slope shade (#96), 1,404 Street View wall colors and the eight 1997 townhomes (#94), the south end, airport terminal `city-318208` and wing `city-350201`, and busier life (#93), and 250 m ground tiles with 100 m storm-replay patches (#98). Phase 6 courts, fields, pools, trees and water from main stay. Present day only: 1926, 1952 and 1987 are unchanged.
+
+The looks test that a hand-authored wall is kept now reads the compiled look, so the terminal's Street View wall from phase 7 is not treated as overwritten.
+
+**Checks (2026-12-24).** `npm run typecheck` clean. `npm test` 739 of 739. `python3 -m unittest discover -s tests -p 'test_*.py'` 18 of 18. `npm run build` passes, 1,088 pages. Targeted Playwright, software rendering: `storm-theatre`, `buildings`, `landmarks`, `village-view`, `atlas-light`, `street` and `historical-atlas`, 49 tests. 48 passed at the first go. The phone walk of East Davis timed out waiting for the address to take `m=47.5`; the same test passed when run again by itself.
+
+# The close ground loads a square at a time; the storm replay keeps time on a processor · December 24, 2026
+
+Branch `cursor/atlas-ground-tiles-storms-1b5e`, from main after pull request #91. Not merged and not deployed. `/timeline` is untouched. Nothing under `research/` was edited.
+
+Phase 3 left the map opening 20 to 45% slower than after phase 2, past the 15% the brief allows, and two storm tests timed out on GitHub's software renderer. The close ground is now cut into 250 m squares and fetched as a view reaches them. The storm replay draws the island in patches, and on a processor it keeps the measured roofs without the windows and doors that a storm view cannot tell apart.
+
+**Speed.** All figures here come from software rendering, measured back to back against main on this machine. The scene scripts the map loads fell from 3.82 MB gzipped to 3.68 MB. Draw calls and triangles at rest match main in every bookmark, at both sizes. Opening the whole island is no slower: 4,422 to 3,471 ms to the first desktop frame. A close view comes to rest in about the same time, because it waits for the squares it shows. The tables are in the pull request.
+
+**Checks (2026-12-24).** `npm run typecheck` clean. `npm test` 673 of 673. `npm run build` passes. `tests/browser/storm-theatre.spec.ts` 8 of 8, in 7.0 minutes. `atlas-light` matches the kept Village picture. `historical-atlas`, `village-view`, `village`, `buildings` and `street` pass.
+
+# South end, airport, boats and life · December 24, 2026
+
+Branch `cursor/atlas-fidelity-phase-7-ab69`, from main at `09b03dd`. Not merged and not deployed. `/timeline` is untouched. Nothing under `research/` was edited. Bridges and Bayshore, tennis and ball-field geometry, and the bay water shader were left alone. Phase 7 of [docs/atlas-fidelity-2-prompt.md](docs/atlas-fidelity-2-prompt.md). Item by item in [the checklist](docs/pull-requests/atlas-fidelity-2/checklist.md).
+
+**The south end.** Trailers in the ramp lot stand in marked stalls, most of them hitched to a pickup. The breakwater off the ramp is drawn. Floating docks have gangways and piles. The dog beach has nearly white sand, a band of mangroves, and the fences already surveyed. The yacht club yard holds sailboats in rows, and more boats stand along the south shore road.
+
+**The airport.** The terminal `city-318208` is drawn as the terminal: off-white pavilion, butterfly canopy on one tapered pier, blue-gray tile bays and planters, dark glass and louvers, white double doors. The linked west wing `city-350201` has warm off-white stucco, a crimson entry alcove, teal window bays, an ADA canopy and a blue-gray plinth. Both were looked at in Google Street View, December 2026; no panorama is kept. It is no longer dressed as a hangar. Runways are pale grey, without the invented edge lines. Aprons, tie-downs, parked aircraft, fuel tanks, the windsock and helipad paint are laid from the aerial.
+
+**Life.** Walkers are offered twice as often, cyclists three times. Some walkers are children. People stand at the tennis, the ball field, café tables, the pool, the dog beach and the docks, by the day's rhythm. Truck-and-trailer rigs drive to the ramp, back in, park and leave, the trailer swinging in the turns.
+
+**Pictures.** Before and after for the terminal, the boat ramp, the dog beach and the yacht club, and busy-hour views of the Village, the beach and the trail, are in [phase-7](docs/pull-requests/atlas-fidelity-2/phase-7). Review pictures used `atlaslevel=0&at=fixed&life=0`. Levels 1 to 3 were looked at on the terminal.
+
+**Checks (2026-12-24).** `npm run typecheck` clean. `npm test` 678 of 678. `npm run build` passes, 1,088 pages. Targeted Playwright: `map-life`, `atlas-light`, `historical-atlas`, `landmarks`, `buildings` and `visual-identity`, 46 of 46. Speed, software rendering, still desktop frames at `atlaslevel=0`: overview 538 ms, Village 1,134 ms, walk 2,967 ms, marina 453 ms, residential 1,083 ms, 1952 228 ms. The 1952 view still draws 13 calls and 34,125 triangles.
+
+**Still wrong.** The yacht club clubhouse has no Street View coverage behind its private gate and still needs an owner photograph; it is still the measured mass. Parallel taxiways and some airport paint remain open. Shoreline rock and the water colour are phase 6.
+
+# Street View wall colors for 1,404 buildings, and the eight townhomes as one row · December 24, 2026
+
+Branch `cursor/street-view-wall-colors-d3f5`, from main. Not merged and not deployed. `/timeline` is untouched. Nothing under `research/` was edited. Present day only: 1926, 1952 and 1987 are unchanged. Bridges, Bayshore, tennis, the ball field, water, the airport, the dog beach, the boat ramp and the ground-data split were left alone.
+
+**Wall colors.** 1,404 buildings were sampled from Google Street View in December 2026 and calibrated to daylight: 577 priority buildings, then 831 more houses and island-wide buildings. Four Pass 1 readings from user-contributed photospheres (`city-134427`, `city-355762`, `city-370071`, `city-43088`) are left out, and those walls are defaults again. The samples live in `data/scene/wall-colors-street-2026.json` and `scripts/scene/walls.py` writes them into `looks-2026.json` only where the wall was still a default. Villa de Leon stays rose from its photograph. The Village survey fronts stay as research recorded them. The eight townhomes keep the hand-authored colors. Each sample keeps source "Google Street View, December 2026", the date, and high, medium or low confidence, mapped onto the looks file as interpreted or estimated. No Street View picture is in Git.
+
+**The eight townhomes** east of the Village (`city-51680` to `city-244095`) are drawn as one continuous 2-storey attached stucco row: walls `#ccc4b6`, trim `#f0eee9`, barrel-tile roof, raised stoops with arched transoms, and 2-car garage doors on the west alley. The City outlines still hold their published gaps; the walls drawn today stand on the party line.
+
+**Known and default,** of 2,132 buildings in `looks-2026.json`: wall color 1,443 read, 689 still a default marked estimated. Four airport buildings are in the sample and held back for that phase. Roof color is unchanged.
+
+**Checks (2026-12-24).** `npm run typecheck` clean. `npm test` 673 of 673. `python3 -m unittest discover -s tests -p 'test_*.py'` 11 of 11. `npm run build` passes, 1,088 pages. Targeted Playwright: `atlas-light`, `buildings`, `village-view` and `street`, 20 of 20. The roofs test that counts walls no one has seen now expects more than 800, because 892 island walls are still a guess.
+
+# Walls under their eaves, attached rows closed, solar panels drawn · December 24, 2026
+
+Branch `cursor/roof-eave-attached-solar-c030`, from main at `09b03dd`. Not merged and not deployed. `/timeline` is untouched. Nothing under `research/` was edited. The eight townhomes of 1997, bridges, courts, water, the airport and the south end are left to the branches that own them.
+
+**Eaves.** Walls that still stood outside or through a roof were chords across a jagged or concave eave, and heights carried on past the edge. Each stray wall is now brought in under the roof, split where a straight piece would leave it, and capped at the plane over it. Of 155 km of wall, 181 m still stand more than 8 cm outside a roof, against 748 m before; 29 m still come through, against 65 m.
+
+**Attached rows.** Twenty-six groups of three or more buildings stand less than 2.6 m apart. Townhouse and condo rows of one year now meet on the middle of the gap, moving no corner more than 1.6 m, and share one roof colour. Detached houses stay apart. The eight townhomes of 1997 are unchanged.
+
+**Roofs.** 71 roofs marked with solar panels now carry them: 44 from the oblongs read on the aerial, the rest as one array on the largest slope. A north-facing slope is darker than before, nearer the shade the photograph shows.
+
+**The audit.** Solar findings that were open for phase 5 are marked fixed or better. Other phase 5 roof-form and landmark findings that need a hand rebuild stay open.
+
+# Tier 1 landmarks, 220 East's canopy, shop roofs and era windows · December 24, 2026
+
+Branch `cursor/atlas-fidelity-phase-5-7de0`, from main at `09b03dd` (phase 3). Not merged and not deployed. `/timeline` is untouched. Nothing under `research/` was edited. Phase 5 of [docs/atlas-fidelity-2-prompt.md](docs/atlas-fidelity-2-prompt.md), scoped to Section 5A: the other Tier 1 landmarks, the Mirasol, 220 East's left-hand canopy, shop rooftop plant, and windows, doors and balconies by era. Villa de Leon's phase 3 model is unchanged. Bridges, tennis, water, the airport, the yacht club, Street View wall colours and the eight townhomes are left to their own pull requests. Item by item in [the checklist](docs/pull-requests/atlas-fidelity-2/checklist.md).
+
+**Landmarks drawn by hand,** from the lidar masses and the photographs in [references.md](docs/pull-requests/atlas-fidelity-2/references.md), today only: the Mirasol (`city-169177`) with its tower, wings, pool, site walls and docks; Palace of Florence; the Palmerin; the 1925 Administration Building; the Garden Club; the Junior League; the tennis clubhouse; Fire Station 17. Tampa General keeps its measured wings and gains a name panel and cooling plant. Bay Isle stays the Village street model, which already draws its arcade. From afar the plain mass still stands.
+
+**220 East.** The dark canopy on the left-hand patio is drawn from the survey and the aerial: about 10.5 m by 4 m, nearly flat, with thin posts and the string lights last seen in April 2022. Earlier years do not get it.
+
+**Shops and houses.** Village shop roofs draw the lidar's plant as coolers with fans, plus a hatch, a drain and the back of a sign. Ordinary windows sit back in the opening, with frames and sills, and a 1926 Mediterranean, a 1950s ranch and a 2015 house keep different windows. Balconies stay slabs and rails where the record has them.
+
+**Speed.** Software rendering. Still desktop frames at `atlaslevel=0`: overview 587 ms, Village 1,060 ms, residential 1,044 ms. Figures compare builds on this machine only.
+
+**Checks.** `npm run typecheck` clean. `npm test` 676 of 676. `npm run build` passes, 1,088 pages. Targeted Playwright: buildings, landmarks, village-view, atlas-light, 28 of 28.
+
+**Pictures.** After views at `atlaslevel=0&at=fixed&life=0` are in [phase-5](docs/pull-requests/atlas-fidelity-2/phase-5).
+
+# The bridges stand up and land on Bayshore · December 24, 2026
+
+Branch `claude/atlas-fidelity-2-phase-4`, from the phase 3 branch. Not merged and not deployed. `/timeline` is untouched. Nothing under `research/` was edited. Phase 4 of [docs/atlas-fidelity-2-prompt.md](docs/atlas-fidelity-2-prompt.md): the crossings. Item by item in [the checklist](docs/pull-requests/atlas-fidelity-2/checklist.md).
+
+**The bridges.** Both bridges, their three ramps and the two bridges over the canals are drawn from the lidar of January 2025: the height of the deck every 2.5 m, crown and fall, edges, curbs, walks, joints, parapets with their rails, beams, caps and piers, lamps, signs and painted lanes, one direction each. Clear height over mean high water, measured: 10.2 to 12.0 ft at the channel of the north bridge, where the City's code has 9.8, and 12.8 to 13.8 ft under the middle span of the south one, where it has 13.1.
+
+**Bayshore.** The boulevard with both carriageways, the median with its paths, hedges and beds, the balustrade on the seawall, the walk by the water, lamps and signals. Behind it a strip of the mainland as measured ground, with its streets, walks, parking lots, 1,300 trees and plain blocks for 101 buildings. It ends a few blocks inland, where the far shore goes on flat and pale.
+
+**What moves.** Cars come from Hyde Park and Bayshore, climb, cross, land and go back the same ways, and others pass along Bayshore without coming to the island. Walkers and cyclists use the north bridge's walks and the walk by the bay. The south bridge has no sidewalk, so nobody walks there. Golf carts stay on the island. Small motor boats pass under both channel spans. How many there are of each is the atlas's own choice, and says so.
+
+**Compared with the photograph three times,** meter for meter from straight above, at the ramps, the crossings, Swann Avenue, the quay at Platt Street and both canals. That put right the curbs where ramps open, 19 lamps the City's list has in the wrong place or in the middle of a road (10 moved, 9 that no source shows left out), crossings and paths, the brick court at the quay, trees that were wires, and palms that were drawn as round trees.
+
+**Measured and default.** Of the records of the crossing, 2,874 are measured, 18 interpreted and 64 estimated. The 101 blocks on the mainland have a measured outline, height and roof color; their walls and windows are defaults. On the island nothing changed: of 2,381 buildings, 2,347 have a measured roof shape, 1,923 a roof color read from the aerial, and 18 a wall color read from a photograph. The other 2,363 wall colors are defaults, marked as such.
+
+**Speed.** Software rendering, so the figures only compare builds. Against phase 3 no view of the six is more than 8% slower at either size: the first view 211 to 223 ms on a desktop and 200 to 215 ms on a phone, the others within 3%. A view of the bridges themselves takes 344 ms where it took 149, and 226 ms where it took 99 on a phone, because there was a flat plate there before. That is less than a residential street takes (401 and 283 ms).
+
+**Checks.** `npm run typecheck` clean, `npm test` 718 of 718, the Python tests 18 of 18, `npm run build` passes. `npm run test:e2e`: 402 of 405 at the first go. The other three (the archive search on a phone, a timeline reset, the footer's links) passed three times out of three by themselves. 1926, 1952 and 1987 look as they did. The storm replay takes as long as before.
+
+**Side by side.** Nineteen places, each after phase 3, as it is and in the public-domain aerial, are in [docs/pull-requests/atlas-fidelity-2/phase-4](docs/pull-requests/atlas-fidelity-2/phase-4).
+
+**Still wrong.** The undersides are partly inferred: the lidar sees a beam's depth in a few places only. The mainland's buildings have no real walls. The tall ship at the Platt Street quay and the exercise yard by the boulevard are not drawn.
+
 # Courts, fields, water and trees of the present-day map · December 24, 2026
 
 Branch `cursor/atlas-fidelity-phase-6-eade`, from main at `09b03dd` (phase 3, pull request #91). Not merged and not deployed. `/timeline` is untouched. Nothing under `research/` was edited. Bridges, Bayshore, the airport, the dog beach, the boat ramp, the yacht club and the rates of people walking are left for phases 4 and 7. Phase 6 of [docs/atlas-fidelity-2-prompt.md](docs/atlas-fidelity-2-prompt.md). Item by item in [the checklist](docs/pull-requests/atlas-fidelity-2/checklist.md).
@@ -10,9 +108,10 @@ Branch `cursor/atlas-fidelity-phase-6-eade`, from main at `09b03dd` (phase 3, pu
 
 **Checks.** `npm run typecheck` clean. `npm test` 676 of 676. `npm run build` passes, 1,088 pages. Targeted Playwright: `atlas-light`, `historical-atlas` and `map-life`, 19 of 19.
 
+
 # Villa de Leon and one residential block finished; streets, yards and gardens over the whole island · December 24, 2026
 
-Branch `claude/atlas-fidelity-2-phase-3`, from the phase 2 branch `claude/peaceful-mendel-49h9l3`. Not merged and not deployed. `/timeline` is untouched. Nothing under `research/` was edited. Phase 3 of [docs/atlas-fidelity-2-prompt.md](docs/atlas-fidelity-2-prompt.md): two places finished by hand, as the standard for the rest. Phase 5, the building system, waits for the owner's word on them. Item by item in [the checklist](docs/pull-requests/atlas-fidelity-2/checklist.md).
+Branch `claude/atlas-fidelity-2-phase-3`, from the phase 2 branch `claude/peaceful-mendel-49h9l3`. Not merged and not deployed. `/timeline` is untouched. Nothing under `research/` was edited. Phase 3 of [docs/atlas-fidelity-2-prompt.md](docs/atlas-fidelity-2-prompt.md): two places finished by hand, as the standard for the rest. The owner approved both on 2026-12-24, so phase 5, the building system, may start. Item by item in [the checklist](docs/pull-requests/atlas-fidelity-2/checklist.md).
 
 **The two places.** Villa de Leon with its court, corner, street and neighbors (`/explore?cam=-165,-1395,12,180,50`), and the lots round `/explore?cam=-260,330,11,40,50`. The Villa has a model of its own: rose walls and white trim, the square tower with three arches under its own tiles, the balustraded loggia, balconies, the court with its fountain, gate, walks and planting. The ground of both places was traced from the aerial.
 
@@ -28,15 +127,15 @@ Branch `claude/atlas-fidelity-2-phase-3`, from the phase 2 branch `claude/peacef
 
 **Compared with photographs four times.** Each round, reviewers who had not seen the work were given only the reference and the picture, and ranked what differed. Round 1 named the ground, the light and the trees. Round 2 named walls outside roofs, the Villa's forecourt and flat parks. Round 3 put leaves that were too large and surfaces without texture first. Round 4 named roofs without texture, a blank half gable, soil and tracks on a cleared lot that is lawn, and oaks on limbs too thin. All of that was changed after it. Its marks, before those changes, were 7 of 10 for likeness and 6 of 10 for beauty, for both places.
 
-**Known and default,** of 2,132 buildings: roof shape 2,098 measured, 34 default. Roof color 1,814 measured, 214 estimated from the photograph, 104 default. Wall material 1,831 on record. Year built 1,840. Wall color 43 read, the rest a default for the building's material and age, marked as one. Windows are placed one by one on one building, the Villa.
+**Known and default,** of 2,132 buildings: roof shape 2,098 measured, 34 default. Roof color 1,814 measured, 214 estimated from the photograph, 104 default. Wall material 1,831 on record. Year built 1,840. Wall color 43 taken from a source, 18 of them read with confidence and 25 estimated from a weaker one, the rest a default for the building's material and age, marked as one. Windows are placed one by one on one building, the Villa.
 
 **The audit.** Phase 3 took 207 of the first pass's findings. Each place was drawn again and laid beside the aerial, and three reviewers judged the pairs: 94 are fixed, 5 are lots cleared since the photograph, 2 were no errors, 62 are better and still not right, 39 are as wrong as before, and 5 cannot be judged from above. Of all 780 findings, 458 are settled and 322 open, each with the phase that takes it.
 
-**Speed.** Software rendering, so the figures only compare builds. A still picture is no more than 14% slower than after phase 2 in any of the six views, at either size: the residential street is the slowest, 355 to 396 ms on a desktop and 252 to 286 ms on a phone, and the marina is a little faster. Against the build before phase 2 that street is 28% slower on a desktop, and the Village 19% faster. **Opening the map is 20 to 45% slower, past the 15% the brief allows.** It had doubled, and the ground and the roofs are now made only when a view reaches them. The island's data grew from 1.40 to 2.74 MB compressed. Loading it by area is left for phase 8.
+**Speed.** Software rendering, so the figures only compare builds. In the brief's six views a still picture is up to 15% slower than after phase 2, at the limit: the residential street on a desktop, measured three times at 12, 13 and 15%. The others are 11% slower at most, but for the same street on a phone at 14%. **Outside those six some views are slower than the 15% allowed:** night on a residential street by 58 to 76%, the middle zoom and the Mirasol by 18 to 26% on a phone, the lowest picture level by 23% on a desktop. Night still costs about two thirds of the same street by day. The first version of this entry said no view was over 15%, after measuring only the six; others then took up to 119% longer, and the storm replay twice as long, which failed two of its browser tests. Both were repaired: the replay now draws from 26% quicker to 8% slower than after phase 2. **Opening the map is 20 to 45% slower, past the 15% the brief allows.** It had doubled, and the ground and the roofs are now made only when a view reaches them. The island's data grew from 1.40 to 2.74 MB compressed. Loading it by area is left for phase 8.
 
 **Side by side.** Fifteen places, each after phase 2, as it is and in the public-domain aerial, are in [docs/pull-requests/atlas-fidelity-2/phase-3](docs/pull-requests/atlas-fidelity-2/phase-3).
 
-**Checks (2026-12-24).** `npm run typecheck` clean. `npm test` 671 of 671. `npm run build` passes, 1,088 pages. `npm run test:e2e`: all 404 pass, in six shards. One kept picture, the Village's light, was drawn again first, because it held an invented lawn where there is a parking lot, and trees that were not there. 1926, 1952 and 1987 against phase 2: outside the Village not a pixel differs, and in it none by more than one step in 255. The storm replay runs.
+**Checks (2026-12-24).** `npm run typecheck` clean. `npm test` 675 of 675, and 11 of 11 Python tests. `npm run build` passes, 1,088 pages. `npm run test:e2e`: all 404 of that build pass, in six shards. One kept picture, the Village's light, was drawn again first, because it held an invented lawn where there is a parking lot, and trees that were not there. 1926, 1952 and 1987 against phase 2: outside the Village not a pixel differs, and in it none by more than one step in 255. The storm replay runs. GitHub's run then failed one test this work does not touch, the photo viewer's zoom. It had found a real fault: a photo was fitted before the viewer's controls had their place in the footer, and shrank by 3% when they came. In 4 of 8 openings here the wrong size showed. The place is now kept from the start, and a test watches the size at every frame (10 of 10).
 
 # The map reads the real island: references, looks, roofs and trees · December 23, 2026
 
@@ -62,7 +161,7 @@ Branch `claude/peaceful-mendel-49h9l3`, from main with main at `776bd8f` merged 
 | Roof color | 1,814 measured, 214 estimated from the photograph | 104 |
 | Wall material | 1,831 | 301 |
 | Year built | 1,840 | 292 |
-| Wall color | 43 | 2,089 |
+| Wall color | 43, of which 25 only estimated from their source | 2,089 |
 | Where the windows are | the Village's fronts | the rest |
 
 **The gap that matters most is wall color.** An aerial does not show a wall, and no street-level source could be used: Mapillary needs an account token and its picture host allowed, KartaView failed its security check, and Google's terms do not allow it. So 2,089 walls carry a default chosen from the building's material and age, and none of them is presented as fact.

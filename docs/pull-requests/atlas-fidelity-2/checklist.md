@@ -79,7 +79,7 @@ Made at the best picture level, with the time held and movement off. "Before" is
 | [x] | The hospital's helipads where the lidar shows them; pool screens not drawn as roofs | `data/scene/helipads-2026.json`, `scripts/scene/roofs.py` | `tests/dressing.test.ts`, `tests/looks.test.ts` |
 | [x] | No view more than 15% slower | `framed`, `leafShare`, `src/atlas/flora.ts` | `tests/dressing.test.ts` "in a close view" |
 | [x] | Before, after and the aerial side by side for fifteen places | [phase-2](phase-2), `scripts/atlas-places.json` | |
-| [ ] | A street-level source for wall colors, doors and awnings | none could be used: see `DATA_SOURCES.md` G16 | |
+| [x] | A street-level source for wall colors, doors and awnings | `data/scene/wall-colors-street-2026.json`, `scripts/scene/walls.py`, `DATA_SOURCES.md` G18 | `tests/looks.test.ts` "Street View wall colors" |
 
 ## Phase 3: two places finished by hand, and what they needed over the whole island (section 5A)
 
@@ -115,7 +115,39 @@ The two places are Villa de Leon with its court, corner and neighbors, `/explore
 | [x] | The 207 findings of the first audit that phase 3 took, each looked at again | [audit.md](audit.md) | three reviewers, pairs of map and aerial |
 | [x] | Earlier years drawn as before: not a pixel off outside the Village, and in it none by more than one step in 255 | | pictures of 1926, 1952 and 1987 set against phase 2 |
 | [x] | Before, after and the aerial side by side for fifteen places | [phase-3](phase-3) | |
-| [ ] | The owner's word on the two places, before phase 5 | | |
+| [x] | The owner's word on the two places, before phase 5 | Villa de Leon and the residential block, both approved | the owner, 2026-12-24 |
+
+## Phase 4: the bridges and Bayshore (section 5B)
+
+| | Item | Where | Held by |
+|---|---|---|---|
+| [x] | Seven decks from the 2025 lidar: height every 2.5 m, crown and fall, edges, curbs, walks, joints | `scripts/scene/bridges.py`, `data/scene/bridges-2026.json` | `tests/bridges.test.ts` |
+| [x] | Clearance over the water set beside the City code's: 10.2 to 12.0 ft (9.8) on the north bridge, 12.8 to 13.8 ft (13.1) on the south | `data/scene/bridges-2026.json` | `tests/bridges.test.ts` |
+| [x] | Raised structures: slab, beams, caps, piers, retaining walls, parapets, rails, lamps, signs, painted lanes | `src/atlas/bridges.ts` | `tests/bridges.test.ts` |
+| [x] | The three ramps and their joins, one direction each, and the two canal bridges | `src/atlas/bridges.ts` | `tests/bridges.test.ts` |
+| [x] | Bayshore Boulevard: both carriageways, median with its paths, hedges and beds, curbs, paint, balustrade, walk by the water, lamps, signals | `src/atlas/bayshore.ts` | `tests/bayshore.test.ts` |
+| [x] | The mainland behind it as measured ground, with streets, walks, parking lots, trees and plain blocks for the buildings | `scripts/scene/landing.py`, `data/scene/landing-2026.json` | `tests/test_landing.py`, `tests/bayshore.test.ts` |
+| [x] | The chart's tongue of land under the north bridge taken away | `src/atlas/far-shore.ts` | `tests/bayshore.test.ts` |
+| [x] | Cars climb, cross, land and go on along Bayshore; none stops at a bridge's end | `src/atlas/life/roads.ts`, `traffic.ts` | `tests/atlas-life-bridges.test.ts` |
+| [x] | Walkers and cyclists only on the north bridge's walks and the walk by the bay; golf carts stay on the island | `src/atlas/life/traffic.ts` | `tests/atlas-life-bridges.test.ts` |
+| [x] | Small motor boats pass under the channel spans | `src/atlas/life/waterways.ts` | `tests/atlas-life-bridges.test.ts` |
+| [x] | A far and a close form of each, the close one built in idle moments | `src/atlas/bridges.ts`, `bayshore.ts`, `scene.ts` | `tests/bridges.test.ts`, `tests/bayshore.test.ts` |
+| [x] | Three rounds against the photograph from straight above, meter for meter; the last with life, at night and at the lower picture levels | | `scripts/scene/places.py`, `scripts/atlas-places.json` |
+| [x] | Before, after and the aerial side by side for nineteen places | [phase-4](phase-4) | |
+
+## Phase 5: Tier 1 landmarks, 220 East, shop roofs, era windows (section 5A)
+
+| | Item | Where | Held by |
+|---|---|---|---|
+| [x] | The Mirasol rebuilt from lidar masses, with pool, site walls, docks and recorded colours | `src/atlas/street/mirasol.ts` | `tests/tier1.test.ts` |
+| [x] | Palace of Florence, the Palmerin, the Administration Building, Garden Club, Junior League, tennis clubhouse, fire station | `src/atlas/street/tier1.ts` | `tests/tier1.test.ts` |
+| [x] | Villa de Leon's phase 3 model unchanged | `villa-de-leon.ts` | `tests/villa.test.ts` |
+| [x] | Tampa General keeps its wings; name panel and cooling plant added | `tier1.ts`, `surround.ts` | dressing tests |
+| [x] | 220 East's left-hand dark canopy and string lights, today only | `today.ts`, `furniture.ts` | `tests/fronts.test.ts` |
+| [x] | Shop roofs: lidar plant as coolers, hatch, drain, sign back | `fronts.ts` | `tests/ground.test.ts` |
+| [x] | Windows with frames, sills and depth; era styles kept distinct | `house.ts` | `tests/house.test.ts`, `tests/tier1.test.ts` |
+| [x] | Earlier years unchanged | island and street drawing | `tests/tier1.test.ts`, fronts tests |
+| [x] | Pictures at `atlaslevel=0&at=fixed&life=0` | [phase-5](phase-5) | looked at |
 
 ## Phase 6: fences, courts, fields, pools, parking, trees and water (sections 5C and 5D)
 
@@ -130,3 +162,16 @@ The two places are Villa de Leon with its court, corner and neighbors, `/explore
 | [x] | Today's bay darker, calmer in basins, foam at the seawall; earlier years unchanged | `src/atlas/water.ts` | `tests/grounds.test.ts`, `tests/fields.test.ts` |
 | [x] | Before and after for the tennis complex, the ball field and three residential streets | [phase-6](phase-6) | |
 | [ ] | The ~90 County-counted pools the photograph and lidar do not show | County extra-feature cache not in this session | |
+
+## Phase 7: south end, airport, boats and life (sections 5E, 5F, 5G)
+
+| | Item | Where | Held by |
+|---|---|---|---|
+| [x] | Yacht club gate and fence, dry-storage rows, shore boats | `barriers-2026.json`, `src/atlas/marina.ts` | `tests/south.test.ts` |
+| [x] | Dog beach sand, mangroves, fences into the water | `src/atlas/south.ts`, `waterfront.ts` | `tests/south.test.ts`, `tests/waterfront.test.ts` |
+| [x] | Ramp lot paved, trailers in stalls, breakwater, floating docks | `src/atlas/south.ts`, `marina.ts` | `tests/south.test.ts`, `tests/dressing.test.ts` |
+| [x] | Truck-and-trailer rigs that swing in the turns | `src/atlas/life/rigs.ts` | drawn with map life |
+| [x] | Terminal drawn as the terminal, not a hangar, with Street View walls of December 2026 | `src/atlas/street/terminal.ts` | `tests/landmarks.test.ts`, `tests/south.test.ts` |
+| [x] | Pale runways, no edge lines, aprons, tie-downs, fuel, windsock | `geometry.ts`, `waterfront.ts`, `airport-ground.ts` | `tests/waterfront.test.ts`, `tests/south.test.ts` |
+| [x] | Twice the walkers, three times the cyclists, children, people at the places they use | `life/traffic.ts`, `life/index.ts`, `life/spots.ts` | `tests/atlas-life-traffic.test.ts`, `tests/south.test.ts` |
+| [x] | Before and after for the four places, and busy-hour life views | [phase-7](phase-7) | looked at at `atlaslevel=0` |

@@ -65,6 +65,8 @@ export type Look = {
   balconies?: boolean
   /** The attached row it belongs to. */
   group?: string
+  /** The neighbours this building shares a wall with. */
+  attached?: string[]
   guess?: string[]
 }
 

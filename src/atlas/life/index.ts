@@ -7,36 +7,41 @@
 import * as T from 'three'
 import { threshold } from '../day-rhythm'
 import type { AtlasData } from '../geo'
+import type { Bridges } from '@/content/bridges'
 import { craft, type Craft } from '../marina'
 import { waterLevel } from '../water'
 import { batches, type Berth } from './batch'
-import { aeroplane, barge, boat, car, carLong, cart, cyclist, dog, freighter, helicopter, liner, person, police, rotor, shipSize, tug } from './models'
+import { aeroplane, barge, boat, car, carLong, cart, child, cyclist, dog, freighter, helicopter, liner, person, police, rotor, shipSize, trailer, tug } from './models'
 import { census, type Model, type Sort, type Stream } from './schedule'
 import { streetLife } from './traffic'
 
 /**
  * How many of each model there is room for. A mover with no room is not drawn, and one that lost its
  * place for a moment would be seen to blink, so each has room for the most there ever are at once
- * (tests/atlas-life-traffic.test.ts counts them through three days) and some to spare.
+ * and some to spare. tests/atlas-life-traffic.test.ts counts the streets through three days without the
+ * bridges, and tests/atlas-life-bridges.test.ts the streets and the water with them, which is more: the
+ * cars along Bayshore, the walkers beside it and the boats that go under.
  */
 export const room: Record<Model, number> = {
   saloon: 190,
-  tall: 135,
-  pickup: 60,
-  cart: 34,
-  person: 130,
-  dog: 36,
-  cyclist: 30,
+  tall: 148,
+  pickup: 66,
+  cart: 37,
+  person: 280,
+  child: 48,
+  dog: 80,
+  cyclist: 100,
+  trailer: 16,
   aeroplane: 10,
   helicopter: 6,
   rotor: 6,
   sloop: 4,
-  'sloop-sail': 10,
+  'sloop-sail': 28,
   racer: 3,
-  'racer-sail': 11,
-  cruiser: 9,
-  runabout: 18,
-  skiff: 9,
+  'racer-sail': 12,
+  cruiser: 21,
+  runabout: 34,
+  skiff: 22,
   tender: 2,
   kayak: 5,
   dinghy: 6,
@@ -54,8 +59,10 @@ const lengths: Record<Model, number> = {
   ...carLong,
   cart: 2.4,
   person: 1.7,
+  child: 1.15,
   dog: 0.8,
   cyclist: 1.8,
+  trailer: 4.6,
   aeroplane: 9,
   helicopter: 10,
   rotor: 10,
@@ -112,7 +119,7 @@ export const enlarge = {
   escort: { pixels: 12, most: { tug: 4, police: 9 } as Partial<Record<Model, number>> },
 }
 const flies = (model: Model) => model === 'aeroplane' || model === 'helicopter' || model === 'rotor'
-const rolls = (model: Model) => model === 'saloon' || model === 'tall' || model === 'pickup' || model === 'cart' || model === 'cyclist'
+const rolls = (model: Model) => model === 'saloon' || model === 'tall' || model === 'pickup' || model === 'cart' || model === 'cyclist' || model === 'trailer'
 
 /** What a frame is drawn for. */
 export type Look = {
@@ -137,12 +144,14 @@ export type Extra = { streams: Stream[]; dispose?: () => void }
 
 /**
  * The movers of today's island. `dry` says whether a place is on the land. `more` adds what is
- * not on the streets: the boats and the aircraft.
+ * not on the streets: the boats and the aircraft. `bridges` is the measured way over the water and
+ * Bayshore beyond it (public/bridges.json): with it the cars, the walkers and the cyclists use
+ * both, and without it they come and go at the map's own ends, as they did before it was measured.
  */
-export function islandLife(data: AtlasData, dry: ((x: number, z: number) => boolean) | undefined, more: Extra[] = []) {
-  const streets = streetLife(data, dry)
+export function islandLife(data: AtlasData, dry: ((x: number, z: number) => boolean) | undefined, more: Extra[] = [], bridges?: Bridges) {
+  const streets = streetLife(data, dry, bridges)
   const streams = [...streets.streams, ...more.flatMap((m) => m.streams)]
-  const list = census(960)
+  const list = census(2200)
   const forms = (kind: Craft, rig: 'bare' | 'sail' = 'bare') => boat(kind, rig)
   const fleet: Berth[] = (
     [
@@ -151,8 +160,10 @@ export function islandLife(data: AtlasData, dry: ((x: number, z: number) => bool
       ['pickup', car('pickup')],
       ['cart', cart()],
       ['person', person()],
+      ['child', child()],
       ['dog', dog()],
       ['cyclist', cyclist()],
+      ['trailer', trailer()],
       ['aeroplane', aeroplane()],
       ['helicopter', helicopter()],
       ['rotor', rotor()],
@@ -174,7 +185,7 @@ export function islandLife(data: AtlasData, dry: ((x: number, z: number) => bool
       ['police', police()],
     ] as const
   ).map(([key, form]) => ({ key, form, capacity: room[key] }))
-  const batch = batches(fleet, 960)
+  const batch = batches(fleet, 2200)
   const used = Object.fromEntries(fleet.map((b) => [b.key, 0])) as Record<Model, number>
   const counts = {} as Record<Sort, number>
   let total = 0,
@@ -188,10 +199,24 @@ export function islandLife(data: AtlasData, dry: ((x: number, z: number) => bool
   const lamp = (x: number, y: number, z: number, turn: number, long: number, across: number, r: number, g: number, b: number) =>
     batch.glow(x, y, z, turn, Math.max(long, least), Math.max(across, least), r * glowing, g * glowing, b * glowing)
 
+  let warmed = 0
   return {
     group: batch.group,
     cost: batch.cost,
     streets,
+    /**
+     * Works out who is about at a time, one stream at a call, and returns whether there is more to do.
+     * The first picture of a new island asks for some hundreds of routes at once, which is a noticeable
+     * wait: called from the browser's idle moments before the island is shown, this spreads it out. It
+     * draws nothing and changes no answer, and a picture asked for before it is done is only slower.
+     */
+    warm(sim: number): boolean {
+      if (warmed >= streams.length) return false
+      list.clear()
+      streams[warmed++].each(sim, list)
+      list.clear()
+      return warmed < streams.length
+    },
     /**
      * Stands everything that is about at the movers' time `sim`, and returns how many things
      * are in being, drawn or not: with none, nothing needs another frame.
@@ -219,7 +244,7 @@ export function islandLife(data: AtlasData, dry: ((x: number, z: number) => bool
         const ship = s.lights === 5,
           escort = ship && s.own
         const most = s.small ? enlarge.people : flies(s.model) ? enlarge.air : rolls(s.model) ? enlarge.road : ship ? enlarge.ship : enlarge.water
-        const long = s.small ? lengths.person : ship ? lengths.liner : lengths[s.model]
+        const long = s.small ? (s.model === 'child' ? lengths.child : lengths.person) : ship ? lengths.liner : lengths[s.model]
         const grow = Math.min(most.most, Math.max(1, most.pixels / (long * s.size * look.scale)))
         // The ship's own enlargement, which the places of a tow follow; a cruise ship's escort grows by its own length where it is.
         const hull = 1 + (grow - 1) * s.grow
@@ -301,7 +326,9 @@ export function islandLife(data: AtlasData, dry: ((x: number, z: number) => bool
             const reach = (s.lights === 1 ? 7 : 4) * size,
               ahead = (lengths[s.model] / 2 + (s.lights === 1 ? 3.2 : 1.6)) * size
             const warm = s.lights === 1 ? 0.8 : 0.42
-            batch.glow(s.x + c * ahead, s.floor + 0.08, s.z - sn * ahead, s.turn, reach, 3.4 * size, warm * k, warm * 0.9 * k, warm * 0.68 * k)
+            // The pool is laid flat: on a bridge's slope it is raised until the whole of it lies clear of the road. No bridge is steeper than this for the length of a pool.
+            const slope = Math.min(0.07, Math.max(-0.07, Math.tan(s.pitch)))
+            batch.glow(s.x + c * ahead, s.floor + 0.08 + slope * ahead + (Math.abs(slope) * reach) / 2, s.z - sn * ahead, s.turn, reach, 3.4 * size, warm * k, warm * 0.9 * k, warm * 0.68 * k)
             if (s.lights === 1) batch.glow(s.x - (c * lengths[s.model] * size) / 2, s.y + 0.7 * size, s.z + (sn * lengths[s.model] * size) / 2, s.turn, 1.8 * size, 2.6 * size, 0.85 * k, 0.07 * k, 0.04 * k)
           }
         }

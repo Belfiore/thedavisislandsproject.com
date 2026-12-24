@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { islandBuildings } from '../src/content/island'
 import { sceneBuildings } from '../src/content/scene'
-import { adorn, crownOf, dress, island, mass, standing } from '../src/atlas/street/surround'
+import { adorn, crownOf, dress, island, mass, standing, toEdge } from '../src/atlas/street/surround'
 import { furnish, styleOf } from '../src/atlas/street/house'
 import { courtPlants, drawVillaDeLeon, villaDeLeon } from '../src/atlas/street/villa-de-leon'
 import { enclosure } from '../src/atlas/street/roof'
@@ -103,6 +103,28 @@ test('no two neighbours need be alike: the houses of a street differ in their fr
   const homes = every.filter((b) => b.look?.use === 'house' && crownOf(b) && !b.open).slice(0, 60)
   const looks = homes.map((b) => [...new Set(fitted(b).map((f) => f[0]))].sort().join())
   assert.ok(new Set(looks).size > homes.length * 0.6, `${new Set(looks).size} kinds among ${homes.length}`)
+})
+
+test('the eight townhomes stand as one stucco row, with stoops in front and garage doors on the alley', () => {
+  const ids = ['city-51680', 'city-374119', 'city-187107', 'city-388606', 'city-21645', 'city-83776', 'city-238060', 'city-244095']
+  const row = ids.map((id) => every.find((b) => b.id === id)!)
+  for (const b of row) {
+    assert.equal(b.look?.wall, '#ccc4b6', b.id)
+    assert.equal(b.look?.trim, '#f0eee9', b.id)
+    assert.equal(b.look?.group, 'townhomes-1997', b.id)
+    const faces = fitted(b)
+    assert.ok(faces.some(([paint]) => paint === '#f0eee9' || paint === '#f4f1ea'), `${b.id}: no white trim or door`)
+  }
+  // Closed walls: each pair meets, where the City outlines left a gap of more than a metre.
+  const gap = (a: (typeof row)[number], b: (typeof row)[number]) => {
+    const ra = standing(a)[0],
+      rb = standing(b)[0]
+    let best = Infinity
+    for (const p of ra) best = Math.min(best, toEdge(p, rb))
+    for (const p of rb) best = Math.min(best, toEdge(p, ra))
+    return best
+  }
+  for (let i = 0; i < row.length - 1; i++) assert.ok(gap(row[i], row[i + 1]) < 0.15, `${row[i].id} still stands apart from ${row[i + 1].id}`)
 })
 
 test('Villa de Leon stands on its measured walls, rose with white trim, under tile, with its tower and its court', () => {
