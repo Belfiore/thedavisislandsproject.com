@@ -677,6 +677,8 @@ export function start(
     // The same as a frame on the ground, for what is drawn in detail inside it only, and the way its shadows run.
     const long = 1 / Math.max(0.16, sunway.y)
     const frame = walk ? undefined : { across: (half * (width / height)) / camera.zoom, deep: half / Math.max(0.2, Math.cos(pose.tilt)) / camera.zoom, bearing: bearing(pose), tilt: (pose.tilt * 180) / Math.PI, sharp: ((height * camera.zoom) / half / 2) * renderer.getPixelRatio(), fall: [-sunway.x * long, -sunway.z * long] as [number, number] }
+    // A slow machine's plants are drawn as if from a little farther off: fewer cards to a crown, and the smallest crowns whole.
+    const planted = frame && !level.leaves ? { ...frame, sharp: frame.sharp * 0.6 } : frame
     const aim = walk ? walker.pose(width, height, time, reduced.matches) : target
     if (walk && walker.moving) request()
     // A block from the boulevard, roofs are drawn only when the map is close enough to show them.
@@ -698,13 +700,14 @@ export function start(
     const eye = walk ? walker.camera.position : target
     // Fences and pool cages are drawn once they are wider than a hair, and each square of ground is made when the view first reaches it.
     if (town.visible && yard?.detail(seenPlain && (!!walk || camera.zoom >= 5), seenPlain ? frame?.sharp : 0, about ?? frame, eye, cost)) fresh = true
-    if (yard?.waiting) request()
+    // Only while today is shown: in an earlier year nothing would ever make the squares that wait.
+    if (town.visible && yard?.waiting) request()
     if (lines?.detail(!!walk || camera.zoom >= 5, about, eye)) fresh = true
     // The piles of a dock are hairs until the map is near enough for a dock to be more than a line.
     if (piles) piles.visible = !!walk || camera.zoom >= 2.5
     if (deck) deck.whole.visible = !(deck.near.visible = !!walk || camera.zoom >= 5)
     if (moored?.(about, eye)) fresh = true
-    for (const green of [greenery, trees]) if (green?.detail(fine, walk ? walker.camera.position : target, walk ? 240 : span, walk ? 'street' : true, frame)) fresh = true
+    for (const green of town.visible ? [greenery, trees] : []) if (green?.detail(fine, walk ? walker.camera.position : target, walk ? 240 : span, walk ? 'street' : true, planted)) fresh = true
     // The water is not drawn at all where none can be seen.
     water.mesh.visible = wet()
     const close = view.village
@@ -776,6 +779,7 @@ export function start(
     water.light((town.visible ? light.today : light.map).water, sunway)
     // What glass mirrors is the sky behind the eye.
     surfaces.atlasSky.value.setRGB(...by.backdrop)
+    surfaces.atlasShade.value = !by.casts ? 0 : level.grain ? 5 : 1
     // Lettering takes no light of its own, so it is dimmed with the day: a sign does not shine after dark.
     signLight.setRGB(...by.unlit)
     renderer.toneMappingExposure = by.exposure

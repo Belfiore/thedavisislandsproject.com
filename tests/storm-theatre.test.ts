@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
+import * as T from 'three'
 import { record, helene, peak } from '../src/content/storms'
 import { theatre } from '../src/content/storm-theatre'
 import {
@@ -29,6 +30,8 @@ import { frameLoop } from '../src/components/storms/storm-loop'
 import { governor, tierOf, startFor, levels, lowest } from '../src/components/storms/storm-quality'
 import { datum, bayHeight, groundLine, poseOf, skyOf } from '../src/components/storms/storm-scene'
 import { waterLevel } from '../src/atlas/water'
+import { flora, grove } from '../src/atlas/flora'
+import { islandTrees } from '../src/content/trees'
 import { local } from '../src/atlas/geo'
 // @ts-expect-error: a plain ES module without types
 import { decodePng } from '../scripts/compile-storms.mjs'
@@ -554,5 +557,48 @@ test('the start level follows the graphics card', () => {
     assert.ok(levels[i].pixelRatio < levels[i - 1].pixelRatio)
     assert.ok(levels[i].shadow <= levels[i - 1].shadow)
     assert.ok(levels[i].rain <= levels[i - 1].rain)
+  }
+})
+
+test('the replay shows every tree of the island, each in the form its width on the screen is worth, and no more triangles than it can play', () => {
+  const plants = grove(islandTrees)
+  const trees = plants.filter((p) => p.kind !== 'shrub' && p.kind !== 'hedge')
+  const green = flora(plants)
+  // The picture is at most 760 pixels high (storm-theatre.css), and the lens 32 degrees.
+  const sharp = 760 / (2 * Math.tan((16 * Math.PI) / 180))
+  const see = ({ x, y, z, distance, turn, tilt }: ReturnType<typeof poseOf>, still = true) => {
+    const eye = new T.Vector3(x + distance * Math.sin(tilt) * Math.sin(turn), y + distance * Math.cos(tilt), z + distance * Math.sin(tilt) * Math.cos(turn))
+    return green.detail(distance < 900, new T.Vector3(x, 0, z), distance * 0.75, { eye, sharp, still })
+  }
+  const drawn = () => {
+    const by: Record<string, number> = { near: 0, far: 0, dot: 0 }
+    let triangles = 0
+    for (const m of green.group.children as T.InstancedMesh[]) {
+      if (!m.count) continue
+      if (m.name !== 'shrub' && m.name !== 'hedge') by[m.userData.form] += m.count
+      const corners = m.geometry.index?.count ?? m.geometry.getAttribute('position').count
+      triangles += (Math.min(corners, m.geometry.drawRange.count) / 3) * m.count
+    }
+    return { ...by, triangles } as { near: number; far: number; dot: number; triangles: number }
+  }
+  // The second look is the one that finds the leaves drawn (flora.ts, `leavesReady`).
+  for (const _ of [1, 2]) see(poseOf('seawall', 1))
+  for (const aspect of [16 / 9, 0.6]) {
+    const forms = (['overview', 'airport', 'tgh', 'village', 'seawall'] as const).map((id) => {
+      const pose = poseOf(id, aspect)
+      assert.equal(see(pose), true, id)
+      // The same view again changes nothing, so its shadows are not drawn again.
+      assert.equal(see(pose), false, id)
+      // On the way, a few degrees more are not worth choosing again for; at rest they are looked at.
+      if (id === 'tgh') assert.equal(see({ ...pose, turn: pose.turn + 0.05 }, false), false)
+      const now = drawn()
+      assert.equal(now.near + now.far + now.dot, trees.length, id)
+      // Every tree in the plain form came to 2.2 million, and a frame of the replay took twice as long.
+      assert.ok(now.triangles < 1.1e6, `${id}: ${Math.round(now.triangles)}`)
+      return now
+    })
+    // From high over the bay they are all single masses; over a seawall the nearest have their leaves.
+    assert.equal(forms[0].dot, trees.length)
+    assert.ok(forms[4].near > 0 && forms[4].far > 0 && forms[4].dot > 0)
   }
 })

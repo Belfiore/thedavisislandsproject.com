@@ -8,7 +8,7 @@ import { readFileSync } from 'node:fs'
 import * as T from 'three'
 import { local, type AtlasData } from '../src/atlas/geo'
 import { dispose, earth, geometry, undergrowth } from '../src/atlas/geometry'
-import { chance, crown, flora, framed, placing, planting, shades, type Grounds, type Plant, type XY } from '../src/atlas/flora'
+import { chance, crown, extent, flora, framed, grove, placing, planting, shades, type Grounds, type Plant, type XY } from '../src/atlas/flora'
 import { afloat, craft, fixed, fuelDock, harbour, hoistQuay, lengths, marina, moorings, rampPiers, spines, trailerPark } from '../src/atlas/marina'
 import { shoreField, waterLevel } from '../src/atlas/water'
 import type { Face, Model } from '../src/atlas/street/parts'
@@ -19,6 +19,7 @@ import { planted } from '../src/atlas/street/props'
 import { promenade } from '../src/atlas/street/promenade'
 import { present } from '../src/content/village'
 import { islandBuildings } from '../src/content/island'
+import { islandTrees } from '../src/content/trees'
 import { above } from '../src/atlas/street/roof'
 import { street } from '../src/atlas/street/route'
 import { villaDeLeon } from '../src/atlas/street/villa-de-leon'
@@ -405,6 +406,35 @@ test('in a close view only the trees in the frame are detailed, and from the str
   }
   assert.equal(over(), plants.length + 2)
   assert.equal(over(0.0032), plants.length)
+})
+
+test('where no tree is detailed (a middle zoom, night, a slow machine) only those in the frame are drawn, each once, and small ones as masses', () => {
+  const plants = grove(islandTrees)
+  const trees = plants.filter((p) => p.kind !== 'shrub' && p.kind !== 'hedge')
+  const green = flora(plants)
+  const middle = { x: -260, z: 330 }
+  const drawn = (form: string) => (green.group.children as T.InstancedMesh[]).filter((m) => m.count && m.userData.form === form && m.name !== 'shrub' && m.name !== 'hedge').reduce((n, m) => n + m.count, 0)
+  const cost = () => (green.group.children as T.InstancedMesh[]).reduce((n, m) => n + (m.count ? (Math.min(m.geometry.index?.count ?? Infinity, m.geometry.drawRange.count) / 3) * m.count : 0), 0)
+  // A phone at zoom 5, where most landmarks open: 844 by 390 pixels at 1.65 to one.
+  const frame = { across: 111, deep: 373, bearing: 40, tilt: 50, sharp: 2.9, fall: [1, 1] as [number, number] }
+  const span = Math.hypot(frame.across, frame.deep)
+  green.detail(false, new T.Vector3(middle.x, 0, middle.z), span, true)
+  const round = cost()
+  assert.ok(green.detail(false, new T.Vector3(middle.x, 0, middle.z), span, true, frame))
+  const inside = trees.filter((p) => framed(frame, p.x - middle.x, p.z - middle.z, 0))
+  assert.ok(inside.length > 300)
+  // Every tree in the frame is there, with some room round it to pan, and no more than that.
+  const all = drawn('far') + drawn('dot')
+  assert.ok(all >= inside.length && all < inside.length * 2, `${all} trees for ${inside.length} in the frame`)
+  assert.equal(drawn('near'), 0)
+  // 14 pixels at 2.9 to the metre: crowns under 4.8 m are masses, and wider ones, which would look like boulders, are not.
+  const small = (p: Plant) => extent(p).radius * 2 * frame.sharp < 14
+  assert.ok(drawn('dot') >= inside.filter(small).length && drawn('far') >= inside.filter((p) => !small(p)).length)
+  // It was twice as slow to draw as after phase 2 when a whole circle of them was drawn with every leaf.
+  assert.ok(cost() < round * 0.35, `${Math.round(cost())} of ${Math.round(round)}`)
+  // A small pan changes nothing, and a turn does.
+  assert.equal(green.detail(false, new T.Vector3(middle.x + 8, 0, middle.z), span, true, frame), false)
+  assert.ok(green.detail(false, new T.Vector3(middle.x + 8, 0, middle.z), span, true, { ...frame, bearing: 60 }))
 })
 
 test('greenery is instanced: one mesh a kind and level of detail, detailed only near the view', () => {

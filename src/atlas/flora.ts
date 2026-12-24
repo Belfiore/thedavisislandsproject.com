@@ -1009,6 +1009,15 @@ export type Frame = {
   /** How far a shadow runs, in metres east and south for every metre of height. */
   fall?: [east: number, south: number]
 }
+/**
+ * An eye in the air, which sees to the horizon: where it is, in scene metres, how many pixels a metre takes at one metre
+ * from it, and whether it is `still` or on its way somewhere.
+ */
+export type Air = { eye: T.Vector3; sharp: number; still?: boolean }
+/** From the air, a tree narrower than this many pixels is one mass, and a shrub narrower than the second is left out: what `farOff` and `shrubsOff` come to on the map. */
+const [massFrom, shrubFrom] = [10, 3]
+/** On the map, a tree narrower than this many pixels is one mass where none are detailed. A wider mass looks like a boulder. */
+const boulder = 14
 /** The share of a crown's cards of leaves worth drawing at so many pixels to the metre: where a crown is forty pixels wide, a third of them cover it. */
 export const leafShare = (sharp = Infinity) => Math.min(1, Math.max(0.27, sharp / 23))
 /**
@@ -1696,7 +1705,7 @@ function inFlower(p: Plant, tint: T.Color) {
  */
 function clumped() {
   const material = new T.MeshLambertMaterial({ vertexColors: true, side: T.FrontSide })
-  material.onBeforeCompile = (shader) => {
+  return keeping(material, (shader) => {
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', '#include <common>\n' + lightPars + 'varying vec3 vBough;\nvarying float vEdge;')
       .replace('#include <normal_vertex>', '#include <normal_vertex>' + lit)
@@ -1736,9 +1745,7 @@ if (vEdge < 0.42 * boughSmall) discard;
 diffuseColor.rgb *= 0.42 + 0.72 * boughBig + 0.5 * boughSmall;
 diffuseColor.g *= 1.0 + 0.06 * (boughBig - 0.5);`,
       )
-  }
-  material.customProgramCacheKey = () => 'atlas-boughs'
-  return material
+  }, 'atlas-boughs')
 }
 
 /**
@@ -1766,6 +1773,8 @@ export function flora(plants: Plant[], ground = 0.5, least = 0) {
   let share = 1
   /** The same for a plain shrub, which on most maps is a few pixels wide. */
   let shrubShare = 1
+  /** And for a plain crown where no crown is detailed: a few cards round the hearts, which already fill it, are the same picture. After dark fewer still tell. */
+  let plainShare = 1
   const trims: (() => void)[] = []
   const counts: Partial<Record<Kind, number>> = {}
   const sorted = new Map<string, Plant[]>()
@@ -1796,7 +1805,7 @@ export function flora(plants: Plant[], ground = 0.5, least = 0) {
         const cards = (geometry.index!.count - solid) / 6
         // A shrub four or five pixels wide is its leaves: a handful of them hide all there is behind.
         const from = small && shrubShare < 0.5 ? solid : 0
-        geometry.setDrawRange(from, solid - from + Math.round(cards * (small ? shrubShare : few ? (kind === 'hedge' ? Math.max(0.5, shrubShare) : 1) : share)) * 6)
+        geometry.setDrawRange(from, solid - from + Math.round(cards * (small ? shrubShare : few ? (kind === 'hedge' ? Math.max(0.5, shrubShare) : plainShare) : share)) * 6)
       }
       untrimmed = trim
       trims.push(trim)
@@ -1918,6 +1927,64 @@ export function flora(plants: Plant[], ground = 0.5, least = 0) {
       a.needsUpdate = true
     }
   }
+  /** The form each plant had when an eye in the air was last given its view, set by set, and what that view was. */
+  let aired: { forms: Uint8Array[]; eye: T.Vector3; on: boolean; sharp: number } | undefined
+  /** What the choice of a form goes by, worked out once: where each plant stands, how wide it is, and the least width in pixels for its leaves and for its plain form. */
+  let gauges: { x: Float32Array; z: Float32Array; wide: Float32Array; leaves: Float32Array; plain: Float32Array; below: Uint8Array }[] | undefined
+  const [none, near, far, mass] = [0, 1, 2, 3]
+  const gauge = (set: Set) => {
+    const of = <A,>(make: (p: Plant) => number, into: { from: (all: Plant[], make: (p: Plant) => number) => A }) => into.from(set.of, make)
+    const plainly = (p: Plant) => !!set.far && measured(p)
+    return {
+      x: of((p) => p.x, Float32Array),
+      z: of((p) => p.z, Float32Array),
+      wide: of(breadth, Float32Array),
+      leaves: of((p) => (!set.near ? Infinity : plainly(p) ? fineFrom(p) : shrubFrom), Float32Array),
+      plain: of((p) => (!plainly(p) ? Infinity : p.kind === 'hedge' ? 0 : p.kind === 'shrub' ? shrubFrom : massFrom), Float32Array),
+      below: of((p) => (set.kind === 'shrub' || set.kind === 'hedge' ? none : mass), Uint8Array),
+    }
+  }
+  /** Gives every plant the form that its width on the screen is worth to an eye in the air. Returns true when any changed hands. */
+  function aloft(on: boolean, centre: T.Vector3, wanted: number, { eye, sharp, still = true }: Air) {
+    const off = Math.hypot(eye.x - centre.x, eye.y, eye.z - centre.z)
+    // On the way a plant may be a little larger than it was judged to be. Where the eye comes to rest they are judged again.
+    if (aired && aired.on === on && Math.abs(sharp / aired.sharp - 1) < 0.08 && aired.eye.distanceTo(eye) < (still ? 1 : Math.max(6, off * 0.15))) return false
+    gauges ??= sets.map(gauge)
+    let same = !!aired
+    // What stands well behind the eye is one mass too: it is there for its shade, and for a turn of the view.
+    const [ax, az] = [centre.x - eye.x, centre.z - eye.z],
+      behind = -60 * Math.hypot(ax, az)
+    const forms = gauges.map(({ x, z, wide, leaves, plain, below }, k) => {
+      const now = new Uint8Array(x.length),
+        was = aired?.forms[k]
+      for (let i = 0; i < now.length; i++) {
+        const [dx, dz, cx, cz] = [x[i] - eye.x, z[i] - eye.z, x[i] - centre.x, z[i] - centre.z]
+        const pixels = (wide[i] * sharp) / Math.max(4, Math.sqrt(dx * dx + eye.y * eye.y + dz * dz))
+        now[i] = on && pixels >= leaves[i] && cx * cx + cz * cz < wanted * wanted ? near : pixels >= plain[i] && dx * ax + dz * az >= behind ? far : plain[i] === Infinity ? none : below[i]
+        if (same && was![i] !== now[i]) same = false
+      }
+      return now
+    })
+    aired = { forms, eye: eye.clone(), on, sharp }
+    if (same) return false
+    // The next view of another sort is worked out afresh.
+    state = ''
+    held = undefined
+    // As many leaves as a crown well in front of the middle of the view needs, so that a turn of the view changes none.
+    share = leafShare(sharp / (off * 0.4))
+    shrubShare = plainShare = 1
+    for (const trim of trims) trim()
+    const massed = new Set<Plant>()
+    sets.forEach((set, k) => {
+      if (set.dot) set.dot.castShadow = true
+      if (set.kind === 'shrub') for (const m of [set.near, set.far]) if (m) m.castShadow = true
+      fill(set.near, set, (i) => forms[k][i] === near)
+      fill(set.far, set, (i) => forms[k][i] === far)
+      set.of.forEach((p, i) => forms[k][i] === mass && massed.add(p))
+    })
+    for (const show of masses) show((p) => massed.has(p))
+    return true
+  }
   return {
     group,
     /** How many plants of each kind there are. */
@@ -1926,13 +1993,16 @@ export function flora(plants: Plant[], ground = 0.5, least = 0) {
      * Draws the plants within `radius` metres of `centre` in detail when `on`, and the rest
      * plainly. With `only`, plants well outside that view are not drawn at all, which is right for
      * the map, whose camera sees no farther than its frame, and wrong for an eye at street level:
-     * 'street' gives it the far ones as single masses. With `frame`, detail stops at the edges of the view.
+     * 'street' gives it the far ones as single masses. An eye in the air (`Air`) gives each plant the form its width on
+     * the screen is worth, as far as the horizon. With `frame`, detail stops at the edges of the view.
      * Returns true when plants changed hands, so the caller can redraw its shadows.
      */
-    detail(on: boolean, centre: T.Vector3, radius: number, only: boolean | 'street' = false, frame?: Frame) {
+    detail(on: boolean, centre: T.Vector3, radius: number, only: boolean | 'street' | Air = false, frame?: Frame) {
       // The first picture is not kept waiting for the leaves, and the next has them.
       const leaved = (on || asked) && leavesReady()
       asked = true
+      if (typeof only === 'object') return aloft(on, centre, Math.min(900, radius * 1.15 + 40), only) || leaved
+      aired = undefined
       // Detailed plants reach a little past the view, and no farther than a detailed plant can be told from a plain one.
       const wanted = on ? Math.min(900, radius * 1.15 + 40) : 0
       // What stands outside the view still throws its shade into it, so the drawn ground is wider than the view.
@@ -1941,22 +2011,32 @@ export function flora(plants: Plant[], ground = 0.5, least = 0) {
       const moved = last.distanceTo(centre)
       const fits = needed === Infinity ? drawn === Infinity : needed + moved <= drawn && drawn < needed * 2.4 + 200
       const turned = !!frame && !!held && turnedFrom(frame, held)
-      if (next === state && fits && (!on || (!turned && !frame === !held && moved < (frame || only === 'street' ? 14 : wanted * 0.12) && Math.abs(wanted - reach) < reach * (frame ? 0.05 : 0.15)))) return leaved
-      held = on ? frame : undefined
+      // A view told by its frame is chosen for that frame, with room to pan before it is chosen again. From afar there is nothing to choose.
+      const fitted = next === 'dot' ? undefined : frame
+      const step = fitted && !on ? Math.max(14, radius * 0.06) : 14
+      const by = moved < (frame || only === 'street' ? step : wanted * 0.12) && Math.abs(radius - reach) < reach * (frame ? 0.05 : 0.15)
+      if (next === state && fits && (!on && !fitted ? true : !turned && !fitted === !held && by)) return leaved
+      held = fitted
       share = leafShare(frame?.sharp)
       shrubShare = Math.min(1, Math.max(0.2, (frame?.sharp ?? Infinity) / 24))
+      plainShare = on || only !== true ? 1 : Math.min(1, Math.max(0.4, (frame?.sharp ?? Infinity) / 6.5)) * (leavesNight.value < 0.45 ? 1 : 0.6)
       for (const trim of trims) trim()
       state = next
       last.copy(centre)
-      reach = wanted
+      reach = radius
       drawn = only === true ? needed * 1.35 + 60 : Infinity
       // An eye on the street has the whole island before it, most of it behind the first houses.
       const street = only === 'street'
+      const room = Math.max(24, step + 10)
+      const inFrame = (f: Frame, p: Plant) => framed(f, p.x - centre.x, p.z - centre.z, room)
+      const castsIn = (f: Frame, p: Plant) => shades(f, p.x - centre.x, p.z - centre.z, extent(p).height, room)
+      /** Where no plant is detailed (a wider view, night, a slow machine), a tree too narrow on the screen for its plain form to tell is one mass. */
+      const massed = (p: Plant) => !on && !!fitted && !street && p.kind !== 'shrub' && p.kind !== 'hedge' && breadth(p) * (fitted.sharp ?? Infinity) < boulder
       for (const set of sets) {
         const away = (i: number) => Math.hypot(set.of[i].x - centre.x, set.of[i].z - centre.z)
         // In a close view a plain plant is drawn where the frame reaches, and one whose shade falls into it from outside is there for its shadow alone.
-        const seen = (i: number) => (on && frame ? framed(frame, set.of[i].x - centre.x, set.of[i].z - centre.z) : drawn === Infinity || away(i) < drawn)
-        const kept = (i: number) => seen(i) || (!!frame && on && away(i) < wanted + 90 && shades(frame, set.of[i].x - centre.x, set.of[i].z - centre.z, extent(set.of[i]).height))
+        const seen = (i: number) => (fitted ? inFrame(fitted, set.of[i]) : drawn === Infinity || away(i) < drawn)
+        const kept = (i: number) => seen(i) || (!!fitted && castsIn(fitted, set.of[i]))
         const worth = (i: number) => {
           const sharp = street ? eyeful / Math.max(4, away(i)) : (frame?.sharp ?? Infinity)
           return !measured(set.of[i]) || !set.far || breadth(set.of[i]) * sharp >= fineFrom(set.of[i])
@@ -1967,10 +2047,11 @@ export function flora(plants: Plant[], ground = 0.5, least = 0) {
         // On the street the shadow map lies close about the eye.
         const about = street ? (i: number) => away(i) < shadeOff : undefined
         if (set.dot) set.dot.castShadow = !street
-        fill(set.near, set, close, { depth: frame && ((i) => set.of[i].x * Math.sin(turn) - set.of[i].z * Math.cos(turn)), cast: about })
-        fill(set.far, set, (i) => next !== 'dot' && !(next === 'trees' && set.kind === 'shrub') && measured(set.of[i]) && kept(i) && !close(i) && !(street && away(i) > massOff), { seen, cast: about })
+        const depth = frame && ((i: number) => set.of[i].x * Math.sin(turn) - set.of[i].z * Math.cos(turn))
+        fill(set.near, set, close, { depth, cast: about })
+        fill(set.far, set, (i) => next !== 'dot' && !(next === 'trees' && set.kind === 'shrub') && measured(set.of[i]) && !massed(set.of[i]) && kept(i) && !close(i) && !(street && away(i) > massOff), { depth: fitted ? (i) => (seen(i) ? 0 : 1e6) + depth!(i) : undefined, seen, cast: about })
       }
-      for (const show of masses) show(next === 'dot' ? (least ? (p) => extent(p).radius * 2 >= least * radius : 'all') : street ? (p) => Math.hypot(p.x - centre.x, p.z - centre.z) > Math.max(massOff, wanted) && Math.hypot(p.x - centre.x, p.z - centre.z) < lostOff : 'none')
+      for (const show of masses) show(next === 'dot' ? (least ? (p) => extent(p).radius * 2 >= least * radius : 'all') : street ? (p) => Math.hypot(p.x - centre.x, p.z - centre.z) > Math.max(massOff, wanted) && Math.hypot(p.x - centre.x, p.z - centre.z) < lostOff : fitted ? (p) => massed(p) && (inFrame(fitted, p) || castsIn(fitted, p)) : 'none')
       return true
     },
     /**
