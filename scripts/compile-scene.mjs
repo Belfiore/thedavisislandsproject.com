@@ -408,6 +408,21 @@ if (grown) {
   // Those a photograph shows to be something else, each with its reason. The file has rows of other kinds too.
   const misread = new Set((hand?.misread ?? []).map((row) => row.id))
   const seen = new Map((hand?.plants ?? []).map((row) => (assert.ok(row.why && row.source && levels.includes(row.confidence), `${row.id}: no provenance`), [row.id, { ...(row.kind ? { kind: row.kind } : {}), ...(row.tone ? { tone: row.tone } : {}) }])))
+  // No trunk stands on a bridge. Where the lidar's lowest returns of a crown that hangs over one are taken for its foot, the
+  // tree is stood beside the bridge and leans in over it.
+  const spans = (read('bridges-2026.json')?.bridges ?? []).flatMap((b) => b.stations.slice(1).map((q, i) => [b.stations[i].left, q.left, q.right, b.stations[i].right].map(metres)))
+  const beyond = (p) => {
+    const over = spans.filter((ring) => inside(p, ring))
+    if (!over.length) return p
+    const ways = over.flatMap(([a, b, c, d]) => [[a, b, d], [d, c, a]]).map(([a, b, far]) => {
+      const [e, s] = [b[0] - a[0], b[1] - a[1]], len = Math.hypot(e, s) || 1
+      const out = Math.sign((far[0] - a[0]) * -s + (far[1] - a[1]) * e) * -1
+      const off = ((p[0] - a[0]) * -s + (p[1] - a[1]) * e) / len
+      const go = out * 0.8 - off
+      return { go: Math.abs(go), to: [p[0] + (-s / len) * go, p[1] + (e / len) * go] }
+    })
+    return ways.sort((a, b) => a.go - b.go).map((w) => w.to).find((to) => !spans.some((ring) => inside(to, ring))) ?? p
+  }
   for (const found of [...grown.trees, ...(hand?.grown ?? [])]) {
     const t = { ...found, ...seen.get(found.id) }
     if (roofed.has(t.id) || misread.has(t.id)) continue
@@ -415,7 +430,8 @@ if (grown) {
     const at = metres(lonLat(t.at, t.id))
     if (!land.some((ring) => inside(at, ring) || beside(at, ring, 6))) continue
     // How far the foot of a leaning tree stands from the middle of its crown, where the lidar shows the trunk.
-    const foot = t.trunk ? metres(lonLat(t.trunk, t.id)).map((n, k) => Math.round((n - at[k]) * 10)) : []
+    const stood = t.trunk ? metres(lonLat(t.trunk, t.id)) : at
+    const foot = beyond(stood).map((n, k) => Math.round((n - at[k]) * 10))
     plants.push([...at, t.height, t.radius, t.base ?? 0].map((n) => Math.round(n * 10)).concat(place(species, t.kind), t.tone ? place(greens, green(t.tone)) : -1, foot.some(Boolean) ? foot : []))
   }
 }

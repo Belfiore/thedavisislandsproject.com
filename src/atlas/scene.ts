@@ -23,7 +23,9 @@ import { waterLife, type FarWater } from './life/waterways'
 import { airLife } from './life/airways'
 import { shipLife } from './life/shipping'
 import { boatExits, portScene, type Port, type PortData } from './port'
-import { farShore, farTop, type FarShore } from './far-shore'
+import { farRings, farShore, farTop, type FarShore } from './far-shore'
+import { bridgeMesh } from './bridges'
+import { bayshoreMesh } from './bayshore'
 import { helipads } from './street/surround'
 import { governor, levels, paceFor, startLevel } from './quality'
 import { covers, extentFor, margin, type Cast } from './shadow-frame'
@@ -57,6 +59,7 @@ import { surveyed } from '@/content/streetscape'
 import type { IslandBuilding } from '@/content/island'
 import type { Grounds, Lamps } from '@/content/grounds'
 import type { Grove } from '@/content/scene'
+import type { Bridges } from '@/content/bridges'
 import { bridgesAt, landAt } from '@/content/island-state'
 
 /** The middle of the Village's two blocks of East Davis Boulevard, where the Village view centres. */
@@ -177,7 +180,7 @@ export function start(
   const scene = new T.Scene()
   const shoreline = data.land.map((ring) => ring.map(local) as XY[])
   const water = baySurface(shoreline, sunward)
-  const { terrain, town, ground, greens, ways, poolOverview, streetOverview } = geometry(data)
+  const { terrain, town, ground, greens, ways, crossings, poolOverview, streetOverview } = geometry(data)
   // The waterfront, today only: the mapped piers, and docks and boats for atmosphere.
   const docks = water.shore ? marina(data, water.shore) : undefined
   if (docks) town.add(docks.group)
@@ -209,6 +212,7 @@ export function start(
   let lines: ReturnType<typeof poles> | undefined
   let shownLamps: Lamps[] = []
   let lanterns: ReturnType<typeof lampGlow> | undefined
+  let beacons: ReturnType<typeof lampGlow> | undefined
   let measured: ((way: number) => IslandBuilding[]) | undefined
   let figures: ReturnType<typeof figureMesh> | undefined
   let shade: ReturnType<typeof occlusion> | undefined
@@ -254,6 +258,8 @@ export function start(
   }
   const walker = streetCamera(canvas, request, stride)
   const mid = new T.Vector3(...world(173, 0))
+  /** The middle of the water that the bridges to Bayshore cross. */
+  const overBay = { x: -420, z: -1780 }
   // The land of an earlier year, from dated maps, in place of today's ground.
   const past = geography ? eras(geography) : undefined
   if (past) scene.add(past.group)
@@ -420,6 +426,8 @@ export function start(
   // and no timer of its own: it is stood for each frame the one loop draws, and it keeps the loop
   // drawing through the water's own timer below, under the water's own rules.
   let life: IslandLife | undefined,
+    // The same, while its routes are being worked out.
+    waiting: IslandLife | undefined,
     lively = true,
     stirring = false,
     nearby = false,
@@ -432,6 +440,11 @@ export function start(
   // Life waits for the answer, found or not, so that the boats are laid out once, round what is there.
   let beyond: Port | undefined,
     far: FarShore | undefined,
+    // The measured bridges, and Bayshore where they land, with its trees.
+    spans: Bridges | undefined,
+    decksOver: ReturnType<typeof bridgeMesh> | undefined,
+    landing: ReturnType<typeof bayshoreMesh> | undefined,
+    avenue: ReturnType<typeof flora> | undefined,
     answered = false
   const lifeWanted = () => lively && timed && answered && town.visible && !!view && !view.walk
   function enliven() {
@@ -445,7 +458,10 @@ export function start(
       const xs = shoreline.flatMap((ring) => ring.map((p) => p[0])),
         zs = shoreline.flatMap((ring) => ring.map((p) => p[1]))
       const around = 1150
-      const field = shoreField(beyond.shores.flatMap((s) => s.rings), undefined, {
+      // With the landing, its own shore in place of the chart's, which draws a tongue of land under the north bridge.
+      const flat = (ring: number[]) => Array.from({ length: ring.length / 2 }, (_, i): [number, number] => [ring[i * 2], ring[i * 2 + 1]])
+      const coasts = spans?.landing ? [...farRings(beyond, spans.landing).flat(), ...spans.landing.region.map(flat)] : beyond.shores.flatMap((s) => s.rings)
+      const field = shoreField(coasts, undefined, {
         west: Math.min(...xs) - around,
         north: Math.min(...zs) - around,
         east: Math.max(...xs) + around,
@@ -456,13 +472,27 @@ export function start(
     // A shadow from the air falls on the land where there is land under it, and on the water where there is not.
     const ground = (x: number, z: number) =>
       shore && shore.toLand(x, z) > 0 ? (farWater && farWater.field.toLand(x, z) <= 0 ? farTop + 0.05 : waterLevel + 0.05) : 0.72
-    life = islandLife(data, undefined, [
-      ...(shore && docks ? [waterLife(shoreline, shore, docks.plan, farWater)] : []),
-      airLife(data, ground, () => roofPads),
-      ...(beyond ? [shipLife(beyond)] : []),
-    ])
-    town.add(life.group)
-    request()
+    const made = islandLife(
+      data,
+      undefined,
+      [...(shore && docks ? [waterLife(shoreline, shore, docks.plan, farWater, spans)] : []), airLife(data, ground, () => roofPads), ...(beyond ? [shipLife(beyond)] : [])],
+      spans,
+    )
+    // Who is about is worked out a stream at a time while nothing else is wanted, for the first picture asks for hundreds of routes at once.
+    const ready = () => {
+      making = 0
+      if (!lifeWanted()) {
+        waiting = undefined
+        return made.dispose()
+      }
+      if (made.warm(hours.time())) return void (making = idle(ready))
+      life = made
+      waiting = undefined
+      town.add(life.group)
+      request()
+    }
+    waiting = made
+    ready()
   }
   illuminate(fixedSun)
   const watcher = new IntersectionObserver(([entry]) => {
@@ -710,7 +740,20 @@ export function start(
     if (piles) piles.visible = !!walk || camera.zoom >= 2.5
     if (deck) deck.whole.visible = !(deck.near.visible = !!walk || camera.zoom >= 5)
     if (moored?.(about, eye)) fresh = true
-    for (const green of town.visible ? [greenery, trees] : []) if (green?.detail(fine, walk ? walker.camera.position : target, walk ? 240 : span, walk ? 'street' : true, planted)) fresh = true
+    // The bridges and Bayshore. Their close detail is made when a view first comes near them, a piece or two a picture.
+    for (const part of town.visible ? [decksOver, landing] : []) {
+      if (!part) continue
+      // The canal bridges are two kilometers from the bay, so the bridges say for themselves what is near.
+      const nearby = part === decksOver ? decksOver.reaches(eye, walk ? 300 : span + 500) : !walk && Math.hypot(target.x - overBay.x, target.z - overBay.z) < span + 500
+      if (seenPlain && (walk || camera.zoom >= 3) && nearby) {
+        const from = performance.now()
+        let more = part.prepare()
+        while (more && performance.now() - from < Math.max(8, cost / 4)) more = part.prepare()
+        if (more) request()
+      }
+      if (part.detail(frame, eye)) fresh = true
+    }
+    for (const green of town.visible ? [greenery, trees, avenue] : []) if (green?.detail(fine, walk ? walker.camera.position : target, walk ? 240 : span, walk ? 'street' : true, planted)) fresh = true
     // The water is not drawn at all where none can be seen.
     water.mesh.visible = wet()
     const close = view.village
@@ -736,6 +779,13 @@ export function start(
     if (lanterns) {
       lanterns.mesh.visible = beyond
       if (beyond) lanterns.glow(light.map.lamps)
+    }
+    // The lamps of the bridges and of Bayshore.
+    const crossed = town.visible && !walk && !!decksOver && light.map.lamps > 0.01
+    if (crossed && !beacons) scene.add((beacons = lampGlow([...decksOver!.lamps, ...(landing?.lamps ?? [])])).mesh)
+    if (beacons) {
+      beacons.mesh.visible = crossed
+      if (crossed) beacons.glow(light.map.lamps)
     }
     if (lamps) {
       lamps.mesh.visible = glowing
@@ -798,7 +848,7 @@ export function start(
     // The shadow map is drawn again when the view or the sun has moved, and not at all once the sun is down.
     renderer.shadowMap.needsUpdate = fresh && by.casts
     // A map drawn wide for a move holds the shadows of the ground beside the view as well.
-    if (fresh) castInto(frame && gliding ? { ...frame, across: frame.across * margin, deep: frame.deep * margin } : frame, target, [...(isle?.patches ?? []), ...(yard?.casting ?? []), ...(deck ? [deck.near] : [])])
+    if (fresh) castInto(frame && gliding ? { ...frame, across: frame.across * margin, deep: frame.deep * margin } : frame, target, [...(isle?.patches ?? []), ...(yard?.casting ?? []), ...(decksOver?.patches ?? []), ...(landing?.patches ?? []), ...(deck ? [deck.near] : [])])
     fresh = false
     // On the street, on a screen wide enough to carry it, corners and recesses are shaded,
     // at the level that draws them.
@@ -1473,18 +1523,27 @@ export function start(
     request()
   }
   /**
-   * The port beyond the island, once fetched: Harbour Island and the mainland and port shores,
-   * and the ships that come and go in the channel between them. Today's, and added to what an
-   * earlier year hides. Called without it when it could not be had: life then goes on as it did
-   * before the port was drawn.
+   * What lies beyond the island, once fetched: Harbour Island and the mainland and port shores, the
+   * ships that come and go in the channel between them, and the bridges with Bayshore Boulevard where
+   * they land. Today's, and added to what an earlier year hides. Called without a part that could not
+   * be had: life then goes on without it, and without the bridges the map's own flat lines stand for them.
    */
-  function port(found?: PortData) {
+  function port(found?: PortData, across?: Bridges) {
     if (answered) return
     answered = true
     if (found) {
       beyond = portScene(found)
-      far = farShore(beyond)
+      far = farShore(beyond, across?.landing)
       town.add(far.group)
+    }
+    if (across) {
+      spans = across
+      decksOver = bridgeMesh(across)
+      landing = bayshoreMesh(across)
+      avenue = flora(landing.trees, 0.5, 0.0032)
+      avenue.group.name = 'Bayshore trees'
+      town.add(decksOver.group, landing.group, avenue.group)
+      crossings.visible = false
     }
     request()
   }
@@ -1650,8 +1709,13 @@ export function start(
       around.dispose()
       docks?.dispose()
       life?.dispose()
+      waiting?.dispose()
       if (swimmer) disposeSwim(swimmer)
       far?.dispose()
+      decksOver?.dispose()
+      landing?.dispose()
+      avenue?.dispose()
+      beacons?.dispose()
       if (making) settle(making)
       lamps?.dispose()
       sun.shadow.dispose()

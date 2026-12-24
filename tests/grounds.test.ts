@@ -267,13 +267,28 @@ test('a traced bed lies on no paving, pool, street, walk or house, and its shrub
   for (let i = 0; i < strips.length; i += 8) assert.ok(!within(strips.slice(i, i + 8)), 'a default bed where the beds were traced')
 })
 
+// Bayshore has ground of its own height since phase 4 (landing-2026.json, bayshore.ts). What the survey of the island's streets
+// read there is left out of this file, or it would be drawn twice.
+const landing = (file('landing').region as [number, number][][]).map((r) => flat(r))
+const across = (x: number, z: number) => landing.some((r) => holds(r, x, z))
+test('nothing flat lies on the far side of the water, where the ground has its own height', () => {
+  for (const { r } of grounds.roads) assert.ok(!across(...middleOf(r)), `a street at ${middleOf(r)}`)
+  for (const { r } of [...grounds.docks!, ...grounds.paving, ...(grounds.arrows ?? [])]) assert.ok(!across(...middleOf(r)), `a piece at ${middleOf(r)}`)
+  let strokes = 0
+  for (const { p } of grounds.marks) for (let i = 0; i < p.length; i += 5) if (across((p[i] + p[i + 2] / 2) / 10, (p[i + 1] + p[i + 3] / 2) / 10)) strokes++
+  assert.equal(strokes, 0)
+  // And the island's own streets are all there, to the foot of each bridge.
+  assert.ok(grounds.roads.length > 380, `${grounds.roads.length} streets`)
+})
+
 test('what the streets show wrong by hand is left out and put right, and nothing else', () => {
   const streets = file('streets')
   const rings = (what: string) => byHand.cleared.filter((row) => row.of!.includes(what)).map((row) => flat(row.ring))
   const half = ([[a, b], [c, d]]: [number, number][]) => flat([[(a + c) / 2, (b + d) / 2]]) as [number, number]
   const wrong = streets.paint.rows.filter((row: { line: [number, number][] }) => rings('paint').some((r) => holds(r, ...half(row.line)))).length
   assert.ok(wrong > 15 && wrong < 40, `${wrong} strokes left out`)
-  assert.equal(grounds.marks.reduce((n, m) => n + m.p.length / 5, 0), streets.paint.rows.length - wrong + (laidOver('grounds') as { paint: unknown[] }).paint.length)
+  const beyond = streets.paint.rows.filter((row: { line: [number, number][] }) => across(...half(row.line))).length
+  assert.equal(grounds.marks.reduce((n, m) => n + m.p.length / 5, 0), streets.paint.rows.length - beyond - wrong + (laidOver('grounds') as { paint: unknown[] }).paint.length)
   for (const row of byHand.cleared) assert.ok(row.why, `${row.id} does not say why`)
   // A street whose tone was read again has it, and the side street is paler than the boulevard: by 8 or 9 of 255 in the
   // photograph. (This asked for 10 until December 2026, from a first and coarser reading.)
@@ -434,7 +449,8 @@ const inwardOf = (r: number[], by: number) => inward(Array.from({ length: r.leng
 
 test('an arrow on a lane is one whole shape the size of a real one, and lies on the street', () => {
   const arrows = grounds.arrows ?? []
-  assert.equal(arrows.length, file('streets').arrows.rows.length + ((laidOver('grounds') as { arrows?: unknown[] }).arrows?.length ?? 0))
+  const drawn = file('streets').arrows.rows.filter((row: { ring: [number, number][] }) => !across(...middleOf(flat(row.ring)))).length
+  assert.equal(arrows.length, drawn + ((laidOver('grounds') as { arrows?: unknown[] }).arrows?.length ?? 0))
   for (const { r, c } of arrows) {
     const [xs, zs] = [0, 1].map((k) => r.filter((_, i) => i % 2 === k))
     const long = Math.hypot(Math.max(...xs) - Math.min(...xs), Math.max(...zs) - Math.min(...zs)) / 10
@@ -456,7 +472,12 @@ test('what was read a second time or misread is left out: the row names it, says
   // The roofs over the slips are buildings of their own, so the boathouses the lidar read there are not drawn again.
   const roofs = (file('outbuildings').buildings as { over: string; footprint: { ring: [number, number][] } }[]).filter((b) => b.over === 'water').map((b) => flat(b.footprint.ring))
   assert.equal(grounds.docks!.filter((d) => d.k === 'boathouse' && roofs.some((r) => holds(r, ...middleOf(d.r)))).length, 0)
-  assert.ok(grounds.docks!.filter((d) => d.k === 'dock').length > 600, 'the docks themselves stay')
+  // 607 were read as docks. 11 of them are pieces of Bayshore's seawall, which has ground of its own.
+  // A place finished by hand may name one more as misread: the pier of the Mirasol is drawn with the house.
+  const named = new Set((laidOver('grounds') as { misread: Row[] }).misread.map((row) => row.id))
+  const later = (ground.docks as (Row & { kind: string })[]).filter((d) => d.kind === 'dock' && named.has(d.id) && !hand.misread.some((row) => row.id === d.id)).length
+  assert.ok(later <= 3, `${later} docks left out`)
+  assert.equal(grounds.docks!.filter((d) => d.k === 'dock').length, 596 - later, 'the docks themselves stay')
 })
 
 test('the bays of a parking deck lie on its roof, level across and falling with the ramp, and its cars stand between them', () => {

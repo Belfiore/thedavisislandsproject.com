@@ -133,35 +133,71 @@ export type Trip = {
 }
 
 /**
+ * A trip that is settled on but not yet worked out: its route is laid only when it could be in being.
+ * `within` is how far from its place's time it can begin or end at the most, in milliseconds.
+ */
+export type Later<T extends Trip> = { within: number; trip: () => T | undefined }
+const later = <T extends Trip>(one: T | Later<T>): one is Later<T> => 'within' in one
+
+/**
  * A timetable: one place every `every` milliseconds, each of which holds a trip or nothing.
  * `make(n)` says what place `n` holds; it must be a pure function of `n`. A trip may begin up to
- * `before` ahead of its place's time and end up to `after` behind it. What `make` returned is
+ * `before` ahead of its place's time and end up to `after` behind it. It may be given as a trip to be
+ * worked out later: when the time is set anew, only those that can be about by then are, and one that
+ * turns out to last longer than it said is not made. What `make` returned is
  * kept for the last few hundred places asked about, so a frame that follows another works
- * nothing out twice.
+ * nothing out twice. Most of the places in reach of a time hold nothing, or a trip that is over or
+ * is yet to come: the few that can be in being are listed once, and the list serves until a place
+ * comes into reach or goes out of it.
  */
-export function timetable<T extends Trip>(every: number, before: number, after: number, make: (n: number, at: number) => T | undefined) {
+export function timetable<T extends Trip>(every: number, before: number, after: number, make: (n: number, at: number) => T | Later<T> | undefined) {
   const room = 1024
   if ((before + after) / every > room - 2) throw new Error('A timetable looks farther than it remembers')
-  const kept: (T | undefined)[] = new Array(room).fill(undefined)
+  const kept: (T | Later<T> | undefined)[] = new Array(room).fill(undefined)
+  const worked = (n: number, one: T | Later<T> | undefined): T | undefined => {
+    if (!one || !later(one)) return one
+    const trip = one.trip()
+    return trip && trip.from >= n * every - one.within && trip.to <= n * every + one.within ? trip : undefined
+  }
   const which = new Float64Array(room).fill(NaN)
+  const live: T[] = [],
+    places: number[] = []
+  let from = NaN,
+    to = NaN
   return {
     every,
     /** Calls `visit` for every trip in being at a time. */
     each(sim: number, visit: (trip: T, n: number) => void) {
       const first = Math.ceil((sim - after) / every),
         last = Math.floor((sim + before) / every)
-      for (let n = first; n <= last; n++) {
-        const at = ((n % room) + room) % room
-        if (which[at] !== n) {
-          which[at] = n
-          kept[at] = make(n, n * every)
+      if (first !== from || last !== to) {
+        from = first
+        to = last
+        live.length = places.length = 0
+        // The times for which these stay the first place and the last, and a little over.
+        const soonest = Math.max((first - 1) * every + after, last * every - before) - 1,
+          latest = Math.min(first * every + after, (last + 1) * every - before) + 1
+        for (let n = first; n <= last; n++) {
+          const at = ((n % room) + room) % room
+          if (which[at] !== n) {
+            which[at] = n
+            kept[at] = make(n, n * every)
+          }
+          const one = kept[at]
+          if (one && later(one)) {
+            if (n * every + one.within <= soonest || n * every - one.within > latest) continue
+            kept[at] = worked(n, one)
+          }
+          const trip = kept[at] as T | undefined
+          if (!trip || trip.to <= soonest || trip.from > latest) continue
+          live.push(trip)
+          places.push(n)
         }
-        const trip = kept[at]
-        if (trip && sim >= trip.from && sim < trip.to) visit(trip, n)
       }
+      for (let i = 0; i < live.length; i++) if (sim >= live[i].from && sim < live[i].to) visit(live[i], places[i])
     },
     /** The trip a place holds, for tests. */
-    at: (n: number) => make(n, n * every),
+    at: (n: number) => worked(n, make(n, n * every)),
   }
 }
 

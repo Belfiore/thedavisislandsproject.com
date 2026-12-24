@@ -38,7 +38,8 @@ Source ids: `usgs-lidar-2025`, `county-aerial-2023`, `county-record-2026` (Prope
 | `streets-2026.json` | `streets.py` | The public streets: carriageways, curbs, sidewalks, paths, paint, arrows and stop signs |
 | `wires-2026.json` | `wires.py` | Street lamps, power poles and the lines between them |
 | `outbuildings-2026.json` | `outbuildings.py` | Roofs no outline has: boathouses, sheds, pavilions, canopies, new houses |
-| `bridges-2026.json` | `bridges.py` | Deck profiles, widths, rails, piers, and the Bayshore landing |
+| `bridges-2026.json` | `bridges.py` | Deck profiles, widths, rails, piers, and Bayshore Boulevard where the bridges land |
+| `landing-2026.json` | `landing.py` | The ground of the mainland behind Bayshore: its shore, height, lawns, streets, walks and car parks |
 
 ### roofs-2026.json
 
@@ -339,7 +340,42 @@ building is the same roof and must not be drawn again; one that overlaps none is
 
 ### bridges-2026.json
 
-The format agreed for phase 4. `scripts/scene/bridges.py` writes it. The file is not in Git yet and nothing reads it.
+Every way over water, and Bayshore Boulevard where the two bridges land. `scripts/scene/bridges.py` writes it from the
+2025 lidar, the County's aerial and the City's layers. Rows carry `source`, `date` and `confidence` like everywhere else,
+and a depth or a support that could not be seen says where its default comes from.
 
-`bridges`: `{"id": "bridge-north", "name", "ways": [osm ids], "oneway": "to-island|to-mainland", "stations": [{"at", "height_navd88", "left", "right"}], "kerb", "walks": [...], "rail": {...}, "lanes", "piers": [...], "clearance"}`.
-`bayshore`: carriageways, median, balustrade, walk and kerb lines with heights; `massing`: simple blocks behind it.
+A bridge is measured along its own line, in the direction it is driven: `s` is metres along it, and `offsets` are metres
+across it, negative to the left, in the order left edge, left kerb, right kerb, right edge.
+
+- `bridges`: seven. The south bridge (to the island) with its ramp from Bayshore and its ramp to the hospital, the north
+  bridge (to Bayshore) with its ramp, and the two over the canals. `kind` is `bridge` or `ramp`; a ramp `joins` a bridge.
+  - `stations`: every 2.5 m, `height_navd88` on the line and `gutters_navd88` beside the kerbs, so both the crown and the
+    fall across are there.
+  - `deck`: where the structure begins and ends, its depth, surface and color. `approaches`, `kerb`, `walks`, `rail`,
+    `lanes` with the painted lines, `joints`, `piers`, `abutments`, `supports`, `lamps`, `signs`, `cushions`.
+  - `clearance`: the height of the underside over mean high water (taken as 0.25 m NAVD88), beside the City code's figure.
+- `footways`: the footbridge over Bayshore, the walk under the north bridge and the hospital's covered walk.
+- `bayshore`: both carriageways with heights, kerbs, painted lines, crossings, the median with its paths and planting, the
+  mouths of the side streets, the walk by the water, the balustrade, benches and signals, lamps, trees, and `massing`:
+  plain blocks for the buildings behind, a few levels each, from the lidar.
+
+`node scripts/compile-bridges.mjs` lays it out in the scene's metres in `public/bridges.json` (types and `deckAt()` in
+`src/content/bridges.ts`). It also joins the roads and walks to the island's own (`roads`, `walks`, `gates`), names the
+streets they replace (`instead`), and marks where a small boat can pass (`passages`).
+
+### landing-2026.json
+
+The ground on which `bridges-2026.json` lands: the strip of the mainland from the bay to a few blocks behind Bayshore
+Boulevard, from the west ramp to Platt Street. `scripts/scene/landing.py` writes it after `bridges.py`, whose roads, walks and
+buildings it goes round. A ring closes by itself: its first point is not said again at its end.
+
+- `region`: the land that is drawn from this file. Its shore is the outer foot of the balustrade, or the bank. Its inland edge
+  stands for nothing on the ground: beyond it the plain far land begins.
+- `mainland`: the shore `replaces` of `data/port/port.json` without that land, and without the tongue of land the chart draws
+  over the water under the north bridge.
+- `ground`: a grid of 5 m cells from the lidar's bare ground. `navd88` in decimetres, row after row from the north-west;
+  `tones`, the lawn's color in the photograph.
+- `paved`: streets, drives, car parks, courts and walks, each with `surface`, `color` and `ring`. No two overlap, and none
+  overlaps a road, a walk or a building of `bridges-2026.json`. `interpreted` where trees or roofs hide most of it.
+- `paint`, `crossings`: white paint off the boulevard, read from the photograph.
+- `ledge`: the strip of concrete by the water below the balustrade. `cleared`: buildings of the older outlines that stand no more.

@@ -147,6 +147,20 @@ const footways = found.footways.map((f) => {
 const bay = found.bayshore
 for (const [name, rows] of Object.entries(bay)) rows.forEach((r) => name === 'carriageways' || known(r, `${name} ${r.id}`))
 const tall = (line, navd88) => line.flatMap((p, i) => { const [x, z] = at(p); return [x, up(Array.isArray(navd88) ? navd88[i] : navd88), z] })
+/** Leaves only high up over the middle of a street, with nothing under them: the arm and the wires of a signal, which the lidar can not tell from a small crown. */
+const streets = (landing?.paved ?? []).filter((p) => p.kind === 'street').map((p) => p.ring.map((q) => at(q)))
+function hangs(t) {
+  if (t.named || t.base < 0.45 * t.height) return false
+  const [x, z] = at(t.at)
+  return streets.some((ring) => {
+    let inside = false
+    ring.forEach(([ax, az], i) => {
+      const [bx, bz] = ring[(i + 1) % ring.length]
+      if (az > z !== bz > z && x < ((bx - ax) * (z - az)) / (bz - az) + ax) inside = !inside
+    })
+    return inside
+  })
+}
 const bayshore = {
   carriageways: bay.carriageways.map((c) => ({
     id: c.id,
@@ -177,8 +191,9 @@ const bayshore = {
   furniture: bay.furniture.map((f) => ({ kind: f.kind, bearing: f.bearing ?? null, ...(f.at ? { at: at(f.at) } : { line: flat(f.line) }), length: f.length ?? null, width: f.width ?? null })),
   signals: bay.signals.map((s) => ({ kind: s.kind, at: at(s.at), base: up(s.base_navd88), height: s.height, line: s.line ? flat(s.line) : null })),
   lamps: bay.lamps.map((l) => ({ id: l.id, at: at(l.at), base: up(l.base_navd88), height: l.height ?? 9, head: l.head ? at(l.head) : null, wood: /wood|WD/i.test(l.pole ?? ''), sure: l.confidence })),
-  massing: bay.massing.map((m) => ({ id: m.id, base: up(m.ground_navd88), color: m.color, blocks: m.blocks.map((b) => ({ ring: flat(b.ring), top: b.top })) })),
-  trees: bay.trees.map((t) => ({ at: at(t.at), base: up(t.ground_navd88), height: t.height, radius: t.radius, leaves: t.base, kind: t.kind })),
+  // A building the outlines still have and the lidar of 2025 finds bare ground under is gone.
+  massing: bay.massing.filter((m) => !landing?.cleared?.some((c) => c.id === m.id)).map((m) => ({ id: m.id, base: up(m.ground_navd88), color: m.color, blocks: m.blocks.map((b) => ({ ring: flat(b.ring), top: b.top, ...(b.color && b.color !== m.color ? { color: b.color } : {}) })) })),
+  trees: bay.trees.filter((t) => !hangs(t)).map((t) => ({ at: at(t.at), base: up(t.ground_navd88), height: t.height, radius: t.radius, leaves: t.base, kind: t.kind })),
 }
 assert.ok(!JSON.stringify(found).match(/owner|folio/i), 'No owner or folio belongs in the bridge file')
 
@@ -329,6 +344,10 @@ function shape(l) {
     mainland: l.mainland.map((r) => flat2(r)),
     ground: { west: x0, north: z0, size, across, down, y: l.ground.navd88.map((h) => (h == null ? null : up(h / 10))), tones: l.ground.tones },
     paved: l.paved.map((p) => ({ surface: p.surface, color: p.color, ring: flat(p.ring), ...(p.holes?.length ? { holes: p.holes.map((h) => flat(h)) } : {}) })),
+    ledges: (l.ledge ?? []).map((p) => ({ y: up(p.navd88), ring: flat(p.ring) })),
+    // White paint off the boulevard: the stalls of the parking court, and the crossings at the corner by the bridge.
+    paint: (l.paint ?? []).map((p) => (known(p, p.what), { kind: 'edge', color: 'white', width: p.width, double: null, dash: null, line: flat(p.line) })),
+    crossings: (l.crossings ?? []).map((p) => (known(p, p.what), { line: flat(p.line), width: p.width })),
   }
 }
 function flat2(ring) {

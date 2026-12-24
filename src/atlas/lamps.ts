@@ -14,7 +14,11 @@ import { survey, type SurveyLight } from '../content/streetscape'
 import { lanternHeight, placeOf } from './street/props'
 import { world, type V } from './street/route'
 
-export type Lamp = { id: string; form: SurveyLight['form']; head: V; pool: V; reach: number; /** Half the width of the glow round the lamp, in metres; a street lamp's by default. */ size?: number }
+/**
+ * `within` is for a lamp on a bridge, whose light falls no farther than the deck: the way across it, and how far each edge is
+ * from the lamp. `size` is half the width of the glow round a lamp in meters, where it is not a street lamp's.
+ */
+export type Lamp = { id: string; form: SurveyLight['form']; head: V; pool: V; reach: number; size?: number; within?: { across: [number, number]; from: number; to: number } }
 
 /** The forms of pole the survey shows carrying a lamp. */
 export const lit = new Set<SurveyLight['form']>(['lantern', 'cobra'])
@@ -77,17 +81,21 @@ export function lampGlow(lamps: Lamp[] = lampHeads()) {
     [1, 1],
     [-1, 1],
   ]
-  for (const lamp of lamps)
+  for (const lamp of lamps) {
+    const { across: [e, n], from, to } = lamp.within ?? { across: [0, 1], from: -lamp.reach, to: lamp.reach }
     for (const [at, size, kind] of [
       [lamp.pool, lamp.reach, 0],
       [lamp.head, lamp.size ?? 1.25, 1],
     ] as [V, number, number][])
       if (size)
-      for (const [x, y] of quad) {
-        positions.push(...at)
-        corners.push(x, y)
-        shapes.push(size, kind)
-      }
+        for (const [x, y] of quad) {
+          positions.push(...at)
+          // The pool's quad lies along the way of its road and is cut at the edges; the light itself is as round as ever.
+          const v = kind ? y : Math.max(from / size, Math.min(to / size, y))
+          corners.push(...(kind ? [x, y] : [x * n + v * e, v * n - x * e]))
+          shapes.push(size, kind)
+        }
+  }
   const geometry = new T.BufferGeometry()
   geometry.setAttribute('position', new T.Float32BufferAttribute(positions, 3))
   geometry.setAttribute('corner', new T.Float32BufferAttribute(corners, 2))
