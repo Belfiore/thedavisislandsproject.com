@@ -115,8 +115,10 @@ const administration: Draw = (model, id, tint) => {
     // The aerial has a dull blue along the front, in the shade of the eave: the awnings.
     cloth: '#4a6473',
     pole: '#8d9294',
-    ridge: sunlit('#825d50'),
-    brick: sunlit('#9a5f4a'),
+    // In the aerial the ridges are a soft line a little lighter than the tiles beside them.
+    ridge: shaded(tile, 0.1),
+    brick: '#8c5a4a',
+    pots: '#c3b3a2',
     canopy: sunlit('#77756e'),
     concrete: '#c4beb0',
     leaf: '#4e5a55',
@@ -126,7 +128,7 @@ const administration: Draw = (model, id, tint) => {
     unit: '#b7bab7',
     sail: '#3f5684',
   }
-  const finish = made({ [stucco]: 'stucco', [trim]: 'stucco', [shaded(stucco, -0.08)]: 'stucco', [p.band]: 'stucco', [tile]: 'barrel-tile', [p.ridge]: 'barrel-tile', [deck]: 'membrane', [p.canopy]: 'membrane', [p.concrete]: 'concrete', [p.unit]: 'metal', [p.iron]: 'metal', [p.pole]: 'metal', [p.timber]: 'wood', [p.brick]: 'brick' })
+  const finish = made({ [stucco]: 'stucco', [trim]: 'stucco', [shaded(stucco, -0.08)]: 'stucco', [p.band]: 'stucco', [tile]: 'barrel-tile', [p.ridge]: 'barrel-tile', [deck]: 'membrane', [p.canopy]: 'membrane', [p.concrete]: 'concrete', [p.unit]: 'metal', [p.iron]: 'metal', [p.pole]: 'metal', [p.timber]: 'wood' })
   const part = kit(model, 'Administration Building', id, (x, y, z) => [x, lawn + z, -y], finish)
   const seen = source('Roofs, walls, the stair, the awnings and the canopy as measured. The windows and doors under the awnings are not seen by anything held here and are estimated, as are the colors of the walls.')
   const old = source('The tower stands as measured. Its open arcade, the band under it and the arch of the stair are drawn from the photograph of 1926 (Hillsborough County Public Library 4286): nothing newer shows them.', '1926 and 2025')
@@ -188,7 +190,7 @@ const administration: Draw = (model, id, tint) => {
   // Its walls. The front has five windows, each under a rounded awning.
   const along: XY = [-0.679, 0.734]
   const frontFoot: XY = [-69.75, 1415.98]
-  const face = front(
+  front(
     w,
     stucco,
     frontFoot,
@@ -249,8 +251,11 @@ const administration: Draw = (model, id, tint) => {
   level(roofs, deck, [[-76.22, 1410.13], [-70.22, 1403.66], q1, q2, [-66.95, 1409.05], [-72.56, 1415.02], [-76.94, 1410.89]], 4.45)
   roofs.slab(stucco, [[-71.45, 1405.2], [-71.2, 1405], [-66.9, 1408.95], [-67.15, 1409.2]], 3.7, 4.95, trim)
   const tail: XY[] = [[-70.4, 1403.8], [-69.2, 1402], [-68.4, 1402.6], [-64.6, 1406.4], [-66.95, 1409.05]]
-  level(roofs, deck, [[-71.3, 1405.1], ...tail], 3.85)
-  parapet(roofs, tail.slice(1), 3.85, 4.4, trim, stucco, 0.22)
+  level(roofs, deck, [[-71.3, 1405.1], ...tail], 3.74)
+  // A thick white wall closes its far end, as wide as the wing, and a thinner one runs back along each side of it.
+  parapet(roofs, tail.slice(1, 4), 3.74, 4.4, trim, stucco, 0.42)
+  parapet(roofs, tail.slice(3), 3.74, 4.4, trim, stucco, 0.22)
+  parapet(roofs, [[-71.45, 1405.2], tail[1]], 3.74, 4.4, trim, stucco, 0.22)
   const tip = front(w, stucco, tail[1], tail[3], 4.4, p.frame, [{ m: 1.5, z: 1.05, wide: 1.1, high: 1.4, leaves: 2, rows: 2, sill: trim }], [{ m: 4.4, z: 0.17, wide: 0.95, high: 2.05, door: { kind: 'plank', leaf: p.leaf, frame: p.frame } }])
   step(tip, 4.4, 1.3, 0.9, 0.17, p.concrete)
   front(w, stucco, tail[3], tail[4], 4.4, p.frame, [{ m: 1.75, z: 1.05, wide: 1.1, high: 1.4, leaves: 2, rows: 2, sill: trim }])
@@ -270,11 +275,12 @@ const administration: Draw = (model, id, tint) => {
   // -- What stands on the roofs.
   const top = part('roof equipment', seen)
   const lean: XY = [0.679, -0.734]
-  // The chimney, with its red cap.
-  const chimney = square([-72.4, 1411.8], 0.85, 1.4, lean)
-  top.slab(stucco, chimney, 4.3, 7.2)
-  top.slab(p.brick, grown(chimney, 0.09), 7.2, 7.32)
-  top.slab(p.brick, grown(chimney, -0.02), 7.32, 7.43, '#3a3431')
+  // The chimney: its head is red brick round a pale bed of mortar with two small flues in it, by the aerials of 2018 to 2023.
+  const stem = square([-72.4, 1411.8], 0.78, 1.36, lean)
+  top.slab(stucco, stem, 4.3, 6.72)
+  top.slab(p.brick, grown(stem, 0.06), 6.72, 7.28)
+  top.slab(shaded(p.pots, -0.12), grown(stem, -0.1), 7.28, 7.36, p.pots)
+  for (const k of [-0.3, 0.3]) level(top, '#4c423d', square([-72.4 - lean[1] * k, 1411.8 + lean[0] * k], 0.26, 0.3, lean), 7.37)
   packaged(top, square([-85.15, 1417.25], 2.3, 1.55, lean), 4.42, 5.64, { fans: 1 })
   packaged(top, square([-83.35, 1414.05], 1.9, 1.7, lean), 4.42, 5.56, { turn: true, fans: 1 })
   packaged(top, square([-71.5, 1408.3], 2, 1.7, lean), 4.45, 5.52, { fans: 1 })
@@ -366,7 +372,7 @@ const administration: Draw = (model, id, tint) => {
   function belfry(t: Tools) {
     const { at: [cx, cy], r, sill, spring, head, top, point, floor, door } = tower
     const on = (deg: number, by: number, z: number): V => [cx + by * Math.cos((deg * Math.PI) / 180), cy + by * Math.sin((deg * Math.PI) / 180), z]
-    const round = (by: number, n = 36): XY[] => Array.from({ length: n }, (_, i) => on((i * 360) / n, by, 0).slice(0, 2) as XY)
+    const round = (by: number, n = 60): XY[] => Array.from({ length: n }, (_, i) => on((i * 360) / n, by, 0).slice(0, 2) as XY)
     const drum = round(r)
     hoop(t, stucco, drum, -0.3, drum, sill - 0.37)
     hoop(t, p.band, drum, sill - 0.37, drum, sill)
@@ -576,14 +582,22 @@ const fireStation: Draw = (model, id, tint) => {
   }
   const deepest = nw.back - eave
   side([near, deepest], [near, nw.front + eave], [2, 4.6, 7.2, 9.8, 12.4, 15])
-  side([far, se.front + eave], [far, se.back - eave], [2, 4.6, 7.2, 10, 12.8, 15.4])
+  // On the southeast the County's photograph of 2018, which leans, shows long dark strips with white brick between them: panes
+  // over panels as on the front, four, two and four together.
+  const strips: [number, number][] = [[6 - se.front - eave, 4], [12.7 - se.front - eave, 2], [17.7 - se.front - eave, 4]]
+  const seSide = wall(w, brick, [far, se.front + eave], [far, se.back - eave], -0.3, high, strips.map(([m, n]) => pair(m, n)))
+  for (const [m, n] of strips) tall(seSide, m, n)
   side([bay.l, deepest], [near, deepest], [1.7, 5.4], [3.5])
   side([far, se.back - eave], [hose.r, se.back - eave], [2, 4.6, 7.2])
   w.quad(brick, [bay.l, deepest, -0.3], [bay.l, bay.back, -0.3], [bay.l, bay.back, nw.top], [bay.l, deepest, nw.top])
-  // A low curb runs along the northwest wall, a stride from it, with a bed inside.
-  for (const [a, b] of [[[near - 1.5, 6.5], [near - 1.5, 18.6]], [[near - 1.5, 18.6], [near, 18.6]], [[near - 1.5, 6.5], [near, 6.5]], [[near - 1.5, 10.4], [near, 10.4]], [[near - 1.5, 14.6], [near, 14.6]]] as [XY, XY][]) {
-    const c = new Side(w, a, b)
-    c.block(p.concrete, 0, c.long, -0.1, 0.12, 0.08, -0.08)
+  // A long low frame of pale concrete stands off the northwest wall, in bays with beds inside: where the aerial and the lidar have it.
+  {
+    const out = nw.l - 1.2
+    const bays = [6.9, 11.3, 15.6, 19.15]
+    for (const [a, b] of [[[out, bays[0]], [out, bays[3]]], ...bays.map((v) => [[out, v], [near, v]])] as [XY, XY][]) {
+      const c = new Side(w, a, b)
+      c.block(p.concrete, 0, c.long, -0.1, 0.24, 0.1, -0.1)
+    }
   }
 
   // -- Behind: two doors out to the yard, since the engines drove through, one of them under the cover.
@@ -601,10 +615,25 @@ const fireStation: Draw = (model, id, tint) => {
   c.quad(p.under, [cover.l, cover.front, lo - 0.1], [cover.r, cover.front, lo - 0.1], [cover.r, cover.back, lo - 0.1], [cover.l, cover.back, lo - 0.1])
   for (const v of [cover.front + 4.4, cover.back - 0.3]) for (const u of [cover.l + 0.2, cover.r - 0.2]) c.box(p.steel, u, v, -0.3, 0.16, 0.16, lo + 0.2)
 
-  // -- The hose tower: light brick with a thin cap, and one louver high on its back.
+  // -- The hose tower. The photographs of 1973 show it plain to the boulevard: light brick between white strips at its corners,
+  // under a thin gray cap, and in the side over the bay's roof one tall narrow louver. The County's photograph of 2018, which
+  // leans, shows its southeast side plain too. The aerial of 2023 has a small awning over the door at its back that the lidar of
+  // January 2025 no longer finds.
   const tall_ = box(hose.l, hose.r, hose.front, hose.back)
-  hoop(w, brick, tall_, -0.3, tall_, hose.top - 0.16)
-  w.slab(p.fascia, grown(tall_, 0.12), hose.top - 0.16, hose.top, deck)
+  hoop(w, brick, tall_, -0.3, tall_, hose.top - 0.22)
+  w.slab(p.under, grown(tall_, 0.1), hose.top - 0.24, hose.top, deck)
+  for (const [i, a] of tall_.entries()) {
+    const s = new Side(w, a, tall_[(i + 1) % 4])
+    for (const m of [0, s.long - 0.32]) s.pane(trim, m, m + 0.32, -0.3, hose.top - 0.24, 0.02)
+  }
+  {
+    const s = new Side(w, [hose.l, hose.back], [hose.l, hose.front])
+    const [l, r, foot, head] = [1.42, 2.2, bay.eave + 0.35, hose.top - 0.4]
+    s.pane(p.frame, l - 0.07, r + 0.07, foot - 0.07, head + 0.07, 0.015)
+    s.pane(p.dark, l, r, foot, head, 0.022)
+    for (let z = foot + 0.16; z < head - 0.1; z += 0.3) s.pane(shaded(p.panel, -0.3), l, r, z, z + 0.1, 0.03)
+  }
+  stack(w, [13.05, 22.7], 0.12, hose.top, hose.top + 0.3)
   const up = new Side(w, [hose.r, hose.back], [hose.l, hose.back])
   front(w, brick, [hose.r, hose.back + 0.01], [hose.l, hose.back + 0.01], 3, p.frame, [], [{ m: 1.9, z: 0.12, wide: 1, high: 2.1, door: { kind: 'slab', leaf: p.door, frame: p.frame } }])
   up.pane(p.frame, 1.3, 2.45, 7.6, 8.9, 0.02)
@@ -644,18 +673,25 @@ const fireStation: Draw = (model, id, tint) => {
     yard.rod('#d8b640', [u, v, -0.1], [u, v, 0.95], 0.07, 0.07, 6)
   }
   // Along the edge of the back yard nine dark bollards, by their shadows. On the lawn a mast of 17 m with a flat round head and
-  // a panel to the sun half way down, most likely a warning siren, and a pole of 15 m with an arm at nine. What each carries is not recorded.
+  // two panels to the sun at twelve, most likely a warning siren, and a pole of 15 m with an arm at nine. What each carries is not
+  // recorded. The mast is as thick as its shadow in the aerial, and has six sides, broad enough to throw one here: without it the
+  // shadows of its head and its panels lie on the grass by themselves.
   for (const [x, z] of [[775.2, 29.7], [778.0, 28.1], [780.7, 26.4], [784.3, 24.2], [786.7, 22.7], [789.1, 21.3], [791.4, 19.9], [793.8, 18.4], [796.2, 16.9]]) {
     const [u, v] = place(x, z)
     yard.rod('#4a4d4b', [u, v, -0.1], [u, v, 1], 0.08, 0.08, 6)
   }
   const [mu, mv] = place(778.5, 23.2)
-  yard.rod(p.steel, [mu, mv, -0.1], [mu, mv, 16.3], 0.16, 0.11, 8)
-  yard.rod(p.steel, [mu, mv, 16.3], [mu, mv, 16.55], 0.2, 0.52, 10)
+  yard.rod(p.steel, [mu, mv, -0.1], [mu, mv, 16.3], 0.225, 0.21, 6)
+  yard.rod(p.steel, [mu, mv, 16.3], [mu, mv, 16.55], 0.24, 0.52, 10)
   yard.rod(p.steel, [mu, mv, 16.55], [mu, mv, 17.2], 0.52, 0.5, 10)
-  const panel = square(place(779.25, 23.35), 0.95, 1.1, [Math.SQRT1_2, Math.SQRT1_2])
-  yard.quad('#39444f', ...(panel.map(([u, v], i): V => [u, v, i < 2 ? 12.32 : 11.75]) as [V, V, V, V]))
-  yard.rod(p.steel, [mu, mv, 12], [...place(779.25, 23.35), 12], 0.04, 0.04, 5)
+  {
+    // The two panels, side by side on one frame that falls toward the south.
+    const [a, b, c, d] = ([[778.2, 23.35, 12.45], [779.4, 22.72, 12.45], [779.93, 23.72, 11.3], [778.73, 24.35, 11.3]] as V[]).map(([x, z, up]): V => [...place(x, z), up])
+    const at = (u: number, v: number, up = 0): V => [0, 1, 2].map((k) => a[k] + (b[k] - a[k]) * u + (d[k] - a[k]) * v + (k === 2 ? up : 0)) as V
+    yard.quad(p.steel, a, b, c, d)
+    for (const u of [0.03, 0.52]) yard.quad('#39444f', at(u, 0.04, 0.02), at(u + 0.45, 0.04, 0.02), at(u + 0.45, 0.96, 0.02), at(u, 0.96, 0.02))
+    yard.rod(p.steel, [mu, mv, 11.75], at(0.5, 0.5, -0.02), 0.05, 0.05, 5)
+  }
   yard.box(p.unit, mu, mv - 0.24, 1.1, 0.5, 0.3, 0.8)
   const [wu, wv] = place(786.05, 18.8)
   yard.rod('#8a7a66', [wu, wv, -0.1], [wu, wv, 15.35], 0.17, 0.11, 7)
@@ -757,7 +793,10 @@ const quarters = (k: number): Draw => (model, id, tint, b) => {
 export const garden = { front: 22.72, ridge: [3.9, 4.35] as XY, eave: 3.37, porch: { l: 6.05, r: 16.75, out: -2.33, eave: 2.76 }, hall: { v: 6.3, high: 4.6, back: 29.1, low: 4.1 }, notch: { v: 18.45, l: 3.2, r: 19.5 } }
 
 const gardenClub: Draw = (model, id, tint) => {
-  const { wall: siding, tile: shingle, deck } = tint
+  const { wall: siding } = tint
+  // The aerial of January 2023: the roof in front is a pale sage gray, the big one behind it almost white. The flights of 2017 to
+  // 2022 show the front the same, and the back still dark over its middle.
+  const [shingle, deck] = ['#aeb09f', '#d0d3cc']
   const p = { white: '#f1f0ea', frame: '#f4f3ee', under: '#d9d8d0', shutter: '#6f7d74', door: '#e4e2d8', floor: '#c6bfb1', iron: '#efeee8', steel: '#b4b7b6', ridge: shaded(shingle, -0.06), leaf: '#8a938f' }
   const finish = made({ [siding]: 'siding', [shingle]: 'shingle', [p.ridge]: 'shingle', [deck]: 'membrane', [p.floor]: 'concrete', [p.white]: 'plain' })
   const part = kit(model, 'Garden Club', id, spot(axes.garden), finish)
@@ -771,6 +810,9 @@ const gardenClub: Draw = (model, id, tint) => {
   sheet(r, shingle, [[0, 0, eave], [porch.l, 0, eave], [porch.l, porch.out, porch.eave], [porch.r, porch.out, porch.eave], [porch.r, 0, eave], [long, 0, eave], top[1], top[0]])
   r.quad(shingle, top[0], top[1], [long, hall.v + 0.05, 3.76], [0, hall.v + 0.05, 3.76])
   cap(r, p.ridge, top[0], top[1], 0.07)
+  // Behind the ridge a low paler wedge leads the rain along the step to the end of the roof. Every aerial since 2017 shows it.
+  const behind = (u: number, v: number): V => [u, v, rh - ((rh - 3.76) * (v - rv)) / (hall.v + 0.05 - rv) + 0.025]
+  r.quad(shaded(shingle, 0.09), behind(5.5, hall.v), behind(12.5, 4.75), behind(long - 0.4, hall.v))
   const edge: V[] = [[0, 0, eave], [porch.l, 0, eave], [porch.l, porch.out, porch.eave], [porch.r, porch.out, porch.eave], [porch.r, 0, eave], [long, 0, eave]]
   fascia(r, p.white, edge, 0.2)
   // The ends of the gable: boards along the slope, siding between them and the wall.
@@ -855,12 +897,14 @@ const gardenClub: Draw = (model, id, tint) => {
   // The step between the two roofs shows as a low wall over the shingles.
   r.quad(p.white, [0, hall.v, 3.7], [long, hall.v, 3.7], [long, hall.v, at(hall.v)], [0, hall.v, at(hall.v)])
 
-  // -- On the roofs: the flue with its round white cap, and vents.
+  // -- On the roofs: the flue with its round white cap and five small vents, all on the front roof. The big one is bare.
   const place = (x: number, z: number) => onto(axes.garden, x, z)
   const flue = place(289.82, -1130.74)
   stack(r, flue, 0.17, 3.7, 4.95, p.white)
-  for (const [u, v] of [[4.2, 12.5], [9.6, 21.4], [15.1, 10.6], [17.2, 24.8]]) stack(r, [u, v], 0.055, at(v), at(v) + 0.32)
-  exhaust(r, [19.6, 14.2], 0.3, at(14.2), at(14.2) + 0.55)
+  for (const [u, v] of [[2.5, 1.75], [5, 1.6], [5.5, 2.35], [7.2, 2.05], [16.6, 2.2]]) {
+    const z = eave + ((rh - eave) * v) / rv
+    stack(r, [u, v], 0.07, z - 0.05, z + 0.3)
+  }
   // The machine beside the south wall, on its slab.
   const [mx, my] = place(298.8, -1113.3)
   w.slab(p.floor, square([mx, my], 1.6, 2.7), -0.2, 0.1)
@@ -909,10 +953,11 @@ const gardenClub: Draw = (model, id, tint) => {
 // ---- The Junior League.
 /**
  * On the league's axes, whose first is across the main gable and whose second runs along its ridge from the west: the main
- * gable, open in a porch at both ends; the two wings across it near the water; the low wing on the south; and the low wing on
- * the northwest, bent round a corner, whose north arm has a flat top.
+ * gable, open in a porch at both ends; the two wings across it near the water; the low wing on the south, bent round a corner
+ * to the main gable, where its `arm` begins and has its ridge; and the low wing on the northwest, bent likewise, whose north
+ * arm has a flat top.
  */
-export const league = { half: 5.92, eave: 3.74, ridge: 6.18, long: 22.17, porch: { west: 1.9, east: 2.9 }, posts: [-5.1, -1.85, 1.75, 5.1], cross: { v0: 10.5, v1: 19.78, ridge: 5.68, end: 13.68, hip: 9.1 }, chimney: { at: [-0.4, 5.9] as XY, top: 8.05 } }
+export const league = { half: 5.92, eave: 3.74, ridge: 6.18, long: 22.17, porch: { west: 1.9, east: 2.9 }, posts: [-5.1, -1.85, 1.75, 5.1], cross: { v0: 10.5, v1: 19.78, ridge: 5.68, end: 13.68, hip: 9.1 }, south: { l: 6.45, r: 13.72, front: -7.95, back: 8.62, eave: 2.78, ridge: 4.3, arm: { from: 1.98, ridge: 5.32 } }, chimney: { at: [-0.4, 5.9] as XY, top: 8.05 } }
 
 const juniorLeague: Draw = (model, id, tint) => {
   const { wall: block, trim, tile: shingle } = tint
@@ -942,15 +987,20 @@ const juniorLeague: Draw = (model, id, tint) => {
     crest([a, b], [b, c], [b, d])
     fascia(r, p.white, [e, c, d, f], 0.2)
   }
-  // -- The low wing on the south: a hip along the drive.
-  const sw = { l: 6.45, r: 13.72, front: -7.95, back: 8.85, eave: 2.82, ridge: 4.32 }
+  // -- The low wing on the south: a hip along the drive that bends round to the main gable, so the two are one roof with a
+  // valley in its corner. Between them a notch is left at the west end only, two meters deep.
+  const { south: sw } = league
   {
-    const u = (sw.l + sw.r) / 2
-    const [a, b]: V[] = [[u, sw.front + 3.65, sw.ridge], [u, 5.4, sw.ridge]]
-    const [c, d, e, f]: V[] = [[sw.l, sw.front, sw.eave], [sw.r, sw.front, sw.eave], [sw.r, sw.back, 2.98], [sw.l, sw.back, 2.98]]
-    slope([[c, d, a], [d, e, b, a], [e, f, b], [f, c, a, b]])
-    crest([a, b], [a, c], [a, d], [b, e], [b, f])
-    fascia(r, p.white, [f, c, d, e, f], 0.18)
+    const u = (sw.l + sw.r) / 2,
+      { arm } = sw
+    const [a, b]: V[] = [[u, sw.front + 3.65, sw.ridge], [u, arm.ridge, sw.ridge]]
+    // Where the arm's ridge runs into the slope of the main gable, and the feet of its two slopes under that eave.
+    const top: V = [half * (1 - (sw.ridge - eave) / (ridge - eave)) - 0.12, arm.ridge, sw.ridge]
+    const [inner, notch, link, heel]: V[] = [[sw.l, arm.from, sw.eave], [half - 0.12, arm.from, sw.eave], [half - 0.12, sw.back, 2.98], [sw.r, sw.back, 2.98]]
+    const [c, d]: V[] = [[sw.l, sw.front, sw.eave], [sw.r, sw.front, sw.eave]]
+    slope([[c, d, a], [d, heel, b, a], [heel, link, top, b], [inner, c, a, b], [notch, inner, b, top]])
+    crest([a, b], [b, top], [a, c], [a, d], [b, heel])
+    fascia(r, p.white, [notch, inner, c, d, heel, link], 0.18)
   }
   // -- The low wing on the northwest: an arm to the west with a hip, an arm to the north whose top is cut off flat and white.
   {
@@ -978,7 +1028,7 @@ const juniorLeague: Draw = (model, id, tint) => {
     for (const [u, v] of [[-13.6, 3.3], [-13.2, 3.9], [-12.8, 4.4], [-11.4, 3]]) stack(r, [u, v], 0.07, 4.26, 4.52)
   }
   // Between the low wings and the ones across lie two narrow flat roofs, white from the air.
-  for (const k of [-1, 1]) r.slab(p.white, k > 0 ? box(half, 13.4, 8.6, cross.v0 + 0.5) : box(-13.4, -half, 8.6, cross.v0 + 0.5), 2.85, 3, white)
+  for (const k of [-1, 1]) r.slab(p.white, k > 0 ? box(half - 0.62, 13.4, 8.6, cross.v0 + 0.5) : box(-13.4, 0.62 - half, 8.6, cross.v0 + 0.5), 2.85, 3, white)
 
   // -- The chimney of the main room.
   const [cu, cv] = chimney.at
@@ -1048,7 +1098,8 @@ const juniorLeague: Draw = (model, id, tint) => {
   run([13.1, 8.2], [13.1, c0], 2.85, [], [plain(1.4)])
   // Low south wing: the court side, the drive, and the south with the covered door.
   const lowTop = 2.7
-  run([sw.l + 0.5, porch.west + 0.5], [sw.l + 0.5, sw.front + 0.5], lowTop, [{ m: 1.7, ...mid }, { m: 5.4, ...mid }, { m: 8, ...small }])
+  run([sw.l + 0.5, sw.arm.from + 0.5], [sw.l + 0.5, sw.front + 0.5], lowTop, [{ m: 1.7, ...mid }, { m: 5.4, ...mid }, { m: 8, ...small }])
+  run([g, sw.arm.from + 0.5], [sw.l + 0.5, sw.arm.from + 0.5], lowTop)
   run([sw.l + 0.5, sw.front + 0.5], [sw.r - 0.5, sw.front + 0.5], lowTop, [{ m: 1.6, ...mid }, { m: 4.6, ...mid }])
   const south = run([sw.r - 0.5, sw.front + 0.5], [sw.r - 0.5, 8.2], lowTop, [{ m: 1.5, ...small }, { m: 6.6, ...mid }, { m: 9.9, ...mid }, { m: 12.7, ...small }, { m: 14.6, ...mid }], [plain(3.6, 1.7)])
   // A white cover on four posts over that door, 2.65 m high, with ribs across it.
@@ -1073,7 +1124,7 @@ const juniorLeague: Draw = (model, id, tint) => {
   // The undersides of the other eaves, level.
   const flat = (ring: XY[], z: number) => level(r, p.under, ring, z)
   for (const k of [-1, 1]) flat(k > 0 ? box(half, cross.end, cross.v0, cross.v1) : box(-cross.end, -half, cross.v0, cross.v1), 3.6)
-  flat(box(sw.l, sw.r, sw.front, sw.back), 2.66)
+  flat([[sw.l, sw.front], [sw.r, sw.front], [sw.r, sw.back], [g, sw.back], [g, sw.arm.from], [sw.l, sw.arm.from]], 2.62)
   flat([[-13.8, -7.95], [-6.55, -7.95], [-6.55, 1.5], [-6, 1.5], [-6, 8.8], [-18.44, 8.8], [-18.44, -1], [-13.8, -1]], 2.6)
   void trim
 }

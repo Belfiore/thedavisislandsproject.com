@@ -94,6 +94,36 @@ test('every roof is as high as the lidar has it, and nothing rises above the chi
   assert.ok(Math.abs(over(21, 29) - levels.crest) < 0.2 && Math.abs(over(-29.5, -21.5) - levels.crest) < 0.2)
 })
 
+test('the gray roofs of the links go on through the tile of the wings to their flat roofs', () => {
+  // The slopes of tile are single faces: over the middle of a link there is gray and none of them, beside it there are.
+  const over = (faces: Face[], e: number, n: number) => faces.some((f) => { const [x, z] = place(e, n); return Math.abs(corners(f)[0][1] - corners(f)[2][1]) > 0.5 && inside([x, z], corners(f).map((p) => [p[0], p[2]])) })
+  const [tiled, gray] = [part('tiles').filter(([c]) => c === tones.slope), part('roofs').filter(([c]) => c === paints.flat)]
+  for (const n of [20.4, 21.4, -20.8, -21.9]) {
+    for (const e of [-1.9, 0, 1.9]) assert.ok(over(gray, e, n) && !over(tiled, e, n), `tile at ${e}, ${n}`)
+    for (const e of [-4, 4]) assert.ok(over(tiled, e, n) && !over(gray, e, n), `no tile at ${e}, ${n}`)
+  }
+})
+
+test('the top floor is closed all round under its gray eaves', () => {
+  // Between the white roofs of the corner rooms and the eave of the arms there is wall on the long sides of both arms.
+  const upright = part('walls').filter((f) => new Set(corners(f).map((p) => p[1])).size === 2)
+  const wall = (e: number, n: number) => upright.some((f) => {
+    const at = corners(f).map((p) => back(p[0], p[2])), z = corners(f).map((p) => p[1] - lawn)
+    return at.every((q) => Math.abs(q[0] - e) < 0.05) && Math.min(...at.map((q) => q[1])) < n && Math.max(...at.map((q) => q[1])) > n && Math.min(...z) < levels.seventh && Math.max(...z) > 26.5
+  })
+  for (const [e, n] of [[-2.75, 6], [-2.75, 12], [3.05, 6], [3.05, 12], [-4.05, -7], [-4.05, -13], [3.1, -7], [3.1, -13]]) assert.ok(wall(e, n), `an open slot at ${e}, ${n}`)
+})
+
+test('steps wind down to the basement beside the elevator, under an open frame of curved slats', () => {
+  const steps = part('basement steps').map((f) => corners(f).map((p) => [...back(p[0], p[2]), p[1] - lawn]))
+  const reach = (f: number[][]) => Math.max(...f.map(([e, n]) => Math.hypot(e + 21.95, n - 19.9)))
+  const [cover, below] = [steps.filter((f) => f.every(([, , z]) => z > 1.9)), steps.filter((f) => f.every(([, , z]) => z < 0.3))]
+  assert.ok(cover.length > 60 && below.length > 40)
+  // The lidar has the frame out to 3.1 m from the corner and from 2 to 2.3 m high, and the steps out to 2.8 m.
+  assert.ok(Math.abs(Math.max(...cover.map(reach)) - 3.15) < 0.15 && Math.abs(Math.max(...below.map(reach)) - 2.82) < 0.12)
+  assert.ok(cover.every((f) => f.every(([, , z]) => z < 2.35)))
+})
+
 test('the street front has its rhythm of windows floor by floor, under seven of the loggia', () => {
   // Dark panes that look to the street, by the floor they are on, each opening counted once.
   const panes = model.flatMap((p) => p.faces.filter(([c]) => p.finish?.[c] === 'glass')).map((f) => corners(f).map((p) => [...back(p[0], p[2]), p[1] - lawn]))
@@ -103,6 +133,27 @@ test('the street front has its rhythm of windows floor by floor, under seven of 
   for (const sill of [6.4, 9.6, 12.8, 16.05, 19.3]) assert.equal(on(sill - 0.1, sill + 1.9), 14, `the floor at ${sill} m`)
   const loggia = panes.filter((f) => f.every(([e, n, z]) => e > 7 && n > -4.3 && n < 3.9 && z > 23.7 && z < 26))
   assert.equal(new Set(loggia.map((f) => Math.round((f.reduce((n, p) => n + p[1], 0) / f.length) * 4))).size, 7)
+})
+
+test('under every window of the street front there is a sill in to its glass, not a gap down to the lawn', () => {
+  const level = part('walls').map((f) => corners(f).map((p) => [...back(p[0], p[2]), p[1] - lawn])).filter((f) => f.every((p) => Math.abs(p[2] - f[0][2]) < 0.001))
+  const [e0, n0] = [walls.tower[1], walls.tower[2]]
+  let seen = 0
+  for (const f of model.flatMap((p) => p.faces.filter(([c]) => p.finish?.[c] === 'glass'))) {
+    const at = corners(f).map((p) => [...back(p[0], p[2]), p[1] - lawn])
+    if (!at.every(([e, n, z]) => e > e0 - 0.25 && e < e0 && n > n0 && z > 6 && z < 22)) continue
+    const [n, z] = [at.reduce((k, p) => k + p[1] / at.length, 0), Math.min(...at.map((p) => p[2]))]
+    const under = level.filter((q) => Math.min(...q.map((p) => p[1])) < n && Math.max(...q.map((p) => p[1])) > n && z - q[0][2] > 0 && z - q[0][2] < 0.12)
+    // The upper pane of a sash rests on the lower one.
+    if (!under.length) {
+      const low = model.flatMap((p) => p.faces.filter(([c]) => p.finish?.[c] === 'glass')).some((g) => { const q = corners(g).map((p) => [...back(p[0], p[2]), p[1] - lawn]); return q.every((p) => Math.abs(p[0] - at[0][0]) < 0.05) && Math.abs(q.reduce((k, p) => k + p[1] / q.length, 0) - n) < 0.05 && Math.abs(Math.max(...q.map((p) => p[2])) - z) < 0.01 })
+      assert.ok(low, `nothing under the glass at ${n.toFixed(1)}, ${z.toFixed(1)}`)
+      continue
+    }
+    assert.ok(under.some((q) => Math.min(...q.map((p) => p[0])) <= at[0][0] + 0.02), `the sill at ${n.toFixed(1)}, ${z.toFixed(1)} stops short of the glass`)
+    seen++
+  }
+  assert.ok(seen >= 60, `${seen} windows`)
 })
 
 test('three doors stand under the arches of the street portal, and no canopy before them', () => {

@@ -96,7 +96,7 @@ const times = (hex: string, by: number[]) => '#' + by.map((k, i) => Math.round(M
 /** How an opening ends at its top. The windows of the house have shouldered heads, its small ones pointed. */
 type Head = 'flat' | 'shoulder' | 'point' | 'ogive' | 'cusp' | 'round'
 /** An opening: its middle along the wall, its foot, its width, and its height to the very top. */
-type Open = { m: number; z: number; wide: number; high: number; head?: Head; deep?: number }
+type Open = { m: number; z: number; wide: number; high: number; head?: Head; deep?: number; floor?: boolean }
 /** Half of a head from the jamb to the middle: the share of the half width, and how far below the top. */
 const heads: Record<Head, (half: number) => XY[]> = {
   flat: () => [],
@@ -149,8 +149,12 @@ function pierce(t: Tools, color: string, a: XY, b: XY, foot: number, top: number
       if (o.head && o.head !== 'flat' && Math.abs(m + next[0] - 2 * o.m) > 0.01) t.quad(color, s.at(m, z), s.at(next[0], next[1]), s.at(m < o.m ? l : r, apex))
       if (!small || z === next[1]) t.quad(inner, s.at(m, z), s.at(next[0], next[1]), s.at(next[0], next[1], d), s.at(m, z, d))
     })
-    for (const [m, z] of [line[0], line[line.length - 1]]) t.quad(shaded(inner, m < o.m ? 0 : 0.06), s.at(m, o.z), s.at(m, small ? apex : z), s.at(m, small ? apex : z, d), s.at(m, o.z, d))
-    if ((o.deep ?? 0) > 0.3) t.quad(shaded(color, -0.1), s.at(l, o.z), s.at(r, o.z), s.at(r, o.z, d), s.at(l, o.z, d))
+    for (const [m, z] of [line[0], line[line.length - 1]]) {
+      // Behind the corner it runs back from the face of the wall, or it shows there as a fine upright line.
+      t.quad(shaded(inner, m < o.m ? 0 : 0.06), s.at(m, o.z), s.at(m, z), s.at(m, small ? apex : z, d), s.at(m, o.z, d))
+    }
+    // What it stands on, where no sill reaches in to the glass: from above one would look past the pane into the ground.
+    if (o.floor || (o.deep ?? 0) > 0.2) t.quad(shaded(color, -0.1), s.at(l, o.z), s.at(r, o.z), s.at(r, o.z, d), s.at(l, o.z, d))
   }
   return s
 }
@@ -167,10 +171,10 @@ function glaze(s: Side, o: Open, leaves = 2, rows = 4, drawn = 0, sash = paints.
   for (let i = 1; i < leaves; i++) s.pane(sash, l + ((r - l) * i) / leaves - 0.024, l + ((r - l) * i) / leaves + 0.024, lo + b, hi - b, d + 0.03)
   for (let i = 1; i < rows; i++) s.pane(sash, l + b, r - b, at(i) - 0.017, at(i) + 0.017, d + 0.024)
 }
-/** A molded sill under a window or a group of them: its face and its top, for its ends are a hand wide and there are two hundred. */
+/** A molded sill under a window or a group of them: its face, and its top all the way in to the glass, for its ends are a hand wide and there are two hundred. */
 function ledge(s: Side, l: number, r: number, z: number, color: string, proud = 0.13, tall = 0.13) {
   s.pane(color, l, r, z - tall, z, proud)
-  s.t.quad(shaded(color, 0.08), s.at(l, z, proud), s.at(r, z, proud), s.at(r, z, 0), s.at(l, z, 0))
+  s.t.quad(shaded(color, 0.08), s.at(l, z, proud), s.at(r, z, proud), s.at(r, z, -0.19), s.at(l, z, -0.19))
 }
 /** The kinds of window, all as wide and tall as the photographs have them beside the lidar's floors. */
 const kinds = {
@@ -220,7 +224,10 @@ export function drawMirasol(model: Model, id: number, tint: Tint) {
         const pick = chance(Math.round(o.m * 10), Math.round(z * 10), Math.round((a[0] + a[1] * 3) * 10) + i)
         glaze(s, o, leaves, rows, pick < 0.07 ? 1 : pick < 0.3 ? 0.45 : pick < 0.42 ? 0.25 : 0)
       })
-      if (!bare && kind !== 'vent') ledge(s, all[g][0].m - wide / 2 - 0.14, all[g][all[g].length - 1].m + wide / 2 + 0.14, z + up, trim)
+      const [l, r] = [all[g][0].m - wide / 2, all[g][all[g].length - 1].m + wide / 2]
+      if (!bare && kind !== 'vent') ledge(s, l - 0.14, r + 0.14, z + up, trim)
+      // Those that stand on a belt have its top run in to the glass.
+      else s.t.quad(shaded(trim, kind === 'vent' ? -0.2 : 0.08), s.at(l, z + up), s.at(r, z + up), s.at(r, z + up, -0.19), s.at(l, z + up, -0.19))
     })
     return s
   }
@@ -306,8 +313,10 @@ export function drawMirasol(model: Model, id: number, tint: Tint) {
   const crowns = [times(tile, [1.14, 1.11, 1.07]), times(tile, [1.04, 0.99, 0.95]), times(tile, [1.22, 1.2, 1.16]), times(tile, [0.96, 0.89, 0.85])]
   for (const c of [...crowns, clay.gap, clay.pale]) made[c] = 'concrete'
   for (const part of parts) Object.assign(part.finish!, made)
+  /** Where a flat roof comes in through a slope of tile, from west to east. */
+  type Gap = [w: number, e: number]
   /** The ends of the tiles along an eave from a to b, each under a crown that the roof's shader draws (its rows are counted from the scene's zero). */
-  const ends = (a: XY, b: XY, z: number, rise: number) => {
+  const ends = (a: XY, b: XY, z: number, rise: number, gap?: Gap) => {
     const l = long(a, b),
       pitch = laid['barrel-tile']!.piece[0],
       u: XY = [(b[0] - a[0]) / l, (b[1] - a[1]) / l],
@@ -317,6 +326,7 @@ export function drawMirasol(model: Model, id: number, tint: Tint) {
     for (let k = Math.floor((start - l) / pitch) - 1; k * pitch < start; k++) {
       const m = start - pitch * (k + 0.5)
       if (m < 0.1 || m > l - 0.1) continue
+      if (gap && a[0] + u[0] * m > gap[0] && a[0] + u[0] * m < gap[1]) continue
       const at = (out: number, i: number): V => {
         const [c, s] = [Math.cos((Math.PI * i) / n), Math.sin((Math.PI * i) / n)]
         return [a[0] + u[0] * (m + 0.42 * pitch * c) + u[1] * out, a[1] + u[1] * (m + 0.42 * pitch * c) - u[0] * out, z - 0.07 - out * rise + 0.135 * s]
@@ -342,16 +352,24 @@ export function drawMirasol(model: Model, id: number, tint: Tint) {
       for (let i = 0; i < 3; i++) tiles.quad(tone, at(k, r, i), at(k, r, i + 1), at(k + 1, r * 0.82, i + 1), at(k + 1, r * 0.82, i))
     }
   }
-  /** A skirt of tiles round a flat roof, from its eave up to its crest, with laid hips and its edge. */
-  const skirt = (outer: Box, z0: number, inner: Box, z1: number, crest = true) => {
+  /** A skirt of tiles round a flat roof, from its eave up to its crest, with laid hips and its edge. On one side, south or north, a gap may be left in it. */
+  const skirt = (outer: Box, z0: number, inner: Box, z1: number, crest = true, gap?: { side: 0 | 2; of: Gap }) => {
     const [o, i] = [ring(outer), ring(inner)]
     for (let k = 0; k < 4; k++) {
       const j = (k + 1) % 4,
-        run = Math.abs(k % 2 ? o[k][0] - i[k][0] : o[k][1] - i[k][1])
-      tiles.quad(tile, [...o[k], z0], [...o[j], z0], [...i[j], z1], [...i[k], z1])
-      ends(o[k], o[j], z0, (z1 - z0) / run)
+        run = Math.abs(k % 2 ? o[k][0] - i[k][0] : o[k][1] - i[k][1]),
+        open = gap?.side === k ? gap.of : undefined
+      ends(o[k], o[j], z0, (z1 - z0) / run, open)
       ridge([...o[k], z0 + 0.02], [...i[k], z1])
-      if (crest) ridge([...i[k], z1], [...i[j], z1], 0.12, 0.9)
+      // The slope whole, or in two pieces to the sides of the gap.
+      const [p, q] = k ? [open?.[1], open?.[0]] : [open?.[0], open?.[1]]
+      const pieces: [XY, XY, XY, XY][] = p === undefined || q === undefined ? [[o[k], o[j], i[j], i[k]]] : [[o[k], [p, o[k][1]], [p, i[k][1]], i[k]], [[q, o[k][1]], o[j], i[j], [q, i[k][1]]]]
+      for (const [a, b, c, d] of pieces) {
+        tiles.quad(tile, [...a, z0], [...b, z0], [...c, z1], [...d, z1])
+        if (crest) ridge([...d, z1], [...c, z1], 0.12, 1.2)
+      }
+      // The cut ends of the rows of tile stand a hand over the gray roof.
+      if (open) for (const e of open) tiles.quad(shaded(clay.gap, -0.12), [e, o[k][1], z0 - 0.15], [e, i[k][1], z1 - 0.15], [e, i[k][1], z1 + 0.05], [e, o[k][1], z0 + 0.03])
     }
     hoop(tiles, shaded(clay.gap, -0.3), o, z0 - 0.07, o, z0)
   }
@@ -364,7 +382,7 @@ export function drawMirasol(model: Model, id: number, tint: Tint) {
   const pairs = [[1.92, 3.18], [7.2, 8.5], [12.64, 13.9], [18.03, 19.33], [23.35, 24.61]],
     singles = [5.1, 10.57, 15.96, 21.43]
   {
-    const parlor: Open[] = [2.55, 7.72, 18.81, 23.98].map((m) => ({ m, z: 1.72, wide: 1.3, high: 2.2 }))
+    const parlor: Open[] = [2.55, 7.72, 18.81, 23.98].map((m) => ({ m, z: 1.72, wide: 1.3, high: 2.2, floor: true }))
     const gate: Open = { m: 13.26, z: 0.24, wide: 7.9, high: 5, deep: 0.01 }
     const s = facade(se, ne, soffit, [...floors([0, 1, 2, 3], [...pairs.map((at): [number[], 'tall'] => [at, 'tall']), ...singles.map((m): [number[], 'lancet'] => [[m], 'lancet'])]), ...floors([4], [...pairs.map((at): [number[], 'square'] => [at, 'square']), ...singles.map((m): [number[], 'slim'] => [[m], 'slim'])])], [...parlor, gate])
     const w = on(s, stone)
@@ -413,7 +431,13 @@ export function drawMirasol(model: Model, id: number, tint: Tint) {
     for (const m of at.slice(1).map((m, i) => (m + at[i]) / 2)) s.block(trim, m - 0.1, m + 0.1, sills[4], head, 0.07)
     for (const m of rich ? [l - 0.02, ...at.slice(1).map((m, i) => (m + at[i]) / 2), r + 0.02] : [l, r]) {
       s.block(trim, m - 0.075, m + 0.075, rich ? 18.3 : sills[4], top, 0.13)
-      if (rich) corbel(s, m, 18.32, 0.2, 0.42, 0.1)
+      // The posts stand on brackets that hang under the belt, plain to see in the view of 1926. They step back in two, for a
+      // slanted foot is all shade and looked like a row of dark dashes from across the street. Their tops are in the belt.
+      if (rich)
+        for (const [half, lo, hi, out] of [[0.13, 18.02, 18.32, 0.24], [0.09, 17.72, 18.02, 0.13]]) {
+          s.pane(trim, m - half, m + half, lo, hi, out)
+          for (const [e, k] of [[m - half, -0.1], [m + half, -0.04]]) s.t.quad(shaded(trim, k), s.at(e, lo, 0), s.at(e, lo, out), s.at(e, hi, out), s.at(e, hi, 0))
+        }
     }
     for (const m of at) {
       hood(s, { m, z: head - 1, wide: wide * 0.78, high: 1 + wide * 0.6 }, 0, 0.09, 0.1)
@@ -507,7 +531,7 @@ export function drawMirasol(model: Model, id: number, tint: Tint) {
     const [w0, e0, s0, n0] = [T[0] + 0.02, T[1] - 0.02, -4.25, 3.86]
     for (const [a, b] of [[[e0, s0], [e0, n0]], [[w0, n0], [w0, s0]]] as [XY, XY][]) {
       const at = [0.82, 1.73, 3.1, 4.06, 5.02, 6.38, 7.29].map((m): Open => ({ m, z: 23.85, wide: 0.7, high: 2, head: 'ogive', deep: 0.22 }))
-      const s = pierce(t, pale, a, b, from, 26.55, at)
+      const s = pierce(t, pale, a, b, from, 26.68, at)
       for (const o of at) glaze(s, o, 1, 3, 0)
       const v = on(s, stone)
       for (const m of [1.275, 3.58, 4.54, 6.835]) v.t.rod(trim, v.at(m, 23.85, 0.06), v.at(m, 25.25, 0.06), 0.07, 0.07, 6)
@@ -518,13 +542,13 @@ export function drawMirasol(model: Model, id: number, tint: Tint) {
       for (const m of [0.12, 2.43, 5.68, 7.99]) v.block(trim, m - 0.12, m + 0.12, 23.05, 26.3, 0.09)
       v.block(trim, 0, s.long, 26.2, 26.36, 0.12)
     }
-    face([w0, s0], [-4.05, s0], 26.55)
-    face([3.1, s0], [e0, s0], 26.55)
-    face([e0, n0], [3.05, n0], 26.55)
-    face([-2.75, n0], [w0, n0], 26.55)
+    face([w0, s0], [-4.05, s0], 26.68)
+    face([3.1, s0], [e0, s0], 26.68)
+    face([e0, n0], [3.05, n0], 26.68)
+    face([-2.75, n0], [w0, n0], 26.68)
     // The arms: one window in the north gable, a blind arch and two windows in the south one (1926 and the 1960s).
-    const north = face([3.05, 13.02], [-2.75, 13.02], 26.55, [{ at: [1.95], z: 24.1 }], wall)
-    const south = face([-4.05, -13.55], [3.1, -13.55], 26.55, [{ at: [5.55], z: 24.1 }], wall, [{ m: 3.55, z: 24.1, wide: 0.9, high: 1.3, head: 'shoulder' }, { m: 1.7, z: 23.8, wide: 1, high: 2, head: 'round', deep: 0.06 }])
+    const north = face([3.05, 13.02], [-2.75, 13.02], 26.68, [{ at: [1.95], z: 24.1 }], wall)
+    const south = face([-4.05, -13.55], [3.1, -13.55], 26.68, [{ at: [5.55], z: 24.1 }], wall, [{ m: 3.55, z: 24.1, wide: 0.9, high: 1.3, head: 'shoulder' }, { m: 1.7, z: 23.8, wide: 1, high: 2, head: 'round', deep: 0.06 }])
     glaze(south, { m: 3.55, z: 24.1, wide: 0.9, high: 1.3 }, 2, 3, 0)
     south.pane(wall, 1.2, 2.2, 23.8, 25.8, -0.06)
     ledge(on(south, stone), 2.95, 4.15, 24.1, trim)
@@ -532,8 +556,11 @@ export function drawMirasol(model: Model, id: number, tint: Tint) {
       on(s, stone).block(trim, 0, s.long, 23.36, 23.46, 0.06)
       on(s, stone).block(trim, 0, s.long, 26.2, 26.36, 0.08)
     }
-    face([-4.05, -5.7], [-4.05, -13.55], 26.55, [], wall)
-    face([3.1, -13.55], [3.1, -4.2], 26.55, [], wall)
+    // Their long sides, which stand free of the lower roofs of the corner rooms by half a meter.
+    face([-2.75, 13.02], [-2.75, n0], 26.68, [], wall)
+    face([3.05, n0], [3.05, 13.02], 26.68, [], wall)
+    face([-4.05, -5.7], [-4.05, -13.55], 26.68, [], wall)
+    face([3.1, -13.55], [3.1, -4.2], 26.68, [], wall)
     // The rooms in the corners, with pairs of windows. The northern two are flush with the tower, the southern two stand back behind the tiles.
     const three = (l: number): Group[] => [[0.2, 0.36], [0.5, 0.5], [0.8, 0.64]].map(([k], i) => ({ at: [k * l - 0.62 + i * 0, k * l + 0.62], z: 24.02, kind: 'slim' }))
     face([-7.36, 12.86], [-7.36, 3.8], levels.seventh, three(9))
@@ -549,23 +576,24 @@ export function drawMirasol(model: Model, id: number, tint: Tint) {
       hoop(roofs, p.coat, ring(box), levels.seventh - 0.16, ring(box), levels.seventh)
     }
     // The gray slopes round the white flats. Each arm runs into the block across.
-    const slopes = (outer: Box, inner: Box, sides: number[]) => {
+    const slopes = (outer: Box, inner: Box, sides: number[], arms: Record<number, [number, number]> = {}) => {
       const [o, i] = [ring(outer), ring(inner)]
       for (const k of sides) {
         const j = (k + 1) % 4
         roofs.quad(k % 2 ? p.skirt : shaded(p.skirt, 0.04), [...o[k], levels.cornice], [...o[j], levels.cornice], [...i[j], levels.top], [...i[k], levels.top])
         roofs.quad(trim, [...o[k], levels.cornice - 0.14], [...o[j], levels.cornice - 0.14], [...o[j], levels.cornice], [...o[k], levels.cornice])
-        // The white curb along the flat.
+        // The white curb along the flat, open where the flat goes on over an arm.
         const [a, b] = [i[k], i[j]]
-        const s = new Side(roofs, a, b)
-        s.block(p.coat, 0, s.long, levels.top - 0.02, levels.top + 0.07, 0.02, -0.16)
+        const s = new Side(roofs, a, b),
+          arm = arms[k]?.map((e) => Math.abs(e - a[0])).sort((p, q) => p - q)
+        for (const [l, r] of arm ? [[0, arm[0]], [arm[1], s.long]] : [[0, s.long]]) s.block(p.coat, l, r, levels.top - 0.02, levels.top + 0.07, 0.02, -0.16)
       }
     }
-    slopes([-7.95, 7.92, -4.55, 4.15], [-6.45, 6.35, -3, 2.6], [0, 1, 2, 3])
+    slopes([-7.95, 7.92, -4.55, 4.15], [-6.45, 6.35, -3, 2.6], [0, 1, 2, 3], { 0: [-2.95, 2], 2: [-1.55, 1.92] })
     slopes([-2.98, 3.32, 2.6, 13.35], [-1.55, 1.92, 2.6, 11.9], [1, 2, 3])
     slopes([-4.35, 3.42, -13.82, -3], [-2.95, 2, -12.35, -3], [0, 1, 3])
     level(roofs, p.coat, [[-1.55, 11.9], [-1.55, 2.6], [-6.45, 2.6], [-6.45, -3], [-2.95, -3], [-2.95, -12.35], [2, -12.35], [2, -3], [6.35, -3], [6.35, 2.6], [1.92, 2.6], [1.92, 11.9]], levels.top)
-    for (const box of [[-7.95, 7.92, -4.55, 4.15], [-2.98, 3.32, 2.6, 13.35], [-4.35, 3.42, -13.82, -3]] as Box[]) hoop(roofs, shaded(trim, -0.2), grown(ring(box), -0.32), 26.52, ring(box), 26.76)
+    for (const box of [[-7.95, 7.92, -4.55, 4.15], [-2.98, 3.32, 2.6, 13.35], [-4.35, 3.42, -13.82, -3]] as Box[]) hoop(roofs, shaded(trim, -0.2), grown(ring(box), -0.32), 26.64, ring(box), 26.76)
     // The four small towers in the corners of the cross, with three narrow openings in the side away from the loggia.
     for (const [w, e, s, n] of [[-5.45, -2.8, 3.65, 5.2], [3.02, 5.82, 3.65, 5.2], [-5.5, -3.9, -5.72, -4.15], [3.08, 5.82, -5.72, -4.15]]) {
       const top = levels.box,
@@ -602,18 +630,31 @@ export function drawMirasol(model: Model, id: number, tint: Tint) {
   }
 
   // ================ The wings.
-  /** The cove under the eave of a wing, its tile skirt, and the flat gray roof behind it. */
-  const crown = (box: Box, outer: Box, inner: Box) => {
+  /**
+   * The cove under the eave of a wing, its tile skirt, and the flat gray roof behind it. Where the link comes to it the tile was
+   * taken off: the link's gray roof goes on up the slope to the wing's own, a little lower than the tile beside it (lidar and
+   * the aerial of 2023).
+   */
+  const crown = (box: Box, outer: Box, inner: Box, side: 0 | 2, of: Gap) => {
     molding(ring(box), [[0.005, 11.62], [0.06, 11.68, -0.12], [0.08, 11.8], [0.2, 11.98, -0.1], [0.42, 12.08, -0.16], [0.56, 12.1, -0.2], [0.58, 12.18]], false)
-    skirt(outer, levels.eave, inner, levels.crest)
-    const r = ring(inner)
-    hoop(roofs, shaded(p.flat, -0.14), r, 12.6, r, levels.crest)
+    skirt(outer, levels.eave, inner, levels.crest, true, { side, of })
+    const r = ring(inner),
+      [w, e] = of,
+      [y0, y1] = side ? [outer[3], inner[3]] : [outer[2], inner[2]],
+      low = 0.13
+    roofs.quad(p.flat, [w, y0, levels.eave - low], [e, y0, levels.eave - low], [e, y1, levels.crest - low], [w, y1, levels.crest - low])
+    // The rim behind the crest, lower where the tile is off.
+    r.forEach((a, k) => {
+      const b = r[(k + 1) % 4]
+      const cuts: [XY, XY, number][] = k === side ? (side ? [[a, [e, y1], 0], [[e, y1], [w, y1], low], [[w, y1], b, 0]] : [[a, [w, y1], 0], [[w, y1], [e, y1], low], [[e, y1], b, 0]]) : [[a, b, 0]]
+      for (const [c, d, less] of cuts) roofs.quad(shaded(p.flat, less ? -0.05 : -0.14), [...c, 12.6], [...d, 12.6], [...d, levels.crest - less], [...c, levels.crest - less])
+    })
     level(roofs, p.flat, r, 12.8)
   }
   const N = walls.north,
     S = walls.south
-  crown(N, [-30.98, 9.98, 19.32, 30.08], [-28.55, 7.55, 21.8, 27.6])
-  crown(S, [-10.2, 9.98, -30.66, -19.92], [-7.65, 7.6, -28.15, -22.3])
+  crown(N, [-30.98, 9.98, 19.32, 30.08], [-28.55, 7.55, 21.8, 27.6], 0, [-2.55, 2.55])
+  crown(S, [-10.2, 9.98, -30.66, -19.92], [-7.65, 7.6, -28.15, -22.3], 2, [-2.2, 2.15])
   /** The street end of a wing: a pair, a single and a pair on two floors, three windows below, and vents at the foot. */
   const end = (a: XY, b: XY, ground: Group[]) => {
     const s = facade(a, b, 12.05, [...floors([0, 1], [[[1.35, 2.62], 'tall'], [[4.72], 'small'], [[6.85, 8.12], 'tall']]), ...ground])
@@ -761,7 +802,9 @@ export function drawMirasol(model: Model, id: number, tint: Tint) {
     const rows = floors([0, 1], at.map((m): [number[], 'small'] => [[m], 'small'])).map((g) => ({ ...g, bare: false }))
     facade([2.75, s0], [2.75, n0], 11.95, rows, [], wall, 5.6)
     facade([-2.75, n0], [-2.75, s0], 11.95, rows.map((g) => ({ ...g, at: g.at.map((m) => l - m) })), [], wall, 5.6)
-    level(roofs, p.flat, ring([-2.95, 2.75, s0, n0]), 12.2)
+    level(roofs, p.flat, ring(north ? [-2.95, 2.75, s0, 19.32] : [-2.95, 2.75, -19.92, n0]), 12.21)
+    // Between the edges of tile it passes under the eave of the wing.
+    level(roofs, p.flat, ring(north ? [-2.55, 2.55, 19.32, 19.66] : [-2.2, 2.15, -20.26, -19.92]), 12.21)
     for (const [a, b, c, d] of [[[3.36, s0], [3.36, n0], [2.75, n0], [2.75, s0]], [[-3.52, n0], [-3.52, s0], [-2.95, s0], [-2.95, n0]]] as [XY, XY, XY, XY][]) {
       tiles.quad(tile, [...a, 12.02], [...b, 12.02], [...c, 12.3], [...d, 12.3])
       ends(a, b, 12.02, 0.45)
@@ -872,7 +915,7 @@ export function drawMirasol(model: Model, id: number, tint: Tint) {
   // ---- The elevator that stands outside the north wing: open in front, its cab between two fins, on a block of stone with a pointed niche.
   {
     const [w, e, s0, n0] = [-21.9, -19, 17.5, N[2]]
-    const flank = pierce(t, wall, [w, n0], [w, s0], foot, 12.4, sills.slice(0, 2).concat(2.45).map((z): Open => ({ m: 1.25, z: z + 0.2, wide: 0.5, high: 1.3, head: 'shoulder' })))
+    const flank = pierce(t, wall, [w, n0], [w, s0], foot, 12.4, sills.slice(0, 2).concat(2.45).map((z): Open => ({ m: 1.25, z: z + 0.2, wide: 0.5, high: 1.3, head: 'shoulder', floor: true })))
     for (const z of [...sills.slice(0, 2), 2.45]) glaze(flank, { m: 1.25, z: z + 0.2, wide: 0.5, high: 1.3 }, 1, 4)
     pierce(t, wall, [e, s0], [e, n0], foot, 12.4)
     const f = new Side(t, [w, s0], [e, s0])
@@ -911,19 +954,33 @@ export function drawMirasol(model: Model, id: number, tint: Tint) {
     hoop(tiles, shaded(clay.gap, -0.3), a, 12.42, a, 12.52)
     level(roofs, p.flat, b, 12.72)
     hoop(roofs, shaded(p.flat, -0.14), b, 12.72, b, 12.95)
-    // A quarter-round awning beside it, over the steps to the basement: new in 2023.
-    const g = tools('awning'),
-      n = 6
+    // In the corner beside it steps wind down to the basement, under a quarter-round frame of curved slats on spokes, open to
+    // the sky: both new between the aerials of 2022 and 2023. The lidar of 2025 has the frame at 2 to 2.25 m and, through it,
+    // seven steps down to a floor a meter under the paving. The ground of the map cannot be cut, so the steps lie on the
+    // paving as rings, each in deeper shade than the last. The two thin posts are estimated.
+    const g = tools('basement steps'),
+      n = 8
     const rim = (r: number, k: number, z: number): V => [-22.02 - r * Math.sin((k * Math.PI) / 2 / n), N[2] - 0.02 - r * Math.cos((k * Math.PI) / 2 / n), z]
-    for (let k = 0; k < n; k++) for (let q = 0; q < 5; q++) g.quad(q % 2 ? '#d9d0bd' : '#cdc3ae', rim(0.5 * q + 0.06, k, 2.36 - 0.05 * q), rim(0.5 * (q + 1) + 0.06, k, 2.31 - 0.05 * q), rim(0.5 * (q + 1) + 0.06, k + 1, 2.31 - 0.05 * q), rim(0.5 * q + 0.06, k + 1, 2.36 - 0.05 * q))
-    for (const k of [1, 5]) g.rod(p.iron, rim(2.45, k, 0), rim(2.45, k, 2.06), 0.03, 0.03, 5)
+    const band = (color: string, r0: number, r1: number, z: (r: number) => number) => {
+      for (let k = 0; k < n; k++) g.quad(color, rim(r0, k, z(r0)), rim(r1, k, z(r1)), rim(r1, k + 1, z(r1)), rim(r0, k + 1, z(r0)))
+    }
+    for (let q = 0; q < 7; q++) band(shaded(p.concrete, -0.14 - 0.09 * q), q < 6 ? 2.6 - 0.22 * q : 0.02, 2.82 - 0.22 * q, () => 0.165)
+    const over = (r: number) => 2.27 - 0.08 * r
+    for (let q = 0; q < 9; q++) band(q === 8 ? trim : shaded(trim, -0.05), 0.36 + 0.33 * q, 0.53 + 0.33 * q, over)
+    for (const k of [0.12, 2, 4, 6, 7.88]) {
+      const [a, b] = [rim(0.1, k, over(0.1) - 0.02), rim(3.16, k, over(3.16) - 0.02)]
+      g.rod(trim, a, b, 0.05, 0.05, 4)
+    }
+    for (const k of [1.4, 6.6]) g.rod(p.iron, rim(3.06, k, 0), rim(3.06, k, 2.02), 0.035, 0.035, 5)
   }
 
   // ---- What stands on the flat roofs of the wings (lidar and the aerial of 2023).
   {
     const unit = (e: number, n: number, z = 12.8) => {
       roofs.box(p.unit, e, n, z + 0.12, 0.74, 0.74, 0.68)
-      roofs.slab(p.fan, Array.from({ length: 8 }, (_, i) => [e + 0.29 * Math.cos((i * Math.PI) / 4), n + 0.29 * Math.sin((i * Math.PI) / 4)]), z + 0.8, z + 0.82)
+      // The dark round of its fan, laid on it as a flat disk of eight sides.
+      const rim = Array.from({ length: 8 }, (_, i): V => [e + 0.29 * Math.cos((i * Math.PI) / 4), n + 0.29 * Math.sin((i * Math.PI) / 4), z + 0.82])
+      for (const k of [1, 3, 5]) roofs.quad(p.fan, rim[0], rim[k], rim[k + 1], rim[k + 2])
     }
     for (const [e, n] of [[-26.7, 25.6], [-25.6, 25.6], [-24.7, 25.8], [-15.5, 24], [-14.3, 24.2], [-13.1, 23.9], [-7.7, 24.8], [-6.65, 24.8], [-5.6, 24.9], [3.5, 24.5], [4.6, 24.6], [6.25, 24.4], [-6.5, -24.9], [-5.1, -24.8], [-3.75, -24.8], [4.5, -26.65], [5.45, -26.8], [6.6, -26.65]]) unit(e, n)
     // The white domes of the stair lights and two hatches.

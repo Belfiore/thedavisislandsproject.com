@@ -8,13 +8,15 @@
 // - the aerial photograph of the winter of 2022 to 2023: the roofs' colors, the beds with their cream curbs, the walks;
 // - the County's record: stucco, barrel tile, two storeys, a porch and a garage for two cars each, 1997.
 // So the shape is measured. Not known are the windows of the upper floor and of the ends, the heads of the entries, the
-// doors, and every color but the roofs'. They are drawn as was usual for such a row in its year, and count as estimated.
+// doors, the lamps, the downspouts, and every color but the roofs'. They are drawn as was usual for such a row in its
+// year, and count as estimated: white aluminum windows with bars, a raised band of stucco round each, a lantern at every
+// door and a downspout where two homes meet.
 //
 // Places are metres along the row from its north end (`u`, toward the south-southeast) and out of its front toward the
 // street (`v`), and heights are over the ground beside it.
 import { sceneBuildings } from '../../content/scene'
 import { shaded, Side } from './house'
-import { bars, cap, dark, grown, pane, panes, wall, type Hole, type XY } from './masonry'
+import { bars, cap, casing, dark, grown, pane, panes, wall, type Hole, type XY } from './masonry'
 import type { Models } from './models'
 import { Tools, type Finish, type Model, type Part, type Provenance } from './parts'
 import { unit } from './rooftop'
@@ -49,7 +51,7 @@ const from: Provenance = {
   source: 'USGS 3DEP lidar, January 2025, with the County’s aerial photograph and record',
   date: '2025',
   confidence: 'interpreted',
-  basis: 'Its levels, roofs, bays, balconies, courts, garages, entries, steps and beds were read off the lidar and the aerial photograph. No photograph of its walls is held: the upper windows, the doors, the arches and the colors of the walls are the usual ones for a row of 1997 and are estimated.',
+  basis: 'Its levels, roofs, bays, balconies, courts, garages, entries, steps and beds were read off the lidar and the aerial photograph. No photograph of its walls is held: the upper windows and the bars of all of them, the doors, the arches, the lamps, the downspouts and the colors of the walls are the usual ones for a row of 1997 and are estimated.',
 }
 
 /** The line of the back of the upper floor: bays with slanted sides at every other wall between homes, and the balconies' wall between them. */
@@ -74,6 +76,9 @@ function draw(model: Model, id: number, tint: Tint) {
   const { wall: stucco, trim, tile } = tint
   const paint = {
     frame: '#f4f0e6',
+    sash: '#f3efe5',
+    drapes: '#cdc8ba',
+    lamp: '#3a3632',
     door: '#5f4130',
     rail: '#33393b',
     floor: '#c9c1b2',
@@ -87,14 +92,18 @@ function draw(model: Model, id: number, tint: Tint) {
     lip: '#efeadd',
     gate: '#f3efe4',
   }
-  Object.assign(made, { [stucco]: 'stucco', [trim]: 'stucco', [paint.curb]: 'stucco', [tile]: 'barrel-tile', [paint.step]: 'concrete', [paint.floor]: 'concrete', [paint.court]: 'paver', [paint.metal]: 'metal', [paint.white]: 'membrane', [paint.lip]: 'stucco', [paint.grass]: 'grass', [paint.soil]: 'sand' })
+  Object.assign(made, { [stucco]: 'stucco', [trim]: 'stucco', [paint.curb]: 'stucco', [tile]: 'barrel-tile', [paint.step]: 'concrete', [paint.floor]: 'concrete', [paint.court]: 'paver', [paint.metal]: 'metal', [paint.sash]: 'metal', [paint.drapes]: 'metal', [paint.white]: 'membrane', [paint.lip]: 'stucco', [paint.grass]: 'grass', [paint.soil]: 'sand' })
   // Each home had its flat roof coated at its own time, and each has the color that was read for it.
   const decks = townhomes.map((one) => sunlit(sceneBuildings.find((b) => b.id === one)?.look?.roof2 ?? '#b8b3ab'))
   for (const color of decks) made[color] = 'membrane'
 
   const w = tools('walls')
-  /** A window set back in its opening: leaves side by side, bars across them, the sky in its upper part, a sheer behind some. */
-  const window = (s: Side, h: Hole, leaves: number, rows = 1, drapes = false) => pane(s, h.m, h.z, h.wide, h.high, -(h.deep ?? 0.16), { frame: paint.frame, border: 0.075, leaves, rows, tone: panes.room, sky: 0.3, arch: h.arch, ...(drapes ? { drapes: '#cdc8ba' } : {}) })
+  /**
+   * A window set back in its opening: leaves side by side, bars across them, the sky in its upper part, a sheer behind some.
+   * Its bars and its sheer have the finish of metal, for a matt face is set back a little where a wall is seen aslant, and
+   * from the usual distance all of them stood behind their own glass.
+   */
+  const window = (s: Side, h: Hole, leaves: number, rows = 1, drapes = false) => pane(s, h.m, h.z, h.wide, h.high, -(h.deep ?? 0.16), { frame: paint.sash, border: 0.09, leaves, rows, sash: rows === 2, tone: panes.room, sky: 0.3, arch: h.arch, ...(drapes ? { drapes: paint.drapes } : {}) })
   // Openings are told by where they stand along the row. Seen from the street its south end is at the left.
   const ahead = (u: number) => south - u
   /** The entries lie toward the wall shared with the home they are paired with, at the ends of the row toward its corners. */
@@ -126,10 +135,22 @@ function draw(model: Model, id: number, tint: Tint) {
       face.pane(paint.door, h.m - 0.48, h.m + 0.48, h.z + 0.02, h.z + 2.1, -1.015)
       for (const [z0, z1] of [[0.18, 0.95], [1.12, 1.9]]) for (const side of [-1, 1]) face.pane(shaded(paint.door, -0.22), h.m + side * 0.22 - 0.15, h.m + side * 0.22 + 0.15, h.z + z0, h.z + z1, -1.005)
     } else {
-      window(face, h, kind === 1 ? 3 : 2, kind === 1 ? 1 : 2, kind === 1)
-      face.block(trim, h.m - h.wide / 2 - 0.1, h.m + h.wide / 2 + 0.1, h.z - 0.11, h.z, 0.08)
+      window(face, h, kind === 1 ? 3 : 2, 2, kind === 1)
+      face.block(trim, h.m - h.wide / 2 - 0.18, h.m + h.wide / 2 + 0.18, h.z - 0.13, h.z, 0.1)
+      casing(face, h.m - h.wide / 2, h.m + h.wide / 2, h.z, h.z + h.high, 0.13, trim, 0.05, h.arch)
     }
+    if (kind) return
+    casing(face, h.m - h.wide / 2, h.m + h.wide / 2, h.z, h.z + h.high, 0.15, trim, 0.05, arch)
+    // Its lantern hangs beside it on the side away from the wall between the homes.
+    const lamp = h.m + (homes[Math.floor(k / 5)].low ? -1 : 1) * 1.42
+    face.block(paint.lamp, lamp - 0.09, lamp + 0.09, 3.02, 3.36, 0.2)
+    face.block('#e9ddbd', lamp - 0.06, lamp + 0.06, 3.07, 3.27, 0.22)
   })
+  // Where two homes meet a downspout comes from the eave to the bed.
+  for (const u of lines.slice(1, 8)) {
+    face.block(paint.frame, ahead(u) - 0.055, ahead(u) + 0.055, 0.5, levels.eave - 0.12, 0.1)
+    face.block(paint.frame, ahead(u) - 0.13, ahead(u) + 0.13, levels.eave - 0.32, levels.eave - 0.12, 0.17)
+  }
 
   // The two ends, with a few windows, alike.
   for (const end of [0, 1]) {
@@ -165,16 +186,17 @@ function draw(model: Model, id: number, tint: Tint) {
     ]
   })
   const ground = wall(w, stucco, [0, rear], [south, rear], -0.4, levels.upper, lower)
-  lower.forEach((h, k) => (k % 2 ? (dark(ground, h, paint.door), ground.pane(paint.frame, h.m - 0.3, h.m + 0.3, h.z + 1.15, h.z + 1.85, -0.14)) : window(ground, h, 3, 1, k % 4 === 0)))
+  lower.forEach((h, k) => (k % 2 ? (dark(ground, h, paint.door), ground.pane(paint.sash, h.m - 0.32, h.m + 0.32, h.z + 1, h.z + 1.9, -0.145), ground.pane(panes.room, h.m - 0.25, h.m + 0.25, h.z + 1.07, h.z + 1.83, -0.13)) : window(ground, h, 3, 1, k % 4 === 0)))
   const run = behind()
   for (let i = 0; i + 1 < run.length; i++) {
     const [a, b] = [run[i], run[i + 1]]
     const long = Math.hypot(b[0] - a[0], b[1] - a[1])
-    const top = Math.min(skirtAt(a[1] - 0.12), skirtAt(b[1] - 0.12))
+    // Its head follows the tile, which falls toward the back: the slanted sides of a bay are higher at the house.
+    const top: [number, number] = [skirtAt(a[1] - 0.12), skirtAt(b[1] - 0.12)]
     const slant = a[1] !== b[1],
       flat = !slant && a[1] === bay
     // Two homes share each bay, with one window to each side of the wall between them.
-    const cuts: Hole[] = slant ? [{ m: long / 2, z: 5.5, wide: 0.75, high: 1.25 }] : flat ? [{ m: long * 0.27, z: 5.5, wide: 1.45, high: 1.25 }, { m: long * 0.73, z: 5.5, wide: 1.45, high: 1.25 }] : []
+    const cuts: Hole[] = slant ? [{ m: long / 2, z: 5.24, wide: 0.75, high: 1.2 }] : flat ? [{ m: long * 0.27, z: 5.24, wide: 1.45, high: 1.2 }, { m: long * 0.73, z: 5.24, wide: 1.45, high: 1.2 }] : []
     if (!slant && !flat) {
       const middle = lines.find((p) => p > a[0] + 0.5 && p < b[0] - 0.5)
       for (const [l, r] of middle ? [[a[0], middle], [middle, b[0]]] : [[a[0], b[0]]]) if (r - l > 1.6) cuts.push({ m: (l + r) / 2 - a[0], z: levels.upper + 0.04, wide: Math.min(1.9, r - l - 0.5), high: 2.1 })

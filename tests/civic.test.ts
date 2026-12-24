@@ -115,6 +115,15 @@ test('the Administration Building has its round tower of 1926 with the arches un
   assert.ok(stair.top > stair.foot)
 })
 
+test('a raised wall closes the far end of the southeast wing, and the chimney has a pale bed in its brick head', () => {
+  const roofs = part(ids.administration, 'roofs').map((f) => corners(f).map((p) => [p[0], -p[2], p[1] - lawn]))
+  // Along the end, from the back corner to the front one, the lidar has 4.2 to 4.4 m, half a meter over the flat behind it.
+  for (const [x, y] of [[-68.1, 1403.1], [-66.6, 1404.6], [-65.2, 1406]]) assert.ok(roofs.some((f) => f.every((p) => p[2] > 4.35 && p[2] < 4.5) && f.some((p) => Math.hypot(p[0] - x, p[1] - y) < 3.2)), `no end wall at ${x}, ${y}`)
+  const head = part(ids.administration, 'roof equipment').filter((f) => corners(f).every((p) => p[1] - lawn > 7.3 && Math.hypot(p[0] + 72.4, -p[2] - 1411.8) < 1.1))
+  assert.ok(head.some(([c]) => parseInt(c.slice(1, 3), 16) > 0xb0), 'no pale bed on the chimney')
+  assert.ok(up(part(ids.administration, 'roof equipment')) < 7.5)
+})
+
 test('nine awnings hang over the windows and doors, five of them along the front', () => {
   assert.equal(awnings.length, 5)
   // Three by the stair, five on the front and one over the door on the boulevard side, all of one cloth and its shades of blue.
@@ -144,6 +153,12 @@ test('the fire station has two wide doors to the street with rows of lights, and
   assert.ok(Math.abs(middle - 5.2) < 0.6, `the name is centered at ${middle.toFixed(2)}`)
 })
 
+test('nothing at the station throws a shadow without a stem: the siren stands on a mast thick enough to cast its own', () => {
+  // Triangles narrower than 0.2 m cast none (patches.ts). The faces of the mast are measured across.
+  const mast = part(ids.station, 'yard').filter((f) => { const z = corners(f).map((p) => p[1] - lawn); return Math.max(...z) - Math.min(...z) > 5 }).map((f) => { const [a, b] = corners(f); return Math.hypot(a[0] - b[0], a[2] - b[2]) })
+  assert.ok(mast.some((wide) => wide > 0.2), 'no mast throws a shadow')
+})
+
 test('the flag of the station flies from its pole by the lidar, in thirteen stripes', () => {
   const [px, py] = onto(axes.station, ...station.pole.at)
   const flag = part(ids.station, 'yard').filter((f) => corners(f).every((p) => { const [u, v] = onto(axes.station, p[0], p[2]); return Math.hypot(u - px, v - py) < 2.6 && p[1] - lawn > station.pole.top - 1.6 }))
@@ -160,6 +175,28 @@ test('the Garden Club has the porch of 1958 between two shuttered ends, and door
   assert.ok(front.some((f) => mid(f) < garden.porch.l) && front.some((f) => mid(f) > garden.porch.r) && front.some((f) => mid(f) > garden.porch.l && mid(f) < garden.porch.r))
   // Toward the water: glass on the far wall.
   assert.ok(windows.some((f) => f.every(([, v]) => v > garden.hall.back - 1.2)))
+})
+
+test('the Garden Club has a sage roof in front with its vents and flue, and a big pale one behind it that is bare', () => {
+  const roof = houses[ids.garden].model.filter((p) => p.name.endsWith('• roofs')).flatMap((p) => p.faces)
+  const light = (hex: string) => [1, 3, 5].reduce((n, i) => n + parseInt(hex.slice(i, i + 2), 16) / 3, 0)
+  const flat = (f: Face) => corners(f).map((p) => onto(axes.garden, p[0], p[2]))
+  const wide = (f: Face) => { const u = flat(f).map(([u]) => u); return Math.max(...u) - Math.min(...u) }
+  const planes = roof.filter((f) => wide(f) > 6 && new Set(corners(f).map((p) => p[1].toFixed(2))).size > 1)
+  const tone = (back: boolean) => light(planes.filter((f) => flat(f).every(([, v]) => (back ? v > garden.hall.v - 0.1 : v < garden.hall.v + 0.1)))[0][0])
+  assert.ok(tone(true) > tone(false) + 20, `${tone(true)} behind, ${tone(false)} in front`)
+  // Nothing small stands over the big roof.
+  const small = roof.filter((f) => wide(f) < 1 && corners(f).some((p) => p[1] - lawn > garden.hall.high + 0.05))
+  for (const f of small) for (const [, v] of flat(f)) assert.ok(v < garden.hall.v, 'something stands on the bare roof')
+})
+
+test('the Junior League has one roof over its long part and the south wing, with a valley between them and a notch at the west', () => {
+  const { arm, l, r } = league.south
+  const roof = part(ids.league, 'roofs')
+  const over = (u: number, v: number) => roof.some((f) => corners(f).length > 2 && inside([u, v], corners(f).map((p) => onto(axes.league, p[0], p[2]) as XY)))
+  // Roof all the way from the main gable to the wing along the arm, and sky in the notch.
+  for (const u of [3, 5, l + 1, (l + r) / 2]) assert.ok(over(u, arm.ridge), `no roof at ${u}`)
+  assert.ok(arm.from > league.south.front + 5, 'the notch')
 })
 
 test('the Junior League opens in a porch on four posts at both ends of its gable, and has one chimney', () => {
