@@ -99,4 +99,7 @@ The two places are Villa de Leon with its court, corner and neighbors, `/explore
 | [x] | Trees with limbs, open crowns and leaves; palms with fronds; each crown's tone from the photograph | `src/atlas/flora.ts` | `tests/flora.test.ts`, `tests/leaves.test.ts` |
 | [x] | Today's own light, set against the photograph; the bay at dusk | `src/atlas/light.ts` | `tests/light.test.ts` |
 | [x] | Only what is in view is drawn, in the detail its size on the screen is worth | `src/atlas/patches.ts` | `tests/patches.test.ts` |
+| [x] | Walls under their roofs, and no wall seen through one, island-wide | `scripts/leaning.mjs`, `src/atlas/street/mesh.ts` | `tests/roofs.test.ts`, `tests/looks.test.ts` |
+| [x] | Ten roofs near the two places set right by hand: rims, square corners, skylights, pergolas | `data/scene/roofs-by-hand-2026.json` | `tests/roofs.test.ts` |
+| [x] | Parks, ball fields and clay courts on their surveyed ground | `src/atlas/geometry.ts`, `src/atlas/scene.ts` | `tests/grounds.test.ts` |
 | [x] | Earlier years drawn as before, to the pixel | | pictures of 1926, 1952 and 1987 set against phase 2 |

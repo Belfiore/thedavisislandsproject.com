@@ -671,9 +671,9 @@ export function mass(t: Tools, b: SceneBuilding, far = false, slack = 0.6, tones
 }
 
 /**
- * How much lighter or darker a slope is than the rest of its roof, for `shaded`. A slope to the south dries in the sun
- * and bleaches, and one to the north keeps its damp and darkens with it: on the photograph of the island a roof's north
- * side is about half as bright as its mean and its south side a quarter brighter. The map's light gives the rest.
+ * How much lighter or darker a slope is than the rest of its roof, for `shaded`. On the photograph of the island, taken in
+ * winter, a roof's north side is about half as bright as its mean and its south side a quarter brighter. The map's own
+ * sun leaves them nearly alike from above, so a part of that is laid in here. It is light and not the roof's color.
  */
 const facing = (f: Plane) => {
   const [[x, , z], [x1, , z1]] = [world(0, 0), world(-f.b, -f.c)]

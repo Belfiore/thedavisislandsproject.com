@@ -1562,5 +1562,25 @@ stronger sun and less sky (`daylight.today`, `src/atlas/light.ts`), so shade is 
 The tones of 213 shingle roofs, 23 streets, 88 drives, 310 trees and 88 palms were then measured on the picture and on the photograph and
 the sun's color set between them. Earlier years and the storm replay keep the old light.
 
+- **Walls take light from the paving.** The sun on pale concrete and lawn throws light back up at a wall, and without it a wall in shade was
+  a third too dark (`daylight.today.bounce`). The rose of Villa de Leon was set against the photograph of the court with it, in sun and in shade.
 - **At dusk the bay mirrors the sky overhead.** It mirrored the horizon alone and turned maroon.
 - **As the sun gets low the sky's share comes back**, or the land goes gray an hour before sunset.
+
+## A park, a field and a court take the surveyed ground (2026-12-24)
+
+A park was one mint sheet and a clay court an orange one, laid over whatever the survey had read there. Today the paths, lawns, parking and
+gray clay of the survey show instead. The old sheet stays where it was, unseen, so a click on a court still opens the place it belongs to.
+Earlier years draw it as before.
+
+## A wall stands under its roof, and each slope has its own light (2026-12-24)
+
+The City's outlines and the lidar's roofs differ by a meter or so, and walls came out through the eaves on 957 buildings, 7.3 km of them in all.
+The lidar has the better place, so today an outline that lies to one side of its roof is drawn under it (`scripts/leaning.mjs`: 578 buildings,
+0.9 m at the median) and a wall ends behind the eave. The City's outline stays in the record as it was published. 0.7 km is left, mostly
+wings and courts whose roof no source shows.
+
+- **Slopes differ by the way they face.** Seen from above, the map's sun alone left the four sides of a hip roof nearly one tone. A slope
+  that faces north is now up to 18% darker, as the photograph has it by a wider margin (0.56 of a roof's mean, here 0.73). It is light, not
+  the roof's color, and the color on record is the mean of the slopes.
+- **Ten roofs near the two finished places are set right by hand** (`data/scene/roofs-by-hand-2026.json`), each with the reason.
