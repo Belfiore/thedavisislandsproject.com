@@ -399,7 +399,18 @@ varying float atlasPane;
 uniform vec3 atlasSky;
 uniform float atlasLit;
 uniform float atlasGlow;
+#ifndef ATLAS_GRAIN
+uniform float atlasToday;
+#endif
 ${mirrorGLSL}
+// The light in a room by its window's own number. No two lamps are alike: most rooms are warm, some amber behind a shade,
+// some white, and a few have only a screen on. An earlier year keeps the one color it has always had.
+vec3 atlasRoom(float seed) {
+  if (atlasToday < 0.5) return vec3(1.0, 0.74, 0.42) * (0.55 + 0.6 * fract(seed * 7.31));
+  float kind = fract(seed * 53.17), full = 0.42 + 0.7 * fract(seed * 7.31);
+  if (kind > 0.95) return vec3(0.34, 0.48, 0.78) * full * 0.7;
+  return mix(vec3(1.0, 0.56, 0.24), vec3(1.0, 0.86, 0.64), smoothstep(0.05, 0.95, kind)) * full;
+}
 #endif
 `
 const fragmentBody = /* glsl */ `
@@ -532,10 +543,9 @@ const fragmentBody = /* glsl */ `
     #ifdef ATLAS_LIT
     // After dark only. By day nothing here is read, and the wall is the wall it was.
     if (atlasGlow > 0.0) {
-      vec3 lamplight = vec3(1.0, 0.74, 0.42) * atlasGlow;
       if (atlasPane > 0.002) {
         // A modelled pane drawn with the walls (the island's larger blocks): lit whole, or not.
-        totalEmissiveRadiance += lamplight * step(atlasPane, atlasLit) * (0.55 + 0.6 * fract(atlasPane * 7.31));
+        totalEmissiveRadiance += atlasRoom(atlasPane) * step(atlasPane, atlasLit) * atlasGlow;
       } else if (atlasBay.x > 0.5) {
         // A wall whose windows are not modelled: one to a bay and a storey, lit by its place in the wall.
         vec2 at = vec2((atlasBay.x - 1.0) / ${bay.across.toFixed(1)}, atlasBay.y / ${bay.up.toFixed(1)}) - ${bay.shift.toFixed(2)};
@@ -548,7 +558,7 @@ const fragmentBody = /* glsl */ `
         // From far off a window is less than a pixel: the wall takes the light of its lit share instead, and nothing glitters.
         float far = smoothstep(0.3, 0.9, max(soft.x, soft.y));
         float lamp = mix(open.x * open.y * step(chance, atlasHomes), ${((bay.pane[2] - bay.pane[0]) * (bay.pane[3] - bay.pane[1])).toFixed(3)} * atlasHomes, far);
-        totalEmissiveRadiance += lamplight * lamp * (0.5 + 0.5 * fract(chance * 7.31));
+        totalEmissiveRadiance += (atlasToday > 0.5 ? mix(atlasRoom(chance), vec3(0.72, 0.52, 0.31), far) : vec3(1.0, 0.74, 0.42) * (0.5 + 0.5 * fract(chance * 7.31))) * lamp * atlasGlow;
       }
     }
     #endif
@@ -560,7 +570,7 @@ const fragmentBody = /* glsl */ `
       diffuseColor.rgb *= (0.86 + 0.28 * atlasPane) * (1.0 - mirror);
       totalEmissiveRadiance += atlasSky * mirror * (1.0 - atlasGlow * 0.85);
       float lamp = step(atlasPane, atlasLit) * atlasGlow;
-      totalEmissiveRadiance += vec3(1.0, 0.74, 0.42) * lamp * (0.55 + 0.6 * fract(atlasPane * 7.31));
+      totalEmissiveRadiance += atlasRoom(atlasPane) * lamp;
     }
     #endif
   }

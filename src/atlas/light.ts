@@ -41,10 +41,13 @@ export const waterTones = { shallow: '#63c4b4', coast: '#2f9aa3', deep: '#1c6288
  *  strengths (0.74 and 0.98) the roofs and streets could not be told apart from above. */
 export const nightlight = {
   map: { sky: '#6d83ad', ground: '#343d52', ambient: 1.2 },
-  today: { sky: '#6d83ad', ground: '#343d52', ambient: 1.2 },
+  // Less from the sky and more from the lit streets: under the map's own night the roofs were the lightest things on the island.
+  today: { sky: '#667ba6', ground: '#55535f', ambient: 1.12 },
   walk: { sky: '#7187b3', ground: '#3a4359', ambient: 1.55 },
   /** What multiplies the water, and the surfaces that take no light, after dark. */
   water: '#2b3a5a',
+  /** The bay by the city's own glow: under the other it was a black hole round the island. */
+  bay: '#46546f',
   unlit: '#5a6788',
 }
 /** The lowest the shadow-casting light is ever aimed from: a sun on the horizon would shadow the whole island. */
@@ -122,7 +125,7 @@ export function rig(sun: Sun, stage: Stage = 'map'): Rig {
   const haze = blend(air.horizon, linear(noon.haze), atlas)
   const backdrop = blend(stage === 'walk' ? blend(air.zenith, air.horizon, 0.55) : air.horizon, linear(noon.backdrop), atlas)
   // The water takes the day's light as a whole, warmed a little by a low sun; the sky in it is the haze's.
-  const wash = blend(blend(linear(nightlight.water), white, stage === 'today' ? smooth(-6.5, 8, e) : day), scaled(sunColour, 1.08), warm * 0.35)
+  const wash = blend(blend(linear(stage === 'today' ? nightlight.bay : nightlight.water), white, stage === 'today' ? smooth(-6.5, 8, e) : day), scaled(sunColour, 1.08), warm * 0.35)
   const glow = direct > 0 ? scaled(times(sea.glint, [1, mix(sunColour[1] / linear(noon.sun)[1], 1, high), mix(sunColour[2] / linear(noon.sun)[2], 1, high)]), direct) : ([0, 0, 0] as RGB)
   return {
     toward: sunVector({ azimuth: sun.azimuth, elevation: Math.max(e, lowestLight) }),
@@ -137,7 +140,7 @@ export function rig(sun: Sun, stage: Stage = 'map'): Rig {
       deep: times(sea.deep, wash),
       // Looked down on, water mirrors the sky overhead and not the glow at its edge, which alone turns the whole bay maroon at dusk.
       // Today a little of the glow lies on it all the same through the last hour, or the bay stays at noon while the land turns gold.
-      sky: blend(blend(stage === 'today' ? scaled(blend(air.horizon, air.zenith, 0.88), 0.95) : scaled(air.horizon, 0.8), sea.sky, atlas), air.horizon, 0.34 * gold),
+      sky: blend(blend(stage === 'today' ? scaled(blend(air.horizon, air.zenith, 0.88), mix(1.7, 0.95, day)) : scaled(air.horizon, 0.8), sea.sky, atlas), air.horizon, 0.34 * gold),
       glint: glow,
       foam: times(sea.foam, wash),
     },
