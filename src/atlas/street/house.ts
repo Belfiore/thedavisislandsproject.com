@@ -12,7 +12,7 @@ import { local } from '../geo'
 import { heightAt, over, type Plane } from './roof'
 import { street, type V } from './route'
 import { Tools, glass, type Finish, type Part } from './parts'
-import { Openings, alcove, casing, disc, doors, flight, hood, lancet, ledge, ogive, pane, panes, post, railing, reveal, rollup, slab, type Glazing, type Leaf } from './masonry'
+import { Openings, alcove, casing, doors, flight, hood, ledge, pane, panes, post, railing, reveal, rollup, slab, type Glazing, type Leaf } from './masonry'
 
 type XY = [number, number]
 /** A stretch of wall under one roof line: outside is on the right of a to b. */
@@ -393,258 +393,16 @@ export function toward(b: SceneBuilding, bearing: number): XY {
   const [p, q] = [street(x, z), street(x + Math.sin(turn), z - Math.cos(turn))]
   return [q[0] - p[0], q[1] - p[1]]
 }
-/** One thing a photograph shows on the wall of a house. */
-type Shown = {
-  is: 'window' | 'door' | 'opening' | 'gate' | 'pipes' | 'panel' | 'round' | 'rail' | 'loggia'
-  /** The middle of it on the map, in metres of the scene, and the way its wall looks, in degrees from north. */
-  at: [x: number, z: number, way: number]
-  /** Its foot over the ground, its width, and its height up to where an arch begins. */
-  size: [foot: number, wide: number, high: number]
-  arch?: number
-  /** The rise of a pointed head. */
-  point?: number
-  leaves?: number
-  rows?: number
-  sash?: boolean
-  /** As many of them side by side, with this between. */
-  row?: [count: number, gap: number]
-  frame?: string
-  leaf?: string
-  /** Stone, plaster or boards round it. */
-  stone?: [wide: number, color: string]
-  /** How far back it lies. */
-  deep?: number
-  /** A railing before it on a narrow shelf, `out` metres from the wall; a wide one is a balcony. */
-  iron?: [out: number, wide: number, color: string]
-  /** What shades it: tiles, or stripes of two tones. */
-  hood?: 'tile' | [string, string]
-  /** Steps up to it, and their tone. */
-  steps?: string
-  columns?: boolean
-  bars?: boolean
-}
 type Hand = {
   /** Where the entrance is, and the ways its walls look that have no windows. */
   door?: XY
   blank?: number
-  /** Its porch at the front is found by the rule and holds what is shown. */
-  porch?: boolean
-  show?: Shown[]
 }
 /**
- * The houses whose front a photograph of 2010 shows (Library and archive photographs ast-9411 to ast-9428 and torreta-01
- * and -02 in docs/pull-requests/atlas-fidelity-2/references.md, described wall by wall in
- * data/scene/looks-by-hand-2026.json), and a few whose entrance or blank wall the aerial of 2023 or the lidar of 2025
- * shows. Places along a wall are read off the photograph against the measured length of that wall, so they are right to
- * about half a metre. A wall that is listed holds only what is listed; the other walls of the house follow the rule.
+ * Houses whose entrance or blank wall the aerial of 2023 or the lidar of 2025 shows. The houses a photograph shows are
+ * models of their own (photographed-houses.ts and photographed-houses-south.ts).
  */
-const wood = '#8a6a4c',
-  chalk = '#f2f1ec'
 export const hands: Record<string, Hand> = {
-  // A low wall under a tile eave, cut by the stepped block of the entrance; a grille of clay pipes to its right.
-  'city-772073': {
-    show: [
-      { is: 'window', at: [-130, -1364.7, 91], size: [1.3, 0.8, 1.4], rows: 3, frame: chalk },
-      { is: 'window', at: [-130, -1368.4, 91], size: [1.25, 2.1, 1.5], leaves: 3, rows: 3, frame: chalk, stone: [0.12, '#dcdbd6'] },
-      { is: 'window', at: [-129.3, -1372.8, 91], size: [1.4, 0.6, 1.4], rows: 3, frame: chalk },
-      { is: 'window', at: [-129.3, -1374.3, 91], size: [1.2, 0.3, 1.3], frame: chalk },
-      { is: 'door', at: [-129.3, -1375.6, 91], size: [0.57, 1.25, 2.35], leaf: '#eceae3', deep: 0.4, stone: [0.3, chalk], steps: '#e6e4dd' },
-      { is: 'window', at: [-129.3, -1376.9, 91], size: [1.2, 0.3, 1.3], frame: chalk },
-      { is: 'pipes', at: [-129.2, -1379.1, 91], size: [1.9, 1.15, 0.7], row: [5, 3] },
-    ],
-  },
-  // Casements of tan wood without any trim, three arched openings of dark wood under a small tile hood, a carved double
-  // door between two oval windows in the porch room of the angle.
-  'city-742454': {
-    show: [
-      { is: 'window', at: [-145.9, -239.4, 277], size: [3.7, 1.15, 2.1], leaves: 2, rows: 4, frame: wood, iron: [0.45, 1.9, '#2f3331'] },
-      { is: 'window', at: [-145.7, -245.2, 277], size: [3.95, 0.95, 1.2], arch: 0.47, leaves: 2, rows: 3, frame: wood },
-      { is: 'window', at: [-144.2, -249, 277], size: [4, 0.95, 1.5], leaves: 2, rows: 4, frame: wood },
-      { is: 'window', at: [-143.9, -251.4, 277], size: [3.7, 1.1, 2], leaves: 2, rows: 4, frame: wood, iron: [0.45, 1.8, '#2f3331'] },
-      { is: 'window', at: [-146, -238.4, 277], size: [0.75, 0.9, 2], leaves: 2, rows: 5, frame: wood },
-      { is: 'window', at: [-145.8, -240.7, 277], size: [0.75, 0.9, 2], leaves: 2, rows: 5, frame: wood },
-      { is: 'window', at: [-145, -243.6, 277], size: [0.25, 1.15, 1.8], arch: 0.58, leaves: 2, rows: 3, frame: '#5e3f2d' },
-      { is: 'window', at: [-144.7, -245.7, 277], size: [0.25, 1.15, 1.8], arch: 0.58, leaves: 2, rows: 3, frame: '#5e3f2d', hood: 'tile' },
-      { is: 'window', at: [-144.4, -247.8, 277], size: [0.25, 1.15, 1.8], arch: 0.58, leaves: 2, rows: 3, frame: '#5e3f2d' },
-      { is: 'window', at: [-144, -251, 277], size: [0.75, 0.9, 2], leaves: 2, rows: 5, frame: wood },
-      { is: 'round', at: [-146.15, -236.05, 277], size: [1.35, 0.5, 0.75], frame: '#4d4a44' },
-      { is: 'door', at: [-146.3, -234.8, 277], size: [0.3, 1.65, 2.25], leaves: 2, leaf: '#5e3f2d', frame: '#4c3325', deep: 0.2, steps: '#a8705a' },
-      { is: 'round', at: [-146.45, -233.55, 277], size: [1.35, 0.5, 0.75], frame: '#4d4a44' },
-      { is: 'window', at: [-140, -229.8, 277], size: [4.2, 0.95, 1.5], leaves: 2, rows: 4, frame: wood },
-      { is: 'window', at: [-140, -227.6, 277], size: [4.2, 0.95, 1.5], leaves: 2, rows: 4, frame: wood },
-    ],
-  },
-  // A gable with a pattern of round tiles over three glazed doors, one wide window, and a square tower with the entrance
-  // in its foot, in a broad ring of gray cast stone.
-  'city-232470': {
-    show: [
-      { is: 'window', at: [97.5, -875.4, 103], size: [1, 0.6, 1.4], rows: 2, frame: '#8e908c' },
-      { is: 'window', at: [99.1, -878.1, 103], size: [1, 0.6, 1.4], rows: 2, frame: '#8e908c' },
-      { is: 'window', at: [99.8, -881, 103], size: [0.26, 1.15, 2.1], leaves: 2, frame: '#8e908c', deep: 0.3 },
-      { is: 'window', at: [100.15, -882.5, 103], size: [0.26, 1.15, 2.1], leaves: 2, frame: '#8e908c', deep: 0.3 },
-      { is: 'window', at: [100.5, -884, 103], size: [0.26, 0.95, 2.1], leaves: 1, frame: '#b08f6a', deep: 0.3 },
-      { is: 'pipes', at: [99.9, -881.4, 103], size: [2.95, 1.4, 0.34], row: [6, 2] },
-      { is: 'window', at: [101.4, -886.6, 103], size: [1.05, 1.75, 1.2], leaves: 3, frame: '#8e908c' },
-      { is: 'door', at: [103.1, -894.8, 103], size: [0.26, 1.15, 1.7], arch: 0.57, leaf: '#5a3b2a', stone: [0.5, '#b0aea6'], deep: 0.35, steps: '#c9c4b8' },
-      { is: 'pipes', at: [103.1, -894.8, 103], size: [4.35, 0.95, 0.5], row: [3, 2] },
-    ],
-  },
-  // A covered balcony of white wood at the north end, an iron one farther south, and a taller part in small panes.
-  'city-772038': {
-    show: [
-      { is: 'window', at: [45.8, -628.3, 289], size: [3.6, 1.1, 2.1], leaves: 2, rows: 4, frame: chalk, iron: [1.05, 2.9, chalk], columns: true },
-      { is: 'window', at: [45.8, -628.3, 289], size: [0.95, 1.2, 1.5], leaves: 2, rows: 4, frame: chalk },
-      { is: 'window', at: [42.9, -624.4, 289], size: [0.95, 1.2, 1.5], leaves: 2, rows: 4, frame: chalk },
-      { is: 'window', at: [41.8, -621.2, 289], size: [0.95, 1.2, 1.5], leaves: 2, rows: 4, frame: chalk },
-      { is: 'window', at: [40.6, -617.8, 289], size: [3.7, 1.1, 2.05], leaves: 2, rows: 4, frame: chalk, iron: [0.5, 1.8, '#2f3331'] },
-      { is: 'window', at: [40.6, -617.8, 289], size: [0.95, 1.2, 1.5], leaves: 2, rows: 4, frame: chalk },
-      { is: 'window', at: [39.1, -613.5, 289], size: [0.95, 1.2, 1.5], leaves: 2, rows: 4, frame: chalk },
-      { is: 'window', at: [39.1, -613.5, 289], size: [4, 1.2, 1.4], leaves: 2, rows: 4, frame: chalk },
-      { is: 'window', at: [39.1, -613.5, 289], size: [7, 1.2, 1.4], leaves: 2, rows: 4, frame: chalk },
-    ],
-  },
-  // Two pairs of round-arched windows over a pair of tall ones, a small porch by the tower; in the tower three lancets
-  // under a tall pointed arch, and an open belvedere of three arches to a face.
-  'city-410653': {
-    show: [
-      { is: 'window', at: [63.2, -1413.5, 50], size: [4.3, 0.62, 1.1], arch: 0.31, rows: 3, leaves: 2, row: [2, 0.2], frame: chalk, stone: [0.09, chalk] },
-      { is: 'window', at: [61.8, -1415.2, 50], size: [4.3, 0.62, 1.1], arch: 0.31, rows: 3, leaves: 2, row: [2, 0.2], frame: chalk, stone: [0.09, chalk] },
-      { is: 'window', at: [62.6, -1414.2, 50], size: [0.85, 0.95, 1.9], arch: 0.16, rows: 5, leaves: 2, row: [2, 0.24], frame: chalk, stone: [0.11, chalk] },
-      { is: 'window', at: [62.1, -1416.7, 50], size: [4.8, 0.5, 0.75], arch: 0.25, rows: 2, frame: chalk, stone: [0.08, chalk] },
-      { is: 'window', at: [61.1, -1417.6, 50], size: [4.8, 0.5, 0.75], arch: 0.25, rows: 2, frame: chalk, stone: [0.08, chalk] },
-      { is: 'door', at: [61.7, -1417.7, 50], size: [0.6, 1.3, 1.75], arch: 0.6, leaf: '#4a3022', stone: [0.16, chalk], deep: 1.1, steps: '#c9b79c' },
-      { is: 'window', at: [59.65, -1421.1, 50], size: [1.45, 0.6, 1.75], point: 0.62, rows: 4, row: [3, 0.16], frame: chalk, stone: [0.1, chalk] },
-      { is: 'panel', at: [59.65, -1421.1, 50], size: [3.7, 2.9, 0], point: 1.9, stone: [0.2, chalk], leaf: chalk },
-      { is: 'panel', at: [59.65, -1421.1, 50], size: [6.35, 0.6, 0.85], leaf: chalk },
-      { is: 'window', at: [59.65, -1421.1, 50], size: [8.85, 0.72, 0.95], arch: 0.36, row: [3, 0.24], frame: chalk, bars: true },
-      { is: 'panel', at: [59.65, -1421.1, 50], size: [8.25, 3.7, 0.3], leaf: chalk },
-      { is: 'window', at: [56.8, -1421.25, 320], size: [1.45, 0.6, 1.75], point: 0.62, rows: 4, row: [2, 0.16], frame: chalk, stone: [0.1, chalk] },
-      { is: 'panel', at: [56.8, -1421.25, 320], size: [4.1, 2.3, 0.35], leaf: chalk },
-      { is: 'window', at: [57.6, -1421.9, 320], size: [5.7, 0.5, 0.9], rows: 3, leaves: 3, frame: '#3b3d3c' },
-      { is: 'window', at: [56, -1420.6, 320], size: [5.7, 0.5, 0.9], rows: 3, leaves: 3, frame: '#3b3d3c' },
-      { is: 'window', at: [56.8, -1421.25, 320], size: [8.85, 0.72, 0.95], arch: 0.36, row: [3, 0.24], frame: chalk, bars: true },
-      { is: 'panel', at: [56.8, -1421.25, 320], size: [8.25, 3.9, 0.3], leaf: chalk },
-    ],
-  },
-  // A green door in the tall gable, green shutters on the balcony over it, two wide windows under striped awnings.
-  'city-152313': {
-    show: [
-      { is: 'door', at: [-93.3, -1193.6, 252], size: [0.56, 0.95, 2.1], leaf: '#3a6350', frame: '#2f4a3c', deep: 0.2, steps: '#4d7a63', hood: ['#e6e7e2', '#59635f'] },
-      { is: 'window', at: [-93.3, -1193.6, 252], size: [3.6, 0.95, 1.95], leaves: 2, frame: '#2f4a3c', iron: [0.4, 1.35, '#3a6350'] },
-      { is: 'window', at: [-92.8, -1191.7, 260], size: [4.4, 0.34, 0.95], frame: '#2f4a3c' },
-      { is: 'window', at: [-92.35, -1189.8, 254], size: [1.05, 1.2, 1.3], leaves: 2, frame: '#2f4a3c', hood: ['#e6e7e2', '#59635f'] },
-      { is: 'window', at: [-91.7, -1187.3, 257], size: [1.05, 1.7, 1.3], leaves: 2, frame: '#2f4a3c', hood: ['#e6e7e2', '#59635f'] },
-      { is: 'pipes', at: [-91.7, -1187.3, 257], size: [3.75, 0.75, 0.2], row: [3, 1] },
-    ],
-  },
-  // A rounded corner under a gable with the arched red door in its foot; a balcony let into the wing beside it, and a
-  // garden room with one great arch and a terrace on its roof.
-  'city-378187': {
-    show: [
-      { is: 'round', at: [36.45, -383.1, 180], size: [5.1, 0.75, 0.75], frame: chalk },
-      { is: 'window', at: [36.45, -383.1, 180], size: [2, 0.7, 1], arch: 0.35, rows: 3, leaves: 2, frame: chalk },
-      { is: 'door', at: [38.2, -384.5, 125], size: [0.44, 1.35, 1.6], arch: 0.67, leaf: '#6e2a2c', stone: [0.38, chalk], deep: 0.3, steps: '#d8d2c4' },
-      { is: 'window', at: [38.2, -384.5, 125], size: [4.1, 0.75, 1], arch: 0.37, rows: 3, leaves: 2, frame: chalk },
-      { is: 'window', at: [40.1, -386.5, 150], size: [1.25, 1, 1.25], rows: 5, leaves: 3, frame: chalk },
-      { is: 'window', at: [41.9, -387.6, 150], size: [0.95, 0.62, 1.6], rows: 5, row: [3, 0.14], frame: chalk },
-      { is: 'window', at: [44.4, -389.1, 150], size: [0.95, 0.8, 1.6], rows: 5, leaves: 2, frame: chalk },
-      { is: 'loggia', at: [42.3, -387.8, 150], size: [3.45, 3.7, 2.35], leaf: '#3a2c26', deep: 1.3, iron: [0, 3.7, '#2f3331'] },
-      { is: 'opening', at: [46.85, -390.5, 150], size: [0.5, 1.55, 1], arch: 0.77, deep: 1.8 },
-      { is: 'rail', at: [46.9, -390.5, 150], size: [3.45, 2.2, 0.9], frame: '#2f3331' },
-      { is: 'rail', at: [46.5, -394.2, 60], size: [3.45, 3.7, 0.9], frame: '#2f3331' },
-    ],
-  },
-  // A porch the length of the main block; black French doors and a black double door behind it, two black garage doors.
-  'city-265144': {
-    porch: true,
-    show: [
-      { is: 'window', at: [-200.2, -1152.1, 170], size: [0.6, 1.2, 2.15], leaves: 2, rows: 5, frame: '#26282a' },
-      { is: 'window', at: [-198.6, -1152.4, 170], size: [0.6, 1.2, 2.15], leaves: 2, rows: 5, frame: '#26282a' },
-      { is: 'window', at: [-197, -1152.7, 170], size: [0.6, 1.2, 2.15], leaves: 2, rows: 5, frame: '#26282a' },
-      { is: 'door', at: [-194.6, -1153.1, 170], size: [0.6, 1.7, 2.2], leaves: 2, leaf: '#2b2b2b', frame: '#26282a' },
-      { is: 'window', at: [-201.1, -1151.9, 169], size: [4.05, 1, 1.55], leaves: 2, rows: 4, frame: '#26282a' },
-      { is: 'window', at: [-196.6, -1152.8, 169], size: [4.6, 0.5, 0.9], rows: 3, frame: '#26282a' },
-      { is: 'window', at: [-195.3, -1153.1, 169], size: [4.05, 1, 1.55], leaves: 2, rows: 4, frame: '#26282a' },
-      { is: 'door', at: [-194, -1153.3, 169], size: [3.85, 0.95, 2.05], leaf: '#2b2b2b', frame: '#26282a', iron: [0.45, 1.9, '#26282a'] },
-      { is: 'window', at: [-192.7, -1153.6, 169], size: [4.05, 1, 1.55], leaves: 2, rows: 4, frame: '#26282a' },
-      { is: 'gate', at: [-191.8, -1159.8, 170], size: [0, 2.3, 2.15], leaf: '#2b2b2b' },
-      { is: 'gate', at: [-188.8, -1160.3, 170], size: [0, 2.3, 2.15], leaf: '#2b2b2b' },
-      { is: 'window', at: [-191.8, -1159.8, 170], size: [4.3, 0.8, 1.2], rows: 3, leaves: 2, frame: '#26282a' },
-      { is: 'window', at: [-189, -1160.3, 170], size: [4.3, 0.8, 1.2], rows: 3, leaves: 2, frame: '#26282a' },
-    ],
-  },
-  // A rounded stair bay with small pointed windows that step up it and a pointed doorway in its foot; to its right a
-  // balcony the width of the room on four brown brackets.
-  'city-772045': {
-    show: [
-      { is: 'window', at: [-38.2, -837.2, 91], size: [2.9, 0.42, 0.9], point: 0.42, frame: chalk, stone: [0.1, chalk] },
-      { is: 'window', at: [-38.8, -835.9, 117], size: [4.2, 0.42, 0.9], point: 0.42, frame: chalk, stone: [0.1, chalk] },
-      { is: 'door', at: [-38.8, -835.9, 117], size: [0.4, 0.72, 1.7], point: 0.5, leaf: '#5a4030', stone: [0.08, chalk], steps: '#c9c4b8' },
-      { is: 'window', at: [-39.6, -839.2, 46], size: [3.65, 1.6, 2.05], leaves: 3, rows: 4, frame: chalk, iron: [1.1, 3.8, '#2f3331'] },
-      { is: 'window', at: [-39.6, -839.2, 46], size: [0.9, 1.7, 1.4], leaves: 4, rows: 2, frame: chalk },
-    ],
-  },
-  // A tall frontispiece of cast stone round red-brown double doors; a French door on an iron balconet between narrow
-  // cast panels over a double window.
-  'city-116179': {
-    show: [
-      { is: 'window', at: [-371.95, -410.1, 96], size: [1, 0.8, 1.4], leaves: 2, rows: 4, frame: chalk },
-      { is: 'window', at: [-371.75, -411.9, 96], size: [1, 0.9, 1.4], leaves: 2, rows: 4, frame: chalk },
-      { is: 'window', at: [-371.5, -413.8, 96], size: [1, 0.5, 1.4], rows: 4, frame: chalk },
-      { is: 'window', at: [-370.8, -417.25, 96], size: [1, 1.3, 1.6], leaves: 2, rows: 4, frame: chalk },
-      { is: 'window', at: [-370.8, -417.25, 96], size: [3.75, 1.05, 1.95], leaves: 2, rows: 4, frame: chalk, stone: [0.26, '#ddd5c2'], iron: [0.45, 1.75, '#2f3331'] },
-      { is: 'window', at: [-370.5, -420.2, 96], size: [1, 1.3, 1.6], leaves: 2, rows: 4, frame: chalk },
-      { is: 'door', at: [-369.9, -425.2, 96], size: [0.45, 1.2, 2.15], leaves: 2, leaf: '#7a4334', deep: 0.3, stone: [0.26, '#ddd5c2'], steps: '#c9c4b8' },
-      { is: 'panel', at: [-369.9, -425.2, 96], size: [2.86, 1.72, 1.35], arch: 0.6, leaf: '#ddd5c2' },
-      { is: 'window', at: [-372.7, -427.2, 96], size: [1.2, 0.8, 1.35], leaves: 2, rows: 4, frame: chalk },
-      { is: 'window', at: [-372.6, -428.8, 96], size: [1.3, 0.55, 1], rows: 3, frame: chalk },
-    ],
-  },
-  // Three bays between two tall pilasters, eight panes over eight, a painted frieze under the eave, the door in a deep
-  // white frame up brick steps; wings of glazed doors with a band of windows over them.
-  'city-138538': {
-    show: [
-      { is: 'window', at: [-37.4, -885, 210], size: [4.05, 1, 1.5], rows: 4, leaves: 3, frame: chalk },
-      { is: 'window', at: [-34.45, -883.3, 210], size: [4.05, 1, 1.5], rows: 4, leaves: 3, frame: chalk },
-      { is: 'window', at: [-31.5, -881.6, 210], size: [4.05, 1, 1.5], rows: 4, leaves: 3, frame: chalk },
-      { is: 'window', at: [-37.4, -885, 210], size: [0.95, 1, 1.75], rows: 4, leaves: 3, frame: chalk, stone: [0.3, chalk] },
-      { is: 'window', at: [-31.5, -881.6, 210], size: [0.95, 1, 1.75], rows: 4, leaves: 3, frame: chalk, stone: [0.3, chalk] },
-      { is: 'door', at: [-34.45, -883.3, 210], size: [0.42, 1.15, 2.25], leaf: '#4a2f22', deep: 0.35, stone: [0.42, chalk], steps: '#a8705a' },
-      { is: 'panel', at: [-34.45, -883.3, 210], size: [5.72, 11.2, 0.72], leaf: '#8c7450' },
-      { is: 'panel', at: [-39.15, -886, 210], size: [0.25, 0.6, 5.45], leaf: chalk },
-      { is: 'panel', at: [-29.75, -880.6, 210], size: [0.25, 0.6, 5.45], leaf: chalk },
-      { is: 'window', at: [-39.6, -888.9, 210], size: [0.5, 1.7, 2.1], leaves: 3, rows: 4, frame: chalk },
-      { is: 'window', at: [-39.6, -888.9, 210], size: [3.9, 1.7, 1.2], leaves: 3, rows: 3, frame: chalk },
-      { is: 'window', at: [-27, -881.65, 210], size: [0.5, 1.7, 2.1], leaves: 3, rows: 4, frame: chalk },
-      { is: 'window', at: [-27, -881.65, 210], size: [3.9, 1.7, 1.2], leaves: 3, rows: 3, frame: chalk },
-    ],
-  },
-  // A round tower with a white pointed door in a ring of rough rock under three pointed windows, and a smaller round
-  // porch of open arches ringed with the same rock.
-  'city-237496': {
-    show: [
-      { is: 'door', at: [-280.9, -408.55, 95], size: [0.4, 1.05, 1.6], point: 0.7, leaf: '#eceae3', stone: [0.42, '#908877'], deep: 0.2, steps: '#97705f' },
-      { is: 'window', at: [-281, -407.5, 95], size: [4.1, 0.6, 1], point: 0.5, leaves: 2, rows: 3, frame: chalk },
-      { is: 'window', at: [-280.9, -408.4, 95], size: [4.1, 0.6, 1], point: 0.5, leaves: 2, rows: 3, frame: chalk },
-      { is: 'window', at: [-280.85, -409.3, 95], size: [4.1, 0.6, 1], point: 0.5, leaves: 2, rows: 3, frame: chalk },
-      { is: 'window', at: [-274.3, -411.2, 95], size: [4.2, 1, 1.6], sash: true, frame: chalk },
-      { is: 'window', at: [-274, -414.4, 95], size: [4.2, 1, 1.6], sash: true, frame: chalk },
-      { is: 'window', at: [-274.3, -411.2, 95], size: [1.1, 0.8, 1.3], sash: true, frame: chalk },
-      { is: 'opening', at: [-274.1, -414, 95], size: [0.3, 1.5, 1.1], arch: 0.75, deep: 1.4, stone: [0.4, '#908877'] },
-      { is: 'opening', at: [-282.25, -399.2, 95], size: [0.3, 1.6, 1.1], arch: 0.8, deep: 1.7, stone: [0.4, '#908877'] },
-      { is: 'opening', at: [-285, -397, 185], size: [0.3, 1.6, 1.1], arch: 0.8, deep: 1.6, stone: [0.4, '#908877'] },
-    ],
-  },
-  // A recessed entrance under a round arch with a white column at each side; pairs of windows in white surrounds.
-  'city-279071': {
-    show: [
-      { is: 'window', at: [85.85, -419.6, 252], size: [1.15, 1.9, 1.45], leaves: 2, rows: 3, arch: 0.28, frame: chalk, stone: [0.24, chalk] },
-      { is: 'door', at: [87.2, -415.35, 252], size: [0.45, 1.9, 1.95], arch: 0.92, leaf: '#33291f', deep: 1, steps: '#97705f', columns: true },
-      { is: 'window', at: [88.2, -412.3, 252], size: [1.15, 1.9, 1.55], leaves: 2, rows: 3, frame: chalk, stone: [0.24, chalk] },
-      { is: 'window', at: [90.5, -407.5, 252], size: [1.15, 1.8, 1.4], leaves: 2, rows: 3, frame: chalk, stone: [0.1, chalk] },
-    ],
-  },
-  // Entrances the aerial or the lidar shows, and a gable seen to be blank.
   'city-412919': { door: [-331, 344] },
   'city-222682': { door: [-266, 300] },
   'city-127663': { door: [-127, -1434] },
@@ -817,151 +575,12 @@ function dwelling(t: Tools, b: SceneBuilding, stretches: Stretch[], f: Fitting):
   }
 
   const hand = hands[b.id]
-  /** The walls that hold what a photograph shows, and nothing else. */
-  const own = new Set<Wall>()
   /** The walls inside porches, for what stands in them. */
   const within: Wall[] = []
-  // ------------------------------------------------------------------ what a photograph shows
   const facing = (w: Wall, way: number) => {
     const to = toward(b, way)
     return w.s.out[0] * to[0] + w.s.out[1] * to[1]
   }
-  /** The wall a thing in a photograph stands on: the nearest that looks its way and is as high as it is. */
-  const holder = (o: Shown) => {
-    const p = street(o.at[0], o.at[1]) as XY
-    const [z0, z1] = [f.ground + o.size[0], f.ground + o.size[0] + (o.is === 'rail' ? -0.4 : o.size[2] + (o.arch ?? o.point ?? 0))]
-    const wide = o.row && o.is !== 'pipes' ? o.row[0] * o.size[1] + (o.row[0] - 1) * o.row[1] : o.size[1]
-    return [...within, ...walls, ...over_]
-      .filter((w) => facing(w, o.at[2]) > 0.8 && w.s.long > wide * 0.9)
-      .map((w) => {
-        const on = along(w.s, p).on
-        const m = Math.max(wide / 2 + 0.06, Math.min(w.s.long - wide / 2 - 0.06, on))
-        const at = w.s.at(m, 0)
-        return { w, m, far: Math.hypot(at[0] - p[0], at[1] - p[1]) }
-      })
-      .filter(({ w, m, far }) => far < 2.6 && top(w, Math.max(0, m - wide / 2), Math.min(w.s.long, m + wide / 2)) > z1 + 0.04 && foot(w, m - 0.1, m + 0.1) < z0 + 0.3)
-      .sort((x, y) => x.far - y.far)[0]
-  }
-  const show = (o: Shown) => {
-    const found = holder(o)
-    if (!found) return
-    const { w, m } = found,
-      s = w.s
-    const [foot_, wide, high] = o.size,
-      z = f.ground + foot_,
-      head = z + high
-    const tone = o.frame ?? frame,
-      rise = o.arch ?? 0
-    const n = o.row && o.is !== 'pipes' ? o.row[0] : 1
-    if (o.is === 'pipes') {
-      const [across, up] = o.row!
-      const each_ = o.size[1] / across,
-        tall = high / up
-      for (let i = 0; i < across; i++) for (let k = 0; k < up; k++) disc(s, panes.deep, m + each_ * (i + 0.5 - across / 2), z + tall * (k + 0.5), each_ * 0.34, tall * 0.36, 0.014)
-    } else if (o.is === 'round') {
-      disc(s, tone, m, z + high / 2, wide / 2 + 0.07, high / 2 + 0.07, 0.03)
-      disc(s, panes.dark, m, z + high / 2, wide / 2, high / 2, 0.045)
-      s.pane(tone, m - 0.025, m + 0.025, z, head, 0.06)
-      counts.windows++
-    } else if (o.is === 'rail') {
-      railing(s, [m - wide / 2, -0.1], [m + wide / 2, -0.1], z, o.frame ?? iron, 'bars', high)
-    } else if (o.is === 'panel') {
-      if (o.point) ogive(s, o.leaf!, m, wide / 2, z, o.point, o.stone![0], 0.05)
-      else {
-        s.pane(o.leaf!, m - wide / 2, m + wide / 2, z, head, 0.05)
-        if (rise) s.arch(o.leaf!, m - wide / 2, m + wide / 2, head, rise, 0.05)
-      }
-    } else if (o.is === 'gate') {
-      const cut = cuts.cut(s, m - wide / 2, m + wide / 2, z - 0.02, head)
-      rollup(s, m, z - 0.02, wide, high, cut ? -0.24 : 0.03, 'panel', o.leaf!)
-      if (cut) {
-        reveal(s, m, z, wide, high, -0.24, f.wall)
-        gates.push([flat(s.at(m - wide / 2, 0, -0.3)), flat(s.at(m + wide / 2, 0, -0.3))])
-      }
-      counts.garages++
-    } else if (o.is === 'opening' || o.is === 'loggia') {
-      if (!cuts.cut(s, m - wide / 2, m + wide / 2, z, head, rise)) return
-      alcove(s, m - wide / 2 - 0.2, m + wide / 2 + 0.2, z, head + rise + 0.1, o.deep!, { wall: f.wall, floor: '#a8705a' })
-      for (const at of [m - wide / 2, m + wide / 2]) t.quad(f.wall, s.at(at, z), s.at(at, z, -0.3), s.at(at, head, -0.3), s.at(at, head))
-      if (o.stone) casing(s, m - wide / 2, m + wide / 2, z, head, o.stone[0], o.stone[1], 0.12, rise)
-      if (o.leaf) doors(s, m - wide * 0.24, z, 0.95, 2.05, -o.deep! + 0.02, { kind: 'glass', leaf: o.leaf, frame: o.leaf })
-      if (o.iron) railing(s, [m - wide / 2, 0.02], [m + wide / 2, 0.02], z, o.iron[2])
-    } else {
-      const gap = o.row?.[1] ?? 0
-      for (let i = 0; i < n; i++) {
-        const at = m + (i - (n - 1) / 2) * (wide + gap)
-        const [l, r] = [at - wide / 2, at + wide / 2]
-        if (o.is === 'door') {
-          const cut = (o.deep ?? 0) > 0 && cuts.cut(s, l, r, z, head, rise)
-          const d = cut ? -o.deep! : 0.03
-          const own = o.columns ? 1 : wide - (cut && o.deep! > 0.6 ? 0.16 : 0)
-          if (cut) alcove(s, l, r, z, head + rise, o.deep!, { wall: f.wall, floor: o.steps ?? concrete })
-          doors(s, o.columns ? at + 0.22 : at, z, own, o.columns ? 2.1 : high, d + 0.012, { kind: o.leaves === 2 ? 'panel' : rise ? 'plank' : 'panel', leaf: o.leaf!, frame: o.frame ?? shaded(o.leaf!, -0.2), leaves: o.leaves })
-          if (rise && !o.columns) s.arch(o.leaf!, l + 0.05, r - 0.05, head - 0.08, rise, d + 0.02, 6)
-          if (o.point) lancet(s, o.leaf!, l, r, head - 0.02, o.point, d + 0.02)
-          if (o.columns) {
-            // White columns to each side, a white side light by the door, and a fan of iron in the arch.
-            for (const x of [l + 0.16, r - 0.16]) post(s, x, 0.02, 0.24, 0.24, z, head, chalk)
-            pane(s, at - 0.62, z, 0.42, 2.05, d + 0.012, { frame: chalk, border: 0.06, leaves: 1, rows: 4 })
-            for (let k = 1; k < 6; k++) {
-              const [c, v] = [Math.cos((Math.PI * k) / 6), Math.sin((Math.PI * k) / 6)]
-              t.quad(iron, s.at(at - 0.015, head + 0.05, -0.02), s.at(at + 0.015, head + 0.05, -0.02), s.at(at + c * wide * 0.48 + 0.015, head + v * rise * 0.97, -0.02), s.at(at + c * wide * 0.48 - 0.015, head + v * rise * 0.97, -0.02))
-            }
-          }
-          if (o.steps && !w.deep) flight(s, l - 0.25, r + 0.25, f.ground, z, o.steps, 0.7)
-          counts.doors++
-        } else {
-          const cut = !o.point && cuts.cut(s, l, r, z, head, rise)
-          const deep = o.deep ?? style.deep
-          const glazing: Glazing = { frame: tone, border: 0.05, leaves: o.leaves ?? 1, rows: o.rows, sash: o.sash, ...seenThrough(300, w.i * 16 + Math.round(at * 2) + Math.round(foot_), false), ...(rise ? { arch: rise } : {}) }
-          if (o.bars) Object.assign(glazing, { tone: panes.deep, sky: undefined, drapes: undefined, blind: undefined })
-          pane(s, at, z, wide, high, cut ? -deep : 0.03, glazing)
-          if (o.point) {
-            lancet(s, tone, l, r, head - 0.01, o.point, 0.03)
-            lancet(s, panes.dark, l + 0.05, r - 0.05, head - 0.06, o.point - 0.03, 0.045)
-          }
-          const floor_ = foot_ < 0.7 || o.iron
-          if (cut) reveal(s, at, z, wide, high, -deep, f.wall, floor_ ? undefined : { color: shaded(f.wall, 0.12), out: 0.08 })
-          else if (!floor_) ledge(s, l, r, z, 0, shaded(f.wall, 0.12), 0.1, 0.1, 0.08)
-          counts.windows++
-        }
-        if (o.stone && !o.point) casing(s, l, r, z, head, o.stone[0], o.stone[1], 0.05, rise)
-        else if (o.stone) {
-          s.pane(o.stone[1], l - o.stone[0], l, z, head, 0.05)
-          s.pane(o.stone[1], r, r + o.stone[0], z, head, 0.05)
-          ogive(s, o.stone[1], at, wide / 2, head, o.point!, o.stone[0], 0.05)
-        }
-      }
-      const half = (n * wide + (n - 1) * (o.row?.[1] ?? 0)) / 2
-      if (o.hood === 'tile') hood(s, m - half - 0.3, m + half + 0.3, head + rise + 0.12, 0.7, 0.4, { roof: f.roof, edge: '#5a4334' })
-      else if (o.hood) {
-        // An awning of striped canvas on a light frame.
-        const [l, r, up] = [m - half - 0.15, m + half + 0.15, head + 0.45]
-        const stripes = Math.max(4, Math.round((r - l) / 0.2))
-        for (let i = 0; i < stripes; i++) {
-          const [p, q] = [l + ((r - l) * i) / stripes, l + ((r - l) * (i + 1)) / stripes]
-          t.quad(o.hood[i % 2], s.at(p, up - 0.7, 0.85), s.at(q, up - 0.7, 0.85), s.at(q, up, 0.03), s.at(p, up, 0.03))
-        }
-      }
-      if (o.iron) {
-        const [out, long, color] = o.iron,
-          [l, r] = [m - long / 2, m + long / 2]
-        slab(s, l, r, z - 0.14, z, out, out > 0.8 ? chalk : shaded(f.wall, 0.1))
-        const kind = o.columns ? 'balusters' : 'bars'
-        railing(s, [l + 0.04, out - 0.05], [r - 0.04, out - 0.05], z, color, kind)
-        for (const x of [l + 0.04, r - 0.04]) railing(s, [x, 0], [x, out - 0.05], z, color, kind)
-        if (out > 0.8) for (const x of [l + 0.2, l + (long - 0.4) / 3 + 0.2, r - (long - 0.4) / 3 - 0.2, r - 0.2]) t.quad(o.columns ? chalk : '#6b4a35', s.at(x, z - 0.14, out - 0.1), s.at(x, z - 0.3, out - 0.1), s.at(x, z - 0.95, 0), s.at(x, z - 0.14, 0))
-        if (o.columns) {
-          // It has a tile roof of its own on turned posts.
-          for (const x of [l + 0.08, r - 0.08]) post(s, x, out - 0.09, 0.12, 0.12, z, z + 2.35, color)
-          hood(s, l - 0.12, r + 0.12, z + 2.4, out + 0.12, 0.35, { roof: f.roof, edge: chalk })
-        }
-        counts.balconies++
-      }
-    }
-    own.add(w)
-  }
-  const kept_ = new Set((hand?.show ?? []).flatMap((o) => holder(o)?.w ?? []))
   const entryAt = hand?.door ? (street(...hand.door) as XY) : f.path
 
   // ------------------------------------------------------------------ the garage
@@ -972,7 +591,7 @@ function dwelling(t: Tools, b: SceneBuilding, stretches: Stretch[], f: Fitting):
   const shutter = style.garage === 'glazed' ? (roll(6) < 0.55 ? black : pick(['#7a5236', '#3a3f41', '#e9e6de'], 7)) : style.garage === 'carriage' && roll(6) < 0.6 ? leaf : pick([white, white, cream, '#dcd3c2'], 7)
   if (cars) {
     const want = cars >= 2 ? 4.9 : 2.6
-    const room = walls.filter((w) => w.s.long >= 3 && !kept_.has(w) && w.rooms.some((r) => r.high - f.ground > 2.45) && !blocked(w, w.s.long / 2) && (f.drive || w.facing > -0.3))
+    const room = walls.filter((w) => w.s.long >= 3 && w.rooms.some((r) => r.high - f.ground > 2.45) && !blocked(w, w.s.long / 2) && (f.drive || w.facing > -0.3))
     const far = (w: Wall) => {
       const p = w.s.at(w.s.long / 2, 0)
       const near = f.drive && along(w.s, f.drive)
@@ -1067,7 +686,7 @@ function dwelling(t: Tools, b: SceneBuilding, stretches: Stretch[], f: Fitting):
   }
   if (look.porch)
     for (const w of walls) {
-      if (Math.abs(w.facing) < 0.7 || w === bay || (kept_.size && w.facing > 0 && !hand?.porch)) continue
+      if (Math.abs(w.facing) < 0.7 || w === bay) continue
       const way = Math.sign(w.facing)
       if (porches.some((p) => p.way === way)) continue
       // A low roof at the depth of a porch before a taller wall: the lidar saw it, and the record has a porch.
@@ -1094,7 +713,7 @@ function dwelling(t: Tools, b: SceneBuilding, stretches: Stretch[], f: Fitting):
   // plain wall with the kitchen door.
   if (look.carport && !bay && !shed && f.drive) {
     const to = f.drive
-    const w = walls.filter((w) => w.s.long > 3.2 && w.facing > -0.4 && !kept_.has(w) && !w.taken.length && along(w.s, to).far < 2.6).sort((p, q) => along(p.s, to).far - along(q.s, to).far)[0]
+    const w = walls.filter((w) => w.s.long > 3.2 && w.facing > -0.4 && !w.taken.length && along(w.s, to).far < 2.6).sort((p, q) => along(p.s, to).far - along(q.s, to).far)[0]
     if (w) {
       const wide = Math.min(5.6, w.s.long - 0.1),
         m = Math.max(wide / 2, Math.min(w.s.long - wide / 2, along(w.s, to).m))
@@ -1105,18 +724,6 @@ function dwelling(t: Tools, b: SceneBuilding, stretches: Stretch[], f: Fitting):
       }
     }
   }
-  for (const o of hand?.show ?? []) show(o)
-  if (hand?.porch)
-    for (const p of porches) {
-      // Dark posts before the piers, and broad steps up to the bay its door stands behind.
-      const door = p.back.taken.length ? undefined : hand.show?.find((o) => o.is === 'door' && holder(o)?.w === p.back)
-      const ends = [p.m0, ...p.bays.flat(), p.m1]
-      for (let k = 0; k < ends.length; k += 2) p.w.s.pane(trim, ends[k], Math.max(ends[k] + 0.16, ends[k + 1]), floor, p.head + 0.1, 0.02)
-      const at = door && holder(door)!.m + p.m0
-      const bay_ = at === undefined ? undefined : p.bays.find(([a, z]) => at > a - 0.3 && at < z + 0.3)
-      if (bay_) stair(p.w, bay_[0], bay_[1], 0.02)
-    }
-  for (const w of own) w.taken.push([-1, w.s.long + 1, -99, 99])
   if (hand?.blank !== undefined) for (const w of [...walls, ...over_]) if (facing(w, hand.blank) > 0.8) w.taken.push([-1, w.s.long + 1, -99, 99])
 
   // ------------------------------------------------------------------ the entrance
@@ -1170,7 +777,7 @@ function dwelling(t: Tools, b: SceneBuilding, stretches: Stretch[], f: Fitting):
     const sizes: Entry[] = [entry, { ...entry, wide: Math.min(entry.wide, 1.3), leaves: 1, lights: 0, deep: Math.min(entry.deep, 0.5) }, { ...entry, ...low, wide: 1.05, leaves: 1, lights: 0 }]
     const near = entryAt && walls.filter((w) => w !== bay && w.facing > -0.3 && w.s.long > 1.7 && along(w.s, entryAt).far < 2.6)
     for (const e of sizes) {
-      if (best || veranda || counts.doors) break
+      if (best || veranda) break
       for (const w of near?.length ? near : fronts.length ? fronts : walls) {
         const need = least(e)
         for (let m = need / 2 + 0.3; m <= w.s.long - need / 2 - 0.28; m += Math.max(0.2, Math.min(0.45, (w.s.long - need - 0.58) / 2 || 0.45))) {
@@ -1182,9 +789,7 @@ function dwelling(t: Tools, b: SceneBuilding, stretches: Stretch[], f: Fitting):
         }
       }
     }
-    if (counts.doors) {
-      // The photograph shows it.
-    } else if (veranda) {
+    if (veranda) {
       // The door stands behind the bay the walk leads to, or the one nearest the middle of the house.
       const at = ([p, q]: [number, number]) => veranda.w.s.at((p + q) / 2, 0)
       const to = entryAt ? (v: V) => Math.hypot(v[0] - entryAt[0], v[1] - entryAt[1]) : (v: V) => Math.abs(across(v) - middle)

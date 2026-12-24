@@ -9,6 +9,7 @@ import { surveyed } from '../../content/streetscape'
 import { canopy, surroundings as around, type SceneBuilding } from '../../content/scene'
 import { promenade } from './promenade'
 import { grade, island, selection, standing, surroundings, type Detail } from './surround'
+import { footing } from './photographed-houses'
 import { chance, flora, framed, grove, type Air, type Frame, type Plant } from '../flora'
 import { scaleFigures } from './ground'
 import { poolToday } from './waterside'
@@ -492,7 +493,7 @@ export function skirts(buildings: SceneBuilding[]) {
     shades: number[] = []
   for (const b of buildings) {
     if (b.open || b.over) continue
-    const [ring] = standing(b)
+    const ring = footing[b.id]?.map(([x, z]) => street(x, z) as [number, number]) ?? standing(b)[0]
     const n = ring.length
     if (n < 3) continue
     // Over the lawn and the paving on it, which lie lower than the walks of the street.

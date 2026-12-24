@@ -8,6 +8,8 @@ import { adorn, crownOf, dress, island, mass, standing } from '../src/atlas/stre
 import { furnish, hands, Side, styleOf } from '../src/atlas/street/house'
 import { Openings, panes } from '../src/atlas/street/masonry'
 import { drawn } from '../src/atlas/street/models'
+import { models as north } from '../src/atlas/street/photographed-houses'
+import { models as south } from '../src/atlas/street/photographed-houses-south'
 import { courtPlants, drawVillaDeLeon, villaDeLeon } from '../src/atlas/street/villa-de-leon'
 import { enclosure } from '../src/atlas/street/roof'
 import { street, type V } from '../src/atlas/street/route'
@@ -216,19 +218,13 @@ test('a house says how old it is: its windows have the shape of its years, and i
   assert.ok(kinds.size >= 9, `${kinds.size} ways to build a house`)
 })
 
-test('what a photograph shows on the front of a house is drawn there', () => {
-  const shown = Object.entries(hands).filter(([, hand]) => hand.show?.length)
-  assert.equal(shown.length, 13)
-  for (const [id, hand] of shown) {
+test('every house a photograph shows is a model of its own', () => {
+  const pictured = Object.keys({ ...north, ...south })
+  assert.equal(pictured.length, 13)
+  for (const id of pictured) {
     const b = every.find((b) => b.id === id)
     assert.ok(b, `${id} is not on the map`)
-    const points = whole(b).filter((p) => p.name.startsWith('Dressing')).flatMap((p) => p.faces).flatMap(corners)
-    for (const o of hand.show!) {
-      const [foot, , high] = o.size
-      const base = datum(b) + foot
-      const near = points.filter((p) => Math.hypot(p[0] - o.at[0], p[2] - o.at[1]) < 3.4 && p[1] > base - 0.8 && p[1] < base + high + 1.6)
-      assert.ok(near.length >= 4, `${id}: no ${o.is} at ${o.at.join(', ')}`)
-    }
+    assert.ok(drawn[id], `${id} is drawn by rule`)
   }
 })
 
