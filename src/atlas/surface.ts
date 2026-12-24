@@ -540,6 +540,11 @@ function dress(material: Surfaced) {
 }
 
 /**
+ * A single sheet that is seen through: a shadow on the ground, lettering, a fence, a screen. A material seen from both sides is
+ * otherwise drawn twice, the backs and then the fronts, each with a shader of its own, and a sheet shows only one of the two.
+ */
+export const sheer = { side: T.DoubleSide, transparent: true, depthWrite: false, forceSinglePass: true } as const
+/**
  * Gives a lit material the atlas's surfaces. Returns the same material. `grain` false leaves
  * out the grain for good, for things too small or too soft to show it. `glass` is for the one
  * material that windows are drawn with: its geometry carries a pane number at each corner.

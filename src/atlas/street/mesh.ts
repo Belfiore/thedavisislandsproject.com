@@ -14,7 +14,7 @@ import { scaleFigures } from './ground'
 import { Tools, finishOf, stuffs, type Finish, type Model, type Letters, type Part } from './parts'
 import { length, street, world, type V } from './route'
 import { patched } from '../patches'
-import { bayBytes, baysOf, bay as bayRule, paneOf, surfaced } from '../surface'
+import { bayBytes, baysOf, bay as bayRule, paneOf, sheer, surfaced } from '../surface'
 import { cell, cellWidth, field, fit, inkGLSL, sheetWidth, shelves } from './letters'
 
 /** What multiplies every sign's lettering: white by day, dimmed after dark. One colour for all of it, set by the scene. */
@@ -77,7 +77,7 @@ function lettering(signs: Letters[]) {
   map.generateMipmaps = true
   map.anisotropy = 4
   map.needsUpdate = true
-  const material = new T.MeshBasicMaterial({ map, vertexColors: true, side: T.DoubleSide, transparent: true, depthWrite: false })
+  const material = new T.MeshBasicMaterial({ map, vertexColors: true, ...sheer })
   // Lettering takes no light of its own, so every sheet shares one tint, which the scene dims with the day.
   material.color = signLight
   // The sheet holds distances, not colours: the shader finds the letter's edge in it, and the colour is the sign's own.
@@ -503,7 +503,7 @@ export function skirts(buildings: SceneBuilding[]) {
   const geo = new T.BufferGeometry()
   geo.setAttribute('position', new T.Float32BufferAttribute(positions, 3))
   geo.setAttribute('color', new T.Float32BufferAttribute(shades, 4))
-  const mesh = new T.Mesh(geo, new T.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: T.DoubleSide }))
+  const mesh = new T.Mesh(geo, new T.MeshBasicMaterial({ vertexColors: true, ...sheer }))
   mesh.renderOrder = 1
   mesh.raycast = () => {}
   mesh.name = 'Contact shade'

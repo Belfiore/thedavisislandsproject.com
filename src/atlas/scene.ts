@@ -138,7 +138,10 @@ export function start(
   const quality = governor(held ? options.level! : startLevel(String(gl.getParameter(card ? card.UNMASKED_RENDERER_WEBGL : gl.RENDERER) ?? ''), matchMedia('(pointer: coarse)').matches), held)
   let level = quality.settings
   /** True once the card has finished a frame. */
-  let landed = false
+  let landed = false,
+    readied = 0
+  /** What is shown of the scene, for the renderer to make shaders ready for: it would do so for all that is hidden as well. */
+  const insight = { traverse: (each: (o: T.Object3D) => void) => scene.traverseVisible(each), traverseVisible() {} }
   // The first picture is drawn without the atlas's surfaces: their shader is compiled after that picture, not in front of it.
   bared(true)
   grained(level.grain)
@@ -786,8 +789,11 @@ export function start(
       }
       shade.render()
     } else {
-      // Asked for all together, the first picture's shaders are made ready side by side and not one after another.
-      if (!landed) renderer.compile(scene, walk ? walker.camera : camera)
+      // Asked for all together, the shaders of the first picture, and then of the second, are made ready side by side and not one after another.
+      if (readied < (landed ? 2 : 1)) {
+        readied = landed ? 2 : 1
+        renderer.compile(insight as unknown as T.Object3D, walk ? walker.camera : camera, scene)
+      }
       renderer.render(scene, walk ? walker.camera : camera)
     }
     pace.drawn()

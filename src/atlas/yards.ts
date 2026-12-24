@@ -8,7 +8,7 @@ import type { Barrier, Bed, Flat, Grounds, Paved, Pool, Use } from '../content/g
 import { chance, framed, type Frame, type Plant } from './flora'
 import { paintOf, standCar } from './cars'
 import { patched, thinned } from './patches'
-import { shared, surfaced } from './surface'
+import { shared, sheer, surfaced } from './surface'
 import { stuffs, type Finish } from './street/parts'
 
 type XY = [number, number]
@@ -912,13 +912,13 @@ export function yards(data: Grounds) {
   const level = surfaced(new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide, map: slabs }), { flat: true })
   // From as far off as the whole island a covering is finer than a pixel, and only its tone is left.
   const plain = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide })
-  const woven = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide, transparent: true, depthWrite: false })
+  const woven = new T.MeshLambertMaterial({ vertexColors: true, ...sheer })
   woven.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 weave;\nvarying vec3 vWeave;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvWeave = weave;')
     shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWeave;').replace('#include <color_fragment>', '#include <color_fragment>' + see)
   }
   woven.customProgramCacheKey = () => 'atlas-fences'
-  const netting = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide, transparent: true, opacity: 0.45, depthWrite: false })
+  const netting = new T.MeshLambertMaterial({ vertexColors: true, opacity: 0.45, ...sheer })
   const flats: { whole: T.Mesh; near: T.Group }[] = [],
     uprights: T.Group[] = [],
     casting: T.Group[] = []
