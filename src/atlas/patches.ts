@@ -24,7 +24,7 @@ export function widthOf(positions: ArrayLike<number>, i: number) {
     vy = positions[at + 7] - positions[at + 1],
     vz = positions[at + 8] - positions[at + 2]
   const long = Math.max(ux * ux + uy * uy + uz * uz, vx * vx + vy * vy + vz * vz, (vx - ux) ** 2 + (vy - uy) ** 2 + (vz - uz) ** 2)
-  return long ? Math.hypot(uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx) / Math.sqrt(long) : 0
+  return long ? Math.sqrt(((uy * vz - uz * vy) ** 2 + (uz * vx - ux * vz) ** 2 + (ux * vy - uy * vx) ** 2) / long) : 0
 }
 /** The widths, in metres, by which the triangles of a patch are ranked, widest first. */
 export const steps = [1.6, 1.1, 0.8, 0.55, 0.4, 0.28, slight, 0.14, 0.1, 0.07, 0.05, 0]
@@ -38,58 +38,69 @@ export const stepFor = (sharp: number) => steps.findIndex((s) => s <= worthwhile
  * and `upto` those wider than each of the `steps`. What is `flush` with the wall it is in (a pane) comes after the
  * broad ones, and is drawn whatever its width.
  */
-export function sorted(positions: ArrayLike<number>, size = patchSize, flush: (i: number) => boolean = () => false) {
+export function sorted(positions: ArrayLike<number>, size = patchSize, flush?: (i: number) => boolean) {
   const count = positions.length / 9
-  const cells = new Map<number, number[]>()
+  // Each triangle's place is counted out and not gathered in lists: its patch first, then its rank in it.
+  const patch = new Uint32Array(count),
+    rank = new Uint8Array(count)
+  const last = steps.indexOf(slight),
+    ranks = steps.length + 1
+  const known = new Map<number, number>()
+  const many: number[][] = []
+  let key = NaN,
+    here = 0
   for (let i = 0; i < count; i++) {
     const at = i * 9
     const x = Math.floor((positions[at] + positions[at + 3] + positions[at + 6]) / 3 / size),
       z = Math.floor((positions[at + 2] + positions[at + 5] + positions[at + 8]) / 3 / size)
-    const key = (x + 2048) * 4096 + z + 2048
-    const cell = cells.get(key)
-    if (cell) cell.push(i)
-    else cells.set(key, [i])
+    const its = (x + 2048) * 4096 + z + 2048
+    if (its !== key) {
+      key = its
+      here = known.get(key) ?? -1
+      if (here < 0) {
+        known.set(key, (here = many.length))
+        many.push(new Array<number>(ranks).fill(0))
+      }
+    }
+    patch[i] = here
+    // The panes have a rank of their own, after the last that throws a shadow.
+    let r = last + 1
+    if (!flush?.(i)) {
+      const wide = widthOf(positions, i)
+      for (r = 0; r < steps.length - 1 && wide <= steps[r]; ) r++
+      if (r > last) r++
+    }
+    rank[i] = r
+    many[here][r]++
   }
-  const order = new Uint32Array(count)
   const runs: number[] = [],
     broad: number[] = [],
     upto: number[][] = []
-  const last = steps.indexOf(slight)
+  // Where the next triangle of each patch and rank goes.
+  const next = many.map((): number[] => [])
   let n = 0
-  for (const key of [...cells.keys()].sort((a, b) => a - b)) {
-    const cell = cells.get(key)!
-    const ranks: number[][] = steps.map(() => []),
-      panes: number[] = []
-    for (const i of cell) {
-      if (flush(i)) panes.push(i)
-      else {
-        const wide = widthOf(positions, i)
-        const rank = steps.findIndex((s) => wide > s)
-        ranks[rank < 0 ? steps.length - 1 : rank].push(i)
-      }
-    }
-    let m = 0
+  for (const its of [...known.keys()].sort((a, b) => a - b)) {
+    const p = known.get(its)!
     const counts: number[] = []
-    for (const [k, rank] of ranks.entries()) {
-      order.set(rank, n + m)
-      m += rank.length
-      if (k === last) {
-        broad.push(m)
-        order.set(panes, n + m)
-        m += panes.length
-      }
-      counts.push(m)
+    let m = 0
+    for (let r = 0; r < ranks; r++) {
+      next[p].push(n + m)
+      m += many[p][r]
+      if (r === last) broad.push(m)
+      else counts.push(m)
     }
-    n += cell.length
-    runs.push(cell.length)
+    n += m
+    runs.push(m)
     upto.push(counts)
   }
+  const order = new Uint32Array(count)
+  for (let i = 0; i < count; i++) order[next[patch[i]][rank[i]]++] = i
   return { order, runs, broad, upto }
 }
 /** Puts what is known of each triangle, `per` numbers apiece, in a new order. */
 export function reordered<A extends T.TypedArray>(from: A, order: Uint32Array, per: number): A {
-  const to = from.slice() as A
-  for (let i = 0; i < order.length; i++) for (let k = 0; k < per; k++) to[i * per + k] = from[order[i] * per + k]
+  const to = new (from.constructor as new (n: number) => A)(from.length)
+  for (let i = 0, at = 0; i < order.length; i++) for (let k = order[i] * per, end = k + per; k < end; k++) to[at++] = from[k]
   return to
 }
 
@@ -158,7 +169,7 @@ function thinner(set: (step: number) => void) {
 export function thinned(mesh: T.Mesh) {
   const { order, upto } = sorted(mesh.geometry.getAttribute('position').array, Infinity)
   const index = new Uint32Array(order.length * 3)
-  order.forEach((i, at) => [0, 1, 2].forEach((k) => (index[at * 3 + k] = i * 3 + k)))
+  for (let at = 0; at < order.length; at++) for (let k = 0; k < 3; k++) index[at * 3 + k] = order[at] * 3 + k
   const geometry = new T.BufferGeometry()
   for (const [name, a] of Object.entries(mesh.geometry.attributes)) geometry.setAttribute(name, a)
   geometry.setIndex(new T.BufferAttribute(index, 1))

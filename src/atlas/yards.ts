@@ -24,7 +24,7 @@ const levels = { patio: 0.56, 'pool-deck': 0.565, court: 0.57, plaza: 0.575, ser
 const aprons: Partial<Record<Use, number>> = { plaza: 0.6105, service: 0.611, parking: 0.6115, driveway: 0.612 }
 const made: Record<Paved, Finish> = { concrete: 'concrete', paver: 'paver', asphalt: 'asphalt', gravel: 'gravel', shell: 'concrete', brick: 'paver', tile: 'paver', wood: 'wood', sand: 'sand', turf: 'grass', clay: 'sand' }
 /** The side of the squares the ground is cut into, in metres: a square out of the view costs nothing. */
-const square = 400
+const square = 250
 /** How far the outlines drawn for the whole island may lie from the true ones, and the least area worth drawing there, in metres. */
 const [coarse, small] = [1.2, 20]
 /** Below so many pixels to the metre the ground is drawn for the whole island. */
@@ -691,9 +691,16 @@ function slabPicture() {
  * shades over into the next and no wedge of one points into the other. The corners of two outlines that meet lie together.
  */
 function meeting(streets: { ring: XY[]; holes: XY[][]; color: string; soft: boolean }[]) {
-  const cells = new Map<string, [XY, number][]>()
-  const cell = (p: XY, i = 0, j = 0) => Math.floor(p[0]) + i + ':' + (Math.floor(p[1]) + j)
-  streets.forEach(({ ring, soft }, n) => soft && ring.forEach((p) => cells.set(cell(p), [...(cells.get(cell(p)) ?? []), [p, n]])))
+  const cells = new Map<number, [XY, number][]>()
+  const cell = (p: XY, i = 0, j = 0) => (Math.floor(p[0]) + i + 32768) * 65536 + Math.floor(p[1]) + j + 32768
+  streets.forEach(({ ring, soft }, n) => {
+    if (!soft) return
+    for (const p of ring) {
+      const here = cells.get(cell(p))
+      if (here) here.push([p, n])
+      else cells.set(cell(p), [[p, n]])
+    }
+  })
   return streets.map(({ ring, holes, color, soft }, n) => {
     const own = new Map<XY, string>([ring, ...holes].flat().map((p) => [p, color]))
     if (soft)
@@ -714,14 +721,14 @@ class Plot {
   readonly standing: ((s: { frame: Sheet; panels: Panels; screens: Sheet }) => void)[] = []
   laid = false
   stood = false
-  /** The ground it covers, in cells of 100 m: a curb runs on past the square it begins in. */
+  /** The ground it covers, in cells of 50 m: a curb runs on past the square it begins in. */
   private cells = new Map<number, XY>()
   /** Adds the ground from one corner to the one across from it, in decimetres. */
   private cover(x0: number, z0: number, x1: number, z1: number) {
-    for (let i = Math.floor(Math.min(x0, x1) / 1000); i <= Math.floor(Math.max(x0, x1) / 1000); i++)
-      for (let j = Math.floor(Math.min(z0, z1) / 1000); j <= Math.floor(Math.max(z0, z1) / 1000); j++) {
+    for (let i = Math.floor(Math.min(x0, x1) / 500); i <= Math.floor(Math.max(x0, x1) / 500); i++)
+      for (let j = Math.floor(Math.min(z0, z1) / 500); j <= Math.floor(Math.max(z0, z1) / 500); j++) {
         const key = (i + 2048) * 4096 + j + 2048
-        if (!this.cells.has(key)) this.cells.set(key, [i * 100 + 50, j * 100 + 50])
+        if (!this.cells.has(key)) this.cells.set(key, [i * 50 + 25, j * 50 + 25])
       }
   }
   /** Adds what a line passes over, or with `whole` all that an outline spans. */
@@ -743,7 +750,7 @@ class Plot {
     let least: number | undefined
     for (const [x, z] of this.cells.values()) {
       const away = Math.hypot(x - centre.x, z - centre.z)
-      if ((least === undefined || away < least) && framed(frame, x - centre.x, z - centre.z, 100)) least = away
+      if ((least === undefined || away < least) && framed(frame, x - centre.x, z - centre.z, 60)) least = away
     }
     return least
   }
@@ -1083,30 +1090,36 @@ export function lawnTones(lawns: NonNullable<Grounds['lawns']>, base: string) {
     known = new Uint8Array(n)
   for (let i = 0; i < n; i++) {
     if (tones[i * 3] === '.') continue
-    const tone = [0, 1, 2].map((k) => (tones.charCodeAt(i * 3 + k) - 48) * 4)
+    const r = (tones.charCodeAt(i * 3) - 48) * 4,
+      g = (tones.charCodeAt(i * 3 + 1) - 48) * 4
     // Browner than any lawn on the island is not grass: it is sand, or the shallows over it at the edge of the bay.
-    if (tone[0] > tone[1] * 1.07) continue
+    if (r > g * 1.07) continue
     known[i] = 1
-    values.set(tone, i * 3)
+    values[i * 3] = r
+    values[i * 3 + 1] = g
+    values[i * 3 + 2] = (tones.charCodeAt(i * 3 + 2) - 48) * 4
   }
   const usualTone = [0, 1, 2].map((k) => part(base, k))
   // Spread the read tones into the cells beside them, a ring at a time.
+  const beside = [-1, 1, -across, across]
   for (let round = 0; round < 6; round++) {
-    const next: [number, number, number, number][] = []
+    const next: number[] = []
     for (let i = 0; i < n; i++) {
       if (known[i]) continue
-      let count = 0
-      const sum = [0, 0, 0]
-      for (const j of [i - 1, i + 1, i - across, i + across]) {
+      let [count, r, g, b] = [0, 0, 0, 0]
+      for (const by of beside) {
+        const j = i + by
         if (j < 0 || j >= n || !known[j]) continue
         count++
-        for (let k = 0; k < 3; k++) sum[k] += values[j * 3 + k]
+        r += values[j * 3]
+        g += values[j * 3 + 1]
+        b += values[j * 3 + 2]
       }
-      if (count) next.push([i, sum[0] / count, sum[1] / count, sum[2] / count])
+      if (count) next.push(i, r / count, g / count, b / count)
     }
-    for (const [i, r, g, b] of next) {
-      known[i] = 1
-      values.set([r, g, b], i * 3)
+    for (let k = 0; k < next.length; k += 4) {
+      known[next[k]] = 1
+      for (let c = 0; c < 3; c++) values[next[k] * 3 + c] = next[k + 1 + c]
     }
   }
   // The photograph was taken in January, when the grass is dun. What it tells is how each lawn differs from
@@ -1119,10 +1132,14 @@ export function lawnTones(lawns: NonNullable<Grounds['lawns']>, base: string) {
   })
   const data = new Uint8Array(n * 4)
   for (let i = 0; i < n; i++) {
-    const ratio = [0, 1, 2].map((k) => (known[i] ? values[i * 3 + k] / usual[k] : 1))
-    const light = Math.pow((ratio[0] + ratio[1] + ratio[2]) / 3, 0.55)
-    for (let k = 0; k < 3; k++) data[i * 4 + k] = clamp(Math.round(usualTone[k] * clamp(light * Math.pow(ratio[k] / Math.pow(light, 1 / 0.55), 0.9), 0.62, 1.3)), 0, 255)
     data[i * 4 + 3] = 255
+    if (!known[i]) {
+      for (let k = 0; k < 3; k++) data[i * 4 + k] = clamp(Math.round(usualTone[k]), 0, 255)
+      continue
+    }
+    const mean = (values[i * 3] / usual[0] + values[i * 3 + 1] / usual[1] + values[i * 3 + 2] / usual[2]) / 3
+    const light = Math.pow(mean, 0.55)
+    for (let k = 0; k < 3; k++) data[i * 4 + k] = clamp(Math.round(usualTone[k] * clamp(light * Math.pow(values[i * 3 + k] / usual[k] / mean, 0.9), 0.62, 1.3)), 0, 255)
   }
   const map = new T.DataTexture(data, across, down, T.RGBAFormat, T.UnsignedByteType)
   map.magFilter = map.minFilter = T.LinearFilter

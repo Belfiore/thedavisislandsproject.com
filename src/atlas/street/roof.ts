@@ -42,7 +42,15 @@ export type Unit = { ring: XY[]; base: number; top: number; kind: string }
 export type Pergola = { ring: P[]; color: string }
 export const unitKinds = ['plant', 'chimney', 'vent', 'skylight', 'solar', 'hatch', 'other', 'dome'] as const
 
-const signed = (ring: P[]) => ring.reduce((n, [x, y], i) => n + x * ring[(i + 1) % ring.length][1] - ring[(i + 1) % ring.length][0] * y, 0) / 2
+const signed = (ring: P[]) => {
+  let sum = 0
+  for (let i = 0; i < ring.length; i++) {
+    const p = ring[i],
+      q = ring[i + 1 < ring.length ? i + 1 : 0]
+    sum = sum + p[0] * q[1] - q[0] * p[1]
+  }
+  return sum / 2
+}
 
 /** The planes and units of a compiled roof, in street metres. Its figures are centimetres from the outline's first corner. */
 export function planes(shape: RoofShape, corner: Point): { faces: Plane[]; units: Unit[]; bars: Pergola[] } {
@@ -53,7 +61,10 @@ export function planes(shape: RoofShape, corner: Point): { faces: Plane[]; units
   for (const [which, flat] of shape.f.entries()) {
     const rings = flat.map((ring, k) => {
       const out: P[] = []
-      for (let i = 0; i + 2 < ring.length; i += 3) out.push([...place(ring[i], ring[i + 1]), ring[i + 2] / 100])
+      for (let i = 0; i + 2 < ring.length; i += 3) {
+        const at = place(ring[i], ring[i + 1])
+        out.push([at[0], at[1], ring[i + 2] / 100])
+      }
       return signed(out) < 0 === (k === 0) ? out.reverse() : out
     })
     const outer = rings[0]
@@ -63,14 +74,31 @@ export function planes(shape: RoofShape, corner: Point): { faces: Plane[]; units
     if (outer.every((p) => p[2] < 1.5) || (outer.every((p) => p[2] < 2.3) && Math.abs(signed(outer)) < 8 && tall > 2.6)) continue
     // The plane through the corners, by least squares about their middle.
     const n = outer.length
-    const mid = [0, 1, 2].map((k) => outer.reduce((sum, p) => sum + p[k], 0) / n)
+    const mid: P = [0, 0, 0]
+    let [west, east, south, north, low, high] = [Infinity, -Infinity, Infinity, -Infinity, Infinity, -Infinity]
+    for (const p of outer) {
+      mid[0] += p[0]
+      mid[1] += p[1]
+      mid[2] += p[2]
+      west = Math.min(west, p[0])
+      east = Math.max(east, p[0])
+      south = Math.min(south, p[1])
+      north = Math.max(north, p[1])
+      low = Math.min(low, p[2])
+      high = Math.max(high, p[2])
+    }
+    mid[0] /= n
+    mid[1] /= n
+    mid[2] /= n
     let xx = 0,
       xy = 0,
       yy = 0,
       xz = 0,
       yz = 0
-    for (const [x, y, z] of outer) {
-      const [dx, dy, dz] = [x - mid[0], y - mid[1], z - mid[2]]
+    for (const p of outer) {
+      const dx = p[0] - mid[0],
+        dy = p[1] - mid[1],
+        dz = p[2] - mid[2]
       xx += dx * dx
       xy += dx * dy
       yy += dy * dy
@@ -80,9 +108,7 @@ export function planes(shape: RoofShape, corner: Point): { faces: Plane[]; units
     const det = xx * yy - xy * xy
     const b = Math.abs(det) > 1e-6 ? (xz * yy - yz * xy) / det : 0,
       c = Math.abs(det) > 1e-6 ? (yz * xx - xz * xy) / det : 0
-    const xs = outer.map((p) => p[0]),
-      ys = outer.map((p) => p[1])
-    faces.push({ rings, west: Math.min(...xs), east: Math.max(...xs), south: Math.min(...ys), north: Math.max(...ys), a: mid[2] - b * mid[0] - c * mid[1], b, c, pitch: Math.hypot(b, c), low: Math.min(...outer.map((p) => p[2])), high: Math.max(...outer.map((p) => p[2])), sloped: Math.hypot(b, c) >= pitchedFrom, ...(shape.dyed?.[which] ? { own: shape.dyed[which] } : {}) })
+    faces.push({ rings, west, east, south, north, a: mid[2] - b * mid[0] - c * mid[1], b, c, pitch: Math.hypot(b, c), low, high, sloped: Math.hypot(b, c) >= pitchedFrom, ...(shape.dyed?.[which] ? { own: shape.dyed[which] } : {}) })
   }
   for (const f of faces) if (!f.sloped) laps(f, faces)
   const units = (shape.u ?? []).map(([x, z, long, wide, turn, base, top, kind]): Unit => {
