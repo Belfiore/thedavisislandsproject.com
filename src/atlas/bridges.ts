@@ -13,6 +13,7 @@ import type { Lamp } from './lamps'
 import { patched } from './patches'
 import { aside, clamp, number, Sheet, type P, type XY } from './sheet'
 import { surfaced } from './surface'
+import { laidAs } from './yards'
 
 /** The level of the water, of the bed the piers go down to, and of the foot of a wall that ends in the ground, in scene meters. */
 const [water, bed, buried] = [-0.9, -4, -1.6]
@@ -34,12 +35,14 @@ const tones = { metal: '#c3c7c3', pole: '#b9bebc', dark: '#5f5a4f', white: '#f7f
  * shows it, laid the way the island's streets are (laidAs in yards.ts), so that one runs into the other.
  */
 const surfacing: Record<string, { from?: number; to?: number; color: string; made: number }[]> = {
-  'bridge-south': [{ from: 470.5, color: '#9d9d94', made: asphalt }],
+  'bridge-south': [{ to: 45.6, color: '#959389', made: asphalt }, { from: 470.5, color: '#9d9d94', made: asphalt }],
   'bridge-south-ramp-hospital': [{ from: 207, color: '#a19f92', made: asphalt }],
   'bridge-north': [{ to: 180.6, color: '#a09f95', made: asphalt }],
   'bridge-davis-canal': [{ color: '#adaca1', made: asphalt }],
-  'bridge-riviera-canal': [{ to: 229, color: '#aeada2', made: asphalt }, { from: 264, color: '#aeada2', made: asphalt }],
+  'bridge-riviera-canal': [{ to: 229, color: '#aeada2', made: asphalt }, { from: 229, to: 264, color: '#b7b2a4', made: concrete }, { from: 264, color: '#aeada2', made: asphalt }],
 }
+/** The strips beside the road of the canal bridges are no paler than it on the aerial, where the walks of the bridges to Bayshore are. */
+const strips: Record<string, string> = { 'bridge-davis-canal': '#b1ac9c', 'bridge-riviera-canal': '#b4ae9f' }
 /** What the island's asphalt comes to there. */
 const tar = '#a9a89d'
 
@@ -338,10 +341,14 @@ export function stationsOf(deck: Deck, ground: (x: number, z: number) => number 
   }
   // Where one parapet ends and another begins at another distance from the road, the first is held to its end and the second begins there:
   // two stations at one place.
-  for (const side of sides)
+  for (const side of sides) {
+    const spans = deck.rails.filter((r) => r.side === side).map((r) => [firstOf(r.top), lastOf(r.top)].map((p) => onto(rows, ...p).s).sort((a, b) => a - b))
     for (let i = out.length - 1; i > 0; i--) {
       const [a, b] = [out[i - 1], out[i]]
       if (!a[side].make || !b[side].make || Math.abs(a[side].edge - b[side].edge) < 1) continue
+      // One parapet that swings out where a ramp opens is still one.
+      const near = spans.filter(([from, to]) => to > a.s - 1.25 && from < b.s + 1.25)
+      if (near.length === 1 && near[0][0] < a.s - 1.25) continue
       // It is the bridge's own parapet, the nearer to the road, whose end is kept: the other runs on beside a ramp or a walk.
       const own = Math.abs(a[side].edge) < Math.abs(b[side].edge) ? a : b
       const ends = deck.rails.filter((r) => r.side === side).map((r) => onto(rows, ...(own === a ? lastOf(r.top) : firstOf(r.top))).s)
@@ -351,6 +358,7 @@ export function stationsOf(deck: Deck, ground: (x: number, z: number) => number 
       const held = (f: Flank): Flank => ({ ...f, mid: st[side].mid, midY: st[side].midY, kerb: st[side].kerb, gutter: st[side].gutter })
       out.splice(i, 0, { ...st, [side]: held(a[side]) }, { ...st, [side]: held(b[side]) })
     }
+  }
   return out
 }
 const firstOf = (top: number[]): [number, number] => [top[0], top[2]]
@@ -586,7 +594,7 @@ function stretch(w: Work, deck: Deck, a: Station, b: Station, tone: number, at =
     top(placed(a, f.mid, f.midY), placed(b, g.mid, g.midY), placed(b, g.kerb, g.gutter), placed(a, f.kerb, f.gutter), hue, cover.made, far ? hue : lit(hue, 0.93))
     if (raised) {
       const [p, q] = [topOf(f), topOf(g)]
-      const paved = f.walk || sign * (f.edge - f.kerb) > 1.5 ? lit(mixed(deck.color, '#d3ccbb', 0.5), 1.02) : lit(deck.color, 0.93)
+      const paved = strips[deck.id] ?? (f.walk || sign * (f.edge - f.kerb) > 1.5 ? lit(mixed(deck.color, '#d3ccbb', 0.5), 1.02) : lit(deck.color, 0.93))
       stone.face(placed(a, f.kerb, p), placed(b, g.kerb, q), placed(b, g.kerb, g.gutter), placed(a, f.kerb, f.gutter), inward(-1), lit(deck.color, 1), concrete, lit(deck.color, 0.86))
       top(placed(a, f.kerb, p), placed(b, g.kerb, q), placed(b, make ? g.inner : g.edge, q), placed(a, make ? f.inner : f.edge, p), paved, concrete, lit(paved, 0.95))
     } else if (Math.abs(f.edge - f.kerb) > 0.02 || Math.abs(g.edge - g.kerb) > 0.02) top(placed(a, f.kerb, f.gutter), placed(b, g.kerb, g.gutter), placed(b, g.edge, g.gutter), placed(a, f.edge, f.gutter), lit(hue, 0.95), cover.made, lit(hue, 0.95))
@@ -1445,7 +1453,9 @@ export function deckLamps(decks: Deck[]): Lamp[] {
       const [a, b] = [deck.rows[Math.max(0, i - 2)], deck.rows[Math.min(deck.rows.length - 1, i + 2)]]
       // The pool is level and the road is not: it hangs just so far over the lamp's own place that the road's rise does not swallow half of it.
       const rise = Math.abs(b[2] - a[2]) / (b[0] - a[0] || 1)
-      return { id: l.id, form: 'cobra', head: [x, l.base + l.height - 0.16, z], pool: [x, y + 0.06 + rise * reach * 0.55, z], reach }
+      // Over the water it ends at the edge of the deck: there is nothing at its height beyond.
+      const off = (x - row[1]) * row[4] + (z - row[3]) * row[5]
+      return { id: l.id, form: 'cobra', head: [x, l.base + l.height - 0.16, z], pool: [x, y + 0.06 + rise * reach * 0.55, z], reach, ...(row[12] > 0 && { within: { across: [row[4], row[5]], from: row[6] - off, to: row[9] - off } }) }
     }),
   )
 }
@@ -1454,7 +1464,9 @@ export function deckLamps(decks: Deck[]): Lamp[] {
 export function bridgeMesh(data: Bridges) {
   const group = new T.Group()
   group.name = 'Bridges'
-  const bridges = survey(data.decks, data.landing ? groundOf(data.landing.ground) : undefined)
+  // The concrete of a deck is laid the way every other concrete of the atlas is, or a ramp would be of another stone than the boulevard it comes down to.
+  const decks = data.decks.map((d) => (d.surface === 'asphalt' ? d : { ...d, color: laidAs('concrete', d.color) }))
+  const bridges = survey(decks, data.landing ? groundOf(data.landing.ground) : undefined)
   const matt = surfaced(new T.MeshLambertMaterial({ vertexColors: true }))
   // Bars thinner than a hand are two sheets that cross (Sheet.bar), and are seen from either side.
   const metal = surfaced(new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }))

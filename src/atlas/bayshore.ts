@@ -125,6 +125,17 @@ function inside(ring: XY[], three: XY[]): XY[][] {
     .filter((t) => Math.abs(area(t)) > 1e-3)
 }
 
+/** What two convex pieces have in common. */
+function shared(piece: XY[], other: XY[]): XY[] {
+  const way = area(other) > 0 ? 1 : -1
+  let left = piece
+  for (let i = 0; i < other.length && left.length > 2; i++) {
+    const [a, b] = [other[i], other[(i + 1) % other.length]]
+    left = trimmed(left, (p) => way * ((b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0])))
+  }
+  return left.length > 2 && Math.abs(area(left)) > 1e-4 ? left : []
+}
+
 /** What is left of a convex piece once another convex shape is taken out of it, as convex pieces. */
 function without(piece: XY[], hole: XY[]): XY[][] {
   const way = area(hole) > 0 ? 1 : -1
@@ -141,6 +152,34 @@ function without(piece: XY[], hole: XY[]): XY[][] {
   }
   // Nothing of the piece lies in the shape: it stays whole, not cut along lines that only pass by.
   return left.length > 2 && Math.abs(area(left)) > 1e-4 ? out : [piece]
+}
+
+/** The stretches of a walk that do not lie on a paved court, whose own brick runs on under the way over it. */
+function besides(w: Bayshore['walks'][number], courts: Outline[]) {
+  const [inner, outer] = [line3(w.inner), line3(w.outer)]
+  const out: { width: number; color: string; inner: P[]; outer: P[] }[] = []
+  let open = false
+  const between = (line: P[], i: number, t: number) => line[i].map((v, k) => mix(v, line[i + 1][k], t)) as P
+  for (let i = 0; i + 1 < inner.length; i++) {
+    const steps = Math.max(1, Math.ceil(Math.hypot(inner[i + 1][0] - inner[i][0], inner[i + 1][2] - inner[i][2]) / 0.5))
+    const over = Array.from({ length: steps }, (_, k) => {
+      const [a, b] = [inner, outer].map((line) => between(line, i, (k + 0.5) / steps))
+      return courts.some((court) => court.off((a[0] + b[0]) / 2, (a[2] + b[2]) / 2) < 0)
+    })
+    for (let k = 0; k < steps; k++) {
+      if (over[k]) {
+        open = false
+        continue
+      }
+      if (!open) out.push({ width: w.width, color: w.color, inner: [between(inner, i, k / steps)], outer: [between(outer, i, k / steps)] })
+      open = true
+      if (k + 1 < steps && !over[k + 1]) continue
+      const last = out[out.length - 1]
+      last.inner.push(between(inner, i, (k + 1) / steps))
+      last.outer.push(between(outer, i, (k + 1) / steps))
+    }
+  }
+  return out
 }
 
 /** Where a place lies beside a line: on which stretch and how far along it, how far to the right of it, and how far past either end. */
@@ -312,11 +351,12 @@ export function groundOf({ bayshore: bay, landing, decks }: Pick<Bridges, 'baysh
   const left = (road: Road, i: number) => road.place(i, road.rows[i][6])
   // Both run with the other on their left, so their right edges, one after the other, go once round the road.
   const corridor = new Outline([...rim(north), left(north, north.rows.length - 1), left(south, 0), ...rim(south), left(south, south.rows.length - 1), left(north, 0)])
-  const walks = bay.walks.map((w) => {
-    const inner = line3(w.inner)
+  const courts = (landing?.paved ?? []).filter((p) => p.surface === 'brick').map((p) => new Outline(plan(p.ring)))
+  const walks = bay.walks.flatMap((w) => besides(w, courts)).map((w) => {
+    const { inner } = w
     // What was traced as its outer edge is where the shadow of the balustrade begins. The same concrete runs on under the
     // shadow to the foot of the balustrade, which is the width that was measured.
-    const outer = line3(w.outer).map((p, i): P => {
+    const outer = w.outer.map((p, i): P => {
       const [dx, dz] = [p[0] - inner[i][0], p[2] - inner[i][2]]
       const k = Math.max(1, w.width / (Math.hypot(dx, dz) || 1))
       return [inner[i][0] + dx * k, p[1], inner[i][2] + dz * k]
@@ -439,7 +479,7 @@ export function groundOf({ bayshore: bay, landing, decks }: Pick<Bridges, 'baysh
       if (off > 9) continue
       // Its own surface, which in a bend leans from the one edge to the other.
       const over = wayOver(rows, f)
-      most = Math.min(most, over - 0.1 + f.past * 0.08 + Math.max(-2, off) * 0.05 + Math.max(0, off - 5.5) ** 2 * 0.25)
+      most = Math.min(most, over - 0.15 + f.past * 0.08 + Math.max(-2, off) * 0.05 + Math.max(0, off - 5.5) ** 2 * 0.25)
     }
     return most
   }
@@ -580,8 +620,16 @@ class Relief {
   }
   /** What of an outline lies on the ground, as triangles `over` metres above it. */
   drape(ring: XY[], holes: XY[][], over: number, put: (a: P, b: P, c: P) => void) {
-    const shape = new Outline(ring, this.cell * 1.5),
-      gaps = holes.map((h) => new Outline(h, this.cell * 1.5))
+    const shape = new Outline(ring, this.cell * 1.5)
+    // The piece as triangles, each with its bounds: two triangles cut each other cleanly, where a long thin piece cut by one
+    // could come apart into two that a sliver joins.
+    const round = [ring, ...holes].map(distinct).filter((r) => r.length > 2)
+    const corners = round.flat()
+    const [body, ...rest] = round.map((r) => r.map(([x, z]) => new T.Vector2(x, z)))
+    const parts = T.ShapeUtils.triangulateShape(body, rest).map((t) => {
+      const three = t.map((i) => corners[i])
+      return { three, x0: Math.min(...three.map((p) => p[0])), x1: Math.max(...three.map((p) => p[0])), z0: Math.min(...three.map((p) => p[1])), z1: Math.max(...three.map((p) => p[1])) }
+    })
     const [xs, zs] = [0, 1].map((k) => ring.map((p) => p[k]))
     for (let i = Math.floor(Math.min(...xs) / this.cell); i <= Math.floor(Math.max(...xs) / this.cell); i++)
       for (let j = Math.floor(Math.min(...zs) / this.cell); j <= Math.floor(Math.max(...zs) / this.cell); j++)
@@ -591,8 +639,11 @@ class Relief {
           const off = shape.off(x, z)
           if (off > reach) continue
           const flat = three.map((p): XY => [p[0], p[2]])
-          for (let piece of off < -reach ? [flat] : inside(ring, flat)) {
-            for (const gap of gaps) if (piece.length > 2) piece = trimmed(piece, (p) => gap.off(p[0], p[1]))
+          const whole = off < -reach && !holes.length
+          const cut = whole ? [flat] : parts.flatMap((p) => (p.x1 < x - reach || p.x0 > x + reach || p.z1 < z - reach || p.z0 > z + reach ? [] : [shared(flat, p.three)])).filter((piece) => piece.length > 2)
+          // Cut by the seams within the outline alone it is still the whole triangle.
+          const all = cut.length > 1 && cut.reduce((sum, piece) => sum + Math.abs(area(piece)), 0) > 0.999 * Math.abs(area(flat))
+          for (const piece of all ? [flat] : cut) {
             const on = piece.map((p): P => [p[0], over + level(three, p[0], p[1]), p[1]])
             for (let k = 1; k + 1 < on.length; k++) put(on[0], on[k], on[k + 1])
           }
@@ -757,7 +808,7 @@ const roadTone = (which: 0 | 1, s: number) => {
 /** The length of a slab of the road, and how wide one is: the joints lie about so far apart on the aerial, and one runs along each lane line. */
 const slab = { long: 4.6, wide: 3.35 }
 const white = '#f1eee4'
-const kerbTone = '#cfc8b7'
+const kerbTone = laidAs('concrete', '#cfc8b7')
 
 /**
  * The kerbs, a length at a time: a face to the gutter (`a` to `b`) and a top a hand wide (to `c` and `d`). The ground or the
@@ -876,7 +927,7 @@ function road(s: Sheet, ground: Ground, bay: Bayshore, fineForm: boolean) {
       const flat = line.map((p): XY => [p[0], p[2]])
       for (let i = 0; i + 1 < line.length; i++) {
         const [a, b] = [aside(flat, i, by), aside(flat, i + 1, by)]
-        s.quad([a[0], line[i][1] - 0.05, a[1]], [b[0], line[i + 1][1] - 0.05, b[1]], [b[0], line[i + 1][1] + high, b[1]], [a[0], line[i][1] + high, a[1]], '#a39c8b', made)
+        s.quad([a[0], line[i][1] - 0.05, a[1]], [b[0], line[i + 1][1] - 0.05, b[1]], [b[0], line[i + 1][1] + high, b[1]], [a[0], line[i][1] + high, a[1]], '#a29d91', made)
       }
     }
   }
@@ -919,7 +970,7 @@ function median(s: Sheet, ground: Ground, bay: Bayshore) {
     // The two islands at the side streets stand beside the road, on the ground.
     const high = (x: number, z: number) => Math.max(base(x, z), ground.corridor.off(x, z) > 0.5 ? ground.height(x, z) + laidOver : -9) + top
     const ring = plan(m.ring)
-    sheetOver(s, ring, high, planted ? medianGreen : m.kind === 'painted' ? '#c9c1ae' : m.kind === 'path' ? '#d5cbb7' : '#cbc3b1', number(planted ? 'grass' : 'concrete'))
+    sheetOver(s, ring, high, planted ? medianGreen : laidAs('concrete', m.kind === 'painted' ? '#c9c1ae' : m.kind === 'path' ? '#d5cbb7' : '#cbc3b1'), number(planted ? 'grass' : 'concrete'))
     if (m.kind === 'painted') continue
     // Its sides, which show where no kerb was measured.
     ring.forEach((p, i) => {
@@ -945,9 +996,9 @@ function paint(s: Sheet, ground: Ground, relief: Relief, bay: Bayshore) {
     })
     band(s, points.map(([x, z]): P => [x, on(x, z), z]), wide, hex, 0, by)
   }
-  for (const l of bay.lines) for (const line of dashed(l)) for (const by of l.double ? [-(l.double + l.width) / 2, (l.double + l.width) / 2] : [0]) stroke(line, l.width, white, by)
+  for (const l of [...bay.lines, ...(ground.landing?.paint ?? [])]) for (const line of dashed(l)) for (const by of l.double ? [-(l.double + l.width) / 2, (l.double + l.width) / 2] : [0]) stroke(line, l.width, white, by)
   // A ladder: a line along either edge of the crossing, and bars across it the way the cars go.
-  for (const c of bay.crossings) {
+  for (const c of [...bay.crossings, ...(ground.landing?.crossings ?? [])]) {
     const [a, b] = plan(c.line)
     const long = Math.hypot(b[0] - a[0], b[1] - a[1])
     const [ux, uz] = [(b[0] - a[0]) / long, (b[1] - a[1]) / long]
@@ -1215,7 +1266,8 @@ function building(s: Blocks, ground: Ground, m: Bayshore['massing'][number], fin
   const k = Math.round(m.blocks[0].ring[0] * 10),
     l = Math.round(m.blocks[0].ring[1] * 10)
   const wall = walls[Math.floor(chance(k, l, 71) * walls.length)]
-  const roof = laidAs('concrete', m.color)
+  // The photograph's own color, its brightest whites held to what the light of the scene can bear.
+  const roofOf = (hex: string) => mixed(laidAs('concrete', hex), hex, 0.55)
   const highest = Math.max(...m.blocks.map((b) => b.top))
   const spread = m.blocks.reduce((sum, b) => sum + Math.abs(area(plan(b.ring))), 0)
   const house = spread < 420 && highest < 12
@@ -1223,6 +1275,7 @@ function building(s: Blocks, ground: Ground, m: Bayshore['massing'][number], fin
     const ring = distinct(plan(block.ring))
     if (ring.length < 3) continue
     const top = on + block.top
+    const roof = roofOf(block.color ?? m.color)
     const size = Math.abs(area(ring))
     // A small house has a pitched roof here, a large building a flat one: the lidar gave each its height and not its form.
     const eave = house && size > 14 ? pitched(s, ring, top, roof, fineForm) : undefined

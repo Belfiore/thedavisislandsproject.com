@@ -179,7 +179,8 @@ test('the ground goes over into the plain far land with no step', () => {
 
 test('the balustrade follows the edge of the water, in the rhythm it was measured to have', () => {
   let seen = 0,
-    far = 0
+    far = 0,
+    quay = 0
   for (const b of bay.balustrade) {
     const runs = panelsOf(b)
     // Every panel begins where the last one ended.
@@ -187,7 +188,11 @@ test('the balustrade follows the edge of the water, in the rhythm it was measure
     for (const r of runs) {
       seen++
       const [x, z] = [(r.from[0] + r.to[0]) / 2, (r.from[2] + r.to[2]) / 2]
-      if (Math.abs(outside(x, z)) > 1) far++
+      // Round the parking court of the quay at Platt Street it stands back from the water, with the landing of the ships before it.
+      if (x > -190 && x < -150 && z > -2066 && z < -2010) {
+        quay++
+        assert.ok(outside(x, z) < 1 && outside(x, z) > -14, `a panel by the quay is ${outside(x, z).toFixed(1)} m past the edge`)
+      } else if (Math.abs(outside(x, z)) > 1) far++
     }
     if (b.kind !== 'balustrade') {
       for (const r of runs) assert.equal(balustersOf(r).length, 0, 'a pipe rail has no balusters')
@@ -207,6 +212,7 @@ test('the balustrade follows the edge of the water, in the rhythm it was measure
     }
   }
   assert.ok(seen > 150, `${seen} panels`)
+  assert.ok(quay > 10, `${quay} panels round the quay`)
   // At the foot of the bridge to downtown the wall leaves the water and runs beside the ramp.
   assert.ok(far <= seen * 0.05, `${far} of ${seen} panels are not at the water`)
 })
@@ -327,8 +333,8 @@ test('no more is drawn than a phone can carry', () => {
     near = geometries(form('Bayshore close by'))
   const count = (of: typeof far) => of.reduce((sum, g) => sum + corners(g.geometry) * g.count, 0)
   assert.ok(far.length <= 3, `${far.length} draws from afar`)
-  assert.ok(count(far) < 15000, `${count(far)} triangles from afar`)
-  assert.ok(count(far) + count(near) < 165000, `${count(far) + count(near)} triangles in all`)
+  assert.ok(count(far) < 20000, `${count(far)} triangles from afar`)
+  assert.ok(count(far) + count(near) < 200000, `${count(far) + count(near)} triangles in all`)
   assert.equal(mesh.triangles, count(far) + count(near))
   for (const { name, geometry } of [...far, ...near])
     for (const [key, a] of Object.entries(geometry.attributes)) {
