@@ -107,7 +107,10 @@ const paving = both('paving').flatMap(([row, fine]) => {
   // The strips between its slabs, and the bands laid across it: the width in whole centimetres.
   const joints = [row.joints ?? []].flat().map((j) => ({ c: hex(j.color, row.id), w: Math.round(j.width * 100), l: j.lines.map((l) => flat(l, 10)).filter((l) => l.length >= 4) })).filter(({ w, l }) => w > 0 && l.length)
   const again = relaid.get(row.id)
-  return [{ u: row.use, s: again?.surface ?? row.surface, c: hex(again?.color ?? row.color, row.id), r, ...(row.over ? { o: 1 } : {}), ...(holes.length ? { h: holes } : {}), ...(joints.length ? { j: joints } : {}) }]
+  // The eight tennis pads were read as gray asphalt. They are clay, as the aerial shows.
+  const clay = row.use === 'court' && row.id !== 'pav-4816--8239'
+  const hoop = row.id === 'pav-4816--8239'
+  return [{ u: row.use, s: clay ? 'clay' : hoop ? 'concrete' : (again?.surface ?? row.surface), c: hex(clay ? '#8f9480' : hoop ? '#b7b3a6' : (again?.color ?? row.color), row.id), r, ...(row.over ? { o: 1 } : {}), ...(holes.length ? { h: holes } : {}), ...(joints.length ? { j: joints } : {}) }]
 })
 const pools = both('pools').flatMap(([row, fine]) => {
   vouched(row, 'pool')
@@ -482,6 +485,93 @@ for (const { w, p } of walks)
     }
     end()
   }
+
+// Houses whose County record has a garage and whose drive the photograph missed: a straight
+// concrete apron from the nearest street to the house, marked estimated.
+{
+  const looks = read('looks-2026.json')
+  const buildings = [...(read('buildings-2026.json')?.buildings ?? []), ...(read('island-2026.json')?.buildings ?? [])]
+  const drives = paving.filter((p) => p.u === 'driveway')
+  const nearDrive = (x, z) => drives.some((d) => inside(d.r, x, z) || Math.hypot(middle(d.r)[0] - x, middle(d.r)[1] - z) < 280)
+  let added = 0
+  for (const b of buildings) {
+    const look = looks?.buildings?.[b.id]
+    if (!look?.garage || !['house', 'duplex'].includes(look.use?.value)) continue
+    const r = ring(b.footprint.ring)
+    if (r.length < 6) continue
+    const [x, z] = middle(r)
+    if (nearDrive(x, z)) continue
+    let best
+    for (const road of streetList) {
+      for (let i = 0; i + 3 < road.r.length; i += 2) {
+        const [ax, az, bx, bz] = [road.r[i], road.r[i + 1], road.r[i + 2], road.r[i + 3]]
+        const dx = bx - ax,
+          dz = bz - az
+        const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1)))
+        const px = ax + dx * t,
+          pz = az + dz * t
+        const d = Math.hypot(x - px, z - pz)
+        if (!best || d < best.d) best = { d, px, pz }
+      }
+    }
+    if (!best || best.d < 40 || best.d > 280) continue
+    const ux = (x - best.px) / best.d,
+      uz = (z - best.pz) / best.d
+    const wide = 16
+    const nx = -uz * wide,
+      nz = ux * wide
+    const reach = Math.min(best.d - 8, 90)
+    const ringDrive = [best.px + nx, best.pz + nz, best.px + ux * reach + nx, best.pz + uz * reach + nz, best.px + ux * reach - nx, best.pz + uz * reach - nz, best.px - nx, best.pz - nz]
+    paving.push({ u: 'driveway', s: 'concrete', c: '#c9c3b4', r: ringDrive.map(Math.round) })
+    drives.push(paving.at(-1))
+    added++
+  }
+  if (added) console.log(`Drives · ${added} estimated aprons where a garage is on record and no drive was read`)
+}
+// One mapped pool the photograph did not yield.
+{
+  const features = read('features-2026.json')
+  const pool = features?.features?.find((f) => f.id === 'way/1077518581')
+  if (pool) {
+    const r = ring(pool.at)
+    if (r.length >= 6 && !pools.some((p) => Math.hypot(middle(p.r)[0] - middle(r)[0], middle(p.r)[1] - middle(r)[1]) < 80)) {
+      pools.push({ r, c: '#2f6f78' })
+      console.log('Pools · the mapped pool at way/1077518581, missing from the photograph')
+    }
+  }
+}
+// Parking lots with no painted bay: stalls along the long side, estimated.
+{
+  const stallAt = [...lines.values()].flat()
+  let painted = 0
+  for (const lot of paving.filter((p) => p.u === 'parking')) {
+    const [x, z] = middle(lot.r)
+    if (stallAt.some((s) => Math.hypot((s[0] + s[2]) / 2 - x, (s[1] + s[3]) / 2 - z) < 400)) continue
+    const xs = lot.r.filter((_, i) => i % 2 === 0),
+      zs = lot.r.filter((_, i) => i % 2)
+    const wide = Math.max(...xs) - Math.min(...xs),
+      deep = Math.max(...zs) - Math.min(...zs)
+    if (wide < 80 || deep < 80) continue
+    const alongX = wide >= deep
+    const n = Math.min(18, Math.floor((alongX ? wide : deep) / 28))
+    const bays = []
+    for (let i = 1; i <= n; i++) {
+      const t = i / (n + 1)
+      if (alongX) {
+        const px = Math.min(...xs) + wide * t
+        bays.push([Math.round(px), Math.round(Math.min(...zs) + 8), Math.round(px), Math.round(Math.min(...zs) + 52)])
+      } else {
+        const pz = Math.min(...zs) + deep * t
+        bays.push([Math.round(Math.min(...xs) + 8), Math.round(pz), Math.round(Math.min(...xs) + 52), Math.round(pz)])
+      }
+    }
+    if (bays.length) {
+      lines.set('#f1efe6', [...(lines.get('#f1efe6') ?? []), ...bays])
+      painted += bays.length
+    }
+  }
+  if (painted) console.log(`Stalls · ${painted} estimated bays on lots that had none`)
+}
 
 const out = {
   roads: streetList,

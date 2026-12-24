@@ -38,6 +38,8 @@ import { earlierHeight, nominal } from './street/fronts'
 import type { Walk } from './street/stops'
 import { geometry, dispose, details, poolModel, undergrowth } from './geometry'
 import { bedding, hedgerows, lawned, yards } from './yards'
+import { sports } from './fields'
+import { fields } from '@/content/fields'
 import { headsOf, poles } from './poles'
 import { castInto, inView, patched } from './patches'
 import { courtPlants, kerbside } from './street/villa-de-leon'
@@ -204,6 +206,7 @@ export function start(
   let greenery: ReturnType<typeof flora> | undefined
   let yard: ReturnType<typeof yards> | undefined
   let lines: ReturnType<typeof poles> | undefined
+  let games: ReturnType<typeof sports> | undefined
   let shownLamps: Lamps[] = []
   let lanterns: ReturnType<typeof lampGlow> | undefined
   let measured: ((way: number) => IslandBuilding[]) | undefined
@@ -700,6 +703,7 @@ export function start(
     if (town.visible && yard?.detail(seenPlain && (!!walk || camera.zoom >= 5), seenPlain ? frame?.sharp : 0, about ?? frame, eye, cost)) fresh = true
     if (yard?.waiting) request()
     if (lines?.detail(!!walk || camera.zoom >= 5, about, eye)) fresh = true
+    if (games?.detail(!!walk || camera.zoom >= 5)) fresh = true
     // The piles of a dock are hairs until the map is near enough for a dock to be more than a line.
     if (piles) piles.visible = !!walk || camera.zoom >= 2.5
     if (deck) deck.whole.visible = !(deck.near.visible = !!walk || camera.zoom >= 5)
@@ -1436,6 +1440,7 @@ export function start(
       town.add(yard.group)
       shownLamps = grounds.lamps ?? []
       town.add((lines = poles(grounds)).group)
+      town.add((games = sports(fields)).group)
       // The surveyed streets take the place of the mapped ones, and the lawns, paths and courts that of a park's one sheet.
       // The sheets still answer a click: a court opens the landmark it belongs to.
       ways.visible = !grounds.roads.length

@@ -204,7 +204,7 @@ export const tones = {
  * Today's bay as it looks from the air (the aerials of 2023 to 2025): dark green-blue where it is deep, olive
  * over the shallows, and nowhere turquoise. As shown on the screen. Earlier years keep the colours above.
  */
-export const seen = { shallow: '#456b62', coast: '#33666b', deep: '#1b4a61' }
+export const seen = { shallow: '#3a564c', coast: '#2a4a4c', deep: '#163544' }
 
 const vertex = /* glsl */ `
 #include <common>
@@ -250,7 +250,7 @@ void main() {
   float offshore = mix(1.0, f.r * f.r, inside.x * inside.y * coast);
 
   // Ripples at four scales, each drifting its own way. Sheltered water lies calmer.
-  float calm = mix(0.42, 1.0, smoothstep(0.02, 0.45, offshore));
+  float calm = mix(today > 0.5 ? 0.22 : 0.42, 1.0, smoothstep(0.02, today > 0.5 ? 0.55 : 0.45, offshore));
   vec3 a, b, c, d;
   float speck = 1.0;
   if (today > 0.5) {
@@ -280,6 +280,14 @@ void main() {
   body = mix(body, deep * stain[2], smoothstep(mix(0.12, 0.03, today), mix(0.92, 0.5, today), offshore));
   // Broad patches of lighter and darker water, as wind and cloud leave them.
   body *= 0.93 + 0.14 * d.z + 0.05 * c.z;
+  if (today > 0.5) {
+    // Wind streaks, a wake or two in the open water, and a darker body farther from the shore.
+    float wind = sin(p.x * 0.017 + p.y * 0.011 + d.z * 4.0) * sin(p.x * 0.006 - p.y * 0.019);
+    body *= 0.94 + 0.1 * wind;
+    float wake = smoothstep(0.62, 0.92, sin(p.x * 0.041 + p.y * 0.013) * 0.5 + 0.5) * smoothstep(0.2, 0.7, offshore);
+    body = mix(body, body * 1.12 + vec3(0.02, 0.03, 0.025), wake * 0.35);
+    body *= mix(1.04, 0.9, smoothstep(0.08, 0.7, offshore));
+  }
   // Wave faces turned to the sun are lighter, those turned away darker.
   float lit = dot(n, sun);
   vec3 colour = body * (0.72 + 0.42 * lit);
@@ -296,8 +304,9 @@ void main() {
   colour += glint * 0.34 * smoothstep(0.986, 1.0, dot(fine, normalize(sun + vec3(0.0, 1.0, 0.0)))) * drift * speck;
   // Against the seawall: a pale wash where the bottom shows, and a thin bright line at the wall.
   float near = 1.0 - smoothstep(0.0, 0.035, offshore);
-  colour = mix(colour, shallow * stain[0] * 1.12, near * mix(0.3, 0.16, today));
-  colour = mix(colour, foam, (1.0 - smoothstep(0.0, 0.0035, offshore)) * (0.26 + 0.2 * a.z) * coast * mix(1.0, 0.4, today));
+  colour = mix(colour, shallow * stain[0] * mix(1.12, 0.92, today), near * mix(0.3, 0.22, today));
+  float foamBand = today > 0.5 ? 0.008 : 0.0035;
+  colour = mix(colour, foam, (1.0 - smoothstep(0.0, foamBand, offshore)) * (0.26 + 0.2 * a.z) * coast * mix(1.0, 0.72, today));
   gl_FragColor = vec4(colour, 1.0);
   #include <colorspace_fragment>
   #include <fog_fragment>

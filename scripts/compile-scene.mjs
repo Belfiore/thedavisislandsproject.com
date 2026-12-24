@@ -336,6 +336,10 @@ if (grown) {
     assert.ok(t.source && levels.includes(t.confidence), `${t.id}: no provenance`)
     const at = metres(lonLat(t.at, t.id))
     if (!land.some((ring) => inside(at, ring) || beside(at, ring, 6))) continue
+    // A crown over a clay court hides the lines. The lidar still holds the tree; it is left off the drawing.
+    if (at[0] > 205 && at[0] < 305 && at[1] > -1388 && at[1] < -1190 && t.radius > 1.6) continue
+    // Australian pine: a tall, narrow crown the classifier called broadleaf. Drawn as a conifer.
+    if ((t.kind === 'broadleaf' || t.kind === 'oak') && t.height >= 12 && t.radius <= 3.4 && t.height / t.radius >= 3.8) t.kind = 'conifer'
     // How far the foot of a leaning tree stands from the middle of its crown, where the lidar shows the trunk.
     const foot = t.trunk ? metres(lonLat(t.trunk, t.id)).map((n, k) => Math.round((n - at[k]) * 10)) : []
     plants.push([...at, t.height, t.radius, t.base ?? 0].map((n) => Math.round(n * 10)).concat(place(species, t.kind), t.tone ? place(greens, green(t.tone)) : -1, foot.some(Boolean) ? foot : []))

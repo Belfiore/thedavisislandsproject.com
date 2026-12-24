@@ -492,6 +492,7 @@ const shapes: Record<Kind, Shape[]> = {
   conifer: [
     { low: 0.6, natural: 4.6 },
     { low: 0.3, natural: 6.4 },
+    { low: 0.35, natural: 7.2 },
   ],
   crape: [{ low: 1.3, natural: 2.5 }],
   mangrove: [
@@ -688,6 +689,22 @@ function flowering(near: boolean, which = 0) {
 function conifer(near: boolean, which = 0) {
   const form = new Form()
   const wood = hex(bark.conifer)
+  // Australian pine: a tall trunk and curtains of jointed needles that hang, not a broad crown.
+  if (which === 2) {
+    const tones = greens.norfolk.map(hex)
+    const top = 7.2
+    form.stem([[0, 0, 0], [0.02, 2.4, 0], [0, top - 0.2, 0]], [0.07, 0.045, 0.012], near ? 6 : 3, [wood])
+    const sprays = near ? 18 : 10
+    for (let i = 0; i < sprays; i++) {
+      const t = i / (sprays - 1)
+      const y = lerp(1.1, top - 0.15, t)
+      const a = i * 2.399963
+      const reach = 0.38 + 0.22 * (1 - t)
+      const line = rib([0, y, 0], a, -0.15, reach, 0.85, near ? 3 : 2)
+      form.frond(line, reach * (near ? 0.28 : 0.34), cells.needles, ramp(tones, 0.15), ramp(tones, 0.7), [0, y - 0.8, 0], near ? 0.28 : 0)
+    }
+    return form.fit(shapes.conifer[2], 1, 0.92)
+  }
   if (which % 2) {
     const lobes: Lobe[] = [0.7, 1.5, 2.5, 3.6, 4.7, 5.6].flatMap((y, i) => {
       const w = [0.62, 0.72, 0.68, 0.56, 0.4, 0.22][i]
@@ -986,7 +1003,7 @@ export const forms: Record<Kind, { models: Make[]; dot?: () => Form }> = {
   queen: { models: makes(queen), dot: () => star(4.4, greens.queen, 0.7, 0.24) },
   date: { models: makes(date), dot: () => star(3.4, greens.date, 0.9, 0.36) },
   fan: { models: makes(fan), dot: () => star(10, greens.fan, 0.9, 0.36) },
-  conifer: { models: makes(conifer, 2), dot: () => mass([0, 2.2, 0], [1, 2.4, 1], greens.norfolk, 3, 1, 0.85, 0.26) },
+  conifer: { models: makes(conifer, 3), dot: () => mass([0, 2.2, 0], [1, 2.4, 1], greens.norfolk, 3, 1, 0.85, 0.26) },
   crape: { models: makes(crape), dot: () => mass([0, 1.8, 0], [1, 0.5, 1], greens.crape, 4, 1) },
   mangrove: { models: makes(mangrove, 2), dot: () => mass([0, 0.45, 0], [1, 0.7, 1], greens.mangrove, 5, 1) },
   flowering: { models: makes(flowering, 3), dot: () => mass([0, 1.1, 0], [1, 0.3, 1], greens.flowering, 6, 1) },
@@ -1073,7 +1090,7 @@ export function formFor(p: Plant) {
     const [dome, shoulder] = [(slender < 1.5 ? 0.32 : 0.2) * (1 - 0.6 * old), (slender < 1.5 ? 0.54 : 0.58) * (1 - 0.45 * old)]
     return pick < dome ? 0 : pick < shoulder ? 1 : 3
   }
-  if (p.kind === 'conifer') return slender > 6 || (slender > 4.6 && by < 0.3) ? 1 : 0
+  if (p.kind === 'conifer') return height > 11 && slender > 3.6 ? 2 : slender > 6 || (slender > 4.6 && by < 0.3) ? 1 : 0
   // One broadleaf is round, one half as tall again, and one loose.
   if (p.kind === 'broadleaf') return slender > 3.4 ? 1 : slender < 2.2 ? (by < 0.45 ? 0 : 2) : by < 0.36 ? 1 : by < 0.62 ? 0 : 2
   return Math.floor(by * forms[p.kind].models.length)

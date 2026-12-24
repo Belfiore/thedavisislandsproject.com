@@ -521,11 +521,13 @@ function stand(s: Sheet, panels: Panels, b: Barrier) {
   const color = s.paint(hex)
   const slim = kind === 'iron' || kind === 'link' || kind === 'screen' || kind === 'net'
   const post = kind === 'screen' ? '#2b2f2d' : slim ? (kind === 'link' ? '#a7adaa' : hex) : darker(hex, 0.08)
-  for (const [p] of posts(line, kind === 'link' || kind === 'screen' || kind === 'net' ? 3 : 2.4)) s.bar([p[0], lawn - 0.05, p[1]], [p[0], high + (slim ? 0.03 : 0.07), p[1]], slim ? 0.065 : 0.11, post)
+  const gate = b.k === 'gate'
+  for (const [p] of posts(line, kind === 'link' || kind === 'screen' || kind === 'net' ? 3 : 2.4)) s.bar([p[0], lawn - 0.05, p[1]], [p[0], high + (slim ? 0.03 : 0.07) + (gate ? 0.08 : 0), p[1]], slim ? (gate ? 0.08 : 0.065) : 0.11, post)
   let from = 0
   for (let i = 0; i + 1 < line.length; i++) {
     const [p, q] = [line[i], line[i + 1]]
     panels.add(p, q, lawn + (kind === 'boards' ? 0.03 : 0.06), high - (kind === 'picket' ? 0 : 0.02), kind, color, from)
+    if (gate) s.bar([p[0], lawn + 0.2, p[1]], [q[0], high - 0.15, q[1]], 0.035, post)
     // The mesh of a windscreened fence shows over its screen.
     from += Math.hypot(q[0] - p[0], q[1] - p[1])
     const rails = kind === 'picket' ? [0.3, 0.75] : kind === 'iron' ? [0.12, 0.96] : kind === 'boards' ? [1] : [0.99]
