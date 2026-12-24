@@ -834,7 +834,7 @@ export function contrast(one: string, other: string) {
   return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2])
 }
 /** Whether the tone of a building's walls is a guess that may give way: no photograph, no record and no research has it. */
-export const guessed = (b: SceneBuilding) => !(b.look?.wall && (b.look.shot || !b.look.guess?.includes('wall'))) && !garages.has(b.id) && !hangars.has(b.id) && b.id !== mainComplex.id
+export const guessed = (b: SceneBuilding) => !(b.look?.wall && (b.look.shot || !b.look.guess?.includes('wall'))) && !garages.has(b.id) && !hangars.has(b.id) && b.id !== mainComplex.id && b.height.method !== 'floors on record'
 /**
  * A house whose walls match its roof reads as one lump. Where no one has seen the walls, and the default falls beside
  * the tone of the roof, they get one of the nearest of the quiet defaults that do not. It is as much a guess as before.

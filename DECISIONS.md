@@ -277,6 +277,8 @@ The trees of the surveyed street are still the survey's own, at the survey's pos
 
 ## Tampa General stands on its mapped wings, at measured figures in assumed places (2026-12-18)
 
+**Replaced on 2026-12-24** by "The hospital is drawn by hand from its lidar" (at the end), for the map near to. From afar the wings stand as described here.
+
 The stepped roof of the main complex was schematic: inset steps on one City outline. OpenStreetMap maps six wings inside that outline, so the complex now stands wing by wing (`campus()` in `src/atlas/street/surround.ts`). Two things are still not known, and the model says both.
 
 - **Which wing is how tall.** The 2025 lidar summary gives one set of figures for the whole outline: 5.28 m at the lowest eave, 17.06 m for the largest roof level, 20.88 m at the median and 42.31 m at the peak. Each wing is drawn at one of those figures, chosen by the research table's own labels (the Central Core as the tower, with a crown of 3% of the outline at the peak). Its card and its part say the level is assumed. Research task A9301 is the per-wing extraction that replaces it.
@@ -1705,3 +1707,39 @@ piers are hidden they follow the spacing of the ones that show.
   the lidar and then in the photograph. Nine that neither shows are left out.
 - **A bridge has two forms.** From afar it is one light mesh. The rails, joints, lamps and paint are built piece by piece in
   the browser's idle moments when a view comes near, and one bridge is never drawn in both forms at once.
+
+## The hospital is drawn by hand from its lidar (2026-12-24)
+
+Tampa General is the first thing a visitor sees from the bridges. It used to stand as plain masses on its mapped wings, at figures that were
+partly assumed. Now every wing, garage and small building of the campus has the height, the setbacks, the roofs and the machinery that the lidar
+of January 2025 measured. Its windows are read from the lidar's side views and three licensed photographs.
+
+- **What is estimated says so.** Two of its buildings have a color read from a photograph, and one from the aerial. The others take the campus's
+  own brick, tan and cream.
+- **The tower now being built is drawn.** The Taneja Tower stands at the north tip. The rule was to draw nothing that has not been measured, and
+  the test held to it. But the tower was topped out in April 2026, it is the tallest thing on the island, and an empty tip is wrong for today.
+  Its columns, their spacing and the masts of its two cranes are measured. The number of floors is on record: a plaza and twelve more. **Its
+  height, about 60.6 m, is an estimate from its floors.** No published figure was found, and the site says so wherever the height is shown.
+  How far its glass has gone up is a guess. No window of it is lit at night, because it opens in 2028.
+- **The test changed with it.** A building newer than the lidar may stand at an estimate, if its number of floors is on record and it is marked
+  as estimated. There is one such building.
+- **Helicopters no longer come in from the northeast.** Two of their five ways in ran through the new tower. They now come from the north, the
+  south, the west and the northwest.
+
+## Rows of houses are one building (2026-12-24)
+
+The eight townhomes of 1997 east of the Village were eight boxes with slots of light between them. They are one building with two larger ends
+now. In all, 27 rows on the island with 124 homes are built as one each. In 41 more groups the homes keep their own shapes, and the walls
+between them are closed.
+
+- **A row has one color.** Its homes were given neighboring tones by rule, and that made a row look like strangers. The test that wanted different
+  tones next door now lets the homes of one row share theirs.
+- **Homes in 13 groups keep their old walls**, 29 in all, because their roofs could not be matched to one another. A slot may still show there.
+- **No wall color of a row is measured.** An aerial does not show walls. A front view of each row would settle it.
+
+## The cover before 220 East hangs where the aerial and the lidar have it (2026-12-24)
+
+The site said "dark canopy over front patio with string lights" and drew none. The aerial and the lidar show it: a charcoal cloth over the south
+side of the patio, on the left hand of one who stands in the street, lowest along its open side and rising toward the wall of 230. The City's
+outline takes this cover for a wing of the building, and that is why a blank wall stood here. No source shows what carries it, so its posts are
+ordinary steel ones, where the seams of the cloth fall.

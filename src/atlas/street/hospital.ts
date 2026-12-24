@@ -1612,6 +1612,8 @@ const plan: XY[] = [[-39, -1.4], [10.6, -1.4], [10.6, 50.6], [-66, 50.6], [-66, 
 export const tanejaRing = plan.map(([u, v]) => inTower(u, v))
 function taneja(model: Model, id: number) {
   const t = group(model, 'Taneja Tower, being built • ' + id, id, { source: 'USGS lidar, FL Hillsborough Pinellas B24', date: '2026', confidence: 'estimated', basis: 'Columns, their grid and the crane masts as measured in January 2025. Thirteen floors and the topping out of April 2026 are on record. Its height, about 61 m, its east edge and its glass are estimated.' })
+  // It opens in 2028: no window of it is lit before.
+  t.part.vacant = true
   // The ground is made up: 0.6 m over the lawns beside it (lidar), and still a building site.
   const earth = '#b0a38a', frame = '#c3beb2', edge = '#cbc7bc', inside = '#6d6a64'
   const made = line('-160.6,-1887.6 -167.4,-1899.4 -155.8,-1912 -146.8,-1924.4 -137.8,-1931.4 -127.8,-1943.8 -118.8,-1950.4 -106.9,-1965 -96,-1970.8 -84.2,-1970.4 -72.4,-1963.6 -61.4,-1953.6 -52.4,-1941.6 -41.4,-1930.6 -34.4,-1920.8 -30.2,-1911.8 -29,-1890.2 -30.4,-1876 -55,-1881 -99,-1887 -123,-1889')

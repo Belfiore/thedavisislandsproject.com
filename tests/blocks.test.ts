@@ -52,7 +52,7 @@ test('the larger buildings are taken over, and houses, shops and small offices a
   const nothing = { wall: '#dddddd', trim: '#eeeeee', roof: '#999999', ground: 0 }
   const taken = every.filter((b) => b.look && !byHand[b.id] && furnishBlock(new Tools([], 'test'), b, [], nothing) !== undefined)
   for (const b of taken) assert.ok(plans[b.id] || !['house', 'duplex', 'outbuilding', 'shop', 'hangar'].includes(b.look!.use!), `${b.id} is a ${b.look!.use}`)
-  assert.ok(taken.length > 60, `${taken.length} buildings`)
+  assert.ok(taken.length > 50, `${taken.length} buildings`)
   assert.ok(taken.length < 140, `${taken.length} buildings`)
   const small = every.filter((b) => b.look?.use === 'office' && b.area < 400 && b.storeys < 3 && !plans[b.id])
   assert.ok(small.length > 2 && small.every((b) => !taken.includes(b)))

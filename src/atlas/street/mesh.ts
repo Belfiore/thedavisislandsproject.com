@@ -168,7 +168,8 @@ function triangles(parts: Model) {
       if (!tint) palette.set(color, (tint = new T.Color(color)))
       const made = stuffOf[f],
         kind = kindsOf[f++]
-      const pane = kind === 2 ? paneOf(part.id, face) : 0
+      // The highest number is the last to be lit, and no share of the windows ever reaches it.
+      const pane = kind !== 2 ? 0 : part.vacant ? 255 : paneOf(part.id, face)
       // A plain wall standing on the ground, of a part that asks: where each corner is in its bays and storeys.
       const lit = bays && part.bays && kind === 0 && d ? wallBays(a, b, c, d, part.bays.floor) : undefined
       while (part.facings && run < part.facings.length && part.facings[run].to <= face) run++
