@@ -105,4 +105,8 @@ The two places are Villa de Leon with its court, corner and neighbors, `/explore
 | [x] | Parks, ball fields and clay courts on their surveyed ground | `src/atlas/geometry.ts`, `src/atlas/scene.ts` | `tests/grounds.test.ts` |
 | [x] | Stains, streaks and trowel marks on today's surfaces, as strong as the photograph has them; pools as dark as they are | `src/atlas/surface.ts`, `src/atlas/yards.ts` | `tests/surface.test.ts` |
 | [x] | Leaves and fronds at the grain a photograph shows, and no bare mass in a crown | `src/atlas/flora.ts` | `tests/leaves.test.ts` |
+| [x] | The Village keeps its own roofs from afar, its palms are the island's palms, its crossings have their worn brick | `src/atlas/street/outline.ts`, `props.ts`, `promenade.ts` | `tests/island.test.ts`, `tests/palms.test.ts` |
+| [x] | Joints in concrete, soft curbs, streets that shade into each other, pool cages as an even grid | `src/atlas/yards.ts`, `scripts/compile-grounds.mjs` | `tests/grounds.test.ts` |
+| [x] | The largest lots without saw teeth, small waves whose repeat never lines up, no docks or boat lifts taken for shrubs | `scripts/scene/settle.py`, `src/atlas/water.ts`, `data/scene/grounds-by-hand-2026.json` | `tests/grounds.test.ts`, `tests/water.test.ts` |
+| [x] | The 207 findings of the first audit that phase 3 took, each looked at again | [audit.md](audit.md) | three reviewers, pairs of map and aerial |
 | [x] | Earlier years drawn as before, to the pixel | | pictures of 1926, 1952 and 1987 set against phase 2 |

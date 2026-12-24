@@ -1583,7 +1583,7 @@ wings and courts whose roof no source shows.
 - **Slopes differ by the way they face.** Seen from above, the map's sun alone left the four sides of a hip roof nearly one tone. A slope
   that faces north is now up to 18% darker, as the photograph has it by a wider margin (0.56 of a roof's mean, here 0.73). It is light, not
   the roof's color, and the color on record is the mean of the slopes.
-- **Ten roofs near the two finished places are set right by hand** (`data/scene/roofs-by-hand-2026.json`), each with the reason.
+- **Eighteen roofs near the two finished places are set right by hand** (`data/scene/roofs-by-hand-2026.json`), each with the reason.
 
 ## Weather and leaves are drawn at the size a photograph shows them (2026-12-24)
 
@@ -1617,3 +1617,12 @@ pixel, so flat roofs no longer show stripes from afar. All three are today's onl
 - **Thin teeth on the edge of a roof are filed off** (`filed`, `scripts/straighten.mjs`: 89 buildings, 98 corners).
 - **Where the lidar and the photograph differ on what stands, the lidar is followed**, as it is two years newer: a clerestory step of 1.7 m
   along a ranch house and a west wing rebuilt where a patio was are drawn.
+
+## What the audit named was looked at again, and sometimes it was the map that was right (2026-12-24)
+
+- **A finding is a lead, not a fact.** One said the map drew a street under the oaks near Davis Boulevard that does not exist. The lidar's
+  ground returns show it, curbed island and all, so it stays. Five missing buildings are missing: their lots were bare by January 2025.
+- **The edges of the 90 largest lots are smoothed** (`scripts/scene/settle.py`). Read between parked cars and boats they had teeth meters wide.
+  An outline that is wrong under trees is not cured by that, and is left for tracing by hand.
+- **A test follows a measurement, not the other way round.** One asked the Villa's side street to be ten levels paler than the boulevard, from a
+  first coarse reading. Measured again it is eight or nine, and the test now asks for that.
