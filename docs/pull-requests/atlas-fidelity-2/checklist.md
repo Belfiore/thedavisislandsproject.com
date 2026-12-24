@@ -158,7 +158,7 @@ The two places are Villa de Leon with its court, corner and neighbors, `/explore
 | [x] | Night: rooms of different warmth, roofs darker than walls, garage lamps, red lights on the cranes | `src/atlas/light.ts`, `surface.ts`, `street/hospital.ts` | `tests/light.test.ts`, `tests/hospital.test.ts` |
 | [x] | The lower picture levels keep the colors, the tiles and the trunks | `src/atlas/surface.ts`, `flora.ts` | `tests/surface.test.ts`, `tests/flora.test.ts` |
 | [x] | Windows whole, the last hour of sun warm, the Village lit after dark | `src/atlas/light.ts`, `street/mesh.ts`, `day-clock.ts` | `tests/light.test.ts`, `tests/lit-walls.test.ts` |
-| [ ] | A real wall color for every building | 18 of 2,381 read with confidence | needs street-level photographs |
+| [ ] | A real wall color for every building | 608 of 2,381 read (590 from Street View, 18 from other photographs), 836 weak readings, 688 defaults, 249 without a record | the rest need street-level photographs |
 
 ## Phase 6: fences, courts, fields, pools, parking, trees and water (sections 5C and 5D)
 

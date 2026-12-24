@@ -1,3 +1,31 @@
+# Every building in its own shape, down to its doors and windows · December 24, 2026
+
+Branch `claude/atlas-fidelity-2-phase-5`, from `cursor/integrate-approved-atlas-prs-60f0` (pull request #100), which holds phase 3's repair, phase 4 and the other approved branches. Not merged and not deployed. `/timeline` is untouched. Nothing under `research/` was edited. Phase 5 of [docs/atlas-fidelity-2-prompt.md](docs/atlas-fidelity-2-prompt.md): the building system, at the standard of the two places the owner approved on 2026-12-24. Item by item in [the checklist](docs/pull-requests/atlas-fidelity-2/checklist.md).
+
+**One drawing of each landmark.** This branch and pull request #95 had each drawn the Mirasol, the Palace of Florence, the Palmerin, the fire station, the tennis club and 220 East. The ones here stay, because they were compared with photographs in three rounds. The Street View colors, solar roofs, terminal, south end, ground squares, fields and bay are the other branches'.
+
+**Landmarks by hand.** Tampa General with every wing, its garages, plant and helipads, and the Taneja Tower as the building site it is. The Palace of Florence, the Palmerin and the Mirasol from their photographs. The Administration Building, Fire Station 17, the Garden Club and the Junior League. The tennis clubhouse, the marina, the yacht club and the Roy Jenkins Pool. The eight townhomes as one building. The Village's shops with their real roofs, Bay Isle's court, and the cover before 220 East. Thirteen houses that have a free photograph of their street front.
+
+**Apartments, offices and rows.** 59 larger buildings: 34 read one by one from the lidar, the aerial and photographs, 25 by rule. 205 homes in rows: 124 of them are now 27 whole buildings, and in 41 more groups the walls between homes are closed.
+
+**Every other house** has a front to its street, a door where the walk ends, a garage where the drive ends, porches, windows of its age, trim, and a roof in the material on record.
+
+**What was put right for all of them.** Walls meet at every upright corner: 969 slits on 646 houses showed the lawn behind. No wall stands under an eave. Windows stand before their glass at every distance. The two lower picture levels keep the colors, the tiles and the trunks of the trees. The last hour of the day is warm, and the Village is lit after dark.
+
+**Compared with photographs and aerials three times.** Reviewers who had not seen the work were given only the reference and the picture. Round 1 found 99 differences and round 2 found 89, most of them smaller. The builders repaired what was right and gave a reason for the rest. Round 3 looked at 73 of those again: 38 were right, the rest were better or still there, and 24 were new.
+
+**Real and default,** of 2,381 buildings: a wall color read for 608 (590 from Street View, 18 from other photographs), a weak reading marked `estimated` for 836, a default for 688, and no record for 249 roofs that no public map outlines. A roof color for 1,923 and a roof shape for 2,347. Windows from photographs on the 62 buildings drawn by hand, as far as the photographs reach; by rule for the rest.
+
+**Speed.** Software rendering on a busy machine, against phase 4, desktop and phone: residential block +1 and +5%, the Village +15 and +11%, the Mirasol +5 to +8 and +5%, the marina +9 and +11%, the whole island -8 and -9%, walking -11 and +3%. One desktop reading of the Mirasol was 36%; two longer runs of the same build read 8 and 5%.
+
+**Checks (2026-12-24).** `npm run typecheck` clean. `npm test` 930 of 930. `python3 -m unittest discover -s tests -p 'test_*.py'` 18 of 18. `npm run build` passes. The kept picture of the Village (`tests/browser/golden/village-light.png`) is drawn again, because the shops changed; the light on the ground, the road and the trees is the same. Earlier years (1926, 1952, 1987, at levels 0 and 2) are drawn as they were in phase 4. The browser suite's result is in the pull request.
+
+**Opening the map.** Fitting every roof together had come before the first picture, only to ask which roofs are pitched. The question is now read off the record: 0.6 s of processor time for the far view against 2.6 s, and 1.1 s in phase 4.
+
+**Side by side.** Aerial, before and after for 27 places are in [docs/pull-requests/atlas-fidelity-2/phase-5](docs/pull-requests/atlas-fidelity-2/phase-5).
+
+**Still wrong.** 1,773 wall colors are a weak reading, a default or unknown. Twenty-nine homes in 13 rows may still show a slot between them. The backs and sides that no photograph shows are ordinary ones. The height of the Taneja Tower is worked out from its floors.
+
 # Approved atlas work of 24 December brought together · December 24, 2026
 
 Branch `cursor/integrate-approved-atlas-prs-60f0`, from main at `7b53f74` (phase 6, pull request #92). Not merged and not deployed. `/timeline` is untouched. Nothing under `research/` was edited. Pull requests #93 to #99 stay open.
