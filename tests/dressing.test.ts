@@ -104,7 +104,7 @@ test('the dressing is the same on every visit, and varied across the island', ()
   // A colour that was read is the colour drawn. One that is only a default is quiet: brick, or a wall light and pale.
   for (const b of islandBuildings) {
     const { wall } = dress(b)
-    if (b.look?.wall && !b.look.guess?.includes('wall')) {
+    if (b.look?.wall && (b.look.shot || !b.look.guess?.includes('wall'))) {
       assert.equal(wall, b.look.made === 'brick' ? sunlit(b.look.wall) : b.look.shot ? aired(b.look.wall) : b.look.wall, b.id)
       continue
     }
@@ -251,14 +251,14 @@ test('garages show open decks and hangars show doors: neither is dressed as a st
     if (flat && !b.shape) assert.ok(Math.abs(Math.min(...mass.faces.filter(([paint]) => paint === tones.deck).flatMap(([, ...c]) => (c as number[][]).map((v) => v[1]))) - 0.76 - 0.16 - (b.roof.deck ?? b.height.value)) < 0.01, b.id)
     assert.ok(tops(mass.faces) - datum(b) <= crest(b) + 0.05)
     if (garages.has(b.id)) {
-      assert.ok(b.look?.wall === tones.wall || tints.concrete.includes(tones.wall), b.id)
+      assert.ok((b.look?.wall && (b.look.shot ? aired(b.look.wall) : b.look.wall) === tones.wall) || tints.concrete.includes(tones.wall), b.id)
       // Open decks: dark bands in rows, a row a level, and no window glass.
       assert.ok(extra.faces.length > 60, `${b.id} has ${extra.faces.length} openings`)
       for (const [paint] of extra.faces) assert.equal(finishOf(extra, paint), 'metal')
       const rows = new Set(extra.faces.map(([, a]) => (a as number[])[1].toFixed(1)))
       assert.ok(rows.size >= 5 && rows.size <= 7, `${b.id} shows ${rows.size} decks`)
     } else {
-      assert.ok(b.look?.wall === tones.wall || tints.cladding.includes(tones.wall), b.id)
+      assert.ok((b.look?.wall && (b.look.shot ? aired(b.look.wall) : b.look.wall) === tones.wall) || tints.cladding.includes(tones.wall), b.id)
       assert.ok([b.look?.roof2, b.look?.roof].some((color) => color && sunlit(color) === tones.deck) || tints.seam.includes(tones.deck), b.id)
       for (const [paint] of extra.faces) assert.equal(finishOf(extra, paint), 'metal', b.id + ' has windows')
       if (flat) assert.ok(extra.faces.length >= 6, b.id + ' has no doors')

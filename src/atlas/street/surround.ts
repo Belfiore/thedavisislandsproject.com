@@ -571,7 +571,8 @@ function complex(t: Tools, b: SceneBuilding, far: boolean, slack: number, tones:
  */
 export function mass(t: Tools, b: SceneBuilding, far = false, slack = 0.6, tones: Tones = plain): Massing {
   const { wall, deck, slope, rim } = tones
-  const ring = far ? loose(outline(b.ring), slack) : outline(b.ring)
+  const laid = b.shape?.walls ? standing(b)[0] : outline(b.ring)
+  const ring = far ? loose(laid, slack) : laid
   const holes = far ? [] : (b.holes ?? []).map((h) => outline(h).reverse())
   const { eave, top, value } = b.height
   const pitched = b.roof.type === 'hip' || b.roof.type === 'gable'
@@ -795,7 +796,7 @@ export function dress(b: SceneBuilding): Tones {
   const pitched = crownOf(b)?.faces.some((f) => f.pitch >= pitchedFrom) ?? (b.roof.type === 'hip' || b.roof.type === 'gable')
   return clear(b, {
     // Brick is laid in a darker pattern of courses, which takes back what the curve gives it.
-    wall: (own.wall && own.made === 'brick' ? (own.guess?.includes('wall') ? brick(own.wall) : sunlit(own.wall)) : own.wall && own.shot ? aired(own.wall) : own.wall) ?? rest.wall,
+    wall: (own.wall && own.made === 'brick' ? (own.guess?.includes('wall') && !own.shot ? brick(own.wall) : sunlit(own.wall)) : own.wall && own.shot ? aired(own.wall) : own.wall) ?? rest.wall,
     slope: roof ?? roof2 ?? rest.slope,
     deck: roof2 ?? (pitched ? rest.deck : (roof ?? rest.deck)),
     rim: own.trim ?? rest.rim,

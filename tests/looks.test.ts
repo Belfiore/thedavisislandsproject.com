@@ -19,6 +19,7 @@ type File = { sources: Record<string, { title: string; rights: string }>; buildi
 const read = <T>(name: string): T | null => (existsSync(`data/scene/${name}`) ? (JSON.parse(readFileSync(`data/scene/${name}`, 'utf8')) as T) : null)
 const looks = read<File>('looks-2026.json')!
 const byHand = read<File>('looks-by-hand-2026.json')!
+const streetColors = read<{ sources: Record<string, { title: string }>; buildings: Record<string, { wallColor: string; trimColor?: string; confidence: string; source: string; date: string }> }>('wall-colors-street-2026.json')!
 const levels = ['measured', 'interpreted', 'estimated']
 const all = [...sceneBuildings, ...islandBuildings]
 
@@ -198,8 +199,45 @@ test('the trees stand on the island as the lidar found them, each of a known kin
   assert.ok(islandTrees.trees.length > 10000)
 })
 
+test('Street View wall colors fill defaults and leave a higher reading alone', () => {
+  assert.equal(Object.keys(streetColors.buildings).length, 577)
+  assert.equal(streetColors.sources['street-view-2026'].title, 'Google Street View, December 2026')
+  let applied = 0
+  for (const [id, sample] of Object.entries(streetColors.buildings)) {
+    assert.match(sample.wallColor, /^#[0-9a-f]{6}$/)
+    assert.ok(['high', 'medium', 'low'].includes(sample.confidence), id)
+    assert.equal(sample.source, 'Google Street View, December 2026')
+    const wall = looks.buildings[id]?.wall
+    const hand = byHand.buildings[id]?.wall
+    if (hand) {
+      assert.equal(wall?.value, hand.value, `${id}: a hand-authored wall was overwritten`)
+      continue
+    }
+    if (wall?.source === 'village-survey' || wall?.source?.startsWith('photo:') || wall?.source === 'naip-2023' || wall?.source === 'county-aerial-2023') continue
+    // The airport is left for its own phase: the sample is kept, the drawn wall is still the default.
+    if (['city-244640', 'city-336607', 'city-192496', 'city-330361', 'city-76403', 'city-273281', 'city-176190', 'city-354037', 'city-270861', 'city-159443', 'city-318208', 'city-355762', 'osm-522955264'].includes(id)) {
+      assert.equal(wall?.source, 'default', `${id}: airport wall changed`)
+      continue
+    }
+    assert.equal(wall?.source, 'street-view-2026', `${id}: sampled wall did not reach looks-2026`)
+    assert.equal(wall?.value, sample.wallColor, id)
+    applied++
+  }
+  assert.ok(applied >= 564, `${applied} sampled walls applied`)
+  assert.equal(looks.buildings['osm-522963576']!.wall!.value, '#cd949d')
+  assert.equal(byHand.buildings['osm-522963576']!.wall!.value, '#cd949d')
+  for (const id of ['city-51680', 'city-374119', 'city-187107', 'city-388606', 'city-21645', 'city-83776', 'city-238060', 'city-244095']) {
+    assert.equal(byHand.buildings[id]!.wall!.value, '#ccc4b6', id)
+    assert.equal(byHand.buildings[id]!.trim!.value, '#f0eee9', id)
+    const drawn = all.find((b) => b.id === id)!
+    assert.equal(drawn.look?.wall, '#ccc4b6', id)
+    assert.equal(drawn.look?.trim, '#f0eee9', id)
+    assert.ok(drawn.shape?.walls?.length, `${id}: walls not closed onto the party line`)
+  }
+})
+
 test('nothing private is published with the readings', () => {
-  for (const name of ['looks-2026.json', 'looks-by-hand-2026.json', 'trees-2026.json', 'features-2026.json', 'roofs-2026.json', 'grounds-2026.json', 'barriers-2026.json']) {
+  for (const name of ['looks-2026.json', 'looks-by-hand-2026.json', 'wall-colors-street-2026.json', 'trees-2026.json', 'features-2026.json', 'roofs-2026.json', 'grounds-2026.json', 'barriers-2026.json']) {
     if (!existsSync(`data/scene/${name}`)) continue
     const text = readFileSync(`data/scene/${name}`, 'utf8')
     assert.doesNotMatch(text, /"(owner|folio|address|addr|phone|email)"\s*:/i, `${name} holds a private field`)
