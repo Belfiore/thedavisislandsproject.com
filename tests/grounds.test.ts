@@ -7,6 +7,8 @@ import * as T from 'three'
 import { grounds } from '../src/content/grounds'
 import { standCar } from '../src/atlas/cars'
 import { headsOf, poles } from '../src/atlas/poles'
+import { stuffs } from '../src/atlas/street/parts'
+import { underfoot } from '../src/atlas/surface'
 import { baySurface, seen, tones } from '../src/atlas/water'
 import { hedgerows, inward, jointTone, laidAs, lawnTones, poolTone, posts, yards } from '../src/atlas/yards'
 
@@ -382,4 +384,23 @@ test('the bays of a parking deck lie on its roof, level across and falling with 
     assert.ok(cars.length % 6 === 0 && cars.length / 6 > 8 && cars.length / 6 < deck.bays.length * 0.6)
     assert.ok(new Set(cars.filter((_, i) => i % 6 === 4)).size > 5, 'cars of many colors')
   }
+})
+
+test('the shader of what lies flat knows every covering that is laid on the ground, and water keeps the one that mirrors the sky', () => {
+  const yard = yards(grounds)
+  const known = new Set([0, ...underfoot.map((f) => stuffs.indexOf(f))])
+  let [flat, water] = [0, 0]
+  yard.group.traverse((o) => {
+    const m = o as T.Mesh
+    const stuff = m.isMesh && m.geometry.getAttribute('stuff')
+    if (!stuff) return
+    if ((m.material as T.Material).userData.atlasFlat) {
+      flat++
+      for (let i = 0; i < stuff.count; i += 3) assert.ok(known.has(stuff.getX(i)), stuffs[stuff.getX(i)] + ' is not drawn by it')
+      const up = m.geometry.getAttribute('normal')
+      for (let i = 0; i < up.count; i += 3) assert.ok(up.getY(i) > 0.99, 'something that does not lie flat')
+    } else for (let i = 0; i < stuff.count; i += 3) if (stuffs[stuff.getX(i)] === 'pool') water++
+  })
+  assert.ok(flat > 10 && water > 1000, `${flat} flat sheets, ${water} pieces of water`)
+  yard.dispose()
 })

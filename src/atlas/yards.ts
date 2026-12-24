@@ -219,11 +219,11 @@ const coping = '#d8cfbe'
  * A pool: the coping round it as one band, and the water. Both are whole sheets, the water a finger over the stone that shows
  * round it: a thin upright rim between them would be less than a pixel wide in every view, and flicker as a ring of dots.
  */
-function pool(s: Sheet, p: Pool) {
+function pool(s: Sheet, floor: Sheet, p: Pool) {
   const ring = open(p.r)
   if (ring.length < 3) return
   const water = undersky(poolTone(p.c))
-  s.flat(inward(ring, -0.3), [], levels.walk + 0.008, coping, number('concrete'))
+  floor.flat(inward(ring, -0.3), [], levels.walk + 0.008, coping, number('concrete'))
   // The water shows its floor: a little paler over the shelf at the edge, and by degrees its own color toward the middle.
   const level = levels.walk + 0.024
   const deep = inward(ring, Math.min(1.1, Math.sqrt(Math.abs(area(ring))) * 0.17))
@@ -486,8 +486,10 @@ export function yards(data: Grounds) {
   const group = new T.Group()
   group.name = 'Yards'
   const lying = new Map<string, Sheet>(),
+    water = new Map<string, Sheet>(),
     standing = new Map<string, { frame: Sheet; panels: Panels; screens: Sheet }>()
   const lie = (key: string) => lying.get(key) ?? (lying.set(key, new Sheet()), lying.get(key)!)
+  const basin = (key: string) => water.get(key) ?? (water.set(key, new Sheet()), water.get(key)!)
   const up = (key: string) => standing.get(key) ?? (standing.set(key, { frame: new Sheet(), panels: new Panels(), screens: new Sheet() }), standing.get(key)!)
   // The streets: asphalt from curb to curb, a gutter and a curb along it, and the walk behind.
   // The aerial was taken a strip at a time, so one street reads a shade off the next where they meet. Each asphalt street keeps a third of what sets it apart.
@@ -530,7 +532,7 @@ export function yards(data: Grounds) {
     lie(seat([at[i], at[i + 1]])).fade(a, b, c, d, 0.545, shade, mulch[Math.floor(chance(at[i], at[i + 1], 6) * mulch.length)], number('gravel'))
   }
   for (const p of data.pools) {
-    pool(lie(seat(p.r)), p)
+    pool(basin(seat(p.r)), lie(seat(p.r)), p)
     if (!p.g) continue
     cage(up(seat(p.r)).frame, up(seat(p.r)).screens, p.g)
     // No grass grows in a cage: its deck runs to its foot, under whatever of it was seen.
@@ -584,6 +586,7 @@ export function yards(data: Grounds) {
   for (const p of data.pools) if (p.r.length >= 6) far.flat(eased(open(p.r), coarse, true), [], 0.645, poolTone(p.c))
 
   const matt = surfaced(new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }))
+  const level = surfaced(new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }), { flat: true })
   // From as far off as the whole island a covering is finer than a pixel, and only its tone is left.
   const plain = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide })
   const woven = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide, transparent: true, depthWrite: false })
@@ -596,9 +599,9 @@ export function yards(data: Grounds) {
   const flats: { whole: T.Mesh; near: T.Group }[] = [],
     uprights: T.Group[] = [],
     casting: T.Group[] = []
-  for (const sheet of lying.values()) {
+  for (const [sheet, material] of [...[...lying.values()].map((s) => [s, level] as const), ...[...water.values()].map((s) => [s, matt] as const)]) {
     if (sheet.empty) continue
-    const m = new T.Mesh(sheet.geometry(), matt)
+    const m = new T.Mesh(sheet.geometry(), material)
     m.receiveShadow = true
     // Drawn after what stands on it and before the land under it: what a crown or a roof hides of it is then not shaded.
     m.renderOrder = 0.25
@@ -663,6 +666,7 @@ export function yards(data: Grounds) {
     dispose() {
       group.traverse((o) => o instanceof T.Mesh && o.geometry.dispose())
       matt.dispose()
+      level.dispose()
       plain.dispose()
       woven.dispose()
       netting.dispose()

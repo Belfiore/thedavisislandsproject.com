@@ -1009,7 +1009,7 @@ export type Frame = {
   fall?: [east: number, south: number]
 }
 /** The share of a crown's cards of leaves worth drawing at so many pixels to the metre: where a crown is forty pixels wide, a third of them cover it. */
-export const leafShare = (sharp = Infinity) => Math.min(1, Math.max(0.27, sharp / 18))
+export const leafShare = (sharp = Infinity) => Math.min(1, Math.max(0.27, sharp / 23))
 /**
  * How many pixels wide a plant has to stand on the screen to be drawn in detail; below it the plain form is the same
  * picture for a third of the cost. A hedge is judged by its height, for it is long and low. A palm's head is
@@ -1925,7 +1925,7 @@ export function flora(plants: Plant[], ground = 0.5, least = 0) {
       if (next === state && fits && (!on || (!turned && !frame === !held && moved < (frame || only === 'street' ? 14 : wanted * 0.12) && Math.abs(wanted - reach) < reach * (frame ? 0.05 : 0.15)))) return leaved
       held = on ? frame : undefined
       share = leafShare(frame?.sharp)
-      shrubShare = Math.min(1, Math.max(0.32, (frame?.sharp ?? Infinity) / 14))
+      shrubShare = Math.min(1, Math.max(0.32, (frame?.sharp ?? Infinity) / 24))
       for (const trim of trims) trim()
       state = next
       last.copy(centre)

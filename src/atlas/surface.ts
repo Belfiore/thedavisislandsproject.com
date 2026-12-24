@@ -253,12 +253,18 @@ float atlasMirror(vec3 facing, vec3 toEye, float plain, float glancing) {
 const fixed = (n: number) => (Number.isInteger(n) ? n.toFixed(1) : String(+n.toFixed(5)))
 const numberOf = (made: string) => stuffs.indexOf(made as Finish)
 /** One branch of the shader a covering: its figures from `laid`, written out as constants. */
-const laidGLSL = Object.entries(laid)
-  .map(([made, l]) => {
-    const { piece, stagger, round = 0, lap = 0, row = [0, 0.01], side = [0, 0.01], vary } = l
-    return `if (made == ${numberOf(made)}) { pieces = vec4(${[...piece, stagger, round].map(fixed).join(', ')}); lines = vec4(${[...row, ...side].map(fixed).join(', ')}); moves = vec4(${[lap, vary, ...linesOf(l)].map(fixed).join(', ')}); }`
-  })
-  .join('\n  else ')
+const laidOf = (which: Finish[]) =>
+  Object.entries(laid)
+    .filter(([made]) => which.includes(made as Finish))
+    .map(([made, l]) => {
+      const { piece, stagger, round = 0, lap = 0, row = [0, 0.01], side = [0, 0.01], vary } = l
+      return `if (made == ${numberOf(made)}) { pieces = vec4(${[...piece, stagger, round].map(fixed).join(', ')}); lines = vec4(${[...row, ...side].map(fixed).join(', ')}); moves = vec4(${[lap, vary, ...linesOf(l)].map(fixed).join(', ')}); }`
+    })
+    .join('\n  else ')
+const laidGLSL = laidOf([...stuffs])
+/** The coverings that lie on the ground: the shader of a material that is only that (`flat`) knows no others, and neither walls, windows nor water. */
+export const underfoot: Finish[] = ['paver', 'wood', 'grass', 'asphalt', 'concrete', 'gravel', 'sand']
+const flatGLSL = laidOf(underfoot)
 const looseGLSL = Object.entries(loose)
   .map(([made, l]) => `if (made == ${numberOf(made)}) loose = vec3(${fixed(l.grain)}, ${fixed(l.patches)}, ${fixed(l.dry ?? 0)});`)
   .join('\n        ')
@@ -302,7 +308,11 @@ float atlasCovering(int made, vec2 at, vec2 foot) {
   // Nothing of a covering is left once its largest pieces are finer than a pixel.
   if (min(foot.x, foot.y) > 2.2) return 0.0;
   vec4 pieces = vec4(0.0), lines = vec4(0.0), moves = vec4(0.0);
+  #ifdef ATLAS_FLAT
+  ${flatGLSL}
+  #else
   ${laidGLSL}
+  #endif
   if (pieces.x == 0.0) return 0.0;
   return atlasLaid(at, foot, pieces.xy, pieces.z, pieces.w, moves.x, lines, moves.y, moves.zw);
 }
@@ -321,7 +331,25 @@ ${mirrorGLSL}
 `
 const fragmentBody = /* glsl */ `
   {
-    #ifdef ATLAS_GRAIN
+    #if defined(ATLAS_GRAIN) && defined(ATLAS_FLAT)
+    {
+      // The branch below for level ground, and nothing else: the ground fills half of a close view, and where the picture
+      // is drawn by the processor every branch is worked out for every pixel, whether it is taken or not.
+      vec2 at = atlasWorld.xz;
+      vec2 foot = fwidth(at);
+      vec3 fine = foot.x + foot.y < 0.3 ? texture2D(atlasGrain, at * 0.43).rgb : vec3(0.5);
+      float broad = texture2D(atlasGrain, at * 0.019).g - 0.5;
+      float near = texture2D(atlasGrain, at.yx * 0.083).g - 0.5;
+      int made = int(atlasStuff + 0.5);
+      vec3 loose = vec3(0.0);
+      ${looseGLSL}
+      float patches = broad * 0.6 + near * 0.4;
+      float tone = 1.0 + (fine.r - 0.5) * (${strength.grain.toFixed(3)} + loose.x) + broad * ${strength.patches.toFixed(3)} + patches * loose.y;
+      diffuseColor.rgb *= 1.0 + vec3(0.5, 0.0, -1.0) * (patches * loose.z);
+      if (made > 1 && loose.y == 0.0) tone += atlasCovering(made, at, foot);
+      diffuseColor.rgb *= tone;
+    }
+    #elif defined(ATLAS_GRAIN)
     {
       vec3 atlasN = normalize(atlasNormal);
       float atlasLevel = abs(atlasN.y);
@@ -443,7 +471,7 @@ let bare = false
 
 /** Sets a patched material's shader to what the grain and `bare` ask for now. */
 function dress(material: Surfaced) {
-  const { atlasGrain: grain, atlasGlass: glass } = material.userData as { atlasGrain: boolean; atlasGlass: boolean }
+  const { atlasGrain: grain, atlasGlass: glass, atlasFlat: flat } = material.userData as { atlasGrain: boolean; atlasGlass: boolean; atlasFlat: boolean }
   const own = material as Partial<Pick<Surfaced, 'onBeforeCompile' | 'customProgramCacheKey'>>
   material.defines = {}
   if (bare) {
@@ -453,7 +481,8 @@ function dress(material: Surfaced) {
   } else {
     if (grain && grainy) material.defines.ATLAS_GRAIN = ''
     // A wall keeps its lit windows on a machine too slow for the grain: they cost less than it does.
-    if (grain) material.defines.ATLAS_LIT = ''
+    if (grain && !flat) material.defines.ATLAS_LIT = ''
+    if (flat) material.defines.ATLAS_FLAT = ''
     if (glass) material.defines.ATLAS_GLASS = ''
     material.onBeforeCompile = (shader) => {
       shader.uniforms.atlasGrain = shared.atlasGrain
@@ -479,9 +508,11 @@ function dress(material: Surfaced) {
  * Gives a lit material the atlas's surfaces. Returns the same material. `grain` false leaves
  * out the grain for good, for things too small or too soft to show it. `glass` is for the one
  * material that windows are drawn with: its geometry carries a pane number at each corner.
+ * `flat` is for what only ever lies level on the ground (yards.ts): the same picture for much less work.
  */
-export function surfaced<M extends Surfaced>(material: M, { grain = true, glass = false } = {}): M {
+export function surfaced<M extends Surfaced>(material: M, { grain = true, glass = false, flat = false } = {}): M {
   material.userData.atlasGrain = grain
+  material.userData.atlasFlat = flat
   material.userData.atlasGlass = glass
   patched.add(material)
   material.addEventListener('dispose', () => patched.delete(material))
