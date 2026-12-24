@@ -4,7 +4,7 @@
 // the lidar (data/scene/grounds-2026.json, barriers-2026.json). What is drawn on it here, a
 // pool's coping, the posts of a fence, the frame of a cage, is the ordinary make of such a thing.
 import * as T from 'three'
-import type { Barrier, Bed, Flat, Grounds, Paved, Pool, Use } from '../content/grounds'
+import type { Barrier, Bed, Flat, Grounds, GroundTile, Paved, Pool, Use } from '../content/grounds'
 import { chance, framed, type Frame, type Plant } from './flora'
 import { paintOf, standCar } from './cars'
 import { patched, thinned } from './patches'
@@ -23,11 +23,11 @@ const levels = { patio: 0.56, 'pool-deck': 0.565, court: 0.57, plaza: 0.575, ser
 const aprons: Partial<Record<Use, number>> = { plaza: 0.6105, service: 0.611, parking: 0.6115, driveway: 0.612 }
 const made: Record<Paved, Finish> = { concrete: 'concrete', paver: 'paver', asphalt: 'asphalt', gravel: 'gravel', shell: 'concrete', brick: 'paver', tile: 'paver', wood: 'wood', sand: 'sand', turf: 'grass', clay: 'sand' }
 /** The side of the squares the ground is cut into, in metres: a square out of the view costs nothing. */
-const square = 250
+export const square = 250
 /** How far the outlines drawn for the whole island may lie from the true ones, and the least area worth drawing there, in metres. */
 const [coarse, small] = [1.2, 20]
 /** Below so many pixels to the metre the ground is drawn for the whole island. */
-const afar = 0.65
+export const afar = 0.65
 
 const open = (flat: Flat): XY[] => {
   const out: XY[] = []
@@ -521,7 +521,13 @@ const patience = 40
  * cages), drawn only in a close view. A square is made the first time a view takes it in (`detail`): all of them
  * together would keep the first picture waiting.
  */
-export function yards(data: Grounds) {
+/** Squares of close ground, fetched as a view reaches them. */
+export type GroundTiles = {
+  keys: string[]
+  load: (key: string) => Promise<GroundTile>
+  ready?: () => void
+}
+export function yards(data: Grounds, tiles?: GroundTiles, extraCars: number[] = []) {
   const group = new T.Group()
   group.name = 'Yards'
   const plots = new Map<string, Plot>()
@@ -534,10 +540,24 @@ export function yards(data: Grounds) {
   const tar = data.roads.filter((r) => r.s === 'asphalt')
   const usual = [0, 1, 2].map((i) => tar.reduce((n, r) => n + part(r.c, i), 0) / Math.max(1, tar.length))
   const evened = (s: Paved, c: string, own?: 1) => (s === 'asphalt' && !own ? '#' + usual.map((u, i) => Math.round(u + (part(c, i) - u) * 0.34).toString(16).padStart(2, '0')).join('') : c)
-  /** Gives every thing on the ground to its square. */
-  function parcel() {
-    const streets = data.roads.map(({ c, s, r, h, o }) => ({ ring: open(r), holes: (h ?? []).map(open), color: laidAs(s, evened(s, c, o)), soft: s === 'asphalt', made: number(made[s] ?? 'asphalt') }))
-    const corners = meeting(streets)
+  const streets = data.roads.map(({ c, s, r, h, o }) => ({ ring: open(r), holes: (h ?? []).map(open), color: laidAs(s, evened(s, c, o)), soft: s === 'asphalt', made: number(made[s] ?? 'asphalt') }))
+  const corners = meeting(streets)
+  const held = new Set<string>()
+  const fetching = new Set<string>()
+  const arrived = new Map<string, GroundTile>()
+  let extraLaid = false
+  let roadsLaid = false
+  function take(key: string, tile: GroundTile) {
+    if (held.has(key)) return
+    if (!roadsLaid) {
+      arrived.set(key, tile)
+      return
+    }
+    parcel(tile)
+    held.add(key)
+  }
+  /** Gives the streets and walks, which every view needs, to their squares. */
+  function parcelRoads() {
     streets.forEach(({ ring, holes, made }, n) => {
       for (const [key, part] of cut(ring, holes)) {
         plot(key).over(part.flat(2).map((v) => v * 10), true).lying.push((flat) => {
@@ -545,26 +565,32 @@ export function yards(data: Grounds) {
         })
       }
     })
+  }
+  function parcelWalks(from: { walks?: Grounds['walks'] }) {
+    for (const { w, c, p } of from.walks ?? []) lie(p, (flat) => flat.ribbon(open(p), w / 10, levels.sidewalk, laidAs('concrete', c ?? sidewalk), number('concrete'), flag))
+  }
+  /** Gives every thing on the ground to its square. */
+  function parcel(from: Grounds | GroundTile) {
     // Most curbs here are low and gray with age: a line a hand wide that hardly differs from the street, paler in one stretch than
     // in the next, and on the street beside it a soft edge of sand and fallen leaves. The street lies on the right of each line.
-    data.kerbs.forEach((line, n) => {
+    from.kerbs.forEach((line, n) => {
       lie(line, (flat) => {
         const points = open(line)
-        const street = streets[data.beside?.[n] ?? -1]
+        const street = streets[from.beside?.[n] ?? -1]
         const color = street?.color ?? laidAs('asphalt', '#b1a994')
         if (street) flat.verge(points, 0.55, levels.road + 0.004, mixed(color, litter, 0.42), color, street.made)
         flat.ribbon(points, 0.13, levels.road + 0.09, mixed(color, '#c9c6b8', 0.2 + 0.5 * chance(line[0], line[1], 53)), number('concrete'))
       })
     })
-    for (const { c, w, p } of data.gutters ?? []) lie(p, (flat) => flat.ribbon(open(p), w / 100, levels.gutter, laidAs('concrete', c), number('concrete')))
-    for (const { w, c, p } of data.walks) lie(p, (flat) => flat.ribbon(open(p), w / 10, levels.sidewalk, laidAs('concrete', c ?? sidewalk), number('concrete'), flag))
-    for (const { c, p } of data.marks)
+    for (const { c, w, p } of from.gutters ?? []) lie(p, (flat) => flat.ribbon(open(p), w / 100, levels.gutter, laidAs('concrete', c), number('concrete')))
+    parcelWalks(from)
+    for (const { c, p } of from.marks ?? [])
       for (let i = 0; i + 4 < p.length; i += 5) {
         const [x, z, dx, dz, w] = p.slice(i, i + 5).map((v) => v / 100)
         lie([x * 10, z * 10, (x + dx) * 10, (z + dz) * 10], (flat) => flat.ribbon([[x, z], [x + dx, z + dz]], w, levels.road + 0.016, c))
       }
-    for (const { c, r } of data.arrows ?? []) lie(r, (flat) => flat.flat(open(r), [], levels.road + 0.016, c))
-    for (const { u, s, c, r, h, j, x, o } of data.paving) {
+    for (const { c, r } of from.arrows ?? []) lie(r, (flat) => flat.flat(open(r), [], levels.road + 0.016, c))
+    for (const { u, s, c, r, h, j, x, o } of from.paving) {
       lie(r, (flat) => {
         const ring = open(r),
           level = o ? levels.over : (s === 'concrete' && aprons[u]) || (levels[u] ?? 0.58)
@@ -578,7 +604,7 @@ export function yards(data: Grounds) {
       }, true)
     }
     // The beds that were traced: bare mulch or stone, or what grows over the ground, its edge a little ragged.
-    for (const { k, c, r, h, p, n = 0, o } of data.beds ?? []) {
+    for (const { k, c, r, h, p, n = 0, o } of from.beds ?? []) {
       lie(r, (flat) => {
         const ring = open(r)
         const stuff = number(k === 'groundcover' ? 'grass' : k === 'sand' ? 'sand' : 'gravel')
@@ -599,14 +625,14 @@ export function yards(data: Grounds) {
       }, true)
     }
     // Mulch, brown and a little uneven from one house to the next, under whatever paving crosses it, and by the wall in the shade of the shrubs.
-    for (let i = 0, at = data.planting?.strips ?? []; i + 7 < at.length; i += 8) {
+    for (let i = 0, at = from.planting?.strips ?? []; i + 7 < at.length; i += 8) {
       const strip = at.slice(i, i + 8)
       lie(strip, (flat) => {
         const [a, b, c, d] = open(strip)
         flat.fade(a, b, c, d, 0.545, shade, mulch[Math.floor(chance(strip[0], strip[1], 6) * mulch.length)], number('gravel'))
       })
     }
-    for (const p of data.pools) {
+    for (const p of from.pools) {
       lie(p.r, (flat, water) => pool(water, flat, p))
       const { g: caged } = p
       if (!caged) continue
@@ -615,10 +641,10 @@ export function yards(data: Grounds) {
       // No grass grows in a cage: its deck runs to its foot, under whatever of it was seen.
       lie(p.r, (flat) => flat.flat(open(caged.r), [], levels.patio - 0.007, laidAs(caged.s ?? 'concrete', caged.c ?? p.d ?? coping), number(made[caged.s ?? 'concrete'] ?? 'concrete')))
     }
-    for (const { c, p } of data.stalls)
+    for (const { c, p } of from.stalls)
       for (const bay of p) lie(bay, (flat) => flat.ribbon(open(bay), 0.11, 0.614, c))
     // A hand over the roof the lidar measured, which rises and falls by as much.
-    for (const { c, p, cars = [] } of data.decks ?? []) {
+    for (const { c, p, cars = [] } of from.decks ?? []) {
       for (let i = 0; i + 5 < p.length; i += 6) {
         const [x0, z0, h0, x1, z1, h1] = p.slice(i, i + 6).map((v) => v / 10)
         const long = Math.hypot(x1 - x0, z1 - z0)
@@ -630,10 +656,10 @@ export function yards(data: Grounds) {
         up([cars[i], cars[i + 1]], ({ frame }) => standCar((a, b, d, hex) => frame.tri(a, b, d, hex), cars[i] / 10, cars[i + 1] / 10, lawn + cars[i + 5] / 10 + 0.05, cars[i + 2], cars[i + 3], paintOf(cars[i + 4])))
       }
     }
-    for (const b of data.barriers) if (b.k !== 'hedge' && b.k !== 'seawall' && b.p.length >= 4) up(b.p, ({ frame, panels }) => stand(frame, panels, b))
+    for (const b of from.barriers) if (b.k !== 'hedge' && b.k !== 'seawall' && b.p.length >= 4) up(b.p, ({ frame, panels }) => stand(frame, panels, b))
 
     // White pillars, each under a cap of its own, and the little roofs on four posts over a gate.
-    for (const { c, p } of data.pillars ?? [])
+    for (const { c, p } of from.pillars ?? [])
       for (let i = 0; i + 4 < p.length; i += 5) {
         const [x, z, high, wide] = p.slice(i, i + 4).map((v) => v / 10)
         up([p[i], p[i + 1]], ({ frame }) => {
@@ -641,7 +667,7 @@ export function yards(data: Grounds) {
           frame.block(x, z, wide + 0.12, lawn + high - 0.09, lawn + high, lighter(c, 0.3), p[i + 4])
         })
       }
-    for (const { c, r, h } of data.gateways ?? []) {
+    for (const { c, r, h } of from.gateways ?? []) {
       up(r, ({ frame }) => {
         const [ring, top] = [open(r), lawn + h / 10]
         for (const [x, z] of inward(ring, 0.24)) frame.block(x, z, 0.24, lawn, top - 0.2, c, 0, number('stucco'))
@@ -650,8 +676,46 @@ export function yards(data: Grounds) {
       })
     }
 
-    for (let i = 0, cars = data.cars ?? []; i + 4 < cars.length; i += 5) {
+    for (let i = 0, cars = from.cars ?? []; i + 4 < cars.length; i += 5) {
       up([cars[i], cars[i + 1]], ({ frame }) => standCar((a, b, c, hex) => frame.tri(a, b, c, hex), cars[i] / 10, cars[i + 1] / 10, levels.driveway, cars[i + 2], cars[i + 3], paintOf(cars[i + 4])))
+    }
+  }
+  function parcelCars(cars: number[]) {
+    for (let i = 0; i + 4 < cars.length; i += 5) {
+      up([cars[i], cars[i + 1]], ({ frame }) => standCar((a, b, c, hex) => frame.tri(a, b, c, hex), cars[i] / 10, cars[i + 1] / 10, levels.driveway, cars[i + 2], cars[i + 3], paintOf(cars[i + 4])))
+    }
+  }
+  /** The squares a view takes in, with a neighbour's margin: a fence seated in the next square may still stand in this one. */
+  function wanted(frame?: Frame, centre?: T.Vector3) {
+    if (!tiles) return []
+    if (!frame || !centre) return tiles.keys
+    const keys = new Set<string>()
+    for (const key of tiles.keys) {
+      const [i, j] = key.split('_').map(Number)
+      const x = (i + 0.5) * square,
+        z = (j + 0.5) * square
+      if (framed(frame, x - centre.x, z - centre.z, square + 60)) {
+        // Three squares of margin: a close crop can take in ground whose square begins next door,
+        // and a pan should find the next square already fetched.
+        for (const di of [-3, -2, -1, 0, 1, 2, 3]) for (const dj of [-3, -2, -1, 0, 1, 2, 3]) keys.add(i + di + '_' + (j + dj))
+      }
+    }
+    return [...keys].filter((key) => tiles.keys.includes(key))
+  }
+  function pull(keys: string[]) {
+    if (!tiles) return
+    for (const key of keys) {
+      if (held.has(key) || fetching.has(key)) continue
+      fetching.add(key)
+      tiles.load(key).then(
+        (tile) => {
+          fetching.delete(key)
+          if (held.has(key)) return
+          take(key, tile)
+          tiles.ready?.()
+        },
+        () => fetching.delete(key),
+      )
     }
   }
 
@@ -740,7 +804,27 @@ export function yards(data: Grounds) {
   group.add(primer)
   /** Makes the squares a view wants and has not had, the nearest first, until `most` milliseconds are gone. Says whether it made any, and leaves in `waiting` whether some are still to be made. */
   function make(close: boolean, most: number, frame?: Frame, centre?: T.Vector3) {
-    if (!plots.size) parcel()
+    if (!roadsLaid) {
+      parcelRoads()
+      roadsLaid = true
+      if (!tiles) parcel(data)
+      for (const [key, tile] of arrived) take(key, tile)
+      arrived.clear()
+    }
+    if (tiles) {
+      // A square laid before its tile arrives would keep only the roads: later paint, walks and
+      // drives would be added to a plot already marked made, and never drawn.
+      const need = wanted(frame, centre)
+      pull(need)
+      if (need.some((key) => !held.has(key))) {
+        waiting = true
+        return false
+      }
+      if (!extraLaid) {
+        parcelCars(extraCars)
+        extraLaid = true
+      }
+    }
     const wants = (p: Plot) => (!p.laid && p.lying.length > 0) || (close && !p.stood && p.standing.length > 0)
     const next: { p: Plot; away: number }[] = []
     for (const p of plots.values()) {
@@ -764,7 +848,7 @@ export function yards(data: Grounds) {
     /** What stands up, in patches, whose shadows the scene may limit to its view (patches.ts). */
     casting,
     /** The outlines of all of it, in scene metres: nothing is planted on them by rule, nor in the places whose beds were traced. */
-    covered: [...(data.traced ?? []).map(open), ...data.paving.filter((p) => p.s !== 'turf').map((p) => open(p.r)), ...data.pools.map((p) => inward(open(p.r), -0.4))],
+    covered: [...(data.traced ?? []).map(open), ...((data as Grounds & { hold?: Flat[] }).hold ?? data.paving.filter((p) => p.s !== 'turf').map((p) => p.r)).map(open), ...data.pools.map((p) => inward(open(p.r), -0.4))],
     /**
      * Fences, walls and cages are thinner than a pixel over a wide view, and are drawn only in a close one. Of what lies
      * flat, only what is wide enough to show at `sharp` pixels to the metre is drawn. The squares that `frame` shows round
@@ -772,11 +856,18 @@ export function yards(data: Grounds) {
      * milliseconds): while `waiting` says some are left, ask again. Without a frame all of them are made at once. True
      * when what throws a shadow changed.
      */
+    /** Starts fetching the squares a view will want, without waiting to draw them. */
+    prefetch(frame?: Frame, centre?: T.Vector3) {
+      if (tiles) pull(wanted(frame, centre))
+    },
     detail(close: boolean, sharp = Infinity, frame?: Frame, centre?: T.Vector3, cost = 0) {
       const far = !close && sharp < afar
       if (far) distant ??= spread()
-      if (distant) distant.visible = far
       const more = far ? (waiting = false) : make(close, frame ? Math.max(patience, cost) : Infinity, frame, centre)
+      // Until the squares a nearer view wants have arrived, the sheet drawn from afar stays up.
+      const holding = !far && !!tiles && flats.length === 0
+      if (holding) distant ??= spread()
+      if (distant) distant.visible = far || holding
       for (const f of flats) {
         ;(close ? f.near : f.whole).userData.thin(sharp)
         f.whole.visible = !close && !far

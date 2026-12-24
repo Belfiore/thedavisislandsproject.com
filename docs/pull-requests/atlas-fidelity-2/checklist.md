@@ -79,7 +79,7 @@ Made at the best picture level, with the time held and movement off. "Before" is
 | [x] | The hospital's helipads where the lidar shows them; pool screens not drawn as roofs | `data/scene/helipads-2026.json`, `scripts/scene/roofs.py` | `tests/dressing.test.ts`, `tests/looks.test.ts` |
 | [x] | No view more than 15% slower | `framed`, `leafShare`, `src/atlas/flora.ts` | `tests/dressing.test.ts` "in a close view" |
 | [x] | Before, after and the aerial side by side for fifteen places | [phase-2](phase-2), `scripts/atlas-places.json` | |
-| [x] | A street-level source for wall colors, doors and awnings | `data/scene/wall-colors-street-2026.json`, `scripts/scene/walls.py`, `DATA_SOURCES.md` G17 | `tests/looks.test.ts` "Street View wall colors" |
+| [x] | A street-level source for wall colors, doors and awnings | `data/scene/wall-colors-street-2026.json`, `scripts/scene/walls.py`, `DATA_SOURCES.md` G18 | `tests/looks.test.ts` "Street View wall colors" |
 
 ## Phase 3: two places finished by hand, and what they needed over the whole island (section 5A)
 

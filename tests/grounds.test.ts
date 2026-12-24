@@ -550,3 +550,65 @@ test('a square of ground is made when a view first reaches it, and a view never 
   early.dispose()
   all.dispose()
 })
+
+test('a view of tiled ground draws what the whole record draws, once its squares have arrived', async () => {
+  const overview = JSON.parse(readFileSync('src/content/grounds-overview.generated.json', 'utf8')) as typeof grounds & { tiles: string[] }
+  const tiled = yards(overview, {
+    keys: overview.tiles,
+    load: (key) => Promise.resolve(JSON.parse(readFileSync(`public/grounds/${key}.json`, 'utf8'))),
+  })
+  const all = everywhere()
+  const within = (yard: ReturnType<typeof yards>, frame: Frame, at: T.Vector3) => {
+    let [n, sum] = [0, 0]
+    yard.group.traverse((o) => {
+      const m = o as T.Mesh
+      // The sheet drawn from afar has no covering attribute; the squares do, whole or in patches.
+      const place = m.isMesh && (m.geometry.getAttribute('stuff') || m.geometry.getAttribute('weave')) && m.geometry.getAttribute('position')
+      if (!place) return
+      for (let p: T.Object3D | null = m; p; p = p.parent) if (!p.visible) return
+      const { start, count } = m.geometry.drawRange
+      const last = Math.min(place.count, start + count)
+      for (let i = start; i < last; i += 3)
+        if ([0, 1, 2].some((k) => framed(frame, place.getX(i + k) - at.x, place.getZ(i + k) - at.z, 0))) {
+          n++
+          sum += place.getX(i) * 3 + place.getZ(i + 1) * 5 + place.getX(i + 2) * 7
+        }
+    })
+    return [n, Math.round(sum)]
+  }
+  for (const [close, sharp, across, deep, x, z, bearing] of [
+    [false, 1.2, 280, 400, -260, 330, 40],
+    [true, 11, 120, 170, -260, 330, 40],
+    [true, 11, 120, 170, 401, -399, 20],
+  ] as const) {
+    const [frame, at] = [{ across, deep, bearing, tilt: 50, sharp }, new T.Vector3(x, 0, z)]
+    all.detail(close, sharp, frame, at)
+    tiled.detail(close, sharp, frame, at)
+    await new Promise((r) => setTimeout(r, 0))
+    let asked = 0
+    do tiled.detail(close, sharp, frame, at)
+    while (tiled.waiting && ++asked < 80)
+    assert.equal(tiled.waiting, false, 'the squares in view arrived')
+    const [some, every] = [within(tiled, frame, at), within(all, frame, at)]
+    assert.ok(every[0] > 2000, `${every[0]} triangles in view`)
+    assert.deepEqual(some, every)
+  }
+  tiled.dispose()
+  all.dispose()
+})
+
+test('the ground tiles hold every close record, once, and the overview is what a view from afar draws', () => {
+  const overview = JSON.parse(readFileSync('src/content/grounds-overview.generated.json', 'utf8')) as typeof grounds & { tiles: string[]; hold: number[][] }
+  const tiles = overview.tiles.map((key) => JSON.parse(readFileSync(`public/grounds/${key}.json`, 'utf8')))
+  const count = (key: 'paving' | 'pools' | 'kerbs' | 'barriers') => tiles.reduce((n, tile) => n + (tile[key]?.length ?? 0), 0)
+  assert.equal(count('paving'), grounds.paving.length)
+  assert.equal(count('pools'), grounds.pools.length)
+  assert.equal(count('kerbs'), grounds.kerbs.length)
+  assert.equal(tiles.reduce((n, tile) => n + (tile.walks?.length ?? 0), 0), grounds.walks.length)
+  assert.equal(tiles.reduce((n, tile) => n + tile.barriers.length, 0), grounds.barriers.filter((b) => b.k !== 'hedge').length)
+  assert.equal(overview.hold.length, grounds.paving.filter((p) => p.s !== 'turf').length)
+  assert.ok(overview.paving.every((p) => !p.j), 'the overview carries no joints')
+  assert.ok(overview.tiles.length > 20 && overview.tiles.length < 120, `${overview.tiles.length} tiles`)
+  const raw = readFileSync('src/content/grounds-overview.generated.json').length
+  assert.ok(raw < readFileSync('src/content/grounds.generated.json').length, 'the overview is smaller than the whole record')
+})
