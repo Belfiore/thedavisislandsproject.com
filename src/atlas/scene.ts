@@ -785,7 +785,11 @@ export function start(
         shade.resize(width, height, renderer.getPixelRatio())
       }
       shade.render()
-    } else renderer.render(scene, walk ? walker.camera : camera)
+    } else {
+      // Asked for all together, the first picture's shaders are made ready side by side and not one after another.
+      if (!landed) renderer.compile(scene, walk ? walker.camera : camera)
+      renderer.render(scene, walk ? walker.camera : camera)
+    }
     pace.drawn()
     if (gliding && !easing && !flight) {
       // The map has come to rest: if its shadows were drawn wide for the move, they are drawn once more, tight.

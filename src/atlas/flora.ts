@@ -2036,25 +2036,35 @@ function taken(grounds: Grounds, size = 2) {
     height = Math.ceil((Math.max(...all.map((p) => p[1])) + 20 - north) / size)
   const cells = new Uint8Array(width * height)
   const disc = (x: number, z: number, r: number) => {
-    const reach = Math.ceil(r / size)
+    const reach = Math.ceil(r / size),
+      far = (r + size * 0.5) ** 2
     const col = Math.floor((x - west) / size),
       row = Math.floor((z - north) / size)
     for (let j = row - reach; j <= row + reach; j++)
       for (let i = col - reach; i <= col + reach; i++) {
         if (i < 0 || j < 0 || i >= width || j >= height) continue
-        if (Math.hypot(west + (i + 0.5) * size - x, north + (j + 0.5) * size - z) <= r + size * 0.5) cells[j * width + i] = 1
+        if ((west + (i + 0.5) * size - x) ** 2 + (north + (j + 0.5) * size - z) ** 2 <= far) cells[j * width + i] = 1
       }
   }
   const fill = (ring: XY[]) => {
-    const zs = ring.map((p) => p[1])
-    for (let row = Math.max(0, Math.floor((Math.min(...zs) - north) / size)); row <= Math.min(height - 1, Math.floor((Math.max(...zs) - north) / size)); row++) {
-      const z = north + (row + 0.5) * size
-      const hits: number[] = []
-      for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
-        const [ax, az] = ring[i],
-          [bx, bz] = ring[j]
-        if (az > z !== bz > z) hits.push(ax + ((z - az) / (bz - az)) * (bx - ax))
+    // Edge by edge, each telling the rows it crosses where: a drawn-out outline has a hundred rows and a hundred edges.
+    const rows = new Map<number, number[]>()
+    for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+      const ax = ring[i][0],
+        az = ring[i][1],
+        bx = ring[j][0],
+        bz = ring[j][1]
+      const last = Math.min(height - 1, Math.floor((Math.max(az, bz) - north) / size))
+      for (let row = Math.max(0, Math.floor((Math.min(az, bz) - north) / size)); row <= last; row++) {
+        const z = north + (row + 0.5) * size
+        if (az > z === bz > z) continue
+        const hit = ax + ((z - az) / (bz - az)) * (bx - ax),
+          hits = rows.get(row)
+        if (hits) hits.push(hit)
+        else rows.set(row, [hit])
       }
+    }
+    for (const [row, hits] of rows) {
       hits.sort((a, b) => a - b)
       for (let k = 0; k + 1 < hits.length; k += 2)
         for (let col = Math.max(0, Math.floor((hits[k] - west) / size)); col <= Math.min(width - 1, Math.floor((hits[k + 1] - west) / size)); col++) cells[row * width + col] = 1

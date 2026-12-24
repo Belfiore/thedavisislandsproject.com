@@ -74,7 +74,7 @@ test('planes that meet leave no wall between them, and an open edge is an eave',
 
 test('no wall is raised round ground that has no roof on it', () => {
   const { faces } = planes(gable, corner)
-  const round = (runs: { a: [number, number]; b: [number, number] }[]) => runs.reduce((n, r) => n + Math.hypot(r.b[0] - r.a[0], r.b[1] - r.a[1]), 0)
+  const round = (runs: readonly { a: [number, number]; b: [number, number] }[]) => runs.reduce((n, r) => n + Math.hypot(r.b[0] - r.a[0], r.b[1] - r.a[1]), 0)
   near(round(enclosure(faces, [ground], 3)), 36, 0.1)
   // The outline takes in a court six metres deep past the end of the house: the end wall stays under the roof's end.
   near(round(enclosure(faces, [[at(0, 0), at(16, 0), at(16, 8), at(0, 8)]], 3)), 36, 0.1)

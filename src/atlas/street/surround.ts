@@ -50,7 +50,7 @@ export function crownOf(b: SceneBuilding) {
     // A scrap of a plane that hangs in the air away from the walls, touching no other, is a branch or a sail.
     const [walls] = plan(b)
     const all = made.faces
-    const joined = (f: Plane) => all.some((g) => g !== f && f.rings[0].some((p) => g.rings[0].some((q) => Math.hypot(p[0] - q[0], p[1] - q[1]) < 0.4)))
+    const joined = (f: Plane) => all.some((g) => g !== f && g.west < f.east + 0.4 && g.east > f.west - 0.4 && g.south < f.north + 0.4 && g.north > f.south - 0.4 && f.rings[0].some((p) => g.rings[0].some((q) => Math.hypot(p[0] - q[0], p[1] - q[1]) < 0.4)))
     const faces = all.filter((f) => Math.abs(area(f.rings[0].map((p): XY => [p[0], p[1]]))) > 12 || joined(f) || f.rings[0].some((p) => outside(walls, [p[0], p[1]]) < 0.6))
     if (faces.length < all.length) made = { ...made, faces }
     shapes.set(b, made)
@@ -803,18 +803,25 @@ export function dress(b: SceneBuilding): Tones {
 }
 /** The least a wall no one has seen differs from the roof over it: a step the eye takes in at once, as a distance in OKLab. */
 export const apart = 0.08
+const placed = new Map<string, [number, number, number]>()
+/** A colour's place in OKLab, worked out once: the houses share a few hundred. */
+function labOf(color: string) {
+  const known = placed.get(color)
+  if (known) return known
+  const [red, green, blue] = [1, 3, 5].map((at) => {
+    const v = parseInt(color.slice(at, at + 2), 16) / 255
+    return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4
+  })
+  const l = Math.cbrt(0.4122 * red + 0.5363 * green + 0.0515 * blue),
+    m = Math.cbrt(0.2119 * red + 0.6807 * green + 0.1074 * blue),
+    s = Math.cbrt(0.0883 * red + 0.2817 * green + 0.63 * blue)
+  const lab: [number, number, number] = [0.2105 * l + 0.7936 * m - 0.0041 * s, 1.978 * l - 2.4286 * m + 0.4506 * s, 0.0259 * l + 0.7828 * m - 0.8087 * s]
+  placed.set(color, lab)
+  return lab
+}
 /** How far apart two colours look: their distance in OKLab, where equal steps look equal. */
 export function contrast(one: string, other: string) {
-  const [a, b] = [one, other].map((color) => {
-    const [red, green, blue] = [1, 3, 5].map((at) => {
-      const v = parseInt(color.slice(at, at + 2), 16) / 255
-      return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4
-    })
-    const l = Math.cbrt(0.4122 * red + 0.5363 * green + 0.0515 * blue),
-      m = Math.cbrt(0.2119 * red + 0.6807 * green + 0.1074 * blue),
-      s = Math.cbrt(0.0883 * red + 0.2817 * green + 0.63 * blue)
-    return [0.2105 * l + 0.7936 * m - 0.0041 * s, 1.978 * l - 2.4286 * m + 0.4506 * s, 0.0259 * l + 0.7828 * m - 0.8087 * s]
-  })
+  const [a, b] = [labOf(one), labOf(other)]
   return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2])
 }
 /** Whether the tone of a building's walls is a guess that may give way: no photograph, no record and no research has it. */

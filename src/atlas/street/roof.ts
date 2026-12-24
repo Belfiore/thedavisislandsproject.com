@@ -237,8 +237,13 @@ const tucked = eaveDepth - 0.01
 
 /** An edge of a plane: what it stands against, for the walls and eaves between planes. */
 export type Edge = { a: P; b: P; /** The height of what lies on the other side, at each end; nothing where that is open air. */ low?: [number, number]; face: Plane }
+/** What was worked out of a roof already: its walls, its eaves and its windows each ask for the same. */
+const edged = new WeakMap<Plane[], Edge[]>()
+const enclosed = new WeakMap<Plane[], { outlines: XY[][]; least: number; runs: Run[] }>()
 /** Every edge of every plane, cut where its neighbour changes. Edges flush with their neighbour are left out. */
-export function edges(faces: Plane[]): Edge[] {
+export function edges(faces: Plane[]): readonly Edge[] {
+  const known = edged.get(faces)
+  if (known) return known
   const out: Edge[] = []
   const corners = faces.flatMap((f) => f.rings.flat())
   for (const f of faces)
@@ -251,7 +256,14 @@ export function edges(faces: Plane[]): Edge[] {
           long = Math.hypot(dx, dy)
         if (long < 0.03) continue
         const cuts = [0, 1]
-        for (const [x, y] of corners) {
+        const west = Math.min(a[0], b[0]) - 0.06,
+          east = Math.max(a[0], b[0]) + 0.06,
+          south = Math.min(a[1], b[1]) - 0.06,
+          north = Math.max(a[1], b[1]) + 0.06
+        for (const corner of corners) {
+          const x = corner[0],
+            y = corner[1]
+          if (x < west || x > east || y < south || y > north) continue
           const t = ((x - a[0]) * dx + (y - a[1]) * dy) / (long * long)
           if (t * long < 0.05 || (1 - t) * long < 0.05) continue
           if (Math.abs((x - a[0]) * dy - (y - a[1]) * dx) / long < 0.06) cuts.push(t)
@@ -275,6 +287,7 @@ export function edges(faces: Plane[]): Edge[] {
           out.push({ a: p, b: q, low: [Math.min(low[0], p[2]), Math.min(low[1], q[2])], face: f })
         }
       }
+  edged.set(faces, out)
   return out
 }
 /** The flattest a plane may be and still be drawn as a pitched roof: about 7 degrees. */
@@ -332,7 +345,9 @@ function sheltered(faces: Plane[], run: Run): Run[] {
  * that would be a pen with the grass showing in it, so there the wall comes in to the roof's own edge.
  * So does a wall the outline has a hand's breadth outside the roof, which would stand open at its top.
  */
-export function enclosure(faces: Plane[], outlines: XY[][], least: number): Run[] {
+export function enclosure(faces: Plane[], outlines: XY[][], least: number): readonly Run[] {
+  const known = enclosed.get(faces)
+  if (known && known.least === least && known.outlines.length === outlines.length && known.outlines.every((ring, i) => ring === outlines[i])) return known.runs
   const out: Run[] = [],
     left: XY[][] = []
   for (const ring of outlines)
@@ -362,7 +377,9 @@ export function enclosure(faces: Plane[], outlines: XY[][], least: number): Run[
       from = -1
     }
   }
-  return closed(faces, out)
+  const runs = closed(faces, out)
+  enclosed.set(faces, { outlines, least, runs })
+  return runs
 }
 /** The widest opening between two ends of the walls that is closed, in metres: anything wider may be a way in. */
 const slit = 2.5
@@ -391,7 +408,7 @@ function closed(faces: Plane[], runs: Run[]): Run[] {
 }
 
 /** The pieces of a wall that make one flat face with one straight top, joined: one wall costs less to draw than its pieces. */
-function whole(runs: Run[]): Run[] {
+function whole(runs: readonly Run[]): Run[] {
   const out: Run[] = []
   for (const run of runs) {
     const last = out[out.length - 1]
