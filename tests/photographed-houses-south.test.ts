@@ -9,6 +9,7 @@ import place from '../data/scene/places/photographed-houses-south.json'
 import looks from '../data/scene/looks-by-hand-2026.json'
 import grounds from '../data/scene/grounds-2026.json'
 import fences from '../data/scene/barriers-2026.json'
+import trees from '../data/scene/trees-2026.json'
 import { islandBuildings } from '../src/content/island'
 import { local } from '../src/atlas/geo'
 import { hands } from '../src/atlas/street/house'
@@ -54,7 +55,8 @@ const inBox = (h: Drawn, [u0, u1]: XY, [v0, v1]: XY, [z0, z1]: XY, color?: (c: s
 const highest = (faces: Drawn['faces']) => Math.max(...faces.flatMap((f) => f.at.map((p) => p[2])))
 
 test('each house has a model of its own, within its budget, the same on every visit, with no broken corner', () => {
-  assert.deepEqual(Object.keys(models).sort(), Object.keys(houses).sort())
+  // And the garage with rooms over it behind the stone entrance, which goes with city-237496.
+  assert.deepEqual(Object.keys(models).sort(), [...Object.keys(houses), 'city-203264'].sort())
   for (const h of seen) {
     assert.equal(drawn[h.id], models[h.id])
     assert.ok(!hands[h.id], `${h.id} is also in the table of the general rules`)
@@ -190,7 +192,7 @@ test('the ground before them says where it was read, and what it leaves out was 
   const known = new Set(Object.keys(place.sources))
   const rows = [...g.misread, ...g.paving, ...g.beds, ...g.barriers, ...g.pillars, ...g.grown]
   for (const row of rows) assert.ok(known.has(row.source) && row.date && ['measured', 'estimated', 'interpreted'].includes(row.confidence), row.id)
-  const read = new Set([...grounds.paving, ...fences.barriers].map((r) => r.id))
+  const read = new Set([...[...grounds.paving, ...grounds.pools, ...fences.barriers].map((r) => r.id), ...(trees as { trees: { id: string }[] }).trees.map((r) => r.id)])
   for (const row of g.misread) assert.ok(read.has(row.id) && row.why, `${row.id} is not a row of the script`)
   assert.equal(new Set(rows.map((r) => r.id)).size, rows.length)
   // The brick walk of city-138538 passes between two piers, and no fence crosses it.

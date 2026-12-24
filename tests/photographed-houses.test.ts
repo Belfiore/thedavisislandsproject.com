@@ -170,6 +170,9 @@ test('city-772073: the panel, the stepped door and the steps before it, the pier
   assert.ok(inBox(h, [9.3, 10.2], [0, 0.4], [1.5, 3], isGlass).length, 'no deep window')
   const three = inBox(h, [3.5, 6], [0.4, 0.8], [1.2, 2.9], isGlass)
   assert.ok(reach(three, 0)[1] - reach(three, 0)[0] > 1.7)
+  // The upper floor looks over the tiles all along its front, also in the part built out since the photograph.
+  const over = inBox(h, [5.8, 17.2], [4.9, 5.2], [5, 6.6], isGlass).map((f) => reach([f], 0)[0])
+  assert.ok(Math.min(...over) < 8 && Math.max(...over) > 15 && over.some((u) => u > 11 && u < 15), 'a blank wall on the upper floor')
   // The upper flat roofs have level edges, whole from corner to corner.
   for (const z of [7.18, 6.5]) assert.ok(h.faces.filter((f) => f.at.every((p) => Math.abs(p[2] - z) < 1e-6)).reduce((n, f) => n + area(f), 0) > 6, `no coping at ${z} m`)
 })
@@ -184,6 +187,9 @@ test('city-742454: the porch wing keeps clear of the windows over it, and the wa
   }
   // The front of the wing is a step behind the long front, with glass in both leaves of its door.
   assert.ok(inBox(h, [23, 25.2], [2.9, 3.2], [1.1, 2.4], isGlass).length === 2)
+  // The lower eave of the middle ends in the inside corners: before the end thirds there is no tile under their own eave.
+  for (const u of [[-1, 5.3], [16.5, 21.3]] as XY[]) assert.equal(inBox(h, u, [-0.6, 1.8], [4.9, 5.85]).filter((f) => reach([f], 0)[1] - reach([f], 0)[0] > 1.5).length, 0, 'a second eave across the windows of an end')
+  assert.ok(inBox(h, [5.5, 16.3], [-0.6, 1.3], [4.9, 6]).length > 40, 'no eave over the middle')
   const red = h.faces.filter((f) => f.part === 'walk' && f.color === '#bd8f7e')
   assert.ok(red.length > 80 && red.length < 220, `${red.length} red tiles`)
   // Ivy over the middle of the long front.
@@ -194,6 +200,11 @@ test('city-232470: the tower over its arched door, the skirt of tiles, and three
   const h = by(longHouse)
   const door = inBox(h, [1, 2.6], [-0.4, -0.2], [0.5, 2.9], isGlass)
   assert.ok(door.length && reach(door, 2)[1] > 2.3, 'no glass in the door')
+  // The stone round the door comes to a point: its two sides meet at more than a corner, well over the round head.
+  const stone = inBox(h, [0.6, 2.8], [-0.66, -0.64], [2.2, 3.6]).flatMap((f) => f.at)
+  const peak = Math.max(...stone.map((p) => p[2]))
+  const by20 = Math.max(...stone.filter((p) => Math.abs(p[0] - 1.79) > 0.2).map((p) => p[2]))
+  assert.ok(peak > 3.45 && peak - by20 > 0.08, `the stone is ${peak.toFixed(2)} m high and ${(peak - by20).toFixed(2)} lower beside its point`)
   // The head of the tower is set in from its foot, and stands clear over the skirt between them.
   assert.ok(inBox(h, [0.2, 3.4], [0.15, 0.25], [4.3, 5.3]).length > 0 && inBox(h, [-0.1, 3.7], [-0.8, 0.3], [4.1, 4.5]).length > 20)
   // Each turret is open at its head on all four sides, over the ridge it stands on.
@@ -216,6 +227,24 @@ test('city-772038: an open gallery on twisted columns, a wooden balcony, an iron
   assert.ok(inBox(h, [-0.8, 2.3], [-2.5, -1], [3.1, 5.4]).length > 100)
   assert.ok(inBox(h, [2.9, 5], [-3.95, -3.4], [3, 4.2], (c) => c === '#2f3331').length > 40)
   assert.ok(h.faces.filter((f) => f.part === 'fence' && f.color === '#2f3331').length > 1000)
+  // The red-brown wall ends where the roof before it ends: none of it stands out in the open.
+  const shade = h.faces.filter((f) => f.color === '#8c5f4e')
+  const tiles = inBox(h, [5, 20], [-6.2, -1.7], [2.4, 4.2]).filter((f) => reach([f], 1)[1] - reach([f], 1)[0] > 2)
+  const [left, right] = [reach(tiles, 0), reach(shade, 0)]
+  assert.ok(left[0] <= right[0] + 0.02 && left[1] >= right[1] - 0.5, `the wall runs from ${right.map((n) => n.toFixed(2))}, the roof from ${left.map((n) => n.toFixed(2))}`)
+  // The piers stand where the lidar of 2025 has them, and those along the sidewalk in one straight line.
+  const caps = [[44.95, -633.75], [38.6, -632.3], [36.9, -628.25], [36.4, -623.8], [35.75, -621.7], [32.67, -618.2], [31.05, -614.35], [29.39, -610.4], [27.75, -606.5]].map(([x, z]) => h.own(x, z))
+  const fence = h.faces.filter((f) => f.part === 'fence')
+  for (const [u, v] of caps) assert.ok(fence.some((f) => f.color !== '#2f3331' && f.at.every((p) => Math.hypot(p[0] - u, p[1] - v) < 0.6 && p[2] > 1.7)), `no pier at ${u.toFixed(1)}, ${v.toFixed(1)}`)
+  const line = [1, 2, 5, 6, 7, 8].map((i) => caps[i])
+  const [a, b] = [line[0], line[line.length - 1]]
+  for (const [u, v] of line) assert.ok(Math.abs((u - a[0]) * (b[1] - a[1]) - (v - a[1]) * (b[0] - a[0])) / Math.hypot(b[0] - a[0], b[1] - a[1]) < 0.15, 'the fence turns')
+  // The hedge behind it is open at the gate of the front walk.
+  const gate = [(caps[3][0] + caps[4][0]) / 2, (caps[3][1] + caps[4][1]) / 2]
+  for (const row of place.grounds.barriers) {
+    const pts = row.line.map((p) => h.own(...(local(p as XY) as XY)))
+    for (let i = 0; i + 1 < pts.length; i++) for (let k = 0; k <= 1; k += 0.1) assert.ok(Math.hypot(pts[i][0] + (pts[i + 1][0] - pts[i][0]) * k - gate[0], pts[i][1] + (pts[i + 1][1] - pts[i][1]) * k - gate[1]) > 1.1, `${row.id} closes the gate`)
+  }
 })
 
 test('city-410653: one can look through the head of the tower, and the lancets of its bay are not walled up', () => {
@@ -231,6 +260,19 @@ test('city-410653: one can look through the head of the tower, and the lancets o
   const lancets = inBox(h, [12.6, 12.85], [0, 3], [1.7, 4], (c) => c === '#dcd9cf')
   assert.equal(lancets.length, 2)
   for (const f of lancets) assert.ok(reach([f], 0)[0] > 12.62)
+  // The great arch on the street side of the tower: 2.7 m wide at its feet, 2.3 m high, narrow over its middle, and with a point.
+  const band = inBox(h, [8.02, 12.6], [-1.62, -1.55], [3.5, 6]).filter((f) => f.part === 'tower').flatMap((f) => f.at)
+  const wide = (lo: number, hi: number) => { const u = band.filter((p) => p[2] >= lo && p[2] <= hi).map((p) => p[0]); return Math.max(...u) - Math.min(...u) }
+  const top = Math.max(...band.map((p) => p[2]))
+  assert.ok(Math.abs(top - 5.88) < 0.08, `the point of the arch is at ${top.toFixed(2)} m`)
+  assert.ok(wide(3.5, 4.1) > 2.5 && wide(3.5, 4.1) < 2.95 && wide(4.8, 5.05) < 2.1 && wide(5.6, 6) < 0.9, [wide(3.5, 4.1), wide(4.8, 5.05), wide(5.6, 6)].map((n) => n.toFixed(2)).join(' '))
+  // Over each of its three lights a pointed head of dark glass, with a round light in a white ring.
+  const round = inBox(h, [8.02, 12.6], [-1.45, -1.2], [3.4, 3.9], (c) => c === '#232c31'),
+    pointed = inBox(h, [8.02, 12.6], [-1.45, -1.2], [3.4, 4.2], (c) => c === '#38434a')
+  for (const m of [-0.8, 0, 0.8]) {
+    const near = (f: Drawn['faces'][number]) => f.at.every((p) => Math.abs(p[0] - 10.31 - m) < 0.3)
+    assert.ok(round.some(near) && reach(pointed.filter(near), 2)[1] > 4, `the head of the light at ${m}`)
+  }
   // The wall along the side street, higher than a person.
   assert.ok(reach(h.faces.filter((f) => f.part === 'garden wall' && f.color === h.wall), 2)[1] > 2)
 })
@@ -261,8 +303,31 @@ test('city-378187: a balcony on iron posts under the roof carried over it, and a
   // The rail closes the terrace along the street, the side and the back.
   const rail = inBox(h, [14.9, 18], [-0.6, 6.7], [3.4, 4.4], (c) => c === '#2f3331')
   for (const [side, on] of [['street', (p: number[]) => p[1] < -0.3], ['side', (p: number[]) => p[0] > 17.6], ['back', (p: number[]) => p[1] > 6.4]] as [string, (p: number[]) => boolean][]) assert.ok(rail.filter((f) => f.at.every(on)).length > 20, `no rail on the ${side}`)
+  // A white board closes both slopes of the gable, and the ends of three timbers stand out under it, joined to it.
+  const [px, py] = [5.27, 2.8]
+  const own = (p: number[]): XY => [-(p[0] - px) * 0.478 - (p[1] - py) * 0.878, (p[0] - px) * 0.878 - (p[1] - py) * 0.478]
+  const board = h.faces.filter((f) => f.part === 'house' && f.at.every((p) => own(p)[0] > 5.45 && own(p)[0] < 5.56 && p[2] > 4))
+  const across = board.flatMap((f) => f.at.map((p) => own(p)[1]))
+  assert.ok(Math.max(...across) > 3.2 && Math.min(...across) < -3.2, 'no board along the gable')
+  assert.ok(board.some((f) => reach([f], 2)[1] - reach([f], 2)[0] > 1.5), 'the board does not follow the slope')
+  const ends = h.faces.filter((f) => f.part === 'house' && f.at.every((p) => own(p)[0] > 5.58 && own(p)[0] < 5.68)).map((f) => own(f.at[0])[1])
+  assert.equal(new Set(ends.map((r) => Math.round(r / 2.7))).size, 3, 'the ends of three timbers')
   // The dark red door stands deep in white stone.
   assert.ok(h.faces.some((f) => f.color === '#6e2427'))
+})
+
+test('their tile is red, not sand, and the new roof of city-378187 is lighter than the old one of its garage house', () => {
+  const tone = (hex: string) => {
+    const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255),
+      top = Math.max(r, g, b)
+    return { hue: (60 * (g - b)) / (top - Math.min(r, g, b)), rich: 1 - Math.min(r, g, b) / top, light: top }
+  }
+  for (const id of [whiteHouse, longHouse, towerHouse, angledHouse]) {
+    const { hue, rich, light } = tone(by(id).slope!)
+    assert.ok(hue > 8 && hue < 24 && rich > 0.38 && light < 0.84, `${id}: ${by(id).slope}`)
+  }
+  const garage = dress(islandBuildings.find((b) => b.id === 'city-112035')!)
+  assert.ok(tone(garage.slope!).hue < tone(by(angledHouse).slope!).hue && tone(garage.slope!).light < tone(by(angledHouse).slope!).light + 0.02)
 })
 
 test('the ground before them says where it was read, and what it leaves out was there', () => {
@@ -274,6 +339,8 @@ test('the ground before them says where it was read, and what it leaves out was 
   for (const row of g.misread) assert.ok(read.has(row.id) && row.why, `${row.id} is not a row of the script`)
   for (const row of g.plants) assert.ok(read.has(row.id) && row.why, `${row.id} is not a tree of the lidar`)
   assert.equal(new Set(rows.map((r) => r.id)).size, rows.length)
+  // No crown is drawn lower than the lidar has leaves: under these trees one sees the houses.
+  for (const [id, foot] of [['tre--1272--13658', 3], ['tre--1158--13694', 3], ['tre--1013--11835', 3.5], ['tre-1105--8730', 2.9], ['tre-1093--8642', 2.9], ['tre-414--6343', 3.5]] as [string, number][]) assert.ok(g.grown.find((t) => t.id === id)!.base >= foot, id)
   // Nothing grows and no hedge stands in the way to the door of city-772073.
   const h = by(whiteHouse)
   const own = (p: number[]) => h.own(...(local(p as XY) as XY))

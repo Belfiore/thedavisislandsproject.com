@@ -1,5 +1,6 @@
 // Six houses of the 1920s and 1930s that someone photographed from the street, each drawn by hand: city-265144,
-// city-772045, city-116179, city-138538, city-237496 and city-279071.
+// city-772045, city-116179, city-138538, city-237496 and city-279071. With them goes city-203264, the garage with rooms
+// over it behind city-116179, which no photograph shows.
 //
 // Three sources, and which of them says what:
 // - the lidar of January 2025: every roof plane, eave, ridge, deck, parapet and chimney, and the walls it hit;
@@ -321,7 +322,7 @@ function apron(k: Kit, s: Side, l: number, r: number, low: number, high: number,
 
 // ---- Flat roofs, chimneys and the things that stand on them.
 /** The top of a wall that stands over a flat roof: its coping, and its inner face down to the deck. */
-function rim(k: Kit, s: Side, top: number | XY[], deck: number, { thick = 0.25, cope = k.trim, high = 0.1, proud = 0.045 }: { thick?: number; cope?: string; high?: number; proud?: number } = {}) {
+function rim(k: Kit, s: Side, top: number | XY[], deck: number, { thick = 0.25, cope = k.trim, high = 0.1, proud = 0.045, cant = 0 }: { thick?: number; cope?: string; high?: number; proud?: number; /** How far a slanting strip of roofing reaches up the wall and out on the deck, as it is laid on such roofs. */ cant?: number } = {}) {
   const crest = course(s, top),
     low = grown(crest, high, true)
   for (let i = 0; i + 1 < crest.length; i++) {
@@ -331,6 +332,7 @@ function rim(k: Kit, s: Side, top: number | XY[], deck: number, { thick = 0.25, 
     s.t.quad(cope, s.at(n, y, -thick - proud), s.at(m, z, -thick - proud), s.at(a, b, -thick - proud), s.at(c, d, -thick - proud))
     if (n - m > 0.02) s.t.quad(k.wall, s.at(n, deck, -thick), s.at(m, deck, -thick), s.at(m, z - 0.02, -thick), s.at(n, y - 0.02, -thick))
   }
+  if (cant) s.t.quad(shaded(k.deck, -0.06), s.at(0, deck + cant, -thick - 0.005), s.at(0, deck + 0.004, -thick - cant * 1.4), s.at(s.long, deck + 0.004, -thick - cant * 1.4), s.at(s.long, deck + cant, -thick - 0.005))
 }
 /** A chimney: a solid stack with a slab on its top. */
 function stack(k: Kit, [u0, v0, u1, v1]: number[], low: number, top: number, cap = k.trim, color = k.wall) {
@@ -376,7 +378,9 @@ function railing(t: Tools, ends: V[], high = 0.9, pace = 0.13, belly = 0) {
     for (let j = 0; j <= n; j++) {
       const m = j / n
       const at = (side: number, [out, z]: XY): V => [a[0] + (b[0] - a[0]) * m + u[0] * side * 0.012 + u[1] * out, a[1] + (b[1] - a[1]) * m + u[1] * side * 0.012 - u[0] * out, a[2] + (b[2] - a[2]) * m + z]
-      for (let g = 0; g + 1 < shape.length; g++) t.quad(iron, at(-1, shape[g]), at(1, shape[g]), at(1, shape[g + 1]), at(-1, shape[g + 1]))
+      // A bent bar is as thick as it is wide, or a rail that is seen from its end is a row of loose hooks.
+      const deep = (side: number, [out, z]: XY) => at(0, [out + side * 0.012, z])
+      for (let g = 0; g + 1 < shape.length; g++) for (const edge of belly ? [at, deep] : [at]) t.quad(iron, edge(-1, shape[g]), edge(1, shape[g]), edge(1, shape[g + 1]), edge(-1, shape[g + 1]))
     }
   }
 }
@@ -668,10 +672,14 @@ const stairHouse: Draw = (model, id, tint) => {
   rake(k, [3.95, -6.4, 6.35], [3.95, -7.4, fall(-7.4)])
   rake(k, [8.2, -7.4, fall(-7.4)], [8.2, -6.4, 6.35])
   t.slab(cream, rect(4.12, -7.28, 7.98, -5.55), 3.26, 3.46)
-  railing(t, [[4.18, -5.6, 3.46], [4.18, -7.22, 3.46], [7.92, -7.22, 3.46], [7.92, -5.6, 3.46]], 0.95, 0.13, 0.17)
-  for (const u of [4.24, 7.86]) t.box(white, u, -7.14, 3.46, 0.13, 0.13, 2.36)
-  for (const m of [2.45, 3.45, 5.95]) bracket(t, brown, front, m, 3.26, 1.55, 1.15, 0.14)
-  for (const v of [-6, -6.9]) beam(t, brown, [4.14, v, 3.2], [7.96, v, 3.2], 0.12, 0.12)
+  const rail: V[] = [[4.18, -5.6, 3.46], [4.18, -7.22, 3.46], [7.92, -7.22, 3.46], [7.92, -5.6, 3.46]]
+  railing(t, rail, 0.95, 0.13, 0.17)
+  // Black posts hold the rail at its corners and in its middle, and white ones the roof over it.
+  for (const [u, v] of [rail[1], rail[2], [6.05, -7.22], rail[0], rail[3]]) t.box(iron, u, v, 3.46, 0.05, 0.05, 1)
+  for (const u of [4.24, 7.86]) t.box(white, u, -7.1, 3.46, 0.13, 0.13, 2.36)
+  // Big triangles of dark timber carry the floor, as in the photograph: one at the corner, and three along the wall.
+  for (const m of [2.45, 3.62, 4.78, 5.95]) bracket(t, brown, front, m, 3.26, 1.62, 1.3, 0.19)
+  beam(t, brown, [4.12, -7.1, 3.17], [7.98, -7.1, 3.17], 0.18, 0.18)
   stack(k, [7.7, -2.45, 8.6, -1], 5.5, 8.65, '#8d6656')
   t.rod('#8d8f8c', [4.3, -1.2, 7.4], [4.3, -1.2, 7.95], 0.1, 0.1, 7)
 
@@ -884,6 +892,34 @@ const stoneDoor: Draw = (model, id, tint) => {
   face(k, [6, 13.9], [6, 10.55], [[0, 2.7], [3.35, 3.5]])
 }
 
+// ---- city-203264: the garage with rooms over it behind the stone entrance.
+/**
+ * The County lists one house of 1927 on the lot, with a garage for two cars that is as large as this building. The lidar
+ * and the aerial have its roof: a gable of the same tile across it, and a flat strip behind. No picture shows its walls.
+ * They are drawn as the house's are, with doors for two cars toward the drive and windows as such rooms have them.
+ */
+const carriage: Draw = (model, id, tint) => {
+  const frame = '#e9e6da',
+    oak = '#6b4a36'
+  const from: Provenance = { source: 'USGS 3DEP lidar of January 2025 and the County’s aerial photograph of 2022/23', date: '2025-01', confidence: 'estimated', basis: 'The two slopes, the flat strip behind them and their heights are measured, and the garage for two cars is in the County’s roll. No picture shows the walls: their doors and windows are the usual ones of a garage of 1927 with rooms over it.' }
+  const k = begin(model, id, 'Garage • rooms over two cars', [-371.67, -408.9, 96.4], tint, from, { board: '#ddd6c4', deep: 0.1 })
+  const pair: Look = { frame, leaves: 2, cols: 2, rows: 4, border: 0.06 },
+    plain: Partial<Set> = { sill: k.wall }
+  const above = (at: number[]) => row(at, 3.35, 1, 1.35, pair, plain)
+  const doors = [1.42, 3.98].map((m): Hole => ({ m, z: 0.05, wide: 2.2, high: 2.15, deep: 0.2 }))
+  const front = face(k, [20.25, 14.3], [25.65, 14.3], 5.3, [...doors, ...above([1.42, 3.98])])
+  for (const h of doors) planks(front, h, oak, 2, 3, 2, shaded(oak, -0.2))
+  const entry: Hole = { m: 1.1, z: 0.12, wide: 0.92, high: 2.05, deep: 0.16 }
+  // The end toward the garden, and the one toward the next lot: a gable each, and the low strip behind it.
+  const gable = [[14.3, 5.28], [16.65, 6.42], [19.6, 5.04], [21.3, 5.04]] as XY[]
+  const garden = face(k, [20.25, 21.3], [20.25, 14.3], gable.map(([v, z]): XY => [21.3 - v, z]).reverse(), [entry, ...above([1.9, 4.9]), ...row([3.4], 1.1, 1, 1.2, pair, plain)])
+  planks(garden, entry, oak, 1, 2, 2, frame)
+  face(k, [25.65, 14.3], [25.65, 21.3], gable.map(([v, z]): XY => [v - 14.3, z]), above([2, 5]))
+  face(k, [25.65, 21.3], [20.25, 21.3], 5.04, [...above([1.4, 4]), ...row([2.7], 1.1, 1.2, 1.2, pair, plain)])
+  along(k, [20, 13.95, 25.9, 19.65], [5.22, 5.1], [20, 25.9, 16.65, 6.5], 'eg-g', 0.35)
+  k.t.slab(k.board, rect(20.05, 19.5, 25.85, 21.5), 4.9, 5.06, k.deck)
+}
+
 // ---- city-138538: the painted frieze between two pilasters.
 const frieze: Draw = (model, id, tint) => {
   const k = begin(model, id, 'House • the painted frieze', [-41.21, -884.53, 209.8], tint, seen('Wikimedia Commons, January 15, 2007', '2007-01-15', 'The frieze, the pilasters, the windows, the door in its frame and the glazed doors of the wings are those of the photograph.'), { board: '#6d4c41', deep: 0.12 })
@@ -928,10 +964,19 @@ const frieze: Draw = (model, id, tint) => {
     }
   }
   front.block(white, 0, 13.2, 5.5, 5.6, 0.1)
+  // The pilasters are whiter than the wall, with fine flutes, and widen in steps to a base that shows over the low wall
+  // of the terrace.
+  const lime = '#fbfaf7'
   for (const m of [0.4, 12.8]) {
-    front.block(white, m - 0.4, m + 0.4, foot, 5.5, 0.12)
-    for (let i = 0; i < 6; i++) front.pane(shaded(white, -0.22), m - 0.3 + i * 0.108, m - 0.24 + i * 0.108, 0.75, 5.25, 0.126)
-    for (const [z0, z1, out] of [[foot, 0.42, 0.2], [0.42, 0.56, 0.17], [5.34, 5.5, 0.2]]) front.block(white, m - 0.45, m + 0.45, z0, z1, out)
+    front.block(lime, m - 0.4, m + 0.4, foot, 5.5, 0.14)
+    for (let i = 0; i < 7; i++) front.pane(shaded(lime, -0.2), m - 0.315 + i * 0.1, m - 0.285 + i * 0.1, 1.2, 5.24, 0.146)
+    for (const [half, z0, z1, out] of [[0.54, foot, 0.8, 0.27], [0.5, 0.8, 0.95, 0.23], [0.45, 0.95, 1.08, 0.19], [0.45, 5.34, 5.5, 0.21]]) front.block(lime, m - half, m + half, z0, z1, out)
+  }
+  // The low white wall round the terrace, 0.75 m high in the lidar: plain, as the aerial has it, and open at the way in.
+  for (const s of [-1, 1]) {
+    const at = (u: number) => (s < 0 ? u : 13.44 - u)
+    const line: XY[] = [[0.55, 2.68], [0.55, 0], [5.25, 0], [5.25, 0.32], [0.87, 0.32], [0.87, 2.68]].map(([u, v]): XY => [at(u), v])
+    t.slab(white, s < 0 ? line : line.reverse(), foot, 0.75)
   }
   const side = face(k, [13.2, 2.95], [13.2, 11.1], 6.5),
     west = face(k, [0, 11.1], [0, 2.95], 6.5)
@@ -1025,7 +1070,9 @@ function corbels(k: Kit, s: Side, places: number[], z: number, out: number, colo
 const roundTower: Draw = (model, id, tint) => {
   const stone = '#cfc5ae',
     relief = '#b9ae95',
-    slab = '#7c5247'
+    slab = '#7c5247',
+    // The tops of all its parapets are painted white in the aerial.
+    chalk = '#eceae2'
   const k = begin(model, id, 'House • the round tower and the rock porch', [-282.15, -396.37, 94.6], tint, seen('Wikimedia Commons, October 7, 2007', '2007-10-07', 'The tower with its band of relief, the pointed windows and door, the porch with its rock arches and slotted parapet, the chimney and the brackets are those of the photograph. The covering of the roofs is newer and follows the aerial.'), { cover: 'flat-tile', board: white, deep: 0.2 })
   const { t } = k
   t.part.finish![slab] = 'brick'
@@ -1046,7 +1093,7 @@ const roundTower: Draw = (model, id, tint) => {
   ])
   const flanks = ends.map(([a, b]) => face(k, a, b, top))
   for (const s of [drum, ...flanks]) {
-    rim(k, s, top, 6.9, { cope: stone, thick: 0.32, high: 0.08 })
+    rim(k, s, top, 6.9, { cope: chalk, thick: 0.32, high: 0.05 })
     // The band: rows of small carved squares over a dark string course.
     const n = Math.round(s.long / 0.34),
       wide = s.long / n
@@ -1102,7 +1149,7 @@ const roundTower: Draw = (model, id, tint) => {
   face(k, flank, undefined, rail, [...straight, ...more])
   face(k, [2.3, 9.35], [-0.6, 9.35], rail, [{ ...arch(1.5), wide: 1.5 }])
   for (const [s, arches, cut] of [[porch, round, slots], [flank, straight, more]] as [Side, Hole[], Hole[]][]) {
-    rim(k, s, rail, deck, { cope: '#d8d2c2', thick: 0.2, high: 0.06, proud: 0.03 })
+    rim(k, s, rail, deck, { cope: chalk, thick: 0.2, high: 0.06, proud: 0.03 })
     for (const h of cut) {
       sheet(s, h, shaded(k.wall, -0.42), -0.19)
       t.quad('#9c9484', s.at(h.m - 0.02, 3.78), s.at(h.m + 0.16, 3.62), s.at(h.m + 0.16, 3.56, 0.12), s.at(h.m - 0.02, 3.72, 0.12))
@@ -1143,7 +1190,7 @@ const roundTower: Draw = (model, id, tint) => {
     for (let m = 0.08; m < s.long; m += 0.2) s.block(shaded(k.wall, -0.03), m, m + 0.1, 10.12, 10.3, 0.07)
   })
   t.slab(white, grown(shaft, 0.12), 10.42, 10.56)
-  t.slab('#c5c2b8', grown(shaft, -0.2), 10.56, 10.72, night)
+  t.slab('#d9d8d2', grown(shaft, -0.2), 10.56, 10.72)
 
   // ---- The wing that comes forward on the right. The tower takes the back of its left slope.
   const fore = [6.58, 8.05]
@@ -1164,7 +1211,7 @@ const roundTower: Draw = (model, id, tint) => {
   corbels(k, nose, [0.2, 0.75, 2.75, 3.4, 4.05, 6, 6.55], 6.32, 0.45)
   corbels(k, outside, [0.2, 0.8, 2.4, 3.1], 6.32, 0.45)
   // A plain bay with a flat roof stands in the angle on the right side.
-  block(k, rect(19.4, -0.95, 21.4, 2.6), 6.75, 6.95, { 0: row([1], 4.2, 0.8, 1.3, { ...sash, cols: 2 }, sills), 1: row([1.75], 4.2, 0.95, 1.4, sash, sills) }, [3])
+  block(k, rect(19.4, -0.95, 21.4, 2.6), 6.75, 6.95, { 0: row([1], 4.2, 0.8, 1.3, { ...sash, cols: 2 }, sills), 1: row([1.75], 4.2, 0.95, 1.4, sash, sills) }, [3], chalk)
   skylight(k, [[16.95, -1.7, lift(15.45) + 0.02], [17.35, -1.7, lift(15.05) + 0.02], [17.35, -0.5, lift(15.05) + 0.02], [16.95, -0.5, lift(15.45) + 0.02]], 0.1)
 
   // ---- The wing to the right of the tower, the third floor over it, and the flat roofs behind.
@@ -1175,12 +1222,14 @@ const roundTower: Draw = (model, id, tint) => {
   const third = rect(13.2, 8.3, 21.6, 15.2)
   const upper = (at: number[]) => row(at, 7.75, 0.95, 1.4, sash, sills)
   const lower = (at: number[]) => [...row(at, 4.1, 0.95, 1.55, sash, sills), ...row(at, 1, 0.95, 1.55, sash, sills)]
-  const views: Set[][] = [[], [...upper([1.8, 5]), ...lower([3.4])], [...upper([1.6, 4.2, 6.8]), ...lower([1.6, 4.2, 6.8])], [...upper([1.8, 5])]]
+  // No picture shows the wall over the deck of the tower. A door leads out on such a deck, with windows beside it: estimated.
+  const out: Set = { m: 2.1, z: 6.94, wide: 1, high: 2.08, look: { ...glazed, panel: 0.3 } }
+  const views: Set[][] = [[out, ...upper([4.4, 6.8])], [...upper([1.8, 5]), ...lower([3.4])], [...upper([1.6, 4.2, 6.8]), ...lower([1.6, 4.2, 6.8])], [...upper([1.8, 5])]]
   third.forEach((a, i) => corbels(k, face(k, a, third[(i + 1) % 4], 9.82, views[i]), i % 2 ? [0.3, 1.9, 3.5, 5, 6.6] : [0.3, 1.9, 3.5, 5, 6.6, 8.1], 9.55, 0.4))
   along(k, [12.7, 7.8, 22.1, 15.7], [9.8, 9.8], [16.75, 18, 11.8, 11.2], 'eeee', 0.5)
-  block(k, rect(7.6, 8.45, 13.2, 12.2), 6.8, 7.12, { 2: row([3.8], 4.6, 1, 1.5, sash, sills), 3: row([1.9], 4.1, 0.95, 1.55, sash, sills) }, [0, 1])
+  block(k, rect(7.6, 8.45, 13.2, 12.2), 6.8, 7.12, { 2: row([3.8], 4.6, 1, 1.5, sash, sills), 3: row([1.9], 4.1, 0.95, 1.55, sash, sills) }, [0, 1], chalk)
   t.quad(k.wall, [9.1, 8.45, 6.78], [13.2, 8.45, 6.78], [13.2, 8.45, 6.9], [9.1, 8.45, 6.9])
-  block(k, rect(7.6, 12.2, 13.2, 15.1), 3.82, 4.5, { 2: row([1.6, 4], 0.9, 1, 1.6, sash, sills), 3: row([1.5], 0.9, 1, 1.6, sash, sills) }, [0, 1])
+  block(k, rect(7.6, 12.2, 13.2, 15.1), 3.82, 4.5, { 2: row([1.6, 4], 0.9, 1, 1.6, sash, sills), 3: row([1.5], 0.9, 1, 1.6, sash, sills) }, [0, 1], chalk)
   block(k, rect(6.3, 9.95, 7.6, 15), 2.5, 2.62, { 3: row([2.5], 0.1, 0.95, 2.05, { ...glazed, panel: 0.4 }) }, [1])
   block(k, rect(21.6, 13, 23.6, 15.5), 2.4, 2.52, { 1: row([1.2], 0.1, 0.95, 2.05, { ...glazed, panel: 0.4 }) }, [3])
   face(k, [9.3, 9.4], [2.3, 9.4], 6.62, [...row([2.4, 5.4], 4.1, 0.95, 1.55, sash, sills), ...row([5.4], 1, 0.95, 1.55, sash, sills)])
@@ -1268,9 +1317,9 @@ const mission: Draw = (model, id, tint) => {
   const right = face(k, [12.4, 0], [12.4, 14], [[0, 5.52], [0.5, 5.52], [0.6, 5.36], [0.95, 5.22], [1.05, rail], [14, rail]], [...row([10.6], 0.9, 1.1, 1.6, { frame: white, leaves: 1, cols: 2, rows: 4, hung: true }, { sill: white }), { m: 12.8, z: 0.2, wide: 0.95, high: 2.1, look: { frame: white, leaves: 1, cols: 2, rows: 4, panel: 0.3 } }]),
     back = face(k, [12.4, 14], [-1.1, 14], rail),
     left = face(k, [-1.1, 14], [-1.1, 0], [[0, rail], [13, rail], [13.1, 5.2], [13.5, 5.3], [13.6, 5.42], [14, 5.42]], row([2.2, 5.2, 8.6, 11.6], 1.1, 1.1, 1.7, { frame: white, leaves: 1, cols: 3, rows: 4, hung: true }, { sill: white }))
-  rim(k, right, [[0.33, 5.52], [0.5, 5.52], [0.6, 5.36], [0.95, 5.22], [1.05, rail], [14, rail]], deck, { cope: white, thick: 0.28 })
-  rim(k, back, rail, deck, { cope: white, thick: 0.28 })
-  rim(k, left, [[0, rail], [13, rail], [13.1, 5.2], [13.5, 5.3], [13.6, 5.42], [13.67, 5.42]], deck, { cope: white, thick: 0.28 })
+  rim(k, right, [[0.33, 5.52], [0.5, 5.52], [0.6, 5.36], [0.95, 5.22], [1.05, rail], [14, rail]], deck, { cope: white, thick: 0.28, cant: 0.2 })
+  rim(k, back, rail, deck, { cope: white, thick: 0.28, cant: 0.2 })
+  rim(k, left, [[0, rail], [13, rail], [13.1, 5.2], [13.5, 5.3], [13.6, 5.42], [13.67, 5.42]], deck, { cope: white, thick: 0.28, cant: 0.2 })
   level(t, k.deck, rect(-0.9, 0.2, 12.2, 13.8), deck)
   stack(k, [11.8, 2.3, 12.75, 3.9], foot, 6.1, k.wall)
   t.slab(k.wall, rect(11.95, 2.6, 12.6, 3.6), 6.3, 6.42)
@@ -1335,6 +1384,7 @@ export const models: Models = {
   'city-265144': longPorch,
   'city-772045': stairHouse,
   'city-116179': stoneDoor,
+  'city-203264': carriage,
   'city-138538': frieze,
   'city-237496': roundTower,
   'city-279071': mission,

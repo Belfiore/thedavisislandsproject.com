@@ -827,22 +827,38 @@ function drawTowerHouse(model: Model, id: number, tint: Tint, b: SceneBuilding) 
   hoop(w, tan, grown(ring, 0.26), foot, grown(ring, 0.17), 0.7)
   hoop(w, tan, grown(ring, 0.17), 0.7, ring, 1.62)
   const [sillAt, spring, ledgeAt] = [1.78, 3.72, 8.15]
+  /** The head of a lancet: a round light in a white ring, dark glass round it up to the point, and a white bar under it. */
+  const eye = (s: Side, o: Opening, out: number) => {
+    fill(s, { m: o.m, z: 3.42, wide: o.wide - 0.1, high: 0.08, arch: 0.58, point: true }, '#38434a', out)
+    s.pane(trim, o.m - o.wide / 2, o.m + o.wide / 2, 3.36, 3.44, out + 0.01)
+    plate(s, trim, o.m, 3.66, 0.46, 0.46, out + 0.01, 14)
+    plate(s, '#232c31', o.m, 3.66, 0.36, 0.36, out + 0.02, 14)
+  }
   {
     // Toward the street: three lancets with a round light in each head, under one tall pointed arch.
-    const lights = [-0.8, 0, 0.8].map((k): Opening => ({ m: 2.29 + k, z: sillAt, wide: 0.58, high: 1.72, arch: 0.66, point: true, deep: 0.24 }))
+    const lights = [-0.8, 0, 0.8].map((k): Opening => ({ m: 2.29 + k, z: sillAt, wide: 0.58, high: 1.72, arch: 0.66, point: true, deep: 0.18 }))
     const s = wall(w, tan, ...sides4[0], 1.62, ledgeAt, lights)
     for (const o of lights) {
       glazed(s, o, { frame: trim, leaves: 1, cols: 2, rows: 4, border: 0.06, slats: panes.slats, transom: 3.42 })
-      fill(s, { ...o, z: 3.42, high: 0.08 }, trim, -0.185)
-      plate(s, panes.low, o.m, 3.73, 0.36, 0.36, -0.175, 12)
+      eye(s, o, -0.125)
     }
     for (const k of [-0.4, 0.4]) {
       s.block(trim, 2.29 + k - 0.075, 2.29 + k + 0.075, sillAt, 3.42, 0.05)
       s.block(trim, 2.29 + k - 0.12, 2.29 + k + 0.12, 3.38, 3.54, 0.09)
     }
     sill(s, 0.92, 3.66, sillAt, trim, 0.16, 0.16)
-    const arch: Opening = { m: 2.29, z: 3.55, wide: 2.34, high: 0.05, arch: 1.86, point: true }
-    molded(s, arch, trim, 0.22, 0.13)
+    // Measured on the photograph that looks at it nearly square: 2.7 m from foot to foot, its point 2.3 m over them, and
+    // the band almost twice as broad at the point as at the feet, which is what draws the point out.
+    const line = (half: number, rise: number) => Array.from({ length: 25 }, (_, k): XY => {
+      const m = 2.29 - half * Math.cos((Math.PI * k) / 24)
+      return [m, headAt({ m: 2.29, z: 3.55, wide: 2 * half, high: 0.05, arch: rise, point: true }, m)]
+    })
+    const [inner, outer] = [line(1.15, 1.86), line(1.37, 2.28)]
+    for (let k = 0; k < 24; k++) {
+      w.quad(trim, s.at(...inner[k], 0.14), s.at(...inner[k + 1], 0.14), s.at(...outer[k + 1], 0.14), s.at(...outer[k], 0.14))
+      w.quad(shaded(trim, -0.12), s.at(...outer[k]), s.at(...outer[k + 1]), s.at(...outer[k + 1], 0.14), s.at(...outer[k], 0.14))
+      w.quad(shaded(trim, -0.3), s.at(...inner[k]), s.at(...inner[k + 1]), s.at(...inner[k + 1], 0.14), s.at(...inner[k], 0.14))
+    }
     for (const k of [-1.28, 1.28]) {
       s.block(trim, 2.29 + k - 0.14, 2.29 + k + 0.14, 3.42, 3.56, 0.17)
       s.block(trim, 2.29 + k - 0.09, 2.29 + k + 0.09, 3.28, 3.42, 0.12)
@@ -872,8 +888,7 @@ function drawTowerHouse(model: Model, id: number, tint: Tint, b: SceneBuilding) 
     wall(w, tan, d, e, foot, 5.15)
     for (const o of lights) {
       glazed(f, o, { frame: trim, leaves: 1, cols: 2, rows: 4, border: 0.06, slats: panes.slats, transom: 3.42 })
-      fill(f, { ...o, z: 3.42, high: 0.08 }, trim, -0.105)
-      plate(f, panes.low, o.m, 3.73, 0.36, 0.36, -0.095, 12)
+      eye(f, o, -0.105)
     }
     f.block(trim, 1.37, 1.53, sillAt, 3.42, 0.05)
     for (const [l, r] of [[0, 0.62], [1.29, 1.61], [2.28, 2.9]]) f.block(trim, l, r, 3.42, 3.6, 0.07)
@@ -1205,7 +1220,12 @@ function drawIvyHouse(model: Model, id: number, tint: Tint, b: SceneBuilding) {
   const eaves: Eaves = { under: '#5d4a3d', edge: gutter, deep: 0.15, brackets: [0.72, 0.1, 0.13, '#5d4a3d'] }
   const t = h.part('house')
   const north = roof(t, tile, rect(-0.1, 0.83, 7.06, 20.13), [[6.15, 0.372], [6.12, 0.383], [6.12, 0.37], [6.13, 0.383]], { over: [1.02, 1.46, 0.92, 0.52], eaves, gaps: { 3: [7.38, 11.78] } })
-  const middle = roof(t, tile, rect(3.5, 0.93, 19, 9.92), [[5.76, 0.378], 0, [5.9, 0.35], 0], { over: [1.23, 0, 0.77, 0], eaves, hid: [1, 3] })
+  // The lower eave of the middle ends in the two inside corners, where the end thirds step forward. Behind their walls its
+  // slopes go on to the valleys.
+  const ends: [number, number][] = [[3.5, 5.6], [16.22, 19]],
+    middle = roof(t, tile, rect(ends[0][1], 0.93, ends[1][0], 9.92), [[5.76, 0.378], 0, [5.9, 0.35], 0], { over: [1.23, 0, 0.77, 0], eaves, hid: [1, 3] })
+  for (const [l, r] of ends) roof(t, tile, rect(l, 2.2, r, 9.92), [[middle.at([10, 2.2]), 0.378], 0, [5.9, 0.35], 0], { over: 0, eaves, hid: [0, 1, 2, 3] })
+  for (const x of [ends[0][1], ends[1][0]]) t.quad(eaves.under, [x, 0.95, 5.61], [x, 1.92, 5.61], [x, 1.92, middle.at([10, 1.92])], [x, 0.95, middle.at([10, 0.95])])
   const south = roof(t, tile, rect(15.6, 0.83, 22.6, 11.02), [[6.15, 0.385], [6.12, 0.375], 0, [6.1, 0.39]], { over: [1.07, 1.16, 0, 0.62], eaves, hid: [2] })
   const range = roof(t, tile, [[19.05, 7.55], [33.45, 7.55], [33.45, 20.17], [15.6, 20.17], [15.6, 11.02], [19.05, 11.02]], [[6.12, 0.377], [6.14, 0.4], [6.1, 0.375], [6.1, 0.39], 0, 0], { flat: 7.42, deck: h.deck, over: [1.4, 1.08, 0.58, 0.62, 0, 0], eaves, hid: [4, 5], gaps: { 0: [0, 3.5] } })
   const bay = roof(t, tile, rect(-1.8, 8.35, -0.1, 12.75), [0, 0, 0, [5.5, 0.375]], { over: [0.42, 0, 0.27, 0.36], eaves: { under: eaves.under, edge: gutter, deep: 0.13 }, hid: [1] })
@@ -1507,7 +1527,7 @@ function drawGalleryHouse(model: Model, id: number, tint: Tint, b: SceneBuilding
   {
     // The gallery: an open porch along the ground floor, red-brown inside, on white columns like twisted rope.
     const shade = '#8c5f4e'
-    roof(f, tile, rect(6, -5.43, 18.9, -1.8), [[2.92, 0.262], 0, 0, 0], { over: [0.38, 0, 0, 0.1], eaves: { under: gutter, edge: gutter, deep: 0.16 }, hid: [1, 2] })
+    roof(f, tile, rect(5.7, -5.43, 18.9, -1.8), [[2.92, 0.262], 0, 0, 0], { over: [0.38, 0, 0, 0.1], eaves: { under: gutter, edge: gutter, deep: 0.16 }, hid: [1, 2] })
     const low: Opening[] = [2, 5.2, 7.6].map((m) => ({ m, z: 0.25, wide: 1.5, high: 2.15 }))
     const s = wall(f, shade, [5.7, -1.8], [14.7, -1.8], foot, 3.5, low)
     for (const o of low) glazed(s, o, { frame: trim, leaves: 2, cols: 2, rows: 4, panel: 0.15 })
@@ -1515,11 +1535,11 @@ function drawGalleryHouse(model: Model, id: number, tint: Tint, b: SceneBuilding
     wall(f, shade, [14.7, -1.8], [14.7, -3.35], foot, 3.3)
     glazed(end, { m: 2.4, z: 0.25, wide: 1.5, high: 2.15 }, { frame: trim, leaves: 2, cols: 2, rows: 4, panel: 0.15 })
     level(f, shaded(shade, -0.1), [[6.1, -1.8], [6.1, -5.05], [18.9, -5.05], [18.9, -1.8]].reverse() as XY[], 2.78)
-    f.slab('#a5705a', rect(5.9, -5.35, 19.2, -1.8), foot, 0.22)
+    f.slab('#a5705a', rect(5.7, -5.35, 19.2, -1.8), foot, 0.22)
     beam(f, trim, [6.1, -5, 2.72], [19.2, -5, 2.72], 0.24, -0.16, 0.08, true)
     beam(f, trim, [6.22, -5, 2.72], [6.22, -3.4, 2.72], 0.24, -0.16, 0.08, true)
     for (let k = 0; k < 6; k++) column(f, trim, 6.3 + k * 2.5, -5, 0.22, 2.58, 0.15, { twist: 1, cap: 2.4 })
-    f.quad(peach, [6.02, -1.8, 2.8], [6.02, -5.05, 2.8], [6.02, -5.05, 2.98], [6.02, -1.8, 3.8])
+    f.quad(peach, [5.8, -3.45, 2.8], [5.8, -5.05, 2.8], [5.8, -5.05, 2.86], [5.8, -3.45, 3.27])
   }
   {
     // The wall over the gallery, sunlit in the photograph and nearly hidden there: its windows are estimated but for the one beside the tower.
@@ -1599,14 +1619,18 @@ function drawGalleryHouse(model: Model, id: number, tint: Tint, b: SceneBuilding
   }
   // ---- The fence along the street and the gates of the drive.
   {
-    const g = h.part('fence', pictured('photo:ast-9414', '2007-10-07', 'Cream piers with white caps, iron panels under a row of rings and scrolled double gates, as the photograph of 2007 shows them. The line is that of the hedge behind it, and the gates stand where the lidar of 2025 has a thin line between two piers across the drive.'))
-    const line = ([[45.25, -633.9], [42, -633.95], [38.6, -633.4], [37.05, -630], [36.25, -626.4], [35.75, -623.1], [33.6, -619.6], [31.9, -616.2], [30.75, -612.4]] as XY[]).map(([x, z]) => h.into(x, z))
+    const g = h.part('fence', pictured('photo:ast-9414', '2007-10-07', 'Cream piers with white caps, iron panels under a row of rings and scrolled double gates, as the photograph of 2007 shows them. The piers and the gates stand where the lidar of 2025 has them: in 2007 the gates were at the sidewalk, in one line with the fence.'))
+    // The lidar has the flat top of each pier at 2.1 m and the iron between them. From the gates the fence comes out to the
+    // sidewalk and follows it in one straight line, but for a step of a meter and a half in to the gate of the front walk.
+    const at = (z: number): XY => [38.6 - 0.4205 * (z + 632.3), z]
+    const line = ([[44.95, -633.75], at(-632.3), at(-628.25), [36.4, -623.8], [35.75, -621.7], at(-618.2), at(-614.35), at(-610.4), at(-606.5)] as XY[]).map(([x, z]) => h.into(x, z))
     const cream = '#d2bfab'
-    line.forEach((p, i) => pier(g, cream, trim, p, 1.95, 0.56, i === 0 || i === 2))
+    line.forEach((p, i) => pier(g, cream, trim, p, 1.95, 0.56, i === 0))
     for (let i = 0; i + 1 < line.length; i++) {
       const [a, c] = [line[i], line[i + 1]],
         l = long(a, c)
-      panel(g, [...mix(a, c, 0.3 / l), 0.12], [...mix(a, c, 1 - 0.3 / l), 0.12], 1.62, 'spears')
+      panel(g, [...mix(a, c, 0.3 / l), 0.12], [...mix(a, c, 1 - 0.3 / l), 0.12], i === 3 ? 1.5 : 1.62, i === 3 ? 'scrolls' : 'spears')
+      if (l > 5) g.box(iron, ...mix(a, c, 0.5), foot, 0.08, 0.08, 1.85)
     }
     const far = h.into(46.75, -639.5),
       mid = mix(line[0], far, 0.5),
@@ -1642,7 +1666,7 @@ function drawLongHouse(model: Model, id: number, tint: Tint, b: SceneBuilding) {
   const seen = pictured('photo:ast-9413', '2007-10-07', 'The entrance tower, the gable with its three glazed doors, the turrets and the windows of the long front as the photograph of 2007 shows them.')
   const h = new House(model, id, b, tint, longHouseStands, measured('Eaves, ridges, gables, the flat part, the tower and the turrets by the lidar, which the City outline misses by some meters.'), { finish: { '#6b2f26': 'wood', '#aaa59b': 'stone', '#ecdad1': 'stucco' } })
   const { wall: white, trim, tile } = h
-  const [stone, rose, gutter, red] = ['#aaa59b', '#ecdad1', '#4a443f', '#6b2f26'],
+  const [stone, rose, gutter, red] = ['#969793', '#ecdad1', '#4a443f', '#6b2f26'],
     eaves: Eaves = { under: shaded(white, -0.08), edge: gutter, deep: 0.11 }
   const t = h.part('house')
   // ---- The roofs, from the south end to the tower, and the wings behind.
@@ -1734,8 +1758,8 @@ function drawLongHouse(model: Model, id: number, tint: Tint, b: SceneBuilding) {
         door: Opening = { m: 1.69, z: 0.52, wide: 1.18, high: 1.72, arch: 0.59, deep: 0.3 }
       if (i === 0) {
         const s = wall(e, white, a, c, foot, 4.15, [door])
-        // Cast stone round the door, drawn to a point over its round head.
-        const outer: Opening = { m: 1.69, z: 0.1, wide: 2.05, high: 2.1, arch: 1.24, point: true }
+        // Cast stone round the door, drawn to a point 0.7 m over its round head, as measured on the photograph.
+        const outer: Opening = { m: 1.69, z: 0.1, wide: 1.96, high: 2.1, arch: 1.34, point: true }
         const [p, q] = [cutsOf(door), cutsOf(outer)]
         const n = 24
         const line = (o: Opening, k: number): XY => {
@@ -1746,7 +1770,7 @@ function drawLongHouse(model: Model, id: number, tint: Tint, b: SceneBuilding) {
         for (let k = 0; k < n; k++) e.quad(shaded(stone, -0.12), s.at(...line(outer, k), 0), s.at(...line(outer, k + 1), 0), s.at(...line(outer, k + 1), 0.05), s.at(...line(outer, k), 0.05))
         for (const [m0, m1] of [[q[0], p[0]], [p[p.length - 1], q[q.length - 1]]]) {
           s.block(stone, m0, m1, 0.1, 2.2, 0.05)
-          s.block(stone, Math.min(m0, m1) - 0.04, Math.max(m0, m1) + 0.04, 1.92, 2.24, 0.07)
+          s.block(stone, Math.min(m0, m1) - (m0 < 1 ? 0.08 : 0), Math.max(m0, m1) + (m1 > 2 ? 0.08 : 0), 1.77, 2.2, 0.07)
         }
         // The door: dark red wood round one tall pane, with a lattice in the glass.
         fill(s, door, red, -0.28)
@@ -1901,8 +1925,24 @@ function drawAngledHouse(model: Model, id: number, tint: Tint, b: SceneBuilding)
     const lay = (a: XY, c: XY, d: XY, e: XY) => t.quad(shaded(trim, -0.14), ...([a, c, d, e].map((p): V => [...p, gable.at(p) - 0.19]) as [V, V, V, V]))
     lay(out(5.33, -3.28), out(5.33, 0), out(0, 0), out(0, -3.28))
     lay(out(5.33, 0), out(5.33, 3.23), out(0, 3.23), out(0, 0))
-    for (const r of [-2.7, -1.35, 0, 1.6, 2.75]) beam(t, trim, [...out(5.38, r), gable.at(out(5, r)) - 0.36], [...out(3.4, r), gable.at(out(5, r)) - 0.36], 0.16, 0, 0.17, true)
-    for (let k = 0; k < 7; k++) for (const [r, i] of [[3.25, 1], [-3.3, -1]]) beam(t, trim, [...out(5 - k * 0.62, r), 6.2], [...out(5 - k * 0.62, r - i * 1.2), 6.72], 0.09, 0, 0.12, true)
+    // Five timbers carry them. A broad white board closes the edge, and the ends of three timbers stand out under it: one at
+    // the peak and one near the foot of each slope.
+    const hang = (r: number, lo: number, hi: number, from: number, to: number, wide: number) => beam(t, trim, [...out(from, r), gable.at(out(5, r)) + lo], [...out(to, r), gable.at(out(5, r)) + lo], wide, 0, hi - lo, true)
+    for (const r of [-1.35, 1.6]) hang(r, -0.38, -0.19, 5.3, 3.4, 0.16)
+    for (const r of [-2.72, 0, 2.7]) {
+      hang(r, -0.46, -0.19, 5.62, 3.4, 0.22)
+      t.quad(trim, ...(([[-0.11, -0.46], [0.11, -0.46], [0.11, -0.12], [-0.11, -0.12]] as XY[]).map(([k, z]): V => [...out(5.62, r + k), gable.at(out(5, r)) + z]) as [V, V, V, V]))
+    }
+    for (const [r0, r1] of [[-3.36, 0], [0, 3.31]]) {
+      const edge = (away: number, r: number, z: number): V => [...out(away, r), gable.at(out(5, Math.max(-3.28, Math.min(3.23, r)))) + z]
+      t.quad(trim, edge(5.5, r0, -0.32), edge(5.5, r1, -0.32), edge(5.5, r1, -0.03), edge(5.5, r0, -0.03))
+      t.quad(trim, edge(5.5, r0, -0.03), edge(5.5, r1, -0.03), edge(5.36, r1, -0.03), edge(5.36, r0, -0.03))
+      t.quad(shaded(trim, -0.25), edge(5.5, r0, -0.32), edge(5.5, r1, -0.32), edge(5.36, r1, -0.32), edge(5.36, r0, -0.32))
+      const r = r0 || r1
+      t.quad(trim, edge(5.5, r, -0.32), edge(5.36, r, -0.32), edge(5.36, r, -0.03), edge(5.5, r, -0.03))
+    }
+    // The tails of the rafters along the two eaves, up against the boards.
+    for (let k = 0; k < 7; k++) for (const [r, i] of [[3.2, 1], [-3.25, -1]]) beam(t, trim, [...out(4.9 - k * 0.62, r), gable.at(out(4.9 - k * 0.62, r)) - 0.3], [...out(4.9 - k * 0.62, r - i * 1.2), gable.at(out(4.9 - k * 0.62, r - i * 1.2)) - 0.3], 0.09, 0, 0.12, true)
   }
 
   // ---- The gable and its front door.
@@ -2156,17 +2196,25 @@ function drawWhiteHouse(model: Model, id: number, tint: Tint, b: SceneBuilding) 
   t.quad(trim, [-0.04, 3.3, top], [17.77, 3.3, top], [17.77, 3.5, top], [-0.04, 3.5, top])
   t.quad(white, [17.77, 3.5, top], [17.77, 3.5, 4.2], [-0.04, 3.5, 4.2], [-0.04, 3.5, top])
   for (const x of [-0.04, 17.77]) t.quad(white, [x, 3.3, 4.2], [x, 3.5, 4.2], [x, 3.5, top], [x, 3.3, top])
+  // In 2007 the upper floor ended behind the entrance: to the right of it the photograph has trees over the ridge. The
+  // aerial of 2022/23 and the lidar of 2025 have it at one height as far as the north wall. The windows of the part built
+  // since no picture shows: they are ordinary ones, estimated.
   const upper = rect(5.8, 4.9, 17.1, 11.9),
-    small: Opening = { m: 1.75, z: 5.05, wide: 0.6, high: 0.8 }
+    small: Opening = { m: 1.75, z: 5.05, wide: 0.6, high: 0.8 },
+    since = ordinary([5.7, 7.85, 10], 5.2, 0.95, 1.2)
   level(t, lid, upper, 7)
   parapet(t, upper, 7, 7.18, trim, white)
   const over = [
-    wall(t, white, upper[0], upper[1], 4.2, 7.15, [small]),
+    wall(t, white, upper[0], upper[1], 4.2, 7.15, [small, ...since]),
     wall(t, white, upper[1], upper[2], foot, 7.15, ordinary([2, 5], 5.1, 0.95, 1.2)),
     wall(t, white, upper[2], upper[3], 4.2, 7.15),
     wall(t, white, upper[3], upper[0], foot, 7.15, ordinary([3.2, 5.6], 5.1, 0.95, 1.2)),
   ]
   glazed(over[0], small, { frame: trim, leaves: 1, rows: 2 })
+  for (const o of since) {
+    glazed(over[0], o, { frame: trim, rows: 3 })
+    sill(over[0], o.m - 0.58, o.m + 0.58, o.z, trim, 0.09, 0.1)
+  }
   for (const [s, at] of [[over[1], [2, 5]], [over[3], [3.2, 5.6]]] as [Side, number[]][]) for (const o of ordinary(at, 5.1, 0.95, 1.2)) {
     glazed(s, o, { frame: trim, rows: 3 })
     sill(s, o.m - 0.58, o.m + 0.58, o.z, trim, 0.09, 0.1)

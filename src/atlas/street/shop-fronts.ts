@@ -177,10 +177,16 @@ shops['bld-0020'] = {
     bar(cover, '#b9cdb0', 53.33, 56.67, 4, 4.86, 0.1, 0.02)
     const roof = k.wall(20.6, 'Patio cover')
     ;(roof.part.finish ??= {})['#e2e3de'] = 'metal-seam'
-    roof.part.finish['#a8977c'] = 'metal-seam'
     plate(roof, 48.5, 57.6, 0, 3.9, [3.72, 3.42], 0.09, { top: '#e2e3de', under: '#c9cbc6' })
-    plate(roof, 57.6, 62.5, 0.4, 3.9, [3.64, 3.6], 0.09, { top: '#a8977c', under: '#8d7f6b' })
-    for (const [x, w, y] of [[59, 0.5, 1.6], [61.3, 0.35, 2.4], [60.2, 0.3, 1]] as const) roof.quad('#8a5a3c', [x, 0.45 + y, 3.735], [x + w, 0.45 + y, 3.735], [x + w, 3.88, 3.7], [x, 3.88, 3.7])
+    // South of the white sheets the cover goes on as an arbor of weathered boards to the next shop: ten of them across, on a frame of
+    // four beams, over a dark lining that shows between them (aerial). The lidar finds it level at 3.5 meters.
+    const [weathered, beam, lining] = ['#94846f', '#6f6151', '#4f463c']
+    roof.part.finish[weathered] = 'wood'
+    roof.part.finish[beam] = 'wood'
+    plate(roof, 57.62, 62.5, 0.45, 3.85, [3.42, 3.42], 0.04, { top: lining, under: lining })
+    for (const x of [57.68, 62.44]) roof.box(beam, x, 2.15, 3.4, 0.14, 3.6, 0.18)
+    for (const y of [0.42, 3.88]) roof.box(beam, 60.06, y, 3.36, 4.9, 0.14, 0.2)
+    for (let i = 0; i < 10; i++) roof.box(weathered, 57.99 + i * 0.46, 2.15, 3.52, 0.3, 3.75, 0.06)
     bar(roof, timber, 48.5, 62.5, 3.22, 3.42, 3.7, 0.12)
     for (const x of [48.65, 50.5, 53.3, 56, 59, 62.35]) post(roof, timber, x, 3.76, 3.24, 0.13)
     const strings = k.wall(20.6, 'String lights')
