@@ -20,7 +20,7 @@ Branch `claude/atlas-fidelity-2-phase-6`, from `claude/atlas-fidelity-2-phase-5`
 
 **Side by side.** Aerial, before and after for 27 places are in [docs/pull-requests/atlas-fidelity-2/phase-6](docs/pull-requests/atlas-fidelity-2/phase-6).
 
-**Still wrong.** The kind of 4,951 trees is less than 40% sure. 37 low white fences are drawn as panels, and at least two of them are open rails. The shallows are those of one winter day. The open water is a little bluer than on the aerial, with a pale rim along the walls. About 380 trunks of street trees stand in a carriageway.
+**Still wrong.** The kind of 4,951 trees is less than 40% sure. 37 low white fences are drawn as panels, and at least two of them are open rails. The shallows are those of one winter day. The open water is a little bluer than on the aerial, with a pale rim along the walls.
 
 # Every building in its own shape, down to its doors and windows · December 24, 2026
 
