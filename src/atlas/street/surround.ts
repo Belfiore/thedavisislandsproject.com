@@ -12,7 +12,8 @@
 // Present day only (research ADR-3202): `surroundings` is called for the survey year alone.
 import { drawVillaDeLeon, villaDeLeon, type Tint } from './villa-de-leon'
 import { ShapeUtils, Vector2 } from 'three'
-import { canopy, sceneScope, sourceTitle, surroundings as around, type SceneBuilding } from '../../content/scene'
+import { canopy, sceneBuildings, sceneScope, sourceTitle, surroundings as around, type SceneBuilding } from '../../content/scene'
+import { islandBuildings } from '../../content/island'
 import { surveyed } from '../../content/streetscape'
 import { garages, hangars, mainComplex, wings as mappedWings } from '../../content/landmarks'
 import { local, type Building } from '../geo'
@@ -105,10 +106,80 @@ export function standing(b: SceneBuilding): XY[][] {
   const faces = crownOf(b)?.faces ?? []
   const pitched = faces.reduce((n, f) => n + (f.pitch >= pitchedFrom ? 1 : 0), 0) > faces.length / 2
   // An attached unit keeps its party walls where its neighbours have theirs.
-  const by = pitched && !b.look?.group && !b.shape?.walls ? styleOf(b).eave : 0
+  const by = pitched && !b.shape?.walls ? styleOf(b).eave : 0
   const back = by ? (inset(rings[0], by) ?? inset(smooth(rings[0], 0.7), by) ?? inset(rings[0], by / 2)) : undefined
-  footprints.set(b, (made = back ? [back, ...rings.slice(1)] : rings))
+  const stood = back ? [back, ...rings.slice(1)] : rings
+  footprints.set(b, (made = closedRow(b, stood)))
   return made
+}
+/** The eight townhomes east of the Village, drawn as one row on another branch. */
+const heldTownhomes = new Set(['city-51680', 'city-374119', 'city-187107', 'city-388606', 'city-21645', 'city-83776', 'city-238060', 'city-244095'])
+const rowUses = new Set(['townhouse', 'condo', 'apartments', 'duplex'])
+const reach = 1.6
+let rowIndex: Map<string, SceneBuilding[]> | undefined
+function rowsOf() {
+  if (rowIndex) return rowIndex
+  rowIndex = new Map()
+  for (const one of [...sceneBuildings, ...islandBuildings]) {
+    const group = one.look?.group
+    if (!group || heldTownhomes.has(one.id) || one.village || group === 'townhomes-1997' || group === 'row-city-318208') continue
+    if (!rowUses.has(one.look?.use ?? '')) continue
+    rowIndex.set(group, [...(rowIndex.get(group) ?? []), one])
+  }
+  return rowIndex
+}
+/** Facing walls of an attached row set on the middle of the gap, moving no corner more than 1.6 m. */
+function closedRow(b: SceneBuilding, rings: XY[][]): XY[][] {
+  const mates = (rowsOf().get(b.look?.group ?? '') ?? []).filter((one) => one.id !== b.id && (b.look?.attached ?? []).includes(one.id))
+  if (!mates.length || b.shape?.walls) return rings
+  const ring = rings[0].map((p): XY => [p[0], p[1]])
+  for (const mate of mates) {
+    const other = plan(mate)[0]
+    for (let i = 0; i < ring.length; i++) {
+      const a = ring[i],
+        c = ring[(i + 1) % ring.length]
+      let best = { far: Infinity, mid: 0 }
+      for (let j = 0; j < other.length; j++) {
+        const p = other[j],
+          q = other[(j + 1) % other.length]
+        const far = gap(a, c, p, q)
+        if (far < best.far) best = { far, mid: j }
+      }
+      if (best.far > 2.6 || best.far < 0.04) continue
+      const p = other[best.mid],
+        q = other[(best.mid + 1) % other.length]
+      if (!overlap(a, c, p, q)) continue
+      for (const end of [i, (i + 1) % ring.length]) {
+        const toward = nearestOn(ring[end], p, q)
+        const dx = toward[0] - ring[end][0],
+          dy = toward[1] - ring[end][1]
+        const far = Math.hypot(dx, dy) || 1
+        const move = Math.min(reach, far / 2)
+        ring[end] = [ring[end][0] + (dx / far) * move, ring[end][1] + (dy / far) * move]
+        // The neighbour moves the other half on its own drawing, so the two walls meet.
+      }
+    }
+  }
+  return [ring, ...rings.slice(1)]
+}
+const gap = (a: XY, b: XY, c: XY, d: XY) => Math.min(nearestOn(a, c, d).far, nearestOn(b, c, d).far, nearestOn(c, a, b).far, nearestOn(d, a, b).far)
+function nearestOn(p: XY, a: XY, b: XY): XY & { far: number } {
+  const dx = b[0] - a[0],
+    dy = b[1] - a[1]
+  const k = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy || 1)))
+  const at: XY = [a[0] + dx * k, a[1] + dy * k]
+  return Object.assign(at, { far: Math.hypot(p[0] - at[0], p[1] - at[1]) })
+}
+function overlap(a: XY, b: XY, c: XY, d: XY) {
+  const axis = (p: XY, q: XY) => {
+    const long = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1
+    return [(q[0] - p[0]) / long, (q[1] - p[1]) / long] as XY
+  }
+  const [ux, uy] = axis(a, b)
+  const proj = (p: XY) => p[0] * ux + p[1] * uy
+  const [a0, a1] = [proj(a), proj(b)].sort((x, y) => x - y)
+  const [b0, b1] = [proj(c), proj(d)].sort((x, y) => x - y)
+  return Math.min(a1, b1) - Math.max(a0, b0) > 1.2
 }
 /** How far a point lies outside a closed outline: nothing where it is within. */
 function outside(ring: XY[], [x, y]: XY) {
@@ -698,7 +769,7 @@ function exposed(color: string, light: number) {
  * its south side a quarter more. `slopes` was fitted until some sixty roofs seen from above came out so. It is light
  * and not the roof's color.
  */
-const slopes = { all: 0.42, south: 0.55, west: 0.15 }
+const slopes = { all: 0.42, south: 0.78, west: 0.15 }
 const facing = (f: Plane) => {
   const [[x, , z], [x1, , z1]] = [world(0, 0), world(-f.b, -f.c)]
   const [east, south] = [(x1 - x) / (f.pitch || 1), (z1 - z) / (f.pitch || 1)]
@@ -790,7 +861,8 @@ export function dress(b: SceneBuilding): Tones {
   const own = b.look,
     rest = likely(b)
   if (!own) return clear(b, rest)
-  const [roof, roof2] = [own.roof, own.roof2].map((color) => color && sunlit(color))
+  const shared = sharedRoof(b)
+  const [roof, roof2] = [shared?.roof ?? own.roof, shared?.roof2 ?? own.roof2].map((color) => color && sunlit(color))
   // A roof read as pitched that turns out to have no slope is one thing, and has that one colour.
   const pitched = crownOf(b)?.faces.some((f) => f.pitch >= pitchedFrom) ?? (b.roof.type === 'hip' || b.roof.type === 'gable')
   return clear(b, {
@@ -800,6 +872,15 @@ export function dress(b: SceneBuilding): Tones {
     deck: roof2 ?? (pitched ? rest.deck : (roof ?? rest.deck)),
     rim: own.trim ?? rest.rim,
   })
+}
+/** One roof scheme for an attached row of one year and one kind, taken from the first unit that has a measured colour. */
+function sharedRoof(b: SceneBuilding) {
+  const mates = rowsOf().get(b.look?.group ?? '')
+  if (!mates || mates.length < 2) return
+  const years = new Set(mates.map((one) => one.look?.built))
+  if (years.size !== 1) return
+  const lead = mates.find((one) => one.look?.roof && !one.look.guess?.includes('roof')) ?? mates[0]
+  return lead.look
 }
 /** The least a wall no one has seen differs from the roof over it: a step the eye takes in at once, as a distance in OKLab. */
 export const apart = 0.08

@@ -423,14 +423,19 @@ export function enclosure(faces: Plane[], outlines: XY[][], least: number): read
       if (close && from < 0) from = k
       if (close || from < 0) continue
       const [p, q] = [at(from), at(k)]
-      // The wall stands a hand's breadth inside the edge, so a jagged lidar rim does not leave a chord outside the roof.
-      const long_ = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1
-      const [ix, iy] = [(-(q[1] - p[1]) / long_) * within, ((q[0] - p[0]) / long_) * within]
-      out.push({ a: [p[0] + ix, p[1] + iy], b: [q[0] + ix, q[1] + iy], za: p[2], zb: q[2], face })
+      out.push({ a: [p[0], p[1]], b: [q[0], q[1]], za: p[2], zb: q[2], face })
       from = -1
     }
   }
-  const runs = tuckedIn(faces, closed(faces, out))
+  const runs = whole(tuckedIn(faces, closed(faces, out)), faces)
+    .filter((run) => Math.hypot(run.b[0] - run.a[0], run.b[1] - run.a[1]) >= 0.08)
+    .map((run) => {
+      const cap = (p: XY, z: number) => {
+        const f = above(faces, ...p)
+        return f ? Math.min(z, heightAt(f, ...p)) : z
+      }
+      return { ...run, za: cap(run.a, run.za), zb: cap(run.b, run.zb) }
+    })
   enclosed.set(faces, { outlines, least, runs })
   return runs
 }
@@ -448,6 +453,13 @@ function tuckedIn(faces: Plane[], runs: Run[]): Run[] {
   return runs.flatMap((run) => {
     const long = Math.hypot(run.b[0] - run.a[0], run.b[1] - run.a[1])
     const n = Math.max(1, Math.round(long / 0.3))
+    let stray = false
+    for (let i = 0; i < n && !stray; i++) {
+      const k = (i + 0.5) / n
+      const p: XY = [run.a[0] + (run.b[0] - run.a[0]) * k, run.a[1] + (run.b[1] - run.a[1]) * k]
+      if (!above(faces, ...p) && nearest(faces, ...p).far > 0.08) stray = true
+    }
+    if (!stray) return [run]
     const pts = Array.from({ length: n + 1 }, (_, k) => under([run.a[0] + ((run.b[0] - run.a[0]) * k) / n, run.a[1] + ((run.b[1] - run.a[1]) * k) / n]))
     const out: Run[] = []
     const emit = (a: XY, b: XY, depth: number) => {
@@ -460,7 +472,10 @@ function tuckedIn(faces: Plane[], runs: Run[]): Run[] {
         return
       }
       const face = above(faces, ...mid) ?? nearest(faces, ...mid).face ?? run.face
-      const z = (p: XY) => (face ? Math.max(face.low, Math.min(face.high, heightAt(face, ...p))) : run.za)
+      const z = (p: XY) => {
+        const over_ = above(faces, ...p) ?? face
+        return over_ ? Math.max(over_.low, Math.min(over_.high, heightAt(over_, ...p))) : run.za
+      }
       out.push({ a, b, za: z(a), zb: z(b), face, patch: run.patch })
     }
     for (let k = 1; k <= n; k++) emit(pts[k - 1], pts[k], 0)
@@ -491,6 +506,7 @@ function closed(faces: Plane[], runs: Run[]): Run[] {
     const under = (at: XY) => (face ? Math.max(face.low, Math.min(face.high, heightAt(face, ...at))) : z)
     const a = !above(faces, ...e.at) && nearest(faces, ...e.at).far > 0.08 ? nearest(faces, ...e.at).at : e.at
     const b = !above(faces, ...o.at) && nearest(faces, ...o.at).far > 0.08 ? nearest(faces, ...o.at).at : o.at
+    if (Math.hypot(b[0] - a[0], b[1] - a[1]) < 0.08) continue
     runs.push({ a, b, za: under(a), zb: under(b), face, patch: true })
   }
   return runs
@@ -533,6 +549,7 @@ export function raise(t: Tools, { faces }: { faces: Plane[] }, outlines: XY[][],
   }
   for (const run of whole(enclosure(faces, outlines, least), faces)) {
     // The wall is a rectangle up to the lower end of the roof over it, and the gable above that is its own face.
+    if (Math.hypot(run.b[0] - run.a[0], run.b[1] - run.a[1]) < 0.04) continue
     const tuck = run.face ? tucked : 0
     const cap = (p: XY, z: number) => {
       const f = above(faces, ...p)
