@@ -1248,9 +1248,10 @@ const lido = {
   deck: '#eae1d0',
   tile: '#b8937d',
   beam: '#6d5140',
-  water: '#a0cbd3',
-  shoal: '#cddce0',
-  deep: '#5b8796',
+  // Midway between the County's photograph, where the water is pale, and the federal one a month later, where it is turquoise.
+  water: '#84cbd3',
+  shoal: '#b4d8de',
+  deep: '#468a9a',
   edge: '#4d7787',
   line: '#3d7d8c',
   rim: '#e6d3bf',
