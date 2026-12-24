@@ -9,7 +9,7 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { strict as assert } from 'node:assert'
 import { leaning } from './leaning.mjs'
-import { straightened } from './straighten.mjs'
+import { filed, straightened } from './straighten.mjs'
 
 const folder = process.env.SCENE_ROOT ?? 'data/scene/'
 const out = process.env.SCENE_OUT ?? 'src/content/scene.generated.json'
@@ -84,8 +84,12 @@ function shapeOf(id, ring) {
   if (!f.length) return
   // An edge that is straight on the house is drawn straight. Terraced homes keep theirs, where they meet.
   const kept = byHand?.buildings?.[id]?.group ?? looks?.buildings?.[id]?.group
-  // So do the planes drawn by hand and those that meet them.
-  const straight = kept || hand?.faces ? f : straightened(f, ring.map((p) => place(lonLat(p, id))))
+  // So do the planes drawn by hand and, where they stand in the place of measured ones, those that meet them. A roof
+  // that was corrected keeps every plane the correction was made against, so it is left as measured where one would go.
+  const added = hand?.faces ? drawn.filter((face) => hand.faces.includes(face)).length : 0
+  const own = f.slice(f.length - added)
+  const tidy = kept || hand?.instead ? [] : filed(straightened(f.slice(0, f.length - added), ring.map((p) => place(lonLat(p, id)))))
+  const straight = tidy.length && (!hand?.faces || tidy.length + added === f.length) ? [...tidy, ...own] : f
   const u = (roof.units ?? []).map((one) => {
     assert.ok(kinds.includes(one.kind), `${id}: unknown thing on the roof ${one.kind}`)
     return [...place(lonLat(one.at, id)), cm(one.long), cm(one.wide), Math.round(one.turn), cm(one.base), cm(one.top), kinds.indexOf(one.kind)]
@@ -94,7 +98,7 @@ function shapeOf(id, ring) {
   const lean = kept || hand?.walls ? undefined : leaning(straight.map(([r]) => Array.from({ length: r.length / 3 }, (_, i) => [r[i * 3], r[i * 3 + 1]])), ring.slice(0, -1).map((p) => place(lonLat(p, id))), cm(Math.max(...roof.faces.flatMap((face) => face.h))))
   // The planes with a colour of their own: those drawn with one, and the highest of the others over each place named.
   const dyed = {}
-  if (hand?.faces) for (const [n, face] of drawn.entries()) if (face.color) dyed[n] = [face.color, ...(face.cover ? [face.cover] : [])]
+  for (const [n, face] of drawn.slice(f.length - added).entries()) if (face.color) dyed[straight.length - added + n] = [face.color, ...(face.cover ? [face.cover] : [])]
   for (const { at, color, cover } of hand?.tones ?? []) {
     const [x, z] = place(lonLat(at, id))
     const over = straight.flatMap(([r], n) => (holdsPlace(Array.from({ length: r.length / 3 }, (_, i) => [r[i * 3], r[i * 3 + 1]]), [x, z]) ? [[Math.max(...r.filter((_, i) => i % 3 === 2)), n]] : []))

@@ -57,8 +57,9 @@ flat roof, `screen` for the screen over a pool or the bars of a pergola, which i
 share of the roof's returns that lie within 0.15 m of one.
 
 When the map is made `scripts/compile-scene.mjs` draws an eave straight that the lidar read as a run of small steps
-(`scripts/straighten.mjs`), and moves the outline under a roof it lies to one side of (`scripts/leaning.mjs`): the City
-traced its outlines on a photograph in which tall houses lean. Both leave the record as it is.
+(`scripts/straighten.mjs`), files off thin teeth along an edge that no other plane shares, and moves the outline under a roof
+it lies to one side of (`scripts/leaning.mjs`): the City traced its outlines on a photograph in which tall houses lean. All
+leave the record as it is.
 
 ### roofs-by-hand-2026.json
 
@@ -68,6 +69,8 @@ id or a list, all in the file's `sources`), `date`, `confidence` and `why`: what
 - `instead`: places as `[lon, lat]`. The measured planes under them are left out. A place under which there is none stops the build.
 - `faces`: planes to add, in the form of `roofs-2026.json` and on its heights. One can have a `color` and a `cover` (a `roofMaterial`)
   of its own, and the `kind` `pergola`: four corners and a `color`, drawn as bars on posts, the upper ones along its first side.
+  Where a record has both `instead` and `faces`, the planes it keeps are drawn as they were measured, so that the new ones meet them.
+  Otherwise their eaves are drawn straight like those of any roof.
 - `units`: what stands on the roof, in place of the whole measured list. `dome` is a white plastic skylight.
 - `tones`: `{"at", "color", "cover"}` for the highest plane over a place that keeps its measured shape.
 - `walls`: rings the walls stand on, where the outline does not lie under the roof. The first is the outer one.

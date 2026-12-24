@@ -200,3 +200,41 @@ function within(faces, outline, band) {
   const left = done.filter(([ring], n) => Math.abs(area(ring)) >= Math.min(2500, Math.abs(area(rings[n])) * 0.5))
   return left.length ? left : undefined
 }
+
+/** A corner sharper than this, in radians, that takes in no more ground than this, in square centimetres, is a burr. */
+const sharp = 0.9
+const small = 15000
+/**
+ * The same faces without their burrs: thin teeth and notches along an edge, where a branch or a cable lay in the
+ * returns. Drawn, each is a white spike beside the roof with a wall down from it. A corner that another face shares is
+ * the shape of the roof and stays.
+ */
+export function filed(faces) {
+  const rings = faces.map((f) => f[0])
+  const near = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]) < 16
+  const corners = (ring) => Array.from({ length: ring.length / 3 }, (_, i) => ring.slice(i * 3, i * 3 + 3))
+  return faces.map((face, n) => {
+    let ring = corners(face[0])
+    const whole = Math.abs(area(face[0]))
+    const others = rings.filter((_, k) => k !== n)
+    const shared = (p) => others.some((ring) => corners(ring).some((q) => near(p, q)))
+    for (let done = false; !done && ring.length > 4; ) {
+      done = true
+      for (let i = 0; i < ring.length; i++) {
+        const [a, b, c] = [ring[(i + ring.length - 1) % ring.length], ring[i], ring[(i + 1) % ring.length]]
+        const [u, v] = [[a[0] - b[0], a[1] - b[1]], [c[0] - b[0], c[1] - b[1]]]
+        const turn = u[0] * v[1] - u[1] * v[0]
+        if (Math.abs(Math.atan2(turn, u[0] * v[0] + u[1] * v[1])) > sharp || Math.abs(turn) / 2 > small || Math.abs(turn) / 2 > whole * 0.1) continue
+        // A notch is filled only where nothing else stands in it.
+        const mid = [(a[0] + b[0] + c[0]) / 3, (a[1] + b[1] + c[1]) / 3]
+        if (shared(b) || others.some((ring) => holds(ring, ...mid))) continue
+        const left = ring.filter((_, k) => k !== i)
+        if (crosses(left.flat())) continue
+        ring = left
+        done = false
+        break
+      }
+    }
+    return ring.length * 3 === face[0].length ? face : [ring.flat(), ...face.slice(1)]
+  })
+}

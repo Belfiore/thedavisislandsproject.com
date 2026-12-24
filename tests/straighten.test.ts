@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 // @ts-expect-error: a plain ES module without types
-import { straightened } from '../scripts/straighten.mjs'
+import { filed, straightened } from '../scripts/straighten.mjs'
 import { islandBuildings } from '../src/content/island'
 
 type Ring = number[]
@@ -30,6 +30,22 @@ test('a stepped eave is drawn as the one line it is, and the ridge stays where i
 test('a real corner is kept: a wing that stands out by two metres is no step', () => {
   const wing: Ring = [0, 0, 300, 500, 0, 300, 500, 200, 300, 1200, 200, 300, 1200, 900, 300, 0, 900, 300]
   assert.deepEqual(straightened([[wing]], [[0, 0], [500, 0], [500, 200], [1200, 200], [1200, 900], [0, 900]]), [[wing]])
+})
+
+test('a thin tooth over an eave is filed off, and a corner that two planes share stays however sharp it is', () => {
+  // A branch lay over the eave: a tooth 2 m long and half a metre wide at its foot.
+  const toothed: Ring = [0, 0, 300, 600, 0, 300, 640, -200, 300, 660, 0, 300, 1200, 0, 300, 1200, 400, 420, 0, 400, 420]
+  const [[near], [back]] = filed([[toothed], [far]]) as [Ring[], Ring[]]
+  assert.equal(corners(near), corners(toothed) - 1)
+  assert.ok(near.every((v, i) => i % 3 !== 1 || v >= 0), 'the tooth is gone')
+  assert.deepEqual(back, far)
+  // The end of a hip is as sharp, and the plane beside it has the same corner.
+  const hip: Ring = [0, 0, 300, 600, 0, 300, 640, -200, 300, 660, 0, 300, 1200, 0, 300, 1200, 400, 420]
+  const beside: Ring = [640, -200, 300, 900, -260, 300, 900, -30, 300]
+  assert.deepEqual(filed([[hip], [beside]]), [[hip], [beside]])
+  // A gable's triangle is a whole face and no tooth.
+  const end: Ring = [0, 0, 300, 100, 400, 500, 0, 800, 300]
+  assert.deepEqual(filed([[end]]), [[end]])
 })
 
 test('no roof of the island was folded or lost by it', () => {
