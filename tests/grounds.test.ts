@@ -261,9 +261,10 @@ test('what the streets show wrong by hand is left out and put right, and nothing
   assert.ok(wrong > 15 && wrong < 40, `${wrong} strokes left out`)
   assert.equal(grounds.marks.reduce((n, m) => n + m.p.length / 5, 0), streets.paint.rows.length - wrong + byHand.paint.length)
   for (const row of byHand.cleared) assert.ok(row.why, `${row.id} does not say why`)
-  // A street whose tone was read again has it, and the side street is paler than the boulevard.
+  // A street whose tone was read again has it, and the side street is paler than the boulevard: by 8 or 9 of 255 in the
+  // photograph. (This asked for 10 until December 2026, from a first and coarser reading.)
   const [side, boulevard] = byHand.tones.map((row) => grounds.roads.find((r) => r.o && holds(r.r, ...(flat([row.at!]) as [number, number])))!.c)
-  assert.ok(lightness(side) > lightness(boulevard) + 10, `${side} beside ${boulevard}`)
+  assert.ok(lightness(side) > lightness(boulevard) + 6, `${side} beside ${boulevard}`)
   // A gutter is about half a metre wide and runs along the edge of a street.
   assert.equal(grounds.gutters!.length, byHand.gutters.length)
   const edges = grounds.roads.flatMap(({ r, h = [] }) => [r, ...h])

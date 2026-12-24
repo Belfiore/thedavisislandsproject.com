@@ -484,12 +484,12 @@
   {"id": "ker--1713--15332", "line": [[-82.4597445, 27.9358353], [-82.4597364, 27.9358356]], "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"}
  ],
  "tones": [
-  {"id": "ton--1910--15050", "at": [-82.4599404, 27.9355808], "color": "#b9b19c", "why": "a side street of paler, older asphalt than the boulevard beside it", "source": "county-aerial-2023", "date": "2022-12", "confidence": "measured"},
-  {"id": "ton--1510--15186", "at": [-82.459534, 27.9357035], "color": "#ada693", "why": "the boulevard, darker than the side street", "source": "county-aerial-2023", "date": "2022-12", "confidence": "measured"},
-  {"id": "ton--1850--15900", "at": [-82.4598795, 27.9363478], "color": "#ada693", "why": "the boulevard, one stretch with the piece in front of the Villa", "source": "county-aerial-2023", "date": "2022-12", "confidence": "measured"},
-  {"id": "ton-100--13600", "at": [-82.4578984, 27.9342724], "color": "#ada693", "why": "the boulevard, one stretch with the piece in front of the Villa", "source": "county-aerial-2023", "date": "2022-12", "confidence": "measured"},
-  {"id": "ton--1845--15500", "at": [-82.4598744, 27.9359869], "color": "#b9b19c", "why": "the side street across the boulevard", "source": "county-aerial-2023", "date": "2022-12", "confidence": "measured"},
-  {"id": "ton--2110--13300", "at": [-82.4601436, 27.9340016], "color": "#b6ae9a", "why": "the side street farther south", "source": "county-aerial-2023", "date": "2022-12", "confidence": "measured"}
+  {"id": "ton--1910--15050", "at": [-82.4599404, 27.9355808], "color": "#b8b09d", "why": "a side street of paler, older asphalt than the boulevard beside it", "source": "county-aerial-2023", "date": "2022-12", "confidence": "measured"},
+  {"id": "ton--1510--15186", "at": [-82.459534, 27.9357035], "color": "#afa795", "why": "the boulevard, darker than the side street", "source": "county-aerial-2023", "date": "2022-12", "confidence": "measured"},
+  {"id": "ton--1850--15900", "at": [-82.4598795, 27.9363478], "color": "#afa795", "why": "the boulevard, one stretch with the piece in front of the Villa", "source": "county-aerial-2023", "date": "2022-12", "confidence": "measured"},
+  {"id": "ton-100--13600", "at": [-82.4578984, 27.9342724], "color": "#afa795", "why": "the boulevard, one stretch with the piece in front of the Villa", "source": "county-aerial-2023", "date": "2022-12", "confidence": "measured"},
+  {"id": "ton--1845--15500", "at": [-82.4598744, 27.9359869], "color": "#b8b09d", "why": "the side street across the boulevard", "source": "county-aerial-2023", "date": "2022-12", "confidence": "measured"},
+  {"id": "ton--2110--13300", "at": [-82.4601436, 27.9340016], "color": "#b4ac99", "why": "the side street farther south", "source": "county-aerial-2023", "date": "2022-12", "confidence": "measured"}
  ],
  "paint": [
   {"id": "pai--1260--14936", "line": [[-82.4592918, 27.9354797], [-82.4592691, 27.9354761]], "width": 0.45, "color": "white", "source": "county-aerial-2023", "date": "2022-12", "confidence": "measured"},
