@@ -8,7 +8,7 @@ import type { Barrier, Bed, Flat, Grounds, Paved, Pool, Use } from '../content/g
 import { chance, framed, type Frame, type Plant } from './flora'
 import { paintOf, standCar } from './cars'
 import { patched, thinned } from './patches'
-import { shared, sheer, surfaced } from './surface'
+import { shadowed, shared, sheer, surfaced } from './surface'
 import { stuffs, type Finish } from './street/parts'
 
 type XY = [number, number]
@@ -1185,6 +1185,7 @@ export function lawned(terrain: T.Mesh, lawns: NonNullable<Grounds['lawns']>) {
   const frame = { value: new T.Vector4(lawns.west, lawns.north, 1 / (lawns.size * lawns.across), 1 / (lawns.size * lawns.down)) }
   const material = terrain.material as T.MeshLambertMaterial
   material.onBeforeCompile = (shader) => {
+    shadowed(shader)
     Object.assign(shader.uniforms, { lawnTones: tones, lawnFrame: frame, lawnToday: shared.atlasToday })
     shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vLawn;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvLawn = position;')
     shader.fragmentShader = shader.fragmentShader

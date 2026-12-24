@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { courseRun, grainBytes, groundLevel, loose, paneOf, strength, worn } from '../src/atlas/surface'
+import { shadowed, courseRun, grainBytes, groundLevel, loose, paneOf, shared, strength, worn } from '../src/atlas/surface'
 import { cut, difference } from '../src/atlas/tone'
 import { linear, scaled, type RGB } from '../src/atlas/sky'
 import { survey } from '../src/content/streetscape'
@@ -146,4 +146,16 @@ test('surfaces: the grain is a define that a slow machine switches off, glass is
     const source = readFileSync(new URL('../src/atlas/' + file, import.meta.url), 'utf8')
     assert.ok(!/\.mesh\([^)]/.test(source) && !source.includes('surfaced'), `${file} draws its land as it always did`)
   }
+})
+
+test('a pixel looks at the shadow map as often as the scene says: five times, once on a slow machine, never at night', () => {
+  const shader = { uniforms: {} as Record<string, unknown>, vertexShader: '', fragmentShader: 'before\n#include <shadowmap_pars_fragment>\nafter' }
+  shadowed(shader as unknown as Parameters<typeof shadowed>[0])
+  assert.equal(shader.uniforms.atlasShade, shared.atlasShade)
+  const text = shader.fragmentShader
+  // The renderer's own text is what is changed: should an update of it read otherwise, this says so.
+  assert.match(text, /uniform int atlasShade;/)
+  assert.match(text, /if \( frustumTest && atlasShade == 1 \) shadow = texture\( shadowMap, shadowCoord\.xyz \);\s*else if \( frustumTest && atlasShade > 1 \) \{\s*vec2 texelSize/)
+  assert.doesNotMatch(text, /if \( frustumTest \)/)
+  assert.equal(shared.atlasShade.value, 5)
 })
