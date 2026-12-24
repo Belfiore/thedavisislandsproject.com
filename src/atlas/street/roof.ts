@@ -323,7 +323,7 @@ export const pitchedFrom = 0.12
 export const lowStep = 0.45
 
 /** How far outside the roof a wall of the outline may stand before the roof is believed and not the outline. */
-const astray = 0.6
+const astray = 1.15
 const alongside = (rings: XY[][], x: number, y: number) => {
   let far = Infinity,
     hit = false
@@ -341,25 +341,22 @@ const alongside = (rings: XY[][], x: number, y: number) => {
 }
 /** A piece of wall that stands a little outside the roof, brought in under its edge. */
 function sheltered(faces: Plane[], run: Run): Run[] {
-  const n = Math.max(1, Math.round(Math.hypot(run.b[0] - run.a[0], run.b[1] - run.a[1]) / 0.8))
+  const n = Math.max(1, Math.round(Math.hypot(run.b[0] - run.a[0], run.b[1] - run.a[1]) / 0.4))
   const under = Array.from({ length: n + 1 }, (_, k) => {
     const [x, y] = [run.a[0] + ((run.b[0] - run.a[0]) * k) / n, run.a[1] + ((run.b[1] - run.a[1]) * k) / n]
     const near = nearest(faces, x, y)
     const face = above(faces, x, y)
-    // Where the wall beside it crosses the edge the two still meet.
-    const at: XY = face || near.far < 0.05 || near.far > astray * 1.6 ? [x, y] : near.at
+    // Where the wall beside it crosses the edge the two still meet. A sample farther out than the
+    // outline as a whole is still brought in: leaving it would let the wall poke past the eave.
+    const at: XY = face || near.far < 0.05 ? [x, y] : near.at
     const own = face ?? near.face!
     return { at, own, z: Math.max(own.low, Math.min(own.high, heightAt(own, ...at))) }
   })
   const out: Run[] = []
-  for (let k = 1, from = 0; k <= n; k++) {
-    // As one piece for as long as the places between lie on its line.
-    const [p, q] = [under[from], under[k + 1] ?? under[k]]
-    const long = Math.hypot(q.at[0] - p.at[0], q.at[1] - p.at[1]) || 1
-    if (k < n && q.own === p.own && under.slice(from + 1, k + 1).every(({ at }) => Math.abs((at[0] - p.at[0]) * (q.at[1] - p.at[1]) - (at[1] - p.at[1]) * (q.at[0] - p.at[0])) / long < 0.05)) continue
-    const end = under[k]
+  // Each pulled sample is joined only to the next: a longer chord can cut a concave eave and stand outside the roof.
+  for (let k = 1; k <= n; k++) {
+    const [p, end] = [under[k - 1], under[k]]
     if (Math.hypot(end.at[0] - p.at[0], end.at[1] - p.at[1]) > 0.02) out.push({ a: p.at, b: end.at, za: p.own === end.own ? p.z : Math.max(end.own.low, Math.min(end.own.high, heightAt(end.own, ...p.at))), zb: end.z, face: end.own })
-    from = k
   }
   return out
 }
@@ -379,10 +376,37 @@ export function enclosure(faces: Plane[], outlines: XY[][], least: number): read
   for (const ring of outlines)
     for (let i = 0; i < ring.length; i++)
       for (const run of profile(faces, ring[i], ring[(i + 1) % ring.length], least)) {
-        const [x, y] = [(run.a[0] + run.b[0]) / 2, (run.a[1] + run.b[1]) / 2]
-        if (!faces.length || above(faces, x, y)) out.push(run)
-        else if (nearest(faces, x, y).far <= astray) out.push(...sheltered(faces, run))
-        else left.push([run.a, run.b])
+        if (!faces.length) {
+          out.push(run)
+          continue
+        }
+        // A wall whose middle lies under the roof can still poke past the eave at its ends. Each
+        // stretch is judged on its own, so a straight eave keeps a straight wall behind it.
+        const long = Math.hypot(run.b[0] - run.a[0], run.b[1] - run.a[1])
+        const n = Math.max(1, Math.round(long / 0.4))
+        const kind = (k: number) => {
+          const t = (k + 0.5) / n
+          const x = run.a[0] + (run.b[0] - run.a[0]) * t,
+            y = run.a[1] + (run.b[1] - run.a[1]) * t
+          if (above(faces, x, y)) return 'under' as const
+          return nearest(faces, x, y).far <= astray ? ('near' as const) : ('far' as const)
+        }
+        let from = 0
+        for (let k = 1; k <= n; k++) {
+          if (k < n && kind(k) === kind(from)) continue
+          const piece: Run = {
+            a: [run.a[0] + ((run.b[0] - run.a[0]) * from) / n, run.a[1] + ((run.b[1] - run.a[1]) * from) / n],
+            b: [run.a[0] + ((run.b[0] - run.a[0]) * k) / n, run.a[1] + ((run.b[1] - run.a[1]) * k) / n],
+            za: run.za + ((run.zb - run.za) * from) / n,
+            zb: run.za + ((run.zb - run.za) * k) / n,
+            face: run.face,
+          }
+          const of = kind(from)
+          if (of === 'under') out.push(piece)
+          else if (of === 'near') out.push(...sheltered(faces, piece))
+          else left.push([piece.a, piece.b])
+          from = k
+        }
       }
   for (const { a, b, low, face } of edges(faces)) {
     if (low) continue
@@ -395,17 +419,53 @@ export function enclosure(faces: Plane[], outlines: XY[][], least: number): read
       const [x, y] = at(k + 0.5)
       const { hit, far } = k < n ? alongside(outlines, x, y) : { hit: false, far: 0 }
       // Close to the outline it still closes the corner beside a wall that was left out.
-      const within = hit && (far > astray || (far > 0.05 && left.length > 0 && alongside(left, x, y).far < 1.5))
-      if (within && from < 0) from = k
-      if (within || from < 0) continue
+      const close = hit && (far > astray || (far > 0.05 && left.length > 0 && alongside(left, x, y).far < 1.5))
+      if (close && from < 0) from = k
+      if (close || from < 0) continue
       const [p, q] = [at(from), at(k)]
-      out.push({ a: [p[0], p[1]], b: [q[0], q[1]], za: p[2], zb: q[2], face })
+      // The wall stands a hand's breadth inside the edge, so a jagged lidar rim does not leave a chord outside the roof.
+      const long_ = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1
+      const [ix, iy] = [(-(q[1] - p[1]) / long_) * within, ((q[0] - p[0]) / long_) * within]
+      out.push({ a: [p[0] + ix, p[1] + iy], b: [q[0] + ix, q[1] + iy], za: p[2], zb: q[2], face })
       from = -1
     }
   }
-  const runs = closed(faces, out)
+  const runs = tuckedIn(faces, closed(faces, out))
   enclosed.set(faces, { outlines, least, runs })
   return runs
+}
+/** Any wall that still stands outside the roof is brought in under its edge. */
+function tuckedIn(faces: Plane[], runs: Run[]): Run[] {
+  const under = (p: XY): XY => {
+    if (above(faces, ...p) || nearest(faces, ...p).far <= 0.05) return p
+    let at = nearest(faces, ...p).at
+    for (let i = 0; i < 4 && !above(faces, ...at); i++) {
+      const near = nearest(faces, ...at)
+      at = [at[0] + (near.at[0] - at[0]) * 1.4, at[1] + (near.at[1] - at[1]) * 1.4]
+    }
+    return above(faces, ...at) ? at : nearest(faces, ...p).at
+  }
+  return runs.flatMap((run) => {
+    const long = Math.hypot(run.b[0] - run.a[0], run.b[1] - run.a[1])
+    const n = Math.max(1, Math.round(long / 0.3))
+    const pts = Array.from({ length: n + 1 }, (_, k) => under([run.a[0] + ((run.b[0] - run.a[0]) * k) / n, run.a[1] + ((run.b[1] - run.a[1]) * k) / n]))
+    const out: Run[] = []
+    const emit = (a: XY, b: XY, depth: number) => {
+      if (Math.hypot(b[0] - a[0], b[1] - a[1]) < 0.02) return
+      const mid: XY = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]
+      if (depth < 5 && !above(faces, ...mid) && nearest(faces, ...mid).far > 0.08) {
+        const m = under(mid)
+        emit(a, m, depth + 1)
+        emit(m, b, depth + 1)
+        return
+      }
+      const face = above(faces, ...mid) ?? nearest(faces, ...mid).face ?? run.face
+      const z = (p: XY) => (face ? Math.max(face.low, Math.min(face.high, heightAt(face, ...p))) : run.za)
+      out.push({ a, b, za: z(a), zb: z(b), face, patch: run.patch })
+    }
+    for (let k = 1; k <= n; k++) emit(pts[k - 1], pts[k], 0)
+    return out
+  })
 }
 /** The widest opening between two ends of the walls that is closed, in metres: anything wider may be a way in. */
 const slit = 2.5
@@ -425,23 +485,28 @@ function closed(faces: Plane[], runs: Run[]): Run[] {
   for (const { e, o } of pairs) {
     if (met.has(e) || met.has(o)) continue
     met.add(e).add(o)
-    const face = above(faces, (e.at[0] + o.at[0]) / 2, (e.at[1] + o.at[1]) / 2)
+    const mid: XY = [(e.at[0] + o.at[0]) / 2, (e.at[1] + o.at[1]) / 2]
+    const face = above(faces, ...mid) ?? (nearest(faces, ...mid).far <= astray ? nearest(faces, ...mid).face : undefined)
     const z = Math.min(e.z, o.z)
     const under = (at: XY) => (face ? Math.max(face.low, Math.min(face.high, heightAt(face, ...at))) : z)
-    runs.push({ a: e.at, b: o.at, za: under(e.at), zb: under(o.at), face, patch: true })
+    const a = !above(faces, ...e.at) && nearest(faces, ...e.at).far > 0.08 ? nearest(faces, ...e.at).at : e.at
+    const b = !above(faces, ...o.at) && nearest(faces, ...o.at).far > 0.08 ? nearest(faces, ...o.at).at : o.at
+    runs.push({ a, b, za: under(a), zb: under(b), face, patch: true })
   }
   return runs
 }
 
 /** The pieces of a wall that make one flat face with one straight top, joined: one wall costs less to draw than its pieces. */
-function whole(runs: readonly Run[]): Run[] {
+function whole(runs: readonly Run[], faces?: Plane[]): Run[] {
   const out: Run[] = []
   for (const run of runs) {
     const last = out[out.length - 1]
     if (last && !last.face === !run.face && Math.hypot(last.b[0] - run.a[0], last.b[1] - run.a[1]) < 0.01 && Math.abs(last.zb - run.za) < 0.02) {
       const [ux, uy, vx, vy] = [last.b[0] - last.a[0], last.b[1] - last.a[1], run.b[0] - run.a[0], run.b[1] - run.a[1]]
       const [u, v] = [Math.hypot(ux, uy) || 1, Math.hypot(vx, vy) || 1]
-      if (Math.abs(ux * vy - uy * vx) / Math.max(u, v) < 0.02 && ux * vx + uy * vy > 0 && Math.abs((last.zb - last.za) / u - (run.zb - run.za) / v) * Math.min(u, v) < 0.02) {
+      const mid: XY = [(last.a[0] + run.b[0]) / 2, (last.a[1] + run.b[1]) / 2]
+      const held = !faces || !!above(faces, ...mid) || nearest(faces, ...mid).far <= 0.08
+      if (held && Math.abs(ux * vy - uy * vx) / Math.max(u, v) < 0.02 && ux * vx + uy * vy > 0 && Math.abs((last.zb - last.za) / u - (run.zb - run.za) / v) * Math.min(u, v) < 0.02) {
         out[out.length - 1] = { ...last, b: run.b, zb: run.zb, patch: last.patch && run.patch }
         continue
       }
@@ -466,10 +531,14 @@ export function raise(t: Tools, { faces }: { faces: Plane[] }, outlines: XY[][],
     const color = f.sloped ? paint.slope : ((f.ringed && paint.crown) || paint.deck)
     return paint.tone?.(f, color) ?? color
   }
-  for (const run of whole(enclosure(faces, outlines, least))) {
+  for (const run of whole(enclosure(faces, outlines, least), faces)) {
     // The wall is a rectangle up to the lower end of the roof over it, and the gable above that is its own face.
     const tuck = run.face ? tucked : 0
-    const [za, zb] = [floor + Math.max(run.za - tuck, 0.4), floor + Math.max(run.zb - tuck, 0.4)],
+    const cap = (p: XY, z: number) => {
+      const f = above(faces, ...p)
+      return f ? Math.min(z, heightAt(f, ...p)) : z
+    }
+    const [za, zb] = [floor + Math.max(cap(run.a, run.za) - tuck, 0.4), floor + Math.max(cap(run.b, run.zb) - tuck, 0.4)],
       low = Math.min(za, zb)
     const from = t.part.faces.length
     t.quad(paint.wall, [...run.a, foot], [...run.b, foot], [...run.b, low], [...run.a, low])
