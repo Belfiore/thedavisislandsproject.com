@@ -257,10 +257,12 @@ void main() {
     // Each size of wave runs its own way across the map, and is let go of before its repeat can be seen as a grid.
     float pixel = max(length(dFdx(p)), length(dFdy(p)));
     vec3 none = vec3(0.0, 0.0, 0.42);
-    a = mix(wave(mat2(0.921, 0.39, -0.39, 0.921) * p, 23.0, vec2(0.048, 0.026)), none, smoothstep(0.1, 0.42, pixel));
-    b = mix(wave(mat2(0.454, -0.891, 0.891, 0.454) * p, 67.0, vec2(-0.02, 0.032)), none, smoothstep(0.35, 1.3, pixel));
     c = mix(wave(mat2(0.695, 0.719, -0.719, 0.695) * p, 211.0, vec2(0.009, -0.011)), none, smoothstep(1.1, 4.0, pixel));
     d = wave(mat2(0.988, -0.156, 0.156, 0.988) * p + 37.0, 1130.0, vec2(0.0012, 0.0009));
+    // The small waves run over ground that is gently bent, so that their repeats never stand in line.
+    vec2 q = p + vec2(sin(p.y * 0.031 + 0.7) * 11.0 + sin(p.y * 0.0117 + p.x * 0.007) * 23.0, sin(p.x * 0.027 + 2.1) * 12.0 + sin(p.x * 0.0131 - p.y * 0.006) * 19.0);
+    a = mix(wave(mat2(0.921, 0.39, -0.39, 0.921) * q, 23.0, vec2(0.048, 0.026)), none, smoothstep(0.1, 0.42, pixel));
+    b = mix(wave(mat2(0.454, -0.891, 0.891, 0.454) * q, 67.0, vec2(-0.02, 0.032)), none, smoothstep(0.35, 1.3, pixel));
     speck = 0.45 * (1.0 - smoothstep(0.08, 0.3, pixel));
   } else {
     a = wave(p, 19.0, vec2(0.058, 0.032));
