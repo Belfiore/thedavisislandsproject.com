@@ -319,10 +319,10 @@ const administration: Draw = (model, id, tint) => {
     }
     platform([-91.6, 1440.6], [0.75, -0.66], '#7d6a4c', '#a8453a', 1.9)
     platform([-60.6, 1401.2], [0.94, 0.34], '#6d7a52', '#2f69ad', 2.4)
-    // The store beside the drive, 2.7 m high by the lidar.
+    // The store beside the drive, 2.7 m high by the lidar, its roof bright white on the aerial of 2023.
     const store = box(-96, -92.2, 1404.7, 1407.4)
     t.slab('#cfc9bb', store, -0.2, 2.45)
-    t.slab('#8b8880', grown(store, 0.12), 2.45, 2.68)
+    t.slab('#cfc9bb', grown(store, 0.12), 2.45, 2.68, '#f3f1e9')
     doors(new Side(t, [-96, 1407.4], [-96, 1404.7]), 1.35, 0.05, 1.5, 2.05, 0.03, { kind: 'plank', leaf: '#bdb6a6', frame: '#a9a394', leaves: 2 })
   }
   /** The stair up the north wall to the roof and the tower, its cheek sloping with it over a half arch. */
@@ -1019,6 +1019,8 @@ const juniorLeague: Draw = (model, id, tint) => {
       [n0, flat[0], flat[3], n1],
       [n1, flat[3], end, [-half + 0.1, 8.8, 3]],
       [[-10.2, vt, 4.3], end, [-half + 0.1, 1.3, 2.7], [u1, 1.95, 2.8]],
+      // The strip between this wing and the main eave: the shingles run on under it without a gap on the aerial.
+      [[u1, -0.05, 2.82], [-half + 0.15, -0.05, 2.76], [-half + 0.15, 1.35, 2.7], [u1, 1.95, 2.8]],
     ])
     sheet(r, white, flat)
     crest([a, b], [a, c], [a, d], [flat[0], n0], [flat[3], n1], [flat[2], end])

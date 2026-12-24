@@ -69,6 +69,9 @@ export const paints = {
   leaf: '#5f7038',
   steel: '#8f9596',
   cushion: '#b9a68c',
+  rim: '#f7f1e4',
+  line: '#847c6c',
+  edge: '#b9ac97',
 }
 /** The gray of the glass by day, near black behind a room's shade, and a drawn curtain. */
 const panes = { low: '#2a3338', high: '#3b4a51', curtain: '#a3a199' }
@@ -957,14 +960,15 @@ export function drawMirasol(model: Model, id: number, tint: Tint) {
     // In the corner beside it steps wind down to the basement, under a quarter-round frame of curved slats on spokes, open to
     // the sky: both new between the aerials of 2022 and 2023. The lidar of 2025 has the frame at 2 to 2.25 m and, through it,
     // seven steps down to a floor a meter under the paving. The ground of the map cannot be cut, so the steps lie on the
-    // paving as rings, each in deeper shade than the last. The two thin posts are estimated.
+    // paving as rings, each a little darker than the last: by day the sun falls through the slats, and on the aerial the steps are
+    // nearly as pale as the paving round them. The two thin posts are estimated.
     const g = tools('basement steps'),
       n = 8
     const rim = (r: number, k: number, z: number): V => [-22.02 - r * Math.sin((k * Math.PI) / 2 / n), N[2] - 0.02 - r * Math.cos((k * Math.PI) / 2 / n), z]
     const band = (color: string, r0: number, r1: number, z: (r: number) => number) => {
       for (let k = 0; k < n; k++) g.quad(color, rim(r0, k, z(r0)), rim(r1, k, z(r1)), rim(r1, k + 1, z(r1)), rim(r0, k + 1, z(r0)))
     }
-    for (let q = 0; q < 7; q++) band(shaded(p.concrete, -0.14 - 0.09 * q), q < 6 ? 2.6 - 0.22 * q : 0.02, 2.82 - 0.22 * q, () => 0.165)
+    for (let q = 0; q < 7; q++) band(shaded(p.paving, -0.03 - 0.035 * q), q < 6 ? 2.6 - 0.22 * q : 0.02, 2.82 - 0.22 * q, () => 0.165)
     const over = (r: number) => 2.27 - 0.08 * r
     for (let q = 0; q < 9; q++) band(q === 8 ? trim : shaded(trim, -0.05), 0.36 + 0.33 * q, 0.53 + 0.33 * q, over)
     for (const k of [0.12, 2, 4, 6, 7.88]) {
@@ -1050,7 +1054,23 @@ function grounds(tools: Make, trim: string, rail: (g: Tools, line: V[], tall?: n
     t.quad(p.steel, at(0.9, -0.3, 0), at(0.9, 0.3, 0), at(0.92, 0.3, 0.74), at(0.92, -0.3, 0.74))
   }
   for (const [e, n, a] of [[-22.9, 6.1, 90], [-22, 6.1, 90], [-21.1, 6.1, 90], [-19.95, 6.1, 90], [-21.2, 3.1, 8], [-21.2, 1.85, 8], [-21.2, 0.65, 8], [-20, -2.7, 20], [-19.8, -3.6, 20], [-19.6, -4.6, 20], [-35.9, 12.9, 0], [-35.9, 11.6, 0], [-35.9, 10.6, 0]]) lounger(e, n, a)
-  // The ladder of the pool and the rope across it are too fine to see from the map: its rim is not.
+  // The rim of the pool: pale stone half a meter wide round its straight sides, with a dark line of tile outside it, square
+  // where the rounded end toward the basin begins, and that end in a duller stone. The ladder and the rope across the water are
+  // too fine to see from the map.
+  const water: XY[] = [[-29.83, 8.91], [-17.13, 9.12], [-17.2, 15], [-29.64, 14.87]]
+  const notch: [XY, XY] = [[-29.67, 13.69], [-29.76, 10.57]]
+  for (const [color, wide, z] of [[p.line, 0.6, 0.165], [p.rim, 0.47, 0.19]] as const) {
+    const [[w0, s0], [e0, s1], [e1, n1], [w1, n0]] = water
+    const stone = (at: XY[]) => t.slab(color, at, 0, z)
+    stone([[w0 - wide, s0 - wide], [e0 + 0.35, s1 - wide], [e0 + 0.35, s1], [w0 - wide, s0]])
+    stone([[w1 - wide, n0], [e1 + 0.35, n1], [e1 + 0.35, n1 + wide], [w1 - wide, n0 + wide]])
+    const past = wide - 0.47
+    stone([[w1 - wide, notch[0][1] - past], [notch[0][0], notch[0][1] - past], [w1, n0], [w1 - wide, n0]])
+    stone([[w0 - wide, s0], [w0, s0], [notch[1][0], notch[1][1] + past], [w0 - wide, notch[1][1] + past]])
+  }
+  const bow: XY[] = [notch[0], [-30.28, 13.7], [-30.81, 13.3], [-31.08, 12.6], [-30.92, 11.79], [-30.42, 11.06], notch[1]]
+  const wider = bow.map(([e, n]): XY => [-29.7 + (e + 29.7) * 1.2, 12.15 + (n - 12.15) * 1.17])
+  for (let i = 0; i + 1 < bow.length; i++) t.slab(p.edge, [bow[i], wider[i], wider[i + 1], bow[i + 1]], 0, 0.155)
   covered(tools, trim)
 }
 

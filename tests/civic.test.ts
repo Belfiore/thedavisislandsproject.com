@@ -197,6 +197,8 @@ test('the Junior League has one roof over its long part and the south wing, with
   // Roof all the way from the main gable to the wing along the arm, and sky in the notch.
   for (const u of [3, 5, l + 1, (l + r) / 2]) assert.ok(over(u, arm.ridge), `no roof at ${u}`)
   assert.ok(arm.from > league.south.front + 5, 'the notch')
+  // The low wing on the northwest closes against the main eave: no strip of lawn shows between them.
+  for (const v of [0.1, 0.8, 1.5, 2.2]) for (const u of [-6.4, -6.1, -5.9]) assert.ok(over(u, v), `a gap in the roof at ${u}, ${v}`)
 })
 
 test('the Junior League opens in a porch on four posts at both ends of its gable, and has one chimney', () => {

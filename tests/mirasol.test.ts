@@ -122,6 +122,23 @@ test('steps wind down to the basement beside the elevator, under an open frame o
   // The lidar has the frame out to 3.1 m from the corner and from 2 to 2.3 m high, and the steps out to 2.8 m.
   assert.ok(Math.abs(Math.max(...cover.map(reach)) - 3.15) < 0.15 && Math.abs(Math.max(...below.map(reach)) - 2.82) < 0.12)
   assert.ok(cover.every((f) => f.every(([, , z]) => z < 2.35)))
+  // By day the steps are nearly as pale as the paving: on the aerial there is no dark round under the slats.
+  const light = (hex: string) => [1, 3, 5].reduce((n, i) => n + parseInt(hex.slice(i, i + 2), 16), 0) / 3
+  for (const f of part('basement steps')) if (corners(f).every((p) => p[1] - lawn < 0.3)) assert.ok(light(f[0]) > 140, `${f[0]} is a dark step`)
+})
+
+test('the pool has a pale rim with a dark line round it, square where the rounded end begins, and no trunk stands on the walk to the north door', () => {
+  const stones = part('terraces').map((f) => ({ color: f[0], at: corners(f).map((p) => [...back(p[0], p[2]), p[1] - lawn]) })).filter(({ at }) => at.every(([, , z]) => z > 0.12 && z < 0.2))
+  const over = (e: number, n: number) => stones.filter(({ at }) => inside([e, n] as XY, at.map(([a, b]) => [a, b] as XY))).sort((a, b) => b.at[0][2] - a.at[0][2])[0]?.color
+  // The rim lies along the three straight sides and turns the two corners by the basin; the water itself is open.
+  for (const [e, n] of [[-23, 15.2], [-29.95, 14.5], [-30.1, 9.6], [-23, 8.75]]) assert.equal(over(e, n), paints.rim, `no rim at ${e}, ${n}`)
+  for (const [e, n] of [[-23, 15.5], [-30.24, 14.5], [-30.4, 9.6], [-23, 8.47]]) assert.equal(over(e, n), paints.line, `no line at ${e}, ${n}`)
+  assert.equal(over(-23, 12), undefined)
+  assert.equal(over(-31.1, 12.4), paints.edge)
+  // The palm over that walk leans in from the planting beside it.
+  assert.ok(here.grounds.misread.some((row) => row.id === 'tre-1094--10808'))
+  const palm = here.grounds.grown.find((row) => row.id === 'tre-1093--10808') as unknown as { trunk: XY }
+  assert.ok(back(...(local(palm.trunk) as XY))[1] < 15.2)
 })
 
 test('the street front has its rhythm of windows floor by floor, under seven of the loggia', () => {

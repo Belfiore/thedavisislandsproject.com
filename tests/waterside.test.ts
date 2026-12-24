@@ -166,7 +166,10 @@ test('the yacht club has a veranda on both floors, an open undercroft, its terra
 
 test('the pool stands on its deck a storey over the street, with its towers, its gate and its lamps', () => {
   assert.equal(poolToday(Object.values(poolWays).slice(1)), undefined)
-  assert.deepEqual(new Set(pool.map((p) => p.id)), new Set(Object.values(poolWays)))
+  // The two outbuildings of the alley beside it belong to no form of the pool, and so to no name.
+  const alley = pool.filter((p) => p.name.endsWith('two outbuildings'))
+  assert.deepEqual(new Set(pool.filter((p) => !alley.includes(p)).map((p) => p.id)), new Set(Object.values(poolWays)))
+  assert.ok(alley.length === 1 && alley[0].id === 0)
   assert.ok(Object.values(poolWays).every((way) => [...atlas.buildings, ...atlas.areas].some((f) => f.id === way)))
   const at = turned(324, -806.9, -39)
   const every = pool.flatMap((p) => p.faces)
@@ -189,7 +192,7 @@ test('the pool stands on its deck a storey over the street, with its towers, its
   // All of it lies within the rectangle that the five mapped forms span, but for what stands at the foot of the north wall and the two posts beside the path there.
   const forms = Object.values(poolWays).flatMap((way) => ([...atlas.buildings, ...atlas.areas].find((f) => f.id === way)!.p as XY[]).map((p) => { const [x, z] = local(p); return local_([x, lawn, z]) }))
   const span = [0, 1].map((k) => [Math.min(...forms.map((p) => p[k])), Math.max(...forms.map((p) => p[k]))])
-  const off = Math.max(...points(every).map(local_).flatMap((p) => [0, 1].flatMap((k) => [span[k][0] - p[k], p[k] - span[k][1]])))
+  const off = Math.max(...points(pool.filter((p) => !alley.includes(p)).flatMap((p) => p.faces)).map(local_).flatMap((p) => [0, 1].flatMap((k) => [span[k][0] - p[k], p[k] - span[k][1]])))
   assert.ok(off < 4, `${off.toFixed(1)} m beyond the pool`)
 })
 
@@ -332,6 +335,57 @@ test('the boats in the yard stand where the aerial has them: on the land, clear 
     assert.ok(rings.every((ring) => outside(b.at, ring) > 1.5), `boat ${i} in a building`)
     for (const o of clubAshore.slice(i + 1)) assert.ok(Math.hypot(o.at[0] - b.at[0], o.at[1] - b.at[1]) > 2.4, `boat ${i} in another`)
   }
+})
+
+test('the wells of the pool lie in the dark over a floor of brick, with the machines behind the long building and two outbuildings in the alley', () => {
+  const at = turned(324, -806.9, -39)
+  const spot = (u: number, v: number): XY => [at(u, v, 0)[0], at(u, v, 0)[2]]
+  // From the top step, at the far end, to the foot of the stair the treads go from light to dark, as the aerial has them.
+  const stairs = part(pool, 'stairs')
+  const tread = [7.8, 7.4, 6].map((v) => Math.max(...[-1, 1].map((k) => light(shown(stairs, ...spot(20.9, k * v))))))
+  assert.ok(tread[0] > tread[1] && tread[1] > tread[2] && tread[2] < 70, `the treads are all of one tone: ${tread}`)
+  // No lawn shows through the hall: the brick lies over all other ground there, and out to the gate.
+  const brick = here.grounds.paving.filter((p) => 'over' in p && p.over && p.surface === 'brick').map((p) => metres(p.ring))
+  for (const [u, v] of [[20.9, -6], [20.9, 6], [24, 0], [27.5, 0]]) assert.ok(brick.some((ring) => inside(spot(u, v), ring)), `no brick at ${u}, ${v}`)
+  // The two outbuildings: a little over 2.6 m high by the lidar, with flat off-white roofs, clear of the pool.
+  const huts = part(pool, 'two outbuildings')
+  for (const [u, v] of [[-13.4, -21], [-9.1, -20.5]]) {
+    assert.ok(Math.abs(over(huts, ...spot(u, v)) - 2.65) < 0.2, `no roof at ${u}, ${v}`)
+    assert.ok(light(shown(huts, ...spot(u, v))) > 170)
+  }
+  // The yard behind the long building: a tank and two machines inside a white fence, under two meters and a half.
+  const works = part(pool, 'works')
+  assert.ok(up(works) > 1.2 && up(works) < 3 && works.length > 40)
+})
+
+test('the yacht club: glass doors in every bay behind the verandas, strong ribs on the hut by the pool, brown paving round the planted oval', () => {
+  const at = turned(698.6, 1573.4, -26.8)
+  const walls = part(built.get(yachtClub)!, 'walls')
+  // Along the pool side and the side of the lawn a pane of glass reaches down to within a hand of the floor in every bay.
+  const glass = walls.filter((f) => { const h = points([f]).map((p) => p[1] - lawn); return light(f[0]) < 110 && Math.max(...h) - Math.min(...h) > 1.5 })
+  for (const [floor, sides] of [[3.55, 2], [0.15, 1]] as const) {
+    const low = glass.filter((f) => Math.abs(Math.min(...points([f]).map((p) => p[1] - lawn)) - floor - 0.1) < 0.05)
+    assert.ok(low.length >= sides * 6 * 4, `${low.length} leaves of glass on the floor at ${floor}`)
+  }
+  const hut = built.get(yachtPool)!.flatMap((p) => p.faces)
+  const tones = [...new Set(hut.filter((f) => facing(f)[1] > 0.5).map((f) => light(f[0])))]
+  assert.ok(Math.max(...tones) > 175 && Math.max(...tones) - Math.min(...tones) > 25, `the ribs do not show: ${tones}`)
+  const brown = here.grounds.paving.find((p) => p.id === 'pav-6913-15497')!, oval = here.grounds.beds.find((p) => p.id === 'bed-6850-15546')!
+  const round = metres(brown.ring)
+  const hole = metres((brown as unknown as { holes: number[][][] }).holes[0])
+  assert.ok(inside(middle(metres(oval.ring)), hole) && metres(oval.ring).every((p) => Math.min(...hole.map((a, i) => away(p, a, hole[(i + 1) % hole.length]))) < 0.1), 'the bed does not fill the hole in the paving')
+  assert.ok(inside([at(-25, 10, 0)[0], at(-25, 10, 0)[2]], round) && inside([at(-17, 12, 0)[0], at(-17, 12, 0)[2]], round))
+})
+
+test('the office of the marina: strong ridges, four tones, and a tile strip under white rafters beside a walled roof with two fans', () => {
+  const at = turned(407.35, -977.4, 51.5)
+  const spot = (u: number, v: number): XY => [at(u, v, 0)[0], at(u, v, 0)[2]]
+  const all = built.get(marinaHouse)!.flatMap((p) => p.faces)
+  // The strip of tile at the northeast end of the annex falls outward from 2.9 to 2.3 m, as the lidar has it.
+  const strip = part(built.get(marinaHouse)!, 'roof').concat(all)
+  const [upper, lower] = [over(strip, ...spot(7.9, 8.3)), over(strip, ...spot(9.7, 8.3))]
+  assert.ok(upper > lower + 0.2 && upper < 3.1 && lower > 2.2, `${upper.toFixed(2)} and ${lower.toFixed(2)}`)
+  assert.ok(over(all, ...spot(0.2, 6.2)) > 2.9)
 })
 
 test('the grounds: every row has its source, lies ashore, and the palms of the promenade are palms', () => {

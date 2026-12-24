@@ -43,7 +43,7 @@ const levels = { ground: 1.3, upper: 4.75, deck: 8.58, eave: 7.92, high: 9.5 }
 /** How far back things stand: the front wall, where the tile meets the flat, the back wall of each floor, the bays, the courts, the garages. */
 const front = -0.35,
   rear = -15,
-  upperRear = -13.5,
+  upperRear = -13.4,
   bay = -14.9,
   garages = { back: -18.1, front: -24.8, deck: 4.05 }
 
@@ -60,8 +60,14 @@ function behind(): XY[] {
   for (const p of [lines[1], lines[3], lines[5], lines[7]]) out.push([p - 4.1, upperRear], [p - 2.7, bay], [p + 2.7, bay], [p + 4.1, upperRear])
   return [...out, [south, upperRear]]
 }
-/** The height of the tile at the back, which falls on from the flat over the balconies and down over the bays. */
-const skirtAt = (v: number) => levels.deck - 0.06 + (v + 12.65) * 0.62
+/** Where the tile of the roof begins and ends: under the flat at the front, at the eave to the street, and under the flat at the back. The lidar and the aerial photograph agree on them to about two hands. */
+const [inner, brow, tail] = [-0.4, 0.55, -12.9]
+/** The height of the tile at the back, which falls on from the flat, a narrow strip over the balconies and a wide one over the bays. */
+const skirtAt = (v: number) => levels.deck - 0.06 + (v - tail) * 0.62
+/** How far the tile at the back reaches out over the wall under it. */
+const lap = (v: number) => (v === bay ? 0.2 : 0.1)
+/** A tone moved by so much in its red, its green and its blue. */
+const moved = (hex: string, by: V) => '#' + by.map((k, i) => Math.min(255, Math.round(parseInt(hex.slice(1 + i * 2, 3 + i * 2), 16) * k)).toString(16).padStart(2, '0')).join('')
 
 function draw(model: Model, id: number, tint: Tint) {
   const made: Record<string, Finish> = {}
@@ -74,6 +80,9 @@ function draw(model: Model, id: number, tint: Tint) {
     return t
   }
   const { wall: stucco, trim, tile } = tint
+  // The home at the north end was being roofed anew when the aerial photograph was taken, in December 2022: its new tiles lay in
+  // stacks on the white underlay, cleaner and redder than the weathered ones of the seven beside it, by about so much.
+  const fresh = moved(tile, [1.05, 0.98, 0.99])
   const paint = {
     frame: '#f4f0e6',
     sash: '#f3efe5',
@@ -87,12 +96,13 @@ function draw(model: Model, id: number, tint: Tint) {
     soil: '#6e5143',
     grass: '#7c8a55',
     court: '#c6b8a4',
-    metal: '#a9aca9',
+    metal: '#d4d4c9',
+    sheet: '#cdd4d3',
     white: '#ece9e0',
     lip: '#efeadd',
     gate: '#f3efe4',
   }
-  Object.assign(made, { [stucco]: 'stucco', [trim]: 'stucco', [paint.curb]: 'stucco', [tile]: 'barrel-tile', [paint.step]: 'concrete', [paint.floor]: 'concrete', [paint.court]: 'paver', [paint.metal]: 'metal', [paint.sash]: 'metal', [paint.drapes]: 'metal', [paint.white]: 'membrane', [paint.lip]: 'stucco', [paint.grass]: 'grass', [paint.soil]: 'sand' })
+  Object.assign(made, { [stucco]: 'stucco', [trim]: 'stucco', [paint.curb]: 'stucco', [tile]: 'barrel-tile', [fresh]: 'barrel-tile', [paint.step]: 'concrete', [paint.floor]: 'concrete', [paint.court]: 'paver', [paint.metal]: 'metal-seam', [paint.sheet]: 'metal-seam', [paint.sash]: 'metal', [paint.drapes]: 'metal', [paint.white]: 'membrane', [paint.lip]: 'stucco', [paint.grass]: 'grass', [paint.soil]: 'sand' })
   // Each home had its flat roof coated at its own time, and each has the color that was read for it.
   const decks = townhomes.map((one) => sunlit(sceneBuildings.find((b) => b.id === one)?.look?.roof2 ?? '#b8b3ab'))
   for (const color of decks) made[color] = 'membrane'
@@ -220,9 +230,14 @@ function draw(model: Model, id: number, tint: Tint) {
   for (const u of [0.11, south - 0.11]) b.slab(stucco, [[u - 0.11, rear], [u + 0.11, rear], [u + 0.11, upperRear], [u - 0.11, upperRear]], levels.upper, 5.8)
   // The wall between two homes goes on past the house between their balconies, and as a low pier in the middle of a bay.
   for (const [i, u] of lines.slice(1, 8).entries()) i % 2 ? b.slab(stucco, [[u - 0.14, -15.75], [u + 0.14, -15.75], [u + 0.14, upperRear], [u - 0.14, upperRear]], levels.upper - 0.1, 7.3, paint.lip) : b.slab(stucco, [[u - 0.14, bay - 0.4], [u + 0.14, bay - 0.4], [u + 0.14, bay], [u - 0.14, bay]], levels.upper - 0.1, 6.75, paint.lip)
-  // One balcony has a light roof over it.
-  b.slab(paint.white, [[23.4, -16], [26.6, -16], [26.6, upperRear], [23.4, upperRear]], 7.1, 7.2)
-  for (const u of [23.5, 26.5]) b.box(paint.white, u, -15.9, 0.1, 0.1, 0.1, 7)
+  // One balcony has a roof of ribbed sheets over it, pale blue-gray and in two panels, cut aslant along the bay beside it. The
+  // photograph shows such a sheet over the balconies of the sixth home and the eighth too. The lidar of January 2025 looks down on
+  // their open floors: they were gone by then.
+  b.slab(paint.sheet, [[23.2, -15.9], [25.36, -15.9], [25.36, upperRear], [24.2, upperRear], [23.2, -14.6]], 7.1, 7.19)
+  b.slab(paint.sheet, [[25.44, -15.9], [26.64, -15.9], [26.64, upperRear], [25.44, upperRear]], 7.1, 7.19)
+  b.slab(paint.white, [[25.36, -15.94], [25.44, -15.94], [25.44, upperRear], [25.36, upperRear]], 7.06, 7.24)
+  b.slab(paint.white, [[23.16, -15.98], [26.66, -15.98], [26.66, -15.88], [23.16, -15.88]], 7.02, 7.2)
+  for (const u of [23.3, 26.5]) b.box(paint.white, u, -15.9, 0.1, 0.1, 0.1, 7.04)
 
   // The courts: a terrace at the height of the floor beside a passage at the height of the garage, between walls.
   const court = garages.back
@@ -254,7 +269,6 @@ function draw(model: Model, id: number, tint: Tint) {
   function roofs() {
     const t = tools('roof')
     const { deck, eave, high } = levels
-    const [inner, brow, tail] = [-0.75, 0.5, -12.65]
     // The ends rise: a flat of their own in the middle, and tile falling from it to every side.
     const ends = [
       { out: -0.5, l: 2, r: 5.8, in: 7.3 },
@@ -276,16 +290,17 @@ function draw(model: Model, id: number, tint: Tint) {
       const top: V[] = [[e.l, -2.05, high], [e.r, -2.05, high], [e.r, -10.9, high], [e.l, -10.9, high]]
       const [a, c, d, f] = top
       const foot: V = [e.out, brow, eave]
-      const heel: V = [e.out, upperRear - 0.2, skirtAt(upperRear - 0.2)]
+      const heel: V = [e.out, upperRear - lap(upperRear), skirtAt(upperRear - lap(upperRear))]
+      const own = k ? tile : fresh
       const hipped: V = [e.out + (e.in > e.out ? 1 : -1), tail, deck - 0.06]
       // To the street, outward, inward and to the back.
-      t.quad(tile, foot, [e.in, brow, eave], [e.in, inner, deck + 0.1])
-      t.quad(tile, foot, [e.in, inner, deck + 0.1], c, a)
-      t.quad(tile, foot, a, f, hipped)
-      t.quad(tile, foot, hipped, heel)
-      t.quad(tile, c, [e.in, inner, deck + 0.1], [e.in, tail, deck - 0.06], d)
-      t.quad(tile, f, d, [e.in, tail, deck - 0.06], hipped)
-      for (const [p, q] of [[a, foot], [c, [e.in, inner, deck + 0.1] as V], [f, hipped], [hipped, heel], [d, [e.in, tail, deck - 0.06] as V]] as [V, V][]) cap(t, shaded(tile, -0.08), p, q, 0.09)
+      t.quad(own, foot, [e.in, brow, eave], [e.in, inner, deck + 0.1])
+      t.quad(own, foot, [e.in, inner, deck + 0.1], c, a)
+      t.quad(own, foot, a, f, hipped)
+      t.quad(own, foot, hipped, heel)
+      t.quad(own, c, [e.in, inner, deck + 0.1], [e.in, tail, deck - 0.06], d)
+      t.quad(own, f, d, [e.in, tail, deck - 0.06], hipped)
+      for (const [p, q] of [[a, foot], [c, [e.in, inner, deck + 0.1] as V], [f, hipped], [hipped, heel], [d, [e.in, tail, deck - 0.06] as V]] as [V, V][]) cap(t, shaded(own, -0.08), p, q, 0.09)
       // The flat with a white curb round it.
       t.quad(decks[k ? 7 : 0], a, c, d, f)
       for (let i = 0; i < 4; i++) {
@@ -304,11 +319,13 @@ function draw(model: Model, id: number, tint: Tint) {
     t.quad(shaded(paint.frame, -0.06), [north.out, brow, eave - 0.16], [far.out, brow, eave - 0.16], [far.out, brow, eave], [north.out, brow, eave])
     t.quad(shaded(paint.frame, -0.2), [north.out, brow, eave - 0.16], [far.out, brow, eave - 0.16], [far.out, front, eave - 0.1], [north.out, front, eave - 0.1])
     // The skirt at the back is one slope, cut along the bays.
-    const line: V[] = behind().map(([u, v], i, all) => [i === 0 ? north.out : i === all.length - 1 ? far.out : u, v - 0.2, skirtAt(v - 0.2)])
+    const line: V[] = behind().map(([u, v], i, all) => [i === 0 ? north.out : i === all.length - 1 ? far.out : u, v - lap(v), skirtAt(v - lap(v))])
+    // The new tile ends at the first wall between two homes, in the middle of a bay.
+    line.splice(3, 0, [lines[1], bay - lap(bay), skirtAt(bay - lap(bay))])
     const ridge = (u: number): V => [Math.max(north.out + 1, Math.min(far.out - 1, u)), tail, deck - 0.06]
     for (let i = 0; i + 1 < line.length; i++) {
       const [p, q] = [line[i], line[i + 1]]
-      t.quad(tile, ridge(p[0]), p, q, ridge(q[0]))
+      t.quad(q[0] <= lines[1] ? fresh : tile, ridge(p[0]), p, q, ridge(q[0]))
       t.quad(shaded(paint.frame, -0.06), p, q, [q[0], q[1], q[2] - 0.15], [p[0], p[1], p[2] - 0.15])
       t.quad(shaded(paint.frame, -0.2), [p[0], p[1], p[2] - 0.15], [q[0], q[1], q[2] - 0.15], [q[0], q[1] + 0.25, q[2] - 0.12], [p[0], p[1] + 0.25, p[2] - 0.12])
     }
@@ -358,18 +375,19 @@ function draw(model: Model, id: number, tint: Tint) {
     for (const u of [l, r - 0.2]) g.slab(paint.lip, [[u, -24.15], [u + 0.2, -24.15], [u + 0.2, back], [u, back]], 3.75, 4.2)
     // The tile along the alley, turned round both corners.
     const [low, tip] = [3.36, -25.3]
-    g.quad(tile, [l - 0.35, tip, low], [r + 0.35, tip, low], [r, -24.15, 4.1], [l, -24.15, 4.1])
+    g.quad(fresh, [l - 0.35, tip, low], [lines[1], tip, low], [lines[1], -24.15, 4.1], [l, -24.15, 4.1])
+    g.quad(tile, [lines[1], tip, low], [r + 0.35, tip, low], [r, -24.15, 4.1], [lines[1], -24.15, 4.1])
     g.quad(shaded(paint.frame, -0.06), [l - 0.35, tip, low - 0.14], [r + 0.35, tip, low - 0.14], [r + 0.35, tip, low], [l - 0.35, tip, low])
     g.quad(shaded(paint.frame, -0.2), [l - 0.35, tip, low - 0.14], [r + 0.35, tip, low - 0.14], [r + 0.35, alley, low - 0.05], [l - 0.35, alley, low - 0.05])
     for (const [u, k] of [[l, -1], [r, 1]]) {
-      g.quad(tile, [u + k * 0.35, tip, low], [u + k * 0.35, back, low + 0.1], [u, back, 4.02], [u, -24.15, 4.1])
+      g.quad(k < 0 ? fresh : tile, [u + k * 0.35, tip, low], [u + k * 0.35, back, low + 0.1], [u, back, 4.02], [u, -24.15, 4.1])
       g.quad(shaded(paint.frame, -0.06), [u + k * 0.35, tip, low - 0.14], [u + k * 0.35, back, low - 0.04], [u + k * 0.35, back, low + 0.1], [u + k * 0.35, tip, low])
     }
   }
 
   yard(tools('front garden'))
   // Tile and flats look up, whichever way round they were told: a roof turned under catches its own shadow in stripes.
-  const upward = new Set([tile, ...decks])
+  const upward = new Set([tile, fresh, ...decks])
   for (const { faces } of parts)
     for (const f of faces) {
       const [a, b, c, d] = f.slice(1) as V[]

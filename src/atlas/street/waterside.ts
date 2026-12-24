@@ -257,7 +257,7 @@ function drawTennis(model: Model, id: number, tint: Tint) {
   }
 
   // The terraces, all on one level: pink pavers in a concrete edge.
-  const ground = open(model, id, at, 'Tennis clubhouse • terraces', seen('Levels of every terrace, step and ramp read off the lidar at 1 m.'), { [clay.paver]: 'paver', [clay.slab]: 'concrete', [shaded(clay.slab, 0.16)]: 'concrete', [clay.plank]: 'wood', [clay.rail]: 'metal' })
+  const ground = open(model, id, at, 'Tennis clubhouse • terraces', seen('Levels of every terrace, step and ramp read off the lidar at 1 m.'), { [clay.paver]: 'paver', [clay.slab]: 'concrete', [shaded(clay.slab, 0.16)]: 'concrete', [shaded(shaded(clay.slab, 0.16), -0.1)]: 'concrete', [clay.plank]: 'wood', [clay.rail]: 'metal' })
   const step = 0.385
   // North and south, over the courts: three long steps to sit on, and a stair between two low walls in the middle.
   for (const k of [1, -1]) {
@@ -304,7 +304,9 @@ function drawTennis(model: Model, id: number, tint: Tint) {
       turn = (Math.asin(reach / r) * 180) / Math.PI
     const line: XY[] = [[-16.4, north], [x, north], ...arc(cut, r, turn, -turn, 18), [x, south], [-16.6, south]]
     level(ground, pale, line, z)
-    hoop(ground, pale, line, z - step, line, z, true)
+    // Their risers lean out by a hand and are a shade darker: an upright step this low throws a shadow narrower than the map's
+    // shadows are fine, and it broke into dots.
+    hoop(ground, shaded(pale, -0.1), grown(line, 0.2), z - step, line, z, true)
   }
   level(ground, pale, [[-16.4, 5.25], [-16.6, 5.25], [-16.6, -5.5], [-12.9, -5.5], [-12.9, 5.25]], floor)
   // The red pavers lie to within a step of the edge.
@@ -338,7 +340,7 @@ function drawTennis(model: Model, id: number, tint: Tint) {
 // ---- The marina's building of 2005 on the point: a hipped roof of barrel tile over pale stucco, a flat roof on white
 // posts and blue beams along the front, and at the back two more on either side of a walled room with a machine on it.
 export const marinaHouse = 'city-33666'
-const harbor = { white: '#eeede8', beam: '#4a74a0', pale: '#a9bccb', roof: '#d8cfbd', slat: '#c3d2da', frame: '#f1f0ec', stone: '#cfcabb', red: '#a5363c', navy: '#33466f', mast: '#f1f1ee' }
+const harbor = { white: '#eeede8', beam: '#4a74a0', pale: '#a9bccb', roof: '#d8cfbd', slat: '#c3d2da', flat: '#b3ad9e', frame: '#f1f0ec', stone: '#cfcabb', red: '#a5363c', navy: '#33466f', mast: '#f1f1ee' }
 /**
  * The edge of the marina's land, from the west dock's gangway round to the northeast one: places of the scene. The seawall
  * is one smooth bend in the aerial. The outline of the land that the map has for every year goes round it in straight
@@ -543,15 +545,33 @@ function drawWorkboat(model: Model, id: number) {
 function drawMarina(model: Model, id: number, tint: Tint) {
   const at = turned(407.35, -977.4, 51.5)
   const [w, d, eave, ridge] = [9.4, 5.25, 4.08, 7.02]
-  const paints: Record<string, Finish> = { [tint.wall]: 'stucco', [tint.tile]: 'barrel-tile', [harbor.white]: 'stucco', [harbor.beam]: 'wood', [harbor.slat]: 'wood', [harbor.roof]: 'metal-seam', [harbor.stone]: 'concrete' }
+  const clays = { water: tinged(tint.tile, 1.15, 1.25, 1.36), west: tinged(tint.tile, 1.12, 1.18, 1.22), east: tinged(tint.tile, 1.08, 1.12, 1.1), back: tinged(tint.tile, 1.02, 1.03, 1), crest: tinged(tint.tile, 0.66, 0.56, 0.54) }
+  const paints: Record<string, Finish> = { [tint.wall]: 'stucco', [harbor.white]: 'stucco', [harbor.beam]: 'wood', [harbor.slat]: 'wood', [harbor.roof]: 'metal-seam', [harbor.stone]: 'concrete', [harbor.flat]: 'membrane', ...Object.fromEntries([clays.water, clays.west, clays.east, clays.back].map((tone) => [tone, 'flat-tile' as Finish])) }
   const roof = open(model, id, at, 'Marina building • roof', seen('Eaves, ridge and the small gable at the back read off the lidar.'), paints)
-  hip(roof, tint.tile, shaded(tint.wall, -0.12), [[-w, -d], [w, -d], [w, d], [-w, d]], eave, ridge, [1, 1], 0.57)
+  // Fine, even rows of tile, each slope in the tone of the aerial: almost plain and a pale salmon toward the water, a brown
+  // toward the northwest. Along the ridge and down the hips run dark red-brown caps, and dark lines where the small gable meets the slope.
+  const over = 0.57
+  const [a, b, c, e4]: V[] = [[-w - over, -d - over, eave], [w + over, -d - over, eave], [w + over, d + over, eave], [-w - over, d + over, eave]]
+  const [p, q]: V[] = [[-w + d, 0, ridge], [w - d, 0, ridge]]
+  roof.quad(clays.water, a, b, q, p)
+  roof.quad(clays.back, c, e4, p, q)
+  roof.quad(clays.west, e4, a, p)
+  roof.quad(clays.east, b, c, q)
+  const edge = (by: number, z: number): V[] => [[-w - by, -d - by, z], [w + by, -d - by, z], [w + by, d + by, z], [-w - by, d + by, z]]
+  for (let i = 0; i < 4; i++) {
+    const j = (i + 1) % 4
+    roof.quad(shaded(tint.tile, -0.3), edge(over, eave - 0.07)[i], edge(over, eave - 0.07)[j], edge(over, eave)[j], edge(over, eave)[i])
+    roof.quad(shaded(tint.wall, -0.12), edge(over - 0.02, eave - 0.05)[i], edge(over - 0.02, eave - 0.05)[j], edge(0.02, eave - 0.05)[j], edge(0.02, eave - 0.05)[i])
+  }
   // The small gable that runs out of the back slope over the walled room.
-  const [g0, g1, tip]: V[] = [[-3.3, 5.85, 4.1], [3.5, 5.85, 4.1], [0.1, 5.85, 5.7]]
-  roof.quad(tint.tile, g0, [0.1, 2.6, 5.7], tip)
-  roof.quad(tint.tile, g1, tip, [0.1, 2.6, 5.7])
+  const [g0, g1, tip, root]: V[] = [[-3.3, 5.85, 4.1], [3.5, 5.85, 4.1], [0.1, 5.85, 5.7], [0.1, 2.6, 5.7]]
+  roof.quad(clays.west, g0, root, tip)
+  roof.quad(clays.east, g1, tip, root)
   roof.quad(tint.wall, g1, tip, g0)
-  cap(roof, shaded(tint.tile, 0.08), tip, [0.1, 2.6, 5.7], 0.09)
+  cap(roof, clays.crest, p, q, 0.15)
+  for (const [from, to] of [[a, p], [e4, p], [b, q], [c, q]]) cap(roof, clays.crest, from, to, 0.13)
+  cap(roof, clays.crest, tip, root, 0.09)
+  for (const g of [g0, g1]) cap(roof, clays.crest, [g[0], g[1], g[2] + 0.02], [root[0], root[1], root[2] + 0.02], 0.05)
 
   const walls = open(model, id, at, 'Marina building • walls', seen('The French doors along the front, and the pale blue windows and door of the southwest wall: photograph of 2015. The other two walls are estimated.', 'interpreted'), { ...paints, [harbor.pale]: 'wood' })
   // The front, toward the water: French doors with white bars under the flat roof.
@@ -575,18 +595,28 @@ function drawMarina(model: Model, id: number, tint: Tint) {
   const back = wall(walls, tint.wall, [w, d], [-w, d], 0, eave, rear)
   for (const h of rear) doors(back, h.m, h.z, h.wide, h.high, -0.11, { kind: 'glass', leaf: harbor.frame, frame: harbor.frame, leaves: 2 })
   // The room behind: plain walls to a coping, its flat roof, and the machine that stands on it.
-  const room: XY[] = [[-1.7, 5.3], [2.3, 5.3], [2.3, 10.45], [-1.7, 10.45]]
+  const room: XY[] = [[-1.8, 5.3], [2.25, 5.3], [2.25, 10.6], [-1.8, 10.6]]
   const rearDoor: Hole = { m: 2, z: 0.05, wide: 1.1, high: 2.15, deep: 0.1 }
   room.forEach((p, i) => {
     const q = room[(i + 1) % 4]
     if (!i) return
-    const s = wall(walls, tint.wall, p, q, 0, 3.77, i === 2 ? [rearDoor] : [])
+    const s = wall(walls, tint.wall, p, q, 0, 4.2, i === 2 ? [rearDoor] : [])
     if (i === 2) doors(s, rearDoor.m, rearDoor.z, rearDoor.wide, rearDoor.high, -0.09, { kind: 'slab', leaf: harbor.pale, frame: shaded(harbor.pale, -0.12) })
   })
-  level(walls, harbor.roof, room, 3.35)
-  parapet(walls, room, 3.35, 3.77, harbor.white, tint.wall, 0.3, false)
-  walls.box('#e2e3df', -0.2, 7.3, 3.45, 2.1, 2.5, 1.27)
-  walls.rod('#34373a', [-0.3, 7.9, 4.72], [-0.3, 7.9, 4.79], 0.42, 0.42, 10)
+  level(walls, harbor.flat, room, 3.12)
+  parapet(walls, room, 3.12, 4.2, harbor.white, tint.wall, 0.33, false)
+  // On that flat gray roof: a pale box bent round a corner, with a dark fan in its top, a second dark fan low on the roof
+  // behind it, and the pipes between them, by the aerial of 2023 and the lidar of 2025.
+  walls.slab('#e2e3df', [[-1.36, 7.04], [-0.5, 7.04], [-0.5, 5.86], [0.88, 5.86], [0.88, 8.43], [-1.36, 8.43]], 3.12, 4.5)
+  for (const [x, y, z, r] of [[-0.91, 7.73, 4.5, 0.34], [-0.09, 9.85, 3.12, 0.37]]) {
+    walls.rod(shaded('#e2e3df', -0.2), [x, y, z], [x, y, z + 0.1], r + 0.05, r + 0.05, 12)
+    walls.rod('#34373a', [x, y, z + 0.1], [x, y, z + 0.13], r, r, 12)
+  }
+  const pipe = '#8d8f8b'
+  walls.rod(pipe, [-0.4, 8.4, 3.24], [-0.4, 8.95, 3.24], 0.07, 0.07, 6)
+  walls.rod(pipe, [-0.4, 8.95, 3.24], [-0.09, 9.55, 3.24], 0.07, 0.07, 6)
+  walls.rod('#d9dad5', [-1.47, 9.43, 3.2], [1.92, 9.43, 3.2], 0.05, 0.05, 6)
+  walls.rod('#d9dad5', [0.24, 9.18, 3.12], [0.24, 9.18, 3.5], 0.08, 0.08, 6)
 
   // The three flat roofs on posts. The photograph of 2015 has blue beams across white posts with molded heads;
   // the aerial of 2023 and the lidar of 2025 show a pale sheet laid over them, its slats run on past the edge.
@@ -605,13 +635,18 @@ function drawMarina(model: Model, id: number, tint: Tint) {
     for (const p of posts) column(shade, harbor.white, p, 0, z1 - 0.36, 0.4, 0.12)
   }
   cover([-6.5, 6.9], [-5.4, -9.05], [3.55, 3.46], [-6.1, -2, 2.2, 6.4].map((u): XY => [u, -8.8]), 'ends', harbor.beam)
-  cover([2.45, 7.55], [5.35, 9.9], [3.36, 3.33], [[7.3, 9.6]], 'edge', harbor.slat)
-  cover([-6.3, -1.85], [5.35, 9.9], [3.36, 3.33], [[-6.1, 9.6]], 'edge', harbor.slat)
-  // More slats along the two outer ends, over the walks.
-  for (let i = 0; i < 8; i++) for (const [x, far] of [[7.9, 1], [-6.65, -1]] as const) shade.box(harbor.slat, x, 5.9 + i * 0.6, 3.27, 1.1 * Math.abs(far), 0.09, 0.12)
-  // The strip of tile at the north corner, on two posts.
-  shade.quad(tint.tile, [9.9, 5.8, 2.28], [9.9, 10.95, 2.28], [8.5, 10.95, 2.76], [8.5, 5.8, 2.76])
-  shade.quad(shaded(tint.tile, -0.3), [9.9, 5.8, 2.2], [9.9, 10.95, 2.2], [9.9, 10.95, 2.28], [9.9, 5.8, 2.28])
+  cover([2.45, 6.8], [5.35, 9.9], [3.36, 3.33], [[7.25, 9.6]], 'edge', harbor.slat)
+  cover([-5.6, -1.85], [5.35, 9.9], [3.36, 3.33], [[-6.1, 9.6]], 'edge', harbor.slat)
+  // The two outer ends are open: rafters over a beam, which on the northeast reach out over the strip of tile, and a white board across their back.
+  for (const [x, long, beam] of [[7.55, 1.8, 7.25], [-6.4, 1.7, -6.1]]) {
+    for (let i = 0; i < 8; i++) shade.box(harbor.white, x, 6.38 + i * 0.5, 3.27, long, 0.1, 0.13)
+    shade.box(harbor.slat, beam, 7.9, 3.0, 0.12, 4.7, 0.27)
+  }
+  for (const [x0, x1] of [[2.25, 9.05], [-7.1, -1.8]]) shade.box(harbor.white, (x0 + x1) / 2, 10.36, 3.33, x1 - x0, 0.46, 0.1)
+  // The strip of tile at the north corner, on two posts: it falls outward from under the rafters, 2.15 m deep by the lidar.
+  shade.quad(clays.east, [9.85, 5.8, 2.28], [9.85, 10.75, 2.28], [7.7, 10.75, 2.74], [7.7, 5.8, 2.74])
+  shade.quad(shaded(tint.tile, -0.3), [9.85, 5.8, 2.2], [9.85, 10.75, 2.2], [9.85, 10.75, 2.28], [9.85, 5.8, 2.28])
+  shade.box(harbor.white, 7.72, 8.28, 2.5, 0.12, 4.9, 0.22)
   shade.box(harbor.white, 9.55, 8.4, 2.0, 0.16, 5, 0.22)
   for (const y of [6.1, 10.6]) column(shade, harbor.white, [9.55, y], 0, 2.1, 0.3)
 
@@ -748,31 +783,46 @@ function drawYachtClub(model: Model, id: number, tint: Tint) {
     roof.box(club.white, u, v, upper(r) - 0.05, 0.32, 0.32, 0.26)
   }
 
-  // The walls. Behind the verandas a pair of glass doors or a wide window in every bay, on both floors.
+  // The walls. Behind the verandas every bay has glass doors, on both floors. The eave reaches five meters out over them, so that
+  // from the usual height only the lowest half meter of a wall is seen: their glass goes down to a low sill, in broad white frames.
   const walls = open(model, id, at, 'Yacht club • walls', guessed('Two storeys of siding, as the County records them. Doors, windows and tones are the ordinary ones of 2004: no photograph shows them.'), paints)
   const glaze = { frame: tint.trim, border: 0.07, tone: panes.room, sky: 0.25 }
   const W = 11.5
   const upperRing: XY[] = [[-W, -W], [W, -W], [W, 11.8], [-W, 11.8]]
   const ceiling = low - 0.2
-  const lay = (a: XY, b: XY, foot: number, top: number, floor: number, doorsAt: (i: number, n: number) => boolean, open_ = true) => {
+  /** A wall from one corner to the next, a wide opening in each bay where `under` says that a veranda is before it, a window elsewhere. */
+  const lay = (a: XY, b: XY, foot: number, top: number, floor: number, under: (m: number) => boolean) => {
     const long = Math.hypot(b[0] - a[0], b[1] - a[1]),
       n = Math.round(long / 3.85)
     const holes = Array.from({ length: n }, (_, i): Hole => {
       const m = (long * (i + 0.5)) / n
-      return doorsAt(i, n) ? { m, z: floor, wide: 1.9, high: 2.4, deep: 0.12 } : open_ ? { m, z: floor + 0.75, wide: 2.3, high: 1.65, deep: 0.12 } : { m, z: floor + 1, wide: 1.3, high: 1.4, deep: 0.12 }
+      return under(m) ? { m, z: floor, wide: 3.1, high: 2.45, deep: 0.12 } : { m, z: floor + 1, wide: 1.3, high: 1.4, deep: 0.12 }
     })
     const s = wall(walls, tint.wall, a, b, foot, top, holes)
     for (const h of holes) {
-      if (h.high > 2) doors(s, h.m, h.z, h.wide, h.high, -0.11, { kind: 'glass', leaf: tint.trim, frame: tint.trim, leaves: 2 })
-      else pane(s, h.m, h.z, h.wide, h.high, -0.11, { ...glaze, leaves: h.wide > 2 ? 3 : 2 })
-      casing(s, h.m - h.wide / 2, h.m + h.wide / 2, h.z, h.z + h.high, 0.11, post, 0.03)
+      casing(s, h.m - h.wide / 2, h.m + h.wide / 2, h.z, h.z + h.high, 0.13, post, 0.03)
+      if (h.high < 2) {
+        pane(s, h.m, h.z, h.wide, h.high, -0.11, { ...glaze, leaves: 2 })
+        continue
+      }
+      // Four leaves, the two in the middle a pair of doors that slide behind the others.
+      const l = h.m - h.wide / 2
+      s.pane(post, l, l + h.wide, h.z, h.z + h.high, -0.11)
+      for (let k = 0; k < 4; k++) {
+        const [p, q] = [l + 0.09 + (k * (h.wide - 0.18)) / 4, l + 0.09 + ((k + 1) * (h.wide - 0.18)) / 4]
+        s.pane(k === 1 || k === 2 ? panes.room : panes.deep, p + 0.05, q - 0.05, h.z + 0.1, h.z + h.high - 0.55, -0.095)
+        s.pane(panes.sky, p + 0.05, q - 0.05, h.z + h.high - 0.45, h.z + h.high - 0.09, -0.095)
+      }
+      for (const k of [-0.07, 0.07]) s.pane(club.dim, h.m + k - 0.015, h.m + k + 0.015, h.z + 0.95, h.z + 1.25, -0.08)
     }
     return s
   }
-  upperRing.forEach((p, i) => lay(p, upperRing[(i + 1) % 4], main, i === 1 || i === 2 ? 7.9 : ceiling + 0.02, main, () => i === 0 || i === 3, i === 0 || i === 3))
+  // The verandas run along the whole of the two sides toward the bay and the pool, and as far as the missing corner on the others.
+  const sheltered = [() => true, (m: number) => m < W - 2, (m: number) => m > W - 0.6, () => true]
+  upperRing.forEach((p, i) => lay(p, upperRing[(i + 1) % 4], main, i === 1 || i === 2 ? 7.9 : ceiling + 0.02, main, sheltered[i]))
   // Below, only the east half is closed: the County has an open undercroft of 225 square metres beside it.
   const lowerRing: XY[] = [[-2.6, -W], [W, -W], [W, 11.8], [-2.6, 11.8]]
-  lowerRing.forEach((p, i) => lay(p, lowerRing[(i + 1) % 4], 0, main, ground, (k, n) => (i === 2 ? k === n - 1 : i === 3 || i === 0), i !== 1))
+  lowerRing.forEach((p, i) => lay(p, lowerRing[(i + 1) % 4], 0, main, ground, sheltered[i]))
   // The edge of the upper floor shows as a band round the closed sides.
   for (const [a, b] of [[upperRing[1], upperRing[2]], [upperRing[2], [1.2, 11.8] as XY]]) new Side(walls, a, b).block(post, 0, Math.hypot(b[0] - a[0], b[1] - a[1]), main - 0.35, main - 0.05, 0.05)
 
@@ -854,8 +904,8 @@ function drawYachtClub(model: Model, id: number, tint: Tint) {
   for (const [u, v] of [[12.4, 7.9], [13.9, 7.9], [12.4, 6.2], [13.9, 6.2], [12.4, 4.5], [13.9, 4.5]]) condenser(yard, square(u, v, 0.92), 0.06, 1.05)
   for (const [u, v] of [[12.6, 2.6], [14.1, 2.5]]) condenser(yard, square(u, v, 1.15), 0.06, 1.35)
   yard.box(club.dim, 12.6, 0.9, 0.06, 1.3, 0.7, 1.1)
-  yard.rod(club.tank, [-20.6, 8.9, 0.75], [-19.6, 11.2, 0.75], 0.5, 0.5, 10)
-  for (const k of [0.25, 0.75]) yard.box(club.yard, -20.6 + k, 8.9 + 2.3 * k, 0, 0.9, 0.2, 0.4)
+  yard.rod(club.tank, [-20.5, 8.75, 0.75], [-20.42, 11.2, 0.75], 0.56, 0.56, 12)
+  for (const v of [9.35, 10.6]) yard.box(club.yard, -20.46, v, 0, 0.9, 0.2, 0.4)
 
   // By the pool: the white awning over the bar, and tables on the pavers.
   const poolside = open(model, id, at, 'Yacht club • beside the pool', seen('Awning and tables seen in the aerial.'), paints)
@@ -963,7 +1013,25 @@ function drawPoolHouse(model: Model, id: number, tint: Tint) {
   const paints: Record<string, Finish> = { [tint.wall]: 'stucco', [tint.tile]: 'metal-seam', [club.white]: 'metal', [club.slab]: 'concrete' }
   const t = open(model, id, at, 'Yacht club pool house', seen('Outline, eave and ridge read off the lidar. Doors and windows estimated.'), paints)
   const [w, d] = [6.05, 2.95]
+  // Its roof is of off-white sheets with strong ribs, two hands apart, that throw a shade beside them.
+  const furrow = shaded(tint.tile, -0.2)
+  paints[furrow] = 'metal'
   hip(t, tint.tile, shaded(tint.wall, -0.15), [[-w, -d], [w, -d], [w, d], [-w, d]], 2.62, 3.5, [1, 1], 0.55)
+  const [W, D] = [w + 0.55, d + 0.55]
+  for (const [half, deep, on] of [[W, D, 0], [D, W, 1]] as const) {
+    // Along each eave from one corner to the other: how far a rib runs up from there before it meets a hip or the ridge.
+    const n = Math.round((2 * half) / 0.42)
+    for (const side of [1, -1])
+      for (let i = 0; i < n; i++) {
+        const [s0, s1] = [-half + (2 * half * (i + 0.36)) / n, -half + (2 * half * (i + 0.72)) / n]
+        const up = (m: number) => Math.min(half - Math.abs(m), D)
+        const place = (m: number, k: number): V => {
+          const v = side * (deep - k)
+          return on ? [v, m, 2.635 + (0.88 * k) / D] : [m, v, 2.635 + (0.88 * k) / D]
+        }
+        t.quad(furrow, place(s0, 0), place(s1, 0), place(s1, up(s1)), place(s0, up(s0)))
+      }
+  }
   // Toward the pool two doors under a roof on posts, and high windows between them.
   const front: Hole[] = [{ m: 2.6, z: 0.05, wide: 0.95, high: 2.1, deep: 0.1 }, { m: 4.9, z: 1.5, wide: 1.2, high: 0.6, deep: 0.1 }, { m: 7.2, z: 0.05, wide: 0.95, high: 2.1, deep: 0.1 }, { m: 9.5, z: 1.5, wide: 1.2, high: 0.6, deep: 0.1 }]
   const s = wall(t, tint.wall, [-w, -d + 0.9], [w, -d + 0.9], 0, 2.62, front)
@@ -976,6 +1044,7 @@ function drawPoolHouse(model: Model, id: number, tint: Tint) {
   }
   for (const u of [-6.1, -2, 2, 6.1]) t.rod(club.white, [u, -d - 0.15, 0], [u, -d - 0.15, 2.6], 0.06, 0.06, 6)
   t.box('#b4b7b6', 0.7, -0.9, 3.2, 0.5, 0.3, 0.6)
+  skyward(t, furrow)
 }
 /** The open boat shed of 1995: a gabled roof of white ribbed metal on steel posts, without walls. */
 function drawBoatShed(model: Model, id: number) {
@@ -1125,6 +1194,9 @@ const lido = {
   cover: '#3f6fa6',
   lounge: '#cdbfa9',
   shed: '#a9adab',
+  pit: '#362b2a',
+  tank: '#8d9793',
+  hut: '#dbd8cc',
 }
 const lidoOf: Record<string, Finish> = {
   [lido.wall]: 'stucco', [lido.trim]: 'stucco', [lido.coping]: 'concrete', [lido.deck]: 'concrete', [lido.tile]: 'barrel-tile', [lido.beam]: 'wood', [lido.water]: 'pool', [lido.shoal]: 'pool', [lido.line]: 'pool',
@@ -1399,11 +1471,20 @@ export function drawPool(model: Model) {
       const [y, z] = [k * (8.1 - tread * i), deck - (i + 1) * 0.175]
       // Both flights face the same way up, whichever side they are on, so that the light finds the steps of either.
       const [l, r] = k > 0 ? [21.85, 20.05] : [20.05, 21.85]
-      stairs.quad(lido.stair, [r, y, z], [r, y - k * tread, z], [l, y - k * tread, z], [l, y, z])
-      stairs.quad(shaded(lido.stair, -0.45), [r, y, z], [l, y, z], [l, y, z + 0.175], [r, y, z + 0.175])
-      stairs.quad(shaded(lido.stair, 0.3), [r, y - k * (tread - 0.06), z + 0.004], [r, y - k * tread, z + 0.004], [l, y - k * tread, z + 0.004], [l, y - k * (tread - 0.06), z + 0.004])
+      // The light falls on the topmost steps alone: from the air each well is a dark brown shaft.
+      const lit = Math.max(0, 1 - i / 4.5) ** 1.3
+      const [step, riser] = [mingled(lido.pit, shaded(lido.stair, -0.12), 0.12 + 0.88 * lit), mingled(lido.pit, shaded(lido.stair, -0.45), lit)]
+      stairs.quad(step, [r, y, z], [r, y - k * tread, z], [l, y - k * tread, z], [l, y, z])
+      stairs.quad(riser, [r, y, z], [l, y, z], [l, y, z + 0.175], [r, y, z + 0.175])
+      stairs.quad(shaded(step, 0.16 + 0.14 * lit), [r, y - k * (tread - 0.06), z + 0.004], [r, y - k * tread, z + 0.004], [l, y - k * tread, z + 0.004], [l, y - k * (tread - 0.06), z + 0.004])
     }
-    for (const u of [20.05, 21.85]) stairs.quad(shaded(lido.wall, -0.18), [u, k * 2.5, 0], [u, k * 8.1, 0], [u, k * 8.1, deck], [u, k * 2.5, deck])
+    // Its walls lie in their own shade, deeper with every step down, and its foot is dark where it opens to the hall.
+    const bands: [number, number, string][] = [[0, 1.5, lido.pit], [1.5, 2.4, mingled(lido.pit, lido.wall, 0.12)], [2.4, 2.95, mingled(lido.pit, lido.wall, 0.3)], [2.95, deck, mingled(lido.pit, lido.wall, 0.58)]]
+    for (const [z0, z1, tone] of bands) {
+      for (const u of [20.05, 21.85]) stairs.quad(tone, [u, k * 2.5, z0], [u, k * 8.1, z0], [u, k * 8.1, z1], [u, k * 2.5, z1])
+      if (z0) stairs.quad(tone, [20.05, k * 2.5, z0], [21.85, k * 2.5, z0], [21.85, k * 2.5, z1], [20.05, k * 2.5, z1])
+    }
+    stairs.quad(lido.pit, [20.05, k * 2.5, 0.14], [21.85, k * 2.5, 0.14], [21.85, k * 3, 0.14], [20.05, k * 3, 0.14])
     // A low curb round the well under its rail.
     const well: V[] = [[19.95, k * 8.1, deck], [19.95, k * 2.4, deck], [21.95, k * 2.4, deck], [21.95, k * 8.1, deck]]
     well.slice(1).forEach((q, i) => stairs.slab(lido.wall, box4([well[i][0], well[i][1]], [q[0], q[1]], 0.18), deck, deck + 0.22, lido.coping))
@@ -1422,6 +1503,35 @@ export function drawPool(model: Model) {
     s.block(lido.steel, 0.2, s.long - 0.2, 5.52, 5.6, 1.3, 1.22)
   })
   level(stairs, lido.roof, block, 7.06)
+
+  // Behind the pavilion, in its shade, the works of the pool: a round tank, a pair of square machines side by side and a rack of
+  // pipes, behind a low white fence. The aerial of 2022 and the lidar of 2025 have them all; what each of them is for is not known.
+  const works = open(model, poolWays.main, at, 'Roy Jenkins Pool • works', seen('The tank, the twin machines, the fence and the pipes are where the lidar and the aerial have them. Their colors were read in the shade.'), { [lido.tank]: 'metal', [lido.steel]: 'metal', [lido.iron]: 'metal', [lido.coping]: 'concrete', [lido.white]: 'wood' })
+  works.slab(lido.coping, [[-32.4, -4.85], [-29.1, -4.85], [-29.1, -0.5], [-32.4, -0.5]], 0, 0.16)
+  works.rod(lido.tank, [-31.1, -1.7, 0.16], [-31.1, -1.7, 1.55], 0.8, 0.8, 16)
+  works.rod(shaded(lido.tank, 0.16), [-31.1, -1.7, 1.55], [-31.1, -1.7, 1.78], 0.8, 0.42, 16)
+  works.rod(shaded(lido.tank, -0.2), [-31.1, -1.7, 1.78], [-31.1, -1.7, 1.86], 0.2, 0.2, 8)
+  works.box(lido.steel, -30.85, -4.05, 0.16, 1.4, 0.85, 1.55)
+  for (const u of [-31.2, -30.5]) {
+    works.rod(shaded(lido.steel, 0.2), [u, -4.05, 1.71], [u, -4.05, 1.75], 0.32, 0.32, 10)
+    works.rod(lido.iron, [u, -4.05, 1.75], [u, -4.05, 1.77], 0.26, 0.26, 10)
+  }
+  for (const v of [-0.75, -1.35]) works.rod(lido.steel, [-29.5, v, 0], [-29.5, v, 2.9], 0.09, 0.09, 6)
+  works.rod(lido.steel, [-29.5, -1.7, 2.45], [-29.5, -0.5, 2.45], 0.07, 0.07, 6)
+  works.rod(lido.steel, [-30.35, -1.7, 1.2], [-29.5, -1.35, 1.2], 0.07, 0.07, 6)
+  works.slab(lido.white, [[-32.6, -5.5], [-29.35, -5.5], [-29.35, -5.42], [-32.6, -5.42]], 0.05, 1.66)
+  for (let u = -32.6; u <= -29.3; u += 0.81) works.box(lido.white, u, -5.4, 0, 0.1, 0.1, 1.72)
+
+  // Across the alley, at the corner of the apartments with the gray roof, two small buildings stand almost corner to corner under flat
+  // off-white roofs, both 2.7 m high by the lidar. No picture shows their walls: plain stucco and a door to the alley are the usual make.
+  const alley = open(model, 0, at, 'Alley by the pool • two outbuildings', seen('Outlines, height and roofs read off the lidar and the aerial. Their walls and doors are estimated.', 'interpreted'), { [lido.hut]: 'membrane', [lido.wall]: 'stucco', [lido.steel]: 'metal', [lido.trim]: 'stucco', [lido.shed]: 'metal' })
+  for (const [corners, door] of [[[[-15.35, -23.35], [-12.15, -23.8], [-11.5, -18.75], [-14.7, -18.3]], 1.6], [[[-11.15, -22.85], [-7.1, -22.85], [-7.1, -18.1], [-11.15, -18.1]], 2.6]] as [XY[], number][]) {
+    corners.forEach((p, i) => {
+      const s = wall(alley, lido.wall, p, corners[(i + 1) % 4], -0.2, 2.62, i === 2 ? [{ m: door, z: -0.05, wide: 1.1, high: 2.1, deep: 0.1 }] : [])
+      if (i === 2) doors(s, door, -0.05, 1.1, 2.1, -0.09, { kind: 'slab', leaf: lido.shed, frame: lido.trim })
+    })
+    alley.slab(lido.trim, grown(corners, 0.09), 2.52, 2.7, lido.hut)
+  }
 
   // What stands on the deck.
   const things = open(model, poolWays.main, at, 'Roy Jenkins Pool • on the deck', seen('Shades, loungers, covers and the fenced hatch are where the aerial and the lidar have them.'), { ...lidoOf, [lido.cover]: 'plain' })
@@ -1505,7 +1615,7 @@ export function drawPool(model: Model) {
     const s = new Side(shedOf, [25.2, north + 0.65], [20.95, north + 0.65])
     doors(s, m + 0.3, 0, 1, 2.1, 0.03, { kind: 'slab', leaf: lido.shed, frame: lido.coping })
   }
-  for (const t of [walls, face, stairs, things, shedOf]) skyward(t, lido.coping, lido.trim, lido.white, lido.steel, lido.lounge, shaded(lido.lounge, -0.08), shaded(pale, 0.4))
+  for (const t of [walls, face, stairs, things, shedOf, works, alley]) skyward(t, lido.coping, lido.trim, lido.white, lido.steel, lido.lounge, shaded(lido.lounge, -0.08), shaded(pale, 0.4))
 }
 /** Everything of the pool as it stands today, or nothing where the map no longer has the five forms it goes by. */
 export function poolToday(ways: Iterable<number>): Model | undefined {
