@@ -100,7 +100,8 @@ The two places are Villa de Leon with its court, corner and neighbors, `/explore
 | [x] | Today's own light, set against the photograph; the bay at dusk | `src/atlas/light.ts` | `tests/light.test.ts` |
 | [x] | Only what is in view is drawn, in the detail its size on the screen is worth | `src/atlas/patches.ts` | `tests/patches.test.ts` |
 | [x] | Walls under their roofs, and no wall seen through one, island-wide | `scripts/leaning.mjs`, `src/atlas/street/mesh.ts` | `tests/roofs.test.ts`, `tests/looks.test.ts` |
-| [x] | Ten roofs near the two places set right by hand: rims, square corners, skylights, pergolas | `data/scene/roofs-by-hand-2026.json` | `tests/roofs.test.ts` |
+| [x] | Eighteen roofs near the two places set right by hand: rims, square corners, skylights, pergolas | `data/scene/roofs-by-hand-2026.json` | `tests/roofs.test.ts` |
+| [x] | The mean of a pitched roof as bright as the photograph's, no dotted eaves, no made-up canopies | `src/atlas/street/surround.ts`, `mesh.ts`, `house.ts` | `tests/roofs.test.ts`, `tests/house.test.ts` |
 | [x] | Parks, ball fields and clay courts on their surveyed ground | `src/atlas/geometry.ts`, `src/atlas/scene.ts` | `tests/grounds.test.ts` |
 | [x] | Stains, streaks and trowel marks on today's surfaces, as strong as the photograph has them; pools as dark as they are | `src/atlas/surface.ts`, `src/atlas/yards.ts` | `tests/surface.test.ts` |
 | [x] | Leaves and fronds at the grain a photograph shows, and no bare mass in a crown | `src/atlas/flora.ts` | `tests/leaves.test.ts` |

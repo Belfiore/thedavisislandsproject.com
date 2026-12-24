@@ -1604,3 +1604,16 @@ From the height of the whole island the Village's shops had orange roofs, picked
 real gray as the view came down. They now have their own roofs and walls at every distance. The brick of the crossings was a clean red; it
 takes the worn gray-brown of the 2023 aerial. And the offset that keeps a roof out of its own shadow now follows the size of a shadow's
 pixel, so flat roofs no longer show stripes from afar. All three are today's only.
+
+## The mean of a roof is the photograph's, and a wall that looks away lies behind its roof (2026-12-24)
+
+- **Pitched roofs are painted in more light than flat ones.** The map's sun stands in the east and left a shingle roof at 0.73 of the
+  photograph's light, all its slopes together. Each slope is now lit by the way it faces (`slopes`, `src/atlas/street/surround.ts`), and the
+  same 49 roofs measured from above come to 0.97 for shingle, 0.99 for flat tile and 1.03 for metal. The color on record is unchanged.
+- **The dotted lines along the eaves had one cause**: on the far side of a house, seen low, the board and the wall under an eave lie closer
+  behind the roof than its depth changes over a pixel. An outside wall that looks away from the eye is now set 0.6 m back (`Walls`, `mesh.ts`).
+- **Nothing is made up that the lidar would have seen**: no canopy over a door where all the roofs of a house were measured, and no windows in
+  a wall of less than 2.1 m between two levels of a roof. A taller wall between two levels has a row of windows to each storey.
+- **Thin teeth on the edge of a roof are filed off** (`filed`, `scripts/straighten.mjs`: 89 buildings, 98 corners).
+- **Where the lidar and the photograph differ on what stands, the lidar is followed**, as it is two years newer: a clerestory step of 1.7 m
+  along a ranch house and a west wing rebuilt where a patio was are drawn.
