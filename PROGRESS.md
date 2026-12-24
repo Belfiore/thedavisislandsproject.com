@@ -1,3 +1,15 @@
+# Courts, fields, water and trees of the present-day map · December 24, 2026
+
+Branch `cursor/atlas-fidelity-phase-6-eade`, from main at `09b03dd` (phase 3, pull request #91). Not merged and not deployed. `/timeline` is untouched. Nothing under `research/` was edited. Bridges, Bayshore, the airport, the dog beach, the boat ramp, the yacht club and the rates of people walking are left for phases 4 and 7. Phase 6 of [docs/atlas-fidelity-2-prompt.md](docs/atlas-fidelity-2-prompt.md). Item by item in [the checklist](docs/pull-requests/atlas-fidelity-2/checklist.md).
+
+**What the island got, today only.** The eight clay courts at 59 Columbia Drive have clay run-off, nets on posts, shared windscreened fences, benches, light poles and a practice wall, and the trees that stood over them are left off the drawing. The four ball fields have clean clay infields in place of the jagged parking that had been read there, with grass diamonds, mounds, bases, foul lines, dugouts, bleachers, a scoreboard and lights. The basketball court has a concrete surface, lines and hoops; the hospital playground has swings, a slide and a shade. Gates carry a brace. Nineteen houses with a garage on the County record and no drive now have an estimated apron. One mapped pool the photograph missed is drawn. Parking lots that had no painted bay have estimated stalls. Tall narrow crowns the classifier had called broadleaf are drawn as Australian pine. Today's bay is darker and less blue, calmer in the basins, with foam at the seawall.
+
+**Still open.** About 90 lots where the County counts a pool still have none, because the County extra-feature cache is not in this session and neither the photograph nor the lidar showed those pools. About 140 houses still have no drive. Seawalls, rock and mangrove stay with the later shore work.
+
+**Speed.** Software rendering, desktop, still frames, `atlaslevel=0`: overview 584 ms, Village 1,061 ms, walk 2,283 ms, marina 409 ms, residential 1,039 ms, a past year 216 ms. These figures compare builds on this machine only.
+
+**Checks.** `npm run typecheck` clean. `npm test` 676 of 676. `npm run build` passes, 1,088 pages. Targeted Playwright: `atlas-light`, `historical-atlas` and `map-life`, 19 of 19.
+
 # Villa de Leon and one residential block finished; streets, yards and gardens over the whole island · December 24, 2026
 
 Branch `claude/atlas-fidelity-2-phase-3`, from the phase 2 branch `claude/peaceful-mendel-49h9l3`. Not merged and not deployed. `/timeline` is untouched. Nothing under `research/` was edited. Phase 3 of [docs/atlas-fidelity-2-prompt.md](docs/atlas-fidelity-2-prompt.md): two places finished by hand, as the standard for the rest. Phase 5, the building system, waits for the owner's word on them. Item by item in [the checklist](docs/pull-requests/atlas-fidelity-2/checklist.md).

@@ -116,3 +116,17 @@ The two places are Villa de Leon with its court, corner and neighbors, `/explore
 | [x] | Earlier years drawn as before: not a pixel off outside the Village, and in it none by more than one step in 255 | | pictures of 1926, 1952 and 1987 set against phase 2 |
 | [x] | Before, after and the aerial side by side for fifteen places | [phase-3](phase-3) | |
 | [ ] | The owner's word on the two places, before phase 5 | | |
+
+## Phase 6: fences, courts, fields, pools, parking, trees and water (sections 5C and 5D)
+
+| | Item | Where | Held by |
+|---|---|---|---|
+| [x] | Eight clay courts with run-off, nets on posts, shared windscreened fences, benches, lights and a practice wall; trees off the courts | `data/scene/fields-2026.json`, `src/atlas/fields.ts`, `scripts/compile-scene.mjs` | `tests/fields.test.ts` |
+| [x] | Ball fields with clean clay, grass diamonds, bases, foul lines, dugouts, bleachers, scoreboard and lights | `src/atlas/fields.ts` | `tests/fields.test.ts` |
+| [x] | Basketball court and hospital playground with markings and equipment | `src/atlas/fields.ts` | `tests/fields.test.ts` |
+| [x] | Fence kit: chain-link, windscreen, picket, stucco, iron, wood and gates with a brace | `src/atlas/yards.ts` | `tests/grounds.test.ts` |
+| [x] | Estimated drives where a garage is on record and no drive was read; one mapped pool; stalls on bare lots | `scripts/compile-grounds.mjs` | `tests/grounds.test.ts` |
+| [x] | Australian pine drawn as a hanging conifer; lidar trees kept | `src/atlas/flora.ts`, `scripts/compile-scene.mjs` | `tests/flora.test.ts` |
+| [x] | Today's bay darker, calmer in basins, foam at the seawall; earlier years unchanged | `src/atlas/water.ts` | `tests/grounds.test.ts`, `tests/fields.test.ts` |
+| [x] | Before and after for the tennis complex, the ball field and three residential streets | [phase-6](phase-6) | |
+| [ ] | The ~90 County-counted pools the photograph and lidar do not show | County extra-feature cache not in this session | |

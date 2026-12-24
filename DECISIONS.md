@@ -1658,3 +1658,10 @@ all of it was made before anything was shown, though a close view takes in a few
   the ground for phones, which would be another file to keep true.
 
 What this does not cure is the size of the record: `grounds.generated.json` is most of what the map now loads beyond phase 2.
+
+## Sports grounds, today's water and Australian pine (2026-12-24)
+
+The tennis pads had been read as gray asphalt, and the ball-field clay as one jagged parking outline. Today the eight courts are clay, with run-off, nets, benches and lights from `data/scene/fields-2026.json`, and each diamond is a clean clay arc with a grass infield. A crown over a court is left off the drawing; the lidar record is unchanged. A tall narrow crown the classifier called broadleaf is drawn as Australian pine. Today's bay is darker (`seen` in `src/atlas/water.ts`); earlier years keep the colours they had.
+
+- **Rejected:** inventing the ~90 County-counted pools the photograph and lidar do not show, without the County extra-feature cache in this session.
+- **Present day only.** Earlier years draw none of the fields, furniture or today's water.
