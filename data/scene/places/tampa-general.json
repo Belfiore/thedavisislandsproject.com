@@ -11,6 +11,13 @@
    "rights": "Facts only: the number of floors, the area and the dates.",
    "method": "Thirteen floors, topped out in April 2026. The height is estimated: the open ground floor as measured, 7.8 m, and 4.4 m for each of the twelve floors over it."
   },
+  "pavilion-photograph-2023": {
+   "title": "Tampa General Hospital from Bayshore Boulevard, photograph on Wikimedia Commons by DanTD, CC BY-SA 4.0",
+   "url": "https://commons.wikimedia.org/wiki/File:Tampa_General_Hospital_from_Bayshore_Boulevard.jpg",
+   "date": "2023-02-11",
+   "rights": "CC BY-SA 4.0. Looked at only: no part of it is in the repository.",
+   "method": "The two levels under the pavilion lie in the dark behind its columns, with drives and parked vehicles on both and no planting."
+  },
   "county-aerial-2023": {
    "title": "Hillsborough County aerial photograph, 2023 service (flown November 2022 to January 2023)",
    "url": "https://maps.hillsboroughcounty.org/arcgis/rest/services/Aerials/HC_Aerials_2023_WGS/ImageServer",
@@ -100,6 +107,39 @@
     ]
    },
    {
+    "name": "The lanes of the drop-off beside the brick wing",
+    "ring": [
+     [
+      -82.4596255,
+      27.9374334
+     ],
+     [
+      -82.4596153,
+      27.937409
+     ],
+     [
+      -82.459529,
+      27.9374036
+     ],
+     [
+      -82.4594121,
+      27.9375164
+     ],
+     [
+      -82.4594081,
+      27.9375733
+     ],
+     [
+      -82.4594985,
+      27.9375624
+     ],
+     [
+      -82.4595625,
+      27.9375083
+     ]
+    ]
+   },
+   {
     "name": "The walk across the yard of the docks",
     "ring": [
      [
@@ -122,6 +162,194 @@
    }
   ],
   "paving": [
+   {
+    "id": "pav--2276--17846",
+    "ring": [
+     [
+      -82.4600146,
+      27.9387581
+     ],
+     [
+      -82.460113,
+      27.9386643
+     ],
+     [
+      -82.4602408,
+      27.9385444
+     ],
+     [
+      -82.4603666,
+      27.9384243
+     ],
+     [
+      -82.460473,
+      27.9382898
+     ],
+     [
+      -82.4605481,
+      27.9381408
+     ],
+     [
+      -82.4605941,
+      27.9379823
+     ],
+     [
+      -82.4606053,
+      27.9378548
+     ],
+     [
+      -82.4605886,
+      27.9376418
+     ],
+     [
+      -82.4603976,
+      27.9376057
+     ],
+     [
+      -82.4602249,
+      27.9375715
+     ],
+     [
+      -82.4600826,
+      27.9375606
+     ],
+     [
+      -82.4600623,
+      27.9377194
+     ],
+     [
+      -82.4600623,
+      27.938694
+     ]
+    ],
+    "use": "driveway",
+    "surface": "asphalt",
+    "color": "#8f8a7e",
+    "area": 4862.1,
+    "source": "pavilion-photograph-2023",
+    "date": "2023-02-11",
+    "confidence": "interpreted"
+   },
+   {
+    "id": "pav--1202--17380",
+    "ring": [
+     [
+      -82.4593187,
+      27.9379938
+     ],
+     [
+      -82.4594152,
+      27.9374126
+     ],
+     [
+      -82.4591236,
+      27.9373711
+     ],
+     [
+      -82.4590281,
+      27.9379559
+     ]
+    ],
+    "use": "plaza",
+    "surface": "concrete",
+    "color": "#b9b2a2",
+    "area": 1892.4,
+    "source": "usgs-lidar-2025",
+    "date": "2025-01",
+    "confidence": "estimated"
+   },
+   {
+    "id": "pav-80--17551",
+    "ring": [
+     [
+      -82.4581625,
+      27.9378368
+     ],
+     [
+      -82.4581077,
+      27.9379631
+     ],
+     [
+      -82.458061,
+      27.9380533
+     ],
+     [
+      -82.4578882,
+      27.938084
+     ],
+     [
+      -82.4576586,
+      27.9380569
+     ],
+     [
+      -82.4575672,
+      27.9378548
+     ],
+     [
+      -82.4575672,
+      27.9376382
+     ],
+     [
+      -82.457939,
+      27.9376473
+     ],
+     [
+      -82.4579543,
+      27.9376779
+     ],
+     [
+      -82.4580559,
+      27.937687
+     ],
+     [
+      -82.4581402,
+      27.9377194
+     ]
+    ],
+    "use": "patio",
+    "surface": "concrete",
+    "color": "#aaa396",
+    "area": 2390.2,
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "interpreted"
+   },
+   {
+    "id": "pav-229--17162",
+    "ring": [
+     [
+      -82.4580305,
+      27.9376527
+     ],
+     [
+      -82.4574961,
+      27.9376364
+     ],
+     [
+      -82.4574961,
+      27.9375155
+     ],
+     [
+      -82.4577592,
+      27.9372971
+     ],
+     [
+      -82.4577907,
+      27.9372989
+     ],
+     [
+      -82.4580305,
+      27.9375209
+     ]
+    ],
+    "use": "patio",
+    "surface": "concrete",
+    "color": "#aaa396",
+    "area": 1416.4,
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "estimated"
+   },
    {
     "id": "pav--1595--17890",
     "ring": [
@@ -3096,6 +3324,74 @@
   ],
   "beds": [
    {
+    "id": "bed--2550--17900",
+    "ring": [
+     [
+      -82.4604582,
+      27.938376
+     ],
+     [
+      -82.4605479,
+      27.9382655
+     ],
+     [
+      -82.4605955,
+      27.9381883
+     ],
+     [
+      -82.4606223,
+      27.9381004
+     ],
+     [
+      -82.4606408,
+      27.9380186
+     ],
+     [
+      -82.460653,
+      27.9379369
+     ],
+     [
+      -82.4606592,
+      27.9378599
+     ],
+     [
+      -82.4606399,
+      27.9378587
+     ],
+     [
+      -82.4606338,
+      27.9379351
+     ],
+     [
+      -82.4606217,
+      27.9380158
+     ],
+     [
+      -82.4606036,
+      27.9380965
+     ],
+     [
+      -82.4605776,
+      27.9381819
+     ],
+     [
+      -82.4605317,
+      27.9382562
+     ],
+     [
+      -82.4604426,
+      27.9383659
+     ]
+    ],
+    "cover": "mulch",
+    "color": "#5d5644",
+    "plants": "mixed",
+    "area": 116.4,
+    "source": "usgs-lidar-2025",
+    "date": "2025-01",
+    "confidence": "measured"
+   },
+   {
     "id": "bed--1780--17154",
     "ring": [
      [
@@ -4510,6 +4806,13 @@
   ],
   "misread": [
    {
+    "id": "doc-839--17231",
+    "why": "the float north of the garage, found as a shred of a deck: its gangway and its platform are drawn by hand with the garage",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
     "id": "pav--1188--17134",
     "why": "both drives of the drop-off, the wing between them, their planted islands and the palms read as one piece, in the tone of the shade of the wing: traced again by eye",
     "source": "county-aerial-2023",
@@ -4645,6 +4948,13 @@
    {
     "id": "bar--1745--18923",
     "why": "the edge of the building site: no hedge is on the photograph, only a strip of grass with floodlights",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "interpreted"
+   },
+   {
+    "id": "bar--2534--17955",
+    "why": "shrubs of the planted strip along the pavilion, up to 3 m high in the lidar: neither the aerial nor the photograph has a wall there",
     "source": "county-aerial-2023",
     "date": "2022-12",
     "confidence": "interpreted"
@@ -5844,15 +6154,15 @@
     "confidence": "measured"
    },
    {
-    "id": "pai--1566--17164",
+    "id": "pai--1568--17126",
     "line": [
      [
-      -82.4596316,
-      27.9374523
+      -82.4596102,
+      27.9374397
      ],
      [
-      -82.4595503,
-      27.9375245
+      -82.4595747,
+      27.9374686
      ]
     ],
     "width": 0.12,
@@ -5862,15 +6172,15 @@
     "confidence": "measured"
    },
    {
-    "id": "pai--1495--17221",
+    "id": "pai--1525--17165",
     "line": [
      [
-      -82.4595503,
-      27.9375245
+      -82.4595747,
+      27.9374686
      ],
      [
-      -82.4594873,
-      27.9375552
+      -82.4595239,
+      27.9375101
      ]
     ],
     "width": 0.12,
@@ -5880,15 +6190,15 @@
     "confidence": "measured"
    },
    {
-    "id": "pai--1429--17245",
+    "id": "pai--1485--17204",
     "line": [
      [
-      -82.4594873,
-      27.9375552
+      -82.4595239,
+      27.9375101
      ],
      [
-      -82.4594162,
-      27.9375678
+      -82.4594934,
+      27.937539
      ]
     ],
     "width": 0.12,
@@ -5898,33 +6208,15 @@
     "confidence": "measured"
    },
    {
-    "id": "pai--1541--17129",
+    "id": "pai--1460--17228",
     "line": [
      [
-      -82.459595,
-      27.9374343
-     ],
-     [
-      -82.4595361,
-      27.9374794
-     ]
-    ],
-    "width": 0.12,
-    "color": "white",
-    "source": "county-aerial-2023",
-    "date": "2022-12",
-    "confidence": "measured"
-   },
-   {
-    "id": "pai--1481--17173",
-    "line": [
-     [
-      -82.4595361,
-      27.9374794
+      -82.4594934,
+      27.937539
      ],
      [
       -82.4594731,
-      27.9375137
+      27.9375534
      ]
     ],
     "width": 0.12,
@@ -5934,18 +6226,198 @@
     "confidence": "measured"
    },
    {
-    "id": "pai--1422--17198",
+    "id": "pai--1438--17242",
     "line": [
      [
       -82.4594731,
-      27.9375137
+      27.9375534
      ],
      [
-      -82.4594162,
-      27.9375245
+      -82.4594477,
+      27.9375633
      ]
     ],
     "width": 0.12,
+    "color": "white",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "id": "pai--1406--17249",
+    "line": [
+     [
+      -82.4594477,
+      27.9375633
+     ],
+     [
+      -82.4594081,
+      27.9375669
+     ]
+    ],
+    "width": 0.12,
+    "color": "white",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "id": "pai--1522--17124",
+    "line": [
+     [
+      -82.4595696,
+      27.9374325
+     ],
+     [
+      -82.4595239,
+      27.9374731
+     ]
+    ],
+    "width": 0.12,
+    "color": "white",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "id": "pai--1475--17172",
+    "line": [
+     [
+      -82.4595239,
+      27.9374731
+     ],
+     [
+      -82.4594731,
+      27.9375173
+     ]
+    ],
+    "width": 0.12,
+    "color": "white",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "id": "pai--1440--17203",
+    "line": [
+     [
+      -82.4594731,
+      27.9375173
+     ],
+     [
+      -82.4594528,
+      27.9375299
+     ]
+    ],
+    "width": 0.12,
+    "color": "white",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "id": "pai--1420--17213",
+    "line": [
+     [
+      -82.4594528,
+      27.9375299
+     ],
+     [
+      -82.4594325,
+      27.9375354
+     ]
+    ],
+    "width": 0.12,
+    "color": "white",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "id": "pai--1400--17216",
+    "line": [
+     [
+      -82.4594325,
+      27.9375354
+     ],
+     [
+      -82.4594111,
+      27.9375363
+     ]
+    ],
+    "width": 0.12,
+    "color": "white",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "id": "pai--1462--17124",
+    "line": [
+     [
+      -82.4594965,
+      27.9374406
+     ],
+     [
+      -82.4594751,
+      27.9374632
+     ]
+    ],
+    "width": 0.5,
+    "color": "white",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "id": "pai--1433--17119",
+    "line": [
+     [
+      -82.4594467,
+      27.9374469
+     ],
+     [
+      -82.459465,
+      27.9374487
+     ]
+    ],
+    "width": 0.22,
+    "color": "white",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "id": "pai--1443--17117",
+    "line": [
+     [
+      -82.4594599,
+      27.9374424
+     ],
+     [
+      -82.4594721,
+      27.9374496
+     ]
+    ],
+    "width": 0.2,
+    "color": "white",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "measured"
+   },
+   {
+    "id": "pai--1442--17124",
+    "line": [
+     [
+      -82.4594721,
+      27.9374496
+     ],
+     [
+      -82.4594589,
+      27.937455
+     ]
+    ],
+    "width": 0.2,
     "color": "white",
     "source": "county-aerial-2023",
     "date": "2022-12",
