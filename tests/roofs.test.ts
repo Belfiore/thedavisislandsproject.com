@@ -219,3 +219,18 @@ test('a slope to the north is darker than one to the south, and a plane with a t
   assert.ok(north < light('#a0a0a0') && south > light('#a0a0a0'), `north ${north}, south ${south}`)
   assert.equal(toned(planes({ ...gable, dyed: { 0: ['#74716a'] } }, corner).faces[0], '#a0a0a0'), sunlit('#74716a'))
 })
+
+test('a plane under the covering of the other kind says so, and takes its color from the building it belongs to', () => {
+  const read = JSON.parse(readFileSync('data/scene/roof-coverings-2026.json', 'utf8'))
+  assert.deepEqual([read.period, read.source, read.confidence], ['present', 'county-aerial-2023', 'measured'])
+  assert.equal(Object.keys(read.buildings).length, read.counts.buildings)
+  let laid = 0
+  for (const b of [...sceneBuildings, ...islandBuildings]) {
+    const rows = read.buildings[b.id]
+    if (!rows) continue
+    for (const { as } of rows) assert.ok(as === 'flats' || as === 'slopes', b.id)
+    const tones = [b.look?.roof, b.look?.roof2]
+    if (b.shape?.dyed && Object.values(b.shape.dyed).some(([color]) => tones.includes(color))) laid++
+  }
+  assert.ok(laid >= 25, `${laid} roofs have one`)
+})

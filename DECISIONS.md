@@ -1805,3 +1805,10 @@ and no survey. The last hour of sun is a pale gold now: under the first one the 
 Four photographed houses and one garage house had their tile turned from the tone measured in the County's aerial of 2022/23 to the red of
 photographs from 2007. They came out orange-red among roofs that are salmon and tan. The measured tones are back. Straight from above, the sunlit
 tile of `city-410653` is now (211, 170, 130) on the map and (207, 172, 133) in the aerial.
+
+## A plane can lie under the other covering (2026-12-24)
+
+A building has one covering for its slopes and one for its flats, and a plane takes the one that goes with its steepness. Of 1,997 roofs read again
+plane by plane, 44 have planes where the aerial shows the other one: a low slope laid in white membrane, or a flat laid in the shingle round it.
+They are listed in `data/scene/roof-coverings-2026.json` and 48 of the 76 planes now show it. The rest belong to roofs already drawn by hand or
+have no second color on record. A plane in shade or under a tree is not judged.

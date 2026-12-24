@@ -33,6 +33,8 @@ const sources = { ...(built?.sources ?? {}), ...(street?.sources ?? {}), ...(cro
 const roofs = read('roofs-2026.json')
 // Roofs put right by eye, laid over the ones the lidar's planes gave.
 const redrawn = drawnByHand('roofs', folder)
+// The planes that lie under the covering of the other kind, as the photograph shows.
+const coverings = read('roof-coverings-2026.json')
 const looks = read('looks-2026.json')
 const byHand = drawnByHand('looks', folder)
 const grown = read('trees-2026.json')
@@ -334,6 +336,12 @@ const compiled = (sources) => (found) => {
   const pads = (landing?.helipads ?? []).filter((p) => p.building === b.id).map((p) => ({ at: lonLat(p.at, p.id), height: p.height, wide: p.wide }))
   const shape = b.lod === 0 ? undefined : shapeOf(b.id, b.footprint.ring),
     look = looked.get(b.id)
+  if (shape && look && !redrawn?.buildings[b.id]) for (const { at, as } of coverings?.buildings[b.id] ?? []) {
+    const [color, cover] = as === 'flats' ? [look.roof2, look.cover2] : [look.roof, look.cover]
+    const place = from(b.footprint.ring[0])(lonLat(at, b.id))
+    const n = shape.f.findIndex(([r]) => holdsPlace(Array.from({ length: r.length / 3 }, (_, i) => [r[i * 3], r[i * 3 + 1]]), place))
+    if (color && n >= 0) (shape.dyed ??= {})[n] ??= [color, ...(cover ? [cover] : [])]
+  }
   if (!rows.has(b.id)) {
     const drive = look?.garage?.attached || look?.carport || look?.use === 'garage' ? meets('driveway', b.footprint.ring, 1.9) : undefined
     if (drive) look.drive = drive
