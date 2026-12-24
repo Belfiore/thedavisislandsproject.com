@@ -372,7 +372,7 @@ test('in a close view only the trees in the frame are detailed, and from the str
     return (green.group.children[0] as T.InstancedMesh).geometry.drawRange.count
   }
   const whole = (fitted.group.children[0] as T.InstancedMesh).geometry.index!.count
-  assert.ok(drawn(20) === whole && drawn(5) < whole * 0.6 && drawn(5) > whole * 0.25)
+  assert.ok(drawn(24) === whole && drawn(5) < whole * 0.6 && drawn(5) > whole * 0.25)
   // A tree beside the view whose shade falls into it is there for the shadow pass and not for the picture.
   const shady = flora(plants)
   shady.detail(true, new T.Vector3(), 180, true, { ...frame, sharp: 1.5, fall: [6, 0] })
