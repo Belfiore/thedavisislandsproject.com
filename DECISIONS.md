@@ -1642,6 +1642,14 @@ street, most were within a few levels of the aerial. What was off was something 
 - **A live oak forks well under its leaves**, on a trunk a sixth thicker than before.
 
 
+## The south end, the airport and the life of today (2026-12-24)
+
+- **The terminal is not a hangar.** `city-318208` was on the airport landmark's building list and so took hangar doors and hangar paint. It is drawn by hand from the lidar and the aerial (`src/atlas/street/terminal.ts`). The older wing `city-350201` is drawn with it, close to.
+- **Runways are the pale grey of the aerial**, and they have no solid edge lines. Threshold stripes are painted. Earlier years do not show today's town, so they are unchanged.
+- **Trailers stand in the ramp lot's stalls**, hitched to a pickup or standing in a stall. None is left on the grass.
+- **Busy hours hold more people.** `rates.foot` is twice as often, `rates.cycle` three times, and `room` is raised so the extra people are drawn. The day's rhythm is unchanged.
+- **Bridges, Bayshore, tennis and ball-field geometry, and the bay water shader were not touched**, so this work can merge beside those phases.
+
 ## The ground is made when a view reaches it (2026-12-24)
 
 With the real curbs, drives, fences and pools of the whole island, the first picture took about twice as long to come as after phase 2:

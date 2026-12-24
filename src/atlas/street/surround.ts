@@ -11,6 +11,7 @@
 //
 // Present day only (research ADR-3202): `surroundings` is called for the survey year alone.
 import { drawVillaDeLeon, villaDeLeon, type Tint } from './villa-de-leon'
+import { drawTerminal, terminalId, terminalWing } from './terminal'
 import { ShapeUtils, Vector2 } from 'three'
 import { canopy, sceneScope, sourceTitle, surroundings as around, type SceneBuilding } from '../../content/scene'
 import { surveyed } from '../../content/streetscape'
@@ -1287,7 +1288,7 @@ const loose = (ring: XY[], slack: number): XY[] => {
   return slack > 0.6 ? loose(ring, Math.max(0.6, slack / 2)) : ring
 }
 /** The buildings with a model of their own (villa-de-leon.ts). */
-const drawn: Record<string, (model: Model, id: number, tint: Tint) => void> = { [villaDeLeon]: drawVillaDeLeon }
+const drawn: Record<string, (model: Model, id: number, tint: Tint) => void> = { [villaDeLeon]: drawVillaDeLeon, [terminalId]: drawTerminal }
 /** How far an outline is loosened for the whole-island view, where a house is a few pixels wide. */
 export const distant = 2
 /**
@@ -1310,6 +1311,11 @@ export function island(model: Model, buildings: (SceneBuilding & { mapped?: numb
     if (own) {
       const { wall, deck, slope, rim } = dress(b)
       own(model, b.mapped ?? 0, { wall, deck, tile: slope, trim: rim })
+      model.splice(model.indexOf(t.part), 1)
+      return { building: b, massing: 'by hand' as const }
+    }
+    // The older wing is drawn with the terminal, close to.
+    if (dressed && !far && b.id === terminalWing) {
       model.splice(model.indexOf(t.part), 1)
       return { building: b, massing: 'by hand' as const }
     }

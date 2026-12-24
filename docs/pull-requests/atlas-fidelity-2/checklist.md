@@ -116,3 +116,16 @@ The two places are Villa de Leon with its court, corner and neighbors, `/explore
 | [x] | Earlier years drawn as before: not a pixel off outside the Village, and in it none by more than one step in 255 | | pictures of 1926, 1952 and 1987 set against phase 2 |
 | [x] | Before, after and the aerial side by side for fifteen places | [phase-3](phase-3) | |
 | [ ] | The owner's word on the two places, before phase 5 | | |
+
+## Phase 7: south end, airport, boats and life (sections 5E, 5F, 5G)
+
+| | Item | Where | Held by |
+|---|---|---|---|
+| [x] | Yacht club gate and fence, dry-storage rows, shore boats | `barriers-2026.json`, `src/atlas/marina.ts` | `tests/south.test.ts` |
+| [x] | Dog beach sand, mangroves, fences into the water | `src/atlas/south.ts`, `waterfront.ts` | `tests/south.test.ts`, `tests/waterfront.test.ts` |
+| [x] | Ramp lot paved, trailers in stalls, breakwater, floating docks | `src/atlas/south.ts`, `marina.ts` | `tests/south.test.ts`, `tests/dressing.test.ts` |
+| [x] | Truck-and-trailer rigs that swing in the turns | `src/atlas/life/rigs.ts` | drawn with map life |
+| [x] | Terminal drawn as the terminal, not a hangar | `src/atlas/street/terminal.ts` | `tests/landmarks.test.ts`, `tests/south.test.ts` |
+| [x] | Pale runways, no edge lines, aprons, tie-downs, fuel, windsock | `geometry.ts`, `waterfront.ts`, `airport-ground.ts` | `tests/waterfront.test.ts`, `tests/south.test.ts` |
+| [x] | Twice the walkers, three times the cyclists, children, people at the places they use | `life/traffic.ts`, `life/index.ts`, `life/spots.ts` | `tests/atlas-life-traffic.test.ts`, `tests/south.test.ts` |
+| [x] | Before and after for the four places, and busy-hour life views | [phase-7](phase-7) | looked at at `atlaslevel=0` |

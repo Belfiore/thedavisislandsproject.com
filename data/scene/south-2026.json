@@ -1,0 +1,41 @@
+{
+  "period": "present",
+  "built": "2026-12-24",
+  "note": "The south end, the airport and the life of today's island, as phase 7 of docs/atlas-fidelity-2-prompt.md draws them. Places are scene metres: x east, z south of [-82.458, 27.922]. Every row has a source, a date and a confidence. Dressing is marked as dressing. Nothing here is drawn in an earlier year.",
+  "sources": {
+    "county-aerial-2023": { "title": "Hillsborough County aerial photograph, 2023 service", "date": "2022-12", "rights": "Terms of reuse not stated: only positions measured from it are kept." },
+    "usgs-lidar-2025": { "title": "USGS 3DEP lidar, January 2025", "date": "2025-01" },
+    "owner-2026-12": { "title": "Owner, December 2026, docs/atlas-fidelity-2-prompt.md", "date": "2026-12" },
+    "osm": { "title": "OpenStreetMap", "date": "2024-10" }
+  },
+  "yachtClub": {
+    "gate": { "line": [[-82.447981, 27.908024], [-82.4479545, 27.9079833]], "source": "usgs-lidar-2025", "date": "2025-01", "confidence": "measured", "note": "sliding gate across the end of the road, already in barriers-2026.json" },
+    "clubhouse": { "id": "yacht-clubhouse", "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted", "note": "pale silver-grey roof, pool and terrace; roof colour already set in phase 3" },
+    "dryStorage": { "rows": [{ "x": 742, "z0": 1560, "z1": 1592 }, { "x": 766, "z0": 1560, "z1": 1592 }], "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted" },
+    "shoreBoats": { "from": [720, 1603], "to": [935, 1600], "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted", "note": "sailboats stored on land along the south shore road" }
+  },
+  "dogBeach": {
+    "sand": { "west": 1046, "east": 1088, "north": 1310, "south": 1535, "color": "#f3efe4", "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted", "note": "nearly white sand; the drawn beach of phase 3 sat too far west" },
+    "mangroves": { "from": [1040, 1212], "to": [1085, 1345], "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted" },
+    "runs": { "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted", "note": "fenced dog runs, double gate, fence into the water: barriers-2026.json" },
+    "wash": { "at": [1118, 1368], "source": "owner-2026-12", "date": "2026-12", "confidence": "estimated" },
+    "shade": { "at": [[1108, 1388], [1124, 1410]], "source": "county-aerial-2023", "date": "2022-12", "confidence": "estimated" },
+    "parking": { "ring": [[1096, 1360], [1128, 1360], [1128, 1424], [1096, 1424]], "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted" }
+  },
+  "boatRamp": {
+    "piers": [624251703, 624251704],
+    "lot": { "west": 1118, "east": 1172, "north": 1224, "south": 1320, "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted" },
+    "breakwater": { "line": [[1228, 1200], [1260, 1259], [1259, 1280]], "source": "county-aerial-2023", "date": "2022-12", "confidence": "measured", "note": "flagged missing in pull request 91" },
+    "floatingDocks": { "ends": [[1208, 1220], [1226, 1255]], "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted" },
+    "wash": { "at": [1168, 1238], "source": "owner-2026-12", "date": "2026-12", "confidence": "estimated" }
+  },
+  "airport": {
+    "terminal": { "id": "city-318208", "linked": "city-350201", "source": "usgs-lidar-2025", "date": "2025-01", "confidence": "measured" },
+    "runway": { "color": "#c4bba8", "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted", "note": "pale warm grey, no edge lines; flagged in pull request 91" },
+    "apron": { "ring": [[718, 965], [800, 965], [800, 1037], [718, 1037]], "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted" },
+    "tieDown": { "ring": [[937, 1017], [993, 1017], [993, 1040], [937, 1040]], "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted" },
+    "fuel": { "pad": [[659, 1014], [700, 1014], [700, 1026], [659, 1026]], "tanks": [[676, 1020], [684, 1020], [692, 1020]], "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted" },
+    "windsock": { "at": [611, 828], "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted" },
+    "helipads": { "pads": [[647, 1005], [674, 1001]], "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted" }
+  }
+}

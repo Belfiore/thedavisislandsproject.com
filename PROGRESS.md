@@ -1,3 +1,19 @@
+# South end, airport, boats and life · December 24, 2026
+
+Branch `cursor/atlas-fidelity-phase-7-ab69`, from main at `09b03dd`. Not merged and not deployed. `/timeline` is untouched. Nothing under `research/` was edited. Bridges and Bayshore, tennis and ball-field geometry, and the bay water shader were left alone. Phase 7 of [docs/atlas-fidelity-2-prompt.md](docs/atlas-fidelity-2-prompt.md). Item by item in [the checklist](docs/pull-requests/atlas-fidelity-2/checklist.md).
+
+**The south end.** Trailers in the ramp lot stand in marked stalls, most of them hitched to a pickup. The breakwater off the ramp is drawn. Floating docks have gangways and piles. The dog beach has nearly white sand, a band of mangroves, and the fences already surveyed. The yacht club yard holds sailboats in rows, and more boats stand along the south shore road.
+
+**The airport.** The terminal `city-318208` is drawn as the terminal, with its folded white roof, glass, canopy and the walk to `city-350201`. It is no longer dressed as a hangar. Runways are pale grey, without the invented edge lines. Aprons, tie-downs, parked aircraft, fuel tanks, the windsock and helipad paint are laid from the aerial.
+
+**Life.** Walkers are offered twice as often, cyclists three times. Some walkers are children. People stand at the tennis, the ball field, café tables, the pool, the dog beach and the docks, by the day's rhythm. Truck-and-trailer rigs drive to the ramp, back in, park and leave, the trailer swinging in the turns.
+
+**Pictures.** Before and after for the terminal, the boat ramp, the dog beach and the yacht club, and busy-hour views of the Village, the beach and the trail, are in [phase-7](docs/pull-requests/atlas-fidelity-2/phase-7). Review pictures used `atlaslevel=0&at=fixed&life=0`. Levels 1 to 3 were looked at on the terminal.
+
+**Checks (2026-12-24).** `npm run typecheck` clean. `npm test` 677 of 677. `npm run build` passes, 1,088 pages. Targeted Playwright: `map-life`, `atlas-light`, `historical-atlas`, `landmarks`, `buildings` and `visual-identity`, 46 of 46. Speed, software rendering, still desktop frames at `atlaslevel=0`: overview 538 ms, Village 1,134 ms, walk 2,967 ms, marina 453 ms, residential 1,083 ms, 1952 228 ms. The 1952 view still draws 13 calls and 34,125 triangles.
+
+**Still wrong.** No licensed ground photograph of the terminal walls. The clubhouse is still the measured mass. Parallel taxiways and some airport paint remain open. Shoreline rock and the water colour are phase 6.
+
 # Villa de Leon and one residential block finished; streets, yards and gardens over the whole island · December 24, 2026
 
 Branch `claude/atlas-fidelity-2-phase-3`, from the phase 2 branch `claude/peaceful-mendel-49h9l3`. Not merged and not deployed. `/timeline` is untouched. Nothing under `research/` was edited. Phase 3 of [docs/atlas-fidelity-2-prompt.md](docs/atlas-fidelity-2-prompt.md): two places finished by hand, as the standard for the rest. Phase 5, the building system, waits for the owner's word on them. Item by item in [the checklist](docs/pull-requests/atlas-fidelity-2/checklist.md).

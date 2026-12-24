@@ -3,6 +3,8 @@ import { baySurface, shoreField, waterLevel, type XY } from './water'
 import { mapControls, between, bearing, half, tiltRange, type Limits, type Pose } from './controls'
 import { marina } from './marina'
 import { waterfront } from './waterfront'
+import { southEnd } from './south'
+import { airportGround } from './airport-ground'
 import { flightTime, poseOf } from './landmarks'
 import { slugOfWay } from './landmark-ways'
 import { catalog, placeOf, type LandmarkView } from '@/content/landmark-catalog'
@@ -16,6 +18,8 @@ import { boatAway } from './day-rhythm'
 import { nightOf } from './day-clock'
 import { lampGlow } from './lamps'
 import { islandLife, type IslandLife } from './life'
+import { spotLife } from './life/spots'
+import { rampLife } from './life/rigs'
 import { simClock, stride as clockStride } from './life/schedule'
 import { waterLife, type FarWater } from './life/waterways'
 import { airLife } from './life/airways'
@@ -193,6 +197,11 @@ export function start(
   // And what is painted or laid on the ground there: runway markings, court lines, sand, the basin's walk.
   const shoreside = waterfront(data)
   town.add(shoreside.ground, shoreside.paint)
+  // The south end and the airport ground, today only, with the rest of the town.
+  const south = southEnd()
+  town.add(south.group)
+  const field = airportGround()
+  town.add(field.group)
   // Around the Village, today only: City outlines at their lidar heights, and the lidar's tree crowns.
   const around = surroundMesh()
   town.add(around.group)
@@ -457,6 +466,8 @@ export function start(
       ...(shore && docks ? [waterLife(shoreline, shore, docks.plan, farWater)] : []),
       airLife(data, ground, () => roofPads),
       ...(beyond ? [shipLife(beyond)] : []),
+      spotLife(),
+      rampLife(),
     ])
     town.add(life.group)
     request()

@@ -10,7 +10,7 @@ import type { AtlasData } from '../geo'
 import { craft, type Craft } from '../marina'
 import { waterLevel } from '../water'
 import { batches, type Berth } from './batch'
-import { aeroplane, barge, boat, car, carLong, cart, cyclist, dog, freighter, helicopter, liner, person, police, rotor, shipSize, tug } from './models'
+import { aeroplane, barge, boat, car, carLong, cart, child, cyclist, dog, freighter, helicopter, liner, person, police, rotor, shipSize, trailer, tug } from './models'
 import { census, type Model, type Sort, type Stream } from './schedule'
 import { streetLife } from './traffic'
 
@@ -24,9 +24,11 @@ export const room: Record<Model, number> = {
   tall: 135,
   pickup: 60,
   cart: 34,
-  person: 130,
-  dog: 36,
-  cyclist: 30,
+  person: 280,
+  child: 48,
+  dog: 80,
+  cyclist: 100,
+  trailer: 16,
   aeroplane: 10,
   helicopter: 6,
   rotor: 6,
@@ -54,8 +56,10 @@ const lengths: Record<Model, number> = {
   ...carLong,
   cart: 2.4,
   person: 1.7,
+  child: 1.15,
   dog: 0.8,
   cyclist: 1.8,
+  trailer: 4.6,
   aeroplane: 9,
   helicopter: 10,
   rotor: 10,
@@ -112,7 +116,7 @@ export const enlarge = {
   escort: { pixels: 12, most: { tug: 4, police: 9 } as Partial<Record<Model, number>> },
 }
 const flies = (model: Model) => model === 'aeroplane' || model === 'helicopter' || model === 'rotor'
-const rolls = (model: Model) => model === 'saloon' || model === 'tall' || model === 'pickup' || model === 'cart' || model === 'cyclist'
+const rolls = (model: Model) => model === 'saloon' || model === 'tall' || model === 'pickup' || model === 'cart' || model === 'cyclist' || model === 'trailer'
 
 /** What a frame is drawn for. */
 export type Look = {
@@ -142,7 +146,7 @@ export type Extra = { streams: Stream[]; dispose?: () => void }
 export function islandLife(data: AtlasData, dry: ((x: number, z: number) => boolean) | undefined, more: Extra[] = []) {
   const streets = streetLife(data, dry)
   const streams = [...streets.streams, ...more.flatMap((m) => m.streams)]
-  const list = census(960)
+  const list = census(2200)
   const forms = (kind: Craft, rig: 'bare' | 'sail' = 'bare') => boat(kind, rig)
   const fleet: Berth[] = (
     [
@@ -151,8 +155,10 @@ export function islandLife(data: AtlasData, dry: ((x: number, z: number) => bool
       ['pickup', car('pickup')],
       ['cart', cart()],
       ['person', person()],
+      ['child', child()],
       ['dog', dog()],
       ['cyclist', cyclist()],
+      ['trailer', trailer()],
       ['aeroplane', aeroplane()],
       ['helicopter', helicopter()],
       ['rotor', rotor()],
@@ -174,7 +180,7 @@ export function islandLife(data: AtlasData, dry: ((x: number, z: number) => bool
       ['police', police()],
     ] as const
   ).map(([key, form]) => ({ key, form, capacity: room[key] }))
-  const batch = batches(fleet, 960)
+  const batch = batches(fleet, 2200)
   const used = Object.fromEntries(fleet.map((b) => [b.key, 0])) as Record<Model, number>
   const counts = {} as Record<Sort, number>
   let total = 0,
@@ -219,7 +225,7 @@ export function islandLife(data: AtlasData, dry: ((x: number, z: number) => bool
         const ship = s.lights === 5,
           escort = ship && s.own
         const most = s.small ? enlarge.people : flies(s.model) ? enlarge.air : rolls(s.model) ? enlarge.road : ship ? enlarge.ship : enlarge.water
-        const long = s.small ? lengths.person : ship ? lengths.liner : lengths[s.model]
+        const long = s.small ? (s.model === 'child' ? lengths.child : lengths.person) : ship ? lengths.liner : lengths[s.model]
         const grow = Math.min(most.most, Math.max(1, most.pixels / (long * s.size * look.scale)))
         // The ship's own enlargement, which the places of a tow follow; a cruise ship's escort grows by its own length where it is.
         const hull = 1 + (grow - 1) * s.grow

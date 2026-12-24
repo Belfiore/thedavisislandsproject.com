@@ -93,8 +93,8 @@ export const rates = {
   bridge: { every: 2.2 * SECOND, full: 0.7 },
   local: { every: 6 * SECOND, full: 0.55 },
   cart: { every: 9 * SECOND, full: 0.85 },
-  foot: { every: 2.5 * SECOND, full: 0.6 },
-  cycle: { every: 7 * SECOND, full: 0.75 },
+  foot: { every: 1.25 * SECOND, full: 0.72 },
+  cycle: { every: 2.3 * SECOND, full: 0.88 },
   // The Village's own, by the Village's hours and not the walkers'. People on its pavements: how far one walks, in metres,
   // and the level the Village keeps through the night (day-rhythm.ts, the night's base), at which its doors are shut and
   // nobody is strolling: people are numbered by what the hour adds to that.
@@ -136,7 +136,7 @@ function show(ride: Ride, sim: number, out: Census) {
   if (!seen) return
   const seconds = (sim - ride.t0) / 1000
   const d = along(ride.track, seconds)
-  const small = ride.model === 'person'
+  const small = ride.model === 'person' || ride.model === 'child'
   place(ride.track.path, d, P, small ? 1 : 3)
   seen.model = ride.model
   seen.sort = ride.sort
@@ -466,14 +466,14 @@ export function streetLife(data: AtlasData, dry?: (x: number, z: number) => bool
       to: at + track.duration * 1000,
       t0: at,
       track,
-      model: 'person',
+      model: threshold(n, 44) < 0.14 ? 'child' : 'person',
       sort,
       id: 2e6 + n,
       tone: shirts[Math.floor(threshold(n, 37) * shirts.length)],
       rise: 2500,
       fall: 2500,
       dog: sort === 'dog-walker' ? coats[Math.floor(threshold(n, 38) * coats.length)] : undefined,
-      size: 0.94 + 0.12 * threshold(n, 39),
+      size: threshold(n, 44) < 0.14 ? 0.62 : 0.94 + 0.12 * threshold(n, 39),
     }
   }
   const people = timetable<Ride>(rates.foot.every, 0, longest, onFoot)
