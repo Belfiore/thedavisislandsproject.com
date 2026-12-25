@@ -281,5 +281,20 @@
  },
  "grounds": {"paving": [
   {"id": "pav-lb--2606-2447", "use": "walk", "surface": "concrete", "color": "#c9c3b4", "ring": [[-82.4606825, 27.9198036], [-82.4606099, 27.9197883], [-82.4606099, 27.9197806], [-82.4606846, 27.919795]], "area": 6.9, "instead": ["pav--2633-2441"], "why": "the walk from the sidewalk to the front door, plain in the sun; it was read as a blot with three arms and left out", "source": "county-aerial-2023", "date": "2023-01", "confidence": "measured"}
+ ],
+ "cuts": [
+  {"id": "cut-lb-1", "of": ["paving"], "ring": [[-82.4602828, 27.9289829], [-82.4601472, 27.9289742], [-82.4601479, 27.9289672], [-82.4601581, 27.9289551], [-82.4602828, 27.9289615]], "why": "the lawn between the terrace of the drive and the sidewalk", "source": "county-aerial-2023", "date": "2023-01", "confidence": "measured"},
+  {"id": "cut-lb-2", "of": ["paving"], "ring": [[-82.4602837, 27.928949], [-82.4601677, 27.9289425], [-82.4601843, 27.9289082], [-82.4602764, 27.928913], [-82.460285, 27.9289207]], "why": "the verge between the two ends of the drive", "source": "county-aerial-2023", "date": "2023-01", "confidence": "measured"},
+  {"id": "cut-lb-3", "of": ["paving"], "ring": [[-82.4603719, 27.92895], [-82.4603219, 27.92895], [-82.4603219, 27.9289258], [-82.4603299, 27.9289142], [-82.4603742, 27.9289151]], "why": "the verge west of the drive", "source": "county-aerial-2023", "date": "2023-01", "confidence": "measured"},
+  {"id": "cut-lb-4", "of": ["paving"], "ring": [[-82.4603533, 27.9289635], [-82.4603481, 27.9289712], [-82.460339, 27.9289746], [-82.460331, 27.9289716], [-82.460326, 27.9289627]], "why": "the half round of lawn inside the fence", "source": "county-aerial-2023", "date": "2023-01", "confidence": "measured"},
+  {"id": "cut-lb-5", "of": ["paving"], "ring": [[-82.460221, 27.9311], [-82.4602248, 27.9310731], [-82.4601238, 27.9310917], [-82.4601365, 27.9311153]], "why": "the lawn by the mailbox", "source": "county-aerial-2023", "date": "2023-01", "confidence": "measured"},
+  {"id": "cut-lb-6", "of": ["paving"], "ring": [[-82.4602172, 27.9310637], [-82.4601238, 27.9310816], [-82.4601188, 27.9310514], [-82.4601428, 27.9310435], [-82.4601731, 27.9310435], [-82.4602147, 27.9310424]], "why": "the bed of shrubs amid the drive", "source": "county-aerial-2023", "date": "2023-01", "confidence": "measured"},
+  {"id": "cut-lb-7", "of": ["paving"], "ring": [[-82.4603296, 27.9310996], [-82.4602715, 27.9310984], [-82.4602665, 27.93107], [-82.4603106, 27.93107], [-82.4603106, 27.931052], [-82.4602639, 27.931052], [-82.4602564, 27.9309897], [-82.4602311, 27.9309897], [-82.4602299, 27.9309673], [-82.4603346, 27.9309628], [-82.4603422, 27.9309807], [-82.4603422, 27.9310525]], "why": "the bed and the lawn between this drive and the neighbor's", "source": "county-aerial-2023", "date": "2023-01", "confidence": "measured"}
+ ],
+ "sidewalks": [
+  {"id": "wal-lb--2208--10043", "line": [[-82.4604707, 27.9310933], [-82.460426, 27.9310815], [-82.4603864, 27.9310689], [-82.4603387, 27.9310617], [-82.4602868, 27.9310599], [-82.4602432, 27.9310626], [-82.4602086, 27.931068], [-82.4601263, 27.9310833], [-82.4600674, 27.9310996], [-82.4600339, 27.931114]], "width": 1.5, "source": "county-aerial-2023", "date": "2023-01", "confidence": "measured"}
+ ],
+ "cleared": [
+  {"id": "cle-lb--2210--10080", "ring": [[-82.4604646, 27.9311366], [-82.4600359, 27.9311366], [-82.4600359, 27.9311014], [-82.4601233, 27.9310906], [-82.4602452, 27.9310824], [-82.4603366, 27.9310833], [-82.4604077, 27.931096], [-82.4604646, 27.9311095]], "of": ["sidewalks"], "why": "the sidewalk was read at the curb, three meters north of where the photograph has it", "source": "county-aerial-2023", "date": "2023-01", "confidence": "measured"}
  ]}
 }
