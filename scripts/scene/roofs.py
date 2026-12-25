@@ -696,6 +696,9 @@ def lengthen(found, slack=3.0, most=8.0):
     Where it ends beside a line that runs the same way, a short cross piece joins the two."""
     out = []
     for f in found:
+        if f.kind == 'rim':  # the side of a plane that keeps its place (carpentry.py) ends where it ends
+            out.append(tuple(f.ends()))
+            continue
         ends = []
         for way, end in ((1, f.hi), (-1, -f.lo)):
             met = []
@@ -720,9 +723,9 @@ def lengthen(found, slack=3.0, most=8.0):
     return out
 
 
-def mesh(found):
+def mesh(found, slack=3.0, most=8.0):
     """Cut the plan along every line. Returns the pieces, and which touch along what length."""
-    segs = [LineString(e) for e in lengthen(found)]
+    segs = [LineString(e) for e in lengthen(found, slack, most)]
     net = shapely.unary_union(segs, grid_size=0.002)
     polys = [p for p in polygonize(net) if p.area > 1e-5]
     sides = {}

@@ -85,8 +85,8 @@ test('the dressing never moves a measured height, and says that it is illustrati
     for (const f of crownOf(b)?.faces ?? []) for (const paint of [dress(b).slope, dress(b).deck]) own.add(toned(f, paint))
     // The roll on a ridge between two of those has their tone, as the others have the roof's.
     for (const f of crownOf(b)?.faces ?? []) if (f.own) own.add(rollTone(f.own[0], f.own[1] ?? b.look?.cover))
-    // The metal edge round a flat among slopes, and the dark line beside it (`curbs` in street/roof.ts).
-    for (const paint of [...own]) for (const by of [-0.3, -0.1, 0.14]) own.add(shaded(paint, by))
+    // The metal edge round a flat among slopes, the dark line beside it and the line of shade at the foot of a step (`curbs` and `raise` in street/roof.ts).
+    for (const paint of [...own]) for (const by of [-0.3, -0.15, -0.1, 0.14]) own.add(shaded(paint, by))
     own.add(fascia(b, dress(b)))
     // The stair towers over the roof of the apartment tower at the bridge are salmon in the photograph from Bayshore (blocks.ts).
     if (b.id === 'city-695574') own.add('#d6ad9e')
