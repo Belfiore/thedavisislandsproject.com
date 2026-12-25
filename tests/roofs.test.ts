@@ -1,7 +1,7 @@
 // The roofs of the ordinary buildings of today as they are drawn: the walls that stand under them, the corrections
 // laid over the measured planes by hand (data/scene/roofs-by-hand-2026.json), and the tones that tell slope from slope.
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { Vector3, type Material, type Mesh } from 'three'
 // @ts-expect-error: a plain ES module without types
@@ -54,12 +54,14 @@ test('a roof put right by hand says from what, when, how sure and why, and names
 })
 
 test('the corrections reach the map, and the measured file is left as it was', () => {
+  // What a place adds to a roof that was drawn by hand before it, like a chimney seen since.
+  const more = new Map(readdirSync('data/scene/places').flatMap((name) => (read<{ roofs?: { also?: { id: string; more?: unknown[] }[] } }>('places/' + name).roofs?.also ?? []).map((row) => [row.id, row.more?.length ?? 0] as const)))
   for (const [id, r] of Object.entries(byHand.buildings)) {
     const { shape } = find(id)
     const kept = measured[id].faces.filter((f) => f.kind !== 'screen' && !(r.instead ?? []).some((p) => holds(f.ring, p))).length
     assert.equal(shape!.f.length, kept + (r.faces ?? []).filter((f) => f.kind !== 'pergola').length, `${id}: planes`)
     assert.equal(shape!.bars?.length ?? 0, (r.faces ?? []).filter((f) => f.kind === 'pergola').length, `${id}: pergolas`)
-    if (r.units) assert.equal(shape!.u?.length ?? 0, r.units.length, `${id}: units`)
+    if (r.units) assert.equal(shape!.u?.length ?? 0, r.units.length + (more.get(id) ?? 0), `${id}: units`)
     assert.equal(shape!.walls?.length ?? 0, r.walls?.length ?? 0, `${id}: walls`)
     // Walls laid by hand stand as they were laid, under the roof.
     if (!r.walls) continue

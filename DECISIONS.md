@@ -1878,12 +1878,10 @@ Four photographed houses and one garage house had their tile turned from the ton
 photographs from 2007. They came out orange-red among roofs that are salmon and tan. The measured tones are back. Straight from above, the sunlit
 tile of `city-410653` is now (211, 170, 130) on the map and (207, 172, 133) in the aerial.
 
-## A plane can lie under the other covering (2026-12-24)
+## Each plane of a roof is read for its own color and covering (2026-12-24, done again 2026-12-25)
 
-A building has one covering for its slopes and one for its flats, and a plane takes the one that goes with its steepness. Of 1,997 roofs read again
-plane by plane, 44 have planes where the aerial shows the other one: a low slope laid in white membrane, or a flat laid in the shingle round it.
-They are listed in `data/scene/roof-coverings-2026.json` and 48 of the 76 planes now show it. The rest belong to roofs already drawn by hand or
-have no second color on record. A plane in shade or under a tree is not judged.
+A building had one covering for its slopes and one for its flats, and a plane took the one that goes with its steepness. So a porch, a carport or a patio cover of white ribbed sheet was drawn as brown as the house it leans on. `scripts/scene/coverings.py` now reads every plane the map draws from the pixels well inside it that lie in the sun, corrected for light and for haze, and compares it with the rest of its roof. A plane that differs by more than the sun on its slope explains takes the tone it was read in and the covering its pattern shows: ribs are sheet. In the shade the strength of the laser's return decides, for white sheet and membrane send back twice what shingle does.
+1,794 roofs were read: 407 planes on 286 of them are laid in something else than their roof (`data/scene/roof-coverings-2026.json`). Before it was 76 planes on 44 roofs, and 48 of them showed. What the script proposed was looked over by eye, and 44 planes were taken out again: stains, crowns and shadows. A row names a place on its plane and the size of the plane, and the map passes it over where another plane lies there now.
 
 ## Two drawings of the same landmarks became one (2026-12-24)
 
@@ -2057,3 +2055,12 @@ The panels are traced on the photograph, where a roof leans away from its place 
 ## People in the Village walk both ways (2026-12-25)
 
 Everyone on the Village's sidewalks walked south, because each line was drawn from north to south and the planner took it as it came. A party now has a direction of its own, about half of them each way, and keeps to the right. The lines go round the tables and the trunks, so they run 12.1 to 14.7 m from the middle of the street and not on one straight line. How many people there are, and where they go, stays an estimate.
+
+## A tile roof is ribs and not a patchwork (2026-12-25)
+
+A second reader found the tile roofs too orange and full of pale spots. The tone of 245 of them, taken together, agrees with the photograph within one part in a hundred of lightness and of both colors, so no color was changed. The spots came from the pattern: one tile lay up to 42 parts in a hundred from the next, and one was fired much warmer than the next, where the photograph shows even ribs of light and dark down the slope and one color of clay. Today's tile is laid that way (`laidToday` in `src/atlas/surface.ts`). Earlier years keep the pattern they had, for nothing shows theirs. 21 roofs whose rolls can be counted on the photograph had been laid in flat tile and are laid in barrel tile.
+
+## What stands on a roof is looked at before it is drawn (2026-12-25)
+
+Whatever the lidar had a hand's breadth over a roof was written down as a machine with a box round it. All 107 boxes that were longer than 3 m or stood on a slope without being a chimney or a pipe were looked at on the photograph. Nearly all were the top of a wall, a step between two roofs, a dormer or a parked car, so `scripts/standing.mjs` leaves out what is long and narrow, what has no name on a slope, and the cars on the deck of a garage.
+Chimneys were missing for the opposite reason: a chimney under 3 m that stood alone on its slope had often been taken for a crown. The returns over every roof up to 1,500 square meters were gone through again for boxes of half a meter to 2.6 m that stand 0.7 to 3.1 m over their slope. 462 were looked at one by one. The 157 that the photograph shows as chimneys are drawn, and five more: three that had stood there as boxes without a name, and two that a reader missed on her street (`data/scene/places/left-coverings.json`).
