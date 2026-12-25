@@ -1129,3 +1129,13 @@ test('a house with a garage door has paving that runs from its walls to a street
   for (const id of ['city-328251', 'city-440709', 'city-742445', 'city-86909']) assert.ok(houses.find((h) => h.id === id)?.look?.drive, `${id}: no drive meets it`)
   assert.ok(houses.filter((h) => h.look?.garage?.attached && h.look.drive).length > 1000)
 })
+
+test('what is drawn as ground worn bare is bare ground, and no shred of a walk, a drive or a terrace', () => {
+  const small = grounds.worn!.map(({ r }) => ({ r, b: bounds(r) })).filter(({ r }) => Math.abs(r.reduce((n, v, i) => n + (i % 2 ? 0 : v * r[(i + 3) % r.length] - r[(i + 2) % r.length] * r[i + 1]), 0)) / 2 < 1200)
+  const shreds = small.filter((w) => laidOut.paving(w.b, 7).some((p) => meet(w, p, 7)) || w.r.some((_, i) => i % 2 === 0 && onWalk(w.r[i], w.r[i + 1], 7)))
+  // The script had read what it could not name beside a house as worn: 192 blots under twelve square meters, 61 of them against
+  // paving. Nearly all were the end of a walk that was missing, a car, a shadow, or the soil of a site where a house stands since.
+  // What is left lies on ball fields, at the dog beach and under the trees of the airport road.
+  assert.ok(small.length < 45, `${small.length} small blots`)
+  assert.ok(shreds.length <= 8, shreds.map(({ r }) => middleOf(r).map((v) => Math.round(v / 10)).join(',')).join(' '))
+})
