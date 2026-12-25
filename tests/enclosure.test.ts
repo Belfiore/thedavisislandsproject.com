@@ -20,8 +20,10 @@ test('no wall of a house ends in the open beside another, with the lawn showing 
   const open: string[] = []
   for (const { b, runs } of houses)
     runs.forEach((run, i) => {
-      for (const p of [run.a, run.b]) {
-        const far = Math.min(...runs.map((o, j) => (j === i ? Infinity : reach(p, o.a, o.b))))
+      for (const [p, q] of [[run.a, run.b], [run.b, run.a]]) {
+        // The piece that carries the same wall straight on past its other end is no other wall.
+        const on = (o: (typeof runs)[number]) => Math.hypot(p[0] - q[0], p[1] - q[1]) > 0.05 && [[o.a, o.b], [o.b, o.a]].some(([c, d]) => Math.hypot(c[0] - q[0], c[1] - q[1]) < 0.001 && reach(q, p, d) < 0.001)
+        const far = Math.min(...runs.map((o, j) => (j === i || on(o) ? Infinity : reach(p, o.a, o.b))))
         // Nothing within the widest opening that is closed: a way in, or a wall that stands alone.
         if (far > 0.08 && far < 2.4) open.push(`${b.id}: ${far.toFixed(2)} m`)
       }

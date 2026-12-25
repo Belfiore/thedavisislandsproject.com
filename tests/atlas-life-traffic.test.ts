@@ -209,7 +209,9 @@ test('people in the Village keep to its pavements, and come at lunch and in the 
       // Where a line swings out round a table it is as high as the walk it swings out from.
       const about = [-1.6, 0, 1.6].map((d) => 0.76 + paved(station + d, Math.sign(offset) * Math.max(walkLines[0], Math.abs(offset))))
       assert.ok(s.y > Math.min(...about) - 0.08 && s.y < Math.max(...about) + 0.08, `height ${s.y} at ${station}`)
-      assert.ok(s.small && s.speed > 0.7 && s.speed < 1.75, `${s.model} at ${s.speed}`)
+      // Whoever stands still waits at the curb of Biscayne Avenue for a car to pass.
+      const waits = s.speed === 0 && s.act === 'stand' && [-4, -2, 0, 2, 4].some((d) => 0.76 + paved(station + d, offset) < 0.8)
+      assert.ok(s.small && (waits || (s.speed > 0.7 && s.speed < 1.75)), `${s.model} at ${s.speed} by ${station}`)
       seen++
     }
   }

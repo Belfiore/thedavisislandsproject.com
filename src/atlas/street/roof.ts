@@ -703,9 +703,29 @@ export function enclosure(faces: Plane[], outlines: XY[][], least: number): read
     }
   }
   // Brought in first and closed after, so that two walls that were moved still meet; and the pieces that close them are brought in too.
-  const runs = tuckedIn(faces, closed(faces, tuckedIn(faces, out)))
+  const runs = tuckedIn(faces, closed(faces, tuckedIn(faces, out))).flatMap((run) => dipped(faces, run))
   enclosed.set(faces, { outlines, least, runs })
   return runs
+}
+/**
+ * A wall goes straight from the height of the roof over one end to that over the other. Where the roof dips between them, as in
+ * a valley, the top of the wall would come through it: there it is bent down to the roof. A wall that stands much higher than the
+ * roof beside it is the side of an upper floor, and stays.
+ */
+function dipped(faces: Plane[], run: Run): Run[] {
+  const n = Math.max(1, Math.round(Math.hypot(run.b[0] - run.a[0], run.b[1] - run.a[1]) / 0.3))
+  let [worst, by, z] = [0, 0.05, 0]
+  for (let k = 1; k < n * 2; k++) {
+    const t = k / (n * 2)
+    const p: XY = [run.a[0] + (run.b[0] - run.a[0]) * t, run.a[1] + (run.b[1] - run.a[1]) * t]
+    const face = above(faces, ...p)
+    if (!face) continue
+    const over = run.za + (run.zb - run.za) * t - heightAt(face, ...p)
+    if (over > by && over < 0.6) [worst, by, z] = [t, over, heightAt(face, ...p)]
+  }
+  if (!worst) return [run]
+  const mid: XY = [run.a[0] + (run.b[0] - run.a[0]) * worst, run.a[1] + (run.b[1] - run.a[1]) * worst]
+  return [{ ...run, b: mid, zb: z }, { ...run, a: mid, za: z }]
 }
 /**
  * Any wall that still stands outside the roof is brought in under its edge, a piece at a time: behind an eave that bends
