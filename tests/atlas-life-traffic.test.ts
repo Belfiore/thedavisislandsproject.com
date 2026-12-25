@@ -7,14 +7,17 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { instantOf } from '../src/atlas/clock'
 import { activity } from '../src/atlas/day-rhythm'
-import type { AtlasData } from '../src/atlas/geo'
+import { local, type AtlasData } from '../src/atlas/geo'
 import type { Bridges } from '../src/content/bridges'
 import { room } from '../src/atlas/life'
+import type { PeoplePlaces } from '../src/atlas/life/places'
 import { census, type Seen } from '../src/atlas/life/schedule'
 import { cartTop, rates, streetLife } from '../src/atlas/life/traffic'
-import { bayRows, stalls, walkLines, walkMargin, yellow } from '../src/atlas/life/village'
+import { bayRows, keeping, pavements, stalls, walkLines, walkMargin, yellow } from '../src/atlas/life/village'
 import { paved } from '../src/atlas/street/ground'
-import { length as villageLength, street } from '../src/atlas/street/route'
+import { nearest } from '../src/atlas/paths'
+import { planted } from '../src/atlas/street/props'
+import { length as villageLength, street, world } from '../src/atlas/street/route'
 
 const atlas = JSON.parse(readFileSync('public/atlas.json', 'utf8')) as AtlasData
 const bridges = JSON.parse(readFileSync('public/bridges.json', 'utf8')) as Bridges
@@ -200,10 +203,11 @@ test('people in the Village keep to its pavements, and come at lunch and in the 
       const [station, offset] = street(s.x, s.z)
       // On one of the lines people keep or beside one who is, behind the curb and clear of the shop fronts, and between the two end streets.
       assert.ok(station >= walkMargin - 1.5 && station <= villageLength - walkMargin + 1.5, `station ${station}`)
-      assert.ok(walkLines.some((d) => Math.abs(Math.abs(offset) - d) < 0.75), `offset ${offset}`)
+      assert.ok(walkLines.some((_, line) => Math.abs(Math.abs(offset) - keeping(offset < 0 ? -1 : 1, line, station)) < 0.75), `offset ${offset}`)
       // Standing on the paving there, whatever its height: the walk, or the carriageway where the line crosses Biscayne Avenue.
       // At the curb he goes up or down over a step or two, as the ramp in it does, and is between the two.
-      const about = [-1.6, 0, 1.6].map((d) => 0.76 + paved(station + d, offset))
+      // Where a line swings out round a table it is as high as the walk it swings out from.
+      const about = [-1.6, 0, 1.6].map((d) => 0.76 + paved(station + d, Math.sign(offset) * Math.max(walkLines[0], Math.abs(offset))))
       assert.ok(s.y > Math.min(...about) - 0.08 && s.y < Math.max(...about) + 0.08, `height ${s.y} at ${station}`)
       assert.ok(s.small && s.speed > 0.7 && s.speed < 1.75, `${s.model} at ${s.speed}`)
       seen++
@@ -229,10 +233,38 @@ test('people in the Village keep to its pavements, and come at lunch and in the 
     const far = Math.hypot(s.x - was.x, s.z - was.z)
     // The paces of `rates` and of those who go slower, with a child or a stroller: the same as above.
     assert.ok(far > 2.8 && far < 7, `moved ${far} m in four seconds`)
-    assert.ok(Math.abs(street(s.x, s.z)[1] - street(was.x, was.z)[1]) < 0.02)
+    const [[s0, d0], [s1, d1]] = [street(was.x, was.z), street(s.x, s.z)]
+    assert.ok(s1 > s0 && walkLines.some((_, line) => Math.abs(Math.abs(d1) - keeping(d1 < 0 ? -1 : 1, line, s1) - Math.abs(d0) + keeping(d0 < 0 ? -1 : 1, line, s0)) < 0.12), `from ${d0.toFixed(2)} to ${d1.toFixed(2)} m across`)
     followed++
   }
   assert.ok(followed > 3)
+})
+
+test('the walks of the Village go round its tables and its trees, past the shops on both sides', () => {
+  const { spots } = JSON.parse(readFileSync('data/scene/people-places.json', 'utf8')) as PeoplePlaces
+  const seats = spots.filter((s) => s.place === 'village').map((s): [string, number, number, number] => [s.id, ...local(s.at), 0.5])
+  const trunks = planted().filter((t) => t.drawn).map((t): [string, number, number, number] => {
+    const [x, , z] = world(t.station, t.offset)
+    return [t.tree.id, x, z, Math.min(0.45, 0.1 + t.height / 50) + 0.25]
+  })
+  const lines = pavements()
+  assert.deepEqual(lines.map((l) => [l.side, l.line]), [[-1, 0], [-1, 1], [-1, 2], [1, 0], [1, 1], [1, 2]])
+  let near = 0
+  for (const { side, line, path } of lines) {
+    // From one end of the shops to the other, behind the curb and clear of the posts of the eaves, and without a sharp turn.
+    assert.ok(path.length > villageLength - 2 * walkMargin && path.length < villageLength - 2 * walkMargin + 5)
+    for (let i = 0; i < path.n; i++) {
+      const across = street(path.x[i], path.z[i])[1] * side
+      assert.ok(across > 12 && across < 14.75, `${across.toFixed(2)} m across`)
+      if (i) assert.ok(path.tx[i] * path.tx[i - 1] + path.tz[i] * path.tz[i - 1] > Math.cos(0.45), `a turn at ${path.s[i].toFixed(0)} m of line ${line}`)
+    }
+    for (const [what, x, z, least] of [...seats, ...trunks]) {
+      const { off } = nearest(path, x, z)
+      assert.ok(off > least, `${off.toFixed(2)} m from ${what} on line ${line}`)
+      if (off < 1.5) near++
+    }
+  }
+  assert.ok(near > 60, `${near} close by`)
 })
 
 test('cars parked in the Village stand in its marked spaces, by the Village’s hours, and never two in one', () => {

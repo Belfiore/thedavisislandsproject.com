@@ -1,11 +1,12 @@
-// Nobody who moves on the streets passes through anybody else, or through a parked car, a tree, a post, a fence or a wall, and
-// everybody stands on the ground. The whole of one round of the plan (src/atlas/life/planner.ts) is gone through at its busiest.
+// Nobody who moves on the streets passes through anybody else, those who sit at the tables among them, or through a parked car, a tree,
+// a post, a fence or a wall, and everybody stands on the ground. The whole of one round of the plan (src/atlas/life/planner.ts) is gone through at its busiest.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { standing } from '../scripts/standing'
 import type { AtlasData } from '../src/atlas/geo'
 import { round } from '../src/atlas/life/demand'
+import { gathering, type PeoplePlaces } from '../src/atlas/life/places'
 import { standingId } from '../src/atlas/life/rigs'
 import { flat } from '../src/atlas/life/roads'
 import { census, type Seen } from '../src/atlas/life/schedule'
@@ -98,6 +99,21 @@ test('nobody passes through anybody else, nor through anything that stands on th
   assert.ok(met.length <= looks / 1e5, `${met.length} meetings: ${met.slice(0, 8).join('; ')}`)
   assert.ok(struck.length <= 2, `${struck.length} run into something: ${struck.slice(0, 8).join('; ')}`)
   assert.deepEqual(lifted.slice(0, 8), [])
+})
+
+test('nobody walks or rides through those who sit, stand and play in their places', () => {
+  const places = gathering(read<PeoplePlaces>('data/scene/people-places.json'))
+  const met: string[] = []
+  let looks = 0
+  for (let t = 0; t < round; t += 3) {
+    const sim = Date.parse('2026-12-19T12:35:00-05:00') + t * 1000
+    const there: { x: number; y: number; z: number }[] = []
+    places.each(sim, { x: 400, z: 0, reach: 1e5, share: 1 }, { person: (p) => p.fade > 0.25 && there.push({ x: p.x, y: p.y, z: p.z }), dog: () => {}, ball: () => {} })
+    looks += there.length
+    for (const s of about(sim)) if (s.fade > 0.25 && s.sort !== 'boat') for (const p of there) if (Math.abs(p.x - s.x) < 0.35 && Math.abs(p.z - s.z) < 0.35 && Math.abs(p.y - s.y) < 1 && Math.hypot(p.x - s.x, p.z - s.z) < 0.35) met.push(`${s.sort} at ${s.x.toFixed(0)}, ${s.z.toFixed(0)}, ${t} s`)
+  }
+  assert.ok(looks > 100 * (round / 3), `${looks} looked at`)
+  assert.deepEqual(met.slice(0, 8), [])
 })
 
 test('there are at least twice the people on foot and three times the cyclists there were before phase 7', () => {
