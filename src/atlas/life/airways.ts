@@ -601,11 +601,14 @@ export function airLife(data: AtlasData, ground: (x: number, z: number) => numbe
     sightseer: RGB = [0.96, 0.76, 0.14]
   streams.push({
     name: 'helicopters',
-    each: (sim, out) =>
+    each: (sim, out) => {
+      // A timetable keeps what it has worked out: it is not asked before the roofs are known.
+      if (!pads().length) return
       visits.each(sim, (trip) => {
         const arriving = sim < trip.lifts
         chopper(out, trip.id, arriving ? trip.inbound : trip.outbound, arriving ? (sim - trip.from) / 1000 : (sim - trip.lifts) / 1000, trip.pad[1], rescue, spin(trip, sim), ends(trip, sim, 9000, 9000), arriving)
-      }),
+      })
+    },
   })
 
   // ------------------------------------------------------------------------------------------

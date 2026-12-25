@@ -205,6 +205,22 @@ test('helicopters land on the scene’s own rooftop helipads, and only there', (
   for (let hour = 0; hour < 24; hour++) assert.ok(!about(at(2026, 12, 21, hour, 26), bare).some((s) => s.model === 'helicopter' && !touring(s)))
 })
 
+test('a helicopter that was due before the roofs were known comes once they are', () => {
+  let known: typeof pads = []
+  const late = airLife(atlas, () => 0.72, () => known)
+  let seen = 0
+  for (let quarter = 0; quarter < 96; quarter++) {
+    const sim = at(2026, 12, 19, 0, quarter * 15)
+    known = []
+    about(sim, late)
+    known = pads
+    const medical = (from: typeof air) => about(sim + 20000, from).filter((s) => s.model === 'helicopter' && !touring(s)).map((s) => [s.id, s.x, s.y, s.z])
+    assert.deepEqual(medical(late), medical(air))
+    seen += medical(air).length
+  }
+  assert.ok(seen > 5, `${seen}`)
+})
+
 test('helicopter tours lift from an apron at the airport toward sunset, go round the island off its shore and come back', () => {
   const round = air.round!
   assert.ok(round)

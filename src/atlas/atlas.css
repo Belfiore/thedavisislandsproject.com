@@ -141,6 +141,11 @@ canvas,
   height: 100%;
   overflow: hidden;
 }
+/* A finger on the map, or on a pin over it, moves the map. Without this the browser takes a drag for a scroll and
+   a pinch for an enlargement of the whole page, and the map never hears of either. */
+.stage {
+  touch-action: none;
+}
 .mapState {
   display: flex;
   align-items: center;
@@ -564,6 +569,10 @@ canvas:focus-visible {
   background: var(--ink);
   font: 600 15px var(--sans);
   padding: 13px 17px;
+}
+/* On the dark green the accent that a button takes under the pointer cannot be read. */
+.streetEntry:hover {
+  color: #fff;
 }
 .streetNote {
   bottom: 22px;

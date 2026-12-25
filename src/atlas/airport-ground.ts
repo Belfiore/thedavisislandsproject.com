@@ -11,6 +11,7 @@
 // The grass inside the fence is a sheet of its own over the island's lawns: it is mown by a tractor in long passes, and
 // the passes, the rows of clippings they leave and the tone of the grass are what tells this field from a lawn.
 import * as T from 'three'
+import { again } from './again'
 import { local, type Point } from './geo'
 import { lampGlow, type Lamp } from './lamps'
 import { patched, thinned } from './patches'
@@ -1076,6 +1077,7 @@ export function airport(arrived: () => void, given?: Airport) {
     glows: ReturnType<typeof lampGlow>[] | undefined,
     gone = false,
     held = NaN,
+    grain = graining(),
     close = false
   /** Both forms of a mesh: whole for a view from afar, and in patches for a close one. */
   function both(geometry: T.BufferGeometry, name: string, material: T.Material, far: T.Material, casts: boolean) {
@@ -1135,8 +1137,8 @@ export function airport(arrived: () => void, given?: Airport) {
   }
   if (given) make(amend(given))
   else
-    void import('../../data/scene/airport-2026.json').then((m) => {
-      if (gone) return
+    void again(() => import('../../data/scene/airport-2026.json'), () => !gone).then((m) => {
+      if (gone || !m) return
       make(amend((m.default ?? m) as unknown as Airport))
       arrived()
     })
@@ -1145,7 +1147,9 @@ export function airport(arrived: () => void, given?: Airport) {
     /** What stands up, whose shadows the scene may limit to its view (patches.ts). */
     casting,
     detail(sharp = Infinity, near = sharp > 1.6) {
-      if (sharp === held && near === close) return false
+      // The grain comes and goes with the quality of the picture, in a view that stands still.
+      if (sharp === held && near === close && grain === graining()) return false
+      grain = graining()
       const changed = near !== close
       held = sharp
       close = near

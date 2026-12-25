@@ -14,6 +14,7 @@
 // After dark the lamps of the courts and the fields are lit until ten. The ground under them is lit in its own colors, by how much
 // light each lamp sends to a place, worked out once and kept in a picture of 128 by 64.
 import * as T from 'three'
+import { again } from './again'
 import { wallOf } from './clock'
 import { Panels, standing, toned, woven } from './fences'
 import { local, type Point } from './geo'
@@ -1021,8 +1022,8 @@ export function fields(arrived: () => void, given?: Fields) {
   }
   if (given) make(given)
   else
-    void import('../../data/scene/fields-2026.json').then((m) => {
-      if (gone) return
+    void again(() => import('../../data/scene/fields-2026.json'), () => !gone).then((m) => {
+      if (gone || !m) return
       make((m.default ?? m) as unknown as Fields)
       arrived()
     })

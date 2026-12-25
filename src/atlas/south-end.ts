@@ -991,13 +991,16 @@ export function southEnd() {
   group.add(whole, close, spots, under)
   let lamps: ReturnType<typeof lampGlow> | undefined
   let held = NaN,
-    shown = false
+    shown = false,
+    grain = graining()
   return {
     group,
     /** What stands up, whose shadows the scene may limit to its view (patches.ts). */
     casting: [close],
     detail(sharp = Infinity, isNear = sharp > 1.6) {
-      if (sharp === held && isNear === shown) return false
+      // The grain comes and goes with the quality of the picture, in a view that stands still.
+      if (sharp === held && isNear === shown && grain === graining()) return false
+      grain = graining()
       const changed = isNear !== shown
       held = sharp
       shown = isNear

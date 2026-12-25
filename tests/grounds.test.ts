@@ -798,6 +798,114 @@ test('a view of tiled ground draws what the whole record draws, once its squares
   all.dispose()
 })
 
+test('a square that does not come leaves the others drawn, and is asked for again after a while and not in every frame', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] })
+  const overview = JSON.parse(readFileSync('src/content/grounds-overview.generated.json', 'utf8')) as typeof grounds & { tiles: string[] }
+  const [frame, at] = [{ across: 120, deep: 170, bearing: 40, tilt: 50, sharp: 11 }, new T.Vector3(-260, 0, 330)]
+  const here = '-2_1',
+    beside = '-1_1'
+  const asked = new Map<string, number>()
+  let broken = new Set([here]),
+    frames = 0
+  const yard = yards(overview, undefined, {
+    keys: overview.tiles,
+    load: (key) => {
+      asked.set(key, (asked.get(key) ?? 0) + 1)
+      return broken.has(key) ? Promise.reject(Error('gone')) : Promise.resolve(JSON.parse(readFileSync(`public/grounds/${key}.json`, 'utf8')))
+    },
+    ready: () => frames++,
+  })
+  const settle = () => new Promise((r) => setImmediate(r))
+  const look = async () => {
+    for (let i = 0; i < 60; i++) {
+      yard.detail(true, 11, frame, at)
+      await settle()
+      if (!yard.waiting && i > 2) break
+    }
+  }
+  /** The sheet drawn from afar, and how many triangles of close ground lie on a square. */
+  const sheet = () => yard.group.children.find((o) => o.name === 'ground from afar' && o.visible)
+  const on = (key: string) => {
+    const [i, j] = key.split('_').map(Number)
+    let n = 0
+    yard.group.traverse((o) => {
+      const place = (o as T.Mesh).isMesh && (o as T.Mesh).geometry.getAttribute('stuff') && (o as T.Mesh).geometry.getAttribute('position')
+      if (!place || o.parent === yard.group) return
+      const { start, count } = (o as T.Mesh).geometry.drawRange
+      for (let k = start; k < Math.min(place.count, start + count); k += 3) if (Math.floor(place.getX(k) / 250) === i && Math.floor(place.getZ(k) / 250) === j) n++
+    })
+    return n
+  }
+  assert.ok(overview.tiles.includes(here) && overview.tiles.includes(beside))
+  await look()
+  assert.equal(yard.waiting, false, 'nothing is left to be made, so no frame follows the last')
+  assert.ok(on(beside) > 1000, `${on(beside)} triangles on the square beside it`)
+  assert.ok(sheet(), 'the sheet drawn from afar stands in for what is missing')
+  assert.equal(asked.get(here), 1)
+  const before = frames
+  t.mock.timers.tick(2100)
+  assert.equal(frames, before + 1, 'a frame is asked for when it is time to try again')
+  await look()
+  assert.equal(asked.get(here), 2)
+  t.mock.timers.tick(2100)
+  await look()
+  assert.equal(asked.get(here), 2, 'the second pause is longer')
+  broken = new Set()
+  t.mock.timers.tick(6000)
+  await look()
+  assert.equal(asked.get(here), 3)
+  assert.ok(on(here) > 1000, `${on(here)} triangles once it came`)
+  assert.equal(sheet(), undefined)
+  // Another place, none of whose squares has come: the sheet stands in there too.
+  const away = new T.Vector3(150, 0, -1500)
+  broken = new Set(overview.tiles)
+  yard.detail(true, 11, frame, away)
+  await settle()
+  yard.detail(true, 11, frame, away)
+  assert.ok(sheet(), 'and at the second place, which was bare before')
+  yard.dispose()
+})
+
+test('the squares may arrive in any order', async () => {
+  const overview = JSON.parse(readFileSync('src/content/grounds-overview.generated.json', 'utf8')) as typeof grounds & { tiles: string[] }
+  const count = (yard: ReturnType<typeof yards>) => {
+    let [flat, up] = [0, 0]
+    yard.group.traverse((o) => {
+      const m = o as T.Mesh
+      if (!m.isMesh || !m.geometry.getAttribute('position')) return
+      if (o.parent === yard.group && m.geometry.getAttribute('stuff')) flat += m.geometry.getAttribute('position').count
+      else if (o.parent !== yard.group) up += Math.min(m.geometry.getAttribute('position').count, m.geometry.drawRange.count)
+    })
+    return [flat, up]
+  }
+  // In the order of the list, and the other way round with a picture drawn after each.
+  const built = async (keys: string[], one: boolean) => {
+    const gates = new Map<string, () => void>()
+    const yard = yards(overview, undefined, {
+      keys: overview.tiles,
+      load: (key) => {
+        const tile = JSON.parse(readFileSync(`public/grounds/${key}.json`, 'utf8'))
+        return one ? new Promise((come) => gates.set(key, () => come(tile))) : Promise.resolve(tile)
+      },
+    })
+    yard.detail(true)
+    if (one)
+      for (const key of keys) {
+        gates.get(key)!()
+        await new Promise((r) => setImmediate(r))
+        yard.detail(true)
+      }
+    await new Promise((r) => setImmediate(r))
+    yard.detail(true)
+    const all = count(yard)
+    yard.dispose()
+    return all
+  }
+  const once = await built(overview.tiles, false)
+  assert.ok(once[0] > 100000)
+  assert.deepEqual((await built([...overview.tiles].reverse(), true))[0], once[0])
+})
+
 test('the ground tiles hold every close record, once, and the overview is what a view from afar draws', () => {
   const overview = JSON.parse(readFileSync('src/content/grounds-overview.generated.json', 'utf8')) as typeof grounds & { tiles: string[]; hold: number[][] }
   const tiles = overview.tiles.map((key) => JSON.parse(readFileSync(`public/grounds/${key}.json`, 'utf8')))

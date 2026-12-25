@@ -944,8 +944,31 @@ function sitting(seed: number, minutes: number, sim: number) {
   const own = sim / long + threshold(seed, 21)
   const n = Math.floor(own)
   const left = Math.min((own - n) * long, (n + 1 - own) * long)
-  return { n: ((n % 100003) + 100003) % 100003, fade: eased(left / 5000), since: sim - (own - n) * long }
+  return { n: ((n % 100003) + 100003) % 100003, fade: eased(left / 5000), since: (n - threshold(seed, 21)) * long }
 }
+/** How far one who is there while `on` holds has come or gone: 1, but for five seconds after it begins to hold and before it ends. */
+function edges(on: (at: number) => boolean, sim: number) {
+  if (!on(sim)) return 0
+  let near = 5000
+  for (const way of [-1, 1]) {
+    if (on(sim + way * 5000)) continue
+    let [inside, outside] = [0, 5000]
+    for (let i = 0; i < 9; i++) {
+      const half = (inside + outside) / 2
+      if (on(sim + way * half)) inside = half
+      else outside = half
+    }
+    near = Math.min(near, inside)
+  }
+  return eased(near / 5000)
+}
+/**
+ * Whether a place is open for a kind at all, with those there coming and going within five seconds of it, as when the
+ * lamps of the courts go out. Who comes is settled once, by how much is about when his stay begins, so that nobody
+ * vanishes in the middle of it because the hour grows quieter.
+ */
+// Between one stretch of the day and the next, on the stroke of the hour, neither counts: that instant is no closing.
+const open = (kind: Kind, sim: number) => edges((at) => activity(kind, at) > 0 || activity(kind, at + 1) > 0, sim)
 /** How much of the day is left to see by, for one of them: everyone goes in at an elevation of his own as it gets dark. 0 is dark. */
 const daylight = (elevation: number, seed: number) => eased((elevation + 3.5 - 4 * threshold(seed, 22)) / 0.5)
 
@@ -970,8 +993,8 @@ const games: Record<Ground['kind'], { make: (on: Laid, n: number, session: numbe
 export function session(ground: { id: string; kind: Ground['kind'] }, sim: number) {
   const { kind, minutes, most } = games[ground.kind]
   const seed = seedOf(ground.id)
-  const { n, fade } = sitting(seed, minutes, sim)
-  return { n, fade: threshold(seed + n * 17, 23) < activity(kind, sim) * most ? fade : 0 }
+  const { n, fade, since } = sitting(seed, minutes, sim)
+  return { n, fade: threshold(seed + n * 17, 23) < activity(kind, since) * most ? Math.min(fade, open(kind, sim)) : 0 }
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -1017,10 +1040,12 @@ export function gathering(data: PeoplePlaces) {
     const seed = s.party + stay.n * 101
     // The club has far more chairs than people at any one time.
     const evening = spot.place === 'yacht-club' && !!spot.lamps
-    // By day some of the tables are taken, and after dark, by whoever came to dine, most.
-    const level = (evening ? Math.max(activity(s.kind, sim), (sunAt(stay.since).elevation < 0 ? 1.5 : 0.75) * activity('village', sim)) : activity(s.kind, sim)) * doing.most * (s.kind === 'village' ? 1.35 : spot.party && spot.place === 'yacht-club' ? 0.7 : 1)
+    // By day some of the tables are taken, and after dark, by whoever came to dine, most. It is settled when he comes.
+    const level = (at: number) => (evening ? Math.max(activity(s.kind, at), (sunAt(stay.since).elevation < 0 ? 1.5 : 0.75) * activity('village', at)) : activity(s.kind, at)) * doing.most * (s.kind === 'village' ? 1.35 : spot.party && spot.place === 'yacht-club' ? 0.7 : 1)
     // A table is taken by a party, and its chairs by most of them.
-    s.there = active(seed, level) && (s.party === s.seed || threshold(s.seed + stay.n, 24) < 0.74)
+    // The guards of a pool are there as long as it is open, whenever that falls in their hour.
+    const guard = spot.do === 'watchtower'
+    s.there = active(seed, level(guard ? sim : stay.since)) && (s.party === s.seed || threshold(s.seed + stay.n, 24) < 0.74)
     if (s.kind === 'field' && spot.do !== 'stand') {
       // Whoever watches or waits is there with the practice.
       const on = laid.find((g) => g.ground.kind === 'field' && Math.hypot(g.x - s.x, g.z - s.z) < 40)
@@ -1029,7 +1054,7 @@ export function gathering(data: PeoplePlaces) {
       stay.fade = play?.fade ?? 0
     }
     const light = evening ? Math.max(served(sim, s.party), daylight(elevation, s.seed)) : spot.lamps ? 1 : s.kind === 'village' ? served(sim, s.party) : daylight(elevation, s.seed)
-    s.fade = s.there ? Math.min(stay.fade, light) : 0
+    s.fade = s.there ? Math.min(stay.fade, light, evening ? 1 : guard ? edges((at) => active(seed, level(at)), sim) : open(s.kind, sim)) : 0
     if (!s.there || s.turnOver === stay.n) return
     s.turnOver = stay.n
     const who = s.seed + stay.n * 211

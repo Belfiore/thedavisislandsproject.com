@@ -691,10 +691,18 @@ export function bared(on: boolean) {
   bare = on
   for (const material of patched) dress(material)
 }
-/** Lets go of the grain's texture on the card, which is sent again when a surface is next drawn, and leaves the shadows on for the next scene. */
+/**
+ * Lets go of the grain's texture on the card, which is sent again when a surface is next drawn, and leaves everything as
+ * it is before any scene has begun. The storm replay is drawn with the same materials and sets none of this: left after
+ * dark, the map would hand it the lit windows of its evening.
+ */
 export function disposeSurfaces() {
   shared.atlasGrain.value?.dispose()
   shared.atlasShade.value = 5
+  shared.atlasLit.value = shared.atlasGlow.value = shared.atlasHomes.value = shared.atlasToday.value = 0
+  shared.atlasSky.value.setRGB(0.62, 0.78, 0.88)
+  bared(false)
+  grained(true)
 }
 /** The pane number for a window: 1 to 255 as a byte, fixed by the part and the face. Never 0, which means not glass. */
 export const paneOf = (part: number, face: number) => 1 + Math.floor(scramble(part, face, 9) * 254.999)

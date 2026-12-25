@@ -357,7 +357,6 @@ class Plot {
   readonly lying: ((flat: Sheet, water: Sheet, film: Film) => void)[] = []
   readonly standing: ((kit: Kit) => void)[] = []
   laid = false
-  stood = false
   /** The ground it covers, in cells of 50 m: a curb runs on past the square it begins in. */
   private cells = new Map<number, XY>()
   /** Adds the ground from one corner to the one across from it, in decimetres. */
@@ -420,6 +419,8 @@ export function yards(data: Grounds, grown?: Grove, tiles?: GroundTiles) {
   const corners = meeting(streets)
   const held = new Set<string>()
   const fetching = new Set<string>()
+  const failed = new Map<string, number>()
+  const squares = new Set(tiles?.keys)
   const arrived = new Map<string, GroundTile>()
   let roadsLaid = false
   function take(key: string, tile: GroundTile) {
@@ -628,27 +629,30 @@ export function yards(data: Grounds, grown?: Grove, tiles?: GroundTiles) {
       })
     }
   }
-  /** The squares a view takes in, with a neighbour's margin: a fence seated in the next square may still stand in this one. */
-  function wanted(frame?: Frame, centre?: T.Vector3) {
+  /** The squares that show in a view, the nearest to its middle first. */
+  function within(frame: Frame | undefined, centre: T.Vector3 | undefined, spare: number) {
     if (!tiles) return []
     if (!frame || !centre) return tiles.keys
-    const keys = new Set<string>()
-    for (const key of tiles.keys) {
-      const [i, j] = key.split('_').map(Number)
-      const x = (i + 0.5) * square,
-        z = (j + 0.5) * square
-      if (framed(frame, x - centre.x, z - centre.z, square + 60)) {
-        // Three squares of margin: a close crop can take in ground whose square begins next door,
-        // and a pan should find the next square already fetched.
-        for (const di of [-3, -2, -1, 0, 1, 2, 3]) for (const dj of [-3, -2, -1, 0, 1, 2, 3]) keys.add(i + di + '_' + (j + dj))
+    const off = (key: string) => key.split('_').map((n, i) => (Number(n) + 0.5) * square - (i ? centre.z : centre.x)) as XY
+    const away = new Map(tiles.keys.map((key) => [key, off(key)] as const).filter(([, [x, z]]) => framed(frame, x, z, spare)).map(([key, [x, z]]) => [key, Math.hypot(x, z)] as const))
+    return [...away.keys()].sort((a, b) => away.get(a)! - away.get(b)!)
+  }
+  /** Those and the three squares round each, so that a pan finds the next ones already fetched. */
+  function wanted(frame?: Frame, centre?: T.Vector3) {
+    if (!tiles) return []
+    const own = within(frame, centre, square + 60)
+    const keys = new Set(own)
+    for (const reach of [1, 2, 3])
+      for (const key of own) {
+        const [i, j] = key.split('_').map(Number)
+        for (let di = -reach; di <= reach; di++) for (let dj = -reach; dj <= reach; dj++) keys.add(i + di + '_' + (j + dj))
       }
-    }
-    return [...keys].filter((key) => tiles.keys.includes(key))
+    return [...keys].filter((key) => squares.has(key))
   }
   function pull(keys: string[]) {
     if (!tiles) return
     for (const key of keys) {
-      if (held.has(key) || fetching.has(key)) continue
+      if (held.has(key) || fetching.has(key) || arrived.has(key)) continue
       fetching.add(key)
       tiles.load(key).then(
         (tile) => {
@@ -657,7 +661,15 @@ export function yards(data: Grounds, grown?: Grove, tiles?: GroundTiles) {
           take(key, tile)
           tiles.ready?.()
         },
-        () => fetching.delete(key),
+        // One that did not come is asked for again, but not in the next frame: after two seconds, then eight, then every half minute.
+        () => {
+          const times = failed.get(key) ?? 0
+          failed.set(key, times + 1)
+          setTimeout(() => {
+            fetching.delete(key)
+            tiles.ready?.()
+          }, [2000, 8000][times] ?? 30000)
+        },
       )
     }
   }
@@ -682,6 +694,7 @@ export function yards(data: Grounds, grown?: Grove, tiles?: GroundTiles) {
     for (const { k, c, r } of data.beds ?? []) if (Math.abs(area(open(r))) > small) far.flat(eased(open(r), coarse, true), [], 0.54, bedTone(k, c))
     for (const p of data.pools) if (p.r.length >= 6) far.flat(eased(open(p.r), coarse, true), [], 0.645, poolTone(p.c))
     const m = new T.Mesh(far.geometry(), plain)
+    m.name = 'ground from afar'
     m.receiveShadow = true
     m.renderOrder = 0.25
     m.raycast = () => {}
@@ -694,7 +707,7 @@ export function yards(data: Grounds, grown?: Grove, tiles?: GroundTiles) {
   const slabs = slabPicture()
   const level = surfaced(new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide, map: slabs }), { flat: true })
   // From as far off as the whole island a covering is finer than a pixel, and only its tone is left.
-  const plain = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide })
+  const plain = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide, polygonOffsetFactor: 0.5, polygonOffsetUnits: 4 })
   const seen = woven()
   const worn = filmed()
   const films: T.Group[] = []
@@ -702,8 +715,10 @@ export function yards(data: Grounds, grown?: Grove, tiles?: GroundTiles) {
     uprights: T.Group[] = [],
     casting: T.Group[] = []
   let near = false,
-    waiting = false
-  /** Makes what lies on a square: whole for the view of the island, and in patches for a close one, where only those in sight are drawn. */
+    waiting = false,
+    // Whether some of the squares in the view have not arrived.
+    short = false
+  /** Makes what lies on a square: whole for the view of the island, and in patches for a close one, where only those in sight are drawn. What a neighbor's file adds to it later is laid by itself. */
   function lay(of: Plot) {
     of.laid = true
     const [flat, water, film] = [new Sheet(true), new Sheet(), new Film()]
@@ -730,7 +745,6 @@ export function yards(data: Grounds, grown?: Grove, tiles?: GroundTiles) {
   }
   /** Makes what stands on a square. */
   function raise(of: Plot) {
-    of.stood = true
     const [frame, panels] = [new Sheet(), new Panels()]
     for (const thing of of.standing.splice(0)) thing({ frame, panels })
     const g = standing({ frame, panels }, matt, seen, casting)
@@ -752,20 +766,14 @@ export function yards(data: Grounds, grown?: Grove, tiles?: GroundTiles) {
       for (const [key, tile] of arrived) take(key, tile)
       arrived.clear()
     }
-    if (tiles) {
-      // A square laid before its tile arrives would keep only the roads: later paint, walks and
-      // drives would be added to a plot already marked made, and never drawn.
-      const need = wanted(frame, centre)
-      pull(need)
-      if (need.some((key) => !held.has(key))) {
-        waiting = true
-        return false
-      }
-    }
-    const wants = (p: Plot) => (!p.laid && p.lying.length > 0) || (close && !p.stood && p.standing.length > 0)
+    // A square waits for its own file, and for no other: its streets are laid together with the walks and the drives beside them.
+    // Until then the sheet drawn from afar shows what is there (detail, below).
+    pull(wanted(frame, centre))
+    short = within(frame, centre, square * 0.75).some((key) => !held.has(key))
+    const wants = (key: string, p: Plot) => (p.lying.length > 0 || (close && p.standing.length > 0)) && (!squares.has(key.replace(':', '_')) || held.has(key.replace(':', '_')))
     const next: { p: Plot; away: number }[] = []
-    for (const p of plots.values()) {
-      const away = !wants(p) ? undefined : frame && centre ? p.near(frame, centre) : 0
+    for (const [key, p] of plots) {
+      const away = !wants(key, p) ? undefined : frame && centre ? p.near(frame, centre) : 0
       if (away !== undefined) next.push({ p, away })
     }
     next.sort((a, b) => a.away - b.away)
@@ -773,8 +781,8 @@ export function yards(data: Grounds, grown?: Grove, tiles?: GroundTiles) {
     let made = 0
     for (const { p } of next) {
       if (made && performance.now() - from > most) break
-      if (!p.laid) lay(p)
-      if (close && !p.stood) raise(p)
+      if (p.lying.length) lay(p)
+      if (close && p.standing.length) raise(p)
       made++
     }
     waiting = made < next.length
@@ -806,10 +814,11 @@ export function yards(data: Grounds, grown?: Grove, tiles?: GroundTiles) {
       const moved = cars?.detail(sharp, frame, centre) ?? false
       if (far) distant ??= spread()
       const more = far ? (waiting = false) : make(close, frame ? Math.max(patience, cost) : Infinity, frame, centre)
-      // Until the squares a nearer view wants have arrived, the sheet drawn from afar stays up.
-      const holding = !far && !!tiles && flats.length === 0
+      // Until all the squares in a nearer view have arrived, the sheet drawn from afar stays up, a hair behind those that have.
+      const holding = !far && short
       if (holding) distant ??= spread()
       if (distant) distant.visible = far || holding
+      plain.polygonOffset = holding
       for (const f of flats) {
         ;(close ? f.near : f.whole).userData.thin(sharp)
         f.whole.visible = !close && !far
@@ -1045,7 +1054,7 @@ diffuseColor.rgb *= mix(vColor.rgb, lawnTone.rgb * turf(vLawn.xz, lawnTone.a, 0.
 export function lawned(terrain: T.Mesh, lawns: NonNullable<Grounds['lawns']>, now = false) {
   turfed(terrain.material as T.MeshLambertMaterial, lawns, now ? 'land' : undefined)
   // Let go of with the land it is laid on.
-  terrain.geometry.addEventListener('dispose', () => (tonesOf(lawns).dispose(), read.delete(lawns)))
+  terrain.geometry.addEventListener('dispose', () => (read.get(lawns)?.dispose(), read.delete(lawns)))
 }
 /**
  * The lawns whose own grass was seen in the sun, each in its own tone, and the ground worn bare between them: two sheets, a hair

@@ -58,6 +58,7 @@ import { TimelineYear } from '@/components/timeline/year-link'
 import { usePhone } from './phone'
 import { PhoneBar, type PhoneSheet } from './phone-bar'
 import { PinClusters } from './pin-cluster'
+import { again } from './again'
 import './atlas.css'
 import './village-view.css'
 import './phone.css'
@@ -590,10 +591,13 @@ export default function Atlas({ memories }: { memories?: AtlasMemories }) {
     }
     // The island's measured buildings are a large file. It is fetched alongside the map and
     // added when it arrives, so the first view never waits for it.
+    // Each part is asked for again if it does not come, and the map goes without what never does.
     const isle = Promise.all([
-      import('@/content/island'),
-      import('@/content/trees'),
-      import('@/content/grounds-view').then((grounds) => {
+      again(() => import('@/content/island'), () => live),
+      again(() => import('@/content/trees'), () => live),
+      again(() => import('@/content/grounds-view'), () => live).then((grounds) => {
+        if (!grounds) return
+
         // A close address already knows where it will look: fetch those squares while the scene starts.
         const params = new URLSearchParams(location.search)
         const year = Number(params.get('year') || 2026)
@@ -605,7 +609,6 @@ export default function Atlas({ memories }: { memories?: AtlasMemories }) {
         return grounds
       }),
     ])
-    isle.catch(() => {})
     Promise.all([
       import('./scene'),
       fetch('/atlas.json', { signal: abort.signal }).then((r) => {
@@ -635,15 +638,24 @@ export default function Atlas({ memories }: { memories?: AtlasMemories }) {
           // ?atlaslevel=0 to 3 holds the picture at one level of the ladder (quality.ts), for measuring it,
           // and ?atlasflow=1 keeps what moves moving on a machine that would still it, for checking the rules of motion.
           // The scene tells the minute when a live map is drawn in a new one: the time beside the slider.
-          { level: pinnedLevel(location.search), flow: pinnedFlow(location.search), minute: (at, live) => ticked.current(at, live) },
+          // `found`: the graphics card, once lost, is back, and with it the map.
+          {
+            level: pinnedLevel(location.search),
+            flow: pinnedFlow(location.search),
+            minute: (at, live) => ticked.current(at, live),
+            found: () => live && setStatus('ready'),
+          },
         )
         setStatus('ready')
-        return isle.then(([m, { islandTrees }, { groundsOverview, loadGroundTile }]) => {
-          if (!live) return
-          engine.current?.island(m.islandBuildings, m.islandFor, islandTrees, groundsOverview, {
-            keys: groundsOverview.tiles,
-            load: loadGroundTile,
-          })
+        void isle.then(([m, trees, grounds]) => {
+          if (!live || !m) return
+          engine.current?.island(
+            m.islandBuildings,
+            m.islandFor,
+            trees?.islandTrees,
+            grounds?.groundsOverview,
+            grounds && { keys: grounds.groundsOverview.tiles, load: grounds.loadGroundTile },
+          )
           setMeasured(() => m.islandFor)
         })
       })
@@ -688,8 +700,15 @@ export default function Atlas({ memories }: { memories?: AtlasMemories }) {
       fetch(file)
         .then((r) => (r.ok ? r.json() : undefined))
         .catch(() => undefined)
-    Promise.all([had('/port.json'), had('/bridges.json'), had('/far.json')]).then(([port, bridges, far]) => {
-      if (live) engine.current?.port(port, bridges, far)
+    // The city on the far shores is the largest of the three and the least needed: past two seconds nothing waits for it.
+    const city = had('/far.json')
+    const soon = Promise.race([city, new Promise<undefined>((done) => setTimeout(done, 2000))])
+    Promise.all([had('/port.json'), had('/bridges.json'), soon]).then(async ([port, bridges, far]) => {
+      if (!live) return
+      engine.current?.port(port, bridges, far)
+      if (far) return
+      const late = await city
+      if (live && late) engine.current?.shores(late)
     })
     return () => {
       live = false
@@ -1055,6 +1074,8 @@ export default function Atlas({ memories }: { memories?: AtlasMemories }) {
           {phone && status === 'ready' && (
             <PinClusters
               stage={stageEl}
+              shut={!!sheet}
+              onList={() => setSheet(null)}
               onOpen={(kind, id) => {
                 if (kind === 'landmark') visit(id)
                 else if (kind === 'event') openEvent(id)

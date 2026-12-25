@@ -15,6 +15,7 @@
 //   Buildings are today's: City outlines at January 2025 lidar heights. Nothing is backdated.
 import * as T from 'three'
 import { geometry, dispose, Surface, undergrowth } from '@/atlas/geometry'
+import { dater, inRing, nearRing } from './lots'
 import { shoreField, ripples, tile, waterLevel, cell, type ShoreField } from '@/atlas/water'
 import { marina } from '@/atlas/marina'
 import { waterfront } from '@/atlas/waterfront'
@@ -66,27 +67,6 @@ export const datum = 0.86 + (groundLine - waterLevel) / 0.3048
 /** Scene metres for a level in the open bay. */
 export const bayHeight = (level: number) => groundLine + (level - datum) * 0.3048
 
-const inRing = (x: number, z: number, ring: XY[]) => {
-  let hit = false
-  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
-    const [ax, az] = ring[i],
-      [bx, bz] = ring[j]
-    if (az > z !== bz > z && x < ax + ((z - az) / (bz - az)) * (bx - ax)) hit = !hit
-  }
-  return hit
-}
-const nearRing = (x: number, z: number, ring: XY[]) => {
-  let best = Infinity
-  for (let i = 1; i < ring.length; i++) {
-    const [ax, az] = ring[i - 1],
-      [bx, bz] = ring[i]
-    const dx = bx - ax,
-      dz = bz - az
-    const t = clamp(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1))
-    best = Math.min(best, Math.hypot(x - ax - dx * t, z - az - dz * t))
-  }
-  return best
-}
 /** The convex hull of some points, anticlockwise. */
 function hull(points: XY[]) {
   const p = points.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1])
@@ -628,7 +608,9 @@ export function start(
     /** The bay bottom: wet wherever the bay has left it. */
     bed = false,
   ) {
-    if (soaked.has(material) || !(material instanceof T.MeshLambertMaterial)) return
+    if (soaked.has(material)) return
+    if (material instanceof T.MeshPhongMaterial && lots) return sunk(material)
+    if (!(material instanceof T.MeshLambertMaterial)) return
     soaked.add(material)
     material.onBeforeCompile = (shader) => {
       Object.assign(shader.uniforms, u)
@@ -675,9 +657,18 @@ export function start(
       (bed ? ':bed' : '')
     material.needsUpdate = true
   }
-  /** A fallen house casts no shadow: the same fall, for the shadow pass. */
-  const fallen = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking })
-  fallen.onBeforeCompile = (shader) => {
+  /** The panes and the metal of a house keep the atlas's own finish, and go down with it. */
+  function sunk(material: T.MeshPhongMaterial) {
+    soaked.add(material)
+    const [own, key] = [material.onBeforeCompile, material.customProgramCacheKey()]
+    material.onBeforeCompile = (shader, renderer) => {
+      own.call(material, shader, renderer)
+      sinking(shader)
+    }
+    material.customProgramCacheKey = () => key + ':lots'
+    material.needsUpdate = true
+  }
+  const sinking = (shader: T.WebGLProgramParametersWithUniforms) => {
     shader.uniforms.uAfter = u.uAfter
     shader.vertexShader = shader.vertexShader
       .replace(
@@ -689,6 +680,9 @@ export function start(
         '#include <begin_vertex>\nfloat stormGone = aGone < 0.0 ? 0.0 : smoothstep(aGone - 6.0, aGone + 6.0, uAfter);\ntransformed.y = mix(transformed.y, min(transformed.y, 0.6), stormGone);',
       )
   }
+  /** A fallen house casts no shadow: the same fall, for the shadow pass. */
+  const fallen = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking })
+  fallen.onBeforeCompile = sinking
 
   // ── The lots with a demolition permit, and the building drawn on each today, if there is one ──
   const outlined = (lonLat: [number, number][], height: number, area: number) => {
@@ -728,35 +722,10 @@ export function start(
     return { x, z, issued, rebuild, on }
   })
   const marked = lots.filter((l) => l.on).map((l) => ({ ...l.on!, issued: l.issued }))
+  const dated = dater(marked)
   /** Marks the corners of any permitted lot's building in a mesh with the day its permit was issued. */
   function dateLots(mesh: T.Mesh) {
-    const position = mesh.geometry.getAttribute('position')
-    if (!position || mesh.geometry.getAttribute('aGone')) return
-    const gone = new Float32Array(position.count).fill(-1)
-    mesh.geometry.computeBoundingBox()
-    const box = mesh.geometry.boundingBox!
-    const reachable = marked.filter(
-      (f) =>
-        f.east > box.min.x - 3 &&
-        f.west < box.max.x + 3 &&
-        f.south > box.min.z - 3 &&
-        f.north < box.max.z + 3,
-    )
-    if (reachable.length)
-      for (let i = 0; i < position.count; i++) {
-        const x = position.getX(i),
-          z = position.getZ(i)
-        for (const f of reachable) {
-          if (x < f.west - 2.6 || x > f.east + 2.6 || z < f.north - 2.6 || z > f.south + 2.6)
-            continue
-          if (inRing(x, z, f.ring) || nearRing(x, z, f.ring) < 2.6) {
-            gone[i] = f.issued
-            break
-          }
-        }
-      }
-    mesh.geometry.setAttribute('aGone', new T.BufferAttribute(gone, 1))
-    mesh.customDepthMaterial = fallen
+    if (dated(mesh.geometry)) mesh.customDepthMaterial = fallen
   }
   /** Readies whatever the atlas has built since the last look. */
   function adopt() {

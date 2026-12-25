@@ -173,6 +173,39 @@ test('people come and go with the hour and the day, and after dark there are non
   assert.ok(used.filter((n) => n < courts.length).length >= 10 && Math.max(...used) >= 5, used.join(' '))
 })
 
+test('nobody is there or gone from one moment to the next: whoever comes or goes takes his time over it', () => {
+  /** The greatest step in a quarter of a second, looked for where a value has changed since four seconds before. */
+  const steepest = (value: (at: number) => number, from: number, seconds: number, much: number) => {
+    let [most, last] = [0, value(from)]
+    for (let t = 4; t <= seconds; t += 4) {
+      const now = value(from + t * 1000)
+      if (Math.abs(now - last) > much) for (let k = 0; k < 16; k++) most = Math.max(most, Math.abs(value(from + (t - 4 + (k + 1) / 4) * 1000) - value(from + (t - 4 + k / 4) * 1000)))
+      last = now
+    }
+    return most
+  }
+  // The hours in which places open, fill, empty and close.
+  for (const day of [saturday, tuesday])
+    for (const [from, minutes] of [[6.5, 90], [13.5, 90], [21.5, 45]])
+      for (const g of data.grounds) {
+        const step = steepest((at) => session(g, at).fade, day(0) + from * 3600000, minutes * 60, 0.3)
+        assert.ok(step < 0.25, `${g.id}: ${step.toFixed(2)} in a quarter of a second after ${from} h`)
+      }
+  // And those who stay at a spot, one place at a time.
+  for (const place of ['pool', 'village', 'field', 'waterside'])
+    for (const spot of data.spots.filter((s) => s.place === place).slice(0, 12)) {
+      const one = gathering({ ...data, spots: [spot], grounds: data.grounds.filter((g) => g.kind === 'field') })
+      const [x, z] = flat(spot.at)
+      const there = (at: number) => {
+        let sum = 0
+        one.each(at, { x, z, reach: 0.5, share: 1 }, { person: (p) => void (Math.hypot(p.x - x, p.z - z) < 0.5 && (sum += p.fade)), dog() {}, ball() {} })
+        return sum
+      }
+      const step = steepest(there, saturday(9, 30), 3600, 0.3)
+      assert.ok(step < 0.45, `${spot.id}: ${step.toFixed(2)} in a quarter of a second`)
+    }
+})
+
 test('the same moment is the same whatever was looked at before', () => {
   const [one, two] = [gathering(data), gathering(data)]
   const sim = saturday(18, 40)

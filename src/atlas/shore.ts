@@ -1679,8 +1679,11 @@ export function shoreToday() {
           made++
         }
       far.visible = !close || waiting
-      const fewer = made > 0 || Math.abs(sharp - held) > held * 0.08 || !Number.isFinite(sharp)
-      if (fewer) held = sharp
+      // On the street a view has no scale, and all the stones are drawn: coming back from there is a change like any other.
+      const wide = sharp / pixels.pixels
+      const fewer = made > 0 || (wide !== held && !(Math.abs(wide / held - 1) <= 0.08))
+      // From afar no stone is counted, so the last count stands for the scale it was made at.
+      if (fewer && close) held = wide
       for (const { group: g, stones } of plots.values()) {
         if (!g) continue
         g.visible = close

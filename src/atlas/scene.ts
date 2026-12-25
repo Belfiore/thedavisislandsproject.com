@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { baySurface, shoreField, waterLevel, type XY } from './water'
-import { mapControls, between, bearing, half, tiltRange, type Limits, type Pose } from './controls'
+import { mapControls, between, bearing, clampPose, half, settled as alike, tiltRange, type Limits, type Pose } from './controls'
 import { marina } from './marina'
 import { waterfront } from './waterfront'
 import { fields, mown } from './fields'
@@ -14,6 +14,7 @@ import { pacer } from './pace'
 import { fixedSun, rig, type Rig } from './light'
 import { sunAt, sunVector, type Sun } from './sky'
 import { clock } from './clock'
+import { again } from './again'
 import { atlasLoop } from './loop'
 import { boatAway } from './day-rhythm'
 import { adrift } from './life/paddlers'
@@ -140,8 +141,9 @@ export function start(
    * `flow` keeps what moves moving on a machine too slow for it (`?atlasflow=1`), for checking the rules of motion.
    * `minute` is told the instant whenever a frame drawn for a time of day shows another minute
    * from the last, and whether the clock is following the real time: the time beside the slider.
+   * `found` is called when the graphics card, once lost, is back and the map is drawn again.
    */
-  options: { level?: number; flow?: boolean; minute?: (at: number, live: boolean) => void } = {},
+  options: { level?: number; flow?: boolean; minute?: (at: number, live: boolean) => void; found?: () => void } = {},
 ) {
   const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: false })
   renderer.toneMapping = T.CustomToneMapping
@@ -236,7 +238,8 @@ export function start(
   let lanterns: ReturnType<typeof lampGlow> | undefined
   let beacons: ReturnType<typeof lampGlow> | undefined
   let farLamps: ReturnType<typeof lampGlow> | undefined
-  let campusGlow: ReturnType<typeof lampGlow>[] = []
+  let campusGlow: ReturnType<typeof lampGlow>[] = [],
+    campusLit = 0
   let measured: ((way: number) => IslandBuilding[]) | undefined
   let figures: ReturnType<typeof figureMesh> | undefined
   let shade: ReturnType<typeof occlusion> | undefined
@@ -445,7 +448,11 @@ export function start(
   // The shadow map as last drawn, and whether the map is being moved (shadow-frame.ts).
   let shadowed: Cast | undefined,
     gliding = false
+  let lost = false,
+    missing: ReturnType<typeof setTimeout> | undefined
   let fresh = true,
+    cleared = true,
+    shape = '',
     flow = 0,
     tide = 0,
     painted = 0,
@@ -476,6 +483,7 @@ export function start(
     landing: ReturnType<typeof bayshoreMesh> | undefined,
     avenue: ReturnType<typeof flora> | undefined,
     founding = 0,
+    laying = 0,
     answered = false
   /** The city on the far shores is made while the page has nothing else to do, a few milliseconds at a time. */
   function buildFar() {
@@ -520,7 +528,7 @@ export function start(
         airLife(current, ground, () => roofPads),
         ...(beyond ? [shipLife(beyond)] : []),
         // Who stays at a place: on the courts and the fields, at the pool, at a table, on a dock.
-        { streams: [], crowd: { from: 4.5, make: () => import('./life/places').then((m) => (setTimeout(request), m.peopleInPlaces())) } },
+        { streams: [], crowd: { from: 4.5, make: () => again(() => import('./life/places')).then((m) => (m ? (setTimeout(request), m.peopleInPlaces()) : Promise.reject(Error('No people')))) } },
       ],
       spans,
     )
@@ -705,10 +713,12 @@ export function start(
     canvas.dataset.life = what
   }
   function paint(time: number, at: number) {
-    if (!view) return
+    if (!view || lost) return
     // On a slow machine the newest state is drawn once the last frame is done and the page has had
-    // its turn, so sliders and keys are not queued behind the drawing.
-    if (pace.held()) return request()
+    // its turn, so sliders and keys are not queued behind the drawing. Waiting changes nothing in the picture, so
+    // the shadows it holds stay good. A canvas that was cleared is drawn at once: it is empty until then.
+    if (pace.held() && !cleared) return loop.request()
+    cleared = false
     const walk = view.walk
     if (flight) {
       const ratio = T.MathUtils.clamp((time - flight.start) / flight.duration, 0, 1)
@@ -862,7 +872,13 @@ export function start(
     south.glow(town.visible ? light.map.lamps : 0)
     // The lamps on the hospital's garages and the red lights on its cranes, once it has been drawn.
     const nursing = beyond && view.year === present
-    if (nursing && !campusGlow.length && alight.decks.size) {
+    // The blocks of the campus are drawn as a view reaches them, and each brings its own lamps.
+    if (nursing && campusLit !== alight.decks.size + alight.cranes.size) {
+      campusLit = alight.decks.size + alight.cranes.size
+      for (const glow of campusGlow) {
+        scene.remove(glow.mesh)
+        glow.dispose()
+      }
       const [decks, cranes] = [alight.decks, alight.cranes].map((lit) => [...lit].map(([id, { at, size, pool }]) => ({ id, form: 'cobra' as const, head: at, pool: pool?.at ?? at, reach: pool?.reach ?? 0, size })))
       campusGlow = [lampGlow(decks, [1, 0.84, 0.62]), lampGlow(cranes, [1, 0.16, 0.1])]
       for (const { mesh } of campusGlow) scene.add(mesh)
@@ -1249,6 +1265,10 @@ export function start(
     } else flight = { from: controls.pose, to: goal, start: performance.now(), duration }
     request()
   }
+  /** Where the last view chosen for the reader put the camera. */
+  let framed: Pose | undefined
+  /** True once the reader has moved the map away from the view that was chosen for them. */
+  const strayed = () => !!framed && !alike(clampPose(heading(), limits), clampPose(framed, limits), height)
   /** The view being flown to, or the one the camera is settling on. */
   const heading = () => flight?.to ?? controls.goal
   /**
@@ -1270,6 +1290,11 @@ export function start(
     return { ...to, x: to.x + back * Math.sin(to.turn), z: to.z + back * Math.cos(to.turn) }
   }
   function focus(instant = false) {
+    choose(instant)
+    framed = heading()
+  }
+  /** Flies to what is selected, or to the whole island with nothing selected. */
+  function choose(instant: boolean) {
     const { place, building, village } = view
     if (view.camera?.length === 5 && view.camera.every(Number.isFinite)) {
       const [x, z, zoomed, degrees, tilt] = view.camera
@@ -1341,6 +1366,7 @@ export function start(
     width = host.clientWidth
     height = host.clientHeight
     if (!width || !height) return
+    const reshaped = shape !== (shape = `${width}x${height}`)
     const aspect = width / height
     camera.top = half
     camera.bottom = -half
@@ -1352,6 +1378,7 @@ export function start(
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, level.pixelRatio))
     packed.pixels = Math.max(1, renderer.getPixelRatio())
     renderer.setSize(width, height, false)
+    cleared = true
     if (sun.shadow.mapSize.x !== shadowSize()) {
       // A map of another size is made afresh the next time shadows are drawn.
       sun.shadow.mapSize.setScalar(shadowSize())
@@ -1361,8 +1388,10 @@ export function start(
     }
     shade?.resize(width, height, renderer.getPixelRatio())
     if (!view) return
+    // A view chosen for the reader is framed again in a map of another shape. Where they have gone by themselves they
+    // stay.
     // Opening a building narrows the map while the camera is on its way there: let it carry on.
-    focus(!flight)
+    if (reshaped && !strayed()) focus(!flight)
     // Resizing clears the canvas, so it is drawn again before the browser shows it.
     loop.draw(performance.now())
   }
@@ -1628,25 +1657,49 @@ export function start(
     if (found) {
       beyond = portScene(found)
       if (found.water) water.bed(found.water)
-      // The docks of the far shores were read from a map that has the finger piers of the island's own marina too, as slabs twice as wide as they are:
-      // they lay across the boats and over the piers that marina.ts draws there from the lidar.
-      if (city && water.present) {
-        const own = water.present
-        city = { ...city, docks: city.docks.filter(([, , x, z]) => own.toLand(x, z) >= 125) }
-      }
-      far = farShore(beyond, across?.landing, city)
-      town.add(far.group)
-      if (far.city) founding = idle(buildFar)
     }
+    spans = across ?? undefined
     if (across) {
-      spans = across
-      decksOver = bridgeMesh(across)
-      landing = bayshoreMesh(across)
-      avenue = flora(landing.trees, 0.5, 0.0032)
-      avenue.group.name = 'Bayshore trees'
-      town.add(decksOver.group, landing.group, avenue.group)
-      crossings.visible = false
+      // Each of them takes the page a good part of a second to make: one at a time, with the page's own turn between them.
+      const next = [
+        () => {
+          decksOver = bridgeMesh(across)
+          town.add(decksOver.group)
+          crossings.visible = false
+        },
+        () => void town.add((landing = bayshoreMesh(across)).group),
+        () => {
+          avenue = flora(landing!.trees, 0.5, 0.0032)
+          avenue.group.name = 'Bayshore trees'
+          town.add(avenue.group)
+        },
+      ]
+      const lay = () => {
+        next.shift()!()
+        laying = next.length ? idle(lay) : 0
+        request()
+      }
+      laying = idle(lay)
     }
+    shores(city)
+    request()
+  }
+  /** The far shores, plain without `city` and with it as they stand. It may come after the rest, and they are then made anew. */
+  function shores(city?: FarData) {
+    if (!beyond || (far && !city)) return
+    if (far) {
+      town.remove(far.group)
+      far.dispose()
+    }
+    // The docks of the far shores were read from a map that has the finger piers of the island's own marina too, as slabs twice as wide as they are:
+    // they lay across the boats and over the piers that marina.ts draws there from the lidar.
+    if (city && water.present) {
+      const own = water.present
+      city = { ...city, docks: city.docks.filter(([, , x, z]) => own.toLand(x, z) >= 125) }
+    }
+    far = farShore(beyond, spans?.landing, city)
+    town.add(far.group)
+    if (far.city) founding = idle(buildFar)
     request()
   }
   let down: PointerEvent | undefined
@@ -1717,13 +1770,27 @@ export function start(
     flight = undefined
     controls.aim(change(from))
   }
+  // A phone takes the graphics card away from a page behind another, and a driver may start anew. Nothing is drawn until it
+  // is given back, which the renderer asks for, and then all of it is. Only when it stays away does the page say so.
+  function onLost() {
+    lost = true
+    clearTimeout(missing)
+    missing = setTimeout(fail, 4000)
+  }
+  function onFound() {
+    lost = false
+    clearTimeout(missing)
+    options.found?.()
+    request()
+  }
   canvas.addEventListener('pointerdown', onDown)
   canvas.addEventListener('pointerup', onUp)
   canvas.addEventListener('pointermove', onMove)
   canvas.addEventListener('pointerleave', onLeave)
   canvas.addEventListener('dblclick', onDouble)
   canvas.addEventListener('keydown', onKey)
-  canvas.addEventListener('webglcontextlost', fail)
+  canvas.addEventListener('webglcontextlost', onLost)
+  canvas.addEventListener('webglcontextrestored', onFound)
   document.addEventListener('visibilitychange', woken)
   reduced.addEventListener('change', request)
   return {
@@ -1754,6 +1821,7 @@ export function start(
     },
     island,
     port,
+    shores,
     /** The lot readings, once fetched. */
     lots(data: LotData) {
       if (lotView) return
@@ -1797,7 +1865,9 @@ export function start(
       canvas.removeEventListener('dblclick', onDouble)
       canvas.removeEventListener('keydown', onKey)
       cancelAnimationFrame(looking)
-      canvas.removeEventListener('webglcontextlost', fail)
+      canvas.removeEventListener('webglcontextlost', onLost)
+      canvas.removeEventListener('webglcontextrestored', onFound)
+      clearTimeout(missing)
       document.removeEventListener('visibilitychange', woken)
       reduced.removeEventListener('change', request)
       if (rings) disposeMarks(rings)
@@ -1823,13 +1893,17 @@ export function start(
       avenue?.dispose()
       beacons?.dispose()
       farLamps?.dispose()
+      shopGlow?.dispose()
       for (const glow of campusGlow) glow.dispose()
       if (making) settle(making)
       if (founding) settle(founding)
+      if (laying) settle(laying)
       lamps?.dispose()
       sun.shadow.dispose()
       shade?.dispose()
       disposeSurfaces()
+      leavesNight.value = 0
+      packed.pixels = 1
       if (warming) settle(warming)
       warmed = true
       pace.dispose()
