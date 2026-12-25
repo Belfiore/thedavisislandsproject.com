@@ -709,23 +709,30 @@ export function enclosure(faces: Plane[], outlines: XY[][], least: number): read
 }
 /**
  * A wall goes straight from the height of the roof over one end to that over the other. Where the roof dips between them, as in
- * a valley, the top of the wall would come through it: there it is bent down to the roof. A wall that stands much higher than the
+ * a valley, the top of the wall would come through it: there it is bent down to the roof, and each half again where the dip is
+ * longer than one point. The roof has to be as low a hand's breadth inside the wall as over its line: along the common edge of
+ * two slopes a point falls on the lower one although the upper one covers the wall. A wall that stands much higher than the
  * roof beside it is the side of an upper floor, and stays.
  */
-function dipped(faces: Plane[], run: Run): Run[] {
-  const n = Math.max(1, Math.round(Math.hypot(run.b[0] - run.a[0], run.b[1] - run.a[1]) / 0.3))
-  let [worst, by, z] = [0, 0.05, 0]
+function dipped(faces: Plane[], run: Run, deep = 0): Run[] {
+  const long = Math.hypot(run.b[0] - run.a[0], run.b[1] - run.a[1])
+  const n = Math.max(1, Math.round(long / 0.3))
+  // The outside is on the right of a wall, as its outline goes round the house.
+  const [ix, iy] = [(-(run.b[1] - run.a[1]) / long) * 0.08, ((run.b[0] - run.a[0]) / long) * 0.08]
+  let [worst, by] = [0, 0.05]
   for (let k = 1; k < n * 2; k++) {
     const t = k / (n * 2)
     const p: XY = [run.a[0] + (run.b[0] - run.a[0]) * t, run.a[1] + (run.b[1] - run.a[1]) * t]
-    const face = above(faces, ...p)
-    if (!face) continue
-    const over = run.za + (run.zb - run.za) * t - heightAt(face, ...p)
-    if (over > by && over < 0.6) [worst, by, z] = [t, over, heightAt(face, ...p)]
+    const wall = run.za + (run.zb - run.za) * t
+    const over = [p, [p[0] + ix, p[1] + iy] as XY].map((q) => { const face = above(faces, ...q); return face && wall - heightAt(face, ...q) })
+    const least = Math.min(...over.map((v) => v ?? 0))
+    if (least > by && least < 0.6) [worst, by] = [t, least]
   }
-  if (!worst) return [run]
+  if (!worst || long < 0.1) return [run]
   const mid: XY = [run.a[0] + (run.b[0] - run.a[0]) * worst, run.a[1] + (run.b[1] - run.a[1]) * worst]
-  return [{ ...run, b: mid, zb: z }, { ...run, a: mid, za: z }]
+  const z = run.za + (run.zb - run.za) * worst - by
+  const halves: Run[] = [{ ...run, b: mid, zb: z }, { ...run, a: mid, za: z }]
+  return deep < 5 ? halves.flatMap((half) => dipped(faces, half, deep + 1)) : halves
 }
 /**
  * Any wall that still stands outside the roof is brought in under its edge, a piece at a time: behind an eave that bends

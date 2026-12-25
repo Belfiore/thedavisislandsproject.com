@@ -241,6 +241,8 @@ function cut(long: number, wide: number): [n: number, m: number] {
   return [best.n, best.m]
 }
 const shifts = [0, 0.4, -0.4, 0.8, -0.8, 1.2, -1.2]
+/** And by how much more one is moved off another that is there already: two were traced a hand's breadth into each other. */
+const nudges = [0, 0.1, -0.1, 0.2, -0.2, 0.3, -0.3, 0.45, -0.45, 0.6, -0.6]
 /** How far past the ridge or the hip of its slope the corner of a panel may stand over the next one, as a height in meters: about 40 cm on the ground. */
 const lifted = 0.17
 /** How far apart two arrays on one slope may be read and still be one block, in meters. */
@@ -255,8 +257,22 @@ const turnedTo = (r: Rows, eave: XY, by: XY): XY => {
   const [x, y] = [eave[0] * by[0] - eave[1] * by[1], eave[1] * by[0] + eave[0] * by[1]]
   return [r.u[0] * x + r.u[1] * y, r.v[0] * x + r.v[1] * y]
 }
-/** Which panels of an array lie on its slope when it is moved by `by`, and how many. None may hang past the roof or be under another slope. */
-function lying(faces: Plane[], r: Rows, by: XY) {
+/** Whether two panels lie over one another, by more than the width of a finger. */
+function meet(a: XY[], b: XY[]) {
+  // Two four-sided shapes are apart where a side of one of them has the other wholly beyond it.
+  const apart = (p: XY[], q: XY[]) =>
+    p.some(([x, y], i) => {
+      const [u, v] = [p[(i + 1) % 4][0] - x, p[(i + 1) % 4][1] - y]
+      const long = Math.hypot(u, v) || 1
+      const off = ([s, t]: XY) => (u * (t - y) - v * (s - x)) / long
+      const way = Math.sign(off(p[(i + 2) % 4]))
+      return q.every((one) => off(one) * way < 0.02)
+    })
+  return !apart(a, b) && !apart(b, a)
+}
+const panel = (r: Rows, i: number, j: number, by: XY): XY[] => [place(r, i, j, by), place(r, i + 1, j, by), place(r, i + 1, j + 1, by), place(r, i, j + 1, by)]
+/** Which panels of an array lie on its slope when it is moved by `by`, and how many. None may hang past the roof, be under another slope, or lie over one of the panels `taken`, which are there already. */
+function lying(faces: Plane[], r: Rows, by: XY, taken: XY[][] = []) {
   const on = (p: XY) => {
     // Where the lidar had one slope in two pieces, the other piece does as well.
     const top = above(faces, ...p)
@@ -265,11 +281,11 @@ function lying(faces: Plane[], r: Rows, by: XY) {
     return over < 0.1 && over > -lifted
   }
   const corner = Array.from({ length: r.n + 1 }, (_, i) => Array.from({ length: r.m + 1 }, (_, j) => on(place(r, i, j, by))))
-  const kept = Array.from({ length: r.n }, (_, i) => Array.from({ length: r.m }, (_, j) => corner[i][j] && corner[i + 1][j] && corner[i][j + 1] && corner[i + 1][j + 1]))
+  const kept = Array.from({ length: r.n }, (_, i) => Array.from({ length: r.m }, (_, j) => corner[i][j] && corner[i + 1][j] && corner[i][j + 1] && corner[i + 1][j + 1] && !(taken.length && taken.some((one) => meet(one, panel(r, i, j, by))))))
   return { kept, count: kept.flat().filter(Boolean).length }
 }
 /** The shift that brings the most panels of these arrays onto their slope, all of them moved as one. */
-function shifted(faces: Plane[], block: Rows[]) {
+function shifted(faces: Plane[], block: Rows[], taken: XY[][] = []) {
   const eave = eaveOf(block[0].f)
   const whole = block.reduce((sum, r) => sum + r.n * r.m, 0)
   let best: { by: XY; count: number; far: number } | undefined
@@ -277,7 +293,7 @@ function shifted(faces: Plane[], block: Rows[]) {
     for (const q of shifts) {
       const far = Math.hypot(p, q)
       if (best && best.count === whole && far >= best.far) continue
-      const count = block.reduce((sum, r) => sum + lying(faces, r, turnedTo(r, eave, [p, q])).count, 0)
+      const count = block.reduce((sum, r) => sum + lying(faces, r, turnedTo(r, eave, [p, q]), taken).count, 0)
       if (!best || count > best.count || (count === best.count && far < best.far)) best = { by: [p, q], count, far }
     }
   return best!
@@ -350,11 +366,28 @@ export function arraysOn(faces: Plane[], units: readonly Unit[]) {
     for (const block of met) blocks.splice(blocks.indexOf(block), 1)
     blocks.push([...met.flat(), one])
   }
-  for (const block of blocks) {
-    // One that lies by itself has its place already.
+  // The largest are laid first, and what follows keeps off them.
+  const taken: XY[][] = []
+  const lay = (u: Unit, rows: Rows, at: XY) => {
+    const free = lying(faces, rows, at).count
+    let [by, { kept, count }, far] = [at, lying(faces, rows, at, taken), 0]
+    if (count < free)
+      for (const p of nudges)
+        for (const q of nudges) {
+          const [to, off]: [XY, number] = [[at[0] + p, at[1] + q], Math.hypot(p, q)]
+          const on = lying(faces, rows, to, taken)
+          if (on.count > count || (on.count === count && off < far)) [by, kept, count, far] = [to, on.kept, on.count, off]
+        }
+    out.set(u, { rows, by, kept })
+    kept.forEach((column, i) => column.forEach((on, j) => on && taken.push(panel(rows, i, j, by))))
+  }
+  const many = (block: (typeof blocks)[number]) => block.reduce((sum, { rows }) => sum + rows.n * rows.m, 0)
+  for (const block of [...blocks].sort((p, q) => many(q) - many(p))) {
+    // One that lies by itself has its place already, unless another has come to lie there.
     if (block.length === 1) {
       const [{ u, rows }] = block
-      out.set(u, { rows, by: rows.by, kept: rows.kept })
+      const free = lying(faces, rows, rows.by, taken).count === rows.count
+      lay(u, rows, free ? rows.by : turnedTo(rows, eaveOf(rows.f), shifted(faces, [rows], taken).by))
       continue
     }
     const eave = eaveOf(block[0].rows.f)
@@ -374,11 +407,8 @@ export function arraysOn(faces: Plane[], units: readonly Unit[]) {
       }
       rows.mid = [rows.mid[0] - eave[1] * by, rows.mid[1] + eave[0] * by]
     }
-    const best = shifted(faces, block.map((one) => one.rows))
-    for (const { u, rows } of block) {
-      const by = turnedTo(rows, eave, best.by)
-      out.set(u, { rows, by, kept: lying(faces, rows, by).kept })
-    }
+    const best = shifted(faces, block.map((one) => one.rows), taken)
+    for (const { u, rows } of block) lay(u, rows, turnedTo(rows, eave, best.by))
   }
   return out
 }

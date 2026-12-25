@@ -214,3 +214,19 @@ The first drawing of this phase came to main with pull request #95. This one tak
 | [x] | Two reviewers who had not seen the work, some 50 findings, each checked against the aerial | | the pull request says what was not repaired |
 | [x] | No bookmark more than 15% slower | | measured, software rendering: 2% at most |
 | [x] | Before, after and the aerial side by side for 32 places (names ending in `-after` and `-near` are pictures of the first drawing) | [phase-7](phase-7), `scripts/atlas-places.json` | |
+
+## Phase 8: the second audit, its repairs, and speed (section 6)
+
+| | Item | Where | Held by |
+| --- | --- | --- | --- |
+| [x] | All 37 squares looked at again by reviewers who had not done the work, the 315 open findings of the first pass judged again, 321 new ones | [audit.md](audit.md) | pairs of map and aerial, straight down and from two sides |
+| [x] | Every repaired place looked at once more by five other reviewers, and what they found wrong repaired again | [audit.md](audit.md) | their verdict stands in each row |
+| [x] | 1,161 pools and spas and 772 terraces traced by eye, none in another, none under a house | `data/scene/places/audit-pools.json`, `audit-yards.json` | `tests/pools-by-eye.test.ts`, `tests/grounds.test.ts`, `tests/fences.test.ts` |
+| [x] | The hospital's seawall on today's shore; the breakwater as pale rubble | `src/atlas/street/hospital.ts`, `src/atlas/south-end.ts` | `tests/hospital.test.ts` |
+| [x] | Walls under their roofs where the City's outline is far off; roofs, tones and houses put right | `scripts/leaning.mjs`, `scripts/compile-scene.mjs`, `data/scene/places/audit-buildings.json` | `tests/looks.test.ts`, `tests/by-hand.test.ts` |
+| [x] | No back steps and no machine in a pool | `src/atlas/street/basins.ts` | `tests/house.test.ts` |
+| [x] | Words, walks, paint, lamps and piers put right | `scripts/compile-grounds.mjs`, `data/scene/places/audit-ground.json` | `tests/grounds.test.ts`, `tests/fences.test.ts` |
+| [x] | The bay in the colors of two winters | `data/scene/water-2026.json`, `src/atlas/water.ts` | `tests/water.test.ts` |
+| [x] | Harbour Island, downtown, Hyde Park and the port as they are | `data/scene/far-2026.json`, `scripts/compile-far.mjs`, `src/atlas/far-city.ts` | `tests/far-shore.test.ts` |
+| [x] | Lamplight on the ground's own color, lamps that stand close sharing one light | `src/atlas/street/` | a walk by night at two levels |
+@SPEEDROWS@

@@ -171,12 +171,26 @@ test('the solar panels of one slope lie as one block: pushed from an edge togeth
   for (const [k, u] of block.slice(1).entries()) assert.ok(Math.abs(low(u) - low(block[k]) - 1.75) < 1e-6, `${low(u) - low(block[k])}`)
   // Panels that lie down are cut at their own size: one of 1.75 by 1.05 m is one, not two halves.
   for (const [w, h, n] of [[1.75, 1.05, 1], [5.25, 1.05, 3], [5.25, 1.75, 5], [3.5, 2.1, 4]]) assert.equal(count(slope, array(2, 2, 2 + w, 2 + h)), n, `${w} by ${h}`)
-  // On the island next to none is lost: before the arrays were laid together a panel in twenty was.
-  let [whole, kept] = [0, 0]
-  for (const { crown } of crowns)
-    for (const one of arraysOn(crown.faces, crown.units).values()) {
-      whole += one.kept.flat().length
-      kept += one.kept.flat().filter(Boolean).length
+  // On the island next to none is lost: before the arrays were laid together a panel in twenty was. One that was traced where
+  // another array lies is no loss, and none is laid into another.
+  let [whole, kept, lost] = [0, 0, 0]
+  for (const { crown, b } of crowns) {
+    const panels = [...arraysOn(crown.faces, crown.units).values()].flatMap(({ rows: r, by, kept }, n) =>
+      kept.flatMap((column, i) => column.map((on, j) => {
+        const at = (p: number, q: number) => [0, 1].map((k) => r.mid[k] + r.u[k] * (by[0] + ((i + p) / r.n - 0.5) * r.long) + r.v[k] * (by[1] + ((j + q) / r.m - 0.5) * r.wide)) as [number, number]
+        return { n, on, at, r, mid: at(0.5, 0.5), half: [r.long / r.n / 2, r.wide / r.m / 2] }
+      })),
+    )
+    const over = (one: (typeof panels)[number], [x, y]: [number, number], spare = 0) => {
+      const [dx, dy] = [x - one.mid[0], y - one.mid[1]]
+      return Math.abs(dx * one.r.u[0] + dy * one.r.u[1]) < one.half[0] - spare && Math.abs(dx * one.r.v[0] + dy * one.r.v[1]) < one.half[1] - spare
     }
-  assert.ok(whole > 1200 && kept / whole > 0.97, `${kept} of ${whole}`)
+    for (const one of panels) {
+      whole++
+      if (one.on) kept++
+      else if (!panels.some((other) => other.n !== one.n && other.on && [0.1, 0.5, 0.9].some((p) => [0.1, 0.5, 0.9].some((q) => over(other, one.at(p, q)))))) lost++
+      if (one.on) for (const other of panels) if (other.n !== one.n && other.on) assert.ok(![0, 0.5, 1].some((p) => [0, 0.5, 1].some((q) => over(other, one.at(p, q), 0.03))), `${b.id}: a panel lies in another array at ${one.mid.map((v) => v.toFixed(1))}`)
+    }
+  }
+  assert.ok(whole > 1200 && lost / whole < 0.03, `${lost} of ${whole} lost, ${kept} laid`)
 })
