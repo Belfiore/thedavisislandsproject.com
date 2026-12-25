@@ -2044,7 +2044,7 @@ The renderer's own cutter left triangles hundreds of meters long and as wide as 
 
 ## What a script read is given the edges a mason lays (2026-12-25)
 
-The drives, walks, terraces and pool decks round the houses were read cell by cell off a photograph that crowns, cars and shade half cover, so their outlines had teeth, tongues and thin points that nobody ever laid. `scripts/scene/plain.py` now runs after `mend.py` and `gaps.py`. For each piece it makes a few plainer outlines and takes the plainest one that still agrees with the photograph and with the strength of the lidar. Where none agrees, or where a drive would break in two, the read outline stays. A row it remade says `edges` `plain`, one it left says `read`. Nothing that a hand has traced is touched. Under dense crowns the result is the plainest shape that fits the reading and not one that was seen, so the confidence of a row is as it was.
+The drives, walks, terraces and pool decks round the houses were read cell by cell off a photograph that crowns, cars and shade half cover, so their outlines had teeth, tongues and thin points that nobody ever laid. `scripts/scene/plain.py` now runs after `mend.py` and `gaps.py`. For each piece it makes a few plainer outlines and takes the plainest one that still agrees with the photograph and with the strength of the lidar. Where none agrees, or where a drive would break in two, the read outline stays. A row it remade says `edges` `plain`, one it left says `read`. Nothing that a hand has traced is touched. Under dense crowns the result is the plainest shape that fits the reading and not one that was seen, so the confidence of a row is as it was. Nor does it take an outline that paves over a trunk, a hedge or a patch of sunlit lawn beside the piece, or that parts a walk from its door: the first version did, and 314 pieces were made again.
 
 ## Worn ground beside a house was a missing walk (2026-12-25)
 
@@ -2057,3 +2057,15 @@ The panels are traced on the photograph, where a roof leans away from its place 
 ## People in the Village walk both ways (2026-12-25)
 
 Everyone on the Village's sidewalks walked south, because each line was drawn from north to south and the planner took it as it came. A party now has a direction of its own, about half of them each way, and keeps to the right. The lines go round the tables and the trunks, so they run 12.1 to 14.7 m from the middle of the street and not on one straight line. How many people there are, and where they go, stays an estimate.
+
+## A finger on a pin has the map too (2026-12-25)
+
+The pins lie over the map and took every finger that came down on them, so on a phone a drag or a pinch that began on a pin did nothing. A finger on a pin now moves the map as soon as it has moved by more than 5 pixels, or when a second finger joins it. A tap still opens the pin.
+
+## In the storm replay a house goes as the building it was drawn for (2026-12-25)
+
+Which corners of the mesh belong to a permitted house was worked out from where they lie. Eaves and steps that reach past the outline stayed in the air, and corners of a neighbor's house went down with it. Every corner now says which building it was drawn for.
+
+## Whether an outline is a court is decided by most of its corners (2026-12-25)
+
+A building may have several outlines, and one inside the first is a court whose walls look inward. One corner on the line decided it, and three wings were built inside out, without their windows.
