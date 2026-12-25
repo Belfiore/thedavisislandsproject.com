@@ -72,8 +72,11 @@ test('the walls that were missing between two roofs are given, stand where they 
   // An eave has its wall behind it and needs none here, but for the odd piece that ends just past one.
   assert.ok(eaves < more * 0.02, `${eaves} of ${more} under an eave`)
   assert.ok(houses > 500 && more > 1000, `${more} pieces of wall at ${houses} buildings`)
-  // The yellow condominium over the seawall, through which one looked between its balconies, and a house with a corner open.
-  for (const id of ['city-440683', 'city-771884']) {
+  // The yellow condominium over the seawall, through which one looked between its balconies, and a dozen houses with a corner open,
+  // found and not named: one that is drawn again by hand has no hole any more.
+  const open = crowns.filter(({ b, crown }) => !b.open && b.look?.use === 'house' && missing(crown.faces, standing(b)).length > 1).map(({ b }) => b.id)
+  assert.ok(open.length > 100, `${open.length} houses with a corner open`)
+  for (const id of ['city-440683', ...open.filter((_, i) => i % Math.ceil(open.length / 12) === 0)]) {
     const b = by(id)
     const model: Model = []
     mass(new Tools(model, 'test'), b, false, 0.6, dress(b))
