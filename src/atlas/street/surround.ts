@@ -328,6 +328,15 @@ export function levels(b: SceneBuilding): [height: number, share: number][] {
   if (top - last >= 2.5) out.push([top, 0.03])
   return out
 }
+/** A building as the wide map has it: no higher than the highest plane of its own roof, for the returns of a crown or a mast over a shed pass for the shed. */
+function below(b: SceneBuilding): SceneBuilding {
+  if (!b.shape?.f.length) return b
+  let most = b.height.eave
+  for (const plane of b.shape.f) for (const ring of plane) for (let i = 2; i < ring.length; i += 3) most = Math.max(most, ring[i] / 100)
+  if (b.height.top <= most) return b
+  const { height, roof } = b
+  return { ...b, height: { ...height, value: Math.min(height.value, most), top: most }, roof: { ...roof, ...(roof.deck ? { deck: Math.min(roof.deck, most) } : {}) } }
+}
 /** A block tall or large enough to be told apart from across the island. */
 const landmark = (b: SceneBuilding) => b.area >= 1500 || b.height.top - (b.roof.deck ?? b.height.value) >= 8
 type Wall = { a: XY; b: XY; out: XY }
@@ -618,6 +627,7 @@ function complex(t: Tools, b: SceneBuilding, far: boolean, slack: number, tones:
  * at the measured height, with no roof form.
  */
 export function mass(t: Tools, b: SceneBuilding, far = false, slack = 0.6, tones: Tones = plain): Massing {
+  if (far) b = below(b)
   const { wall, deck, slope, rim } = tones
   const ring = far ? loose(outline(b.ring), slack) : outline(b.ring)
   const holes = far ? [] : (b.holes ?? []).map((h) => outline(h).reverse())
@@ -1417,29 +1427,30 @@ export const distant = 2
 /**
  * The island beyond the Village blocks: one plain mass a building, as around the Village. A
  * part's id is the mapped OpenStreetMap way the building takes the place of, so a click on it
- * opens the same record the mapped block did. `far` draws level tops on outlines loosened
+ * opens the same record the mapped block did, or that of the place it belongs to. `far` draws level tops on outlines loosened
  * further than around the Village, for the view of the whole island.
  *
  * These buildings were measured today (research ADR-3202): for any year but the survey's,
  * nothing is drawn.
  */
-export function island(model: Model, buildings: (SceneBuilding & { mapped?: number })[], year: number, far: boolean, dressed = false): Around[] {
+export function island(model: Model, buildings: (SceneBuilding & { mapped?: number; part?: number })[], year: number, far: boolean, dressed = false): Around[] {
   if (!surveyed(year)) return []
   const others = dressed && !far ? crowd(buildings) : undefined
   return buildings.map((b) => {
-    const t = new Tools(model, 'Building • ' + b.id, b.mapped ?? 0)
+    const opens = b.mapped ?? b.part ?? 0
+    const t = new Tools(model, 'Building • ' + b.id, opens)
     t.part.from = sourceOf(b)
     // The few drawn by hand stand in place of their mass, wherever the map is near enough to show it.
     const own = dressed && !far && b.look ? drawn[b.id] : undefined
     if (own) {
       const { wall, deck, slope, rim } = dress(b)
-      own(model, b.mapped ?? 0, { wall, deck, tile: slope, trim: rim }, b)
+      own(model, opens, { wall, deck, tile: slope, trim: rim }, b)
       model.splice(model.indexOf(t.part), 1)
       return { building: b, massing: 'by hand' as const }
     }
     const massing = mass(t, b, far, distant, dressed ? dress(b) : plain)
     if (dressed) windows(t, b, far)
-    if (dressed && !far) adorn(model, b, massing, b.mapped ?? 0, others!(b))
+    if (dressed && !far) adorn(model, b, massing, opens, others!(b))
     return { building: b, massing }
   })
 }

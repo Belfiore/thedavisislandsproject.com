@@ -551,6 +551,11 @@ function risen(found, sources) {
       flags: [hand.why],
     }
   }
+  // An outline that was itself traced from the lidar, with what stands beside the building in it, gives way to one traced by hand.
+  if (hand?.outline) {
+    assert.equal(b.footprint.source, 'usgs-lidar-2025', `${b.id}: only an outline traced from the lidar is traced again`)
+    return { ...b, footprint: { ring: [...hand.outline, hand.outline[0]], area: areaOf(hand.outline), source: b.footprint.source, date: b.footprint.date, confidence: hand.confidence } }
+  }
   if (!hand?.faces || !hand.walls || roofs?.buildings[b.id]?.faces?.length) return b
   const [ring] = hand.walls,
     top = Math.max(...hand.faces.flatMap((face) => face.h)),
@@ -591,6 +596,9 @@ const compiled = (sources) => (found) => {
   assert.ok(b.storeys.value >= 1, `${b.id}: no storey count`)
   const pads = (landing?.helipads ?? []).filter((p) => p.building === b.id).map((p) => ({ at: lonLat(p.at, p.id), height: p.height, wide: p.wide }))
   const look = looked.get(b.id)
+  // The mapped way it belongs to, where it stands on the ground of a place and in the place of no mapped block.
+  const part = besides.get(b.id)?.part
+  assert.ok(part === undefined || b.mapped === undefined, `${b.id} has a mapped way of its own`)
   const shape = b.lod === 0 ? undefined : (shapeOf(b.id, b.footprint.ring) ?? shed(b, look))
   if (shape && look && !redrawn?.buildings[b.id]) for (const { at, as } of coverings?.buildings[b.id] ?? []) {
     const [color, cover] = as === 'flats' ? [look.roof2, look.cover2] : [look.roof, look.cover]
@@ -611,6 +619,7 @@ const compiled = (sources) => (found) => {
     ...(b.research ? { research: b.research } : {}),
     ...(b.landmark ? { landmark: b.landmark } : {}),
     ...(b.mapped ? { mapped: b.mapped } : {}),
+    ...(part ? { part } : {}),
     ...((redrawn?.buildings[b.id]?.open ?? b.open?.value) ? { open: true } : {}),
     ...(b.over === 'water' ? { over: 'water' } : {}),
     ring: b.footprint.ring,

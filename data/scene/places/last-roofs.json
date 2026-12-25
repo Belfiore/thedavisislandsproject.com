@@ -584,7 +584,8 @@
     ],
     "date": "2025-01",
     "confidence": "measured",
-    "why": "The low flat roof along the north side of the church had a wavy edge, and three shade sails beside it were read as pieces of it. The lidar shows its edge straight and level.",
+    "why": "The low flat roof along the north side of the church had a wavy edge, and three shade sails beside it were read as pieces of it, in its roof and in the outline traced from the same returns. The lidar shows its edge straight and level. Its outline is what the City's outline of the church leaves out of it.",
+    "outline": [[-82.4549952, 27.9262257], [-82.4549836, 27.9262038], [-82.4548088, 27.9262767], [-82.4548207, 27.926299]],
     "instead": "all",
     "faces": [
      {

@@ -9,11 +9,13 @@ import { isFront } from '../src/atlas/street/outline'
 import { frontOfWay } from '../src/atlas/street/record'
 import { street } from '../src/atlas/street/route'
 import type { Face, Model } from '../src/atlas/street/parts'
-import { chosen, grade, inScope, island, levels as steps, outline, replaced, selection, type XY } from '../src/atlas/street/surround'
+import { chosen, crownOf, grade, inScope, island, levels as steps, outline, replaced, selection, type XY } from '../src/atlas/street/surround'
 import { islandMesh, selectedMesh, square } from '../src/atlas/street/mesh'
 // @ts-expect-error: a plain ES module without types
 import { byHand } from '../scripts/by-hand.mjs'
 import { framed, type Frame } from '../src/atlas/flora'
+import { drawn as models } from '../src/atlas/street/models'
+import { slugOfWay } from '../src/atlas/landmark-ways'
 import { surveyed } from '../src/content/streetscape'
 import { present } from '../src/content/village'
 import { sceneBuilding, sceneBuildings } from '../src/content/scene'
@@ -349,7 +351,7 @@ test('undressed, island buildings are plain masses at their measured heights, ea
     drawn.forEach(({ building: b, massing }, i) => {
       const part = model[i]
       assert.equal(part.name, 'Building • ' + b.id)
-      assert.equal(part.id, (b as IslandBuilding).mapped ?? 0, b.id + ' is picked by the mapped block it stands for')
+      assert.equal(part.id, (b as IslandBuilding).mapped ?? (b as IslandBuilding).part ?? 0, b.id + ' is picked by the mapped block it stands for, or the place it belongs to')
       assert.ok(part.from && part.from.source && part.from.date && levels.includes(part.from.confidence), b.id + ' provenance')
       assert.equal(part.signs.length, 0, b.id + ' carries no lettering')
       assert.equal(part.finish, undefined, b.id + ' carries no finish')
@@ -503,4 +505,40 @@ test('a small shed the lidar could not follow has a low gray gable, and no white
   }
   // Any other building of this kind that has no roof either is larger, is not a rectangle, or has a color someone read.
   for (const b of islandBuildings.filter((one) => one.height.method === 'lidar-median' && !one.shape && one.ring.length === 5)) assert.ok(b.look?.roof ?? b.look?.roof2, b.id)
+})
+
+test('from afar no building stands higher than it does close by', () => {
+  // The masts and crowns over a shed used to pass for its roof on the wide map.
+  const height = (b: (typeof every)[number], far: boolean) => {
+    const model: Model = []
+    island(model, [b], present, far, true)
+    return model.filter((p) => far || models[b.id] || /^(Building|Roof units)/.test(p.name)).reduce((n, p) => p.faces.reduce((m, [, ...c]) => c.reduce((k, at) => Math.max(k, at?.[1] ?? k), m), n), 0)
+  }
+  const every = [...sceneBuildings.filter((b) => !b.village), ...islandBuildings]
+  // Close by, a few stand in the model of their neighbor and have none of their own.
+  assert.deepEqual(every.filter((b) => b.shape && height(b, false) > 0 && height(b, true) > height(b, false) + 1.5).map((b) => `${b.id} ${height(b, true).toFixed(1)} from afar, ${height(b, false).toFixed(1)} close by`), [])
+})
+
+test('no roof dives into the ground', () => {
+  const low = [...sceneBuildings, ...islandBuildings].filter((b) => Math.min(...(b.shape?.f ?? []).flatMap((plane) => plane.flatMap((ring) => ring.filter((_, k) => k % 3 === 2))), ...(crownOf(b)?.faces ?? []).flatMap((face) => face.rings.flat().map((p) => p[2] * 100))) < 50)
+  // The one that does is the ramp of the hospital's parking deck, which runs down to the street.
+  assert.deepEqual(low.map((b) => b.id), ['city-695574'])
+})
+
+test('every building on the ground of the hospital opens its record, and only what stands for its block is outlined with it', () => {
+  const hospital = 28922626
+  const group: Model = []
+  const parts = ['city-411945', 'out--93--1722', 'out--109--1892']
+  for (const id of ['city-392785', 'city-224428', 'city-322748', 'city-352625', 'city-44302', 'city-778346', ...parts]) {
+    const b = islandBuildings.find((one) => one.id === id)!
+    for (const far of [true, false]) {
+      const model: Model = []
+      island(model, [b], present, far, true)
+      for (const part of model) if (part.name.endsWith(id)) assert.equal(slugOfWay(part.id), 'tampa-general-hospital', `${id} ${far ? 'from afar' : 'close by'}`)
+      group.push(...model)
+    }
+  }
+  assert.ok(group.length > 20)
+  assert.deepEqual(islandBuildings.filter((b) => b.part !== undefined).map((b) => b.id).sort(), [...parts].sort())
+  for (const id of parts) assert.ok(!islandFor(hospital).some((b) => b.id === id), id)
 })

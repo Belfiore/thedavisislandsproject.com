@@ -13,6 +13,8 @@ export type IslandBuilding = SceneBuilding & {
   village: false
   /** The OpenStreetMap way this building takes the place of on the island map, when there is one. */
   mapped?: number
+  /** The way of the place it belongs to, for one that takes the place of no mapped block: a click on it opens that place. */
+  part?: number
 }
 
 const island = data as unknown as {
