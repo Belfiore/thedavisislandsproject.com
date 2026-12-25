@@ -1,6 +1,7 @@
 // The cars that stand in the driveways of today's map. They are dressing: which drive has a car
 // in it changes by the hour (scripts/parked.mjs says where one fits). No make of car is drawn.
 import { Color } from 'three'
+import type { modeled } from './parked'
 
 type P = [number, number, number]
 export type Put = (a: P, b: P, c: P, hex: string) => void
@@ -21,6 +22,66 @@ export function paintOf(n: number) {
   let left = n
   for (const [hex, share] of paints) if ((left -= share) < 0) return hex
   return paints[0][0]
+}
+/** The same paint as light, for what is drawn with a color of its own (life/batch.ts): a car that goes by has the colors of those that stand. */
+export const toneOf = (n: number) => new Color(paintOf(n)).toArray() as [number, number, number]
+/** The shape of a body, as `modeled` (parked.ts) wants it. */
+export type CarShape = Parameters<typeof modeled>[0]
+/**
+ * The bodies of the cars that go about today (life/models.ts): what is common on the roads now, in its ordinary size and no make of
+ * it. Under each of the three sorts the plan of the streets knows are those that stand for it: a sedan and a hatchback, then a crossover,
+ * a wagon, a large sport utility and a minivan, then a crew cab pickup with a short bed and an extended cab with a long one. All of them
+ * are estimated: what a body measures is the usual size of its kind.
+ */
+export const roadCars: Record<'saloon' | 'tall' | 'pickup', CarShape[]> = {
+  saloon: [
+    {
+      long: 4.7, wide: 1.84, wheel: 0.34, axles: [-1.42, 1.42],
+      hull: [[-2.35, 0.6, 0.44, 0.76, 0.95, 0.5], [-2.27, 0.8, 0.34, 0.84, 1.05, 0.64], [-1.85, 0.9, 0.26, 0.88, 1.06, 0.7], [-1.1, 0.92, 0.21, 0.88, 1.02, 0.74], [0.9, 0.92, 0.21, 0.84, 0.97, 0.74], [1.55, 0.9, 0.23, 0.77, 0.89, 0.7], [2.05, 0.83, 0.26, 0.64, 0.77, 0.6], [2.27, 0.68, 0.3, 0.55, 0.67, 0.48], [2.35, 0.5, 0.34, 0.48, 0.57, 0.34]],
+      cabin: { back: -2.0, roofBack: -0.92, roofFront: 0.02, front: 1.16, base: 0.97, roof: 1.45, wide: 0.79, narrow: 0.57, posts: [-0.4] },
+    },
+    {
+      long: 4.25, wide: 1.79, wheel: 0.33, axles: [-1.28, 1.32],
+      hull: [[-2.12, 0.66, 0.42, 0.8, 0.98, 0.56], [-2.05, 0.83, 0.33, 0.88, 1.04, 0.68], [-1.2, 0.895, 0.24, 0.9, 1.03, 0.73], [0.85, 0.895, 0.22, 0.87, 0.99, 0.73], [1.45, 0.87, 0.24, 0.8, 0.92, 0.68], [1.9, 0.79, 0.27, 0.67, 0.79, 0.56], [2.12, 0.55, 0.34, 0.54, 0.63, 0.38]],
+      cabin: { back: -2.02, roofBack: -1.42, roofFront: 0.02, front: 1.1, base: 0.99, roof: 1.5, wide: 0.77, narrow: 0.58, posts: [-1.12, -0.32] },
+    },
+  ],
+  tall: [
+    {
+      long: 4.65, wide: 1.88, wheel: 0.36, axles: [-1.36, 1.4],
+      hull: [[-2.32, 0.7, 0.46, 0.86, 1.05, 0.58], [-2.24, 0.87, 0.36, 0.95, 1.11, 0.72], [-1.2, 0.94, 0.28, 0.97, 1.09, 0.78], [0.9, 0.94, 0.27, 0.94, 1.07, 0.78], [1.55, 0.92, 0.29, 0.88, 1.01, 0.74], [2.02, 0.85, 0.32, 0.78, 0.92, 0.65], [2.24, 0.7, 0.36, 0.67, 0.81, 0.52], [2.32, 0.54, 0.42, 0.6, 0.7, 0.4]],
+      cabin: { back: -2.2, roofBack: -1.5, roofFront: 0.08, front: 1.14, base: 1.05, roof: 1.66, wide: 0.82, narrow: 0.6, posts: [-1.18, -0.3] },
+    },
+    {
+      long: 4.8, wide: 1.95, wheel: 0.39, axles: [-1.4, 1.42],
+      hull: [[-2.4, 0.8, 0.5, 0.92, 1.12, 0.7], [-2.32, 0.94, 0.4, 1.0, 1.17, 0.82], [-1.2, 0.975, 0.34, 1.02, 1.16, 0.84], [0.95, 0.975, 0.34, 1.0, 1.15, 0.84], [1.7, 0.96, 0.36, 0.96, 1.11, 0.8], [2.18, 0.9, 0.39, 0.87, 1.02, 0.72], [2.34, 0.78, 0.44, 0.77, 0.92, 0.6], [2.4, 0.66, 0.5, 0.7, 0.8, 0.5]],
+      cabin: { back: -2.32, roofBack: -2.08, roofFront: 0.3, front: 1.06, base: 1.14, roof: 1.84, wide: 0.86, narrow: 0.68, posts: [-1.36, -0.32] },
+    },
+    {
+      long: 4.75, wide: 1.86, wheel: 0.34, axles: [-1.4, 1.42],
+      hull: [[-2.37, 0.7, 0.42, 0.78, 0.98, 0.58], [-2.28, 0.86, 0.32, 0.88, 1.04, 0.72], [-1.2, 0.93, 0.24, 0.9, 1.02, 0.76], [0.9, 0.93, 0.23, 0.87, 0.99, 0.76], [1.6, 0.9, 0.25, 0.8, 0.92, 0.72], [2.1, 0.82, 0.28, 0.68, 0.81, 0.62], [2.37, 0.56, 0.36, 0.54, 0.64, 0.4]],
+      cabin: { back: -2.24, roofBack: -1.76, roofFront: 0.05, front: 1.14, base: 0.99, roof: 1.52, wide: 0.8, narrow: 0.6, posts: [-1.3, -0.34] },
+    },
+    {
+      long: 4.8, wide: 1.94, wheel: 0.34, axles: [-1.42, 1.5],
+      hull: [[-2.4, 0.78, 0.4, 0.86, 1.05, 0.68], [-2.32, 0.92, 0.31, 0.94, 1.08, 0.8], [-1.2, 0.965, 0.25, 0.95, 1.06, 0.83], [1.2, 0.965, 0.25, 0.92, 1.04, 0.83], [1.75, 0.94, 0.27, 0.85, 0.97, 0.78], [2.14, 0.86, 0.3, 0.74, 0.86, 0.66], [2.4, 0.6, 0.36, 0.58, 0.68, 0.44]],
+      cabin: { back: -2.34, roofBack: -2.02, roofFront: 0.52, front: 1.66, base: 1.03, roof: 1.75, wide: 0.86, narrow: 0.67, posts: [-1.3, -0.1] },
+    },
+  ],
+  pickup: [
+    {
+      long: 5.6, wide: 1.98, wheel: 0.41, axles: [-1.72, 1.84],
+      hull: [[-2.8, 0.9, 0.58, 0.98, 1.24, 0.88], [-2.74, 0.97, 0.5, 1.03, 1.27, 0.93], [-0.9, 0.99, 0.42, 1.05, 1.27, 0.93], [1.45, 0.99, 0.42, 1.05, 1.22, 0.86], [2.3, 0.98, 0.43, 1.02, 1.18, 0.82], [2.66, 0.93, 0.46, 0.93, 1.09, 0.76], [2.8, 0.82, 0.52, 0.82, 0.96, 0.66]],
+      cabin: { back: -1.06, roofBack: -0.86, roofFront: 0.76, front: 1.52, base: 1.2, roof: 1.9, wide: 0.88, narrow: 0.7, posts: [0.16] },
+      bed: [-2.66, -1.14, 0.82],
+    },
+    {
+      long: 5.6, wide: 1.92, wheel: 0.39, axles: [-1.7, 1.8],
+      hull: [[-2.8, 0.88, 0.54, 0.92, 1.14, 0.84], [-2.73, 0.945, 0.46, 0.97, 1.16, 0.9], [-0.4, 0.96, 0.38, 0.99, 1.16, 0.9], [1.5, 0.96, 0.38, 0.98, 1.12, 0.83], [2.3, 0.94, 0.4, 0.93, 1.07, 0.78], [2.64, 0.88, 0.43, 0.84, 0.98, 0.7], [2.8, 0.74, 0.48, 0.72, 0.84, 0.58]],
+      cabin: { back: -0.58, roofBack: -0.42, roofFront: 0.72, front: 1.5, base: 1.1, roof: 1.76, wide: 0.86, narrow: 0.68, posts: [0.02] },
+      bed: [-2.64, -0.66, 0.79],
+    },
+  ],
 }
 const pane = '#232d34',
   tyre = '#1f2224',

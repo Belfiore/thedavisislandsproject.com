@@ -8,6 +8,8 @@ import * as T from 'three'
 import { instantOf } from '../src/atlas/clock'
 import type { AtlasData } from '../src/atlas/geo'
 import { islandLife, type Look } from '../src/atlas/life'
+import { within } from '../src/atlas/life/batch'
+import { threshold } from '../src/atlas/day-rhythm'
 import { deckAt, type Bridges } from '../src/content/bridges'
 import { world, length } from '../src/atlas/street/route'
 
@@ -64,13 +66,14 @@ test('a headlight’s pool of light lies clear of a bridge’s slope', () => {
   const hidden: string[] = [],
     high: string[] = []
   let checked = 0
-  for (let k = 0; k < 40; k++) {
-    life.update(monday + 18.5 * 3600000 + k * 7000, { ...look, dark: 1 })
+  // The pool ahead of a car is seven meters long from far off, and thirteen where its two lamps are seen: both are looked at.
+  for (const [scale, long] of [[2.5, 7], [5, 13]]) for (let k = 0; k < 40; k++) {
+    // Lights out of the view are not sent to the card, so this looks at the whole of the bridges.
+    life.update(monday + 18.5 * 3600000 + k * 7000, { ...look, scale, dark: 1, x: 0, z: -1200, reach: 4000 })
     for (let i = 0; i < lights.count; i++) {
       lights.getMatrixAt(i, place)
       const e = place.elements
-      // The pools ahead of the cars are the ones seven meters long.
-      if (Math.abs(Math.hypot(e[0], e[2]) - 7) > 0.01) continue
+      if (Math.abs(Math.hypot(e[0], e[2]) - long) > 0.01) continue
       const on = (x: number, z: number) => bridges.decks.map((d) => deckAt(d, x, z, 0)).filter((y): y is number => y !== undefined && Math.abs(y - e[13]) < 1.2)
       for (const along of [-0.5, 0, 0.5]) {
         at.set(along, 0, 0).applyMatrix4(place)
@@ -87,4 +90,28 @@ test('a headlight’s pool of light lies clear of a bridge’s slope', () => {
   assert.ok(checked > 200 && hidden.length < 0.03 * checked, `${hidden.length} of ${checked} under the road: ${hidden.slice(0, 12).join('; ')}`)
   assert.ok(high.length < 0.03 * checked, `${high.length} of ${checked} well over the road: ${high.slice(0, 40).join('; ')}`)
   life.dispose()
+})
+
+test('what is sent to the card is what the frame shows, whichever way the map is turned and tilted, and not all that is in the circle about it', () => {
+  let [shown, sent, about] = [0, 0, 0]
+  for (const bearing of [0, 37, 90, 145, 270])
+    for (const tilt of [0, 0.4, Math.PI / 4, 1.1]) {
+      const pane = { across: 46.7, deep: 30 / Math.cos(tilt), bearing, rise: Math.tan(tilt) }
+      const reach = Math.hypot(pane.across, pane.deep) * 1.15 + 40
+      const [c, s] = [Math.cos((bearing * Math.PI) / 180), Math.sin((bearing * Math.PI) / 180)]
+      for (let i = 0; i < 4000; i++) {
+        const [x, y, z] = [(threshold(i, 1) * 2 - 1) * reach, threshold(i, 2) * 20, (threshold(i, 3) * 2 - 1) * reach]
+        if (Math.hypot(x, z) > reach) continue
+        about++
+        // Where it falls on the screen: across it, and up it with its height.
+        const [right, up] = [x * c + z * s, (x * s - z * c) * Math.cos(tilt) + y * Math.sin(tilt)]
+        const seen = Math.abs(right) <= pane.across && Math.abs(up) <= 30
+        if (within(pane, x, z, y)) sent++
+        if (!seen) continue
+        shown++
+        assert.ok(within(pane, x, z, y), `something in the frame is left out, looking along ${bearing} at a tilt of ${tilt.toFixed(1)}`)
+      }
+    }
+  assert.ok(shown > 5000 && sent < about * 0.6, `${shown} shown, ${sent} sent of ${about}`)
+  assert.ok(within(undefined, 5000, 5000))
 })

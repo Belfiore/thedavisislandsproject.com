@@ -4,9 +4,20 @@
 //
 // Boats are the marina's own models (marina.ts), so a boat under way is the boat that lay at the
 // dock. The sailing ones are given their sails here.
+//
+// PEOPLE are not stiff models. The body everyone on the map has, what they can do with it and what
+// they wear is figure.ts, and the dog, the bicycle and what goes with them companions.ts; both are
+// handed on from here. The comment at the head of figure.ts says how to put someone on the map:
+// an entry on the list with `act`, `phase` and `look`, or `posed()` for a figure built into a mesh.
 import * as T from 'three'
 import { craft, type Craft } from '../marina'
 import type { Form } from './batch'
+import { roadCars } from '../cars'
+import { threshold } from '../day-rhythm'
+import { modeled } from '../parked'
+import { dress, posed, type Stance } from './figure'
+export * from './figure'
+export * from './companions'
 
 type V = [number, number, number]
 const tone = (hex: string) => {
@@ -93,8 +104,53 @@ const glass = tone('#2b3a44'),
   trim = tone('#c9cdcd')
 
 /** How long each car is, in metres. */
-export const carLong = { saloon: 4.5, tall: 4.7, pickup: 5.3 } as const
-/** A car: a body, a cabin with dark glass, and its wheels showing under the sills. `kind` picks the proportions. */
+export const carLong = { saloon: 4.7, tall: 4.8, pickup: 5.6 } as const
+/** How many bodies there are of each sort of car, and the key of the one that a car with this number has: the same car every time it is seen. */
+export const carBodies = { saloon: roadCars.saloon.length, tall: roadCars.tall.length, pickup: roadCars.pickup.length } as const
+/** Of a hundred of its sort, how many have each of the bodies. Estimated: what is common on the roads now. */
+const common: Record<keyof typeof carLong, number[]> = { saloon: [72, 28], tall: [46, 28, 10, 16], pickup: [70, 30] }
+export function carBody(kind: keyof typeof carLong, id: number): number {
+  let left = threshold(Math.abs(Math.round(id)) % 1e9, 640) * 100
+  const list = common[kind]
+  for (let k = 0; k < list.length; k++) if ((left -= list[k]) < 0) return k
+  return 0
+}
+/**
+ * A car as it is seen close to, or from the end of the street: the cars that stand in the drives and the lots are drawn by the same hand
+ * (../parked.ts), so a car that goes by is of a piece with them. The dark plate that lies under one that stands is left
+ * out: under these the ground is darkened softly instead (index.ts).
+ */
+export function carForm(kind: keyof typeof carLong, body: number, near: boolean): Form {
+  const shape = roadCars[kind][body]
+  const made = modeled(shape, near)
+  const [p, n, c, k] = ['position', 'normal', 'color', 'coat'].map((name) => made.getAttribute(name).array as Float32Array)
+  const s = new Shape()
+  for (let i = 0; i < k.length; i += 3) {
+    if (p[i * 3 + 1] < 0.05 && p[i * 3 + 4] < 0.05 && p[i * 3 + 7] < 0.05) continue
+    s.positions.push(...p.subarray(i * 3, i * 3 + 9))
+    s.normals.push(...n.subarray(i * 3, i * 3 + 9))
+    s.colours.push(...c.subarray(i * 3, i * 3 + 9))
+    // What is painted has the car's own color and a little of the sky in it, and glass more of the sky.
+    for (let j = 0; j < 3; j++) s.paint.push(k[i + j] > 1.5 ? 2 : k[i + j] > 0.5 ? 3 : 0)
+  }
+  made.dispose()
+  if (!near) {
+    // From the end of the street a wheel is the one face of it that shows.
+    const out = Math.max(...shape.hull.map((h) => h[1])) + 0.01
+    for (const x of shape.axles) for (const z of [-1, 1]) wheelFace(s, x, z * out, shape.wheel)
+  }
+  s.shade = [[0, shape.cabin.roof * 0.42, 0, shape.long, shape.cabin.roof * 0.84, shape.wide]]
+  return s.form()
+}
+/** The outer face of a wheel, eight sided. */
+function wheelFace(s: Shape, x: number, z: number, r: number) {
+  const at = (k: number): V => [x + Math.cos((k * Math.PI) / 4 + Math.PI / 8) * r, r + Math.sin((k * Math.PI) / 4 + Math.PI / 8) * r, z]
+  for (let k = 1; k < 7; k++) {
+    if (z > 0) s.tri(at(0), at(k), at(k + 1), tyre)
+    else s.tri(at(0), at(k + 1), at(k), tyre)
+  }
+}
+/** A car from far off, where it is some ten pixels long: a body, a cabin with dark glass, and its wheels showing under the sills. `kind` picks the proportions. */
 export function car(kind: 'saloon' | 'tall' | 'pickup'): Form {
   const s = new Shape()
   const long = carLong[kind]
@@ -120,80 +176,223 @@ export function car(kind: 'saloon' | 'tall' | 'pickup'): Form {
   return s.form()
 }
 
-/** A golf cart: a low deck, a bench, a cowl, a roof on four posts, and someone driving. */
-export function cart(): Form {
+/** The golf carts there are: one for two with a basket behind, one with a second bench that looks back, and one on larger wheels with a dark roof. */
+export const cartKinds = 3
+/** Sitting on a bench a little over knee high: at the wheel, or beside whoever is. */
+const atWheel: Stance = { hips: [0, 0.8, 0], chest: [0.1, 0, 0], head: [0, 0.05, 0], hands: [[0.46, 1.06, -0.13], [0.46, 1.06, 0.13]], feet: [[0.56, 0.42, -0.1], [0.6, 0.42, 0.11]] },
+  beside: Stance = { hips: [0, 0.8, 0], chest: [-0.02, 0, 0], head: [0.02, 0.3, 0], hands: [[0.3, 0.86, -0.12], [0.26, 0.86, 0.13]], feet: [[0.56, 0.42, -0.1], [0.54, 0.42, 0.11]] }
+/**
+ * A golf cart with someone at the wheel, on the left as carts are driven: a low deck, a cowl with a screen over it, a bench, and a
+ * roof on four thin posts that the light comes in under. `near` has round wheels, the frame of the screen and the driver as he is on foot.
+ */
+export function cart(kind = 0, near = false): Form {
   const s = new Shape()
-  const seat = tone('#d9cfb8'),
-    post = tone('#3d4245')
-  s.box(-1.15, 1.15, 0.2, 0.46, -0.58, 0.58, white, true)
-  s.box(0.62, 1.15, 0.46, 0.82, -0.56, 0.56, white, true)
-  s.box(-0.6, -0.42, 0.46, 1.02, -0.52, 0.52, seat)
-  s.box(-0.42, 0.05, 0.46, 0.62, -0.52, 0.52, seat)
-  s.box(-1.12, 0.98, 1.74, 1.8, -0.6, 0.6, white)
-  for (const x of [-1.05, 0.9]) for (const z of [-0.54, 0.54]) s.box(x - 0.025, x + 0.025, 0.46, 1.74, z - 0.025, z + 0.025, post)
-  // The driver: on the left of the bench, as carts are driven.
-  s.box(-0.36, -0.08, 0.62, 1.2, -0.44, -0.06, tone('#4b6177'))
-  s.box(-0.32, -0.1, 1.22, 1.44, -0.36, -0.14, tone('#c39c7c'))
-  for (const x of [-0.8, 0.82]) for (const z of [-1, 1]) s.box(x - 0.2, x + 0.2, 0, 0.4, z * 0.5 - 0.07, z * 0.5 + 0.07, tyre)
-  s.shade = [[0, 0.9, 0, 2.3, 1.8, 1.2]]
+  const [seat, roof] = ([['#d9cfb8', '#f2f0ea'], ['#efece2', '#d5c6a4'], ['#3a3532', '#26292c']] as const)[kind].map(tone)
+  const post = tone(kind === 2 ? '#23272a' : '#8f979a'),
+    dark = tone('#2c3033')
+  const r = kind === 2 ? 0.27 : 0.22,
+    up = r - 0.22
+  /** A thin bar between two places. */
+  const bar = (a: V, b: V, thick: number, color: V) => {
+    const d: V = [b[0] - a[0], b[1] - a[1], b[2] - a[2]]
+    const l = Math.hypot(...d)
+    const side: V = Math.abs(d[2]) > 0.9 * l ? [thick / 2, 0, 0] : [0, 0, thick / 2]
+    const n: V = [(d[1] * side[2] - d[2] * side[1]) / l, (d[2] * side[0] - d[0] * side[2]) / l, (d[0] * side[1] - d[1] * side[0]) / l]
+    const at = (p: V, k: number): V => {
+      const [u, w] = [[1, 1], [-1, 1], [-1, -1], [1, -1]][k & 3]
+      return [p[0] + side[0] * u + n[0] * w, p[1] + side[1] * u + n[1] * w, p[2] + side[2] * u + n[2] * w]
+    }
+    for (let k = 0; k < 4; k++) s.quad(at(a, k), at(b, k), at(b, k + 1), at(a, k + 1), color)
+  }
+  // The deck, the cowl that slopes to the front, the box under the bench, and the bench with its back.
+  s.box(-1.1, 0.75, 0.26 + up, 0.34 + up, -0.56, 0.56, dark)
+  s.block(0.62, 1.18, 0.56, 0.26 + up, 0.62, 0.96, 0.5, 0.88 + up, white, white, { sides: true, top: true })
+  s.block(-1.16, -0.02, 0.58, 0.32 + up, -1.1, -0.06, 0.55, 0.66 + up, white, white, { sides: true, top: true })
+  s.box(-0.52, 0.02, 0.66 + up, 0.76 + up, -0.52, 0.52, seat)
+  s.block(-0.6, -0.48, 0.52, 0.74 + up, -0.66, -0.58, 0.5, 1.16 + up, seat, seat, {}, true)
+  if (kind === 1) {
+    s.box(-1.12, -0.68, 0.66 + up, 0.75 + up, -0.5, 0.5, seat)
+    s.box(-1.42, -1.1, 0.3 + up, 0.34 + up, -0.48, 0.48, dark)
+  } else {
+    s.box(-1.12, -0.7, 0.66 + up, 0.9 + up, -0.46, 0.46, dark)
+  }
+  // The roof, crowned a little, on its posts.
+  const [front, back] = [0.82, kind === 1 ? -1.16 : -0.92]
+  s.block(back, front, 0.6, 1.76 + up, back + 0.08, front - 0.08, 0.5, 1.83 + up, roof, roof, {}, true)
+  for (const z of [-0.52, 0.52]) {
+    bar([0.7, 0.86 + up, z], [0.52, 1.77 + up, z], 0.036, post)
+    bar([-0.64, 0.7 + up, z], [-0.7, 1.77 + up, z], 0.036, post)
+    if (kind === 1) bar([-1.08, 0.7 + up, z], [-1.1, 1.77 + up, z], 0.036, post)
+  }
+  if (near) {
+    bar([0.6, 1.36 + up, -0.52], [0.6, 1.36 + up, 0.52], 0.026, post)
+    // The wheel on its column, the lamps, and the rail of the bench.
+    bar([0.6, 0.8 + up, -0.27], [0.2, 1.02 + up, -0.27], 0.04, dark)
+    for (let k = 0; k < 8; k++) {
+      const at = (i: number): V => {
+        const t = (i * Math.PI) / 4
+        return [0.17 + Math.sin(t) * 0.09, 1.04 + up + Math.sin(t) * 0.15, -0.27 + Math.cos(t) * 0.17]
+      }
+      bar(at(k), at(k + 1), 0.026, dark)
+    }
+    for (const z of [-0.36, 0.36]) s.box(1.06, 1.12, 0.56 + up, 0.68 + up, z - 0.08, z + 0.08, tone('#eef0ea'))
+    for (const z of [-0.56, 0.56]) bar([-0.46, 0.94 + up, z], [-0.06, 0.9 + up, z], 0.03, post)
+  }
+  for (const x of [-0.78, 0.82])
+    for (const z of [-1, 1]) {
+      const n = near ? 14 : 8
+      const [out, inner] = [z * 0.6, z * 0.42]
+      for (let i = 0; i < n; i++) {
+        const at = (k: number, w: number, q = r): V => [x + Math.cos((k / n) * Math.PI * 2) * q, r + Math.sin((k / n) * Math.PI * 2) * q, w]
+        const [a, b] = z > 0 ? [i, i + 1] : [i + 1, i]
+        s.tri([x, r, out], at(a, out), at(b, out), tyre)
+        if (!near) continue
+        s.quad(at(a, out), at(a, inner), at(b, inner), at(b, out), tyre)
+        s.tri([x, r, out + z * 0.006], at(a, out + z * 0.006, r * 0.56), at(b, out + z * 0.006, r * 0.56), trim)
+      }
+    }
+  const sits = (stance: Stance, look: number, z: number, size = 1) => {
+    const body = posed(stance, look, { far: !near, x: -0.36, y: up, z, size })
+    s.positions.push(...Array.from(body.positions))
+    s.normals.push(...Array.from(body.normals))
+    s.colours.push(...Array.from(body.colours))
+    s.paint.push(...Array.from(body.paint))
+  }
+  sits(atWheel, dress('day', [0.13, 0.52, 0.81][kind]), -0.27)
+  if (kind === 2) sits(beside, dress('day', 0.3), 0.27, 0.95)
+  s.shade = [
+    [0, 0.5 + up, 0, 2.3, 0.72, 1.12],
+    [-0.05, 1.8 + up, 0, 1.8, 0.07, 1.2],
+    [-0.36, 1.1 + up, -0.27, 0.4, 0.9, 0.42],
+  ]
   return s.form()
 }
 
-/** Someone on foot: legs, a body in the mover's colour, and a head. */
-export function person(): Form {
+/**
+ * A child's stroller: three wheels, a frame, a seat under a hood in the mover's color with a child
+ * in it, and the handle behind, where the hands of whoever pushes it are.
+ */
+export function stroller(): Form {
   const s = new Shape()
-  s.box(-0.1, 0.1, 0, 0.84, -0.17, 0.17, tone('#3e4450'))
-  s.box(-0.12, 0.12, 0.84, 1.46, -0.21, 0.21, white, true)
-  s.box(-0.1, 0.1, 1.5, 1.72, -0.095, 0.095, tone('#c39c7c'))
-  s.shade = [[0, 0.86, 0, 0.3, 1.72, 0.42]]
+  const steel = tone('#4a4f54'),
+    seat = tone('#33383d')
+  const wheel = (x: number, z: number, r: number) => {
+    for (let k = 0; k < 8; k++) {
+      const [a, b] = [(k * Math.PI) / 4, ((k + 1) * Math.PI) / 4]
+      for (const side of [-1, 1]) {
+        const at = (t: number): V => [x + Math.cos(t) * r, r + Math.sin(t) * r, z + side * 0.025]
+        const c: V = [x, r, z + side * 0.025]
+        if (side > 0) s.tri(c, at(a), at(b), tyre)
+        else s.tri(c, at(b), at(a), tyre)
+      }
+      s.quad([x + Math.cos(a) * r, r + Math.sin(a) * r, z + 0.025], [x + Math.cos(a) * r, r + Math.sin(a) * r, z - 0.025], [x + Math.cos(b) * r, r + Math.sin(b) * r, z - 0.025], [x + Math.cos(b) * r, r + Math.sin(b) * r, z + 0.025], tyre)
+    }
+  }
+  wheel(-0.24, -0.25, 0.14)
+  wheel(-0.24, 0.25, 0.14)
+  wheel(0.4, 0, 0.12)
+  for (const z of [-0.2, 0.2]) {
+    // The long tube from the front wheel up to the handle, and the leg down to the back wheel.
+    s.quad([0.38, 0.2, z * 0.3], [0.38, 0.24, z * 0.3], [-0.5, 1.02, z], [-0.5, 0.98, z], steel)
+    s.quad([-0.24, 0.14, z], [-0.2, 0.14, z], [0.02, 0.56, z], [-0.02, 0.58, z], steel)
+  }
+  s.box(-0.53, -0.49, 0.98, 1.02, -0.2, 0.2, seat)
+  s.block(-0.12, 0.28, 0.17, 0.34, -0.2, 0.3, 0.18, 0.5, seat, seat, {}, true)
+  s.quad([-0.12, 0.45, 0.17], [-0.12, 0.45, -0.17], [-0.3, 0.92, -0.18], [-0.3, 0.92, 0.18], seat)
+  // The child: a blanket, a shirt and a head, under the hood.
+  s.block(-0.08, 0.3, 0.12, 0.48, -0.1, 0.24, 0.1, 0.58, tone('#d8cdb4'))
+  s.block(-0.18, 0.02, 0.1, 0.52, -0.22, -0.06, 0.08, 0.74, tone('#e9c65b'))
+  s.block(-0.22, -0.08, 0.07, 0.74, -0.21, -0.1, 0.055, 0.9, tone('#d9a683'), tone('#5b4030'))
+  // The hood: three flat strips over a quarter of a circle.
+  for (let k = 0; k < 3; k++) {
+    const at = (i: number, z: number): V => {
+      const a = Math.PI * (0.98 - i * 0.2)
+      return [-0.08 + Math.cos(a) * 0.34, 0.74 + Math.sin(a) * 0.32, z]
+    }
+    s.quad(at(k, -0.2), at(k, 0.2), at(k + 1, 0.2), at(k + 1, -0.2), white, true)
+    for (const z of [-0.2, 0.2]) s.tri([-0.12, 0.74, z], at(k, z), at(k + 1, z), white, true)
+  }
+  s.shade = [[0, 0.5, 0, 0.75, 0.7, 0.38]]
+  return s.form()
+}
+/** A dog's lead, a meter long from the hand at its foot along +x: it is as many times that long as the two are apart. */
+export function leash(): Form {
+  const s = new Shape()
+  s.quad([0, 0.006, -0.006], [0, 0.006, 0.006], [1, 0.006, 0.006], [1, 0.006, -0.006], tone('#2c2a2a'))
+  s.quad([0, 0, 0], [1, 0, 0], [1, 0.012, 0], [0, 0.012, 0], tone('#2c2a2a'))
   return s.form()
 }
 
-/** A dog on a lead: a body, a head and a tail. */
-export function dog(): Form {
+/**
+ * A boat trailer, as those that stand in the lot at the ramp are drawn (../trailers.ts): two galvanized rails drawn together
+ * to the tongue, bunks under carpet, two axles with fenders, the post with its winch, a jack, the white
+ * guides at the end and its lamps. It stands on the middle between its two axles, 4.95 m behind the ball
+ * (rigs.ts, `rig`). `near` has round wheels and what is thinner than a hand.
+ */
+export function trailer(near = false): Form {
   const s = new Shape()
-  s.box(-0.3, 0.26, 0.2, 0.46, -0.1, 0.1, white, true)
-  s.box(0.2, 0.42, 0.36, 0.58, -0.085, 0.085, white, true)
-  s.box(-0.4, -0.3, 0.4, 0.56, -0.03, 0.03, white, true)
-  for (const x of [-0.24, 0.2]) s.box(x - 0.04, x + 0.04, 0, 0.2, -0.09, 0.09, white, true)
-  s.shade = [[0, 0.28, 0, 0.72, 0.56, 0.2]]
+  const steel = tone('#a3a9ab'),
+    dark = tone('#33383a'),
+    carpet = tone('#4b4a45'),
+    lamp = tone('#a83a2c')
+  const deck = 0.5,
+    wide = 0.86
+  // A rail between two places, square, with its four long sides.
+  const bar = (a: V, b: V, across: number, high: number, color: V) => {
+    const l = Math.hypot(b[0] - a[0], b[2] - a[2]) || 1
+    const [ux, uz] = [((b[0] - a[0]) / l) * (across / 2), ((b[2] - a[2]) / l) * (across / 2)]
+    const at = (p: V, side: number, up: number): V => [p[0] - uz * side, p[1] + up, p[2] + ux * side]
+    s.quad(at(a, 1, high), at(b, 1, high), at(b, -1, high), at(a, -1, high), color)
+    s.quad(at(a, 1, 0), at(b, 1, 0), at(b, 1, high), at(a, 1, high), color)
+    s.quad(at(b, -1, 0), at(a, -1, 0), at(a, -1, high), at(b, -1, high), color)
+    if (!near) return
+    s.quad(at(b, 1, 0), at(b, -1, 0), at(b, -1, high), at(b, 1, high), color)
+    s.quad(at(a, -1, 0), at(a, 1, 0), at(a, 1, high), at(a, -1, high), color)
+  }
+  for (const z of [-1, 1]) {
+    bar([-1.4, deck, z * wide], [1.75, deck, z * wide], 0.08, 0.13, steel)
+    bar([1.75, deck, z * wide], [4.05, deck - 0.03, z * 0.04], 0.08, 0.13, steel)
+    bar([-1.3, deck + 0.2, z * 0.42], [2.3, deck + 0.24, z * 0.34], 0.14, 0.09, carpet)
+    bar([-0.86, 0.72, z * 1.08], [0.86, 0.72, z * 1.08], 0.27, 0.04, steel)
+    s.box(-1.45, -1.4, deck, deck + 0.12, z * 0.76 - 0.1, z * 0.76 + 0.1, lamp)
+    s.box(-1.34, -1.28, deck, 1.62, z * (wide + 0.05) - 0.03, z * (wide + 0.05) + 0.03, tone('#eceae3'))
+  }
+  bar([3.6, deck - 0.02, 0], [4.95, 0.44, 0], 0.1, 0.1, steel)
+  for (const x of [-1.0, 0.55, 1.7]) bar([x, deck + 0.04, -wide], [x, deck + 0.04, wide], 0.08, 0.1, steel)
+  // The post for the bow with its winch, and the jack.
+  s.box(3.86, 3.95, deck, 1.24, -0.05, 0.05, steel)
+  s.box(3.72, 3.9, 1.1, 1.24, -0.1, 0.1, dark)
+  if (near) s.box(4.42, 4.49, 0.18, 0.92, 0.1, 0.17, steel)
+  for (const x of [-0.43, 0.43])
+    for (const z of [-1, 1]) {
+      const [out, back] = [z * 1.18, z * 0.98]
+      const n = near ? 12 : 6
+      for (let i = 0; i < n; i++) {
+        const at = (k: number, w: number): V => [x + Math.cos((k / n) * Math.PI * 2) * 0.33, 0.33 + Math.sin((k / n) * Math.PI * 2) * 0.33, w]
+        const hub: V = [x, 0.33, out]
+        if (z > 0) s.tri(hub, at(i, out), at(i + 1, out), tyre)
+        else s.tri(hub, at(i + 1, out), at(i, out), tyre)
+        if (!near) continue
+        if (z > 0) s.quad(at(i, out), at(i, back), at(i + 1, back), at(i + 1, out), tyre)
+        else s.quad(at(i, back), at(i, out), at(i + 1, out), at(i + 1, back), tyre)
+        const rim = (k: number): V => [x + Math.cos((k / n) * Math.PI * 2) * 0.18, 0.33 + Math.sin((k / n) * Math.PI * 2) * 0.18, out + z * 0.006]
+        if (z > 0) s.tri([x, 0.33, out + 0.006], rim(i), rim(i + 1), trim)
+        else s.tri([x, 0.33, out - 0.006], rim(i + 1), rim(i), trim)
+      }
+    }
+  s.shade = [
+    [0.1, 0.55, 0, 3.1, 0.12, 1.85],
+    [2.9, 0.52, 0, 2.4, 0.1, 0.8],
+    [0, 0.4, 0, 1.7, 0.66, 2.36],
+  ]
   return s.form()
 }
-
-/** A child: the same figure, shorter. */
-export function child(): Form {
-  const s = new Shape()
-  s.box(-0.08, 0.08, 0, 0.52, -0.13, 0.13, tone('#3e4450'))
-  s.box(-0.1, 0.1, 0.52, 0.98, -0.16, 0.16, white, true)
-  s.box(-0.08, 0.08, 1.0, 1.18, -0.08, 0.08, tone('#c39c7c'))
-  s.shade = [[0, 0.58, 0, 0.24, 1.18, 0.32]]
-  return s.form()
-}
-
-/** A boat trailer: rails, axle, wheels and tongue, facing +x. */
-export function trailer(): Form {
-  const s = new Shape()
-  const steel = tone('#565d61'),
-    tyre = tone('#24282b')
-  s.box(-2.1, 1.6, 0.28, 0.4, -0.55, 0.55, steel)
-  s.box(1.6, 2.5, 0.32, 0.42, -0.08, 0.08, steel)
-  for (const z of [-0.62, 0.62]) s.box(-0.35, 0.35, 0, 0.62, z - 0.08, z + 0.08, tyre)
-  s.shade = [[0, 0.3, 0, 4.6, 0.5, 1.3]]
-  return s.form()
-}
-
-/** Someone on a bicycle: two wheels, a frame in the mover's colour, and a rider leaning to the bars. */
-export function cyclist(): Form {
-  const s = new Shape()
-  for (const x of [-0.52, 0.52]) s.box(x - 0.33, x + 0.33, 0, 0.66, -0.025, 0.025, tyre)
-  s.box(-0.5, 0.5, 0.5, 0.57, -0.025, 0.025, white, true)
-  s.box(-0.24, -0.16, 0.5, 0.92, -0.025, 0.025, white, true)
-  s.box(0.4, 0.46, 0.5, 1.02, -0.2, 0.2, trim)
-  s.box(-0.3, 0.02, 0.5, 0.95, -0.13, 0.13, tone('#3e4450'))
-  s.block(-0.34, -0.02, 0.19, 0.93, -0.04, 0.34, 0.19, 1.42, tone('#b9553c'), tone('#b9553c'))
-  s.box(0.2, 0.4, 1.4, 1.62, -0.095, 0.095, tone('#e9e6dc'))
-  s.shade = [[0, 0.8, 0, 1.7, 1.6, 0.4]]
-  return s.form()
+/** A boat out of the water, as she lies on a trailer: her whole hull, down to the keel, and nothing of her sail. */
+export function aground(kind: 'runabout' | 'skiff'): Form {
+  const made = craft[kind].form({ fine: true, afloat: false })
+  const { long, beam } = craft[kind]
+  const colours = made.colours.slice()
+  return { positions: made.positions.slice(), normals: made.normals!.slice(), colours, paint: Array.from({ length: colours.length / 3 }, () => 1), shade: [[0, 0.35, 0, long * 0.92, 1, beam * 0.8]] }
 }
 
 /**
@@ -623,4 +822,109 @@ export function boat(kind: Craft, rig: Rig = 'bare'): Form {
     paint: paint.concat(s.paint),
     shade,
   }
+}
+
+// ---------------------------------------------------------------------------------------------
+// What people have with them.
+// ---------------------------------------------------------------------------------------------
+
+/** A round thing about the vertical: rings of [radius, height] from the foot up, in so many sides, each ring's color its own. */
+function turnedForm(s: Shape, rings: [r: number, y: number][], sides: number, color: (ring: number, side: number) => { tone: V; painted?: boolean }, lid = true) {
+  const at = (k: number, i: number): V => [Math.cos((i / sides) * Math.PI * 2) * rings[k][0], rings[k][1], Math.sin((i / sides) * Math.PI * 2) * rings[k][0]]
+  for (let k = 0; k + 1 < rings.length; k++)
+    for (let i = 0; i < sides; i++) {
+      const { tone: c, painted } = color(k, i)
+      if (rings[k + 1][0] < 1e-3) s.tri(at(k, i), [0, rings[k + 1][1], 0], at(k, i + 1), c, painted)
+      else s.quad(at(k, i), at(k + 1, i), at(k + 1, i + 1), at(k, i + 1), c, painted)
+    }
+  const top = rings.length - 1
+  if (lid && rings[top][0] > 1e-3)
+    for (let i = 1; i + 1 < sides; i++) {
+      const { tone: c, painted } = color(top, i)
+      s.tri(at(top, 0), at(top, i + 1), at(top, i), c, painted)
+    }
+}
+/** A towel laid out, 1.75 m long, with a stripe across each end and a fold or two in it. */
+export function towel(): Form {
+  const s = new Shape()
+  const [w, y] = [0.42, 0.025]
+  const stops: [number, boolean][] = [[-0.88, true], [-0.7, false], [-0.6, true], [0.6, false], [0.7, true], [0.88, true]]
+  for (let i = 0; i + 1 < stops.length; i++) {
+    const [a, painted] = stops[i],
+      b = stops[i + 1][0]
+    s.quad([a, y, -w], [a, y, w], [b, y, w], [b, y, -w], tone(painted ? '#ffffff' : '#f3efe4'), painted)
+  }
+  s.box(-0.88, 0.88, 0, y - 0.004, -w, w, tone('#ffffff'), true)
+  return s.form()
+}
+/** A beach bag with its two handles, standing open. */
+export function bag(): Form {
+  const s = new Shape()
+  s.block(-0.2, 0.2, 0.1, 0, -0.25, 0.25, 0.15, 0.34, white, tone('#3a3a36'), { sides: true })
+  for (const z of [-0.13, 0.13]) {
+    s.box(-0.1, -0.07, 0.3, 0.5, z - 0.012, z + 0.012, tone('#d8cdb4'))
+    s.box(0.07, 0.1, 0.3, 0.5, z - 0.012, z + 0.012, tone('#d8cdb4'))
+    s.box(-0.1, 0.1, 0.48, 0.51, z - 0.012, z + 0.012, tone('#d8cdb4'))
+  }
+  return s.form()
+}
+/** A cool box: a body in one color, a pale lid with a rim, a handle over it. */
+export function cooler(): Form {
+  const s = new Shape()
+  s.block(-0.27, 0.27, 0.16, 0, -0.29, 0.29, 0.18, 0.3, white, white, { sides: true })
+  s.box(-0.31, 0.31, 0.3, 0.38, -0.2, 0.2, tone('#f1efe8'))
+  s.box(-0.31, -0.29, 0.2, 0.42, -0.22, 0.22, tone('#c9cbc8'))
+  s.box(0.29, 0.31, 0.2, 0.42, -0.22, 0.22, tone('#c9cbc8'))
+  return s.form()
+}
+/** A beach umbrella: eight panels, every other one pale, on a pole that leans a little. */
+export function parasol(): Form {
+  const s = new Shape()
+  const pale = tone('#f4f0e4')
+  turnedForm(s, [[1.12, 1.86], [0.98, 1.97], [0.55, 2.13], [0, 2.2]], 16, (_, i) => ({ tone: (i >> 1) % 2 ? pale : white, painted: !((i >> 1) % 2) }), false)
+  // Its underside, in its own shade.
+  for (let i = 0; i < 16; i++) {
+    const p = (k: number, r: number, y: number): V => [Math.cos((k / 16) * Math.PI * 2) * r, y, Math.sin((k / 16) * Math.PI * 2) * r]
+    const c = (i >> 1) % 2 ? tone('#b9b5a8') : tone('#a5a5a5')
+    s.tri(p(i, 1.11, 1.85), p(i + 1, 1.11, 1.85), [0, 2.14, 0], c, !((i >> 1) % 2))
+  }
+  s.box(-0.02, 0.02, 0, 2.28, -0.02, 0.02, tone('#e9e6dd'))
+  return s.form()
+}
+/** A low folding chair for the beach: cloth on a frame of tubes. */
+export function beachChair(): Form {
+  const s = new Shape()
+  const tube = tone('#c9cdcf')
+  s.quad([-0.22, 0.2, -0.26], [-0.22, 0.2, 0.26], [0.26, 0.27, 0.26], [0.26, 0.27, -0.26], white, true)
+  s.quad([-0.52, 0.72, -0.26], [-0.52, 0.72, 0.26], [-0.22, 0.2, 0.26], [-0.22, 0.2, -0.26], white, true)
+  s.quad([-0.22, 0.19, -0.26], [-0.22, 0.19, 0.26], [-0.52, 0.71, 0.26], [-0.52, 0.71, -0.26], tone('#b8b8b8'), true)
+  for (const z of [-0.28, 0.28]) {
+    s.box(-0.24, 0.28, 0, 0.03, z - 0.015, z + 0.015, tube)
+    s.box(0.24, 0.27, 0, 0.42, z - 0.015, z + 0.015, tube)
+    s.box(-0.26, -0.23, 0, 0.42, z - 0.015, z + 0.015, tube)
+    s.box(-0.34, 0.28, 0.42, 0.45, z - 0.025, z + 0.025, tube)
+  }
+  return s.form()
+}
+/** A child's bucket. */
+export function bucket(): Form {
+  const s = new Shape()
+  turnedForm(s, [[0.08, 0], [0.115, 0.2]], 8, (k) => (k ? { tone: tone('#c9b48c') } : { tone: white, painted: true }))
+  return s.form()
+}
+/** A paddle with a blade at each end, along z with its middle at 0: `paddleAt` says how it is held. */
+export function paddle(): Form {
+  const s = new Shape()
+  const shaft = tone('#2a2e31')
+  s.box(-0.016, 0.016, -0.016, 0.016, -0.84, 0.84, shaft)
+  for (const k of [-1, 1]) {
+    // Each blade is turned a little about the shaft, so that it is seen from above as well as from ahead.
+    const at = (z: number, half: number): [V, V] => [[-half * 0.55, half * 0.83, z * k], [half * 0.55, -half * 0.83, z * k]]
+    const rows = [at(0.8, 0.02), at(0.92, 0.085), at(1.12, 0.09), at(1.22, 0.045)]
+    for (let i = 0; i + 1 < rows.length; i++) {
+      s.quad(rows[i][0], rows[i][1], rows[i + 1][1], rows[i + 1][0], white, true)
+      s.quad(rows[i][0], rows[i + 1][0], rows[i + 1][1], rows[i][1], white, true)
+    }
+  }
+  return s.form()
 }

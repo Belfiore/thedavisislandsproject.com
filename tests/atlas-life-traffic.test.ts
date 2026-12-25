@@ -8,17 +8,19 @@ import { readFileSync } from 'node:fs'
 import { instantOf } from '../src/atlas/clock'
 import { activity } from '../src/atlas/day-rhythm'
 import type { AtlasData } from '../src/atlas/geo'
+import type { Bridges } from '../src/content/bridges'
 import { room } from '../src/atlas/life'
 import { census, type Seen } from '../src/atlas/life/schedule'
 import { cartTop, rates, streetLife } from '../src/atlas/life/traffic'
-import { stalls, walkLines, walkMargin } from '../src/atlas/life/village'
-import { markings, paved } from '../src/atlas/street/ground'
+import { bayRows, stalls, walkLines, walkMargin, yellow } from '../src/atlas/life/village'
+import { paved } from '../src/atlas/street/ground'
 import { length as villageLength, street } from '../src/atlas/street/route'
 
 const atlas = JSON.parse(readFileSync('public/atlas.json', 'utf8')) as AtlasData
-const streets = streetLife(atlas)
+const bridges = JSON.parse(readFileSync('public/bridges.json', 'utf8')) as Bridges
+const streets = streetLife(atlas, undefined, bridges)
 const at = (year: number, month: number, day: number, hour: number, minute = 0) => instantOf({ year, month, day, hour, minute })
-const list = census(460)
+const list = census(1200)
 const about = (sim: number): Seen[] => {
   list.clear()
   for (const stream of streets.streams) stream.each(sim, list)
@@ -50,11 +52,10 @@ test('golf carts are never on a bridge', () => {
   for (const day of [monday, saturday])
     for (let minute = 7 * 60; minute < 21 * 60; minute += 1.5)
       for (const s of about(day + minute * 60000)) {
-        if (s.sort === 'car' && s.span) crossing++
+        if (s.sort === 'car' && toSpan(s.x, s.z) < 2) crossing++
         if (s.sort !== 'cart') continue
         carts++
         assert.equal(s.model, 'cart')
-        assert.equal(s.span, false)
         assert.ok(toSpan(s.x, s.z) > 8, `a golf cart is ${toSpan(s.x, s.z).toFixed(1)} m from a bridge span`)
         assert.ok(s.speed <= cartTop + 0.01)
       }
@@ -123,18 +124,20 @@ test('people are out early and again late, and few at night', () => {
   }
   assert.ok(afoot(monday, 7) > 20 && afoot(monday, 7) > 6 * afoot(monday, 2))
   assert.ok(afoot(monday, 16) > afoot(monday, 13))
-  // A dog goes with its walker, and only with one.
+  // A dog goes with somebody, a step or two from him; and nobody is out to walk a dog without one.
   for (const minute of [7 * 60, 9 * 60 + 20, 17 * 60]) {
     const seen = about(monday + minute * 60000)
-    const dogs = seen.filter((s) => s.model === 'dog')
-    assert.equal(dogs.length, seen.filter((s) => s.sort === 'dog-walker' && (s.model === 'person' || s.model === 'child')).length)
-    for (const dog of dogs) assert.ok(seen.some((s) => s.sort === 'dog-walker' && (s.model === 'person' || s.model === 'child') && Math.hypot(s.x - dog.x, s.z - dog.z) < 3))
+    const people = seen.filter((s) => s.model === 'person' || s.model === 'child'),
+      dogs = seen.filter((s) => s.model === 'dog')
+    assert.ok(dogs.length > 3, `${dogs.length} dogs`)
+    for (const dog of dogs) assert.ok(people.some((s) => s.id >> 5 === dog.id >> 5 || Math.hypot(s.x - dog.x, s.z - dog.z) < 3.2), 'a dog on its own')
+    for (const s of people) if (s.sort === 'dog-walker') assert.ok(dogs.some((dog) => Math.hypot(s.x - dog.x, s.z - dog.z) < 4.5), 'no dog with someone who walks one')
   }
 })
 
 test('the same time gives the same streets, whatever was asked before', () => {
   const sim = monday + 17 * HOUR + 7 * 60000 + 12345
-  const picture = () => about(sim).map((s) => [s.id, s.model, s.x, s.y, s.z, s.turn, s.fade, s.speed, s.span])
+  const picture = () => about(sim).map((s) => [s.id, s.model, s.x, s.y, s.z, s.turn, s.fade, s.speed])
   const first = picture()
   assert.ok(first.length > 40)
   about(sim + 5 * HOUR)
@@ -142,18 +145,18 @@ test('the same time gives the same streets, whatever was asked before', () => {
   about(sim - 1000)
   assert.deepEqual(picture(), first)
   // A second island made from the same atlas agrees with the first.
-  const other = streetLife(atlas)
-  const again = census(460)
+  const other = streetLife(atlas, undefined, bridges)
+  const again = census(1200)
   for (const stream of other.streams) stream.each(sim, again)
   assert.deepEqual(
-    again.items.slice(0, again.n).map((s) => [s.id, s.model, s.x, s.y, s.z, s.turn, s.fade, s.speed, s.span]),
+    again.items.slice(0, again.n).map((s) => [s.id, s.model, s.x, s.y, s.z, s.turn, s.fade, s.speed]),
     first,
   )
   // A second on, things have moved, and not far.
-  const before = new Map(about(sim).map((s) => [s.model + s.id, [s.x, s.z]]))
+  const before = new Map(told(about(sim)).map(([key, s]) => [key, [s.x, s.z]]))
   let moved = 0
-  for (const s of about(sim + 1000)) {
-    const was = before.get(s.model + s.id)
+  for (const [key, s] of told(about(sim + 1000))) {
+    const was = before.get(key)
     if (!was) continue
     const far = Math.hypot(s.x - was[0], s.z - was[1])
     assert.ok(far < 16, `${s.sort} moved ${far.toFixed(1)} m in a second`)
@@ -163,12 +166,26 @@ test('the same time gives the same streets, whatever was asked before', () => {
 })
 
 // The Village (src/atlas/life/village.ts): people on its two pavements and cars in its marked spaces.
+// Those who go together share a number, and stand in the list in the same order each time.
+const told = (list: Seen[]) => {
+  const times = new Map<string, number>()
+  return list.map((s): [string, Seen] => {
+    const key = s.model + s.id
+    times.set(key, (times.get(key) ?? 0) + 1)
+    return [`${key} ${times.get(key)}`, s]
+  })
+}
 const villagers = (sim: number) => {
   list.clear()
   streets.streams.find((s) => s.name === 'people in the Village')!.each(sim, list)
   return list.items.slice(0, list.n).map((s) => ({ ...s }))
 }
-const standing = (sim: number) => about(sim).filter((s) => s.sort === 'parked').map((s) => ({ ...s }))
+/** The cars in the Village's marked spaces: a truck that stands at the boat ramp is parked too, and is not among them. */
+const standing = (sim: number) => {
+  list.clear()
+  streets.streams.find((s) => s.name === 'cars parked in the Village')!.each(sim, list)
+  return list.items.slice(0, list.n).map((s) => ({ ...s }))
+}
 /** The mean number over an hour, looked at once a minute. */
 const through = (count: (sim: number) => number, day: number, h: number) => {
   let n = 0
@@ -181,34 +198,37 @@ test('people in the Village keep to its pavements, and come at lunch and in the 
   for (const minute of [8 * 60, 12 * 60 + 30, 13 * 60 + 10, 15 * 60 + 30, 19 * 60]) {
     for (const s of villagers(monday + minute * 60000)) {
       const [station, offset] = street(s.x, s.z)
-      // On one of the lines people keep, behind the kerb and clear of the shop fronts, and between the two end streets.
-      assert.ok(station >= walkMargin - 0.01 && station <= villageLength - walkMargin + 0.01, `station ${station}`)
-      assert.ok(walkLines.some((d) => Math.abs(Math.abs(offset) - d) < 0.02), `offset ${offset}`)
+      // On one of the lines people keep or beside one who is, behind the curb and clear of the shop fronts, and between the two end streets.
+      assert.ok(station >= walkMargin - 1.5 && station <= villageLength - walkMargin + 1.5, `station ${station}`)
+      assert.ok(walkLines.some((d) => Math.abs(Math.abs(offset) - d) < 0.75), `offset ${offset}`)
       // Standing on the paving there, whatever its height: the walk, or the carriageway where the line crosses Biscayne Avenue.
-      assert.ok(Math.abs(s.y - (0.76 + paved(station, offset))) < 0.08, `height ${s.y} at ${station}`)
-      assert.ok(s.small && s.model === 'person' && s.speed > 1 && s.speed < 1.4)
+      // At the curb he goes up or down over a step or two, as the ramp in it does, and is between the two.
+      const about = [-1.6, 0, 1.6].map((d) => 0.76 + paved(station + d, offset))
+      assert.ok(s.y > Math.min(...about) - 0.08 && s.y < Math.max(...about) + 0.08, `height ${s.y} at ${station}`)
+      assert.ok(s.small && s.speed > 0.7 && s.speed < 1.75, `${s.model} at ${s.speed}`)
       seen++
     }
   }
   assert.ok(seen > 15)
   const people = (day: number, h: number) => through((ms) => villagers(ms).length, day, h)
   // The Village's hours, not the walkers': most at lunch, many in the evening, few between and nobody when its doors are shut.
-  assert.ok(people(monday, 12) > 12 && people(monday, 12) < 26)
-  assert.ok(people(monday, 19) > 10 && people(monday, 19) < people(monday, 12))
+  assert.ok(people(monday, 12) > 24 && people(monday, 12) < 52, `${people(monday, 12)} at lunch`)
+  assert.ok(people(monday, 19) > 20 && people(monday, 19) < people(monday, 12))
   assert.ok(people(monday, 15) < 0.5 * people(monday, 12))
-  assert.ok(people(saturday, 12) > 12)
+  assert.ok(people(saturday, 12) > 24)
   // Shut is the level the day's rhythm gives the Village in the small hours: the two are kept in step here.
   assert.equal(rates.stroll.shut, activity('village', monday + 3.5 * HOUR))
   assert.equal(people(monday, 3), 0)
   // Someone walks one way along one line, at a walking pace, and is the same person a few seconds on.
   const sim = monday + 12 * HOUR + 31 * 60000
-  const before = new Map(villagers(sim).map((s) => [s.id, s]))
+  const before = new Map(told(villagers(sim)))
   let followed = 0
-  for (const s of villagers(sim + 4000)) {
-    const was = before.get(s.id)
+  for (const [key, s] of told(villagers(sim + 4000))) {
+    const was = before.get(key)
     if (!was) continue
     const far = Math.hypot(s.x - was.x, s.z - was.z)
-    assert.ok(far > 3.9 && far < 5.7, `moved ${far} m in four seconds`)
+    // The paces of `rates` and of those who go slower, with a child or a stroller: the same as above.
+    assert.ok(far > 2.8 && far < 7, `moved ${far} m in four seconds`)
     assert.ok(Math.abs(street(s.x, s.z)[1] - street(was.x, was.z)[1]) < 0.02)
     followed++
   }
@@ -217,15 +237,18 @@ test('people in the Village keep to its pavements, and come at lunch and in the 
 
 test('cars parked in the Village stand in its marked spaces, by the Village’s hours, and never two in one', () => {
   const spaces = stalls()
-  // The lidar shows 41 spaces a car can be shown in: every one between two stripes, on the carriageway, short of the kerb.
-  assert.ok(spaces.length >= 30 && spaces.length <= 60)
-  const bays = markings().bays
+  // As many as the street has painted today (src/atlas/mainstreet.ts, traced on the aerial of winter 2022/23): the two files give the same rows.
+  const paint = readFileSync('src/atlas/mainstreet.ts', 'utf8')
+  for (const row of bayRows) assert.ok(paint.includes(`{ ${Object.entries(row).map(([key, value]) => `${key}: ${value}`).join(', ')} }`), `the row from ${row.from} is painted otherwise`)
+  for (const [s, d] of yellow.flat()) assert.ok(paint.slice(paint.indexOf('export const middle')).split('\n')[0].includes(`[${s}, ${d}]`), `the yellow lines at ${s}`)
+  assert.equal(paint.match(/apart: \d/g)?.length, bayRows.length)
+  assert.equal(spaces.length, bayRows.reduce((sum, row) => sum + row.many - 1, 0))
   for (const stall of spaces) {
-    const bay = bays.find((b) => b.side === stall.side && stall.station > b.from - 6 && stall.station < b.to + 6)
-    assert.ok(bay, `a stall at ${stall.station} stands in no bay`)
-    assert.ok(stall.offset > bay.inner && stall.offset < bay.outer)
+    const row = bayRows.find((b) => b.side === stall.side && stall.station > b.from - 6 && stall.station < b.from + b.apart * b.many + 6)
+    assert.ok(row, `a stall at ${stall.station} stands in no row`)
+    assert.ok(stall.offset > row.inner && stall.offset < row.outer)
     assert.ok(stall.depth > 5 && stall.depth < 9.5)
-    // Neighbours are a car's width and more apart.
+    // Neighbors are a car's width and more apart.
     for (const other of spaces) if (other !== stall) assert.ok(Math.hypot(other.x - stall.x, other.z - stall.z) > 2.4)
   }
   let seen = 0
@@ -234,7 +257,7 @@ test('cars parked in the Village stand in its marked spaces, by the Village’s 
     assert.ok(cars.length <= spaces.length)
     for (const car of cars) {
       // In a space: its nose toward the kerb end and short of it, its middle between the stripes' two ends, on the carriageway.
-      const stall = spaces.find((s) => Math.abs(s.turn - car.turn) < 1e-6 && Math.hypot(s.x - car.x, s.z - car.z) < 3.3)
+      const stall = spaces.find((s) => Math.abs(s.turn - car.turn) < 1e-6 && Math.hypot(s.x - car.x, s.z - car.z) < 3.35)
       assert.ok(stall, 'a parked car stands in no marked space')
       const [station, offset] = street(car.x, car.z)
       assert.ok(Math.abs(offset) < 10.9 && Math.abs(offset) > 5 && paved(station, offset) < 0.05)
@@ -245,6 +268,9 @@ test('cars parked in the Village stand in its marked spaces, by the Village’s 
     }
   }
   assert.ok(seen > 40)
+  // Where the photograph has a car already, or something stands, no other comes.
+  const free = (JSON.parse(readFileSync('src/content/traffic.generated.json', 'utf8')) as { spaces: number[] }).spaces
+  assert.ok(free.length > 30 && free.length < spaces.length)
   // A car that is there a minute on has not moved.
   const sim = monday + 12 * HOUR + 30 * 60000
   const before = new Map(standing(sim).map((s) => [s.id, s]))
@@ -258,8 +284,8 @@ test('cars parked in the Village stand in its marked spaces, by the Village’s 
   assert.ok(stayed > 10)
   const parked = (day: number, h: number) => through((ms) => standing(ms).length, day, h)
   // About half the spaces at lunch and in the evening, fewer between, and next to none in the small hours.
-  assert.ok(parked(monday, 12) > 0.4 * spaces.length && parked(monday, 12) < 0.75 * spaces.length)
-  assert.ok(parked(monday, 19) > 0.35 * spaces.length)
+  assert.ok(parked(monday, 12) > 0.4 * free.length && parked(monday, 12) < 0.75 * free.length)
+  assert.ok(parked(monday, 19) > 0.35 * free.length)
   assert.ok(parked(monday, 15) < 0.6 * parked(monday, 12))
   assert.ok(parked(monday, 3) < 2)
   // They are not traffic: the count of cars on the move is not theirs.

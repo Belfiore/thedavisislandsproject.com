@@ -22,7 +22,10 @@ export type Model =
   | 'child'
   | 'dog'
   | 'cyclist'
+  | 'stroller'
   | 'trailer'
+  | 'runabout-dry'
+  | 'skiff-dry'
   | 'aeroplane'
   | 'helicopter'
   | 'rotor'
@@ -76,8 +79,6 @@ export type Seen = {
   lights: 0 | 1 | 2 | 3 | 4 | 5
   /** True when it is something that can be seen only close to: a person, a dog. */
   small: boolean
-  /** True on a bridge span. */
-  span: boolean
   /** True for a thing that stands where it is for as long as it is there: a parked car. Once it has come, it asks for no frame. */
   still: boolean
   /** For a part carried on another thing, a rotor on its mast: how far above that thing's foot it sits, in metres at true size. Drawn larger, it rises with it. */
@@ -86,9 +87,29 @@ export type Seen = {
   ahead: number
   /** For a ship's escort, which keeps its own place by her: drawn larger, it grows by its own length where it is, not by hers. */
   own: boolean
+  /** How the ground its shadow falls on rises ahead of it: 0 on the level. */
+  slope: number
+  // A person, a child, a dog or a cyclist, bent as it goes (figure.ts, companions.ts):
+  /** What it is doing: a name of `acts`, or of an act given to islandLife() with its stream; for a dog 'trot', 'stand' or 'sit'. */
+  act: string
+  /** How far through that it is, 0 to 1 and round again. */
+  phase: number
+  /** What it wears, or a dog's coat: a row of its table of colors. */
+  look: number
+  /** Its build, from -1, slight, to 1, stout, and how large its head is for its body. */
+  girth: number
+  head: number
+  /** For a cyclist, the bicycle: a row of its table of colors. And what the child in the seat behind wears, or -1 without one. */
+  bike: number
+  child: number
+  /** For a dog on a lead, the hand that holds it: x, y and z. */
+  lead: boolean
+  hx: number
+  hy: number
+  hz: number
 }
 
-const blank = (): Seen => ({ model: 'saloon', sort: 'car', id: 0, x: 0, y: 0, z: 0, turn: 0, pitch: 0, roll: 0, size: 1, r: 1, g: 1, b: 1, fade: 1, floor: 0, speed: 0, grow: 1, lights: 0, small: false, span: false, still: false, above: 0, ahead: 0, own: false })
+const blank = (): Seen => ({ model: 'saloon', sort: 'car', id: 0, x: 0, y: 0, z: 0, turn: 0, pitch: 0, roll: 0, size: 1, r: 1, g: 1, b: 1, fade: 1, floor: 0, speed: 0, grow: 1, lights: 0, small: false, still: false, above: 0, ahead: 0, own: false, slope: 0, act: 'stand', phase: 0, look: 0, girth: 0, head: 1, bike: 0, child: -1, lead: false, hx: 0, hy: 0, hz: 0 })
 
 /** The list a frame fills. It is made once and written over, so a frame makes nothing. */
 export type Census = {
@@ -109,8 +130,11 @@ export function census(room: number): Census {
       one.pitch = one.roll = 0
       one.size = one.fade = one.grow = 1
       one.lights = 0
-      one.small = one.span = one.still = one.own = false
-      one.speed = one.above = one.ahead = 0
+      one.small = one.still = one.own = one.lead = false
+      one.speed = one.above = one.ahead = one.slope = one.phase = one.look = one.girth = one.bike = 0
+      one.head = 1
+      one.child = -1
+      one.act = 'stand'
       return one
     },
     clear() {

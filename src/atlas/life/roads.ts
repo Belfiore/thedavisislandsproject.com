@@ -184,14 +184,16 @@ function find(s: Strip, x: number, z: number) {
       i--
     } else break
   }
-  // A row this near is the nearest there is, for no strip comes back beside itself. From farther off the walk along it may have stopped short.
-  if (d > 144)
-    for (let k = 0; k < n; k++) {
-      const far = (xs[k] - x) ** 2 + (zs[k] - z) ** 2
-      if (far >= d) continue
-      d = far
-      i = k
-    }
+  // No strip comes back beside itself, so from a row this near the nearest is among those next to it: at a sharp bend the walk along it
+  // may have stopped a few rows short, on one side or the other by where it set out from. From farther off it may be anywhere.
+  const [first, final] = d > 144 ? [0, n - 1] : [Math.max(0, i - 10), Math.min(n - 1, i + 10)]
+  d = Infinity
+  for (let k = first; k <= final; k++) {
+    const far = (xs[k] - x) ** 2 + (zs[k] - z) ** 2
+    if (far >= d) continue
+    d = far
+    i = k
+  }
   s.last = i
   let least = Infinity
   for (let k = Math.max(0, i - 1); k <= Math.min(n - 2, i); k++) {
@@ -403,19 +405,40 @@ function crossing(bridges: Bridges) {
       }),
     )
   }
+  /**
+   * Where the walk goes down beside the flyover its inner edge lies a little way under the flyover's own, which is lower there than a head.
+   * People keep to the other side of it, until there is room to go under.
+   */
+  const clear = (line: readonly (readonly number[])[]) =>
+    line.map((p): [number, number, number] => {
+      const over = road.get('bridge-north')!.strip
+      find(over, p[0], p[2])
+      const [edge, y] = [on.across < 0 ? at(over.leftEdge) : at(over.rightEdge), heightOn(over) - p[1]]
+      const beside = Math.abs(on.across) - Math.abs(edge)
+      if (on.past || beside < 0 || beside > 1.15) return [p[0], p[1], p[2]]
+      const by = (1.15 - beside) * Math.sign(on.across) * Math.min(1, Math.max(0, (y - 0.2) / 0.4)) * Math.min(1, Math.max(0, (3 - y) / 0.8))
+      return [p[0] + at(over.rx) * by, p[1], p[2] + at(over.rz) * by]
+    })
   /** Every walk someone going over the north bridge or along the bay may be on. */
   const walks = [
     ...['bridge-north', 'bridge-north-ramp-bayshore'].flatMap((id) => beside.get(id) ?? []),
-    ...bridges.footways.filter((f) => f.kind === 'walk under a bridge').map((f) => walkOf(triples(f.line), f.width)),
+    ...bridges.footways.filter((f) => f.kind === 'walk under a bridge').map((f) => walkOf(clear(triples(f.line)), f.width)),
     ...bridges.bayshore.walks.map((w) => {
       const inner = triples(w.inner)
+      // Its outer line was traced where the shadow of the balustrade begins, and the concrete runs on under that to the balustrade's foot
+      // (../bayshore.ts): its middle is half of the measured width from its inner edge, less the hand's breadth the balustrade stands on it.
+      const clear = w.width - 0.2
       return walkOf(
-        triples(w.outer).map((p, i) => [0, 1, 2].map((k) => (p[k] + (inner[i] ?? p)[k]) / 2)),
-        w.width,
+        triples(w.outer).map((p, i) => {
+          const q = inner[i] ?? p
+          const k = clear / 2 / (Math.hypot(p[0] - q[0], p[2] - q[2]) || 1)
+          return [q[0] + (p[0] - q[0]) * k, p[1], q[2] + (p[2] - q[2]) * k]
+        }),
+        clear,
       )
     }),
   ]
-  return { road, beside, walks }
+  return { road, beside, walks, clear }
 }
 
 type Walked = [x: number, y: number, z: number][]
@@ -676,7 +699,7 @@ export function network(data: AtlasData, kinds: RoadKind[], most = 90, dry?: (x:
 /** Adds the way across to Bayshore to the graph, and stands the island's own ways that lie on a deck at its height. */
 function across(net: Net, bridges: Bridges, kinds: RoadKind[], most: number, node: (key: string, p: XZ) => number) {
   const crossed = crossing(bridges)
-  const { road, beside, walks } = crossed
+  const { road, beside, walks, clear } = crossed
   /**
    * A stretch's points on the ground, its two ends brought to the junctions they are joined at: a junction
    * of the island is where the atlas has it, a meter or two from the measured road. The first and last forty
@@ -779,7 +802,7 @@ function across(net: Net, bridges: Bridges, kinds: RoadKind[], most: number, nod
     for (const r of bridges.walks) {
       const [a, b] = ends(r)
       const onDeck = r.id.startsWith('bridge-walk')
-      const way = onDeck ? [...r.line] : byCrossing(r.line)
+      const way = onDeck ? clear(r.line) : byCrossing(r.line)
       // Where a bridge's walk begins, on the island's side of the fork, it is as high as the road beside it, and not as the ramp's farther on.
       const start = { x: way[0][0], y: way[0][1], z: way[0][2] }
       if (onDeck && onRoad([road.get('bridge-north')!.strip])(start) && start.y < way[0][1] - 0.3) way[0] = [way[0][0], start.y + 0.15, way[0][2]]
@@ -865,6 +888,8 @@ export type Tree = {
   outward: boolean
 }
 
+/** What a stretch costs a car: the seconds it takes over it, with its reluctance to leave the boulevard. */
+export const driveWeigh = (e: Edge) => (e.length / speeds[e.kind]) * reluctance[e.kind]
 /**
  * The quickest way from one junction to every other (`outward`), or from every other to it, over
  * the stretches `allowed` lets through. One-way stretches are driven only their own way; on foot
@@ -876,8 +901,8 @@ export function reach(
   outward: boolean,
   allowed: (e: Edge) => boolean = () => true,
   afoot = false,
-  /** What a stretch costs. Left out, the seconds a car takes over it, with its reluctance to leave the boulevard. */
-  weigh: (e: Edge) => number = (e) => (e.length / speeds[e.kind]) * reluctance[e.kind],
+  /** What a stretch costs: a car's own cost, where nothing else is given. */
+  weigh: (e: Edge) => number = driveWeigh,
 ): Tree {
   const n = net.x.length
   const cost = new Float64Array(n).fill(Infinity),
@@ -1050,8 +1075,10 @@ export type Drive = {
 
 /** How far over what it goes along a thing is stood, in meters: enough to lie clear of the paint. */
 const clear = 0.02
-/** Over how many meters the flat island's streets give way to a measured road, or to a walk. */
-const toe = 12
+/** Over how many meters the flat island's streets give way to a measured road, or to a walk: a few where the two all but meet, and more the farther one lies over the other. */
+const toe = (top: number) => Math.min(12, 1 + Math.abs(top) * 12)
+/** The height the flat island's streets, walks and verges are drawn at, to stand on: a hair over the paving (yards.ts, `levels`). */
+export const flat = 0.645
 /** How finely a line is laid over a road that rises and falls, in meters (half as finely for someone on foot, who is on one walk at a time), and how far it may stray from that, across and in height, once the points that add nothing are out. */
 const fine = { step: 2, across: 0.04, height: 0.01, most: 14 }
 
@@ -1061,11 +1088,12 @@ export type Laid = { points: XZ[]; heights: number | number[]; caps: Float32Arra
 /**
  * A run of stretches laid out: kept to the right, its corners rounded, and each point given the
  * speed of the stretch it lies on. On a road that rises and falls it is laid at the road's own
- * height, asked again at every point once the line is where it will be.
+ * height, asked again at every point once the line is where it will be. `drawn` is a line that is known
+ * already, with the stretch each of its points belongs to.
  */
-export function lay(run: Leg[], how: Drive = {}): Laid {
-  const { pace = 1, top = Infinity, keep = 0.5, y = 0.74, radius = 5, pull, step = 7 } = how
-  const { line, of } = lane(run, how.side ?? ((e) => (e.oneway ? 0 : (widths[e.kind] / 2) * keep)))
+export function lay(run: Leg[], how: Drive = {}, drawn?: { line: XZ[]; of: number[] }): Laid {
+  const { pace = 1, top = Infinity, keep = 0.5, y = flat, radius = 5, pull, step = 7 } = how
+  const { line, of } = drawn ?? lane(run, how.side ?? ((e) => (e.oneway ? 0 : (widths[e.kind] / 2) * keep)))
   let points = dense(fillet(line, radius), step)
   // Which stretch each point lies on, found by how far along the lane it is: the rounded line is a
   // little shorter than the lane, so its lengths are matched end to end.
@@ -1127,7 +1155,17 @@ export function lay(run: Leg[], how: Drive = {}): Laid {
     const first = run[0]
     const from = first.edge.y ? first.edge.y[first.forward ? 0 : first.edge.y.length - 1] : y
     const which = leg!
-    const stood = stand(points, y, from, (i) => (how.afoot && run[which[i]].edge.beside) || run[which[i]].edge.over)
+    const stood = stand(points, y, from, (i) => (how.afoot && run[which[i]].edge.beside) || run[which[i]].edge.over, (i) => {
+      const { line: own, y: ys } = run[which[i]].edge
+      if (!ys) return undefined
+      let near = 0,
+        least = Infinity
+      own.forEach((p, k) => {
+        const far = apart(p, points[i])
+        if (far < least) [least, near] = [far, k]
+      })
+      return ys[near]
+    })
     points = stood.points
     heights = stood.heights
     leg = stood.of.map((i) => which[i])
@@ -1140,51 +1178,133 @@ export function lay(run: Leg[], how: Drive = {}): Laid {
   return { points, heights, caps }
 }
 
+/** Several runs that follow on from one another as one, so that the way over the bridges, which every car that crosses them shares, is laid once and not for each. */
+export function joined(laid: Laid[]): Laid {
+  if (laid.length < 2) return laid[0]
+  const points: XZ[] = []
+  const ys: number[] = [],
+    most: number[] = [],
+    starts: number[] = []
+  for (const part of laid) {
+    starts.push(ys.length)
+    part.points.forEach((p, i) => {
+      // The next run begins at the point the last one ended on, or a step to one side of it where the road turns there.
+      if (!i && points.length && apart(p, points[points.length - 1]) < 1.5) return
+      points.push(p)
+      ys.push(typeof part.heights === 'number' ? part.heights : part.heights[i])
+      most.push(part.caps[i])
+    })
+  }
+  // A run laid flat is brought over a few meters to the height of the one it joins.
+  laid.forEach((part, k) => {
+    const first = starts[k],
+      end = starts[k + 1] ?? ys.length
+    if (typeof part.heights === 'number') {
+      const flat = part.heights
+      const ease = (from: number, step: 1 | -1) => {
+        if (from < 0 || from >= ys.length) return
+        const top = ys[from] - flat,
+          far = toe(top)
+        let d = 0
+        for (let i = from + step; i >= first && i < end; i += step) {
+          d += Math.hypot(points[i][0] - points[i - step][0], points[i][1] - points[i - step][1])
+          if (d >= far) return
+          ys[i] += top * (1 - eased(d / far))
+        }
+      }
+      ease(first - 1, 1)
+      ease(end, -1)
+    }
+  })
+  return { points, heights: ys, caps: Float32Array.from(most) }
+}
+
+/**
+ * Takes the sharp places out of what was laid: a step to one side where one lane does not go on from another, a corner too tight
+ * to be driven, a point behind the last. About each the line is laid anew, closer, and drawn toward the mean of its neighbors
+ * until nothing turns there faster than `most`, in radians a meter; the rest of it stays where it was. `by` is how many meters
+ * to either side of such a place may move, and `step` how close the points are laid there.
+ */
+export function gentle({ points, heights, caps }: Laid, most: number, by: number, step: number): Laid {
+  const level = typeof heights === 'number'
+  let line = points,
+    ys = level ? undefined : (heights as number[]),
+    top: ArrayLike<number> = caps
+  for (let round = 0; round < 10; round++) {
+    const n = line.length
+    const sharp: { at: number; wide: number }[] = []
+    const far = new Float64Array(n)
+    for (let i = 1; i < n; i++) far[i] = far[i - 1] + apart(line[i], line[i - 1])
+    for (let i = 1; i + 1 < n; i++) {
+      const a = Math.atan2(line[i][1] - line[i - 1][1], line[i][0] - line[i - 1][0]),
+        b = Math.atan2(line[i + 1][1] - line[i][1], line[i + 1][0] - line[i][0])
+      const turn = Math.abs(b - a - Math.PI * 2 * Math.round((b - a) / (Math.PI * 2)))
+      if (turn > 0.12 && turn / Math.max(step, Math.min(far[i] - far[i - 1], far[i + 1] - far[i])) > most) {
+        // A step to one side, with the way going on as it came, is spread over twice as far as a corner.
+        let k = i - 1,
+          j = i + 1
+        while (k > 0 && far[i] - far[k] < by * 1.6) k--
+        while (j < n - 1 && far[j] - far[i] < by * 1.6) j++
+        const [c, d] = [line[Math.max(0, k - 1)], line[Math.min(n - 1, j + 1)]]
+        const [u, v] = [Math.atan2(line[k + 1][1] - c[1], line[k + 1][0] - c[0]), Math.atan2(d[1] - line[j - 1][1], d[0] - line[j - 1][0])]
+        const off = Math.abs(v - u - Math.PI * 2 * Math.round((v - u) / (Math.PI * 2)))
+        sharp.push({ at: far[i], wide: by * (1 + round * 0.5) * (off < 0.4 ? 2 : 1) })
+      }
+    }
+    if (!sharp.length) break
+    // How many rounds of smoothing a place gets, by the widest of those it is near: this moves a point by the mean over about a third of the way to either side.
+    const about = (d: number) => sharp.reduce((most, p) => (Math.abs(p.at - d) < p.wide ? Math.max(most, Math.ceil((p.wide / step / 3) ** 2 * 2)) : most), 0)
+    const near: number[] = [],
+      next: XZ[] = [],
+      high: number[] = [],
+      caps: number[] = []
+    for (let i = 0; i < n; i++) {
+      const parts = i && (about(far[i]) || about(far[i - 1])) ? Math.max(1, Math.ceil((far[i] - far[i - 1]) / step)) : 1
+      for (let k = i ? 1 : 0; k <= (i ? parts : 0); k++) {
+        const t = i ? k / parts : 0,
+          from = Math.max(0, i - 1)
+        next.push([line[from][0] + (line[i][0] - line[from][0]) * t, line[from][1] + (line[i][1] - line[from][1]) * t])
+        if (ys) high.push(ys[from] + (ys[i] - ys[from]) * t)
+        caps.push(top[k === parts || !i ? i : from])
+        near.push(about(far[from] + (far[i] - far[from]) * t))
+      }
+    }
+    // Where the line goes out to a corner and comes back beside itself, it goes straight on instead.
+    for (let i = 1; i + 2 < next.length; i++) {
+      if (!near[i]) continue
+      let gone = 0,
+        back = 0
+      for (let k = i + 1; k + 1 < next.length && gone < by * 3 && near[k]; k++) {
+        gone += apart(next[k], next[k - 1])
+        const off = apart(next[k], next[i])
+        if (off < by * 0.4 && gone > by * 0.6 + off * 3) back = k
+      }
+      if (!back) continue
+      for (const list of [next, high, caps, near]) if (list.length) list.splice(i + 1, back - i - 1)
+    }
+    const passes = near.reduce((most, n) => Math.max(most, n), 0)
+    for (let pass = 0; pass < passes; pass++) {
+      let before = next[0]
+      for (let i = 1; i + 1 < next.length; i++) {
+        const p = next[i],
+          q = next[i + 1]
+        if (pass < near[i]) next[i] = [(before[0] + 2 * p[0] + q[0]) / 4, (before[1] + 2 * p[1] + q[1]) / 4]
+        before = p
+      }
+    }
+    line = next
+    if (ys) ys = high
+    top = caps
+  }
+  return { points: line, heights: ys ?? heights, caps: Float32Array.from(top) }
+}
+
 /**
  * What was laid as a track to drive: slowed for bends and for the slower streets, and timed from end to
- * end. Several runs that follow on from one another make one track, so the way over the bridges, which
- * every car that crosses them shares, is laid once and not for each.
+ * end.
  */
 export function timed(laid: Laid[], how: Drive = {}): Track {
-  let { points, heights, caps } = laid[0]
-  if (laid.length > 1) {
-    points = []
-    const ys: number[] = [],
-      most: number[] = [],
-      starts: number[] = []
-    for (const part of laid) {
-      starts.push(ys.length)
-      part.points.forEach((p, i) => {
-        // The next run begins at the point the last one ended on, or a step to one side of it where the road turns there.
-        if (!i && points.length && apart(p, points[points.length - 1]) < 1.5) return
-        points.push(p)
-        ys.push(typeof part.heights === 'number' ? part.heights : part.heights[i])
-        most.push(part.caps[i])
-      })
-    }
-    // A run laid flat is brought over a few meters to the height of the one it joins.
-    laid.forEach((part, k) => {
-      const first = starts[k],
-        end = starts[k + 1] ?? ys.length
-      if (typeof part.heights === 'number') {
-        const flat = part.heights
-        const ease = (from: number, step: 1 | -1) => {
-          if (from < 0 || from >= ys.length) return
-          const top = ys[from] - flat
-          let d = 0
-          for (let i = from + step; i >= first && i < end; i += step) {
-            d += Math.hypot(points[i][0] - points[i - step][0], points[i][1] - points[i - step][1])
-            if (d >= toe) return
-            ys[i] += top * (1 - eased(d / toe))
-          }
-        }
-        ease(first - 1, 1)
-        ease(end, -1)
-      }
-    })
-    heights = ys
-    caps = Float32Array.from(most)
-  }
+  const { points, heights, caps } = gentle(joined(laid), 0.3, 5, 0.7)
   let cruise = how.even ?? 0
   if (how.even === undefined) for (const c of caps) cruise = Math.max(cruise, c)
   return trackOf(pathOf(points, heights), { cruise, caps: how.even === undefined ? caps : undefined, from: how.from, to: how.to, gain: how.gain ?? 1.3, brake: how.brake ?? 1.8, grip: how.grip ?? 1.6, base: laid.some((part) => typeof part.heights !== 'number') ? 5 : 0 })
@@ -1271,7 +1391,7 @@ function settle(points: XZ[], ys: number[]) {
  * one, the flat height elsewhere, and between the two a slope of a few meters on the flat side. The
  * points that add nothing are then taken out, so that a long level street costs what it did.
  */
-function stand(points: XZ[], flat: number, from: number, under: (i: number) => Stand | undefined): { points: XZ[]; heights: number[]; /** Which of the points given each of them was. */ of: number[] } {
+function stand(points: XZ[], flat: number, from: number, under: (i: number) => Stand | undefined, /** How high the stretch a point is on was measured to be there. */ measured: (i: number) => number | undefined): { points: XZ[]; heights: number[]; /** Which of the points given each of them was. */ of: number[] } {
   const n = points.length
   const spot: Spot = { x: 0, y: 0, z: 0 }
   const placed: XZ[] = [],
@@ -1282,7 +1402,16 @@ function stand(points: XZ[], flat: number, from: number, under: (i: number) => S
     spot.z = points[i][1]
     // Where two roads cross one over the other, the last height tells which one this is.
     spot.y = !i ? from : known[i - 1] ? ys[i - 1] - clear : flat
-    const found = !!under(i)?.(spot)
+    let found = !!under(i)?.(spot)
+    if (!found) {
+      // One place beside the walk, where two paths join, must not lose a walk that is by now well over the flat: its own height finds it again.
+      const high = measured(i)
+      if (high !== undefined) {
+        ;[spot.x, spot.z] = points[i]
+        spot.y = high
+        found = !!under(i)?.(spot)
+      }
+    }
     placed.push(found ? [spot.x, spot.z] : points[i])
     ys.push(found ? spot.y + clear : flat)
     known.push(found)
@@ -1292,19 +1421,20 @@ function stand(points: XZ[], flat: number, from: number, under: (i: number) => S
   // the height it has: what follows on takes it from there.
   const slope = (from: number, step: 1 | -1) => {
     let d = 0
-    const top = ys[from] - flat
-    for (let i = from + step; i >= 0 && i < n && !known[i] && d < toe; i += step) d += gap(step > 0 ? i : i + 1)
+    const top = ys[from] - flat,
+      far = toe(top)
+    for (let i = from + step; i >= 0 && i < n && !known[i] && d < far; i += step) d += gap(step > 0 ? i : i + 1)
     let end = from + step
     while (end >= 0 && end < n && !known[end]) end += step
-    if (d < toe && (end < 0 || end >= n)) {
+    if (d < far && (end < 0 || end >= n)) {
       for (let i = from + step; i >= 0 && i < n; i += step) ys[i] = ys[from]
       return
     }
     d = 0
     for (let i = from + step; i >= 0 && i < n && !known[i]; i += step) {
       d += gap(step > 0 ? i : i + 1)
-      if (d >= toe) return
-      ys[i] += top * (1 - eased(d / toe))
+      if (d >= far) return
+      ys[i] += top * (1 - eased(d / far))
     }
   }
   const edges = known.map((k, i) => (k ? i : -1)).filter((i) => i >= 0)

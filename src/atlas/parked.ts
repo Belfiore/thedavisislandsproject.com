@@ -3,7 +3,7 @@
 // No make of car is drawn. There are some two thousand, of three bodies and the trailer for a boat, so a body is modeled once, near and far, and the
 // card draws its copies: only those in view, and the near form only where a door is wider than a pixel or two.
 import * as T from 'three'
-import { paintOf } from './cars'
+import { paintOf, roadCars } from './cars'
 import { chance, type Frame } from './flora'
 import { inView, packed } from './patches'
 import { shadowed, shared } from './surface'
@@ -11,7 +11,7 @@ import { shadowed, shared } from './surface'
 type V = [number, number, number]
 /** What a face of a car is: rubber and trim, paint in the car's own color, or glass. */
 const [matte, coat, glass] = [0, 1, 2]
-const tones = { tire: '#26282a', arch: '#17191a', rim: '#a9adae', trim: '#3b3e40', lamp: '#eceee8', red: '#8f1d1a', pane: '#27323a', bed: '#3a3c3e', under: '#1b1c1c', grille: '#202325', white: '#ffffff' }
+const tones = { tire: '#26282a', arch: '#17191a', rim: '#a9adae', trim: '#3b3e40', lamp: '#eceee8', red: '#8f1d1a', pane: '#27323a', bed: '#3a3c3e', under: '#2c2d2d', grille: '#202325', white: '#ffffff' }
 
 /** Gathers the faces of one body and rounds it off: where two faces of a kind meet at a slight angle they are lit as one curve. */
 class Body {
@@ -114,30 +114,22 @@ type Shape = {
   axles: [number, number]
   bed?: [number, number, number]
 }
-const shapes: Shape[] = [
-  {
-    long: 4.75, wide: 1.84, wheel: 0.33, axles: [-1.42, 1.4],
-    hull: [[-2.37, 0.62, 0.42, 0.72, 0.84, 0.5], [-2.28, 0.82, 0.33, 0.8, 0.98, 0.66], [-1.9, 0.9, 0.26, 0.84, 1.02, 0.7], [-1.1, 0.92, 0.22, 0.86, 1.0, 0.72], [0.9, 0.92, 0.22, 0.84, 0.97, 0.74], [1.6, 0.9, 0.24, 0.76, 0.88, 0.7], [2.15, 0.84, 0.27, 0.62, 0.74, 0.6], [2.37, 0.62, 0.34, 0.52, 0.6, 0.44]],
-    cabin: { back: -1.92, roofBack: -1.05, roofFront: 0.12, front: 1.02, base: 0.94, roof: 1.45, wide: 0.79, narrow: 0.58, posts: [-0.42] },
-  },
-  {
-    long: 4.7, wide: 1.92, wheel: 0.37, axles: [-1.36, 1.38],
-    hull: [[-2.35, 0.76, 0.45, 0.85, 1.02, 0.66], [-2.26, 0.9, 0.36, 0.92, 1.08, 0.78], [-1.2, 0.96, 0.3, 0.96, 1.08, 0.82], [0.9, 0.96, 0.3, 0.94, 1.07, 0.82], [1.6, 0.94, 0.32, 0.88, 1.02, 0.78], [2.12, 0.88, 0.35, 0.76, 0.93, 0.68], [2.35, 0.7, 0.42, 0.62, 0.76, 0.52]],
-    cabin: { back: -2.24, roofBack: -1.86, roofFront: 0.22, front: 1.02, base: 1.04, roof: 1.7, wide: 0.84, narrow: 0.65, posts: [-1.22, -0.28] },
-  },
-  {
-    long: 5.75, wide: 1.98, wheel: 0.4, axles: [-1.78, 1.86],
-    hull: [[-2.87, 0.9, 0.55, 0.95, 1.18, 0.88], [-2.8, 0.97, 0.46, 1.0, 1.2, 0.93], [-0.7, 0.99, 0.4, 1.02, 1.2, 0.93], [1.5, 0.99, 0.4, 1.02, 1.17, 0.86], [2.4, 0.97, 0.42, 0.98, 1.12, 0.82], [2.76, 0.92, 0.45, 0.88, 1.03, 0.76], [2.87, 0.8, 0.5, 0.78, 0.9, 0.66]],
-    cabin: { back: -0.78, roofBack: -0.6, roofFront: 0.85, front: 1.6, base: 1.14, roof: 1.86, wide: 0.88, narrow: 0.7, posts: [0.3] },
-    bed: [-2.72, -0.86, 0.82],
-  },
-]
+/** The bodies under each of the three sorts a car is read as, the same that drive by (cars.ts): which of its sort a car is goes by where it stands. */
+const sorts = [roadCars.saloon, roadCars.tall, roadCars.pickup]
+const shapes: Shape[] = sorts.flat()
+/** The trailer comes after the cars. */
+const trailerAt = shapes.length
+const bodyOf = ({ x, z, body }: { x: number; z: number; body: number }) => {
+  if (body === 3) return trailerAt
+  const sort = sorts[body] ? body : 0
+  return sorts.slice(0, sort).reduce((n, s) => n + s.length, 0) + Math.min(sorts[sort].length - 1, Math.floor(chance(Math.round(x * 10), Math.round(z * 10), 84) * sorts[sort].length))
+}
 /** One body, drawn in full or, for a view of a whole block, as the few planes that make it a car. */
 export function modeled({ long, wide, hull, cabin, wheel, axles, bed }: Shape, near: boolean) {
   const s = new Body()
   const { back, roofBack, roofFront, front, base, roof, wide: low, narrow, posts } = cabin
-  // The ground under it sees no sky.
-  s.quad([-long / 2 + 0.15, 0.03, wide / 2 - 0.02], [long / 2 - 0.2, 0.03, wide / 2 - 0.02], [long / 2 - 0.2, 0.03, -wide / 2 + 0.02], [-long / 2 + 0.15, 0.03, -wide / 2 + 0.02], tones.under)
+  // The ground under it sees no sky. It is dark well inside the sills only: as wide as the car it lay there like a black plate the car stood on.
+  s.quad([-long / 2 + 0.5, 0.03, wide / 2 - 0.27], [long / 2 - 0.55, 0.03, wide / 2 - 0.27], [long / 2 - 0.55, 0.03, -wide / 2 + 0.27], [-long / 2 + 0.5, 0.03, -wide / 2 + 0.27], tones.under)
   if (!near) {
     const [tail, nose] = [-long / 2, long / 2]
     const h = wide / 2
@@ -265,7 +257,7 @@ export function parkedCars(list: Standing[]) {
   const makes = [...shapes.map((shape) => (near: boolean) => modeled(shape, near)), trailer]
   const forms = [false, true].map((near) =>
     makes.flatMap((make, body) => {
-      const mine = list.filter((c) => (makes[c.body] ? c.body : 0) === body)
+      const mine = list.filter((c) => bodyOf(c) === body)
       if (!mine.length) return []
       const m = new T.InstancedMesh(make(near), material, mine.length)
       mine.forEach((c, i) => {
