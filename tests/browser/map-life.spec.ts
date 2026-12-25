@@ -265,21 +265,23 @@ test('A hidden page and a map out of sight ask for no frames, and shown again th
 })
 
 test('With nothing that moves in sight the view is only looked at again, a few times a second', async ({ page }) => {
-  test.setTimeout(120000)
+  test.setTimeout(240000)
   // A small picture, so that a frame here is drawn in much less than the slow look's wait.
   await page.setViewportSize({ width: 520, height: 400 })
   await watch(page)
-  // Half past three on a Monday morning, close in over the middle of the island: a few things are about, and none of them here.
-  await page.goto(`/explore?${flow}&${inland}&at=2026-12-21T03:30`)
-  await expect.poll(() => state(page), { timeout: 60000 }).toBe('moving')
-  expect((await life(page)).total).toBeGreaterThan(0)
-  // Four seconds with nothing in sight from their first to their last. In the first quarter minute one of
-  // them comes by just outside a map as low and wide as this one, and the view is then drawn at full pace.
-  // Sixteen waits of 230 ms stretch past those four seconds on GitHub, where each census read can take a
-  // second, and then a passer-by is counted in a window that was meant to hold none.
+  // After half past three on a Monday morning, close in over the middle of the island: a few things are about, and none of
+  // them here, unless somebody walks by. Who walks by in which minute changes with every walk that is added to the map, and
+  // one takes most of a minute to pass. So where the first minute has a passer-by the next one is opened, and not waited out.
+  // Four seconds with nothing in sight from their first to their last: sixteen waits of 230 ms stretch past those four on
+  // GitHub, where each census read can take a second, and then a passer-by is counted in a window that was meant to hold none.
+  let minute = 28
   let looks = 0
   await expect(async () => {
-    await expect.poll(async () => (await life(page)).near ?? NaN, { timeout: 15000 }).toBe(0)
+    minute += 4
+    await page.goto(`/explore?${flow}&${inland}&at=2026-12-21T03:${minute}`)
+    await expect.poll(() => state(page), { timeout: 60000 }).toBe('moving')
+    expect((await life(page)).total).toBeGreaterThan(0)
+    await expect.poll(async () => (await life(page)).near ?? NaN, { timeout: 10000 }).toBe(0)
     const seen: number[] = []
     const counted = drawnInFour(page)
     const until = Date.now() + 4000
@@ -292,7 +294,7 @@ test('With nothing that moves in sight the view is only looked at again, a few t
     seen.push((await life(page)).near ?? NaN)
     expect(seen.length).toBeGreaterThan(0)
     expect(Math.max(...seen)).toBe(0)
-  }).toPass({ timeout: 60000, intervals: [500] })
+  }).toPass({ timeout: 180000, intervals: [500] })
   // The view is still looked at, so that what comes into it is met: but no more than five times a second.
   expect(looks).toBeGreaterThanOrEqual(3)
   expect(looks).toBeLessThanOrEqual(21)
