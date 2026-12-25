@@ -42,7 +42,7 @@ export type Plane = {
 export type Unit = { ring: XY[]; base: number; top: number; kind: string }
 /** A pergola: bars with the sky between them, on posts. The upper bars run along the first side of its ring. */
 export type Pergola = { ring: P[]; color: string }
-export const unitKinds = ['plant', 'chimney', 'vent', 'skylight', 'solar', 'hatch', 'other', 'dome', 'stain'] as const
+export const unitKinds = ['plant', 'chimney', 'vent', 'skylight', 'solar', 'hatch', 'other', 'dome', 'stain', 'brick'] as const
 
 const signed = (ring: P[]) => {
   let sum = 0

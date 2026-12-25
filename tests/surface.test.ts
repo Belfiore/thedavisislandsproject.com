@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import * as T from 'three'
 import { waterLevel } from '../src/atlas/water'
-import { bared, behind, disposeSurfaces, grained, graining, laidUnder, setBack, shadowed, courseRun, grainBytes, groundLevel, loose, paneOf, shared, strength, worn } from '../src/atlas/surface'
+import { bared, behind, disposeSurfaces, grained, graining, laidUnder, setBack, shadowed, courseRun, fired, grainBytes, groundLevel, laid, laidToday, loose, paneOf, shared, strength, worn } from '../src/atlas/surface'
 import { cut, difference } from '../src/atlas/tone'
 import { linear, scaled, type RGB } from '../src/atlas/sky'
 import { survey } from '../src/content/streetscape'
@@ -210,4 +210,13 @@ test('a map that is closed leaves nothing of its hour or its year to the next on
   for (const name of names) assert.equal(shared[name].value, 0, name)
   assert.ok(shared.atlasSky.value.b > 0.8, 'the panes of the next map begin at night')
   assert.ok(graining(), 'the next map begins without its grain')
+})
+
+test('surfaces: a tile roof of today is ribs down its slope and not a patchwork of tiles', () => {
+  // Until December 25, 2026, two tiles beside each other lay up to 42 parts in a hundred apart in tone and as far again in warmth: pale spots on orange.
+  const today = { ...laid['barrel-tile']!, ...laidToday['barrel-tile'] }
+  assert.ok(today.vary + fired.today[1] * 0.2 <= today.round! / 4, 'one tile differs from the next by far less than its crown from its gutter')
+  assert.ok(fired.today[1] < fired.then[1] / 3 && fired.today[0] < fired.then[0])
+  assert.ok(today.lap! < laid['barrel-tile']!.lap! && today.round! > laid['barrel-tile']!.round!)
+  assert.deepEqual(today.piece, laid['barrel-tile']!.piece, 'the landmarks set their gutters and ridges by it')
 })

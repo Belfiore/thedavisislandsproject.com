@@ -7,7 +7,8 @@ import { glass, type Tools } from './parts'
 import { above, heightAt, over, pitchedFrom, type Pergola, type Plane, type Unit } from './roof'
 import type { V } from './route'
 
-const steel = '#b9bcb7',
+const brick = '#9c6550',
+  steel = '#b9bcb7',
   dull = '#9b9f9b',
   shade = '#4a4f50',
   curbing = '#c3c2ba',
@@ -491,6 +492,8 @@ export function unit(t: Tools, u: Unit, floor: number, wall: string, faces: Plan
   const [base, top] = [floor + u.base, floor + u.top]
   const { long, wide, mix } = plan(u.ring)
   if (u.kind === 'chimney') return chimney(t, u.ring, base, top, wall)
+  // One the photograph shows to be of bare brick, on a house whose walls are painted.
+  if (u.kind === 'brick') return chimney(t, u.ring, base, top, brick)
   if (u.kind === 'solar') return fixtures(t, [u], floor, wall, faces)
   if (u.kind === 'vent') {
     // A pipe through its flashing, or a turbine where it is wide.

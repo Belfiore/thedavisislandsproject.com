@@ -96,6 +96,14 @@ export const laid: Partial<Record<Finish, Laid>> = {
   paver: { piece: [0.24, 0.12], stagger: 0.5, row: [0.24, 0.01], side: [0.24, 0.01], vary: 0.22 },
   wood: { piece: [0.14, 400], stagger: 0, side: [0.4, 0.012], vary: 0.16 },
 }
+/** What the present day lays another way. On the photograph of 2023 a roof of barrel tile is ribs of light and dark down its slope, and its tiles are all but
+    one color. Ours was a patchwork: on the open slopes of three roofs the color spread half as far again as it does there and the light a third less far,
+    which read as pale spots on orange. The mean of 245 tile roofs was right within one part in a hundred and stays. Earlier years keep `laid`. */
+export const laidToday: Partial<Record<Finish, Partial<Laid>>> = {
+  'barrel-tile': { round: 1, lap: 0.12, row: [0.2, 0.05], vary: 0.15 },
+}
+/** How much warmer the crown of a rounded tile is than the gutter beside it, and one tile than the next: in earlier years, and today. */
+export const fired: Record<'then' | 'today', [crown: number, tile: number]> = { then: [0.5, 1], today: [0.22, 0.24] }
 /** What the dark lines take from a covering on average: given back, so that its colour stays the one it was given. */
 export const linesOf = ({ piece, row, side }: Laid): [row: number, side: number] => [row ? (row[0] * row[1]) / 2 / piece[1] : 0, side ? (side[0] * side[1]) / 2 / piece[0] : 0]
 
@@ -324,12 +332,16 @@ const vertexBody = /* glsl */ `
   #endif
 `
 /** One branch of the shader a covering: its figures from `laid`, written out as constants. */
+const branch = (made: string, l: Laid, when = '') => {
+  const { piece, stagger, round = 0, lap = 0, row = [0, 0.01], side = [0, 0.01], vary } = l
+  return `if (${when}made == ${numberOf(made)}) { pieces = vec4(${[...piece, stagger, round].map(fixed).join(', ')}); lines = vec4(${[...row, ...side].map(fixed).join(', ')}); moves = vec4(${[lap, vary, ...linesOf(l)].map(fixed).join(', ')}); }`
+}
 const laidOf = (which: Finish[]) =>
   Object.entries(laid)
     .filter(([made]) => which.includes(made as Finish))
-    .map(([made, l]) => {
-      const { piece, stagger, round = 0, lap = 0, row = [0, 0.01], side = [0, 0.01], vary } = l
-      return `if (made == ${numberOf(made)}) { pieces = vec4(${[...piece, stagger, round].map(fixed).join(', ')}); lines = vec4(${[...row, ...side].map(fixed).join(', ')}); moves = vec4(${[lap, vary, ...linesOf(l)].map(fixed).join(', ')}); }`
+    .flatMap(([made, l]) => {
+      const today = laidToday[made as Finish]
+      return [...(today ? [branch(made, { ...l, ...today }, 'atlasToday > 0.5 && ')] : []), branch(made, l)]
     })
     .join('\n  else ')
 const laidGLSL = laidOf([...stuffs])
@@ -370,7 +382,10 @@ float atlasLaid(vec2 at, vec2 foot, vec2 piece, float stagger, float round, floa
   vec2 wide = lines.yw / piece.yx;
   vec2 spread = max(wide, soft.yx * 1.5);
   vec2 line = lines.xz * (wide / spread) * max(1.0 - within.yx / spread, 0.0) - lost;
-  if (round > 0.0) atlasWarm = wave * 0.5 * seen.x + (atlasHash(vec2(row, floor(cell.x) + 41.0)) - 0.5) * min(seen.x, seen.y);
+  if (round > 0.0) {
+    vec2 heat = atlasToday > 0.5 ? vec2(${fired.today.map(fixed).join(', ')}) : vec2(${fired.then.map(fixed).join(', ')});
+    atlasWarm = wave * heat.x * seen.x + (atlasHash(vec2(row, floor(cell.x) + 41.0)) - 0.5) * heat.y * min(seen.x, seen.y);
+  }
   return (atlasHash(vec2(floor(cell.x), row)) - 0.5) * vary * min(seen.x, seen.y)
     + (within.y - 0.5) * lap * seen.y + wave * 0.5 * round * seen.x
     - line.x * seen.y - line.y * seen.x;

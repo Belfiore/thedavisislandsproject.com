@@ -1232,7 +1232,8 @@ function southern(model: Model, id: number, tint: Tint) {
     hoop(t, paint.kerb, rim, 16.4, rim, 16.95)
     hoop(t, paint.kerb, rim, 16.95, ring, 16.95)
     hoop(t, shaded(tan, -0.25), [...ring].reverse(), foot, [...ring].reverse(), 16.95)
-    level(t, paint.room, ring, foot)
+    // Daylight falls through them: between the slats the photograph is a middle gray and not the dark of a room.
+    level(t, '#626360', ring, foot)
     // The slats lie across the long way of the eastern well and along that of the western one.
     const q = (u: number, v: number): XY => between(between(ring[0], ring[1], u), between(ring[3], ring[2], u), v)
     const place = (u: number, v: number): XY => {

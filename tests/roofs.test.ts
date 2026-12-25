@@ -1,7 +1,7 @@
 // The roofs of the ordinary buildings of today as they are drawn: the walls that stand under them, the corrections
 // laid over the measured planes by hand (data/scene/roofs-by-hand-2026.json), and the tones that tell slope from slope.
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { Vector3, type Material, type Mesh } from 'three'
 // @ts-expect-error: a plain ES module without types
@@ -54,12 +54,14 @@ test('a roof put right by hand says from what, when, how sure and why, and names
 })
 
 test('the corrections reach the map, and the measured file is left as it was', () => {
+  // What a place adds to a roof that was drawn by hand before it, like a chimney seen since.
+  const more = new Map(readdirSync('data/scene/places').flatMap((name) => (read<{ roofs?: { also?: { id: string; more?: unknown[] }[] } }>('places/' + name).roofs?.also ?? []).map((row) => [row.id, row.more?.length ?? 0] as const)))
   for (const [id, r] of Object.entries(byHand.buildings)) {
     const { shape } = find(id)
     const kept = measured[id].faces.filter((f) => f.kind !== 'screen' && !(r.instead ?? []).some((p) => holds(f.ring, p))).length
     assert.equal(shape!.f.length, kept + (r.faces ?? []).filter((f) => f.kind !== 'pergola').length, `${id}: planes`)
     assert.equal(shape!.bars?.length ?? 0, (r.faces ?? []).filter((f) => f.kind === 'pergola').length, `${id}: pergolas`)
-    if (r.units) assert.equal(shape!.u?.length ?? 0, r.units.length, `${id}: units`)
+    if (r.units) assert.equal(shape!.u?.length ?? 0, r.units.length + (more.get(id) ?? 0), `${id}: units`)
     assert.equal(shape!.walls?.length ?? 0, r.walls?.length ?? 0, `${id}: walls`)
     // Walls laid by hand stand as they were laid, under the roof.
     if (!r.walls) continue
@@ -225,19 +227,27 @@ test('a slope to the north is darker than one to the south, and a plane with a t
   assert.equal(toned(planes({ ...gable, dyed: { 0: ['#74716a'] } }, corner).faces[0], '#a0a0a0'), sunlit('#74716a'))
 })
 
-test('a plane under the covering of the other kind says so, and takes its color from the building it belongs to', () => {
-  const read = JSON.parse(readFileSync('data/scene/roof-coverings-2026.json', 'utf8'))
-  assert.deepEqual([read.period, read.source, read.confidence], ['present', 'county-aerial-2023', 'measured'])
-  assert.equal(Object.keys(read.buildings).length, read.counts.buildings)
+test('a porch, a carport or a flat laid in something else than its roof wears what the photograph shows on it', () => {
+  const read = JSON.parse(readFileSync('data/scene/roof-coverings-2026.json', 'utf8')) as { period: string; source: string[]; confidence: string; sources: Record<string, unknown>; counts: { read: number; buildings: number; planes: number }; buildings: Record<string, { at: Place; color: string; cover: string; area: number; read: string }[]> }
+  assert.deepEqual([read.period, read.source, read.confidence], ['present', ['county-aerial-2023', 'usgs-lidar-2025'], 'interpreted'])
+  const rows = Object.entries(read.buildings).flatMap(([id, r]) => r.map((row) => ({ id, ...row })))
+  assert.deepEqual([read.counts.buildings, read.counts.planes], [Object.keys(read.buildings).length, rows.length])
+  const known = ['membrane', 'metal-seam', 'shingle', 'flat-tile', 'barrel-tile', 'gravel', 'concrete']
   let laid = 0
-  for (const b of [...sceneBuildings, ...islandBuildings]) {
-    const rows = read.buildings[b.id]
-    if (!rows) continue
-    for (const { as } of rows) assert.ok(as === 'flats' || as === 'slopes', b.id)
-    const tones = [b.look?.roof, b.look?.roof2]
-    if (b.shape?.dyed && Object.values(b.shape.dyed).some(([color]) => tones.includes(color))) laid++
+  const gone: string[] = []
+  for (const { id, at: place, color, cover, area } of rows) {
+    const b = find(id)
+    assert.ok(b, id)
+    assert.ok(/^#[0-9a-f]{6}$/.test(color) && known.includes(cover) && area > 1, `${id}: ${color} ${cover} ${area}`)
+    if (!b.shape) continue
+    const [ox, oz] = local(b.ring[0] as Point), [x, z] = local(place as Point)
+    const over = b.shape.f.flatMap(([r], n) => (holds(Array.from({ length: r.length / 3 }, (_, i) => [ox + r[i * 3] / 100, oz + r[i * 3 + 1] / 100] as Place), [x, z]) ? [n] : []))
+    // Another hand may have painted the plane since: it has a tone of its own then, and that one counts.
+    if (over.some((n) => b.shape!.dyed?.[n])) laid++
+    else gone.push(id)
   }
-  assert.ok(laid >= 25, `${laid} roofs have one`)
+  // Until December 25, 2026, 48 planes had one, and 7 in 10 of the white porches of the island were drawn as brown as the house.
+  assert.ok(laid >= 350 && gone.length < rows.length * 0.12, `${laid} of ${rows.length} planes have a tone of their own; not ${gone.join(', ')}`)
 })
 
 test('no slope is laid in the covering of the flat beside it because the two came to one tone', () => {

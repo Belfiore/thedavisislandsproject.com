@@ -13,6 +13,7 @@ import { leaning } from './leaning.mjs'
 import { painted } from './outbuildings.mjs'
 import { alike, eaves, framed, joined, middle, most, oneTone } from './rows.mjs'
 import { leveled } from './parapets.mjs'
+import { standing } from './standing.mjs'
 import { filed, straightened } from './straighten.mjs'
 
 const folder = process.env.SCENE_ROOT ?? 'data/scene/'
@@ -37,7 +38,7 @@ const roofs = read('roofs-2026.json')
 const redrawn = drawnByHand('roofs', folder)
 // The screens over pools that the lidar gave as planes of a roof, and what is left of the roof beside them (scripts/scene/cages.py).
 const screens = read('cages-2026.json')?.roofs ?? {}
-// The planes that lie under the covering of the other kind, as the photograph shows.
+// The planes that are not laid like the rest of their roof, with their tone and their covering, as the photograph shows.
 const coverings = read('roof-coverings-2026.json')
 const looks = read('looks-2026.json')
 const byHand = drawnByHand('looks', folder)
@@ -111,7 +112,7 @@ const from = (corner) => {
   return ([lon, lat]) => [Math.round(((lon + 82.458) * 98432.57 - x0) * 100), Math.round(((27.922 - lat) * 110818.18 - z0) * 100)]
 }
 const cm = (metres) => Math.round(metres * 100)
-const kinds = ['plant', 'chimney', 'vent', 'skylight', 'solar', 'hatch', 'other', 'dome', 'stain']
+const kinds = ['plant', 'chimney', 'vent', 'skylight', 'solar', 'hatch', 'other', 'dome', 'stain', 'brick']
 const holdsPlace = (ring, [x, z]) => {
   let hit = false
   for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) if (ring[i][1] > z !== ring[j][1] > z && x < ((ring[j][0] - ring[i][0]) * (z - ring[i][1])) / (ring[j][1] - ring[i][1]) + ring[i][0]) hit = !hit
@@ -265,10 +266,13 @@ function shapeOf(id, ring) {
   const tidy = kept || hand?.instead ? [] : leveled(filed(straightened(f.slice(0, f.length - added), ring.map((p) => place(lonLat(p, id))))))
   const straight = tidy.length && (!hand?.faces || tidy.length + added === f.length) ? [...tidy, ...own] : f
   const extras = besides.get(id)
-  const u = [...(extras?.units ?? roof.units ?? []), ...(extras?.more ?? [])].map((one) => {
+  const traced = new Set([hand?.units, hand?.more, extras?.units, extras?.more].flat())
+  const [seen, u] = [[], []]
+  for (const one of [...(extras?.units ?? roof.units ?? []), ...(extras?.more ?? [])]) {
     assert.ok(kinds.includes(one.kind), `${id}: unknown thing on the roof ${one.kind}`)
-    return [...place(lonLat(one.at, id)), cm(one.long), cm(one.wide), Math.round(one.turn), cm(one.base), cm(one.top), kinds.indexOf(one.kind)]
-  })
+    ;(traced.has(one) ? u : seen).push([...place(lonLat(one.at, id)), cm(one.long), cm(one.wide), Math.round(one.turn), cm(one.base), cm(one.top), kinds.indexOf(one.kind)])
+  }
+  u.unshift(...standing(seen, straight.map(([r]) => r), looked.get(id)?.use))
   for (const panel of solarOf(id, ring, roof)) u.push(panel)
   // Where the walls stand, if the outline lies to one side of the roof. Homes in a row keep theirs, where they meet.
   const lean = kept || hand?.walls ? undefined : leaning(straight.map(([r]) => Array.from({ length: r.length / 3 }, (_, i) => [r[i * 3], r[i * 3 + 1]])), ring.slice(0, -1).map((p) => place(lonLat(p, id))), cm(Math.max(...roof.faces.flatMap((face) => face.h))))
@@ -280,6 +284,17 @@ function shapeOf(id, ring) {
     const over = straight.flatMap(([r], n) => (holdsPlace(Array.from({ length: r.length / 3 }, (_, i) => [r[i * 3], r[i * 3 + 1]]), [x, z]) ? [[Math.max(...r.filter((_, i) => i % 3 === 2)), n]] : []))
     assert.ok(over.length, `${id}: no plane to colour at ${at}`)
     dyed[over.sort((a, b) => b[0] - a[0])[0][1]] = [color, ...(cover ? [cover] : [])]
+  }
+  // A porch, a carport or a flat that is laid in something else than its roof (scripts/scene/coverings.py). It is found by a place
+  // in it. Where the roof was measured again since and another plane lies there, by its size, nothing is painted.
+  for (const { at, color, cover, area } of coverings?.buildings[id] ?? []) {
+    const [x, z] = place(lonLat(at, id))
+    const over = straight.flatMap(([r], n) => (holdsPlace(Array.from({ length: r.length / 3 }, (_, i) => [r[i * 3], r[i * 3 + 1]]), [x, z]) ? [[Math.max(...r.filter((_, i) => i % 3 === 2)), n]] : []))
+    if (!over.length) continue
+    const n = over.sort((a, b) => b[0] - a[0])[0][1]
+    const r = straight[n][0]
+    const size = Math.abs(r.reduce((s, x, i) => (i % 3 ? s : s + x * r[(i + 4) % r.length] - r[(i + 3) % r.length] * r[i + 1]), 0)) / 20000
+    if (size < area * 1.7 + 2) dyed[n] ??= [color, cover]
   }
   // The tone each plane has in the photograph, where it is not that of its kind and nobody has painted it by hand. The planes
   // have been straightened since they were read, and one that is gone is passed over.
@@ -614,12 +629,6 @@ const compiled = (sources) => (found) => {
   const part = besides.get(b.id)?.part
   assert.ok(part === undefined || b.mapped === undefined, `${b.id} has a mapped way of its own`)
   const shape = b.lod === 0 ? undefined : (shapeOf(b.id, b.footprint.ring) ?? shed(b, look))
-  if (shape && look && !redrawn?.buildings[b.id]) for (const { at, as } of coverings?.buildings[b.id] ?? []) {
-    const [color, cover] = as === 'flats' ? [look.roof2, look.cover2] : [look.roof, look.cover]
-    const place = from(b.footprint.ring[0])(lonLat(at, b.id))
-    const n = shape.f.findIndex(([r]) => holdsPlace(Array.from({ length: r.length / 3 }, (_, i) => [r[i * 3], r[i * 3 + 1]]), place))
-    if (color && n >= 0) (shape.dyed ??= {})[n] ??= [color, ...(cover ? [cover] : [])]
-  }
   if (!rows.has(b.id)) {
     const drive = look?.garage?.attached || look?.carport || look?.use === 'garage' ? meets('driveway', b.footprint.ring, 1.9) : undefined
     if (drive) look.drive = drive
