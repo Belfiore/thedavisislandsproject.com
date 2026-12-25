@@ -475,11 +475,13 @@ export function planStreets(data: AtlasData, bridges: Bridges, compiled: Ways, b
     for (let i = 1; i < path.n; i++) if (path.y[i] < 0.8 && path.y[i - 1] >= 0.8) curbs.push(Math.max(0, path.s[i - 1] - 0.4) / footPace)
     return { ...route(`village${n}`, () => ({ k: 'village', p: [], n }))!, curbs }
   })
+  // Every other party goes north and stays by that while it looks for a free stretch: else all fall in with whoever came first.
+  const bound = [true, false].map((south) => pavement.filter(({ track: { path } }) => path.z[path.n - 1] > path.z[0] === south))
   for (const { kind, seed, at } of spread('people in the Village', 386)) {
     const crowd = party(seed + 5e5, 'walker')
     const { least, most } = rates.stroll
     settle('people in the Village', kind, seed, 10, (again) => {
-      const way = oneOf(pavement, threshold(seed, 61 + again * 90))!
+      const way = oneOf(bound[seed % 2], threshold(seed, 61 + again * 90))!
       const { length } = way.track.path
       // From one door to another: somewhere along the pavement to somewhere farther along it, where the tables and the trees leave room for all of them.
       const far = Math.min(length, least + threshold(seed, 62) * (most - least))

@@ -234,10 +234,21 @@ test('people in the Village keep to its pavements, and come at lunch and in the 
     // The paces of `rates` and of those who go slower, with a child or a stroller: the same as above.
     assert.ok(far > 2.8 && far < 7, `moved ${far} m in four seconds`)
     const [[s0, d0], [s1, d1]] = [street(was.x, was.z), street(s.x, s.z)]
-    assert.ok(s1 > s0 && walkLines.some((_, line) => Math.abs(Math.abs(d1) - keeping(d1 < 0 ? -1 : 1, line, s1) - Math.abs(d0) + keeping(d0 < 0 ? -1 : 1, line, s0)) < 0.12), `from ${d0.toFixed(2)} to ${d1.toFixed(2)} m across`)
+    assert.ok(Math.abs(s1 - s0) > 2 && walkLines.some((_, line) => Math.abs(Math.abs(d1) - keeping(d1 < 0 ? -1 : 1, line, s1) - Math.abs(d0) + keeping(d0 < 0 ? -1 : 1, line, s0)) < 0.12), `from ${d0.toFixed(2)} to ${d1.toFixed(2)} m across`)
     followed++
   }
   assert.ok(followed > 3)
+  // They come and go: through the hours of the day there are many of either way. Once all of them walked south.
+  let [south, north] = [0, 0]
+  for (let minute = 11 * 60; minute < 21 * 60; minute += 20) {
+    const now = monday + minute * 60000
+    const was = new Map(told(villagers(now)))
+    for (const [key, s] of told(villagers(now + 2000))) {
+      const w = was.get(key)
+      if (w) street(s.x, s.z)[0] > street(w.x, w.z)[0] ? south++ : north++
+    }
+  }
+  assert.ok(Math.min(south, north) > 0.3 * (south + north), `${south} to the south, ${north} to the north`)
 })
 
 test('the walks of the Village go round its tables and its trees, past the shops on both sides', () => {
