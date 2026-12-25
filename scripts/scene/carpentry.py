@@ -16,7 +16,8 @@ where it best parts the returns of its two sides. The lines cut the plan into fi
 open air, at the least price: a price for each return a plane misses, for each meter of edge (little for a true fold, more for a
 step, most for an edge askew to the house) and for each face. This is done with few lines first, then with more and with
 many, and the plainest that agrees with the returns as well as the old shape wins. Where only some come near it, the one of the
-least price wins, and where none does the old shape stays.
+least price wins, and where none does the old shape stays. So it does where a new one would leave a hole that the returns fill.
+What slits are left between two faces go to the one they lie along.
 
 A roof that hands have drawn or that is modeled by itself is left alone. A row that was remade says `edges` `plain`, one that was
 looked at and left says `edges` `read`, and neither is looked at again: roofs.py writes them anew without the word. A remade
@@ -301,7 +302,7 @@ def meets(planes, spots):
 class Fields:
     """The plan cut into fields by some lines: what each field costs on each plane, and each side between two fields."""
 
-    def __init__(self, found, planes, reach, u, v, y, sure, cells, density, ax, ease=1.0):
+    def __init__(self, found, planes, reach, u, v, y, sure, cells, density, ax, ease=1.0, held=None):
         self.polys, sides = R.mesh(found, 5.0, 10.0)
         self.ease = ease  # by how much the prices are lowered, for a roof that is not so plain
         self.density, K, n = density, len(planes) + 1, len(self.polys)
@@ -332,7 +333,8 @@ class Fields:
         at = shapely.points(mid)
         for c, spot in enumerate(reach):
             cost[~shapely.within(at, spot), c + 1] += 1e4
-        # blank fields between others go with what lies round them
+        if held is not None and not held.is_empty:
+            cost[shapely.contains(held, at), 1:] += 1e4
         self.cost = cost / density
         self.size = np.array([p.area for p in self.polys])
         ends = np.array(list(sides))
@@ -354,6 +356,8 @@ class Fields:
             else:
                 edge |= on
         self.dear[fold & ~edge & ~along] = 3.6
+        if held is not None and not held.is_empty:
+            self.dear[shapely.distance(held.boundary, shapely.points(mids)) < 0.02] = 0
         self.ends, self.lean = ends, lean
         P = np.array(planes)
         self.apart = np.ones((K, K), bool)
@@ -620,6 +624,19 @@ def judged(faces, s):
             'lap': sum(p.area for p in shapes) - whole.area}
 
 
+def torn(old, new, beside=(), s=None):
+    """The worst hole or notch a new shape leaves where the old one had roof and the returns have it too: the share of its rim
+    with roof beside it, which is 1 for a hole and about half for a corner that is gone, and more the larger it is."""
+    worst = 0
+    before, after, all_ = (unary_union([solid(f)[0] for f in faces]) for faces in (old, new, [*new, *beside]))
+    for p in C_parts(before.difference(after.buffer(0.01)).buffer(-0.35, join_style='mitre').buffer(0.35, join_style='mitre')):
+        # a pale metal roof can give few returns, and then the ground gives none there
+        if p.area > 1.2 and (s is None or shapely.contains_xy(p, s.kept[0] + s.grid.x0, s.kept[1] + s.grid.z0).sum() > 8 * p.area or
+                             shapely.contains_xy(p, s.open[:, 0] + s.grid.x0, s.open[:, 1] + s.grid.z0).sum() * CELL**2 < 0.15 * p.area):
+            worst = max(worst, p.boundary.intersection(all_.buffer(0.2)).length / p.length + min(p.area, 10) / 25)
+    return worst
+
+
 def faults(faces):
     """What a carpenter would not have built: planes under 3 square meters, corners beyond four to a plane, spikes, and slits."""
     own = [f for f in faces if f.get('kind') not in ('parapet', 'screen')]
@@ -635,11 +652,40 @@ def faults(faces):
         turn = np.degrees(np.arctan2(a[:, 0] * b[:, 1] - a[:, 1] * b[:, 0], (a * b).sum(axis=1)))
         more += max(0, int((np.abs(turn) > 4).sum()) - 4)
         spikes += int(((np.abs(turn) > 155) & (n > 0)).sum())
-    every = [solid(f)[0] for f in faces if f.get('kind') != 'screen']
-    whole = unary_union(every).buffer(0.001)
-    shut = whole.buffer(0.15, join_style='mitre').buffer(-0.15, join_style='mitre').difference(whole.buffer(0.02))
-    slit = sum(p.area > 0.04 and p.length > 1.2 for p in C_parts(shut))
+    slit = len(slits([solid(f)[0] for f in faces if f.get('kind') != 'screen']))
     return {'planes': len(shapes), 'tiny': tiny, 'more': more, 'spikes': spikes, 'slit': slit}
+
+
+def slits(shapes):
+    """The gaps up to a foot wide between some shapes."""
+    whole = unary_union(shapes).buffer(0.001)
+    shut = whole.buffer(0.15, join_style='mitre').buffer(-0.15, join_style='mitre').difference(whole.buffer(0.02))
+    return [p for p in C_parts(shut) if p.area > 0.04 and p.length > 1.2]
+
+
+def closed(faces, fixed):
+    """The faces of a roof, each slit between them given to the one it lies along most. Those in `fixed` keep their shape."""
+    some = [k for k, f in enumerate(faces) if f.get('kind') != 'screen']
+    shapes = {k: solid(faces[k])[0] for k in some}
+    for p in slits(list(shapes.values())):
+        k = max((k for k in some if k not in fixed), key=lambda k: p.boundary.intersection(shapes[k].buffer(0.05)).length, default=None)
+        if k is None or p.boundary.intersection(shapes[k].buffer(0.05)).length < 0.3 * p.length:
+            continue
+        rest = unary_union([q for j, q in shapes.items() if j != k])
+        new = max(C_parts(unary_union([shapes[k], p.buffer(0.03, join_style='mitre')]).difference(rest)), key=lambda q: q.area).simplify(0.015)
+        if not new.is_valid or len(new.interiors) != len(shapes[k].interiors) or new.area < shapes[k].area:
+            continue
+        _, q, h = solid(faces[k])
+        tilt_ = plane_of(q, h)
+        rings = []
+        for r in (new.exterior, *new.interiors):
+            c = np.asarray(r.coords)[:-1]
+            if shapely.is_ccw(r) == (r is new.exterior or r.equals(new.exterior)):
+                c = c[::-1]
+            rings.append({'ring': C.lonlat(c), 'h': [round(float(off(tilt_, *a)), 2) for a in c]})
+        shapes[k] = new
+        faces[k] = {**faces[k], **rings[0], **({'holes': rings[1:]} if len(rings) > 1 else {}), 'area': round(new.area * math.sqrt(1 + math.hypot(*tilt_[:2]) ** 2), 1)}
+    return faces
 
 
 def seen(group, others, rows, hold):
@@ -658,7 +704,8 @@ def seen(group, others, rows, hold):
     mine = grid.inside(whole)
     near = shapely.contains_xy(whole.buffer(0.9), cu.ravel(), cv.ravel()).reshape(cu.shape)
     held = [shape for _, shape, _, kind, h in old if h or kind == 'screen']
-    shut = grid.inside(unary_union(held).buffer(0.1)) if held else np.zeros_like(mine)
+    s.held = unary_union(held)
+    shut = grid.inside(s.held) if held else np.zeros_like(mine)
     high = (s.c == 6) & (s.y > R.LOW)
     # what trees let through to a face already found
     for _, shape, p, kind, h in old:
@@ -708,6 +755,13 @@ def seen(group, others, rows, hold):
             r = q - m
             s.boxed |= (np.abs(r @ [math.sin(t), -math.cos(t)]) < w['long'] / 2 + 0.15) & (np.abs(r @ [math.cos(t), math.sin(t)]) < w['wide'] / 2 + 0.15)
     return s
+
+
+def beside(f, r):
+    """Whether a line runs along a short one, a foot away at most."""
+    turn = abs((f.angle - r.angle + 90) % 180 - 90)
+    t = (r.m - f.m) @ f.d
+    return turn < 12 and f.away(np.array([r.m]))[0] < 0.3 and f.lo - 0.3 < t < f.hi + 0.3 and r.hi - r.lo > 0.5 * (f.hi - f.lo)
 
 
 def leaves(s):
@@ -832,6 +886,15 @@ def plans(s, group):
         d = np.array([math.cos(math.radians(way)), math.sin(math.radians(way))])
         edges.append(Line(m, d, -n / 2, n / 2, 'edge', min(n, 3) * 0.3))
     folds = meets(planes, [f.shape for f in found])
+    # The side of a plane that keeps its place is a side of what lies beside it, so that no slit opens between the two.
+    rims = []
+    for shape in C_parts(s.held):
+        for ring in (shape.exterior, *shape.interiors):
+            q = np.asarray(ring.coords)
+            for a, b in zip(q[:-1], q[1:]):
+                n = math.hypot(*(b - a))
+                if n > 0.1:
+                    rims.append(Line((a + b) / 2, (b - a) / n, -n / 2, n / 2, 'rim', 9.0))
     wall = R.party(s.who, s.roof, ax)
     cu, cv = grid.centres()
 
@@ -842,11 +905,11 @@ def plans(s, group):
     cells = [(at(s.clear), 1.0, True), (at(s.shut), 3.0, True), (at((s.who == 0) & ~s.clear), 1.5, True), (at(past & ~leafy), 0.35, True), (at(past & leafy), 0.15, True), (at(under), 0.45, False)]
     sure = s.away[j, i] == 0
     def solved(gap, few, ease=1.0):
-        kept = [f for f in together(edges, gap) if f.weight >= few]
-        lines = kept + together(folds, 0.12) + wall
+        kept = [f for f in together(edges, gap) if f.weight >= few and not any(beside(f, r) for r in rims)]
+        lines = kept + together(folds, 0.12) + wall + rims
         if not 3 <= len(lines) <= 260:
             return None
-        field = Fields(lines, planes, spots, u, v, y, sure, cells, density, ax, ease)
+        field = Fields(lines, planes, spots, u, v, y, sure, cells, density, ax, ease, s.held)
         if not field.polys or len(field.polys) > 9000:
             return None
         now = field.settle(field.solve())
@@ -882,26 +945,30 @@ def remade(job):
     ids = [b['id'] for b in group]
     try:
         s = seen(group, others, rows, hold)
-        was = judged([f for i in ids for k, f in enumerate(rows[i]['faces']) if (i, k) not in hold and f.get('kind') != 'screen'], s)
+        old = [f for i in ids for k, f in enumerate(rows[i]['faces']) if (i, k) not in hold and f.get('kind') != 'screen']
+        was = judged(old, s)
         before = {i: faults(rows[i]['faces']) for i in ids}
         found = []
         for price, last in plans(s, group):
-            if last and found:
+            if last and any(not notched for notched, *_ in found):
                 break
             made = drawn(group, s, rows, hold)
             if made is None:
                 continue
-            is_ = judged([f for i in ids for k, f in enumerate(made[i]['faces']) if f.get('kind') != 'screen' and f not in kept_of(rows[i], i, hold)], s)
+            now = [f for i in ids for k, f in enumerate(made[i]['faces']) if f.get('kind') != 'screen' and f not in kept_of(rows[i], i, hold)]
+            is_ = judged(now, s)
             after = {i: faults(made[i]['faces']) for i in ids}
             gained = sum(b[i]['more'] * k + 3 * (b[i]['tiny'] + b[i]['spikes']) * k for b, k in ((before, 1), (after, -1)) for i in ids)
             slack = WORSE + (0.015 if gained >= 8 else 0)
-            if is_['cover'] >= was['cover'] - slack and is_['rms'] <= was['rms'] + slack and is_['bare'] <= was['bare'] + 2 + 0.01 * was['n'] * CELL**2 and is_['lap'] <= was['lap'] + 0.15:
-                if is_['cover'] >= was['cover'] - WORSE / 3 and is_['rms'] <= was['rms'] + WORSE / 2:
+            if is_['cover'] >= was['cover'] - slack and is_['rms'] <= was['rms'] + slack and is_['bare'] <= was['bare'] + 2 + 0.01 * was['n'] * CELL**2 and is_['lap'] <= was['lap'] + 0.15 and (hole := torn(old, now, [rows[i]['faces'][k] for i, k in hold if i in ids], s)) < 0.8:
+                # one with a notch in it stands only where every other one failed
+                if hole <= 0.6 and is_['cover'] >= was['cover'] - WORSE / 3 and is_['rms'] <= was['rms'] + WORSE / 2:
                     return ids, made, was, is_
-                found.append((price, len(found), made, is_))
+                found.append((hole > 0.6, price, len(found), made, is_))
             was['tried'] = is_, made
         if found:
-            return ids, *min(found)[2:3], was, min(found)[3]
+            best = min(found)
+            return ids, best[3], was, best[4]
         return ids, None, was, None
     except Exception as error:  # one odd roof must not stop the island
         return ids, None, {'error': f'{error!r} ' + traceback.format_exc(limit=-3)}, None
@@ -930,6 +997,7 @@ def drawn(group, s, rows, hold):
             if k > len(new['faces']):
                 return None
             new['faces'].insert(k, old['faces'][k])
+        new['faces'] = closed(new['faces'], {k for (n, k) in hold if n == i})
         new['faces'] += [f for k, f in enumerate(old['faces']) if f.get('kind') == 'screen' and (i, k) not in hold]
         if old.get('units'):
             new['units'] = old['units']

@@ -18,7 +18,7 @@ import { sceneBuildings, type RoofShape, type SceneBuilding } from '../src/conte
 
 type Place = [number, number]
 type Hand = { source: string | string[]; date: string; confidence: string; why: string; instead?: Place[]; faces?: { ring: Place[]; h: number[]; kind?: string; color?: string }[]; units?: { at: Place; base: number; top: number; kind: string }[]; tones?: { at: Place; color: string }[]; walls?: Place[][]; edge?: number }
-type Measured = { faces: { ring: Place[]; h: number[]; kind?: string }[]; units?: unknown[] }
+type Measured = { faces: { ring: Place[]; h: number[]; kind?: string }[]; units?: unknown[]; edges?: string }
 const read = <T>(name: string) => JSON.parse(readFileSync('data/scene/' + name, 'utf8')) as T
 const byHand = read<{ sources: Record<string, unknown>; counts: { buildings: number }; buildings: Record<string, Hand> }>('roofs-by-hand-2026.json')
 const measured = read<{ buildings: Record<string, Measured> }>('roofs-2026.json').buildings
@@ -65,6 +65,96 @@ test('the corrections reach the map, and the measured file is left as it was', (
     if (!r.walls) continue
     for (const p of standing(find(id))[0]) assert.ok(above(crownOf(find(id))!.faces, ...p) || nearest(crownOf(find(id))!.faces, ...p).far < 0.05, `${id}: a corner of a wall stands outside the roof`)
   }
+})
+
+test('the roofs the lidar gave have the shape a carpenter builds: few planes, no scraps, and eaves and steps along the house', () => {
+  // The planes as they were cut from the returns had 1,768 scraps under three square meters on 813 roofs, 1,147 spikes, and nearly
+  // two corners a plane more than its four. scripts/scene/carpentry.py remade them, and says of each roof which it is.
+  const said = Object.entries(measured).filter(([, r]) => r.faces?.length && r.edges)
+  const plain = said.filter(([, r]) => r.edges === 'plain')
+  assert.ok(said.every(([, r]) => r.edges === 'plain' || r.edges === 'read'))
+  assert.ok(plain.length > 1500 && plain.length > said.length * 0.9, `${plain.length} of ${said.length} roofs remade`)
+  const sum = { planes: 0, scraps: 0, spikes: 0, corners: 0, edge: 0, askew: 0 }
+  for (const [, r] of plain) {
+    const faces = r.faces.filter((f) => !f.kind).map((f) => f.ring.map((p) => local(p)))
+    // The way of the longest side of the roof, and the ways square to it and halfway between.
+    const sides = faces.flatMap((ring) => ring.map((p, i) => [p, ring[(i + 1) % ring.length]] as const))
+    const rim = sides.filter(([a, b]) => !sides.some(([c, d]) => Math.hypot(a[0] - d[0], a[1] - d[1]) < 0.03 && Math.hypot(b[0] - c[0], b[1] - c[1]) < 0.03))
+    const way = ([a, b]: readonly [Point, Point]) => (Math.atan2(b[1] - a[1], b[0] - a[0]) * 180) / Math.PI
+    const long = ([a, b]: readonly [Point, Point]) => Math.hypot(b[0] - a[0], b[1] - a[1])
+    const off = (x: number, y: number) => Math.abs((((x - y) % 45) + 67.5) % 45 - 22.5)
+    const main = rim.map((s) => ({ s, total: rim.reduce((n, q) => n + (off(way(q), way(s)) < 2 ? long(q) : 0), 0) })).sort((a, b) => b.total - a.total)[0]
+    for (const s of rim) (sum.edge += long(s)), (sum.askew += off(way(s), way(main.s)) > 4 ? long(s) : 0)
+    for (const ring of faces) {
+      sum.planes++
+      const area = Math.abs(ring.reduce((n, p, i) => n + p[0] * ring[(i + 1) % ring.length][1] - ring[(i + 1) % ring.length][0] * p[1], 0) / 2)
+      if (area < 3) sum.scraps++
+      let turns = 0
+      for (const [i, b] of ring.entries()) {
+        const [a, c] = [ring[(i + ring.length - 1) % ring.length], ring[(i + 1) % ring.length]]
+        const bend = Math.abs(((way([b, c]) - way([a, b]) + 540) % 360) - 180)
+        if (bend > 4) turns++
+        if (bend > 155) sum.spikes++
+      }
+      sum.corners += Math.max(0, turns - 4)
+    }
+  }
+  assert.ok(sum.scraps < sum.planes * 0.04, `${sum.scraps} scraps in ${sum.planes} planes`)
+  assert.ok(sum.spikes < sum.planes * 0.03, `${sum.spikes} spikes`)
+  assert.ok(sum.corners < sum.planes * 1.15, `${sum.corners} corners more than four to a plane`)
+  assert.ok(sum.askew < sum.edge * 0.08, `${sum.askew.toFixed(0)} of ${sum.edge.toFixed(0)} m of eave and step lie askew`)
+})
+
+test('a roof that was made plain is drawn as it was made, and not pressed into bands again', () => {
+  // A square return of a meter in an eave went flat when its edges were straightened a second time.
+  // A plane that turned out to be the screen over a pool (cages-2026.json) is another shape on the map, and its roof is passed over.
+  const screened = read<{ roofs: Record<string, unknown> }>('cages-2026.json').roofs
+  let count = 0
+  for (const b of islandBuildings) {
+    const r = measured[b.id]
+    if (r?.edges !== 'plain' || screened[b.id] || !b.shape || b.look?.group || r.faces.some((f) => f.kind || Math.max(...f.h) < 2) || b.shape.f.length !== r.faces.length) continue
+    count++
+    for (const [i, f] of r.faces.entries()) assert.equal(b.shape.f[i][0].length / 3, f.ring.length, b.id)
+  }
+  assert.ok(count > 1000, `${count} roofs compared`)
+})
+
+test('a step from one roof down to another has a line of shade at its foot, and plain massing has none', () => {
+  // A house and, on its south side, a lower roof of the same pitch and covering: from straight above nothing told them apart.
+  const stepped: RoofShape = { f: [...gable.f, [[0, 800, 200, 1000, 800, 200, 1000, 1100, 130, 0, 1100, 130]]] }
+  const { faces } = planes(stepped, corner)
+  const paint = { wall: '#ffffff', slope: '#a08060', deck: '#cccccc', trim: '#eeeeee' }
+  const outline = [[at(0.5, 10.5), at(9.5, 10.5), at(9.5, 0.5), at(0.5, 0.5)]]
+  const dark = (shade?: (color: string, by: number) => string) => {
+    const model: Model = []
+    raise(new Tools(model, 'test'), { faces }, outline, { ...paint, ...(shade ? { shade } : {}) }, 0, 0, 3)
+    return model.flatMap((p) => p.faces).filter(([color]) => color === '#101010') as Face[]
+  }
+  assert.equal(dark().length, 0)
+  const lines = dark(() => '#101010')
+  assert.equal(lines.length, 1, `${lines.length} lines`)
+  const up = world(0, 0, 0)[1]
+  const low = faces.find((f) => f.high < 2.1)!
+  for (const [x, y, z] of lines[0].slice(1).filter(Boolean) as [number, number, number][]) {
+    const lift = y - up - heightAt(low, ...(street(x, z) as Place))
+    assert.ok(lift > 0.01 && lift < 0.04, `the line lies ${lift.toFixed(3)} m over the lower roof`)
+  }
+})
+
+test('the roofs of a row lap over the line between two homes, and a house by itself ends at its eave', () => {
+  // Rounded each to its own centimeter, two roofs of a row left a hair between them, and the dark under them showed through as dashes.
+  const { faces } = planes(gable, corner)
+  const paint = { wall: '#ffffff', slope: '#a08060', deck: '#cccccc', trim: '#eeeeee' }
+  const outline = [[at(0.5, 7.5), at(9.5, 7.5), at(9.5, 0.5), at(0.5, 0.5)]]
+  const wide = (row: boolean) => {
+    const model: Model = []
+    raise(new Tools(model, 'test'), { faces }, outline, { ...paint, row }, 0, 0, 3)
+    const x = model.flatMap((p) => p.faces).filter(([color]) => color === '#a08060').flatMap(([, ...c]) => c.filter(Boolean) as unknown as [number, number, number][]).map(([a, , c]) => (street(a, c) as Place)[0])
+    return Math.max(...x) - Math.min(...x)
+  }
+  const eaves = Math.max(...faces.flatMap((f) => f.rings[0].map((p) => p[0]))) - Math.min(...faces.flatMap((f) => f.rings[0].map((p) => p[0])))
+  assert.ok(Math.abs(wide(false) - eaves) < 1e-6, `${wide(false)} by itself, ${eaves} from eave to eave`)
+  assert.ok(Math.abs(wide(true) - eaves - 0.1) < 0.02, `${wide(true)} in a row`)
 })
 
 test('an outline that lies to one side of its roof is drawn under it, and one that agrees is left alone', () => {
