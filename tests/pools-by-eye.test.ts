@@ -51,11 +51,10 @@ test('no two pools share their water, and a tub belongs to its pool', () => {
   assert.deepEqual(shared, [])
   const tubs = pools.filter((p) => p.tub)
   assert.ok(tubs.length >= 4, `${tubs.length} tubs`)
-  // A tub stands wholly in its pool. One round tub is let into the edge of its pool and swells out over the terrace: the photograph shows its rim whole.
+  // A tub stands wholly in its pool. One that swells out over the terrace is a basin of its own.
   for (const { ring, tub } of tubs) {
     const out = tub!.filter((p) => !holds(ring, p))
-    if (Math.hypot(tub![0][0] - 47, tub![0][1] + 577.5) < 1) assert.ok(out.length > 0 && out.length < tub!.length, 'the round tub lies across the edge')
-    else assert.deepEqual(out, [], `a tub that runs out of its pool at ${out[0]}`)
+    assert.deepEqual(out, [], `a tub that runs out of its pool at ${out[0]}`)
   }
 })
 
