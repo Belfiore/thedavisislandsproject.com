@@ -1957,3 +1957,19 @@ The owner asked for at least twice the walkers and three times the cyclists. Dro
 ## The south end's fences are where they were seen, not where one would expect them (2026-12-24)
 
 Two sources disagree there. Some fences of the dog runs stand in the aerial of 2022 and give no echo in the lidar of 2025. They are drawn, because a wire fence often gives none, and marked `interpreted`. The gate of the yacht club was open in the one and closed in the other; it is drawn open. No sign carries words that no source shows.
+
+## The bay has the colors of two winters (2026-12-25)
+
+The shallows had been read from one flight, and one winter day's sun glare and mud were drawn as sandbanks. Today's bay is now read from the County's photographs of two winters: a bank is drawn where both show it. Open water is blue-green, the dredged channels nearly black, the banks amber. The pale rim along the walls is gone, because no photograph shows one; a thin, broken line of foam is left where the water laps. Earlier years keep their water to the pixel.
+
+## Lamplight falls on the color of the ground (2026-12-25)
+
+The pool of light under a street lamp had been added on top of the picture, the same everywhere. Dark grass turned yellow and pale concrete hardly changed, so that the light seemed to be cut off where a lawn met a walk. The pool now brightens what lies in it by a share of its own color. It is laid down twice, because on a screen of eight bits a color can be no more than doubled at a time. The lamps, their number and their reach are as before.
+
+## A white fence of a meter is what its shadow says (2026-12-25)
+
+The lidar gives a low white fence its line and height, not its make, and all of them had been drawn as closed vinyl panels. The 35 below 1.35 m were looked at one by one on the aerial. Three rails with grass between them show in the shadow of two, pickets in that of one, and one is a wall with piers. Six more show their posts as dots on a hair-thin line, which a closed panel does not: they are drawn as pickets and marked `estimated`. The other 25 stay as they were, because their shadow falls in shade or under a tree.
+
+## What is only seen close to is made when it is first seen close to (2026-12-25)
+
+The map had modelled everything before its first picture: the detailed form of every kind of tree, the ornament of the blocks beside the shops' street, the swimmer of 1926. A visitor sees the island from far off first. These are now made the first time a view comes near enough to show them. Shrubs planted by rule are no longer worked out where the surveyed ones replace them all. The storm replay counts what it holds on the graphics card and still makes everything at the start.
