@@ -75,6 +75,10 @@ test('an outline that lies to one side of its roof is drawn under it, and one th
   assert.ok(Math.abs(east - 140) <= 25 && Math.abs(south + 60) <= 25, `moved by ${east}, ${south}`)
   // Farther than a house of that height can lean in a photograph it is the outline of something else.
   assert.equal(leaning([house], moved(-900, 0), 600), undefined)
+  // The City drew some three or four meters off, farther than a house leans in a photograph. One is moved so far only where it then fits far better.
+  const far = leaning([house], moved(-300, 150), 600) as Place
+  assert.ok(far && Math.hypot(far[0] - 300, far[1] + 150) < 45, String(far))
+  assert.equal(leaning([house], moved(-900, 0), 1000), undefined)
 })
 
 test('the walls of the island stand under their roofs, up to them and never through them', () => {

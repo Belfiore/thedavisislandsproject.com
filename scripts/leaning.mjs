@@ -31,16 +31,26 @@ const shared = (roof, plan, by) => {
 }
 /** The least a shift must better the fit by, and the least shift worth making. */
 const [better, least] = [0.02, 20]
+/** Past the way a building can lean, up to twice as far: by how much more the two must have in common, and how much in all. */
+const [surely, wholly] = [0.12, 0.7]
 
 /**
  * `faces` are the outer rings of the roof and `outline` the building's own, as [[x, z], ...], and `high` the height of
- * the roof. Nothing where they already agree, or where one would have to move farther than a building of that height
- * can lean in a photograph: then the outline is of something else.
+ * the roof. Nothing where they already agree. One that would have to move farther than a building of that height can
+ * lean in a photograph is moved only if it then fits its roof far better, for the City drew some three or four meters off;
+ * otherwise the outline is of something else.
  */
 export function leaning(faces, outline, high) {
+  const most = 120 + high * 0.15
+  const [near, wide] = [most, most * 2].map((within) => laid(faces, outline, within))
+  const usual = near.fit - near.from >= better && near.fit > 0.6 && near.far >= least && near.far <= most
+  if (wide.far > most && wide.fit >= wholly && wide.fit - (usual ? near.fit : near.from) >= surely) return wide.best
+  return usual ? near.best : undefined
+}
+/** Where within so many centimetres of its place an outline fits the roof best, how well it does there and how well where it was drawn. */
+function laid(faces, outline, most) {
   const all = [...faces.flat(), ...outline]
-  const most = 120 + high * 0.15,
-    reach = most + 100
+  const reach = most + 100
   const [west, north] = [0, 1].map((k) => Math.min(...all.map((p) => p[k])) - reach)
   const [east, south] = [0, 1].map((k) => Math.max(...all.map((p) => p[k])) + reach)
   let best = [0, 0]
@@ -64,6 +74,5 @@ export function leaning(faces, outline, high) {
         if (as > fit) (fit = as), (best = [di * step, dj * step])
       }
   }
-  const far = Math.hypot(...best)
-  return fit - from >= better && fit > 0.6 && far >= least && far <= most ? best : undefined
+  return { best, fit, from, far: Math.hypot(...best) }
 }
