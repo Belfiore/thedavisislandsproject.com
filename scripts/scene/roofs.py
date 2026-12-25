@@ -720,9 +720,9 @@ def lengthen(found, slack=3.0, most=8.0):
     return out
 
 
-def mesh(found):
+def mesh(found, slack=3.0, most=8.0):
     """Cut the plan along every line. Returns the pieces, and which touch along what length."""
-    segs = [LineString(e) for e in lengthen(found)]
+    segs = [LineString(e) for e in lengthen(found, slack, most)]
     net = shapely.unary_union(segs, grid_size=0.002)
     polys = [p for p in polygonize(net) if p.area > 1e-5]
     sides = {}

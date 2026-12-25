@@ -256,13 +256,15 @@ function shapeOf(id, ring) {
   if (!all) return
   const { roof, place, flat, drawn } = all
   const f = row?.f ?? all.f
-  // An edge that is straight on the house is drawn straight. Terraced homes keep theirs, where they meet.
+  // An edge that is straight on the house is drawn straight. Terraced homes keep theirs, where they meet, and a roof that
+  // carpentry.py made plain has its edges already: pressed into a band again, a real return in its eave went flat.
   const kept = byHand?.buildings?.[id]?.group ?? looks?.buildings?.[id]?.group
   // So do the planes drawn by hand and, where they stand in the place of measured ones, those that meet them. A roof
   // that was corrected keeps every plane the correction was made against, so it is left as measured where one would go.
   const added = hand?.faces ? drawn.filter((face) => hand.faces.includes(face)).length : 0
   const own = f.slice(f.length - added)
-  const tidy = kept || hand?.instead ? [] : leveled(filed(straightened(f.slice(0, f.length - added), ring.map((p) => place(lonLat(p, id))))))
+  const seen = f.slice(0, f.length - added)
+  const tidy = kept || hand?.instead ? [] : leveled(roof.edges === 'plain' ? seen : filed(straightened(seen, ring.map((p) => place(lonLat(p, id))))))
   const straight = tidy.length && (!hand?.faces || tidy.length + added === f.length) ? [...tidy, ...own] : f
   const extras = besides.get(id)
   const u = [...(extras?.units ?? roof.units ?? []), ...(extras?.more ?? [])].map((one) => {
