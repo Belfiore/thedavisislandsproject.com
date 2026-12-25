@@ -1,7 +1,9 @@
 """Hard ground that no file has: the alleys behind the lots, the yards and lots the reading of a parcel broke off at its line.
 
   python scripts/scene/lanes.py find      what lies bare and paved and is in no record, square by square, as candidates
-  python scripts/scene/lanes.py           those that were looked at and are paving, into data/scene/grounds-2026.json
+  python scripts/scene/lanes.py alleys    each alley along its mapped middle, as wide as it is paved, into data/scene/grounds-2026.json
+  python scripts/scene/lanes.py add       the rest that were looked at and are paving, into the same file, after the alleys
+  python scripts/scene/lanes.py           alleys and then add
 
 grounds.py read the island parcel by parcel and streets.py read the public streets. A lane that runs between two rows of
 lots belonged to neither once it was found to be no street, and grass was drawn on it. This goes the other way round: it
@@ -245,4 +247,6 @@ def add():
 
 
 if __name__ == '__main__':
-    {'find': find, 'alleys': alleys, 'add': add}[sys.argv[1]]()
+    steps = {'find': [find], 'alleys': [alleys], 'add': [add], '': [alleys, add]}
+    for step in steps[''.join(sys.argv[1:2])]:
+        step()

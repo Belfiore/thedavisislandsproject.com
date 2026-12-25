@@ -25,6 +25,7 @@ const measured = read(source).docks
 // What one hand drew another may have drawn again since, so either list can lose a row.
 const drawn = [...measured, ...(hand?.docks ?? [])]
 for (const [id, row] of gone) assert.ok(row.why && drawn.some((d) => d.id === id), `${id} is on no list of docks, or nothing says why it goes`)
+for (const [id, row] of gone) assert.ok(row.source && levels.has(row.confidence) && /^\d{4}(-\d{2}){0,2}$/.test(row.date), `${id}: goes without a source, a date or a confidence`)
 // A dock drawn again by hand under the name of the reading it replaces went with it: both were on the list of what is set aside.
 for (const row of hand?.docks ?? []) assert.ok(!measured.some((d) => d.id === row.id), `${row.id}: a dock drawn by hand has the name of a surveyed one, and needs its own`)
 const rows = drawn.filter((row) => !gone.has(row.id))

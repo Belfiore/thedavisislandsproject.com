@@ -1129,10 +1129,10 @@
       {"id": "dek-gr--3910-12352", "kind": "deck", "ring": [[-82.4620119, 27.9108746], [-82.4619316, 27.9108403], [-82.4619296, 27.9108322], [-82.4620139, 27.9108664]], "high": 1.5, "color": "#c2b9a6", "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"}
     ],
     "docksMisread": [
-      {"id": "dek--133--904", "why": "Drawn again as the photograph has it: a gray deck round the lift."},
-      {"id": "dek-h--134--904", "why": "Drawn again as the photograph has it: a gray deck round the lift."},
-      {"id": "dek--432--100", "why": "Drawn again by the photograph: a walk of boards along the wall with two wider places."},
-      {"id": "dek--435--95", "why": "Drawn again by the photograph as a strip beside the walk."}
+      {"id": "dek--133--904", "why": "Drawn again as the photograph has it: a gray deck round the lift.", "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"},
+      {"id": "dek-h--134--904", "why": "Drawn again as the photograph has it: a gray deck round the lift.", "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"},
+      {"id": "dek--432--100", "why": "Drawn again by the photograph: a walk of boards along the wall with two wider places.", "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"},
+      {"id": "dek--435--95", "why": "Drawn again by the photograph as a strip beside the walk.", "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"}
     ],
     "pillars": [
       {"id": "pil-gr-1521--8880", "at": [-82.4564548, 27.9300131], "height": 1.1, "width": 3.1, "turn": 0, "color": "#eae7de", "source": "usgs-lidar-2025", "date": "2025-01", "confidence": "measured"},

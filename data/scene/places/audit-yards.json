@@ -53,8 +53,8 @@
       {"id": "bar--4186--1236", "why": "Not a hedge: a planter with low white walls", "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"}
     ],
     "docksMisread": [
-      {"id": "dek-210-552", "why": "Two pieces of one deck: the lidar of January 2025 has it whole from end to end."},
-      {"id": "dek-211-558", "why": "Two pieces of one deck: the lidar of January 2025 has it whole from end to end."}
+      {"id": "dek-210-552", "why": "Two pieces of one deck: the lidar of January 2025 has it whole from end to end.", "source": "usgs-lidar-2025", "date": "2025-01", "confidence": "interpreted"},
+      {"id": "dek-211-558", "why": "Two pieces of one deck: the lidar of January 2025 has it whole from end to end.", "source": "usgs-lidar-2025", "date": "2025-01", "confidence": "interpreted"}
     ],
     "cleared": [
       {"id": "cle-la-756--15507", "of": ["stalls", "bays", "cars"], "ring": [[-82.4572767, 27.9359959], [-82.457232, 27.9360347], [-82.4571852, 27.9359923], [-82.457236, 27.9359499]], "why": "a walled enclosure with hedges round it, where the script had seen a car and the lines of parking bays", "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"}
