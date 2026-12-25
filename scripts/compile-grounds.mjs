@@ -899,7 +899,9 @@ const bays = both('bays', 'at').flatMap(([row, fine]) => (vouched(row, 'bay'), (
 
 // The beds along the fronts of the houses: dressing too, laid only where nothing else is known to be. The two places
 // finished by hand have theirs as they were traced.
-const planting = planted({ houses: built.filter((b) => !b.group && !traced(b.ring)), paved: [...paving.map((p) => p.r), ...roads.map((r) => r.r)], others: houses, trees: trees26, kept: [...pools, ...beds].map((p) => p.r) })
+// Where the lidar found nothing growing along a wall (scripts/scene/fronts.py), none is laid.
+const bareFronts = JSON.parse(readFileSync('data/scene/bare-fronts-2026.json', 'utf8')).bare.map((row) => (vouched(row, 'bare front'), ring(row.ring)))
+const planting = planted({ houses: built.filter((b) => !b.group && !traced(b.ring)), paved: [...paving.map((p) => p.r), ...roads.map((r) => r.r)], others: houses, trees: trees26, kept: [...[...pools, ...beds].map((p) => p.r), ...bareFronts] })
 
 // A house at the edge of a traced place keeps its default beds only outside it.
 planting.strips = planting.strips.filter((s) => !traced(s))
