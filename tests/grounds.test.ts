@@ -1071,3 +1071,36 @@ test('a house with a garage door has paving that runs from its walls to a street
   for (const id of ['city-328251', 'city-440709', 'city-742445', 'city-86909']) assert.ok(houses.find((h) => h.id === id)?.look?.drive, `${id}: no drive meets it`)
   assert.ok(houses.filter((h) => h.look?.garage?.attached && h.look.drive).length > 1000)
 })
+
+test('the drives, walks and terraces that a script read have the edges of a slab, not of the cells they were read in', () => {
+  type Slab = Row & { id: string; ring: [number, number][]; use: string; edges?: 'plain' | 'read'; with?: string[] }
+  const rows = file('grounds').paving as Slab[]
+  // What a place finished by hand names is that place's, and a piece with joints of its own was looked at one by one.
+  const hands = JSON.stringify([file('grounds-by-hand'), laidOver('grounds')])
+  const slabs = rows.filter((row) => row.id.startsWith('pav-') && ['driveway', 'walk', 'patio', 'pool-deck'].includes(row.use) && !hands.includes(`"${row.id}"`))
+  assert.ok(slabs.length > 3000)
+  // How often an outline turns to and fro beyond the once round that every plain slab turns, in right angles: a tooth adds two or more.
+  const turns = (ring: [number, number][]) => {
+    const p = flat(ring)
+    const n = p.length
+    let sum = 0
+    for (let i = 0; i < n; i += 2) {
+      const [ax, az, bx, bz] = [p[i] - p[(i + n - 2) % n], p[i + 1] - p[(i + n - 1) % n], p[(i + 2) % n] - p[i], p[(i + 3) % n] - p[i + 1]]
+      sum += Math.abs(Math.atan2(ax * bz - az * bx, ax * bx + az * bz))
+    }
+    return (sum - 2 * Math.PI) / (Math.PI / 2)
+  }
+  // Before scripts/scene/plain.py they turned 6.7 right angles more than a slab does, and every fifth of them more than ten.
+  const over = slabs.map((row) => turns(row.ring))
+  const mean = over.reduce((n, v) => n + v, 0) / over.length
+  assert.ok(mean < 4, `${mean.toFixed(2)} right angles too many on a piece`)
+  assert.ok(over.filter((v) => v > 10).length < slabs.length * 0.1, `${over.filter((v) => v > 10).length} of ${slabs.length} are torn`)
+  // Every one was looked at, most were remade, and each still says where it was read. What went into another is no longer there itself.
+  const seen = slabs.filter((row) => !byHand.areas.some((a) => holds(flat(a.ring), ...middleOf(flat(row.ring)))))
+  assert.ok(seen.filter((row) => row.edges).length > seen.length * 0.97, 'run scripts/scene/plain.py')
+  assert.ok(slabs.filter((row) => row.edges === 'plain').length > slabs.length * 0.6)
+  for (const row of slabs) assert.ok(row.source && row.confidence && (row.date || row.source === 'default'), row.id)
+  const names = new Set(rows.map((row) => row.id))
+  assert.equal(names.size, rows.length)
+  for (const row of rows) for (const name of row.with ?? []) assert.ok(!names.has(name), `${name} lies in ${row.id} and beside it`)
+})
