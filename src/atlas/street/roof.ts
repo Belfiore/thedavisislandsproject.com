@@ -968,7 +968,7 @@ export function raise(t: Tools, { faces }: { faces: Plane[] }, outlines: XY[][],
     if (paint.shade && rise > 0) {
       const wide = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1
       const [ox, oy] = [(b[1] - a[1]) / wide, (a[0] - b[0]) / wide]
-      const g = wide > 1 && above(faces, (a[0] + b[0]) / 2 + ox * 0.1, (a[1] + b[1]) / 2 + oy * 0.1, face)
+      const g = wide > 1.4 && above(faces, (a[0] + b[0]) / 2 + ox * 0.1, (a[1] + b[1]) / 2 + oy * 0.1, face)
       if (g) {
         const reach = Math.min(footWide, 0.12 + rise * 0.12)
         const on = (p: P, off: number): P => [p[0] + ox * off, p[1] + oy * off, floor + Math.min(p[2], heightAt(g, p[0] + ox * off, p[1] + oy * off) + 0.02)]

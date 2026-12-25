@@ -232,6 +232,8 @@ test('people in the Village keep to its pavements, and come at lunch and in the 
   for (const [key, s] of told(villagers(sim + 4000))) {
     const was = before.get(key)
     if (!was) continue
+    // Who comes to the curb of Biscayne Avenue in those seconds, or sets out from it, has stood for a car: seen to above.
+    if (s.speed === 0 || was.speed === 0) continue
     const far = Math.hypot(s.x - was.x, s.z - was.z)
     // The paces of `rates` and of those who go slower, with a child or a stroller: the same as above.
     assert.ok(far > 2.8 && far < 7, `moved ${far} m in four seconds`)

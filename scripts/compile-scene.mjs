@@ -269,12 +269,12 @@ function shapeOf(id, ring) {
   const straight = tidy.length && (!hand?.faces || tidy.length + added === f.length) ? [...tidy, ...own] : f
   const extras = besides.get(id)
   const traced = new Set([hand?.units, hand?.more, extras?.units, extras?.more].flat())
-  const [seen, u] = [[], []]
+  const [stood, u] = [[], []]
   for (const one of [...(extras?.units ?? roof.units ?? []), ...(extras?.more ?? [])]) {
     assert.ok(kinds.includes(one.kind), `${id}: unknown thing on the roof ${one.kind}`)
-    ;(traced.has(one) ? u : seen).push([...place(lonLat(one.at, id)), cm(one.long), cm(one.wide), Math.round(one.turn), cm(one.base), cm(one.top), kinds.indexOf(one.kind)])
+    ;(traced.has(one) ? u : stood).push([...place(lonLat(one.at, id)), cm(one.long), cm(one.wide), Math.round(one.turn), cm(one.base), cm(one.top), kinds.indexOf(one.kind)])
   }
-  u.unshift(...standing(seen, straight.map(([r]) => r), looked.get(id)?.use))
+  u.unshift(...standing(stood, straight.map(([r]) => r), looked.get(id)?.use))
   for (const panel of solarOf(id, ring, roof)) u.push(panel)
   // Where the walls stand, if the outline lies to one side of the roof. Homes in a row keep theirs, where they meet.
   const lean = kept || hand?.walls ? undefined : leaning(straight.map(([r]) => Array.from({ length: r.length / 3 }, (_, i) => [r[i * 3], r[i * 3 + 1]])), ring.slice(0, -1).map((p) => place(lonLat(p, id))), cm(Math.max(...roof.faces.flatMap((face) => face.h))))

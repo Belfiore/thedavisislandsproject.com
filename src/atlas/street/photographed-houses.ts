@@ -594,6 +594,9 @@ function inShade(parts: Part[], kin: Map<string, readonly number[]>) {
     })
 }
 
+/** The kinds of `unitKinds` that are chimneys, of stucco and of brick. */
+const chimneys = new Set([1, 9])
+
 // ---- One house.
 /** A house being drawn: its paints, a place for each of its parts, and the way from its frame into the scene. */
 class House {
@@ -639,7 +642,7 @@ class House {
     this.parts.push(t.part)
     return t
   }
-  /** The machines the lidar found on the roof, each at its size, standing on the deck as it is drawn here. */
+  /** The machines the lidar found on the roof, each at its size, standing on the deck as it is drawn here. Its chimneys are not among them: each house has its own drawn by hand. */
   machines(deckAt: (at: XY) => number | undefined) {
     const t = this.part('machines', measured('The machines on the roof, by the lidar.')),
       [x0, z0] = local(this.b.ring[0] as [number, number])
@@ -648,7 +651,7 @@ class House {
         at = (u: number, v: number) => this.into(x0 + (x + ux * u - uz * v) / 100, z0 + (z + uz * u + ux * v) / 100),
         [p, q] = [l / 2, w / 2],
         deck = deckAt(this.into(x0 + x / 100, z0 + z / 100))
-      if (deck === undefined) continue
+      if (deck === undefined || chimneys.has(kind)) continue
       const ring = [at(-p, -q), at(p, -q), at(p, q), at(-p, q)],
         twice = ring.reduce((n, [a, b], i) => n + a * ring[(i + 1) % 4][1] - ring[(i + 1) % 4][0] * b, 0)
       unit(t, { ring: twice < 0 ? ring.reverse() : ring, base: 0, top: (top - base) / 100, kind: unitKinds[kind] ?? 'other' }, deck, this.wall, [])

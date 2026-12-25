@@ -1067,7 +1067,8 @@ def hands():
         d = json.loads(f.read_text())
         d = d if f.name.startswith('roofs') else d.get('roofs') or {}
         drawn_ |= set(d.get('buildings') or {})
-        drawn_ |= {r['id'] for name in ('also', 'added', 'gone') for r in d.get(name) or []}
+        # what stands on a roof (`more`) leaves its planes as they are
+        drawn_ |= {r['id'] for name in ('also', 'added', 'gone') for r in d.get(name) or [] if name != 'also' or set(r) - {'id', 'source', 'date', 'confidence', 'why', 'more'}}
     alone = set()
     for f in (HOME / 'src/atlas').rglob('*.ts'):
         alone |= set(re.findall(r"\b(?:city|osm|isl|vil)-\d+\b", f.read_text()))
