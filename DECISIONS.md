@@ -1964,7 +1964,7 @@ The shallows had been read from one flight, and one winter day's sun glare and m
 
 ## Lamplight falls on the color of the ground (2026-12-25)
 
-The pool of light under a street lamp had been added on top of the picture, the same everywhere. Dark grass turned yellow and pale concrete hardly changed, so that the light seemed to be cut off where a lawn met a walk. The pool now brightens what lies in it by a share of its own color. It is laid down twice, because on a screen of eight bits a color can be no more than doubled at a time. The lamps, their number and their reach are as before.
+The pool of light under a street lamp had been added on top of the picture, the same everywhere. Dark grass turned yellow and pale concrete hardly changed, so that the light seemed to be cut off where a lawn met a walk. The pool now brightens what lies in it by a share of its own color. It is laid down twice, because on a screen of eight bits a color can be no more than doubled at a time. Lamps that hang close together share the light of one, so that no ground under a row of lanterns burns out. The lamps, their number and their reach are as before.
 
 ## A white fence of a meter is what its shadow says (2026-12-25)
 
