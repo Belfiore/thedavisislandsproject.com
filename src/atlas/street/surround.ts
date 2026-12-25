@@ -16,7 +16,7 @@ import { surveyed } from '../../content/streetscape'
 import { garages, hangars, mainComplex, wings as mappedWings } from '../../content/landmarks'
 import { local, type Building } from '../geo'
 import { atPool } from '../pool'
-import { Tools, type Face, type Model, type Provenance } from './parts'
+import { Tools, type Face, type Finish, type Model, type Provenance } from './parts'
 import { asRead, eaveDepth, edges, overhangs, pitchedFrom, planes, profile, raise, type Pergola, type Plane, type Unit, above, heightAt } from './roof'
 import { pergola, stained, unit } from './rooftop'
 import { drawn } from './models'
@@ -618,7 +618,8 @@ function complex(t: Tools, b: SceneBuilding, far: boolean, slack: number, tones:
  * at the measured height, with no roof form.
  */
 export function mass(t: Tools, b: SceneBuilding, far = false, slack = 0.6, tones: Tones = plain): Massing {
-  const { wall, deck, slope, rim } = tones
+  const { wall, slope, rim } = tones
+  let { deck } = tones
   const ring = far ? loose(outline(b.ring), slack) : outline(b.ring)
   const holes = far ? [] : (b.holes ?? []).map((h) => outline(h).reverse())
   const { eave, top, value } = b.height
@@ -628,6 +629,8 @@ export function mass(t: Tools, b: SceneBuilding, far = false, slack = 0.6, tones
   if (b.look && tones !== plain) {
     const { made, cover, cover2 } = b.look
     const flat = real ? !real.faces.some((f) => f.pitch >= pitchedFrom) : !pitched
+    // The two are told apart by their color alone, also where one color was read for both.
+    if (!flat && deck === slope) deck = bluer(deck)
     t.part.finish = {
       ...(made ? { [wall]: made } : {}),
       ...(!flat ? { [slope]: cover ?? cover2 ?? 'shingle' } : {}),
@@ -637,8 +640,8 @@ export function mass(t: Tools, b: SceneBuilding, far = false, slack = 0.6, tones
   if (real) {
     // Each plane in its own tone, and laid in what the rest of its roof is laid in unless it has a covering of its own.
     const tone = (f: Plane, color: string) => {
-      const shown = toned(f, color)
       const made = f.own?.[1] ?? t.part.finish?.[color]
+      const shown = apartFrom(toned(f, color), made, t.part.finish)
       if (made && shown !== color) t.part.finish = { [shown]: made, ...t.part.finish }
       return shown
     }
@@ -763,6 +766,20 @@ const facing = (f: Plane) => {
   const [[x, , z], [x1, , z1]] = [world(0, 0), world(-f.b, -f.c)]
   const [east, south] = [(x1 - x) / (f.pitch || 1), (z1 - z) / (f.pitch || 1)]
   return 1 + Math.round(16 * Math.min(1, f.pitch / 0.36) * (slopes.all + slopes.south * south - slopes.west * east)) / 16
+}
+/**
+ * What a face is laid in is known by its color. Where the tone of a slope came to the very tone of the flat beside it, or
+ * of the wall, that slope lost its own covering and was drawn in theirs: it is moved by the least step there is until it is its own.
+ */
+function apartFrom(color: string, made: Finish | undefined, taken: Partial<Record<string, Finish>> = {}) {
+  let own = color
+  for (let n = 1; made && taken[own] && taken[own] !== made; n++) own = bluer(color, n)
+  return own
+}
+/** A color moved by the least steps there are, toward the middle of its blue. */
+function bluer(color: string, steps = 1) {
+  const blue = parseInt(color.slice(5), 16)
+  return color.slice(0, 5) + (blue + (blue < 128 ? steps : -steps)).toString(16).padStart(2, '0')
 }
 /** The colour one plane is drawn in: its own where one was read for it, else that of its roof, by the way it faces. */
 export const toned = (f: Plane, color: string) => (f.own ? sunlit(f.own[0]) : f.pitch >= pitchedFrom ? exposed(color, facing(f)) : color)

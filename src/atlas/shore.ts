@@ -20,6 +20,7 @@ import { packed as pixels } from './patches'
 import { Corners, wider, type P } from './sheet'
 import { stuffs, type Finish } from './street/parts'
 import { behind, laidUnder, shadowed, surfaced } from './surface'
+import { stout } from './triangles'
 import { waterLevel, type XY } from './water'
 
 export const kinds = ['seawall', 'riprap', 'mangrove', 'beach', 'bank', 'ramp'] as const
@@ -1322,7 +1323,7 @@ export function shoreToday() {
   const green = color(earth.grass)
   for (const ring of rings) {
     const line = groundOf(ring)
-    for (const three of T.ShapeUtils.triangulateShape(line.map(([x, z]) => new T.Vector2(x, -z)), []))
+    for (const three of stout(line.map(([x, z]) => [x, -z] as XY)))
       for (const i of three) {
         places.push(line[i][0], lawn, line[i][1])
         uv.push(line[i][0] / every, line[i][1] / every)

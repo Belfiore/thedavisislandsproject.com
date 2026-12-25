@@ -16,6 +16,7 @@ import { dock, docks, lift, lifts } from './docks'
 import { fence, gate, lawn, Panels, pergola, posts, standing, woven, type Fence, type Kit, type Make } from './fences'
 import { aside, area, clamp, distinct, fine, number, Sheet, type P, type Slabs, type XY } from './sheet'
 import { behind, grainTexture, graining, laidUnder, shadowed, shared, sheer, surfaced } from './surface'
+import { stout } from './triangles'
 import { Film, filmed, marks } from './wear'
 import { stuffs, type Finish } from './street/parts'
 
@@ -1087,7 +1088,7 @@ export function lawnSheet(lawns: NonNullable<Grounds['lawns']>, lots: NonNullabl
     type Laid = { at: XY; share: number }[]
     const cut = (outline: XY[], holes: XY[][], share: (n: number) => number): Laid => {
       const all = [outline, ...holes].flat()
-      return T.ShapeUtils.triangulateShape(outline.map(([x, z]) => new T.Vector2(x, z)), holes.map((h) => h.map(([x, z]) => new T.Vector2(x, z)))).flatMap(([i, j, k]) => {
+      return stout(outline, holes).flatMap(([i, j, k]) => {
         const up = (all[j][0] - all[i][0]) * (all[k][1] - all[i][1]) - (all[k][0] - all[i][0]) * (all[j][1] - all[i][1]) < 0
         return (up ? [i, j, k] : [i, k, j]).map((n) => ({ at: all[n], share: share(n) }))
       })

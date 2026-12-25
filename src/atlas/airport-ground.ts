@@ -18,6 +18,7 @@ import { patched, thinned } from './patches'
 import { area, aside, Corners, distinct, number, Sheet, type P, type XY } from './sheet'
 import { circle } from './street/parts'
 import { behind, grainTexture, graining, laidUnder, shadowed, surfaced } from './surface'
+import { stout } from './triangles'
 import { Film, filmed, marks } from './wear'
 import { laidAs } from './yards'
 
@@ -919,7 +920,7 @@ export function grassOf(data: Airport) {
   const lay = (ring: XY[], holes: XY[][], y: number, bearing: number, bare: (n: number) => number) => {
     const all = [ring, ...holes].flat()
     const [f, r] = way(bearing)
-    for (const [i, j, k] of T.ShapeUtils.triangulateShape(ring.map(([x, z]) => new T.Vector2(x, z)), holes.map((h) => h.map(([x, z]) => new T.Vector2(x, z))))) {
+    for (const [i, j, k] of stout(ring, holes)) {
       const up = (all[j][0] - all[i][0]) * (all[k][1] - all[i][1]) - (all[k][0] - all[i][0]) * (all[j][1] - all[i][1]) < 0
       for (const n of up ? [i, j, k] : [i, k, j]) put(all[n], y, [all[n][0] * f[0] + all[n][1] * f[1], all[n][0] * r[0] + all[n][1] * r[1]], bare(n))
     }

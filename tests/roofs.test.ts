@@ -9,10 +9,10 @@ import { leaning } from '../scripts/leaning.mjs'
 import { local, type Point } from '../src/atlas/geo'
 import { islandMesh } from '../src/atlas/street/mesh'
 import { Tools, type Face, type Model } from '../src/atlas/street/parts'
-import { above, heightAt, eaveDepth, enclosure, nearest, planes, raise } from '../src/atlas/street/roof'
+import { above, heightAt, eaveDepth, enclosure, nearest, pitchedFrom, planes, raise } from '../src/atlas/street/roof'
 import { pergola, stained } from '../src/atlas/street/rooftop'
 import { street, world } from '../src/atlas/street/route'
-import { apart, guessed, contrast, crownOf, dress, island, standing, sunlit, tints, toned } from '../src/atlas/street/surround'
+import { apart, guessed, contrast, crownOf, dress, island, mass, standing, sunlit, tints, toned } from '../src/atlas/street/surround'
 import { islandBuildings } from '../src/content/island'
 import { sceneBuildings, type RoofShape, type SceneBuilding } from '../src/content/scene'
 
@@ -238,6 +238,26 @@ test('a plane under the covering of the other kind says so, and takes its color 
     if (b.shape?.dyed && Object.values(b.shape.dyed).some(([color]) => tones.includes(color))) laid++
   }
   assert.ok(laid >= 25, `${laid} roofs have one`)
+})
+
+test('no slope is laid in the covering of the flat beside it because the two came to one tone', () => {
+  // On 65 roofs one did, and half of a metal roof was drawn as the sheet of its flat.
+  const wrong: string[] = []
+  for (const b of all) {
+    const { cover } = b.look ?? {}
+    if (!cover || !crownOf(b)) continue
+    const tones = dress(b)
+    const model: Model = [], t = new Tools(model, b.id)
+    mass(t, b, false, 0.6, tones)
+    for (const f of crownOf(b)!.faces) {
+      if (f.pitch < pitchedFrom || f.own) continue
+      const want = toned(f, tones.slope)
+      // The slope wears its own tone, or one a few steps of blue beside it.
+      const near = Object.entries(t.part.finish ?? {}).filter(([c, made]) => made === cover && c.slice(0, 5) === want.slice(0, 5) && Math.abs(parseInt(c.slice(5), 16) - parseInt(want.slice(5), 16)) < 6)
+      if (!near.length) wrong.push(b.id)
+    }
+  }
+  assert.deepEqual([...new Set(wrong)], [])
 })
 
 test('a stain lies on the plane under it, turned its own way, and is a shade of that roof', () => {
