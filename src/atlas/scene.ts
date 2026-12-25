@@ -451,7 +451,7 @@ export function start(
   let lost = false,
     missing: ReturnType<typeof setTimeout> | undefined
   let fresh = true,
-    cleared = true,
+    unfitted = true,
     shape = '',
     flow = 0,
     tide = 0,
@@ -716,9 +716,9 @@ export function start(
     if (!view || lost) return
     // On a slow machine the newest state is drawn once the last frame is done and the page has had
     // its turn, so sliders and keys are not queued behind the drawing. Waiting changes nothing in the picture, so
-    // the shadows it holds stay good. A canvas that was cleared is drawn at once: it is empty until then.
-    if (pace.held() && !cleared) return loop.request()
-    cleared = false
+    // the shadows it holds stay good.
+    if (pace.held()) return loop.request()
+    if (unfitted) size()
     const walk = view.walk
     if (flight) {
       const ratio = T.MathUtils.clamp((time - flight.start) / flight.duration, 0, 1)
@@ -1375,10 +1375,24 @@ export function start(
     zoom = width < 650 ? Math.min(0.53, aspect * 0.88) : Math.min(0.91, aspect * 0.584)
     limits.zoom[0] = Math.min(0.45, zoom * 0.75)
     camera.updateProjectionMatrix()
+    unfitted = true
+    if (!view) return
+    // A view chosen for the reader is framed again in a map of another shape. Where they have gone by themselves they
+    // stay.
+    // Opening a building narrows the map while the camera is on its way there: let it carry on.
+    if (reshaped && !strayed()) focus(!flight)
+    // Drawn before the browser shows the map in its new shape, unless the machine is still busy with the last frame.
+    loop.draw(performance.now())
+  }
+  /**
+   * Gives the canvas the size and the sharpness of the map. That clears it, so it is done only right before a frame is drawn:
+   * until then the last picture stays, stretched to the new shape.
+   */
+  function size() {
+    unfitted = false
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, level.pixelRatio))
     packed.pixels = Math.max(1, renderer.getPixelRatio())
     renderer.setSize(width, height, false)
-    cleared = true
     if (sun.shadow.mapSize.x !== shadowSize()) {
       // A map of another size is made afresh the next time shadows are drawn.
       sun.shadow.mapSize.setScalar(shadowSize())
@@ -1387,13 +1401,6 @@ export function start(
       fresh = true
     }
     shade?.resize(width, height, renderer.getPixelRatio())
-    if (!view) return
-    // A view chosen for the reader is framed again in a map of another shape. Where they have gone by themselves they
-    // stay.
-    // Opening a building narrows the map while the camera is on its way there: let it carry on.
-    if (reshaped && !strayed()) focus(!flight)
-    // Resizing clears the canvas, so it is drawn again before the browser shows it.
-    loop.draw(performance.now())
   }
   const observer = new ResizeObserver(resize)
   observer.observe(host)
