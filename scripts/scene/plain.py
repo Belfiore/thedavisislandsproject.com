@@ -15,7 +15,9 @@ left alone. One is a walk drawn anew as a band of one width along its own middle
 it differs from the reading, weighed by how sure the photograph and the strength of the lidar are there, and a price for every turn it
 takes that a plain slab does not. Under a roof, a street, a pool and the paving beside it nothing costs anything, so a slab meets
 those edge to edge, and is cut there. A piece keeps the outline that was read where no other is plainly better, where the ground agrees
-less with the new one by more than five parts in a hundred, or where it would break in two or no longer meet what it met.
+less with the new one by more than five parts in a hundred, or where it would break in two or no longer meet what it met. Nor is one
+taken that lays paving round a trunk or over a hedge that stood beside it, or over a patch of lawn that the photograph shows in the sun, nor
+one that gives back a patch of paving seen as plainly (`faults`).
 
 What gaps.py found is gone over last, in the same way. Pieces of one drive that meet, and what it found beside one, are made one shape first (`of` says of how many pieces it is, and `with` names those that went into it). What a hand has
 traced, named or left out in data/scene/places/ is not touched. A row that was remade says `edges`: `plain`, and one that was looked at
@@ -24,6 +26,7 @@ and left says `read`; both are passed over the next time, so running it twice ch
 import json
 import math
 import re
+import subprocess
 import sys
 import time
 from pathlib import Path
@@ -46,6 +49,11 @@ USES = ('driveway', 'walk', 'pool-deck', 'patio', 'gap')      # the first laid t
 EDGE = 0.3                                             # what a meter of edge costs, in square meters of ground
 BORDER = 2.6                                           # how far round a piece is looked
 WORSE = 0.05                                           # how much less the ground may agree with a new outline
+LAWN, BARE = 2, 5                                      # the largest patch of plain lawn it may take, and of plain paving it may give back, in square meters
+TRUNKS = """import { readFileSync } from 'node:fs'
+import { trunksOf } from './scripts/trunks.mjs'
+const read = (name) => JSON.parse(readFileSync(`src/content/${name}.generated.json`, 'utf8'))
+console.log(JSON.stringify([read('trees'), read('scene').canopy].flatMap(trunksOf).filter((t) => t.base >= 4).map((t) => [t.x / 10, t.z / 10])))"""
 
 SAYS = ' The edges of the drives, walks, patios and pool decks were made plain by scripts/scene/plain.py, as a mason lays them: a row it remade says `edges` `plain`, one it looked at and left `read`, and `with` names the pieces that were made one with it.'
 
@@ -94,10 +102,13 @@ class Place:
         says = np.clip((w.hard - 0.5) * 2.4, -1, 1)
         says[world.gray[w.at] > 0] = np.maximum(says[world.gray[w.at] > 0], 0.8)
         says[world.green[w.at] > 0] = np.minimum(says[world.green[w.at] > 0], -0.8)
+        plain = (world.gray[w.at] > 0).astype(np.float32) - (world.green[w.at] > 0)
         j, i = [((np.arange(n) + 0.5) * c + a - o) / G.CELL - 0.5 for n, a, o in ((self.size[0], self.z0, w.z0), (self.size[1], self.x0, w.x0))]
-        self.says = says = cv2.remap(says.astype(np.float32), *np.meshgrid(i.astype(np.float32), j.astype(np.float32)), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+        self.says, plain = says, plain = [cv2.remap(m.astype(np.float32), *np.meshgrid(i.astype(np.float32), j.astype(np.float32)), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE) for m in (says, plain)]
         self.was = was = self.fill(own) > 0
         worth = np.where(was, np.maximum(0.45 + 0.55 * says, 0.08), np.minimum(-0.45 + 0.55 * says, 0.06)).astype(np.float32)
+        self.lawn, self.bare = (plain < -0.5) & ~was, (plain > 0.5) & was
+        worth[self.lawn] = -2
         near = self.fill(own.buffer(1.0, join_style=2)) > 0
         # Beside the lots it lies in there is the neighbor's.
         lots = [world.lots[n] for n in world.lot_tree.query(here)]
@@ -124,6 +135,12 @@ class Place:
             free |= m
         if beds:
             worth[self.fill(unary_union(beds)) > 0] = -2
+        # Nor is what grows beside it paved over: a hedge, or the foot of a tree.
+        self.hedges, self.trunks = ([some[n] for n in tree.query(here)] for some, tree in ((world.hedges, world.hedge_tree), (world.trunks, world.trunk_tree)))
+        self.trunks = [t for t in self.trunks if not own.contains(t)]
+        planted = [h.buffer(0.45) for h in self.hedges] + [t.buffer(0.6) for t in self.trunks]
+        if planted:
+            worth[(self.fill(unary_union(planted)) > 0) & ~was] = -2
         # A drive runs on under the sidewalk to the curb, and a walk to a door ends at it: the sidewalk is drawn over both.
         walks = [world.walks[n] for n in world.walk_tree.query(here)]
         if walks:
@@ -542,6 +559,26 @@ def curves(own):
     return found
 
 
+def patches(m, c):
+    """How large the largest patch in a map of cells is, in square meters, not counting what is only a rim along an edge."""
+    m = cv2.morphologyEx(m.astype(np.uint8), cv2.MORPH_OPEN, np.ones((round(0.4 / c), round(0.4 / c)), np.uint8))
+    return cv2.connectedComponentsWithStats(m, connectivity=4)[2][1:, 4].max(initial=0) * c * c
+
+
+def faults(place, own, g):
+    """What an outline would lay over that was plainly none of the paving, or give back that plainly was."""
+    m = place.fill(g) > 0
+    if patches(m & place.lawn & ~place.free, place.c) > LAWN:
+        yield 'lawn'
+    if patches(~m & place.bare & ~place.free, place.c) > BARE:
+        yield 'bare'
+    inner = g.buffer(-0.3)
+    if any(inner.contains(t) for t in place.trunks):
+        yield 'trunk'
+    if any(h.intersection(inner).length > max(1, h.intersection(own).length + 1) for h in place.hedges):
+        yield 'hedge'
+
+
 def met(g, things, by=0.35):
     return [n for n, one in enumerate(things) if g.distance(one) < by]
 
@@ -593,9 +630,11 @@ def chosen(place, own, found):
         if place.agrees(g, zone) < agreed - WORSE:
             continue
         now = set(met(g, things))
-        # To have met another for less than a step was no meeting.
+        # To have met another for less than a step was no meeting, but a walk meets a door or a drive with its own width.
         lost = [own.buffer(0.3).intersection(things[n]).area for n in touched if n not in now]
-        if any(area > 1 for area in lost):
+        if any(area > 0.25 * min(1.6, 2 * own.area / own.length) for area in lost):
+            continue
+        if any(faults(place, own, g)):
             continue
         # A drive that ran through from the street to the house still does: no piece is broken in two where it was read as narrow.
         if len(parts(g.buffer(0.3), 1)) > one:
@@ -634,7 +673,9 @@ class World:
         self.beds += [make_valid(Polygon(C.metres(c['ring']))) for f_ in files for c in f_.get('cuts', []) if 'paving' in c['of']]
         self.walks = [p for w in made['walks'] if len(w['p']) > 2 for p in parts(LineString(f(w['p'])).buffer(w['w'] / 20, cap_style=2))]
         self.lots = [lot['ground'] for lot in G.parcels()]
-        self.hand_tree, self.house_tree, self.road_tree, self.pool_tree, self.bed_tree, self.walk_tree, self.lot_tree = (STRtree(some) for some in (self.hand, self.houses, self.roads, self.pools, self.beds, self.walks, self.lots))
+        self.hedges = [LineString(f(b['p'])) for b in made['barriers'] if b['k'] == 'hedge' and len(b['p']) > 3] or [LineString()]
+        self.trunks = [Point(at) for at in json.loads(subprocess.run(['node', '--input-type=module', '-e', TRUNKS], cwd=HOME, check=True, capture_output=True, text=True).stdout)]
+        self.hand_tree, self.house_tree, self.road_tree, self.pool_tree, self.bed_tree, self.walk_tree, self.lot_tree, self.hedge_tree, self.trunk_tree = (STRtree(some) for some in (self.hand, self.houses, self.roads, self.pools, self.beds, self.walks, self.lots, self.hedges, self.trunks))
         seen = np.load(G.WORK / 'bare.npz')
         self.gray, self.green = seen['gray'], seen['green']
 

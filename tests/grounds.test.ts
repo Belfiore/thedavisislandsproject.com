@@ -6,6 +6,8 @@ import { test } from 'node:test'
 import * as T from 'three'
 // @ts-expect-error: a plain ES module without types
 import { byHand as laidOver } from '../scripts/by-hand.mjs'
+// @ts-expect-error: a plain ES module without types
+import { trunksOf } from '../scripts/trunks.mjs'
 import { grounds } from '../src/content/grounds'
 import { canopy } from '../src/content/scene'
 import { islandTrees } from '../src/content/trees'
@@ -1171,4 +1173,34 @@ test('the drives, walks and terraces that a script read have the edges of a slab
   const names = new Set(rows.map((row) => row.id))
   assert.equal(names.size, rows.length)
   for (const row of rows) for (const name of row.with ?? []) assert.ok(!names.has(name), `${name} lies in ${row.id} and beside it`)
+})
+
+test('no drive was laid over the trees and the hedges beside it for the sake of a plain edge', () => {
+  const house = grounds.paving.filter((p) => ['driveway', 'walk', 'patio', 'pool-deck'].includes(p.u) && !p.o)
+  const at = new Map<string, typeof house>()
+  for (const p of house) {
+    const box = [Math.min, Math.max].flatMap((most) => [0, 1].map((k) => most(...p.r.filter((_, i) => i % 2 === k))))
+    for (let i = Math.floor(box[0] / 100); i <= box[2] / 100; i++) for (let j = Math.floor(box[1] / 100); j <= box[3] / 100; j++) at.set(`${i},${j}`, [...(at.get(`${i},${j}`) ?? []), p])
+  }
+  const paved = (x: number, z: number) => (at.get(`${Math.floor(x / 100)},${Math.floor(z / 100)}`) ?? []).some((p) => holds(p.r, x, z) && !(p.h ?? []).some((h) => holds(h, x, z)))
+  /** Half a meter within the paving on every side. */
+  const amid = (x: number, z: number) => [[0, 0], [5, 0], [-5, 0], [0, 5], [0, -5]].every(([a, b]) => paved(x + a, z + b))
+  // One foot in fifteen was read under paving to begin with: 883 of them, and 1,096 after the first smooth outlines. Of the hedges it was 2,149 m, and 2,407 m.
+  const trunks = [islandTrees, canopy!].flatMap((list) => trunksOf(list) as { x: number; z: number; base: number }[]).filter((t) => t.base >= 4)
+  const inside = trunks.filter((t) => amid(t.x, t.z)).length
+  assert.ok(inside < trunks.length * 0.07, `${inside} of ${trunks.length} trunks stand in a drive, a walk or a terrace`)
+  let [long, over] = [0, 0]
+  for (const row of file('barriers').barriers as { kind: string; line: [number, number][] }[]) {
+    if (row.kind !== 'hedge') continue
+    const p = flat(row.line)
+    for (let i = 0; i + 3 < p.length; i += 2) {
+      const [dx, dz] = [p[i + 2] - p[i], p[i + 3] - p[i + 1]]
+      const n = Math.max(1, Math.round(Math.hypot(dx, dz) / 5))
+      for (let k = 0; k < n; k++) {
+        long += Math.hypot(dx, dz) / n
+        if (amid(p[i] + (dx * (k + 0.5)) / n, p[i + 1] + (dz * (k + 0.5)) / n)) over += Math.hypot(dx, dz) / n
+      }
+    }
+  }
+  assert.ok(over < long * 0.12, `${Math.round(over / 10)} of ${Math.round(long / 10)} m of hedge grow out of paving`)
 })

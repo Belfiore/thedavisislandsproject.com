@@ -2,7 +2,7 @@
  "period": "present",
  "built": "2026-12-25",
  "name": "What the review of the whole work found wrong in the data",
- "note": "Two roofs whose measured planes ran on through the ground, drawn again plane by plane on the lidar of January 2025: each plane was fitted to its returns, to within 7 cm, and cut where it meets the next. And three buildings of the hospital that did not say whose they are. Heights are above the ground, in meters.",
+ "note": "Two roofs whose measured planes ran on through the ground, drawn again plane by plane on the lidar of January 2025: each plane was fitted to its returns, to within 7 cm, and cut where it meets the next. And three buildings of the hospital that did not say whose they are, and one walk that was lost. Heights are above the ground, in meters.",
  "sources": {
   "usgs-lidar-2025": {
    "title": "USGS 3DEP lidar, FL_HillsboroughPinellas_B24 (2025)",
@@ -278,5 +278,8 @@
     }
    }
   }
- }
+ },
+ "grounds": {"paving": [
+  {"id": "pav-lb--2606-2447", "use": "walk", "surface": "concrete", "color": "#c9c3b4", "ring": [[-82.4606825, 27.9198036], [-82.4606099, 27.9197883], [-82.4606099, 27.9197806], [-82.4606846, 27.919795]], "area": 6.9, "instead": ["pav--2633-2441"], "why": "the walk from the sidewalk to the front door, plain in the sun; it was read as a blot with three arms and left out", "source": "county-aerial-2023", "date": "2023-01", "confidence": "measured"}
+ ]}
 }

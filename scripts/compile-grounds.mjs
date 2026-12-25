@@ -706,14 +706,28 @@ const wallAt = (x, z, reach) => {
   }
   return best
 }
-let drawnOut = 0
-for (const one of paving) {
-  if (!['driveway', 'walk', 'patio', 'pool-deck', 'service'].includes(one.u) || one.o) continue
+/** Whether an outline that was drawn out at the corners `done` runs over a bed that was traced there, or over a square meter in the open of other paving than its own. */
+const pavingNear = filed(paving.filter((p) => !p.o), (p) => p.r)
+const runsOver = (one, drawn, done) => {
+  const { r } = one
+  const near = ([x0, z0, x1, z1]) => [...done].some((i) => drawn[i * 2] > x0 - 30 && drawn[i * 2] < x1 + 30 && drawn[i * 2 + 1] > z0 - 30 && drawn[i * 2 + 1] < z1 + 30)
+  const added = (x, z) => inside(drawn, x, z) && !inside(r, x, z)
+  for (const b of beds) {
+    const [x0, z0, x1, z1] = box(b.r)
+    if (near([x0, z0, x1, z1])) for (let x = x0 + 1; x < x1; x += 2) for (let z = z0 + 1; z < z1; z += 2) if (inside(b.r, x, z) && added(x, z)) return true
+  }
+  const corners = [...done].map((i) => [drawn[i * 2], drawn[i * 2 + 1]])
+  const [x0, z0, x1, z1] = [Math.min, Math.max].flatMap((most) => [0, 1].map((k) => most(...corners.map((c) => c[k])) + (most === Math.min ? -30 : 30)))
+  let laid = 0
+  for (let x = x0; x < x1; x += 2)
+    for (let z = z0; z < z1; z += 2)
+      if (added(x, z) && pavingNear(x, z).some((p) => p !== one && inside(p.r, x, z) && !p.h?.some((h) => inside(h, x, z))) && !housesNear(x, z).some((h) => inside(h, x, z)) && ++laid > 25) return true
+  return false
+}
+/** The outline of a piece with its corners near a wall drawn out under it, and which corners those are. */
+const drawnUnder = (one, found) => {
   const { r } = one
   const count = r.length / 2
-  const reach = one.u === 'driveway' ? 20 : 8
-  const found = Array.from({ length: count }, (_, i) => wallAt(r[i * 2], r[i * 2 + 1], reach))
-  if (!found.some(Boolean)) continue
   const out = [...r],
     done = new Set()
   /** The way a side runs that comes to corner `i` from the one side or the other: from a corner far enough back to tell. */
@@ -748,16 +762,19 @@ for (const one of paving) {
     })
   const drawn = out.map((v, i) => (done.has(i >> 1) ? Math.round(v * 10) / 10 : v))
   const [was, now] = [Math.abs(twice(r)), Math.abs(twice(drawn))]
-  // Nor does it run over a bed that was traced there.
-  const over = () => beds.some((b) => {
-    const [x0, z0, x1, z1] = box(b.r)
-    for (let i = 0; i < r.length; i += 2)
-      if (done.has(i / 2) && drawn[i] > x0 - 30 && drawn[i] < x1 + 30 && drawn[i + 1] > z0 - 30 && drawn[i + 1] < z1 + 30)
-        for (let x = x0 + 1; x < x1; x += 2) for (let z = z0 + 1; z < z1; z += 2) if (inside(b.r, x, z) && inside(drawn, x, z) && !inside(r, x, z)) return true
-  })
-  if (!done.size || now < was || now > was * 1.6 || !sound({ ...one, r: drawn }) || over()) continue
-  one.r = drawn
-  drawnOut += done.size
+  return done.size && now >= was && now <= was * 1.6 && sound({ ...one, r: drawn }) && !runsOver(one, drawn, done) ? { drawn, done } : undefined
+}
+let drawnOut = 0
+for (const one of paving) {
+  if (!['driveway', 'walk', 'patio', 'pool-deck', 'service'].includes(one.u) || one.o) continue
+  const { r } = one
+  const found = Array.from({ length: r.length / 2 }, (_, i) => wallAt(r[i * 2], r[i * 2 + 1], one.u === 'driveway' ? 20 : 8))
+  if (!found.some(Boolean)) continue
+  // Where a corner reached for a wall across what lies between, the neighbor's drive or a bed, only those that nearly meet theirs are drawn out.
+  const under = drawnUnder(one, found) ?? drawnUnder(one, found.map((wall) => (wall?.d <= 6 ? wall : undefined)))
+  if (!under) continue
+  one.r = under.drawn
+  drawnOut += under.done.size
 }
 // Two pieces that meet were read apart, and between many of them a crack was left as wide as a hand, where the lawn showed as a
 // dark crooked line. The side of the lower piece is drawn out over the crack until it reaches the other, or the road.
