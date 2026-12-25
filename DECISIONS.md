@@ -967,7 +967,7 @@ lunch, and says to improve what looks wrong.
 
 - **People walk the two pavements,** not the street graph. The graph has no pavements: it sent
   people down the alley and through the car parks behind the shops. The lines they keep are laid
-  on the street model's own ground (`src/atlas/life/village.ts`): 13.1 to 14.1 m from the
+  on the street model's own ground (`src/atlas/life/village.ts`): 12.1 to 14.7 m from the
   centreline, behind the kerb line where it stands farthest out and clear of the nearest shop
   front, at the walk's height, and down to the carriageway where a line crosses Biscayne Avenue.
 - **Cars stand in the marked spaces the lidar shows:** one between each two stripes of a bay that
@@ -2041,3 +2041,19 @@ What a face of a building is made of is found by its color. On 65 roofs the shad
 ## Level ground is cut into stout triangles (2026-12-25)
 
 The renderer's own cutter left triangles hundreds of meters long and as wide as a finger. A graphics card cannot place those well in depth, and the land came through the airport's grass in long straight lines. The cut is now turned until its triangles are as stout as the outline allows (`src/atlas/triangles.ts`).
+
+## What a script read is given the edges a mason lays (2026-12-25)
+
+The drives, walks, terraces and pool decks round the houses were read cell by cell off a photograph that crowns, cars and shade half cover, so their outlines had teeth, tongues and thin points that nobody ever laid. `scripts/scene/plain.py` now runs after `mend.py` and `gaps.py`. For each piece it makes a few plainer outlines and takes the plainest one that still agrees with the photograph and with the strength of the lidar. Where none agrees, or where a drive would break in two, the read outline stays. A row it remade says `edges` `plain`, one it left says `read`. Nothing that a hand has traced is touched. Under dense crowns the result is the plainest shape that fits the reading and not one that was seen, so the confidence of a row is as it was.
+
+## Worn ground beside a house was a missing walk (2026-12-25)
+
+A script had marked 277 patches as ground worn bare. Looked at one by one, 202 were the ends of walks, drives and terraces that the map lacked, or a car, a shadow, or the soil of a building site where a finished house stands since. They are set aside with that reason and the walks are laid whole. What is left lies on the ball fields, at the dog beach and under the trees of the airport road. A test holds that no small patch lies against paving.
+
+## Solar panels are moved as one block (2026-12-25)
+
+The panels are traced on the photograph, where a roof leans away from its place on the map, and each array was moved onto its slope alone. Rows of one block slid against each other and lost panels at the edge. Arrays that touch on one slope now move together, and a panel that lies down is cut as one that lies down.
+
+## People in the Village walk both ways (2026-12-25)
+
+Everyone on the Village's sidewalks walked south, because each line was drawn from north to south and the planner took it as it came. A party now has a direction of its own, about half of them each way, and keeps to the right. The lines go round the tables and the trunks, so they run 12.1 to 14.7 m from the middle of the street and not on one straight line. How many people there are, and where they go, stays an estimate.
