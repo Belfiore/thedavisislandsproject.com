@@ -2057,3 +2057,7 @@ The panels are traced on the photograph, where a roof leans away from its place 
 ## People in the Village walk both ways (2026-12-25)
 
 Everyone on the Village's sidewalks walked south, because each line was drawn from north to south and the planner took it as it came. A party now has a direction of its own, about half of them each way, and keeps to the right. The lines go round the tables and the trunks, so they run 12.1 to 14.7 m from the middle of the street and not on one straight line. How many people there are, and where they go, stays an estimate.
+
+## A second sample was cured by its causes (2026-12-25)
+
+Sixty houses drawn by lot had shown four faults of the ground that no single repair ends, so each was looked for on the whole island. Every home without paving to a street and every sidewalk that ended in the open was looked at in the photograph and in the strength of the lidar, and what one can see was laid. Every drive drawn as plain concrete was read again in the sun, and the brick, the pavers and the drives of two strips are drawn as such. Crowns that the lidar shows as a small head over an empty stem, and the photograph as a star of fronds, are palms now. The beds that a rule dresses along the houses are left out where the lidar found nothing growing: the rule may guess what grows there, not that something does.
