@@ -9,10 +9,10 @@ import * as T from 'three'
 import { local, type AtlasData } from '../src/atlas/geo'
 import { dispose, earth, geometry, undergrowth } from '../src/atlas/geometry'
 import { chance, crown, extent, flora, framed, grove, placing, planting, shades, type Grounds, type Plant, type XY } from '../src/atlas/flora'
-import { berths, docks as measuredDocks, lifts } from '../src/atlas/docks'
+import { ashore, bare as lonePiles, berths, docks as measuredDocks, lifts } from '../src/atlas/docks'
 import { lawn } from '../src/atlas/fences'
 import { presentShore } from '../src/atlas/shore'
-import { berthed, afloat, craft, fixed, fuelDock, harbour, lengths, club, clubBasin, shapes, marina, moorings, pierRemains, rampPiers, spines, trailerPark } from '../src/atlas/marina'
+import { berthed, cityBoats, afloat, craft, fixed, fuelDock, harbour, lengths, club, clubBasin, shapes, marina, moorings, pierRemains, rampPiers, spines, trailerPark } from '../src/atlas/marina'
 import { south as southEnd } from '../src/atlas/south-end'
 import { trailers } from '../src/atlas/trailers'
 import { shoreField, waterLevel } from '../src/atlas/water'
@@ -595,8 +595,12 @@ test('docks and boats: every boat floats clear of the shore and of its neighbour
     if (read(b)) assert.ok(b.length >= 2.3 && b.length <= 15.6, `${b.kind} ${b.length}`)
     if (read(b)) continue
     const home = berths.some((l) => l.at[0] === b.x && l.at[1] === b.z)
-    const most = berthed.some(([, x, z]) => x === b.x && z === b.z) ? 12 : home ? 14.5 : high
-    assert.ok(b.length >= (home ? 4 : Math.min(low, 5.5)) && b.length <= most && b.tone >= 0 && b.tone <= 1, `${b.kind} ${b.length}`)
+    // Those in the City's slips have the length the lidar gave them, the longest a motor yacht of 17.4 m.
+    // One on its trailer in a yard has the length of its hull on the photograph, from 4 m up to 6.6.
+    const yard = ashore.some((l) => l.at[0] === b.x && l.at[1] === b.z)
+    const city = cityBoats.some(([, x, z]) => x === b.x && z === b.z)
+    const most = berthed.some(([, x, z]) => x === b.x && z === b.z) ? 12 : home ? 14.5 : yard ? 6.6 : city ? Math.max(high, 17.4) : high
+    assert.ok(b.length >= (home || yard ? 4 : Math.min(low, 5.5)) && b.length <= most && b.tone >= 0 && b.tone <= 1, `${b.kind} ${b.length}`)
   }
   // No two boats lie in one berth. Prams on their dollies stand closer than boats afloat do.
   // So do the keelboats in the club's yard: side by side on trailers, 3 m apart in the aerial, each a little over 2 m wide.
@@ -691,7 +695,7 @@ test('docks and boats: every boat floats clear of the shore and of its neighbour
       return [p.reduce((n, q) => n + q[0], 0) / p.length, p.reduce((n, q) => n + q[1], 0) / p.length]
     }),
     { blocks: atlas.buildings.map((b) => b.p.map(local) as XY[]), ways: atlas.lines.filter((l) => l.kind !== 'pier').map((l) => l.p.map(local) as XY[]) },
-    { docks: measuredDocks, berths },
+    { docks: measuredDocks, berths, bare: lonePiles, ashore },
   )
   assert.deepEqual(again.boats, boats)
   // Batched: the decks with the ramp and the gear, the piles, every boat in one mesh, and the buoys.

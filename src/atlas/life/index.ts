@@ -34,7 +34,7 @@ export const room: Record<Model, number> = {
   tall: 148,
   pickup: 66,
   cart: 37,
-  person: 420,
+  person: 460,
   child: 48,
   dog: 88,
   cyclist: 185,
