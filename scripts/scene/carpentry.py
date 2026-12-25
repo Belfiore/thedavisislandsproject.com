@@ -16,7 +16,8 @@ where it best parts the returns of its two sides. The lines cut the plan into fi
 open air, at the least price: a price for each return a plane misses, for each meter of edge (little for a true fold, more for a
 step, most for an edge askew to the house) and for each face. This is done with few lines first, then with more and with
 many, and the plainest that agrees with the returns as well as the old shape wins. Where only some come near it, the one of the
-least price wins, and where none does the old shape stays. So it does where a new one would leave a hole that the returns fill.
+least price wins, and where none does the old shape stays. So it does where a new one would leave a hole that the returns fill, take in the trunk of a tree,
+or spread a tone that a hand read for one plane over a far larger one.
 What slits are left between two faces go to the one they lie along.
 
 A roof that hands have drawn or that is modeled by itself is left alone. A row that was remade says `edges` `plain`, one that was
@@ -637,6 +638,52 @@ def torn(old, new, beside=(), s=None):
     return worst
 
 
+def trunks():
+    """Where the trees with a trunk stand: at the foot the lidar saw, or else under the middle of the crown."""
+    global STEMS
+    if STEMS is None:
+        trees = json.loads((HOME / 'data/scene/trees-2026.json').read_text())['trees']
+        STEMS = shapely.STRtree(shapely.points(C.metres([t.get('trunk') or t['at'] for t in trees if t['kind'] not in BUSHES])))
+    return STEMS
+
+
+STEMS = None
+BUSHES = {'shrub', 'areca', 'paradise', 'bougainvillea', 'sago'}  # what has no trunk of its own, as in scripts/trunks.mjs
+
+
+def felled(old, new):
+    """Whether a new shape takes in the trunk of a tree that stood free of the old one. A corner under a crown is squared unseen, and no
+    roof is built round a trunk. A hand's breadth is let go, for an eave may lie over the foot of a leaning tree."""
+    before, after = (unary_union([solid(f)[0] for f in faces]) for faces in (old, new))
+    return any(not before.contains(p) for p in trunks().geometries[trunks().query(after.buffer(-0.2), 'contains')])
+
+
+def tones():
+    """The places where a hand has read the tone of one plane of a roof by itself, in scene meters, by building."""
+    global TONES
+    if TONES is None:
+        TONES = {}
+        for f in sorted((HOME / 'data/scene/places').glob('*.json')):
+            for r in (json.loads(f.read_text()).get('roofs') or {}).get('toned') or []:
+                TONES.setdefault(r['id'], []).extend(C.metres([p[:2] for p in r.get('planes') or []]) if r.get('planes') else [])
+    return TONES
+
+
+TONES = None
+
+
+def spilled(ids, old, new):
+    """Whether the tone a hand read for one plane would now cover a far larger one, or none."""
+    def area(faces, x, z):
+        over = [(off(plane_of(q, h), x, z), shape.area) for shape, q, h in map(solid, faces) if shapely.contains_xy(shape, x, z)]
+        return max(over)[1] if over else None
+    for x, z in (p for i in ids for p in tones().get(i, [])):
+        a, b = area(old, x, z), area(new, x, z)
+        if a and (b is None or b > 2 * a + 3):
+            return True
+    return False
+
+
 def faults(faces):
     """What a carpenter would not have built: planes under 3 square meters, corners beyond four to a plane, spikes, and slits."""
     own = [f for f in faces if f.get('kind') not in ('parapet', 'screen')]
@@ -960,9 +1007,13 @@ def remade(job):
             after = {i: faults(made[i]['faces']) for i in ids}
             gained = sum(b[i]['more'] * k + 3 * (b[i]['tiny'] + b[i]['spikes']) * k for b, k in ((before, 1), (after, -1)) for i in ids)
             slack = WORSE + (0.015 if gained >= 8 else 0)
-            if is_['cover'] >= was['cover'] - slack and is_['rms'] <= was['rms'] + slack and is_['bare'] <= was['bare'] + 2 + 0.01 * was['n'] * CELL**2 and is_['lap'] <= was['lap'] + 0.15 and (hole := torn(old, now, [rows[i]['faces'][k] for i, k in hold if i in ids], s)) < 0.8:
+            hole = torn(old, now, [rows[i]['faces'][k] for i, k in hold if i in ids], s)
+            if felled(old, now) or spilled(ids, old, now):
+                continue
+            alike = is_['cover'] >= was['cover'] - WORSE / 3 and is_['rms'] <= was['rms'] + WORSE / 2
+            if is_['cover'] >= was['cover'] - slack and is_['rms'] <= was['rms'] + slack and is_['bare'] <= was['bare'] + 2 + 0.01 * was['n'] * CELL**2 and is_['lap'] <= was['lap'] + 0.15 and hole < (1.0 if alike else 0.8):
                 # one with a notch in it stands only where every other one failed
-                if hole <= 0.6 and is_['cover'] >= was['cover'] - WORSE / 3 and is_['rms'] <= was['rms'] + WORSE / 2:
+                if hole <= 0.6 and alike:
                     return ids, made, was, is_
                 found.append((hole > 0.6, price, len(found), made, is_))
             was['tried'] = is_, made
