@@ -295,7 +295,7 @@ export function rowsOn(faces: Plane[], f: Plane, mid: XY, axis: XY, long: number
   const rows: Rows = { f, mid, u, v: [-u[1], u[0]], long, wide, n, m }
   const best = shifted(faces, [rows])
   const by = turnedTo(rows, eave, best.by)
-  return { ...rows, at: (i: number, j: number) => place(rows, i, j, by), kept: lying(faces, rows, by).kept, count: best.count, far: best.far }
+  return { ...rows, by, at: (i: number, j: number) => place(rows, i, j, by), kept: lying(faces, rows, by).kept, count: best.count, far: best.far }
 }
 /** The plane that takes most of an array, the pieces of one slope counted as one; a flat deck as well as a slope. */
 function mostUnder(faces: Plane[], mix: (u: number, v: number) => XY) {
@@ -325,7 +325,7 @@ const reach = (r: Rows, eave: XY) => {
  */
 export function arraysOn(faces: Plane[], units: readonly Unit[]) {
   const out = new Map<Unit, { rows: Rows; by: XY; kept: boolean[][] }>()
-  const blocks: { u: Unit; rows: Rows }[][] = []
+  const blocks: { u: Unit; rows: ReturnType<typeof rowsOn> }[][] = []
   for (const u of units) {
     if (u.kind !== 'solar') continue
     const { long, wide, mix } = plan(u.ring)
@@ -339,7 +339,7 @@ export function arraysOn(faces: Plane[], units: readonly Unit[]) {
       const other = rowsOn(faces, f, mix(0.5, 0.5), axis, long, wide, true)
       if (other.count > rows.count) rows = other
     }
-    const one = { u, rows: rows as Rows }
+    const one = { u, rows }
     const eave = eaveOf(f)
     const near = (r: Rows) => {
       if (Math.hypot(r.f.b - f.b, r.f.c - f.c) >= 0.05 || Math.abs(heightAt(r.f, ...rows.mid) - heightAt(f, ...rows.mid)) >= 0.1) return false
@@ -351,6 +351,12 @@ export function arraysOn(faces: Plane[], units: readonly Unit[]) {
     blocks.push([...met.flat(), one])
   }
   for (const block of blocks) {
+    // One that lies by itself has its place already.
+    if (block.length === 1) {
+      const [{ u, rows }] = block
+      out.set(u, { rows, by: rows.by, kept: rows.kept })
+      continue
+    }
     const eave = eaveOf(block[0].rows.f)
     // From the lowest row up, each is brought to the edge of the one below it.
     block.sort((p, q) => reach(p.rows, eave).low - reach(q.rows, eave).low)
