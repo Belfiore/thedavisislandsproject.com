@@ -223,19 +223,53 @@ const within = ([x, z]: XY, ring: XY[]) => {
   }
   return inside
 }
+/** The edges of a long outline by the bands of 8 m they lie in, for the many shapes that are held against it. */
+export class Edges {
+  private readonly bands = new Map<number, number[]>()
+  constructor(readonly ring: XY[]) {
+    ring.forEach((a, i) => {
+      const b = this.after(i)
+      for (let k = Math.floor(Math.min(a[1], b[1]) / 8); k <= Math.floor(Math.max(a[1], b[1]) / 8); k++) {
+        const band = this.bands.get(k)
+        if (band) band.push(i)
+        else this.bands.set(k, [i])
+      }
+    })
+  }
+  private after(i: number) {
+    return this.ring[(i + 1) % this.ring.length]
+  }
+  /** Whether a place is inside it: `within`, of the edges beside the place alone. */
+  holds([x, z]: XY) {
+    let inside = false
+    for (const i of this.bands.get(Math.floor(z / 8)) ?? []) {
+      const [ax, az] = this.after(i),
+        [bx, bz] = this.ring[i]
+      if (az > z !== bz > z && x < ((bx - ax) * (z - az)) / (bz - az) + ax) inside = !inside
+    }
+    return inside
+  }
+  /** Its edges that reach into a box, in their order. */
+  in(west: number, east: number, north: number, south: number) {
+    const found = new Set<number>()
+    for (let k = Math.floor(north / 8); k <= Math.floor(south / 8); k++)
+      for (const i of this.bands.get(k) ?? []) {
+        const [a, b] = [this.ring[i], this.after(i)]
+        if (!(Math.max(a[0], b[0]) < west || Math.min(a[0], b[0]) > east || Math.max(a[1], b[1]) < north || Math.min(a[1], b[1]) > south)) found.add(i)
+      }
+    return [...found].sort((i, j) => i - j).map((i) => ({ a: this.ring[i], b: this.after(i), i }))
+  }
+}
 /**
  * A shape cut back to the level ground of an island. The mapped parks, the airfield and the lots at the water end at the old
  * outline, which is up to 14 m off: where one goes out past the edge it follows the edge until it comes back.
  */
-export function trimmed(shape: XY[], ground: XY[]): XY[] {
+export function trimmed(shape: XY[], ground: XY[], about = new Edges(ground)): XY[] {
   type Cross = { t: number; s: number; p: XY }
   const nodes: { p: XY; s?: number }[] = []
   const [west, east] = [Math.min(...shape.map((p) => p[0])), Math.max(...shape.map((p) => p[0]))],
     [north, south] = [Math.min(...shape.map((p) => p[1])), Math.max(...shape.map((p) => p[1]))]
-  const edges = ground.flatMap((a, i) => {
-    const b = ground[(i + 1) % ground.length]
-    return Math.max(a[0], b[0]) < west || Math.min(a[0], b[0]) > east || Math.max(a[1], b[1]) < north || Math.min(a[1], b[1]) > south ? [] : [{ a, b, i }]
-  })
+  const edges = about.in(west, east, north, south)
   for (let i = 0; i < shape.length; i++) {
     const [p, q] = [shape[i], shape[(i + 1) % shape.length]]
     nodes.push({ p })
@@ -250,7 +284,7 @@ export function trimmed(shape: XY[], ground: XY[]): XY[] {
     }
     nodes.push(...found.sort((a, b) => a.t - b.t).map(({ p, s }) => ({ p, s })))
   }
-  let inside = within(shape[0], ground)
+  let inside = about.holds(shape[0])
   const start = nodes.findIndex((n) => n.s !== undefined && !(inside = !inside))
   if (nodes.every((n) => n.s === undefined)) return inside ? shape : []
   // From the first place where it leaves the ground: along the edge to where it comes back, and on by its own line.
@@ -280,7 +314,7 @@ export function trimmed(shape: XY[], ground: XY[]): XY[] {
 }
 /** Cuts what is mapped on the ground back to today's island. What lies well inland of `coast` is left alone. */
 export function trimmer(coast: { toLand: (x: number, z: number) => number }) {
-  const grounds = rings.map(groundOf)
+  const grounds = rings.map((ring) => new Edges(groundOf(ring)))
   return (shape: XY[]): XY[] => {
     if (!grounds.length || shape.length < 3) return shape
     const near = shape.some(([ax, az], i) => {
@@ -291,7 +325,7 @@ export function trimmer(coast: { toLand: (x: number, z: number) => number }) {
     })
     if (!near) return shape
     for (const ground of grounds) {
-      const cut = trimmed(shape, ground)
+      const cut = trimmed(shape, ground.ring, ground)
       if (cut.length > 2) return cut
     }
     return []
@@ -440,24 +474,31 @@ export function landward(grounds: Grounds, trim: (shape: XY[]) => XY[]): Grounds
     return near.length > shape.length * 0.6
   }
   const flats = (data?.slabs ?? []).map(({ p }) => pairs(p, 10))
-  const holds = (row: { r: number[] }, places: XY[]) => {
-    const shape = pairs(row.r, 10)
-    return places.some((p) => within(p, shape))
+  /** An outline with the box round it, for most places that are held against it are nowhere near. */
+  const boxed = (ring: XY[]) => {
+    const [west, east, north, south] = ring.reduce(([a, b, c, d], [x, z]) => [Math.min(a, x), Math.max(b, x), Math.min(c, z), Math.max(d, z)], [Infinity, -Infinity, Infinity, -Infinity])
+    return { ring, about: ([x, z]: XY, by = 0) => x >= west - by && x <= east + by && z >= north - by && z <= south + by }
+  }
+  const outlines = new Map(grounds.paving.map((row) => [row, boxed(pairs(row.r, 10))]))
+  const holds = (row: Grounds['paving'][number], places: XY[]) => {
+    const { ring, about } = outlines.get(row)!
+    return places.some((p) => about(p) && within(p, ring))
   }
   // Dry grass, rubble, loose shell or boats on their trailers that passed for concrete from the air, and the slab that does lie there.
   const unpaved = pairs(data?.unpaved ?? [], 10)
   const small = ({ r }: { r: number[] }) => Math.abs(r.reduce((sum, v, i) => (i % 2 ? sum : sum + v * r[(i + 3) % r.length] - r[(i + 2) % r.length] * r[i + 1]), 0)) / 200 < 4000
-  const worn = (data?.washed ?? []).map(({ p }) => pairs(p, 10))
-  const bare = (row: { r: number[] }) => {
-    const ring = pairs(row.r, 10)
-    return ring.filter((q) => worn.some((patch) => within(q, patch))).length > ring.length * 0.5
+  const worn = (data?.washed ?? []).map(({ p }) => boxed(pairs(p, 10)))
+  const bare = (row: Grounds['paving'][number]) => {
+    const { ring } = outlines.get(row)!
+    return ring.filter((q) => worn.some((patch) => patch.about(q) && within(q, patch.ring))).length > ring.length * 0.5
   }
   const mistaken = grounds.paving.filter((row) => row.u !== 'road' && small(row) && (holds(row, unpaved) || bare(row)))
   // The spaces that were painted on it, or in the gaps along its edge, go with it, where nothing else was laid. A road has none.
   const slabs = (data?.poured ?? []).filter(({ s }) => s !== 'asphalt').map(({ p }) => pairs(p, 10))
-  const lost = mistaken.map(({ r }) => pairs(r, 10))
-  const paved = (q: XY) => slabs.some((slab) => within(q, slab)) || grounds.paving.some((row) => !mistaken.includes(row) && within(q, pairs(row.r, 10)))
-  const gone = (q: XY) => lost.some((shape) => within(q, shape) || shape.some((p) => width(p, q) < 6)) && !paved(q)
+  const missing = mistaken.map((row) => outlines.get(row)!)
+  const firm = [...slabs.map(boxed), ...grounds.paving.filter((row) => !mistaken.includes(row)).map((row) => outlines.get(row)!)]
+  const paved = (q: XY) => firm.some(({ ring, about }) => about(q) && within(q, ring))
+  const gone = (q: XY) => missing.some(({ ring, about }) => about(q, 6) && (within(q, ring) || ring.some((p) => width(p, q) < 6))) && !paved(q)
   const stalls = grounds.stalls.map((row) => ({ ...row, p: row.p.filter(([x, z, u, v]) => !gone([(x + u) / 20, (z + v) / 20])) }))
   const bays = grounds.bays?.map((row) => ({ ...row, p: Array.from({ length: row.p.length / 6 }, (_, i) => row.p.slice(i * 6, i * 6 + 6)).filter(([x, z]) => !gone([x / 10, z / 10])).flat() }))
   const laid = [...grounds.paving.filter((row) => !mistaken.includes(row)), ...(data?.poured ?? []).map(({ p, c, s }) => ({ u: 'parking' as const, s, c: '#' + c, r: p }))]
