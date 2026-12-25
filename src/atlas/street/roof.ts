@@ -845,8 +845,10 @@ export function corners(faces: Plane[], outlines: XY[][], runs: readonly Run[]):
 type Curb = { face: Plane; beside: Plane; /** Whether the slope beside it runs down from the flat, and not up. */ falls: boolean; top: [P, P, P, P]; line: [P, P, P, P] }
 /** How wide the edge of a flat is drawn, how high it stands, and how wide the dark line beside it is, in metres. */
 const [curbWide, curbHigh, curbLine] = [0.16, 0.03, 0.13]
-/** How wide the line of shade at the foot of a step is at most, in metres, and how much darker than the roof it lies on. */
-const [footWide, footDark] = [0.32, 0.3]
+/** How wide the line of shade at the foot of a step is at most, in metres. */
+const footWide = 0.32
+/** How much darker than the roof it lies on that line is, at a step of a hand or so and at a higher one. */
+const footDark = (rise: number) => (rise < 0.35 ? -0.15 : -0.3)
 /** How far the roof of a home in a row laps over the line to the next one, in metres. */
 const rowLap = 0.05
 /** What only slopes are laid in. */
@@ -954,17 +956,17 @@ export function raise(t: Tools, { faces }: { faces: Plane[] }, outlines: XY[][],
     const low = under_ && Math.max(a[2] - under_[0], b[2] - under_[1]) >= lowStep && overhangs(outlines, a, b) ? undefined : under_
     const [la, lb] = low ?? [a[2] - deep, b[2] - deep]
     // At the foot of a step the lower roof lies in the shade of the eave over it. Seen from straight above, with one covering on both,
-    // a step was lost without that line, and a low one came through as a row of black dashes. The lower the step, the fainter the line.
+    // a step was lost without that line, and a low one came through as a row of black dashes. At a low step it is fainter.
     const rise = under_ ? Math.max(a[2] - under_[0], b[2] - under_[1]) : 0
     if (paint.shade && rise > 0) {
       const wide = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1
       const [ox, oy] = [(b[1] - a[1]) / wide, (a[0] - b[0]) / wide]
-      const g = wide > 0.5 && above(faces, (a[0] + b[0]) / 2 + ox * 0.1, (a[1] + b[1]) / 2 + oy * 0.1, face)
+      const g = wide > 1 && above(faces, (a[0] + b[0]) / 2 + ox * 0.1, (a[1] + b[1]) / 2 + oy * 0.1, face)
       if (g) {
         const reach = Math.min(footWide, 0.12 + rise * 0.12)
-        const on = (p: P, off: number): P => [p[0] + ox * off, p[1] + oy * off, floor + heightAt(g, p[0] + ox * off, p[1] + oy * off) + 0.02]
+        const on = (p: P, off: number): P => [p[0] + ox * off, p[1] + oy * off, floor + Math.min(p[2], heightAt(g, p[0] + ox * off, p[1] + oy * off) + 0.02)]
         const from = t.part.faces.length
-        t.quad(paint.shade(colorOf(g), -Math.min(footDark, 0.12 + rise * 0.45)), on(a, 0), on(a, reach), on(b, reach), on(b, 0))
+        t.quad(paint.shade(colorOf(g), footDark(rise)), on(a, 0), on(a, reach), on(b, reach), on(b, 0))
         t.look(from, a, [-g.b, -g.c, 1])
       }
     }
@@ -973,7 +975,7 @@ export function raise(t: Tools, { faces }: { faces: Plane[] }, outlines: XY[][],
     if (paint.row && !under_) {
       const wide = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1
       const [ox, oy] = [((b[1] - a[1]) / wide) * rowLap, ((a[0] - b[0]) / wide) * rowLap]
-      const on = (p: P, off: number): P => [p[0] + ox * off, p[1] + oy * off, floor + heightAt(face, p[0] + ox * off, p[1] + oy * off) - 0.01 * off]
+      const on = (p: P, off: number): P => [p[0] + ox * off, p[1] + oy * off, floor + Math.min(p[2], heightAt(face, p[0] + ox * off, p[1] + oy * off)) - 0.01 * off]
       const from = t.part.faces.length
       t.quad(colorOf(face), on(a, 0), on(a, 1), on(b, 1), on(b, 0))
       t.look(from, a, [-face.b, -face.c, 1])
