@@ -53,3 +53,26 @@ test('every unit written down by hand is on its roof', () => {
     assert.ok(b.shape!.u!.some((u) => unitKinds[u[7]] === kind && Math.hypot(ox + u[0] / 100 - x, oz + u[1] / 100 - z) < 0.05), `${row.id}: ${kind}`)
   }
 })
+
+test('a pergola seen open is open: bars, and no roof under them', () => {
+  type Hand = { faces?: { ring: Point[]; h: number[]; kind?: string }[] }
+  const { roofs } = JSON.parse(readFileSync('data/scene/places/left-coverings.json', 'utf8')) as { roofs: { buildings: Record<string, Hand> } }
+  const all = new Map([...sceneBuildings, ...islandBuildings].map((b) => [b.id, b]))
+  let open = 0
+  for (const [id, { faces }] of Object.entries(roofs.buildings)) for (const { ring, h, kind } of faces ?? []) {
+    if (kind !== 'pergola') continue
+    const b = all.get(id)!, [ox, oz] = local(b.ring[0] as Point), at = ring.map((p) => local(p))
+    const [x, z] = [0, 1].map((k) => at.reduce((s, p) => s + p[k], 0) / at.length)
+    assert.ok(b.shape!.bars?.length, id)
+    for (const [r] of b.shape!.f) {
+      let hit = false
+      for (let i = 0, j = r.length - 3; i < r.length; j = i, i += 3) {
+        const [ax, az, bx, bz] = [ox + r[i] / 100, oz + r[i + 1] / 100, ox + r[j] / 100, oz + r[j + 1] / 100]
+        if (az > z !== bz > z && x < ((bx - ax) * (z - az)) / (bz - az) + ax) hit = !hit
+      }
+      assert.ok(!hit || Math.min(...r.filter((_, i) => i % 3 === 2)) / 100 > h[0] + 1, `${id}: a roof lies in the pergola`)
+    }
+    open++
+  }
+  assert.ok(open >= 8, `${open} pergolas`)
+})
