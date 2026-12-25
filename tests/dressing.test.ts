@@ -90,7 +90,9 @@ test('the dressing never moves a measured height, and says that it is illustrati
     own.add(fascia(b, dress(b)))
     // The stair towers over the roof of the apartment tower at the bridge are salmon in the photograph from Bayshore (blocks.ts).
     if (b.id === 'city-695574') own.add('#d6ad9e')
-    for (const [paint] of mass.faces) assert.ok(own.has(paint) || all.has(paint), `${b.id} ${paint}`)
+    // Where the tones of a slope and of the flat beside it came out the same, one of them stands a few steps of blue from its own (`apartFrom` in surround.ts).
+    const beside = (paint: string) => [-3, -2, -1, 1, 2, 3].some((n) => own.has(paint.slice(0, 5) + (parseInt(paint.slice(5), 16) + n).toString(16).padStart(2, '0')))
+    for (const [paint] of mass.faces) assert.ok(own.has(paint) || all.has(paint) || beside(paint), `${b.id} ${paint}`)
     // A material is named only for a building whose record names one.
     if (mass.finish) assert.ok(b.look, `${b.id} is finished with nothing on record`)
     if (!extra) continue
