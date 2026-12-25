@@ -597,15 +597,17 @@ export default function About() {
             The cover is an AI-assisted illustration based on the island outline. Its buildings,
             boats and labels are artistic interpretations, and so are the drawings on this page. The{' '}
             <Link href="/explore">3D atlas</Link> draws today’s buildings on City of Tampa outlines,
-            or OpenStreetMap’s where the City has none, at heights measured from the 2025 USGS
-            lidar survey. A height that could not be measured is an estimate and says so. Wall and
-            roof colours, windows, rooftop equipment, trees and hedges outside the Village, the
-            colour of the water, and along the waterfront the boats, the finger docks beyond the
-            mapped piers, the runway and court paint and the stepping of Tampa General’s roof
-            between its mapped wings are atmospheric scene detail grounded in the project’s
-            waterfront landmark research, which each{' '}
-            <Link href="/explore?landmark=tgh">landmark card</Link> cites. They are not records,
-            and no boat is a dated historical vessel.
+            or OpenStreetMap’s where the City has none. The shore, the slopes and heights of the
+            roofs and the places of the trees are measured from the 2025 USGS lidar survey. Roof
+            colours, streets, drives, pools, docks, fences and the paint on courts and runways are
+            read from Hillsborough County’s aerial of the winter of 2022 to 2023, so anything
+            finished since may be out of date. Wall colours and windows are read from photographs
+            where a wall could be seen. Where nothing shows a detail, the atlas draws an ordinary
+            one and its records mark it as an estimate: most windows, many wall colours and the
+            kinds of most trees are such estimates. The boats at the docks lie where the aerial
+            has them on one winter day. No boat stands for a named vessel. What the waterfront
+            research found is on each{' '}
+            <Link href="/explore?landmark=tgh">landmark card</Link>.
           </p>
           <p>
             On today’s map the light follows the time of day in Tampa, or a time you choose. The
@@ -616,9 +618,9 @@ export default function About() {
             course. Aircraft and helicopters are drawn far more often than
             they fly: an aircraft is always in the circuit at Peter O. Knight Airport, a helicopter
             lands at Tampa General every few minutes, and helicopter tours circle the island toward
-            sunset. None follows a schedule or stands for any operator. The two rooftop pads are
-            drawn where the scene’s dressing puts them, not from a survey of the roof, and the
-            tours lift from an apron because the atlas holds no helipad at the airport. Cruise ships
+            sunset. None follows a schedule or stands for any operator. The hospital’s two rooftop
+            pads are drawn where the lidar and the aerial show them. That tours lift from a pad
+            painted by the airport’s ramp is the atlas’s own choice. Cruise ships
             come up the ship channel east of the island in the early morning and sail in the
             afternoon, each with a tug and a police boat, and a freighter, a tanker and a barge come
             and go on the atlas’s own hours. None is a real ship or any line’s, and no sailing list
@@ -628,10 +630,10 @@ export default function About() {
             device set to reduce motion it all stands still, and{' '}
             <Link href="/explore?life=0">the map can be opened without it</Link>: the swimmer of
             1926 is then drawn but does not move.{' '}
-            Only the street lamps the Village survey records as lanterns or cobra heads glow after
-            dark. No other lamp on the island is mapped, so none is lit. A lit window on a house or
-            a block of flats is drawn by rule on a wall with no recorded windows: it marks neither a
-            real window nor anyone’s lights. A berth left empty by day, a lit cabin and a masthead
+            The street lamps that glow after dark stand where the City’s list, the Village survey
+            or the aerial has a lamp. How bright they are, and their warm light, are the atlas’s
+            own. A lit window is drawn by rule: it marks nobody’s lights, and on most houses not a
+            real window either. A berth left empty by day, a lit cabin and a masthead
             lamp at a mooring are drawn by rule too, and say nothing about any real boat.
           </p>
           <p>

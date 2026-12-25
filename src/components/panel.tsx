@@ -636,8 +636,9 @@ function FootprintSheet({
                     : measured.height.method === 'storeys-estimate'
                       ? 'estimated'
                       : 'assumed'}{' '}
-                  height. Nothing is known of its walls or colours: the tones, windows and roof
-                  details drawn are scene dressing, not a record.
+                  height. Its roof, walls and colours are drawn as the lidar, the aerial and
+                  photographs show them where they could be read. What nothing shows, such as most
+                  windows, is an ordinary estimate.
                 </p>
                 <Measured b={measured} />
               </>

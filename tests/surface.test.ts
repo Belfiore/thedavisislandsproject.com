@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import * as T from 'three'
 import { waterLevel } from '../src/atlas/water'
-import { behind, laidUnder, setBack, shadowed, courseRun, grainBytes, groundLevel, loose, paneOf, shared, strength, worn } from '../src/atlas/surface'
+import { bared, behind, disposeSurfaces, grained, graining, laidUnder, setBack, shadowed, courseRun, grainBytes, groundLevel, loose, paneOf, shared, strength, worn } from '../src/atlas/surface'
 import { cut, difference } from '../src/atlas/tone'
 import { linear, scaled, type RGB } from '../src/atlas/sky'
 import { survey } from '../src/content/streetscape'
@@ -198,4 +198,16 @@ test('level sheets a finger apart are set back in their order, so that no lower 
   }
   assert.ok(seen(new T.OrthographicCamera(-120, 120, 120, -120)) && Math.abs(material.polygonOffsetFactor - behind.lawn) < 1e-9)
   assert.ok(!seen(new T.PerspectiveCamera()))
+})
+
+test('a map that is closed leaves nothing of its hour or its year to the next one', () => {
+  const names = ['atlasLit', 'atlasGlow', 'atlasHomes', 'atlasToday'] as const
+  for (const name of names) shared[name].value = 1
+  shared.atlasSky.value.setRGB(0.01, 0.02, 0.03)
+  grained(false)
+  bared(true)
+  disposeSurfaces()
+  for (const name of names) assert.equal(shared[name].value, 0, name)
+  assert.ok(shared.atlasSky.value.b > 0.8, 'the panes of the next map begin at night')
+  assert.ok(graining(), 'the next map begins without its grain')
 })

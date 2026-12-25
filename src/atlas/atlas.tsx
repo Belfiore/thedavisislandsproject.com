@@ -1227,9 +1227,10 @@ export default function Atlas({ memories }: { memories?: AtlasMemories }) {
                 <p>
                   Today’s buildings stand on City of Tampa outlines. Their heights are measured
                   from the 2025 lidar survey, and a height not yet measured is an estimate that
-                  says so. Wall and roof colours, windows, rooftop equipment, trees, hedges, finger
-                  docks, boats, runway and court paint and the stepping of Tampa General’s roof
-                  are scene dressing, not records. An earlier year stands on the land of dated maps:
+                  says so. The shore, the roofs and the trees come from the same survey. Roof
+                  colours, streets, pools, docks and paint are read from an aerial of the winter of
+                  2022 to 2023, and wall colours from photographs where there are any. What no
+                  picture shows, such as most windows, is an ordinary estimate. An earlier year stands on the land of dated maps:
                   research traces of the 1879 chart and 1921 map, the 1927 plan while the islands
                   were made, and USGS surveys from 1942 to 1995. {phone ? 'The Time sheet' : 'The note on the map'} says
                   which, and how accurate. The cars, boats, people and aircraft that move, and the lights

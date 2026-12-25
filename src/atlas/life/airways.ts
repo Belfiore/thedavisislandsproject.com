@@ -7,8 +7,8 @@
 // timetable. There are far more movements than the real field or the real hospital has: the
 // owner asked on 2026-12-21 that aircraft always be seen taking off and flying circuits, and
 // helicopters be seen to land on the hospital and leave. The helicopters are drawn generic, in
-// no operator's colours; the hospital's land on the scene's two rooftop pads, whose place on the
-// roof is illustrative, and the tours lift from one of the three pads painted by the ramp.
+// no operator's colours; the hospital's land on its two rooftop pads, as the lidar and the aerial show
+// them, and the tours lift from one of the three pads painted by the ramp.
 //
 // The runways are the atlas's own (OpenStreetMap). The taxiways are the yellow lines of the field as
 // they were traced from the aerial (data/scene/airport-2026.json): the mapped ones cross lawn in three
