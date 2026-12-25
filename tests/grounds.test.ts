@@ -1132,11 +1132,71 @@ test('a house with a garage door has paving that runs from its walls to a street
   })
   // There were 244 whose door stood on lawn. On four of these no door is drawn at all. Before the
   // other one the photograph shows a terrace behind a gate and no drive. A sixth, city-695511, has stepping slabs in the
-  // lawn at its front: its garage is at the back, and the paving from the lane to it was traced by eye.
-  assert.deepEqual(cut.map((h) => h.id).sort(), ['city-119831', 'city-203264', 'city-361451', 'city-416311', 'city-772014'])
+  // lawn at its front: its garage is at the back, and the paving from the lane to it was traced by eye. City-119831 stood here too,
+  // until its drive of tan pavers was found between the palms.
+  assert.deepEqual(cut.map((h) => h.id).sort(), ['city-203264', 'city-361451', 'city-416311', 'city-772014'])
   // A drive that runs up to a wall from end to end was once not seen to meet it, and the door went to another wall.
   for (const id of ['city-328251', 'city-440709', 'city-742445', 'city-86909']) assert.ok(houses.find((h) => h.id === id)?.look?.drive, `${id}: no drive meets it`)
   assert.ok(houses.filter((h) => h.look?.garage?.attached && h.look.drive).length > 1000)
+})
+
+test('a home has paving that runs from its walls to a street, and those that have none were looked at', () => {
+  // A drive under crowns was read by no script, and by this count 155 homes had none. Each was looked at in the photograph and in the strength of the
+  // lidar, and what one can see was laid. The rest show nothing, stand behind a court they share, or their drive stops a step short of the wall.
+  const under = new Map<(typeof pieces)[number], boolean>()
+  const joined = (one: (typeof pieces)[number]) => {
+    if (under.has(one)) return under.get(one)!
+    const seen = new Set([one])
+    let out = false
+    for (const p of seen) {
+      if (laidOut.roads(p.b, 10).some((o) => meet(p, o, 10))) out = true
+      for (const o of laidOut.paving(p.b, 7)) if (o.s !== 'turf' && !seen.has(o) && meet(p, o, 7)) seen.add(o)
+    }
+    for (const p of seen) under.set(p, out)
+    return out
+  }
+  const homes = houses.filter((h) => ['house', 'duplex', 'townhouse'].includes(h.look?.use ?? ''))
+  const alone = homes.map((h) => ({ r: h.r, b: bounds(h.r) })).filter((one) => !laidOut.paving(one.b, 16).some((p) => p.s !== 'turf' && meet(one, p, 16) && joined(p)))
+  assert.ok(homes.length > 1500 && alone.length <= 135, `${alone.length} of ${homes.length} homes have no paving to a street`)
+})
+
+test('a sidewalk ends at a street, a drive or another walk, and not in the lawn', () => {
+  const walks = grounds.walks.filter((w) => w.p.length >= 4)
+  const lines = squared(walks.map((w) => ({ w, b: bounds(w.p) })))
+  const free = walks.flatMap((w) => {
+    const long = w.p.reduce((n, v, i) => (i % 2 || i < 2 ? n : n + Math.hypot(v - w.p[i - 2], w.p[i + 1] - w.p[i - 1])), 0)
+    if (long < 30) return []
+    return [w.p.slice(0, 2), w.p.slice(-2)].filter(([x, z]) => {
+      const by = w.w / 2 + 6
+      const at = [x, z, x, z]
+      if (laidOut.paving(at, by).some((o) => o.s !== 'turf' && (holds(o.r, x, z) || offEdge(o.r, x, z) <= by)) || laidOut.roads(at, by + 4).some((o) => holds(o.r, x, z) || offEdge(o.r, x, z) <= by + 4)) return false
+      return !lines(at, by + 20).some(({ w: o }) => o !== w && o.p.some((_, i) => i % 2 === 0 && i + 3 < o.p.length && offEdge(o.p.slice(i, i + 4), x, z) <= by + o.w / 2))
+    })
+  })
+  // There were 115 that ended in the open. 57 stretches were laid where the photograph or the lidar shows that the walk goes on. What is left ends there in the
+  // photograph too, is a ramp to the curb, or lies under crowns where nothing shows.
+  assert.ok(free.length <= 64, `${free.length} ends in the open: ${free.map((p) => p.join()).join(' ')}`)
+})
+
+test('brick, pavers and drives of two strips are drawn as such, and no concrete is as red as brick', () => {
+  const at = (x: number, z: number) => laidOut.paving([x * 10, z * 10, x * 10, z * 10], 0).filter((p) => p.y === undefined && holds(p.r, x * 10, z * 10) && !(p.h ?? []).some((h) => holds(h, x * 10, z * 10))).map((p) => p.s)
+  // Two concrete strips with brick between them, two with grass between them, the brick walk of a clipped garden, and two tracks of brick in a drive of pavers.
+  assert.deepEqual([at(177.5, 584.2), at(177.5, 583.1), at(177.5, 585.3)], [['brick'], ['concrete'], ['concrete']])
+  assert.deepEqual([at(579.5, 195.1), at(579.5, 194.2), at(579.5, 196.05)], [[], ['concrete'], ['concrete']])
+  assert.ok(grounds.paving.filter((p) => p.s === 'brick').length > 120 && grounds.paving.filter((p) => p.s === 'paver').length > 600)
+  // What is far redder than it is green is brick or a paver. A terrace a hand looked at and called concrete may be tinted.
+  const red = grounds.paving.filter((p) => p.s === 'concrete' && ['driveway', 'court'].includes(p.u) && parseInt(p.c.slice(1, 3), 16) - parseInt(p.c.slice(3, 5), 16) > 24)
+  assert.deepEqual(red.map((p) => `${p.c} ${p.r.slice(0, 2).join()}`), [])
+})
+
+test('no bed is dressed by rule along a wall where the lidar found nothing growing', () => {
+  const { bare } = file('bare-fronts') as { bare: (Row & { ring: [number, number][]; returns: number; standing: number })[] }
+  assert.ok(bare.length > 300)
+  const near = squared(bare.map((row) => ({ r: flat(row.ring), b: bounds(flat(row.ring)) })))
+  for (const row of bare) assert.ok(row.source && row.date && row.returns >= 12 && row.standing <= row.returns * 0.06, row.id)
+  const { shrubs } = grounds.planting!
+  const inOne = shrubs.flatMap((_, i) => (i % 5 === 0 && near([shrubs[i], shrubs[i + 1], shrubs[i], shrubs[i + 1]], 0).some((o) => holds(o.r, shrubs[i], shrubs[i + 1])) ? [`${shrubs[i]},${shrubs[i + 1]}`] : []))
+  assert.deepEqual(inOne, [])
 })
 
 test('what is drawn as ground worn bare is bare ground, and no shred of a walk, a drive or a terrace', () => {

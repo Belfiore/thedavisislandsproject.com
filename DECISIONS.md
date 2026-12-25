@@ -2069,3 +2069,7 @@ Which corners of the mesh belong to a permitted house was worked out from where 
 ## Whether an outline is a court is decided by most of its corners (2026-12-25)
 
 A building may have several outlines, and one inside the first is a court whose walls look inward. One corner on the line decided it, and three wings were built inside out, without their windows.
+
+## A second sample was cured by its causes (2026-12-25)
+
+Sixty houses drawn by lot had shown four faults of the ground that no single repair ends, so each was looked for on the whole island. Every home without paving to a street and every sidewalk that ended in the open was looked at in the photograph and in the strength of the lidar, and what one can see was laid. Every drive drawn as plain concrete was read again in the sun, and the brick, the pavers and the drives of two strips are drawn as such. Crowns that the lidar shows as a small head over an empty stem, and the photograph as a star of fronds, are palms now. The beds that a rule dresses along the houses are left out where the lidar found nothing growing: the rule may guess what grows there, not that something does.
