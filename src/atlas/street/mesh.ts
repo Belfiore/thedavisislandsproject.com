@@ -12,6 +12,7 @@ import { above, nearest } from './roof'
 import { outerWalls } from './steps'
 import { crownOf, grade, island, selection, standing, surroundings, type Detail } from './surround'
 import { footing } from './photographed-houses'
+import { drawn } from './models'
 import { chance, flora, framed, grove, type Air, type Frame, type Plant } from '../flora'
 import { scaleFigures } from './ground'
 import { poolToday } from './waterside'
@@ -643,6 +644,20 @@ function byFinish(mesh: T.Mesh): T.Mesh[] {
 /** The side of the squares the island is drawn in, in metres. */
 export const square = 400
 /**
+ * Where the buildings of a square have their corners, to the nearest 25 m, and how far round each the square counts as in view:
+ * room for a pan and for what a house has beyond its outline. The seawalls, walks and canopies that are drawn with a building
+ * drawn by hand reach farther.
+ */
+export const cornersOf = (list: SceneBuilding[]): [x: number, z: number, spare: number][] => {
+  const spots = new Map<string, [number, number, number]>()
+  for (const b of list)
+    for (const p of b.ring) {
+      const [x, z] = local(p).map((v) => Math.round(v / 25) * 25)
+      spots.set(`${x},${z}`, [x, z, Math.max(drawn[b.id] ? 70 : 40, spots.get(`${x},${z}`)?.[2] ?? 0)])
+    }
+  return [...spots.values()]
+}
+/**
  * The island beyond the Village blocks, today: every building a plain mass at its measured
  * height. The island is cut into squares, one mesh a square, so a square out of view costs
  * nothing. `detail` draws the squares in a close view again with their roofs, each built when
@@ -650,11 +665,11 @@ export const square = 400
  * on: a triangle's id is the mapped way its building takes the place of. With `pieces`, a square in
  * a close view is drawn in patches of 100 m, and only those in sight (patches.ts).
  */
-export function islandMesh(buildings: (SceneBuilding & { mapped?: number })[], pieces = false, dressed = true) {
+export function islandMesh(buildings: (SceneBuilding & { mapped?: number; part?: number })[], pieces = false, dressed = true) {
   const group = new T.Group()
   // Nothing is known of these buildings' finishes, so one matt material serves every square.
   const matt = solid(true)
-  type Square = { list: typeof buildings; at: T.Vector3; spots: XY[]; plain: T.Mesh; full?: T.Mesh; used: number }
+  type Square = { list: typeof buildings; at: T.Vector3; spots: ReturnType<typeof cornersOf>; plain: T.Mesh; full?: T.Mesh; used: number }
   const lists = new Map<string, typeof buildings>()
   for (const b of buildings) {
     const [x, z] = local(b.ring[0])
@@ -687,9 +702,7 @@ export function islandMesh(buildings: (SceneBuilding & { mapped?: number })[], p
   }
   const squares = [...lists].map(([key, list]): Square => {
     const [i, j] = key.split(':').map(Number)
-    // Where its buildings have their corners, to the nearest 25 m.
-    const spots = new Map(list.flatMap((b) => b.ring).map((p) => local(p).map((v) => Math.round(v / 25) * 25) as XY).map((p) => [p.join(), p]))
-    return { list, at: new T.Vector3((i + 0.5) * square, 0, (j + 0.5) * square), spots: [...spots.values()], plain: draw(list, true), used: 0 }
+    return { list, at: new T.Vector3((i + 0.5) * square, 0, (j + 0.5) * square), spots: cornersOf(list), plain: draw(list, true), used: 0 }
   })
   let turn = 0
   return {
@@ -731,7 +744,7 @@ export function islandMesh(buildings: (SceneBuilding & { mapped?: number })[], p
     detail(close: boolean, target: T.Vector3, reach: number, all = false, keep = false, frame?: Frame) {
       turn++
       const shown = (s: Square) =>
-        close && (frame ? s.spots.some(([x, z]) => framed(frame, x - target.x, z - target.z, 40)) : Math.hypot(s.at.x - target.x, s.at.z - target.z) < reach + square * 0.71)
+        close && (frame ? s.spots.some(([x, z, spare]) => framed(frame, x - target.x, z - target.z, spare)) : Math.hypot(s.at.x - target.x, s.at.z - target.z) < reach + square * 0.71)
       let next: Square | undefined,
         nearest = Infinity,
         waiting = 0

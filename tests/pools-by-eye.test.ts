@@ -1,6 +1,8 @@
 // The pools, tubs and terraces that were traced by eye (data/scene/places/audit-pools.json).
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { ShapeUtils, Vector2 } from 'three'
+import { deepOf } from '../src/atlas/yards'
 import record from '../data/scene/places/audit-pools.json'
 import grounds from '../src/content/grounds.generated.json'
 
@@ -69,4 +71,32 @@ test('a pool is drawn where it was traced, and lies in paving', () => {
     if (on < 2) bare++
   }
   assert.ok(bare < water.length * 0.05, `${bare} of ${water.length} lie in the grass`)
+})
+
+test('the shallow and the deep water of a pool lie beside each other, inside its edge', () => {
+  const bad: string[] = []
+  let shaded = 0
+  for (const { ring, box } of pools) {
+    const deep = deepOf(ring)
+    if (!deep) continue
+    shaded++
+    // As they are drawn: the edge with the deep water cut out of it, and the deep water.
+    const faces = [[ring, [deep]], [deep, []]].flatMap(([line, holes]) => {
+      const all = [line as P[], ...(holes as P[][])]
+      const [first, ...rest] = all.map((r) => r.map(([x, z]) => new Vector2(x, z)))
+      return ShapeUtils.triangulateShape(first, rest).map((t) => t.map((n) => all.flat()[n]))
+    })
+    const [x0, z0, x1, z1] = boxOf([...deep, ...ring])
+    let twice = 0,
+      out = 0
+    for (let x = x0 + 0.1; x < x1; x += 0.2) for (let z = z0 + 0.1; z < z1; z += 0.2) {
+      const over = faces.filter((t) => holds(t, [x, z])).length
+      if (over > 1) twice++
+      if (over && !holds(ring, [x, z])) out++
+    }
+    // In square meters.
+    if (twice * 0.04 > 0.6 || out * 0.04 > 0.3) bad.push(`${box.slice(0, 2).map(Math.round)}: ${(twice * 0.04).toFixed(1)} m² twice, ${(out * 0.04).toFixed(1)} m² outside`)
+  }
+  assert.ok(shaded > pools.length * 0.9, `${shaded} of ${pools.length} pools are shaded toward their edge`)
+  assert.deepEqual(bad, [])
 })

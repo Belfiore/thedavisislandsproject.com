@@ -247,34 +247,23 @@ export class Side {
   }
 }
 type Look = { frame: string; panes: [number, number]; border: number; ledge?: string; shutter?: string; arched?: boolean; blind?: number }
-/** One window: glass in a frame, in shade under its head, with its bars, its sill, and a blind drawn part of the way. */
-export function window_(s: Side, m: number, z: number, wide: number, high: number, o: Look) {
+/** The wall a window is let into: what cuts it, its paint, and how far back the glass lies. */
+type Hole = { cuts: Openings; wall: string; deep: number }
+/** One window: glass in a frame with its bars, its sill, and a blind drawn part of the way. It lies back in an opening where the wall can be cut, else on its face. */
+export function window_(s: Side, m: number, z: number, wide: number, high: number, o: Look, into?: Hole) {
   const [l, r] = [m - wide / 2, m + wide / 2],
     top = z + high
-  const crown = o.arched ? Math.min(wide / 2, 0.55) : 0
-  // The frame sits on the wall; the glass lies back in the opening so the reveal takes the light.
-  s.pane(o.frame, l - o.border, r + o.border, z - o.border, top + (crown ? 0 : o.border), 0.025)
-  s.pane(dim, l - 0.02, r + 0.02, z - 0.02, top + (crown ? 0.02 : 0.02), -0.02)
-  if (crown) {
-    s.arch(o.frame, l - o.border, r + o.border, top, crown + o.border, 0.025)
-    s.arch(glass, l, r, top, crown, -0.06)
+  const rise = o.arched ? Math.min(wide / 2, 0.55) : 0
+  const cut = into?.cuts.cut(s, l, r, z, top, rise)
+  const d = cut ? -into!.deep : 0.025
+  pane(s, m, z, wide, high, d, { frame: o.frame, border: o.border, leaves: o.panes[0], rows: o.panes[1], ...(rise ? { arch: rise } : {}), ...(o.blind ? { blind: [blind, o.blind] as [string, number] } : {}) })
+  if (cut) reveal(s, m, z, wide, high, d, into!.wall, o.ledge ? { color: o.ledge, out: 0.07, high: 0.1, past: 0.08 } : undefined)
+  else {
+    // The head throws its shade on the glass.
+    if (!rise && high > 0.7) s.pane(dim, l + o.border, r - o.border, top - o.border - 0.09, top - o.border, d + 0.038)
+    if (o.ledge) ledge(s, l, r, z, 0, o.ledge, 0.12, 0.1, 0.1)
   }
-  s.pane(glass, l, r, z, top, -0.07)
-  if (o.blind) s.pane(blind, l, r, top - high * o.blind, top, -0.04)
-  // The head and one side of the opening throw their shade on the glass.
-  if (!crown) s.pane(dim, l, r, top - 0.13, top, -0.05)
-  s.pane(dim, l, l + 0.07, z, top - 0.13, -0.05)
-  const [across, up] = o.panes
-  for (let i = 1; i < across; i++) {
-    const at = l + (wide * i) / across
-    s.pane(o.frame, at - 0.025, at + 0.025, z, top, -0.04)
-  }
-  for (let i = 1; i < up; i++) {
-    const at = z + (high * i) / up
-    s.pane(o.frame, l, r, at - 0.025, at + 0.025, -0.04)
-  }
-  if (o.ledge) s.block(o.ledge, l - 0.14, r + 0.14, z - o.border - 0.08, z - o.border + 0.01, 0.14)
-  if (o.shutter) for (const [p, q] of [[l - o.border - wide * 0.42, l - o.border], [r + o.border, r + o.border + wide * 0.42]]) s.pane(o.shutter, p, q, z - 0.04, top + 0.04, 0.06)
+  if (o.shutter) for (const [p, q] of [[l - 0.03 - wide * 0.42, l - 0.03], [r + 0.03, r + 0.03 + wide * 0.42]]) s.pane(o.shutter, p, q, z - 0.02, top + 0.02, 0.05)
 }
 /** A front door in its frame, with a light over or in it, on its step. `room` is how high the wall is over its sill: under a low roof there is none for a light. */
 export function door(s: Side, m: number, floor: number, ground: number, o: { leaf: string; frame: string; arch: boolean; double?: boolean; glazed?: boolean; step?: string; room?: number }) {
@@ -1173,10 +1162,21 @@ export function furnish(t: Tools, b: SceneBuilding, stretches: Stretch[], f: Fit
   const shed = b.area < 45 || use === 'outbuilding' || use === 'garage'
   if (home || shed) return dwelling(t, b, stretches, f)
   const front = look.front !== undefined ? toward(b, look.front) : undefined
+  // Its windows are let into its walls as those of a house are.
+  const cuts = new Openings(t.model.find((p) => p.name === 'Building • ' + b.id), f.wall)
+  const into: Hole = { cuts, wall: f.wall, deep: style.deep }
+  if (look.made) t.part.finish = { [f.wall]: look.made }
+  /** A stretch of wall as it was drawn, which may lie a few centimeters off the line of the record. */
+  const sideOf = (w: Stretch) => {
+    const s = new Side(t, w.a, w.b),
+      off = cuts.off(s) ?? 0
+    const moved = (p: XY): XY => [p[0] + s.out[0] * off, p[1] + s.out[1] * off]
+    return Math.abs(off) > 0.004 ? new Side(t, moved(w.a), moved(w.b)) : s
+  }
   const walls = stretches
     .filter((w) => w.high - w.low > 1.9 && Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]) > 0.9)
     .map((w, i) => {
-      const s = new Side(t, w.a, w.b)
+      const s = sideOf(w)
       const facing = front ? s.out[0] * front[0] + s.out[1] * front[1] : 0
       const mid = s.at(s.long / 2, 0, 0.6)
       const shut = !!f.against && [0.15, 0.5, 0.85].filter((k) => f.against!([s.at(s.long * k, 0, 0.9)[0], s.at(s.long * k, 0, 0.9)[1]])).length >= 2
@@ -1252,7 +1252,7 @@ export function furnish(t: Tools, b: SceneBuilding, stretches: Stretch[], f: Fit
       for (let k = 0; k < n; k++) {
         const m = 0.3 + each * (k + 0.5)
         if (!clear(w, m - each * 0.42, m + each * 0.42)) continue
-        window_(w.s, m, floor + 0.35, each * 0.84, 2.15, { frame, panes: [2, 1], border: 0.06 })
+        window_(w.s, m, floor + 0.35, each * 0.84, 2.15, { frame, panes: [2, 1], border: 0.06 }, into)
         w.taken.push([m - each * 0.42, m + each * 0.42])
         counts.windows++
       }
@@ -1292,7 +1292,7 @@ export function furnish(t: Tools, b: SceneBuilding, stretches: Stretch[], f: Fit
           // Sliding doors: onto the garden at the back, or onto a balcony.
           const wide = Math.min(flats ? 2.1 : 2.6, bay_ - 0.5)
           if (wide > 1.3 && clear(w, m - wide / 2, m + wide / 2)) {
-            window_(w.s, m, z + 0.08, wide, Math.min(2.15, tall), { frame, panes: [wide > 2 ? 3 : 2, 1], border: 0.06, blind: roll(90 + level, k + w.i * 16) < 0.25 ? 0.35 : 0 })
+            window_(w.s, m, z + 0.08, wide, Math.min(2.15, tall), { frame, panes: [wide > 2 ? 3 : 2, 1], border: 0.06, blind: roll(90 + level, k + w.i * 16) < 0.25 ? 0.35 : 0 }, into)
             counts.windows++
             if (stairs) {
               balcony(w.s, m, z + 0.04, Math.min(wide + 0.9, bay_ - 0.15), 1.35, { slab: shaded(f.wall, 0.12), rail: frame === black || frame === bronze ? black : white }, style === styles['modern-2010s'])
@@ -1319,14 +1319,14 @@ export function furnish(t: Tools, b: SceneBuilding, stretches: Stretch[], f: Fit
           shutter: ahead && !arched && wide < 1.4 && roll(12) < style.shutters ? pick(style.shutter, 13) : undefined,
           arched,
           blind: covered < 0.22 ? 0.3 + covered * 1.6 : covered > 0.93 ? 1 : 0,
-        })
+        }, into)
         counts.windows++
       }
     }
   }
   // Over a lower roof: one row of the same windows, as large as the wall leaves room for.
   for (const [i, w] of (f.upper ?? []).entries()) {
-    const s = new Side(t, w.a, w.b)
+    const s = sideOf(w)
     const room = w.high - w.low
     const n = Math.floor((s.long - 0.5) / (style.pace * 1.15)) || (s.long > 2 ? 1 : 0)
     // A tower over a low wing has a row of them to each of its storeys.
@@ -1338,10 +1338,11 @@ export function furnish(t: Tools, b: SceneBuilding, stretches: Stretch[], f: Fit
           high = Math.min(style.size[1], room - 0.85)
         if (wide < 0.5 || high < 0.55) continue
         const m = (s.long * (k + 0.5)) / n
-        window_(s, m, w.high - high - Math.min(0.42, (room - high) * 0.45) - row * 3, wide, high, { frame, panes: high < 0.8 ? [style.panes[0], 1] : style.panes, border: style.border, blind: roll(150 + i, k + row * 40) < 0.2 ? 0.4 : 0 })
+        window_(s, m, w.high - high - Math.min(0.42, (room - high) * 0.45) - row * 3, wide, high, { frame, panes: high < 0.8 ? [style.panes[0], 1] : style.panes, border: style.border, blind: roll(150 + i, k + row * 40) < 0.2 ? 0.4 : 0 }, into)
         counts.windows++
       }
   }
+  cuts.done()
   return counts
 }
 

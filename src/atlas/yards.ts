@@ -102,6 +102,28 @@ const undersky = (hex: string) =>
   ]
     .map(([by, less], i) => Math.round(clamp(part(hex, i) * by - less, 8, 235)).toString(16).padStart(2, '0'))
     .join('')
+/** What a list of triangles covers, three corners each. */
+function covers(all: XY[]) {
+  let sum = 0
+  for (let i = 0; i < all.length; i += 3) sum += Math.abs((all[i + 1][0] - all[i][0]) * (all[i + 2][1] - all[i][1]) - (all[i + 2][0] - all[i][0]) * (all[i + 1][1] - all[i][1])) / 2
+  return sum
+}
+/**
+ * An outline moved inward by so many meters, or by a half or a quarter of that, for what shades over toward its edge.
+ * Nothing where the line so moved crosses itself or the outline, in a notch or beside a narrow part: there the band round it
+ * and what lies within it do not add up to the whole, but lie over each other, or spill out over the edge.
+ */
+function core(ring: XY[], wide: number, outline = ring): XY[] | undefined {
+  const own = Math.abs(area(outline))
+  const cut = (line: XY[], holes: XY[][] = []) => {
+    const all = [line, ...holes]
+    const [first, ...rest] = all.map((r) => r.map(([x, z]) => new T.Vector2(x, z)))
+    return covers(T.ShapeUtils.triangulateShape(first, rest).flat().map((n) => all.flat()[n]))
+  }
+  return [wide, wide / 2, wide / 4].map((by) => inward(ring, by)).find((inner) => Math.abs(area(inner)) > own * 0.2 && Math.sign(area(inner)) === Math.sign(area(ring)) && Math.abs(cut(outline, [inner]) + cut(inner) - own) < own * 0.005)
+}
+/** The deep water in the middle of a pool, inside the paler shelf along its edge. */
+export const deepOf = (ring: XY[]) => core(ring, Math.min(1.1, Math.sqrt(Math.abs(area(ring))) * 0.17))
 /** The stone round a pool, 0.3 m wide. */
 const coping = '#d8cfbe'
 /**
@@ -116,7 +138,6 @@ function pool(s: Sheet, floor: Sheet, p: Pool) {
   floor.flat(inward(ring, -0.3), [], levels.walk + over + 0.008, coping, number('concrete'))
   // The water shows its floor: a little paler over the shelf at the edge, and by degrees its own color toward the middle.
   const level = levels.walk + over + 0.024
-  const deep = inward(ring, Math.min(1.1, Math.sqrt(Math.abs(area(ring))) * 0.17))
   if (p.t) {
     floor.flat(inward(open(p.t.r), -0.25), [], level + 0.012, coping, number('concrete'))
     s.flat(open(p.t.r), [], level + 0.024, undersky(poolTone(p.t.c)), number('pool'))
@@ -127,8 +148,8 @@ function pool(s: Sheet, floor: Sheet, p: Pool) {
     s.flat(open(p.s.r), [], level + 0.004, undersky(poolTone(p.s.c)), number('pool'))
     return
   }
-  const good = Math.abs(area(deep)) > Math.abs(area(ring)) * 0.2 && Math.sign(area(deep)) === Math.sign(area(ring))
-  if (good) {
+  const deep = deepOf(ring)
+  if (deep) {
     s.flat(ring, [deep], level, lighter(water, 0.16), number('pool'), water)
     s.flat(deep, [], level, water, number('pool'))
   } else s.flat(ring, [], level, water, number('pool'))
@@ -520,11 +541,10 @@ export function yards(data: Grounds, grown?: Grove, tiles?: GroundTiles) {
         if (o) {
           // A worn patch has no edge: it shades over into what is round it.
           const outline = ragged(ring)
-          const inner = inward(ring, Math.min(1.2, Math.sqrt(Math.abs(area(ring))) * 0.14))
-          const good = Math.abs(area(inner)) > Math.abs(area(ring)) * 0.2 && Math.sign(area(inner)) === Math.sign(area(ring))
+          const inner = core(ring, Math.min(1.2, Math.sqrt(Math.abs(area(ring))) * 0.14), outline)
           const [out, own] = [bedTone(o.k, o.c), bedTone(k, c)]
-          flat.flat(outline, good ? [inner] : [], 0.54 + n * 0.0012, good ? mixed(out, own, 0.12) : mixed(out, own, 0.6), stuff, own)
-          if (good) flat.flat(inner, [], 0.54 + n * 0.0012, own, stuff)
+          flat.flat(outline, inner ? [inner] : [], 0.54 + n * 0.0012, inner ? mixed(out, own, 0.12) : mixed(out, own, 0.6), stuff, own)
+          if (inner) flat.flat(inner, [], 0.54 + n * 0.0012, own, stuff)
           return
         }
         flat.flat(ragged(ring), (h ?? []).map(open), 0.54, bedTone(k, c), stuff)
@@ -1093,17 +1113,12 @@ export function lawnSheet(lawns: NonNullable<Grounds['lawns']>, lots: NonNullabl
         return (up ? [i, j, k] : [i, k, j]).map((n) => ({ at: all[n], share: share(n) }))
       })
     }
-    const covers = (all: Laid) => {
-      let sum = 0
-      for (let i = 0; i < all.length; i += 3) sum += Math.abs((all[i + 1].at[0] - all[i].at[0]) * (all[i + 2].at[1] - all[i].at[1]) - (all[i + 2].at[0] - all[i].at[0]) * (all[i + 1].at[1] - all[i].at[1])) / 2
-      return sum
-    }
     const shaded = (wide: number) => {
       const within = inward(ring, wide)
       if (Math.abs(area(within)) <= own * 0.15 || Math.abs(area(within)) >= own || Math.sign(area(within)) !== Math.sign(area(ring))) return
       const both = [...cut(ring, [within], (n) => (n < ring.length ? 0 : 1)), ...cut(within, [], () => 1)]
       // Where the line moved inward crosses itself or the outline, the faces do not add up to the lawn: spikes over the next one, or a hole.
-      return Math.abs(covers(both) - own) < own * 0.02 ? both : undefined
+      return Math.abs(covers(both.map(({ at }) => at)) - own) < own * 0.02 ? both : undefined
     }
     // One too narrow for that is half its own.
     for (const { at, share } of shaded(wide) ?? shaded(wide / 2) ?? shaded(wide / 4) ?? cut(ring, [], () => 0.5)) places.push(at[0], y, at[1]), colors.push(paint.r, paint.g, paint.b), shares.push(share * most)

@@ -6,6 +6,13 @@ import { join } from 'node:path'
 import test from 'node:test'
 // @ts-expect-error: a plain ES module without types
 import { byHand } from '../scripts/by-hand.mjs'
+import { local } from '../src/atlas/geo'
+import { cornersOf, square } from '../src/atlas/street/mesh'
+import { drawn } from '../src/atlas/street/models'
+import type { Model } from '../src/atlas/street/parts'
+import { island } from '../src/atlas/street/surround'
+import { islandBuildings } from '../src/content/island'
+import { present } from '../src/content/village'
 
 const folder = (files: Record<string, unknown>) => {
   const at = mkdtempSync(join(tmpdir(), 'by-hand-')) + '/'
@@ -38,4 +45,24 @@ test('a place says what it is and how it was made, and holds nothing unknown', (
 })
 test('the files of the places that are there are in order', () => {
   for (const part of ['grounds', 'roofs', 'looks']) assert.ok(byHand(part))
+})
+test('a square of the island is in view as long as anything drawn by hand on it is', () => {
+  const key = (b: (typeof islandBuildings)[number]) => local(b.ring[0]).map((v) => Math.floor(v / square)).join()
+  const squares = Map.groupBy(islandBuildings, key)
+  const off: string[] = []
+  let models = 0
+  for (const list of squares.values()) {
+    const spots = cornersOf(list)
+    for (const b of list) {
+      if (!drawn[b.id]) continue
+      const model: Model = []
+      island(model, [b], present, false, true)
+      const corners = model.flatMap((part) => part.faces.flatMap(([, ...c]) => c.filter((p) => p !== undefined)))
+      if (corners.length) models++
+      const over = corners.reduce((n, [x, , z]) => Math.max(n, Math.min(...spots.map(([u, v, spare]) => Math.max(Math.abs(x - u), Math.abs(z - v)) - spare))), -Infinity)
+      if (over > 0) off.push(`${b.id} reaches ${over.toFixed(0)} m past where its square is let go`)
+    }
+  }
+  assert.ok(models > 40, `${models} drawn by hand`)
+  assert.deepEqual(off, [])
 })
