@@ -71,6 +71,7 @@ import type { Grounds, Lamps } from '@/content/grounds'
 import type { Grove } from '@/content/scene'
 import type { Bridges } from '@/content/bridges'
 import { bridgesAt, landAt } from '@/content/island-state'
+import villagePools from '@/content/village-pools.generated.json'
 
 /** The middle of the Village's two blocks of East Davis Boulevard, where the Village view centres. */
 const villagePoint: Point = [-82.45369, 27.92647]
@@ -223,6 +224,8 @@ export function start(
   const airfield = airport(request)
   town.add(airfield.group)
   // Around the Village, today only: City outlines at their lidar heights, and the lidar's tree crowns.
+  // Its houses are built once, before the pools of the island have arrived, so the few beside them come first.
+  basins(villagePools)
   const around = surroundMesh(true)
   town.add(around.group)
   // The rest of the island, today only, drawn the same way. Its data arrives after the first view.

@@ -290,7 +290,7 @@ const rows = (name) => {
 }
 // The tone of a street where it was read again by eye, by a place on the piece it is the tone of.
 const tones = own('tones').map((row) => ({ id: row.id, at: flat([row.at]), c: hex(row.color, row.id) }))
-const built = ['scene', 'island'].flatMap((name) => JSON.parse(readFileSync(`src/content/${name}.generated.json`, 'utf8')).buildings.map((b) => ({ ...b.look, id: b.id, open: b.open, ring: ring(b.ring) })))
+const built = ['scene', 'island'].flatMap((name) => JSON.parse(readFileSync(`src/content/${name}.generated.json`, 'utf8')).buildings.map((b) => ({ ...b.look, id: b.id, open: b.open, ring: ring(b.ring), first: name === 'scene' })))
 const houses = built.map((b) => b.ring)
 const nearHouse = filed(houses, (r) => r)
 /** Whether a corner of a piece lies at or in a house. */
@@ -989,6 +989,9 @@ const out = {
   wires,
 }
 writeFileSync('src/content/grounds.generated.json', JSON.stringify(out) + '\n')
+// The few pools beside the houses round the Village by themselves. Those houses are built for the first view, before the rest of this has arrived, and their back steps give way to a pool.
+const villagePools = out.pools.map((p) => p.r).filter((r) => built.some((b) => b.first && r.some((_, i) => i % 2 === 0 && beyond(b.ring, r[i], r[i + 1]) < 12)))
+writeFileSync('src/content/village-pools.generated.json', JSON.stringify(villagePools) + '\n')
 console.log(`Grounds · ${out.roads.length} carriageways · ${kerbs.length} curbs · ${walks.length} sidewalks · ${marks.reduce((n, m) => n + m.p.length / 5, 0)} painted strokes · ${arrows.length} arrows · ${out.paving.length} pieces of paving · ${out.pools.length} pools, ${out.pools.filter((p) => p.g).length} caged · ${barriers.length} fences, walls and hedges · ${docks.length} docks · ${(parked.length + stood.length) / 5} cars that stood there · ${bays.length / 6} bays in lots`)
 console.log(`Bayshore · ${overBay} pieces of road, curb, walk and paint left to its own ground`)
 console.log(`Joints · ${crossings} edges of a sidewalk over a drive of concrete · ${beside.filter((n) => n >= 0).length} of ${kerbs.length} curbs beside a street`)
