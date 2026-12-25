@@ -880,8 +880,8 @@ export function yards(data: Grounds, grown?: Grove, tiles?: GroundTiles) {
       const moved = cars?.detail(sharp, frame, centre) ?? false
       if (far) distant ??= spread()
       const more = far ? (waiting = false) : make(close, frame ? Math.max(patience, cost) : Infinity, frame, centre)
-      // Until all the squares in a nearer view have arrived, the sheet drawn from afar stays up, a hair behind those that have.
-      const holding = !far && short
+      // Until all the squares in a nearer view have arrived and are laid, the sheet drawn from afar stays up, a hair behind those that are.
+      const holding = !far && (short || waiting)
       if (holding) distant ??= spread()
       if (distant) distant.visible = far || holding
       plain.polygonOffset = holding

@@ -707,7 +707,7 @@ export default function Atlas({ memories }: { memories?: AtlasMemories }) {
     Promise.all([had('/port.json'), had('/bridges.json'), soon]).then(async ([port, bridges, far]) => {
       if (!live) return
       engine.current?.port(port, bridges, far)
-      if (far) return
+      // Said again where it has come: a map that lost its graphics card before the city was there has the rest already.
       const late = await city
       if (live && late) engine.current?.shores(late)
     })

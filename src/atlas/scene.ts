@@ -239,7 +239,9 @@ export function start(
   let lines: ReturnType<typeof poles> | undefined
   let shownLamps: Lamps[] = []
   let lanterns: ReturnType<typeof lampGlow> | undefined
-  let beacons: ReturnType<typeof lampGlow> | undefined
+  let beacons: ReturnType<typeof lampGlow> | undefined,
+    // Whether the lamps of Bayshore are among them: the boulevard is laid after the bridges.
+    beaconsAshore = false
   let farLamps: ReturnType<typeof lampGlow> | undefined
   let campusGlow: ReturnType<typeof lampGlow>[] = [],
     campusLit = 0
@@ -855,7 +857,12 @@ export function start(
     }
     // The lamps of the bridges and of Bayshore.
     const crossed = town.visible && !walk && !!decksOver && light.map.lamps > 0.01
-    if (crossed && !beacons) scene.add((beacons = lampGlow([...decksOver!.lamps, ...(landing?.lamps ?? [])])).mesh)
+    if (crossed && (!beacons || beaconsAshore !== !!landing)) {
+      if (beacons) scene.remove(beacons.mesh)
+      beacons?.dispose()
+      beaconsAshore = !!landing
+      scene.add((beacons = lampGlow([...decksOver!.lamps, ...(landing?.lamps ?? [])])).mesh)
+    }
     if (beacons) {
       beacons.mesh.visible = crossed
       if (crossed) beacons.glow(light.map.lamps)
@@ -1694,7 +1701,8 @@ export function start(
   }
   /** The far shores, plain without `city` and with it as they stand. It may come after the rest, and they are then made anew. */
   function shores(city?: FarData) {
-    if (!beyond || (far && !city)) return
+    // Without the city there is nothing to add to the shores that stand, and with it nothing to add to those that have it.
+    if (!beyond || (far && (!city || far.city))) return
     if (far) {
       town.remove(far.group)
       far.dispose()

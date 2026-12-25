@@ -112,7 +112,8 @@ function turned(a: V, b: V, c: V, way: V) {
 // The model is counted first and then written straight into the buffers the card is sent: a
 // street or a square of the island is a few hundred thousand numbers, and gathering them in
 // growing lists first was most of the time a new part of the map took to appear.
-function triangles(parts: Model) {
+// With `gone`, each corner carries the day on which the building it belongs to is torn down, or -1 (the storm replay).
+function triangles(parts: Model, gone?: Gone) {
   const kindFor = (part: Part, color: string) => (part.lay === 'paint' ? 4 : part.lay === 'pavers' ? 1 : kindOf(finishOf(part, color)))
   // How many triangles of each finish, and the finish of every face in turn.
   const counts = kinds.map(() => 0)
@@ -153,6 +154,7 @@ function triangles(parts: Model) {
     stuff = new Uint8Array(total * 3),
     // Three bytes a corner, only where a part asks for lit windows: along the wall, up it, and the wall's own number.
     bays = parts.some((p) => p.bays) ? new Uint8Array(total * 9) : undefined,
+    days = gone && new Float32Array(total * 3).fill(-1),
     ids = new Array<number>(total)
   const next = starts.slice()
   const palette = new Map<string, T.Color>()
@@ -165,6 +167,7 @@ function triangles(parts: Model) {
   f = 0
   for (const part of parts) {
     const pavers = part.lay === 'pavers'
+    const day = part.of === undefined ? undefined : gone?.(part.of)
     let face = 0,
       run = 0,
       window: { x: number; y: number; z: number; pane: number } | undefined
@@ -207,6 +210,7 @@ function triangles(parts: Model) {
         const t = next[kind]++
         if (lit) bays!.set([...lit[i], ...lit[j], ...lit[k]], t * 9)
         ids[t] = part.id
+        if (day !== undefined) days!.fill(day, t * 3, t * 3 + 3)
         // The face's own normal on each of its corners: every surface in the model is flat.
         const ux = b[0] - a[0],
           uy = b[1] - a[1],
@@ -272,11 +276,15 @@ function triangles(parts: Model) {
   geo.setAttribute('glow', new T.BufferAttribute(panes, 1, true))
   geo.setAttribute('stuff', new T.BufferAttribute(stuff, 1))
   if (bays) geo.setAttribute('bay', new T.BufferAttribute(bays, 3))
+  if (days) geo.setAttribute('aGone', new T.BufferAttribute(days, 1))
   counts.forEach((count, i) => {
     if (count) geo.addGroup(starts[i] * 3, count * 3, i)
   })
   return { geo, ids }
 }
+
+/** The day on which a building is torn down, by its id, for those that are. */
+export type Gone = (id: string) => number | undefined
 
 /** How far apart, in meters, the middles of two panes may lie and still belong to one window: a patio door is 2.4 m wide. */
 const reach = 1.7
@@ -411,8 +419,8 @@ function copies(part: Part) {
   mesh.raycast = () => {}
   return mesh
 }
-function layer(parts: Model, today = false) {
-  const { geo, ids } = triangles(parts.filter((p) => !p.ghost && !p.instances))
+function layer(parts: Model, today = false, gone?: Gone) {
+  const { geo, ids } = triangles(parts.filter((p) => !p.ghost && !p.instances), gone)
   const mesh = new T.Mesh(geo, finished(true, today))
   mesh.userData.ids = ids
   mesh.castShadow = mesh.receiveShadow = true
@@ -573,13 +581,13 @@ export function skirts(buildings: SceneBuilding[]) {
  * `centre` are drawn in detail when `trees` is set. With `pieces`, the buildings are drawn in
  * patches, as the squares of the island are (islandMesh, below).
  */
-export function surroundMesh(pieces = false) {
+export function surroundMesh(pieces = false, gone?: Gone) {
   const group = new T.Group()
   const cut: { of: T.Object3D; parts: T.Group[] }[] = []
   const tier = (detail: Detail) => {
     const parts: Model = []
     const drawn = surroundings(parts, detail, true)
-    let mesh: T.Object3D = layer(parts, true)
+    let mesh: T.Object3D = layer(parts, true, gone)
     // As the rest of the island is: in patches, of which a view draws those in sight, and of each what is wide enough for it.
     const bare = detail.endsWith('plain')
     if (pieces && !bare) {
@@ -663,9 +671,10 @@ export const cornersOf = (list: SceneBuilding[]): [x: number, z: number, spare: 
  * nothing. `detail` draws the squares in a close view again with their roofs, each built when
  * first wanted; the rest keep level tops on loosened outlines. `pick` is what a click may land
  * on: a triangle's id is the mapped way its building takes the place of. With `pieces`, a square in
- * a close view is drawn in patches of 100 m, and only those in sight (patches.ts).
+ * a close view is drawn in patches of 100 m, and only those in sight (patches.ts). With `gone`, each corner carries the day
+ * on which its building is torn down.
  */
-export function islandMesh(buildings: (SceneBuilding & { mapped?: number; part?: number })[], pieces = false, dressed = true) {
+export function islandMesh(buildings: (SceneBuilding & { mapped?: number; part?: number })[], pieces = false, dressed = true, gone?: Gone) {
   const group = new T.Group()
   // Nothing is known of these buildings' finishes, so one matt material serves every square.
   const matt = solid(true)
@@ -679,7 +688,7 @@ export function islandMesh(buildings: (SceneBuilding & { mapped?: number; part?:
   const draw = (list: typeof buildings, far: boolean) => {
     const parts: Model = []
     island(parts, list, present, far, dressed)
-    const { geo, ids } = triangles(parts)
+    const { geo, ids } = triangles(parts, gone)
     geo.clearGroups()
     geo.deleteAttribute('uv')
     const mesh: T.Mesh = new T.Mesh(geo, matt)

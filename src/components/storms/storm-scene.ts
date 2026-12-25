@@ -15,7 +15,7 @@
 //   Buildings are today's: City outlines at January 2025 lidar heights. Nothing is backdated.
 import * as T from 'three'
 import { geometry, dispose, Surface, undergrowth } from '@/atlas/geometry'
-import { dater, inRing, nearRing } from './lots'
+import { inRing, onLots, torndown } from './lots'
 import { shoreField, ripples, tile, waterLevel, cell, type ShoreField } from '@/atlas/water'
 import { marina } from '@/atlas/marina'
 import { waterfront } from '@/atlas/waterfront'
@@ -432,6 +432,30 @@ export function start(
   const camera = new T.PerspectiveCamera(32, 1, 2, 90000)
   const { atlas } = assets
 
+  // ── The lots with a demolition permit, and the building drawn on each today, if there is one ──
+  const outlined = (id: string, lonLat: [number, number][], height: number, area: number) => {
+    const ring = lonLat.map((p) => local(p) as XY)
+    const bx = ring.map((p) => p[0]),
+      bz = ring.map((p) => p[1])
+    return {
+      id,
+      ring,
+      west: Math.min(...bx),
+      east: Math.max(...bx),
+      north: Math.min(...bz),
+      south: Math.max(...bz),
+      height,
+      area,
+    }
+  }
+  const footprints = [...assets.island, ...sceneBuildings].map((b) =>
+    outlined(b.id, b.ring, b.height.eave || b.height.value, b.area),
+  )
+  // The hospital's wings are drawn by the atlas as a landmark, not as measured blocks: they are lit all the same.
+  const wingPrints = wings.map((w) => outlined('', w.ring as [number, number][], w.level, w.area))
+  const lots = onLots(theatre.demolitions.lots, footprints)
+  const gone = torndown(lots)
+
   // ── The island, as the atlas builds it ──
   const shoreline = atlas.land.map((ring) => ring.map(local) as XY[])
   const shore = shoreField(shoreline)
@@ -439,11 +463,11 @@ export function start(
   const greenery = undergrowth(atlas, shore)
   const docks = marina(atlas, shore)
   const shoreside = waterfront(atlas)
-  const around = surroundMesh()
+  const around = surroundMesh(false, gone)
   // Patches of 100 m, as the map draws them: a close view sends the card only what it shows.
   // A machine drawing on the processor keeps the measured roofs and leaves out the windows and doors,
   // which a storm view cannot tell apart and which made a close chapter take a minute to settle.
-  const isle = islandMesh(assets.island, true, !software)
+  const isle = islandMesh(assets.island, true, !software, gone)
   const trees = flora(grove(assets.trees))
   town.add(greenery.group, docks.group, shoreside.ground, shoreside.paint, around.group, isle.group, trees.group)
   scene.add(terrain, town)
@@ -684,48 +708,11 @@ export function start(
   const fallen = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking })
   fallen.onBeforeCompile = sinking
 
-  // ── The lots with a demolition permit, and the building drawn on each today, if there is one ──
-  const outlined = (lonLat: [number, number][], height: number, area: number) => {
-    const ring = lonLat.map((p) => local(p) as XY)
-    const bx = ring.map((p) => p[0]),
-      bz = ring.map((p) => p[1])
-    return {
-      ring,
-      west: Math.min(...bx),
-      east: Math.max(...bx),
-      north: Math.min(...bz),
-      south: Math.max(...bz),
-      height,
-      area,
-    }
-  }
-  const footprints = [...assets.island, ...sceneBuildings].map((b) =>
-    outlined(b.ring, b.height.eave || b.height.value, b.area),
-  )
-  // The hospital's wings are drawn by the atlas as a landmark, not as measured blocks: they are lit all the same.
-  const wingPrints = wings.map((w) => outlined(w.ring as [number, number][], w.level, w.area))
-  const lots = theatre.demolitions.lots.map(([x, z, issued, rebuild]) => {
-    let on = footprints.find(
-      (f) => x >= f.west && x <= f.east && z >= f.north && z <= f.south && inRing(x, z, f.ring),
-    )
-    if (!on) {
-      let best = 18
-      for (const f of footprints) {
-        if (x < f.west - 18 || x > f.east + 18 || z < f.north - 18 || z > f.south + 18) continue
-        const far = nearRing(x, z, f.ring)
-        if (far < best) {
-          best = far
-          on = f
-        }
-      }
-    }
-    return { x, z, issued, rebuild, on }
-  })
-  const marked = lots.filter((l) => l.on).map((l) => ({ ...l.on!, issued: l.issued }))
-  const dated = dater(marked)
-  /** Marks the corners of any permitted lot's building in a mesh with the day its permit was issued. */
+  /** A house on a permitted lot throws no shadow once it is down. What the atlas draws beside the houses without a day of its own goes on no day. */
   function dateLots(mesh: T.Mesh) {
-    if (dated(mesh.geometry)) mesh.customDepthMaterial = fallen
+    const { geometry } = mesh
+    if (geometry.getAttribute('aGone')) mesh.customDepthMaterial = fallen
+    else geometry.setAttribute('aGone', new T.BufferAttribute(new Float32Array(geometry.getAttribute('position').count).fill(-1), 1))
   }
   /** Readies whatever the atlas has built since the last look. */
   function adopt() {
@@ -1824,7 +1811,7 @@ export function start(
         lamps: lamps.length,
         burning: state ? burningNow : lamps.length,
         lots: lots.length,
-        lotsOnBuildings: marked.length,
+        lotsOnBuildings: lots.filter((l) => l.on).length,
       }
     },
     destroy() {

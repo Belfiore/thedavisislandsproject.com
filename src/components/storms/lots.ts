@@ -1,8 +1,7 @@
-import * as T from 'three'
 import { clamp } from '@/atlas/sky'
 import type { XY } from '@/atlas/water'
 
-// The day on which each corner of a house goes, for the lots with a demolition permit (storm-scene.ts).
+// The lots with a demolition permit, the building drawn on each today, and the day on which it goes (storm-scene.ts).
 
 export const inRing = (x: number, z: number, ring: XY[]) => {
   let hit = false
@@ -26,41 +25,35 @@ export const nearRing = (x: number, z: number, ring: XY[]) => {
   return best
 }
 
-/** A building on a permitted lot: its outline, the box round it, and the day its permit was issued. */
-export type Marked = { ring: XY[]; west: number; east: number; north: number; south: number; issued: number }
-/** The eaves and steps of a house reach so far over its outline, in meters. */
-const over = 2.6
+/** A building of today: its outline on the map, and the box round it. */
+export type Footprint = { id: string; ring: XY[]; west: number; east: number; north: number; south: number }
+
+/** Each lot with the building that stands on it: the one whose outline the lot's point lies in, or else the nearest within 18 m of it. */
+export function onLots<F extends Footprint>(lots: readonly (readonly [x: number, z: number, issued: number, rebuild: number])[], footprints: F[]) {
+  return lots.map(([x, z, issued, rebuild]) => {
+    let on = footprints.find((f) => x >= f.west && x <= f.east && z >= f.north && z <= f.south && inRing(x, z, f.ring))
+    if (!on) {
+      let best = 18
+      for (const f of footprints) {
+        if (x < f.west - 18 || x > f.east + 18 || z < f.north - 18 || z > f.south + 18) continue
+        const far = nearRing(x, z, f.ring)
+        if (far < best) {
+          best = far
+          on = f
+        }
+      }
+    }
+    return { x, z, issued, rebuild, on }
+  })
+}
 
 /**
- * Gives a mesh the day on which each of its corners goes, or -1. The atlas cuts the houses of a square into many
- * patches that all share the corners of the whole square (patches.ts), so the days are worked out once for the
- * corners and shared in the same way: made for each patch they filled half a gigabyte.
+ * The day on which each of those buildings goes, by its id: the first, where two permits fell on one building. The atlas
+ * writes it on every corner it draws of that building and of no other (street/mesh.ts, `Gone`). Told by the distance to
+ * the outline, as it was before, eaves and wings that reach past the outline stayed up and corners of the next house went.
  */
-export function dater(marked: Marked[]) {
-  const known = new WeakMap<object, T.BufferAttribute>()
-  return (geometry: T.BufferGeometry) => {
-    const position = geometry.getAttribute('position') as T.BufferAttribute | undefined
-    if (!position || geometry.getAttribute('aGone')) return false
-    let days = known.get(position)
-    if (!days) {
-      const gone = new Float32Array(position.count).fill(-1)
-      const box = new T.Box3().setFromBufferAttribute(position)
-      const reachable = marked.filter((f) => f.east > box.min.x - over && f.west < box.max.x + over && f.south > box.min.z - over && f.north < box.max.z + over)
-      if (reachable.length)
-        for (let i = 0; i < position.count; i++) {
-          const x = position.getX(i),
-            z = position.getZ(i)
-          for (const f of reachable) {
-            if (x < f.west - over || x > f.east + over || z < f.north - over || z > f.south + over) continue
-            if (inRing(x, z, f.ring) || nearRing(x, z, f.ring) < over) {
-              gone[i] = f.issued
-              break
-            }
-          }
-        }
-      known.set(position, (days = new T.BufferAttribute(gone, 1)))
-    }
-    geometry.setAttribute('aGone', days)
-    return true
-  }
+export function torndown(lots: { issued: number; on?: { id: string } }[]) {
+  const days = new Map<string, number>()
+  for (const { issued, on } of lots) if (on) days.set(on.id, Math.min(issued, days.get(on.id) ?? Infinity))
+  return (id: string) => days.get(id)
 }

@@ -92,7 +92,9 @@ const plan = (b: SceneBuilding): XY[][] => {
   const [x0, z0] = local(b.ring[0])
   const traced = b.shape?.walls?.map((ring) => Array.from({ length: ring.length / 2 }, (_, i) => street(x0 + ring[i * 2] / 100, z0 + ring[i * 2 + 1] / 100) as XY))
   // The first is the house. Another inside it is a court, and one outside it a garage or a wing that stands by itself.
-  if (traced) return traced.map((ring, i) => (area(ring) < 0 === (i === 0 || !within(ring[0], traced[0])) ? ring.reverse() : ring))
+  // A wing that touches the house has a corner or two on its wall, or a hair past it, so most of the corners decide.
+  const court = (ring: XY[]) => ring.filter((p) => within(p, traced![0])).length > ring.length / 2
+  if (traced) return traced.map((ring, i) => (area(ring) < 0 === (i === 0 || !court(ring)) ? ring.reverse() : ring))
   return [outline(b.ring, b.shape?.lean), ...(b.holes ?? []).map((h) => outline(h, b.shape?.lean).reverse())]
 }
 const cross = (a: XY, b: XY, c: XY, d: XY) => {
@@ -1441,6 +1443,13 @@ const loose = (ring: XY[], slack: number): XY[] => {
 }
 /** How far an outline is loosened for the whole-island view, where a house is a few pixels wide. */
 export const distant = 2
+/** Writes on every part that `draw` adds for a building whose it is. */
+const owned = <B extends { id: string }, R>(model: Model, draw: (b: B) => R) => (b: B): R => {
+  const from = model.length
+  const made = draw(b)
+  for (const part of model.slice(from)) part.of = b.id
+  return made
+}
 /**
  * The island beyond the Village blocks: one plain mass a building, as around the Village. A
  * part's id is the mapped OpenStreetMap way the building takes the place of, so a click on it
@@ -1453,7 +1462,7 @@ export const distant = 2
 export function island(model: Model, buildings: (SceneBuilding & { mapped?: number; part?: number })[], year: number, far: boolean, dressed = false): Around[] {
   if (!surveyed(year)) return []
   const others = dressed && !far ? crowd(buildings) : undefined
-  return buildings.map((b) => {
+  return buildings.map(owned(model, (b) => {
     const opens = b.mapped ?? b.part ?? 0
     const t = new Tools(model, 'Building • ' + b.id, opens)
     t.part.from = sourceOf(b)
@@ -1469,7 +1478,7 @@ export function island(model: Model, buildings: (SceneBuilding & { mapped?: numb
     if (dressed) windows(t, b, far)
     if (dressed && !far) adorn(model, b, massing, opens, others!(b))
     return { building: b, massing }
-  })
+  }))
 }
 /** The tones of a selected building: walls, then roof. */
 export const chosen = ['#f6ac5c', '#ff8649']
@@ -1491,7 +1500,7 @@ export function surroundings(model: Model, detail: Detail = 'all', dressed = fal
   const mine = around.filter((b) => detail === 'all' || detail.startsWith('near') === (b.lod === 1))
   const bare = detail.endsWith('plain')
   const others = dressed && !bare ? crowd(around) : undefined
-  const shown = mine.map((b): Around => {
+  const shown = mine.map(owned(model, (b): Around => {
     const t = new Tools(model, 'Building • ' + b.id)
     t.part.from = sourceOf(b)
     const far = bare
@@ -1506,7 +1515,7 @@ export function surroundings(model: Model, detail: Detail = 'all', dressed = fal
     if (dressed) windows(t, b, far)
     if (dressed && !far) adorn(model, b, massing, 0, others!(b))
     return { building: b, massing }
-  })
+  }))
   // The map draws the lidar's crowns as trees of its own (flora.ts), so the dressed scene leaves these out.
   if (!dressed && (detail === 'all' || detail === 'near')) crowns(model)
   return shown
