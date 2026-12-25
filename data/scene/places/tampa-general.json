@@ -6681,62 +6681,6 @@
     "confidence": "interpreted"
    },
    {
-    "id": "tre--2143--18418",
-    "why": "the sunshade that stands out from the roof of the west pavilion, 26.6 m up: no palm",
-    "source": "usgs-lidar-2025",
-    "date": "2025-01",
-    "confidence": "interpreted"
-   },
-   {
-    "id": "tre--2564--17648",
-    "why": "the sunshade that stands out from the roof of the west pavilion, 26.6 m up: no palm",
-    "source": "usgs-lidar-2025",
-    "date": "2025-01",
-    "confidence": "interpreted"
-   },
-   {
-    "id": "tre--2568--17617",
-    "why": "the sunshade that stands out from the roof of the west pavilion, 26.6 m up: no palm",
-    "source": "usgs-lidar-2025",
-    "date": "2025-01",
-    "confidence": "interpreted"
-   },
-   {
-    "id": "tre--2562--17456",
-    "why": "the sunshade that stands out from the roof of the west pavilion, 26.6 m up: no palm",
-    "source": "usgs-lidar-2025",
-    "date": "2025-01",
-    "confidence": "interpreted"
-   },
-   {
-    "id": "tre--2557--17415",
-    "why": "the sunshade that stands out from the roof of the west pavilion, 26.6 m up: no palm",
-    "source": "usgs-lidar-2025",
-    "date": "2025-01",
-    "confidence": "interpreted"
-   },
-   {
-    "id": "tre--2545--17353",
-    "why": "the sunshade that stands out from the roof of the west pavilion, 26.6 m up: no palm",
-    "source": "usgs-lidar-2025",
-    "date": "2025-01",
-    "confidence": "interpreted"
-   },
-   {
-    "id": "tre--66--18311",
-    "why": "the exhaust stacks on the roof of the plant",
-    "source": "usgs-lidar-2025",
-    "date": "2025-01",
-    "confidence": "interpreted"
-   },
-   {
-    "id": "tre-468--17202",
-    "why": "the crest of the dark roof of the brick block",
-    "source": "usgs-lidar-2025",
-    "date": "2025-01",
-    "confidence": "interpreted"
-   },
-   {
     "id": "tre--40--16885",
     "why": "the lift tower of the garage at the end of the entrance walk",
     "source": "usgs-lidar-2025",
@@ -6800,7 +6744,14 @@
     "confidence": "interpreted"
    },
    {
-    "id": "tre--1229--19369",
+    "id": "tre-855--17029",
+    "why": "two cabbage palms of the row along the shore, read as one crown: each is grown again where it stands",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "interpreted"
+   },
+   {
+    "id": "tre--1224--19370",
     "why": "the building site of January 2025: columns, their steel and what stood among them, not plants",
     "source": "usgs-lidar-2025",
     "date": "2025-01",
@@ -6815,13 +6766,6 @@
    },
    {
     "id": "tre--570--19362",
-    "why": "the building site of January 2025: columns, their steel and what stood among them, not plants",
-    "source": "usgs-lidar-2025",
-    "date": "2025-01",
-    "confidence": "interpreted"
-   },
-   {
-    "id": "tre--443--19350",
     "why": "the building site of January 2025: columns, their steel and what stood among them, not plants",
     "source": "usgs-lidar-2025",
     "date": "2025-01",
@@ -6891,13 +6835,6 @@
     "confidence": "interpreted"
    },
    {
-    "id": "tre--1006--19238",
-    "why": "the building site of January 2025: columns, their steel and what stood among them, not plants",
-    "source": "usgs-lidar-2025",
-    "date": "2025-01",
-    "confidence": "interpreted"
-   },
-   {
     "id": "tre--408--19234",
     "why": "the building site of January 2025: columns, their steel and what stood among them, not plants",
     "source": "usgs-lidar-2025",
@@ -6913,13 +6850,6 @@
    },
    {
     "id": "tre--389--19229",
-    "why": "the building site of January 2025: columns, their steel and what stood among them, not plants",
-    "source": "usgs-lidar-2025",
-    "date": "2025-01",
-    "confidence": "interpreted"
-   },
-   {
-    "id": "tre--737--19222",
     "why": "the building site of January 2025: columns, their steel and what stood among them, not plants",
     "source": "usgs-lidar-2025",
     "date": "2025-01",
@@ -7155,13 +7085,6 @@
     "source": "county-aerial-2023",
     "date": "2022-12",
     "confidence": "interpreted"
-   },
-   {
-    "id": "tre-301--17840",
-    "why": "pallets and parts stored under the wall of the plant: the aerial has no shrub there",
-    "source": "county-aerial-2023",
-    "date": "2022-12",
-    "confidence": "interpreted"
    }
   ],
   "grown": [
@@ -7292,6 +7215,38 @@
     "source": "county-aerial-2023",
     "date": "2022-12",
     "confidence": "interpreted"
+   },
+   {
+    "id": "tre-848--17042",
+    "at": [
+     -82.4571381,
+     27.9373786
+    ],
+    "height": 9.6,
+    "radius": 1.8,
+    "base": 5.2,
+    "kind": "sabal",
+    "tone": "#9f9d79",
+    "why": "a cabbage palm on the aerial, one of two of the close row along the shore that the second reading of the lidar has as one crown: its place and its height are those of the first",
+    "source": "usgs-lidar-2025",
+    "date": "2025-01",
+    "confidence": "measured"
+   },
+   {
+    "id": "tre-861--17017",
+    "at": [
+     -82.4571248,
+     27.9373559
+    ],
+    "height": 9.4,
+    "radius": 1.9,
+    "base": 5.1,
+    "kind": "sabal",
+    "tone": "#9f9d79",
+    "why": "a cabbage palm on the aerial, one of two of the close row along the shore that the second reading of the lidar has as one crown: its place and its height are those of the first",
+    "source": "usgs-lidar-2025",
+    "date": "2025-01",
+    "confidence": "measured"
    },
    {
     "id": "tre--747--16302",
@@ -10357,22 +10312,6 @@
    },
    {
     "id": "tre-836--17075",
-    "kind": "sabal",
-    "why": "a cabbage palm on the aerial, by its round crown of fans, one of the close row along the shore",
-    "source": "county-aerial-2023",
-    "date": "2022-12",
-    "confidence": "interpreted"
-   },
-   {
-    "id": "tre-848--17042",
-    "kind": "sabal",
-    "why": "a cabbage palm on the aerial, by its round crown of fans, one of the close row along the shore",
-    "source": "county-aerial-2023",
-    "date": "2022-12",
-    "confidence": "interpreted"
-   },
-   {
-    "id": "tre-861--17017",
     "kind": "sabal",
     "why": "a cabbage palm on the aerial, by its round crown of fans, one of the close row along the shore",
     "source": "county-aerial-2023",

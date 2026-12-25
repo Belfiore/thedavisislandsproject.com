@@ -16,7 +16,7 @@ import { stuffs } from '../src/atlas/street/parts'
 import { underfoot } from '../src/atlas/surface'
 import { landward, presentShore, trimmer } from '../src/atlas/shore'
 import { baySurface, cell, seen, shoreField, tones } from '../src/atlas/water'
-import { framed, type Frame } from '../src/atlas/flora'
+import { framed, grove, placing, type Frame } from '../src/atlas/flora'
 import { street } from '../src/atlas/street/route'
 import { hedgerows, inward, jointTone, laidAs, lawnTones, poolTone, posts, yards } from '../src/atlas/yards'
 
@@ -252,6 +252,17 @@ test('what was traced by hand says where it was read, and stands in place of wha
   assert.ok(byHand.paving.length > 70 && byHand.paving.length < 130 && byHand.pools.length >= 15 && byHand.beds.length > 90 && byHand.beds.length < 200)
 })
 
+test('every bed that was traced by hand is laid, with the holes in it', () => {
+  const { beds, misread } = laidOver('grounds') as { beds: (Traced & { holes?: [number, number][][] })[]; misread: Row[] }
+  const rows = beds.filter((row) => !misread.some((one) => one.id === row.id))
+  assert.equal(grounds.beds!.length, rows.length)
+  for (const row of rows) {
+    const [x, z] = flat(row.ring)
+    const laid = grounds.beds!.some(({ k, r, h }) => k === row.cover && Math.hypot(r[0] - x, r[1] - z) < 0.2 && (h?.length ?? 0) === (row.holes?.length ?? 0))
+    assert.ok(laid, `${row.id} is not laid as it was traced`)
+  }
+})
+
 test('a traced bed lies on no paving, pool, street, walk or house, and its shrubs stand in it', () => {
   const [[x0, x1], [z0, z1]] = [0, 1].map((k) => { const all = byHand.areas.flatMap((a) => flat(a.ring).filter((_, i) => i % 2 === k)); return [Math.min(...all) - 300, Math.max(...all) + 300] })
   const close = <V extends { r: number[] }>(list: V[]) => list.filter(({ r }) => r.some((v, i) => i % 2 === 0 && v > x0 && v < x1 && r[i + 1] > z0 && r[i + 1] < z1))
@@ -310,7 +321,7 @@ const landing = (file('landing').region as [number, number][][]).map((r) => flat
 const across = (x: number, z: number) => landing.some((r) => holds(r, x, z))
 test('nothing flat lies on the far side of the water, where the ground has its own height', () => {
   for (const { r } of grounds.roads) assert.ok(!across(...middleOf(r)), `a street at ${middleOf(r)}`)
-  for (const { r } of [...grounds.docks!, ...grounds.paving, ...(grounds.arrows ?? [])]) assert.ok(!across(...middleOf(r)), `a piece at ${middleOf(r)}`)
+  for (const { r } of [...grounds.paving, ...(grounds.arrows ?? [])]) assert.ok(!across(...middleOf(r)), `a piece at ${middleOf(r)}`)
   let strokes = 0
   for (const { p } of grounds.marks) for (let i = 0; i < p.length; i += 5) if (across((p[i] + p[i + 2] / 2) / 10, (p[i + 1] + p[i + 3] / 2) / 10)) strokes++
   assert.equal(strokes, 0)
@@ -504,6 +515,32 @@ test('a tree added by hand is one the lidar shows and the list of trees has not'
   }
 })
 
+test('what a hand put right about a tree names one that is there, once, and is so on the map', () => {
+  type Tree = Row & { at: [number, number]; kind: string; radius: number; why: string }
+  const hand = laidOver('grounds') as { misread: Tree[]; plants: Tree[]; grown: Tree[] }
+  const read = new Map((file('trees').trees as Tree[]).map((t) => [t.id, t]))
+  const own = new Map(hand.grown.map((t) => [t.id, t]))
+  for (const row of hand.misread) if (row.id!.startsWith('tre-')) assert.ok(read.has(row.id), `${row.id} (${row.why}) is no tree: it was read again under another name, or is gone`)
+  assert.equal(new Set(hand.plants.map((row) => row.id)).size, hand.plants.length, 'a tree is put right twice')
+  const drawn = [islandTrees, canopy!].flatMap(({ kinds, trees }) => trees.map((t) => [t[0], t[1], kinds[t[5]]] as const))
+  const near = (x: number, z: number) => drawn.filter((t) => Math.hypot(t[0] - x, t[1] - z) < 1.5)
+  const gone = new Set(hand.misread.map((row) => row.id))
+  for (const row of hand.plants) {
+    const tree = read.get(row.id) ?? own.get(row.id)
+    assert.ok(tree, `${row.id} (${row.why}) is no tree`)
+    assert.ok(!gone.has(row.id), `${row.id} is taken out and put right`)
+    if (row.kind) assert.ok(near(...(flat([tree.at]) as [number, number])).some((t) => t[2] === row.kind), `${row.id} is no ${row.kind} on the map`)
+  }
+  // Two files that put back the same plant would draw it twice, one in the other: a bush may stand under a palm, and nothing else.
+  const put = hand.grown.map((t) => ({ ...t, place: (flat([t.at]) as [number, number]).map((v) => v / 10), low: t.kind === 'shrub' }))
+  for (const [i, t] of put.entries()) for (const s of put.slice(0, i)) if (s.low === t.low) assert.ok(Math.hypot(t.place[0] - s.place[0], t.place[1] - s.place[1]) > 0.6 * Math.max(t.radius, s.radius), `${s.id} and ${t.id} are one plant`)
+  // The palm at the head of the Mirasol's row, the two at the shore of the hospital that were read as one, and no shrub in the steel of the new tower.
+  const kindsAt = (x: number, z: number) => near(x * 10, z * 10).map((t) => t[2])
+  assert.deepEqual(kindsAt(67.5, -1068.2), ['coconut'])
+  assert.deepEqual([kindsAt(84.8, -1704.2), kindsAt(86.1, -1701.7), kindsAt(85.5, -1702.9)], [['sabal'], ['sabal'], []])
+  assert.deepEqual(kindsAt(-122.9, -1936.4), [])
+})
+
 test('a drive runs in under the wall it ends at, and no pole or lamp stands in the street', () => {
   const houses = ['scene', 'island'].flatMap((name) => (JSON.parse(readFileSync(`src/content/${name}.generated.json`, 'utf8')).buildings as { ring: [number, number][] }[]).map((b) => flat(b.ring)))
   let under = 0
@@ -658,22 +695,26 @@ test('an arrow on a lane is one whole shape the size of a real one, and lies on 
 test('what was read a second time or misread is left out: the row names it, says why, and exists', () => {
   const hand = file('grounds-by-hand') as { misread: (Row & { why: string })[]; plants: (Row & { why: string; kind: string })[] }
   const [ground, fences, trees] = [file('grounds'), file('barriers'), file('trees')]
-  // Some that a hand had left out the list of trees now leaves out itself, by a rule, and says so in `left`.
-  const known = new Set([...ground.docks, ...ground.paving, ...fences.barriers, ...trees.trees, ...(trees.left ?? [])].map((row: Row) => row.id))
+  const known = new Set([...ground.docks, ...ground.paving, ...fences.barriers, ...trees.trees].map((row: Row) => row.id))
   for (const row of [...hand.misread, ...hand.plants]) {
     assert.ok(known.has(row.id), `${row.id} is in no file`)
     assert.ok(row.why && row.source && row.date && levels.has(row.confidence!), `${row.id}: no reason, source or date`)
   }
-  // The roofs over the slips are buildings of their own, so the boathouses the lidar read there are not drawn again.
-  const roofs = (file('outbuildings').buildings as { over: string; footprint: { ring: [number, number][] } }[]).filter((b) => b.over === 'water').map((b) => flat(b.footprint.ring))
-  assert.equal(grounds.docks!.filter((d) => d.k === 'boathouse' && roofs.some((r) => holds(r, ...middleOf(d.r)))).length, 0)
-  // 607 were read as docks. 11 of them are pieces of Bayshore's seawall, which has ground of its own.
-  // A place finished by hand may name one more as misread: the pier of the Mirasol is drawn with the house, and three readings
-  // are terraces and grass behind the seawall.
-  const named = new Set((laidOver('grounds') as { misread: Row[] }).misread.map((row) => row.id))
-  const later = (ground.docks as (Row & { kind: string })[]).filter((d) => d.kind === 'dock' && named.has(d.id) && !hand.misread.some((row) => row.id === d.id)).length
-  assert.ok(later <= 5, `${later} docks left out`)
-  assert.equal(grounds.docks!.filter((d) => d.k === 'dock').length, 596 - later, 'the docks themselves stay')
+  // A dock that was set aside is on the map no more, and nothing else went with it: the decks are those that were surveyed or drawn by hand.
+  const drawn = JSON.parse(readFileSync('src/content/docks.generated.json', 'utf8')) as { decks: { r: number[] }[]; piles: number[][] }
+  const laid = laidOver('grounds') as { misread: Row[]; docks: Traced[]; docksMisread: Row[] }
+  const aside = new Set(laid.docksMisread.map((row) => row.id))
+  const decks = ([...file('docks').docks, ...laid.docks] as (Traced & { kind: string })[]).filter((row) => ['deck', 'float'].includes(row.kind))
+  const corner = ([lon, lat]: [number, number]) => [Math.round((lon + 82.458) * 9843257), Math.round((27.922 - lat) * 11081818)].join()
+  const starts = new Set(drawn.decks.map((d) => d.r.slice(0, 2).join()))
+  assert.ok(aside.size > 200)
+  assert.equal(drawn.decks.length, decks.filter((row) => !aside.has(row.id)).length)
+  for (const row of decks) if (!aside.has(row.id)) assert.ok(starts.has(corner(row.ring[0])), `${row.id} is not drawn`)
+  // Nor does a post that was misread stand in the water.
+  const named = new Set(laid.misread.map((row) => row.id))
+  const posts = (ground.docks as (Traced & { kind: string })[]).filter((row) => row.kind === 'pile' && named.has(row.id))
+  assert.ok(posts.length > 5)
+  for (const row of posts) { const [x, z] = middleOf(flat(row.ring)); assert.ok(!drawn.piles.some(([a, b]) => Math.hypot(a / 10 - x, b / 10 - z) < 3), `${row.id} stands`) }
 })
 
 test('the bays of a parking deck lie on its roof, level across and falling with the ramp, and its cars stand between them', () => {
@@ -768,7 +809,8 @@ test('no hedge stands in the bay: what the lidar read beyond the seawall is palm
 })
 
 test('a car stands in a drive clear of the trunks and of the other cars', () => {
-  const trunks = [...islandTrees.trees, ...(canopy?.trees ?? [])].filter((t) => t[4] !== 0)
+  // A trunk stands where the map draws its foot, and not under the middle of the crown. A bush read where a car stands is left out by the map (clearOf).
+  const trunks = [islandTrees, canopy!].flatMap(grove).filter((p) => p.base && !['shrub', 'areca', 'paradise'].includes(p.kind)).map((p) => { const { 12: x, 14: z } = placing(p).elements; return [x * 10, z * 10] })
   const cars = Array.from({ length: grounds.cars!.length / 5 }, (_, i) => grounds.cars!.slice(i * 5, i * 5 + 5))
   let struck = 0
   for (const [x, z, bearing] of cars) {
@@ -778,8 +820,8 @@ test('a car stands in a drive clear of the trunks and of the other cars', () => 
     if (trunks.some(([a, b]) => Math.abs((a - x) * c + (b - z) * s) < 24 && Math.abs((b - z) * c - (a - x) * s) < 10)) struck++
     assert.equal(cars.filter(([a, b]) => Math.hypot(a - x, b - z) < 20).length, 1, `two cars at ${x}, ${z}`)
   }
-  // The few that are left stood in the lots when the photograph was taken, under a crown the lidar has a little to one side.
-  assert.ok(struck <= 4, `${struck} of ${cars.length} cars stand in a trunk`)
+  // The few that are left were set by hand where the photograph shows them, beside a trunk the lidar has a little to one side.
+  assert.ok(struck <= 2, `${struck} of ${cars.length} cars stand in a trunk`)
 })
 
 /** The record as the squares are cut from it: back to today's shore, once, when the site is built (scripts/compile-tiles.ts). */
@@ -957,8 +999,11 @@ test('the ground tiles hold every close record, once, and the overview is what a
   // And what each square holds of the paint, the bays, the tracks and the cages is all there is of them.
   const figures = (rows: { p: unknown[] }[] = []) => rows.reduce((n, r) => n + r.p.length, 0)
   for (const key of ['marks', 'bays', 'stalls', 'pillars'] as const) assert.equal(tiles.reduce((n, tile) => n + figures(tile[key]), 0), figures(ashore[key]), key)
-  for (const key of ['tracks', 'cages', 'pergolas', 'gutters', 'arrows', 'gateways', 'docks'] as const) assert.equal(tiles.reduce((n, tile) => n + tile[key].length, 0), ashore[key]?.length ?? 0, key)
+  for (const key of ['tracks', 'cages', 'pergolas', 'gutters', 'arrows', 'gateways'] as const) assert.equal(tiles.reduce((n, tile) => n + tile[key].length, 0), ashore[key]?.length ?? 0, key)
   assert.ok(overview.paving.every((p) => !p.j), 'the overview carries no joints')
+  // Every visitor fetches the squares, so they carry nothing that the yards do not draw.
+  const drawing = readFileSync('src/atlas/yards.ts', 'utf8')
+  for (const key of new Set(tiles.flatMap((tile) => Object.keys(tile)))) assert.match(drawing, new RegExp(`\\.${key}\\b`), `the squares carry ${key}, which no one draws`)
   assert.ok(overview.tiles.length > 20 && overview.tiles.length < 120, `${overview.tiles.length} tiles`)
   const raw = readFileSync('src/content/grounds-overview.generated.json').length
   assert.ok(raw < readFileSync('src/content/grounds.generated.json').length, 'the overview is smaller than the whole record')

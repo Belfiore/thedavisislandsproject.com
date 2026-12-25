@@ -38,7 +38,7 @@ test('every pool and terrace traced by eye says from what, when and how surely, 
   assert.equal(new Set(misread.map((r) => r.id)).size, misread.length)
 })
 
-test('no two pools share their water, and a tub in the middle of a pool stands wholly in it', () => {
+test('no two pools share their water, and a tub belongs to its pool', () => {
   const shared: string[] = []
   for (const [i, a] of pools.entries())
     for (const b of pools.slice(i + 1)) {
@@ -51,7 +51,12 @@ test('no two pools share their water, and a tub in the middle of a pool stands w
   assert.deepEqual(shared, [])
   const tubs = pools.filter((p) => p.tub)
   assert.ok(tubs.length >= 4, `${tubs.length} tubs`)
-  for (const { ring, tub } of tubs) for (const p of tub!) assert.ok(holds(ring, p), `a tub that runs out of its pool at ${p}`)
+  // A tub stands wholly in its pool. One round tub is let into the edge of its pool and swells out over the terrace: the photograph shows its rim whole.
+  for (const { ring, tub } of tubs) {
+    const out = tub!.filter((p) => !holds(ring, p))
+    if (Math.hypot(tub![0][0] - 47, tub![0][1] + 577.5) < 1) assert.ok(out.length > 0 && out.length < tub!.length, 'the round tub lies across the edge')
+    else assert.deepEqual(out, [], `a tub that runs out of its pool at ${out[0]}`)
+  }
 })
 
 test('a pool is drawn where it was traced, and lies in paving', () => {

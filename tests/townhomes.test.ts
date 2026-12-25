@@ -40,7 +40,7 @@ test('every walled bed before the doors is planted but the brown one before the 
   for (const s of front) if (s.height < 4) assert.ok(s.v + s.radius * 0.8 < 4.1, `${s.id} grows through the wall`)
   assert.equal(new Set(place.grounds.grown.map((s) => s.id)).size, place.grounds.grown.length)
   // What the photograph shows dark green is no longer drawn in the pale tone the classifier gave it.
-  const crown = place.grounds.plants.find((p) => p.id === 'tre-5342--5357')!
+  const crown = place.grounds.plants.find((p) => p.id === 'tre-5330--5366')!
   assert.ok(light(crown.tone) < 90)
 })
 

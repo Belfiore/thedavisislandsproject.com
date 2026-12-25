@@ -1827,6 +1827,18 @@ The lidar takes the edge of a dock or a boat for a low hedge in places. Where th
 lengths): the photograph shows no hedge at any of them. Cars placed by rule keep clear of trunks, shrubs, fences and the cars seen in the
 photograph. Eighty-five stood in a trunk. Two still do.
 
+## A trunk stands at its foot, and what a hand put right names a tree that is there (2026-12-25)
+
+A leaning tree is on record by the middle of its crown and by its foot, which may lie meters apart. Fences, garden walls, beds and parked cars had
+kept clear of the middle, and 165 trunks came up through a rail or a wall. They keep clear of the foot now, as the map draws it (`scripts/trunks.mjs`).
+
+A tree read again may get another name, and a correction made under the old one was lost without a word: six had come undone, a palm of the
+Mirasol among them. Each names the tree that stands there now, those whose tree is gone are dropped, and `scripts/compile-scene.mjs` stops at a row
+that names no tree or puts one right twice. `scripts/scene/trees.py` says what stands there now. Seven clipped domes and two palms that two files
+had both planted are drawn once.
+
+A roof drawn by hand gives the middle of its planes as its height and says so. Only what the survey measured is called its median.
+
 ## The last hour of the day is warm, and rooms are lit before the street is dark (2026-12-24)
 
 Under the sun of 17:00 in December the land was gray against bright water. Today's light grows stronger and warmer as the sun comes down, the water
@@ -1907,9 +1919,9 @@ cars of one winter morning and no record of anybody: no plate, no make and no ow
 
 ## Where the scripts misread the ground, a hand traced it (2026-12-24)
 
-1,265 pieces of ground were traced again on the photograph (`data/scene/places/ground.json`), each naming the readings it takes the place of. A reading
-that turned out to be something else is listed under `misread` with the reason, and is not deleted from the file it came from. The last four are three
-terraces and strips of grass behind the seawall that had been read as docks, and the concrete of one yard that had been read as a pool.
+901 pieces of ground were traced on the photograph (`data/scene/places/ground.json`). One that takes the place of a reading names it under `instead`. A
+reading that turned out to be something else is listed once under `misread` with the reason, and is not deleted from the file it came from. Four of the 40
+are three terraces and strips of grass behind the seawall that had been read as docks, and the concrete of one yard that had been read as a pool.
 
 ## The ball fields and the courts are drawn from their own record (2026-12-24)
 

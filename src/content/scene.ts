@@ -100,8 +100,11 @@ export interface SceneBuilding {
   holes?: Point[][]
   area: number
   outline: { source: SourceId; date: string | null; confidence: Level }
-  /** Metres above the ground beside the building. `value` is the median roof return. */
-  height: { value: number; eave: number; top: number; method: 'lidar-median' | 'storeys-estimate' | 'floors on record' | 'assumed'; source: SourceId; date: string | null; confidence: Level }
+  /**
+   * Metres above the ground beside the building. `value` is the median roof return, unless `method` says otherwise: the middle of planes drawn
+   * by hand on the lidar (`lidar-planes`), or the lowest returns of a shed under a tree (`lidar-lowest`).
+   */
+  height: { value: number; eave: number; top: number; method: 'lidar-median' | 'lidar-planes' | 'lidar-lowest' | 'storeys-estimate' | 'floors on record' | 'assumed'; source: SourceId; date: string | null; confidence: Level }
   /** How clearly the lidar shows the form: high, medium or low. */
   roof: { type: RoofForm; confidence: 'high' | 'medium' | 'low'; deck?: number; lip?: number; slope?: number; units?: RoofUnit[] }
   storeys: number

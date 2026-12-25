@@ -74,8 +74,6 @@ export type Grounds = {
   gateways?: { c: string; r: Flat; h: number }[]
   /** Pergolas over a patio: four corners and a height, in decimeters. */
   pergolas?: { c: string; r: Flat; h: number }[]
-  /** What stands in the water: its outline, its height over the water and that of its roof, in decimetres. */
-  docks?: { k: string; r: Flat; h: number; t?: number }[]
   /** Cars standing in the drives, five figures each: east and south in decimetres, the bearing of the nose, the body (0 saloon, 1 tall, 2 pickup, 3 an empty trailer for a boat) and the paint. Dressing: no source says who is at home. The last of them stand in two lots as the photograph shows them. */
   cars?: number[]
   /** Beds of mulch along the fronts of houses, eight figures a strip (four corners, east and south, in decimetres), and the shrubs in them, five figures each: east, south, height and radius, and which kind of shrub. Dressing: no survey shows them. The shrubs of the beds traced by hand are here too: the beds were seen, the single shrubs were not. */
@@ -93,4 +91,4 @@ export const grounds: Grounds = data as unknown as Grounds
 /** The overview the map loads first, and one square of the close ground. */
 export type GroundOverview = Grounds & { tiles: string[]; hold: Flat[] }
 export type GroundTile = Pick<Grounds, 'kerbs' | 'paving' | 'pools' | 'stalls' | 'barriers'> &
-  Partial<Pick<Grounds, 'beside' | 'gutters' | 'walks' | 'marks' | 'arrows' | 'cages' | 'beds' | 'tracks' | 'bays' | 'decks' | 'pillars' | 'gateways' | 'pergolas' | 'docks' | 'planting'>>
+  Partial<Pick<Grounds, 'beside' | 'gutters' | 'walks' | 'marks' | 'arrows' | 'cages' | 'beds' | 'tracks' | 'bays' | 'decks' | 'pillars' | 'gateways' | 'pergolas' | 'planting'>>

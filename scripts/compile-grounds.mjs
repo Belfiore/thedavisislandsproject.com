@@ -11,6 +11,7 @@ import { box, chance, filed, inside } from './parked.mjs'
 import { planted } from './planted.mjs'
 import { bedded } from './bedded.mjs'
 import { fenced } from './fenced.mjs'
+import { bushes as low, trunksOf } from './trunks.mjs'
 import { byHand as drawnByHand } from './by-hand.mjs'
 
 const read = (name) => (existsSync('data/scene/' + name) ? JSON.parse(readFileSync('data/scene/' + name, 'utf8')) : undefined)
@@ -43,7 +44,7 @@ const misread = new Set((byHand?.misread ?? []).map((row) => (assert.ok(row.why,
 const own = (kind) => (byHand?.[kind] ?? []).map((row) => vouched(row, kind))
 for (const file of [ground, fences, byHand]) for (const [kind, list] of Object.entries(file ?? {})) if (Array.isArray(list) && kind !== 'misread') file[kind] = list.filter((row) => !misread.has(row.id))
 // The small roofs of outbuildings-2026.json: what stands on their outlines or fills them is the same thing read a second time.
-const roofs = (read('outbuildings-2026.json')?.buildings ?? []).map((b) => ({ over: b.over, r: ring(b.footprint.ring) }))
+const roofs = (read('outbuildings-2026.json')?.buildings ?? []).map((b) => ({ r: ring(b.footprint.ring) }))
 /** How far a place lies from the outline of a roof in metres, and nothing inside it. */
 const beyond = (r, x, z) => {
   if (inside(r, x, z)) return 0
@@ -156,8 +157,8 @@ const fieldDrawn = read('airport-2026.json') !== undefined
 const field = airfield && ring(airfield.outline)
 /** The heights its pieces lie at in meters: over the strips that the map has of the taxiways and the runways, under their paint. */
 const aloft = { field: 0.706, runway: 0.885, paint: 0.7135 }
-/** The names of the pieces that a script read. */
-const named = new Map()
+/** The names of the pieces that a script read, and of those that a hand traced. */
+const [named, byEye] = [new Map(), new Map()]
 const paving = both('paving').flatMap(([row, fine]) => {
   vouched(row, 'paving')
   if (fine === 1 && replaced.has(row.id)) return []
@@ -172,7 +173,7 @@ const paving = both('paving').flatMap(([row, fine]) => {
   const joints = [row.joints ?? []].flat().map((j) => ({ c: hex(j.color, row.id), w: Math.round(j.width * 100), l: j.lines.map((l) => flat(l, 10)).filter((l) => l.length >= 4) })).filter(({ w, l }) => w > 0 && l.length)
   const again = relaid.get(row.id)
   const piece = { u: row.use, s: again?.surface ?? row.surface, c: hex(again?.color ?? row.color, row.id), r: shape, ...(row.over ? { o: 1 } : {}), ...(raised.has(row.id) ? { up: raised.get(row.id) } : {}), ...(waves.has(row.id) ? { wave: waves.get(row.id) } : {}), ...(holes.length ? { h: holes } : {}), ...(joints.length ? { j: joints } : {}) }
-  if (fine === 1) named.set(piece, row.id)
+  ;(fine === 1 ? named : byEye).set(piece, row.id)
   return [piece]
 })
 for (const row of airfield?.paving ?? []) {
@@ -196,7 +197,9 @@ const pools = both('pools').flatMap(([row, fine]) => {
   // Two pools under one cage: it is drawn with the first.
   const over = cages.find((one) => !one.met && inside(one.r, ...middle(r)))
   if (over) over.met = true
-  return [{ r, c: hex(row.deep, row.id), ...(raised.has(row.id) ? { up: raised.get(row.id) } : {}), ...(row.shelf ? { s: { r: ring(row.shelf.ring, fine), c: hex(row.shelf.color, row.id) } } : {}), ...(row.tub ? { t: { r: ring(row.tub.ring, fine), c: hex(row.tub.color, row.id) } } : {}), ...(row.deck ? { d: hex(row.deck, row.id) } : {}), ...(over ? { g: { r: over.r, h: over.h, e: over.e, w: over.w, f: over.f } } : {}) }]
+  const pool = { r, c: hex(row.deep, row.id), ...(raised.has(row.id) ? { up: raised.get(row.id) } : {}), ...(row.shelf ? { s: { r: ring(row.shelf.ring, fine), c: hex(row.shelf.color, row.id) } } : {}), ...(row.tub ? { t: { r: ring(row.tub.ring, fine), c: hex(row.tub.color, row.id) } } : {}), ...(row.deck ? { d: hex(row.deck, row.id) } : {}), ...(over ? { g: { r: over.r, h: over.h, e: over.e, w: over.w, f: over.f } } : {}) }
+  if (fine !== 1) byEye.set(pool, row.id)
+  return [pool]
 })
 // The script cut a hole in each deck where it saw water, and the pool was measured again afterward (basins-2026.json) or traced
 // anew, so the old hole no longer fits and a crescent of lawn shows between the straight pool and its own deck. The water lies
@@ -245,7 +248,10 @@ const beds = (byHand?.beds ?? []).flatMap((row) => {
   vouched(row, 'bed')
   const r = ring(row.ring, 10)
   const holes = (row.holes ?? []).map((h) => ring(h, 10)).filter((h) => h.length >= 6)
-  return r.length < 6 ? [] : [{ k: row.cover, c: hex(row.color, row.id), r, ...(holes.length ? { h: holes } : {}), plants: row.plants }]
+  if (r.length < 6) return []
+  const bed = { k: row.cover, c: hex(row.color, row.id), r, ...(holes.length ? { h: holes } : {}), plants: row.plants }
+  byEye.set(bed, row.id)
+  return [bed]
 })
 // A worn patch in a rough field is a bed on a bed, and each lies a hair over those before it.
 beds.forEach((bed, i) => {
@@ -253,7 +259,12 @@ beds.forEach((bed, i) => {
   if (n.length) Object.assign(bed, { n: Math.min(3, n.length), o: { k: n.at(-1).k, c: n.at(-1).c } })
 })
 /** Ground worn bare, sand or shell, that has no edge: the grass thins out into it. `bare` is how much of its middle no grass is left on. */
-const worn = both('worn').map(([row]) => (vouched(row, 'worn'), row)).map((row) => ({ c: hex(row.color, row.id), r: ring(row.ring, 10), ...(row.bare < 1 ? { b: Math.round(row.bare * 100) } : {}) }))
+const worn = both('worn').map(([row, fine]) => {
+  vouched(row, 'worn')
+  const patch = { c: hex(row.color, row.id), r: ring(row.ring, 10), ...(row.bare < 1 ? { b: Math.round(row.bare * 100) } : {}) }
+  if (fine !== 1) byEye.set(patch, row.id)
+  return patch
+})
 /** Where the same wheels run again and again over such ground: how wide in centimeters, what they leave (wear.ts) and how much of it. */
 const tracks = own('tracks').map((row) => ({ m: row.mark, w: Math.round(row.width * 100), s: row.strong, p: flat(row.line, 10) }))
 // Where a place was traced anew the script's own pieces were cut back to its line (scripts/scene/mend.py). After the scripts have run again they are not.
@@ -304,7 +315,10 @@ const roads = rows('roads').flatMap((row) => {
   const read = tones.find(({ at }) => inside(r, ...at) && !holes.some((h) => inside(h, ...at)))
   // A tone read by eye helped out while the streets were read with the shade on them. Where the street has been seen in the sun since, that counts.
   const eye = row.tone === 'sunlit' ? undefined : read?.c
-  return r.length < 6 ? [] : [{ c: eye ?? hex(row.color ?? '#8f8a80', 'road'), ...(read ? { o: 1 } : {}), s: row.surface ?? 'asphalt', r, ...(holes.length ? { h: holes } : {}) }]
+  if (r.length < 6) return []
+  const road = { c: eye ?? hex(row.color ?? '#8f8a80', 'road'), ...(read ? { o: 1 } : {}), s: row.surface ?? 'asphalt', r, ...(holes.length ? { h: holes } : {}) }
+  if (byHand?.roads?.includes(row)) byEye.set(road, row.id)
+  return [road]
 })
 for (const { id, at } of tones) assert.ok(roads.some(({ o, r }) => o && inside(r, ...at)), `${id} lies on a street`)
 const kerbs = rows('kerbs').map((row) => (row.id ? flat(row.line, 10) : rounded(flat(row.line), false))).filter((p) => p.length >= 4)
@@ -579,6 +593,9 @@ const kept = (list, what) => {
   for (const one of list) if ((facets.has(one.r) || one.h?.some((h) => facets.has(h))) && !sound(one)) Object.assign(one, { r: facets.get(one.r) ?? one.r }, one.h ? { h: one.h.map((h) => facets.get(h) ?? h) } : {})
   const good = list.filter(sound)
   if (process.env.WHICH) for (const one of list) if (!good.includes(one)) console.log('  crosses itself:', what, one.u ?? one.k, one.c, one.y, one.r.slice(0, 2).map((v) => v / 10), Math.abs(twice(one.r)) / 200, JSON.stringify(one.h ?? []))
+  // One that was traced by hand is there to be seen, and is put right in its own row.
+  const spoiled = list.filter((one) => byEye.has(one) && !good.includes(one)).map((one) => byEye.get(one))
+  assert.equal(spoiled.length, 0, `${spoiled.join(', ')}: an outline that crosses itself or a hole in it`)
   if (good.length < list.length) console.log(`  ${list.length - good.length} of ${list.length} ${what} left out: their outlines cross themselves`)
   assert.ok(good.length >= list.length * 0.98, `nearly every outline of the ${what} is whole`)
   return good
@@ -616,16 +633,6 @@ const lawns = lawnsOf(ground?.lawns ?? [])
 /** The lawns whose grass lay in the sun in one of the two photographs: these have a tone of their own up to the line of their lot. */
 const lots = (ground?.lawns ?? []).filter((row) => row.tone === 'sunlit').map((row) => ({ c: hex(row.color, 'lawn'), r: ring(row.ring) })).filter(sound)
 for (const row of (ground?.lawns ?? []).filter((r) => r.turf && !traced(ring(r.ring)))) paving.push({ u: 'patio', s: 'turf', c: hex(row.color, 'turf'), r: ring(row.ring) })
-/** Docks, boathouses, lifts and gangways: what each is, how high it stands over the water and its roof, in decimetres. */
-const docks = (ground?.docks ?? []).filter((row) => !row.lost).flatMap((row) => {
-  vouched(row, 'dock')
-  const r = ring(row.ring)
-  // A roof over a slip is a building of its own, with what the lidar saw under it.
-  if (row.kind !== 'dock' && roofs.some((roof) => roof.over === 'water' && inside(roof.r, ...middle(r)))) return []
-  // Bayshore's seawall and the steps in it.
-  if (across(...middle(r))) return []
-  return r.length < 6 ? [] : [{ k: row.kind, r, h: Math.round((row.height ?? 1.2) * 10), ...(row.top ? { t: Math.round(row.top * 10) } : {}) }]
-})
 // The street lamps, the utility poles and the lines between them.
 const dm = (v) => Math.round(v * 10)
 // Many a pole was read by its top or by the lamp on its arm, which lean out over the street, so that it stood in the
@@ -832,12 +839,14 @@ for (const g of caged) {
 /** The cars that stood in the lots when the photograph was taken: where, how they lay, and about what they were. */
 const stood = own('cars').flatMap((row) => [...flat([row.at]), row.bearing, ['saloon', 'tall', 'pickup', 'trailer'].indexOf(row.body), row.paint])
 assert.ok(stood.every((v) => v !== -1), 'a car of an unknown body')
-const trees26 = ['trees', 'scene'].flatMap((name) => {
-  const file = JSON.parse(readFileSync(`src/content/${name}.generated.json`, 'utf8'))
-  return file.trees ?? file.canopy?.trees ?? []
-})
+const compiled = (name) => JSON.parse(readFileSync(`src/content/${name}.generated.json`, 'utf8'))
+const village = compiled('scene').canopy ?? { kinds: [], trees: [] }
+const groves = [compiled('trees'), village]
+const trees26 = groves.flatMap((grove) => grove.trees)
+const trunks = groves.flatMap(trunksOf)
 // The fences, walls and hedges among all that: cut at the houses, the pools, the streets and the trunks, with a gate where a drive or a walk passes (fenced.mjs).
-const set = fenced({ rows: barriers, houses: built.filter((b) => !b.open).map((b) => ({ r: b.ring, wall: b.wall })), pools, cages: bare, roads, drives: paving.filter((p) => p.u === 'driveway' && !p.o).map((p) => p.r), walks: paving.filter((p) => p.u === 'walk' && !p.o).map((p) => p.r), paths: walks, trunks: trees26.filter((t) => t[5] > 1 && t[4] >= 4).map(([x, z, , reach, , kind, , foot, south]) => [foot ?? x, south ?? z, [2, 4].includes(kind) ? 1 + reach * 0.035 : 1.8]) })
+// A tree whose leaves reach the ground shows no trunk.
+const set = fenced({ rows: barriers, houses: built.filter((b) => !b.open).map((b) => ({ r: b.ring, wall: b.wall })), pools, cages: bare, roads, drives: paving.filter((p) => p.u === 'driveway' && !p.o).map((p) => p.r), walks: paving.filter((p) => p.u === 'walk' && !p.o).map((p) => p.r), paths: walks, trunks: trunks.filter((t) => t.base >= 4).map(({ x, z, r }) => [x, z, r]) })
 barriers.splice(0, barriers.length, ...set.rows)
 // Every other car that stood on the island: by the lidar, in January 2025, and in the marked lots by the photograph (scripts/scene/lots.py).
 // One that a hand has set stands in its place, and none stands in a house whose outline was traced since.
@@ -861,12 +870,13 @@ const cars = (ground?.cars ?? []).flatMap((row) => {
   if (housesAt(x, z).some((r) => inside(r, x, z)) || traced([x, z, x, z]) || !onHard(x, z)) return []
   return [[x, z, row.bearing, bodies.indexOf(row.body), row.paint]]
 })
-// The lidar has the car to a foot, but of a tree the top of its crown, which can hang two meters to one side of its trunk. A car
-// that a trunk would come up through is drawn as much as 1.6 m farther along its bay, or 1 m to one side, and else not at all.
-const trunkAt = filed(trees26.filter((t) => t[4] !== 0), (t) => [t[0] - 30, t[1] - 30, t[0] + 30, t[1] + 30])
+// Both are the lidar's, the car to a foot and the tree by its crown, whose trunk may stand two meters to one side (trunks.mjs), so the two can
+// lie in one place. A car that a trunk would come up through is drawn as much as 1.6 m farther along its bay, or 1 m to one side, and else not at all.
+// A bush on a car is that car, taken for one, and the map leaves it out (clearOf in src/atlas/flora.ts), but for those that come with the Village.
+const trunkAt = filed([...trunks.filter((t) => t.base), ...village.trees.filter((t) => t[4] && low.has(village.kinds[t[5]])).map(([x, z]) => ({ x, z }))], ({ x, z }) => [x - 30, z - 30, x + 30, z + 30])
 const struckAt = (x, z, bearing) => {
   const [c, s] = [Math.cos(((bearing - 90) * Math.PI) / 180), Math.sin(((bearing - 90) * Math.PI) / 180)]
-  return trunkAt(x, z).some(([a, b]) => Math.abs((a - x) * c + (b - z) * s) < 25 && Math.abs((b - z) * c - (a - x) * s) < 11)
+  return trunkAt(x, z).some((t) => Math.abs((t.x - x) * c + (t.z - z) * s) < 25 && Math.abs((t.z - z) * c - (t.x - x) * s) < 11)
 }
 let [nudged, unplaced] = [0, 0]
 for (const car of cars) {
@@ -894,7 +904,7 @@ const planting = planted({ houses: built.filter((b) => !b.group && !traced(b.rin
 // A house at the edge of a traced place keeps its default beds only outside it.
 planting.strips = planting.strips.filter((s) => !traced(s))
 planting.shrubs = planting.shrubs.filter(([x, z]) => !areas.some((a) => inside(a, x, z)))
-const bushes = bedded({ beds, houses, trees: trees26 })
+const bushes = bedded({ beds, houses, trees: [...trees26.filter((t) => t[2] < 25), ...trunks.filter((t) => t.high >= 25).map(({ x, z, high }) => [x, z, high])] })
 
 // Each curb is turned so that its street lies on its right, and keeps which street that is: the leaves and the sand that
 // gather there are drawn on that side, over that street's own tone.
@@ -979,7 +989,6 @@ const out = {
   ...(pillars.length ? { pillars } : {}),
   ...(lychgates.length ? { gateways: lychgates } : {}),
   ...(pergolas.length ? { pergolas } : {}),
-  docks,
   cars: [...parked, ...stood],
   ...(worn.length ? { worn: kept(worn, 'worn places') } : {}),
   ...(tracks.length ? { tracks } : {}),
@@ -994,7 +1003,7 @@ writeFileSync('src/content/grounds.generated.json', JSON.stringify(out) + '\n')
 // The few pools beside the houses round the Village by themselves. Those houses are built for the first view, before the rest of this has arrived, and their back steps give way to a pool.
 const villagePools = out.pools.map((p) => p.r).filter((r) => built.some((b) => b.first && r.some((_, i) => i % 2 === 0 && beyond(b.ring, r[i], r[i + 1]) < 12)))
 writeFileSync('src/content/village-pools.generated.json', JSON.stringify(villagePools) + '\n')
-console.log(`Grounds · ${out.roads.length} carriageways · ${kerbs.length} curbs · ${walks.length} sidewalks · ${marks.reduce((n, m) => n + m.p.length / 5, 0)} painted strokes · ${arrows.length} arrows · ${out.paving.length} pieces of paving · ${out.pools.length} pools, ${out.pools.filter((p) => p.g).length} caged · ${barriers.length} fences, walls and hedges · ${docks.length} docks · ${(parked.length + stood.length) / 5} cars that stood there · ${bays.length / 6} bays in lots`)
+console.log(`Grounds · ${out.roads.length} carriageways · ${kerbs.length} curbs · ${walks.length} sidewalks · ${marks.reduce((n, m) => n + m.p.length / 5, 0)} painted strokes · ${arrows.length} arrows · ${out.paving.length} pieces of paving · ${out.pools.length} pools, ${out.pools.filter((p) => p.g).length} caged · ${barriers.length} fences, walls and hedges · ${(parked.length + stood.length) / 5} cars that stood there · ${bays.length / 6} bays in lots`)
 console.log(`Bayshore · ${overBay} pieces of road, curb, walk and paint left to its own ground`)
 console.log(`Joints · ${crossings} edges of a sidewalk over a drive of concrete · ${beside.filter((n) => n >= 0).length} of ${kerbs.length} curbs beside a street`)
 console.log(`Beds · ${planting.strips.length} strips along the fronts of houses, ${planting.shrubs.length} shrubs in them`)

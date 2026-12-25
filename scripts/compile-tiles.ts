@@ -1,6 +1,6 @@
 // The map's ground, a square at a time: what a view from afar draws in one file (overview.json), and for every square of 250 m what a
 // close view of it needs (public/grounds). It is cut back to today's shore here, once, and not by every page that is opened.
-//   tsx scripts/compile-tiles.ts     after compile-grounds, compile-shore and compile-docks
+//   tsx scripts/compile-tiles.ts     after compile-grounds and compile-shore
 import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { landward, presentShore, trimmer } from '../src/atlas/shore'
 import { cell, shoreField } from '../src/atlas/water'
@@ -19,7 +19,7 @@ const areaOf = (r: Flat) => {
   return Math.abs(n) / 2 / 100
 }
 function emptyTile(): Tile {
-  return { kerbs: [], beside: [], gutters: [], walks: [], marks: [], arrows: [], paving: [], pools: [], cages: [], beds: [], tracks: [], stalls: [], bays: [], decks: [], barriers: [], pillars: [], gateways: [], pergolas: [], docks: [], planting: { strips: [], shrubs: [] } }
+  return { kerbs: [], beside: [], gutters: [], walks: [], marks: [], arrows: [], paving: [], pools: [], cages: [], beds: [], tracks: [], stalls: [], bays: [], decks: [], barriers: [], pillars: [], gateways: [], pergolas: [], planting: { strips: [], shrubs: [] } }
 }
 function writeTiles(all: Grounds) {
   const tiles = new Map<string, Tile>()
@@ -61,7 +61,6 @@ function writeTiles(all: Grounds) {
   for (const row of all.barriers) if (row.k !== 'hedge') of(row.p).barriers.push(row)
   for (const row of all.pillars ?? []) for (const [key, p] of share(row.p, 5)) square(key).pillars.push({ ...row, p })
   for (const row of all.gateways ?? []) of(row.r).gateways.push(row)
-  for (const row of all.docks ?? []) of(row.r).docks.push(row)
   for (let i = 0, at = all.planting?.strips ?? []; i + 7 < at.length; i += 8) of(at.slice(i, i + 8)).planting.strips.push(...at.slice(i, i + 8))
 
   const overview = {
