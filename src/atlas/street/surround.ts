@@ -18,7 +18,7 @@ import { local, type Building } from '../geo'
 import { atPool } from '../pool'
 import { Tools, type Face, type Finish, type Model, type Provenance } from './parts'
 import { asRead, eaveDepth, edges, overhangs, pitchedFrom, planes, profile, raise, type Pergola, type Plane, type Unit, above, heightAt } from './roof'
-import { pergola, stained, unit } from './rooftop'
+import { fixtures, pergola, stained } from './rooftop'
 import { drawn } from './models'
 import { bare, missing, outerWalls } from './steps'
 import { furnishBlock } from './blocks'
@@ -1247,7 +1247,7 @@ function fitOut(model: Model, b: SceneBuilding, id: number, against?: (p: XY) =>
   if (real.units.length) {
     const t = new Tools(model, 'Roof units • ' + b.id, id)
     t.part.from = { source: sourceTitle('usgs-lidar-2025'), date: '2025', confidence: 'measured', basis: 'Place, size and height read off the lidar. What each one is was judged from its size, its shape and the aerial photograph.' }
-    for (const u of real.units) if (u.kind !== 'stain') unit(t, u, base, tones.wall, real.faces)
+    fixtures(t, real.units.filter((u) => u.kind !== 'stain'), base, tones.wall, real.faces)
   }
   const stains = real.units.filter((u) => u.kind === 'stain')
   if (stains.length) {

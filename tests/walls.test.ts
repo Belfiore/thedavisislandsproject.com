@@ -4,7 +4,7 @@ import { islandBuildings } from '../src/content/island'
 import { sceneBuildings } from '../src/content/scene'
 import { drawn } from '../src/atlas/street/models'
 import { above, heightAt, over, overhangs, pitchedFrom, type Plane } from '../src/atlas/street/roof'
-import { rowsOn } from '../src/atlas/street/rooftop'
+import { arraysOn, rowsOn } from '../src/atlas/street/rooftop'
 import { bare, missing, outerWalls } from '../src/atlas/street/steps'
 import { Tools, type Model } from '../src/atlas/street/parts'
 import { street } from '../src/atlas/street/route'
@@ -146,4 +146,37 @@ test('solar panels lie on one slope in rows along it, and none hangs past its ed
             }
     }
   assert.ok(arrays > 150, `${arrays} arrays`)
+})
+
+test('the solar panels of one slope lie as one block: pushed from an edge together, and none of them lost for it', () => {
+  type Unit = Parameters<typeof arraysOn>[1][number]
+  const array = (x0: number, y0: number, x1: number, y1: number): Unit => ({ ring: [[x0, y0], [x1, y0], [x1, y1], [x0, y1]], base: 0, top: 0.14, kind: 'solar' }) as Unit
+  // A slope that rises to the north, 14 m along its eave and 8 m up it. Three rows of a block were traced on the photograph
+  // with their feet 0.5 m past the eave, one a hand askew of the next, and a fourth array stands by itself.
+  const slope = plane([[[0, 0, 5], [14, 0, 5], [14, 8, 8], [0, 8, 8]]])
+  const block = [array(1, -0.5, 5.2, 1.25), array(2, 1.35, 7.25, 3.1), array(3, 3, 8.25, 4.75)]
+  const alone = array(10.5, 5, 13.65, 6.75)
+  const laid = arraysOn([slope], [...block, alone])
+  const of = (u: Unit) => laid.get(u)!
+  const count = (f: Plane, u: Unit) => arraysOn([f], [u]).get(u)!.kept.flat().filter(Boolean).length
+  assert.deepEqual([...block, alone].map((u) => of(u).kept.flat().filter(Boolean).length), [4, 5, 5, 3])
+  assert.equal(new Set(block.map((u) => of(u).by.join())).size, 1, 'the block moves as one')
+  assert.deepEqual(of(alone).by, [0, 0])
+  const low = (u: Unit) => {
+    const { rows, by } = of(u)
+    return rows.mid[1] + rows.u[1] * by[0] + rows.v[1] * by[1] - rows.wide / 2
+  }
+  assert.ok(low(block[0]) >= -1e-9)
+  // Each row starts where the one below it ends.
+  for (const [k, u] of block.slice(1).entries()) assert.ok(Math.abs(low(u) - low(block[k]) - 1.75) < 1e-6, `${low(u) - low(block[k])}`)
+  // Panels that lie down are cut at their own size: one of 1.75 by 1.05 m is one, not two halves.
+  for (const [w, h, n] of [[1.75, 1.05, 1], [5.25, 1.05, 3], [5.25, 1.75, 5], [3.5, 2.1, 4]]) assert.equal(count(slope, array(2, 2, 2 + w, 2 + h)), n, `${w} by ${h}`)
+  // On the island next to none is lost: before the arrays were laid together a panel in twenty was.
+  let [whole, kept] = [0, 0]
+  for (const { crown } of crowns)
+    for (const one of arraysOn(crown.faces, crown.units).values()) {
+      whole += one.kept.flat().length
+      kept += one.kept.flat().filter(Boolean).length
+    }
+  assert.ok(whole > 1200 && kept / whole > 0.97, `${kept} of ${whole}`)
 })
