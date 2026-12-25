@@ -70,7 +70,7 @@ void main() {
   }
   // The ground there is drawn in the blue of the night, which the lamp's light has to be turned out of: less of the blue, more of the red.
   float pool = max(0.0, 1.0 - r * r);
-  vec3 more = min(uWarm * vec3(1.0, 0.94, 0.6) * uGlow * pool * pool * 0.72, 1.0);
+  vec3 more = min(uWarm * vec3(1.0, 0.94, 0.6) * uGlow * pool * pool * 0.72 * -vKind, 1.0);
 #ifndef TONE_MAPPING
   // Drawn into the sheet that is developed later (occlusion.ts), where twice as bright to the eye is nearly five times the light.
   more = pow(1.0 + more, vec3(2.2)) - 1.0;
@@ -78,6 +78,12 @@ void main() {
   gl_FragColor = vec4(more, 1.0);
 }
 `
+
+/** How strong each pool is, from 0 to 1. Pools that lie over one another would each brighten what the others had, so lamps that stand close share the light of one. */
+export function shares(lamps: Lamp[]) {
+  const over = (a: Lamp, b: Lamp) => (Math.abs(a.pool[1] - b.pool[1]) > 1.5 ? 0 : Math.max(0, 1 - ((a.pool[0] - b.pool[0]) ** 2 + (a.pool[2] - b.pool[2]) ** 2) / b.reach ** 2) ** 2)
+  return lamps.map((a) => (a.reach ? 1 / lamps.reduce((sum, b) => sum + (b === a ? 1 : b.reach ? over(a, b) : 0), 0) : 0))
+}
 
 /** The glow of the surveyed lamps, as one mesh. `glow(share)` sets how strongly it shows: the light rig's `lamps`. */
 export function lampGlow(lamps: Lamp[] = lampHeads(), color: [number, number, number] = [1, 0.74, 0.42]) {
@@ -95,7 +101,8 @@ export function lampGlow(lamps: Lamp[] = lampHeads(), color: [number, number, nu
   // First every pool, then every head: each kind is blended in its own way, and is one draw call. A pool is laid down twice, for on a
   // screen of eight bits a color can be no more than doubled at a time, and the ground under a lamp is brighter than that.
   let pooled = 0
-  for (const [kind, lamp] of [0, 0, 1].flatMap((kind) => lamps.map((lamp) => [kind, lamp] as const))) {
+  const share = shares(lamps)
+  for (const [kind, lamp, part] of [0, 0, 1].flatMap((kind) => lamps.map((lamp, i) => [kind, lamp, share[i]] as const))) {
     const {
       across: [e, n],
       from,
@@ -108,7 +115,7 @@ export function lampGlow(lamps: Lamp[] = lampHeads(), color: [number, number, nu
         // The pool's quad lies along the way of its road and is cut at the edges; the light itself is as round as ever.
         const v = kind ? y : Math.max(from / size, Math.min(to / size, y))
         corners.push(...(kind ? [x, y] : [x * n + v * e, v * n - x * e]))
-        shapes.push(size, kind)
+        shapes.push(size, kind || -part)
         if (!kind) pooled++
       }
   }
