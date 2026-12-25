@@ -8,7 +8,8 @@ import { depthAt, present } from '../../content/village'
 import { surveyed } from '../../content/streetscape'
 import { canopy, surroundings as around, type SceneBuilding } from '../../content/scene'
 import { promenade } from './promenade'
-import { above, enclosure, nearest } from './roof'
+import { above, nearest } from './roof'
+import { outerWalls } from './steps'
 import { crownOf, grade, island, selection, standing, surroundings, type Detail } from './surround'
 import { footing } from './photographed-houses'
 import { chance, flora, framed, grove, type Air, type Frame, type Plant } from '../flora'
@@ -494,7 +495,7 @@ function walled(b: SceneBuilding, ring: [number, number][]) {
   const roofed = ([x, y]: [number, number]) => above(faces, x, y) || nearest(faces, x, y).far < 0.8
   const between = (a: [number, number], c: [number, number], k: number): [number, number] => [a[0] + (c[0] - a[0]) * k, a[1] + (c[1] - a[1]) * k]
   if (!faces.length || ring.every((p, i) => [0.2, 0.5, 0.8].every((k) => roofed(between(p, ring[(i + 1) % ring.length], k))))) return undefined
-  const runs = enclosure(faces, standing(b), b.height.eave).filter(({ a, b: c }) => Math.hypot(c[0] - a[0], c[1] - a[1]) > 0.05)
+  const runs = outerWalls(faces, standing(b), b.height.eave).filter(({ a, b: c }) => Math.hypot(c[0] - a[0], c[1] - a[1]) > 0.05)
   if (!runs.length) return undefined
   const out = runs.map(({ a, b: c }): [number, number] => {
     const long = Math.hypot(c[0] - a[0], c[1] - a[1])

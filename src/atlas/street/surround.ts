@@ -17,9 +17,10 @@ import { garages, hangars, mainComplex, wings as mappedWings } from '../../conte
 import { local, type Building } from '../geo'
 import { atPool } from '../pool'
 import { Tools, type Face, type Model, type Provenance } from './parts'
-import { asRead, edges, enclosure, overhangs, pitchedFrom, planes, profile, raise, type Pergola, type Plane, type Unit, above, heightAt } from './roof'
+import { asRead, eaveDepth, edges, overhangs, pitchedFrom, planes, profile, raise, type Pergola, type Plane, type Unit, above, heightAt } from './roof'
 import { pergola, stained, unit } from './rooftop'
 import { drawn } from './models'
+import { bare, missing, outerWalls } from './steps'
 import { furnishBlock } from './blocks'
 import { caps, furnish, shaded, styleOf, type Stretch } from './house'
 import { furnishRow } from './rows'
@@ -147,7 +148,11 @@ const astray = (rings: XY[][], p: XY) => rings.reduce((n, ring, i) => (i === 0 |
 function posts(t: Tools, faces: Plane[], rings: XY[][], floor: number, color: string) {
   const stood: XY[] = [],
     tall: [at: XY, high: number][] = []
-  const stand = (at: XY, high: number) => t.box(color, at[0], at[1], 0, 0.2, 0.2, high)
+  // Its four sides: the foot is on the ground and the head against the roof, where nobody sees either.
+  const stand = ([x, y]: XY, high: number) => {
+    const at: XY[] = [[x - 0.1, y - 0.1], [x + 0.1, y - 0.1], [x + 0.1, y + 0.1], [x - 0.1, y + 0.1]]
+    at.forEach((p, i) => t.quad(color, [...p, 0], [...at[(i + 1) % 4], 0], [...at[(i + 1) % 4], high], [...p, high]))
+  }
   for (const f of faces) {
     const ring = f.rings[0]
     const mid: XY = [ring.reduce((n, p) => n + p[0], 0) / ring.length, ring.reduce((n, p) => n + p[1], 0) / ring.length]
@@ -167,6 +172,27 @@ function posts(t: Tools, faces: Plane[], rings: XY[][], floor: number, color: st
   }
   // Two storeys up, a corner that reaches out alone is a deep eave: a gallery has its posts in a row.
   for (const [at, high] of tall) if (tall.some(([p]) => p !== at && Math.hypot(p[0] - at[0], p[1] - at[1]) < 8)) stand(at, high)
+}
+/** The walls that `raise` leaves out (steps.ts): outer ones from the ground up, and those between two levels of the roof, a finger inside the board along the eave above them. */
+function between(t: Tools, faces: Plane[], outlines: XY[][], color: string, foot: number, floor: number, least: number) {
+  for (const { a, b, za, zb, behind } of bare(faces, outlines, least)) {
+    const from = t.part.faces.length
+    // Behind a wall that is only too low for the roof it closes what is left open over that one, and has no windows.
+    const start = behind === undefined ? foot : Math.max(foot, floor + behind - 1)
+    const [ha, hb] = [za, zb].map((z) => floor + Math.max(z - eaveDepth + 0.01, 0.4))
+    const low = Math.min(ha, hb)
+    if (low <= start) continue
+    t.quad(color, [...a, start], [...b, start], [...b, low], [...a, low])
+    if (Math.abs(ha - hb) > 0.02) t.quad(color, [...a, low], [...b, low], ha > hb ? [...a, ha] : [...b, hb])
+    t.look(from, [...a, low], [b[1] - a[1], a[0] - b[0], 0], behind === undefined)
+  }
+  for (const { a, b, low } of missing(faces, outlines)) {
+    const long = Math.hypot(b[0] - a[0], b[1] - a[1])
+    const [x, y] = [((a[1] - b[1]) / long) * 0.06, ((b[0] - a[0]) / long) * 0.06]
+    const from = t.part.faces.length
+    t.quad(color, [a[0] + x, a[1] + y, floor + low[0] - 0.05], [b[0] + x, b[1] + y, floor + low[1] - 0.05], [b[0] + x, b[1] + y, floor + b[2] - 0.03], [a[0] + x, a[1] + y, floor + a[2] - 0.03])
+    t.look(from, a, [b[1] - a[1], a[0] - b[0], 0], true)
+  }
 }
 /** The posts of a roof that stands open: at its corners and along its edges, and over the water down into it. */
 function pillars(t: Tools, b: SceneBuilding, faces: Plane[], color: string) {
@@ -617,6 +643,9 @@ export function mass(t: Tools, b: SceneBuilding, far = false, slack = 0.6, tones
       return shown
     }
     raise(t, real, b.open ? [] : tones === plain ? [ring, ...holes] : standing(b), { wall, slope, deck, trim: tones === plain ? rim : fascia(b, tones), ...(b.look?.roof2 ? {} : { crown: slope }), ...(tones === plain ? {} : { tone, shade: shaded, edge: b.shape?.edge && b.shape.edge / 100 }) }, foot, grade(b), eave)
+    // Plain massing, which earlier years are drawn in, stays as it was.
+    // From afar no such slit is as wide as a pixel, and the first picture of the whole island does not wait for them.
+    if (!b.open && !far && tones !== plain) between(t, real.faces, standing(b), wall, foot, grade(b), eave)
     if (b.open) pillars(t, b, real.faces, rim)
     else if (tones !== plain) posts(t, real.faces, standing(b), grade(b), rim)
     if (tones !== plain) {
@@ -1164,8 +1193,8 @@ const overGarage = 1.4
 /** The walls that stand between two levels of a roof, each stretch joined with the next in its line. */
 function upper(faces: Plane[], outlines: XY[][], base: number, least = storeyed): Stretch[] {
   const out: Stretch[] = []
-  for (const { a, b, low } of edges(faces)) {
-    if (!low || overhangs(outlines, a, b)) continue
+  for (const { a, b, low } of [...edges(faces).filter((e) => e.low && !overhangs(outlines, e.a, e.b)), ...missing(faces, outlines)]) {
+    if (!low) continue
     const one: Stretch = { a: [a[0], a[1]], b: [b[0], b[1]], low: base + Math.max(...low), high: base + Math.min(a[2], b[2]) }
     if (one.high - one.low < least) continue
     const last = out.at(-1)
@@ -1218,13 +1247,13 @@ function fitOut(model: Model, b: SceneBuilding, id: number, against?: (p: XY) =>
   }
   if (b.look) {
     // Every wall under the real roof, and every wall between two of its levels, gets the openings of its age.
-    const walls_: Stretch[] = enclosure(real.faces, standing(b), b.height.eave).map((run) => ({ a: run.a, b: run.b, low: base, high: base + Math.min(run.za, run.zb) }))
+    const walls_: Stretch[] = outerWalls(real.faces, standing(b), b.height.eave).map((run) => ({ a: run.a, b: run.b, low: base, high: base + Math.min(run.za, run.zb) }))
     fitted(t, b, walls_, { wall: tones.wall, trim: tones.rim, roof: tones.slope, ground: base, against, roofed: true, drive: b.look.drive && (street(b.look.drive[0] / 10, b.look.drive[1] / 10) as XY), path: b.look.path && (street(b.look.path[0] / 10, b.look.path[1] / 10) as XY), upper: upper(real.faces, standing(b), base, b.look.row ? overGarage : storeyed) })
     return
   }
   if (!glazed(b)) return
   const stand = (a: XY, q: XY, low: number, high: number) => high - low > 2.4 && glaze(t, a, q, outward(a, q), low, high)
-  for (const run of enclosure(real.faces, rings, b.height.eave)) stand(run.a, run.b, base, base + Math.min(run.za, run.zb))
+  for (const run of outerWalls(real.faces, rings, b.height.eave)) stand(run.a, run.b, base, base + Math.min(run.za, run.zb))
   for (const { a, b: q, low } of edges(real.faces)) if (low && !overhangs(rings, a, q)) stand([a[0], a[1]], [q[0], q[1]], base + Math.max(...low), base + Math.min(a[2], q[2]))
 }
 const dressing: Provenance = {

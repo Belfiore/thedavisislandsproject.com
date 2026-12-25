@@ -1773,6 +1773,8 @@ export const plans: Record<string, Plan> = {
     read: seen,
     fronts: [
       ...([[22.3, 6.5, 13.1], [22.8, 18.7, 25.3], [23.2, 30.8, 37.4]] as const).map(([u, v0, v1]): Front => ({ line: [u, v1, u, v0], rule: false, open: [{ m: [v0 + 0.3, v1 - 0.3], z: [2.95, 15], deep: 2.1, floors: seawallFloors, rail: 'solid', high: 0.75, rows: [{ as: 'patio', size: [4.6, 2.25], z: seawallFloors.map((z) => z + 0.03), m: [(v0 + v1) / 2], panes: 4 }] }] })),
+      // Between the bays the wall lies back under the eave of the big roof, behind a terrace over the ground floor (aerial and lidar). What is in it no source shows: doors on the terrace and windows above are an estimate, set as on the ends.
+      ...([[19.62, 18.7, 19.42, 13.1], [20.09, 30.8, 19.89, 25.3]] as const).map(([u, v, w, x]): Front => ({ line: [u, v, w, x], foot: 2.45, top: 15.2, rule: false, rows: [{ as: 'patio', size: [2.4, 2.2], z: [2.6], m: [(v + x) / 2] }, one('slider', 1.8, 1.4, seawallFloors.slice(1).map((z) => z + 0.85), [x + 1.6, v - 1.6])] })),
       { line: [2.4, 39, 19.6, 39], rule: false, rows: [{ as: 'patio', size: [2.2, 2.2], z: seawallFloors.map((z) => z + 0.03), m: [4.95, 16.1] }, one('slider', 1.6, 1.4, seawallFloors.map((z) => z + 0.85), [8.8, 12.2])], bal: [{ m: [3.4, 6.5], z: seawallFloors, deep: 1.8, rail: 'solid', high: 0.75 }, { m: [14.5, 17.7], z: seawallFloors, deep: 1.8, rail: 'solid', high: 0.75 }] },
       // The north end: a bay with a flat roof to the west, and beside it the wall stands back behind a terrace over the ground floor. Windows and doors on it are set as on the south end.
       { line: [10, 0.4, 0.8, 0.4], rule: false, rows: [one('slider', 1.6, 1.4, [0.95, ...seawallFloors.map((z) => z + 0.85)], [2.9, 7.9])] },

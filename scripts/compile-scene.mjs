@@ -10,7 +10,9 @@ import { byHand as drawnByHand } from './by-hand.mjs'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { strict as assert } from 'node:assert'
 import { leaning } from './leaning.mjs'
+import { painted } from './outbuildings.mjs'
 import { alike, eaves, framed, joined, middle, most, oneTone } from './rows.mjs'
+import { leveled } from './parapets.mjs'
 import { filed, straightened } from './straighten.mjs'
 
 const folder = process.env.SCENE_ROOT ?? 'data/scene/'
@@ -219,6 +221,27 @@ function planesOf(id, ring) {
   const f = drawn.map((face) => [flat(face.ring, face.h), ...(face.holes ?? []).map((h) => flat(h.ring, h.h))])
   return f.length ? { roof, place, flat, drawn, f } : undefined
 }
+/**
+ * Whether the tone of one plane of a metal roof is the light on it and no paint. Metal throws the sun back: in the photograph of
+ * 2023, taken with the sun in the south, nearly every plane of a metal roof read lighter than its roof faces the south, and those
+ * read darker face away from it. Painted as they were read, one roof looked like two, a white metal and a gray one.
+ */
+function glare(ring, color, look) {
+  if (look?.cover !== 'metal-seam' || !look.roof) return false
+  const light = (tone) => [1, 3, 5].reduce((n, i, k) => n + parseInt(tone.slice(i, i + 2), 16) * [0.3, 0.59, 0.11][k], 0)
+  // How the plane falls to the east and to the south, by its normal (Newell).
+  let [east, south, up] = [0, 0, 0]
+  for (let i = 0; i < ring.length; i += 3) {
+    const [x, z, h, u, w, g] = [0, 1, 2, 3, 4, 5].map((k) => ring[(i + k) % ring.length])
+    east += (z - w) * (h + g)
+    south += (h - g) * (x + u)
+    up += (x - u) * (z + w)
+  }
+  const steep = Math.hypot(east, south) / Math.abs(up || 1)
+  if (steep < 0.05) return false
+  const toSun = south / up / steep
+  return light(color) > light(look.roof) ? toSun > 0.35 : toSun < 0.35
+}
 /** The planes of a roof as the app reads them (RoofShape in src/content/scene.ts). */
 function shapeOf(id, ring) {
   const [all, hand, row] = [planesOf(id, ring), drawnBy(id), rows.get(id)]
@@ -231,7 +254,7 @@ function shapeOf(id, ring) {
   // that was corrected keeps every plane the correction was made against, so it is left as measured where one would go.
   const added = hand?.faces ? drawn.filter((face) => hand.faces.includes(face)).length : 0
   const own = f.slice(f.length - added)
-  const tidy = kept || hand?.instead ? [] : filed(straightened(f.slice(0, f.length - added), ring.map((p) => place(lonLat(p, id)))))
+  const tidy = kept || hand?.instead ? [] : leveled(filed(straightened(f.slice(0, f.length - added), ring.map((p) => place(lonLat(p, id))))))
   const straight = tidy.length && (!hand?.faces || tidy.length + added === f.length) ? [...tidy, ...own] : f
   const extras = besides.get(id)
   const u = [...(extras?.units ?? roof.units ?? []), ...(extras?.more ?? [])].map((one) => {
@@ -255,7 +278,9 @@ function shapeOf(id, ring) {
   for (const [lon, lat, color] of toned.get(id)?.planes ?? []) {
     const [x, z] = place(lonLat([lon, lat], id))
     const over = straight.flatMap(([r], n) => (holdsPlace(Array.from({ length: r.length / 3 }, (_, i) => [r[i * 3], r[i * 3 + 1]]), [x, z]) ? [[Math.max(...r.filter((_, i) => i % 3 === 2)), n]] : []))
-    if (over.length) dyed[over.sort((a, b) => b[0] - a[0])[0][1]] ??= [color]
+    if (!over.length) continue
+    const n = over.sort((a, b) => b[0] - a[0])[0][1]
+    if (!glare(straight[n][0], color, looked.get(id))) dyed[n] ??= [color]
   }
   for (const [color] of Object.values(dyed)) assert.match(color, /^#[0-9a-f]{6}$/, `${id}: ${color} is not a colour`)
   const bars = roof.faces.filter((face) => face.kind === 'pergola').map((face) => {
@@ -327,10 +352,13 @@ function lookOf(id) {
   return { ...out, ...(guess.length ? { guess } : {}) }
 }
 
-// The drives and the walks of the ground's record, in the scene's metres, by the 50 m squares they reach into.
+// The drives and the walks of the ground's record, in the scene's metres, by the 50 m squares they reach into. What was traced by
+// hand counts as what the script read does, and what was found misread counts no more: a garage door stands where its drive ends.
 const squares = { driveway: new Map(), walk: new Map() }
-for (const one of read('grounds-2026.json')?.paving ?? []) {
-  const filed = squares[one.use]
+const traced = drawnByHand('grounds', folder)
+const unread = new Set([...(traced?.misread ?? []).map((row) => row.id), ...(traced?.paving ?? []).flatMap((row) => row.instead ?? [])])
+for (const one of [...(read('grounds-2026.json')?.paving ?? []), ...(traced?.paving ?? [])]) {
+  const filed = !unread.has(one.id) && squares[one.use]
   if (!filed) continue
   const ring = one.ring.map((p) => [(lonLat(p, one.id)[0] + 82.458) * 98432.57, (27.922 - p[1]) * 110818.18])
   const [xs, zs] = [ring.map((p) => p[0]), ring.map((p) => p[1])]
@@ -352,10 +380,11 @@ function meets(use, outline, least) {
   const ring = outline.map(metres)
   return runsUp(use, ring, least)
 }
-/** The same for a closed ring in the scene's metres. */
-function runsUp(use, ring, least) {
+/** The same for a closed ring in the scene's metres. A drive counts as well where it lies before a wall to its very corner, and where it runs along one wall and ends at the next, the one with the most of it before it has the door. */
+const runsUp = (use, ring, least) => longest(use, ring, least) ?? (use === 'driveway' ? longest(use, ring, least, true) : undefined)
+function longest(use, ring, least, whole = false) {
   const way = Math.sign(ring.reduce((n, [x, z], i) => n + x * ring[(i + 1) % ring.length][1] - ring[(i + 1) % ring.length][0] * z, 0))
-  for (const off of [0.7, 1.6, 2.8]) {
+  for (const off of [0.7, 1.6, 2.8, 4.2]) {
     let best = { long: least }
     for (let i = 0; i < ring.length - 1; i++) {
       const [a, b] = [ring[i], ring[i + 1]]
@@ -363,11 +392,17 @@ function runsUp(use, ring, least) {
       if (long < 1.4) continue
       const [ux, uz] = [(b[0] - a[0]) / long, (b[1] - a[1]) / long]
       let from
-      for (let m = 0.25; m <= long; m += 0.25) {
+      for (let m = 0.25; m <= long + (whole ? 0.25 : 0); m += 0.25) {
         const on = m < long && paved(use, a[0] + ux * m + uz * way * off, a[1] + uz * m - ux * way * off)
         if (on) from ??= m
         else if (from !== undefined) {
-          if (m - from > best.long) best = { long: m - from, at: [a[0] + (ux * (from + m)) / 2, a[1] + (uz * (from + m)) / 2] }
+          const at = [a[0] + (ux * (from + m)) / 2, a[1] + (uz * (from + m)) / 2]
+          if (whole && m - from > least) {
+            let deep = off
+            while (deep < 9 && paved(use, at[0] + uz * way * deep, at[1] - ux * way * deep)) deep += 0.5
+            const worth = least + (Math.min(m - from, 6) * deep) / 10
+            if (worth > best.long) best = { long: worth, at }
+          } else if (!whole && m - from > best.long) best = { long: m - from, at }
           from = undefined
         }
       }
@@ -611,6 +646,8 @@ const compiled = (sources) => (found) => {
 }
 const buildings = (built?.buildings ?? []).filter((b) => !gone.has(b.id)).map(compiled(sources))
 assert.equal(new Set(buildings.map((b) => b.id)).size, buildings.length, 'Building ids repeat')
+// Sheds, garages and pool houses that no picture shows are painted as their house is (outbuildings.mjs).
+painted(buildings)
 
 const parking = (street?.parking ?? []).map((p) => {
   assert.ok(sources[p.source] && levels.includes(p.confidence), `${p.id}: no provenance`)
@@ -742,9 +779,10 @@ writeFileSync(
 console.log(`Scene 2026 · ${buildings.length} buildings · ${parking.length} parking spaces · ${paint?.lines.length ?? 0} paint lines · ${canopy?.trees.length ?? 0} tree crowns`)
 
 // The island outside the Village blocks. A building held by both files would be drawn twice.
-for (const id of Object.keys(redrawn?.buildings ?? {})) assert.ok([...(built?.buildings ?? []), ...(isle?.buildings ?? [])].some((b) => b.id === id), `${id}: a roof drawn by hand for no building`)
+for (const id of Object.keys(redrawn?.buildings ?? {})) assert.ok([...(built?.buildings ?? []), ...(isle?.buildings ?? []), ...(extra?.buildings ?? [])].some((b) => b.id === id), `${id}: a roof drawn by hand for no building`)
 const isleSources = { ...(extra?.sources ?? {}), ...(isle?.sources ?? {}) }
 const island = [...(isle?.buildings ?? []), ...(extra?.buildings ?? [])].filter((b) => !gone.has(b.id)).map(compiled(isleSources))
+painted([...island, ...buildings])
 assert.equal(new Set(island.map((b) => b.id)).size, island.length, 'Island building ids repeat')
 const held = new Set(buildings.map((b) => b.id))
 for (const b of island) {

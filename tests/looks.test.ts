@@ -186,7 +186,9 @@ test('a default is marked as one, all the way to the map', () => {
       if (!f || f.value == null) continue
       // A wing whose walls were taken from the main building on its lot has the walls that one has on the map: a picture of it may have been read since.
       const main = field === 'wall' && f.source === 'default' && f.note === 'as the main building on its lot' && b.look?.group ? all.filter((o) => o.look?.group === b.look!.group).reduce((a, o) => (o.area > a.area ? o : a)) : undefined
-      assert.equal(b.look?.[field], main && main !== b ? main.look?.wall : f.value, `${b.id}: ${field} reached the map changed`)
+      // A shed, a garage or a pool house whose walls are only a guess wears those of a house on the map (outbuildings.mjs, held by walls.test.ts).
+      const shed = field === 'wall' && f.confidence === 'estimated' && b.look?.use === 'outbuilding' && !b.open && all.some((o) => o !== b && o.look?.use !== 'outbuilding' && o.look?.wall === b.look!.wall && Math.hypot(o.ring[0][0] - b.ring[0][0], o.ring[0][1] - b.ring[0][1]) < 0.0008)
+      if (!shed) assert.equal(b.look?.[field], main && main !== b ? main.look?.wall : f.value, `${b.id}: ${field} reached the map changed`)
       assert.equal(b.look?.guess?.includes(field) ?? false, f.confidence === 'estimated', `${b.id}: ${field} does not say whether it is a guess`)
     }
     // The data names the larger part of a roof first, the map its pitched part: the same colours either way round.

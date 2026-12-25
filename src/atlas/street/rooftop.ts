@@ -229,25 +229,86 @@ function chimney(t: Tools, ring: XY[], base: number, top: number, wall: string) 
   t.slab('#a9a59a', grown(ring, 0.07), top - lid, top)
   t.slab(shade, grown(ring, -0.2), top - 0.01, top + 0.012)
 }
+/** A panel's two sides, in meters, and how far an array traced on the photograph may be moved to lie on its slope: a roof leans in the photograph. */
+const [across, along] = [1.05, 1.75]
+const shifts = [0, 0.4, -0.4, 0.8, -0.8, 1.2, -1.2]
+/**
+ * Panels laid on one plane of a roof: in rows along its eave and up its slope, whichever way the array was traced, and none
+ * past the plane's edge or under another. An array that lies over the edge is moved a little to where most of it fits.
+ * `turned` lays its long side the other way.
+ */
+export function rowsOn(faces: Plane[], f: Plane, mid: XY, axis: XY, long: number, wide: number, turned = false) {
+  // The array's first side is turned to the nearer of the two directions of the slope.
+  const eave: XY = [-f.c / f.pitch, f.b / f.pitch]
+  const level = Math.abs(axis[0] * eave[0] + axis[1] * eave[1]) >= Math.SQRT1_2
+  const u: XY = level !== turned ? eave : [-eave[1], eave[0]]
+  const v: XY = [-u[1], u[0]]
+  const [n, m] = [Math.max(1, Math.round(long / across)), Math.max(1, Math.round(wide / along))]
+  const at = (i: number, j: number, [p, q]: XY): XY => [0, 1].map((k) => mid[k] + u[k] * (p + (i / n - 0.5) * long) + v[k] * (q + (j / m - 0.5) * wide)) as XY
+  const on = (p: XY) => {
+    // Where the lidar had one slope in two pieces, the other piece does as well.
+    const top = above(faces, ...p)
+    return !!top && (top === f || Math.abs(heightAt(top, ...p) - heightAt(f, ...p)) < 0.1)
+  }
+  let best: { by: XY; kept: boolean[][]; count: number; far: number } | undefined
+  for (const p of shifts)
+    for (const q of shifts) {
+      const by: XY = [p, q],
+        far = Math.hypot(p, q)
+      if (best && best.count === n * m && far >= best.far) continue
+      const corner = Array.from({ length: n + 1 }, (_, i) => Array.from({ length: m + 1 }, (_, j) => on(at(i, j, by))))
+      const kept = Array.from({ length: n }, (_, i) => Array.from({ length: m }, (_, j) => corner[i][j] && corner[i + 1][j] && corner[i][j + 1] && corner[i + 1][j + 1]))
+      const count = kept.flat().filter(Boolean).length
+      if (!best || count > best.count || (count === best.count && far < best.far)) best = { by, kept, count, far }
+    }
+  return { n, m, at: (i: number, j: number) => at(i, j, best!.by), kept: best!.kept, count: best!.count, far: best!.far }
+}
 /** Panels lying along the slope they stand on, or on a low rack where the roof is flat. */
 function solar(t: Tools, ring: XY[], base: number, top: number, floor: number, faces: Plane[]) {
   const { long, wide, mix } = plan(ring)
   const mid = mix(0.5, 0.5)
-  const under = faces.find((f) => f.pitch >= pitchedFrom && over(f, ...mid))
-  const lift = (u: number, v: number): V => {
-    const p = mix(u, v)
-    return [...p, under ? floor + heightAt(under, ...p) + 0.12 : base + 0.12 + (top - base - 0.12) * v]
+  // The slopes that lie on top anywhere under the array. It is laid on the one that takes most of it.
+  const under = new Set<Plane>()
+  for (const u of [0.5, 0.1, 0.9]) for (const v of [0.5, 0.1, 0.9]) {
+    const f = above(faces, ...mix(u, v))
+    if (f && f.pitch >= pitchedFrom) under.add(f)
   }
-  const [n, m] = [Math.max(1, Math.round(long / 1.05)), Math.max(1, Math.round(wide / 1.75))]
-  t.quad(frame, lift(0, 0), lift(1, 0), lift(1, 1), lift(0, 1))
-  const above = (p: V): V => [p[0], p[1], p[2] + 0.012]
-  const [du, dv] = [0.035 / long, 0.035 / wide]
-  for (let i = 0; i < n; i++)
-    for (let j = 0; j < m; j++) {
-      const [u0, u1, v0, v1] = [i / n + du, (i + 1) / n - du, j / m + dv, (j + 1) / m - dv]
-      t.quad(cell, above(lift(u0, v0)), above(lift(u1, v0)), above(lift(u1, v1)), above(lift(u0, v1)))
+  const [a, b] = [mix(0, 0.5), mix(1, 0.5)]
+  const axis: XY = [(b[0] - a[0]) / long, (b[1] - a[1]) / long]
+  let rows: ReturnType<typeof rowsOn> | undefined
+  let slope: Plane | undefined
+  for (const turned of [false, true]) {
+    // The other way only where less than half of it fits as it was traced: on a narrow slope it was read askew.
+    if (turned && rows && rows.count * 2 >= rows.n * rows.m) break
+    for (const f of under) {
+      const one = rowsOn(faces, f, mid, axis, long, wide, turned)
+      if (!rows || one.count > rows.count || (one.count === rows.count && one.far < rows.far)) [rows, slope] = [one, f]
     }
-  if (!under) t.quad(dull, [...mix(0, 1), base], [...mix(1, 1), base], lift(1, 1), lift(0, 1))
+  }
+  const pitched = rows && rows.count > 0
+  if (under.size && !pitched) return
+  const flat = { n: Math.max(1, Math.round(long / across)), m: Math.max(1, Math.round(wide / along)) }
+  const { n, m } = pitched ? rows! : flat
+  const at = (i: number, j: number): XY => (pitched ? rows!.at(i, j) : mix(i / n, j / m))
+  const lift = (i: number, j: number, up = 0): V => {
+    const p = at(i, j)
+    return [...p, (pitched ? floor + heightAt(slope!, ...p) + 0.12 : base + 0.12 + (top - base - 0.12) * (j / m)) + up]
+  }
+  const [du, dv] = [(0.035 / long) * n, (0.035 / wide) * m]
+  // One frame under the whole array, or where some of it was left out one under each run of panels in a row.
+  const whole = !pitched || rows!.count === n * m
+  if (whole) t.quad(frame, lift(0, 0), lift(n, 0), lift(n, m), lift(0, m))
+  for (let j = 0; j < m; j++)
+    for (let i = 0, from = -1; i <= n; i++) {
+      const kept = i < n && (whole || rows!.kept[i][j])
+      if (kept) t.quad(cell, lift(i + du, j + dv, 0.012), lift(i + 1 - du, j + dv, 0.012), lift(i + 1 - du, j + 1 - dv, 0.012), lift(i + du, j + 1 - dv, 0.012))
+      if (whole) continue
+      if (kept && from < 0) from = i
+      if (kept || from < 0) continue
+      t.quad(frame, lift(from, j), lift(i, j), lift(i, j + 1), lift(from, j + 1))
+      from = -1
+    }
+  if (!pitched) t.quad(dull, [...mix(0, 1), base], [...mix(1, 1), base], lift(n, m), lift(0, m))
 }
 /**
  * A pergola: rafters every 0.32 m with their ends standing out past the beam, thinner bars across them every half metre,
