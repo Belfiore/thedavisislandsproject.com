@@ -475,6 +475,8 @@ export const whole = { high: 24, large: 900 }
 export const housesFrom = 0.24
 /** From how many a low house has walls, which stand a pixel or two high under that, and the ground is drawn piece by piece and is not the picture of it. */
 export const wallsFrom = 0.5
+/** From how many the blocks take shadows, and those under `whole.high` throw one. */
+const shadedIn = 0.4
 /** From how many the grain of the walls and the ground is seen. */
 const grainFrom = 0.8
 /** And from how many the balustrade along the water, which is a meter high. */
@@ -873,9 +875,10 @@ export function farCity(data: FarData, top: number, land: number[]) {
     rails: T.Mesh | undefined,
     triangles = 0,
     houses = false,
-    plainly = false
+    plainly = false,
+    widely = false
 
-  type Ends = { stand: number; high: number; few: number; shades: number }
+  type Ends = { stand: number; tall: number; high: number; few: number; shades: number }
   type Held = { blocks: Block[]; tanks: FarData['tanks']; basins: FarData['basins']; roads: Stretch[]; boats: number[][]; lots: (Lot & { corners: XZ[]; faces: Uint16Array })[] }
   const [roofs, stuccos, glazed, tones, ribbons] = [data.roofs, walls, towers, data.tones, data.ribbons].map((all) => all.map(bytesOf))
   const hulls = ['#e4e1d8', '#5d7280'].map(bytesOf)
@@ -890,7 +893,7 @@ export function farCity(data: FarData, top: number, land: number[]) {
     mesh.raycast = () => {}
     if (ends && ends.shades > ends.stand) {
       mesh.castShadow = mesh.userData.casts = true
-      mesh.onBeforeShadow = () => geometry.setDrawRange(ends.stand, (plainly ? ends.high : ends.shades) - ends.stand)
+      mesh.onBeforeShadow = () => geometry.setDrawRange(ends.stand, (widely ? ends.tall : plainly ? ends.high : ends.shades) - ends.stand)
       mesh.onAfterShadow = () => geometry.setDrawRange(0, plainly ? ends.few : Infinity)
     }
     mesh.userData.few = ends?.few ?? Infinity
@@ -927,11 +930,13 @@ export function farCity(data: FarData, top: number, land: number[]) {
       else floor.lay(r.corners.map(([x, , z]): XZ => [x, z]), quad, r.corners[0][1], ribbons[r.tone], 'plain')
     }
     const stand = heap.length
-    yield* blocksIn(shadedFrom, Infinity, 0)
+    yield* blocksIn(whole.high, Infinity, 0)
+    const tall = heap.length
+    yield* blocksIn(shadedFrom, whole.high, 0)
     for (const t of tanks) if (t[3] >= casting * 2) tank(heap, t)
     const high = heap.length
     yield* blocksIn(casting, shadedFrom, 1)
-    const ends = { stand, high, few: heap.length, shades: heap.length + heap.walled }
+    const ends = { stand, tall, high, few: heap.length, shades: heap.length + heap.walled }
     const few = floor.length
     yield
     for (const lot of lots) floor.lay(lot.corners, lot.faces, top + lies.lot, tones[lot.near], lot.made)
@@ -940,7 +945,7 @@ export function farCity(data: FarData, top: number, land: number[]) {
     const meshes: T.Mesh[] = []
     if (heap.length) meshes.push(piece(heap.geometry(), built, patches, ends))
     if (floor.length) {
-      const mesh = piece(floor.geometry(), paved, floors, { stand: 0, high: 0, few, shades: 0 })
+      const mesh = piece(floor.geometry(), paved, floors, { stand: 0, tall: 0, high: 0, few, shades: 0 })
       // After what stands on it.
       mesh.renderOrder = 0.4
       meshes.push(mesh)
@@ -1123,9 +1128,20 @@ export function farCity(data: FarData, top: number, land: number[]) {
         changed = true
         for (const { meshes } of squaresDrawn) for (const mesh of meshes) mesh.geometry.setDrawRange(0, plainly ? mesh.userData.few : Infinity)
       }
+      // In a view that takes in the whole island only the towers throw a shadow on the ground, and the blocks take none:
+      // it is a pixel or two there, and costs as much to look up as the blocks to draw.
+      const wide = near && !!frame && sharp < shadedIn
+      if (wide !== widely) {
+        widely = wide
+        changed = true
+      }
       // After dark its windows are lit, which the plain materials know nothing of.
       const grained = !frame || sharp >= grainFrom || shared.atlasGlow.value > 0
-      for (const { meshes } of squaresDrawn) for (const mesh of meshes) mesh.material = mesh.parent === floors ? (grained ? paved : simple) : grained ? built : plainly ? simple : paned
+      for (const { meshes } of squaresDrawn)
+        for (const mesh of meshes) {
+          mesh.material = mesh.parent === floors ? (grained ? paved : simple) : grained ? built : plainly ? simple : paned
+          mesh.receiveShadow = !widely
+        }
       // Over the whole island nothing here throws a shadow or takes one, as the plain land did not.
       laid.material = near && !plainly ? ground.close : ground.afar
       laid.receiveShadow = near
