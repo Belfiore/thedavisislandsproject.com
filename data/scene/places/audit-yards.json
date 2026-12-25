@@ -1,0 +1,113 @@
+{
+  "period": "present",
+  "built": "2026-12-25",
+  "name": "Yards and roofs put right after the second look",
+  "note": "What was still wrong when every place of the second audit was looked at once more beside the photograph and the lidar: cages that had been taken for roofs, pools dug since the photograph, a terrace, a court, a worn lot, one deck, and pieces of hedge read as roof. Present day only (research ADR-3202). Positions are GeoJSON WGS84 [longitude, latitude], heights are meters above the ground.",
+  "sources": {
+    "county-aerial-2023": {
+      "title": "Hillsborough County aerial photograph of 2023, about 7.5 cm a pixel (research src-3207)",
+      "url": "https://maps.hillsboroughcounty.org/arcgis/rest/services/Aerials/HC_Aerials_2023_WGS/ImageServer",
+      "fetched": "2026-12-23",
+      "date": "2022-11 to 2023-01",
+      "rights": "For looking and measuring only. No picture of it is kept or shown.",
+      "method": "Looked at by eye at 12 to 21 pixels a meter. Colors are medians of what lay in the sun."
+    },
+    "usgs-lidar-2025": {
+      "title": "USGS 3DEP lidar, FL_HillsboroughPinellas_B24 (2025)",
+      "url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/FL_HillsboroughPinellas_B24/FL_HillsboroughPinellas_1_B24/LAZ/",
+      "fetched": "2026-12-23",
+      "date": "2025-01",
+      "rights": "U.S. Government work, public domain.",
+      "research": "src-3205",
+      "method": "Heights of walls, hedges and shrubs read off the returns."
+    }
+  },
+  "roofs": {
+    "buildings": {
+      "city-771872": {"source": ["usgs-lidar-2025", "county-aerial-2023"], "date": "2025-01", "confidence": "measured", "why": "The tops of the hedge beside the house had been read as a strip of tiled roof in the air.", "exact": true, "instead": [[-82.4603265, 27.9114422], [-82.4603641, 27.9114728]]},
+      "city-771858": {"source": ["usgs-lidar-2025", "county-aerial-2023"], "date": "2025-01", "confidence": "measured", "why": "The clipped hedge along the west wall had been read as pieces of a lean-to roof.", "exact": true, "instead": [[-82.4590535, 27.9093306], [-82.4590566, 27.9093559], [-82.4590439, 27.9093135]]},
+      "city-250128": {"source": ["usgs-lidar-2025", "county-aerial-2023"], "date": "2025-01", "confidence": "measured", "why": "A broad chimney stands in the parapet at the northeast of the roof terrace, and its shoulders and top had been read as slabs in the air. Over the southwest end of the terrace lies a trellis of brown bars.", "exact": true, "instead": [[-82.4531459, 27.9166417], [-82.4531185, 27.9166245], [-82.4531215, 27.9166182]], "faces": [{"ring": [[-82.4532028, 27.9165641], [-82.4531378, 27.9165352], [-82.4531662, 27.9164991], [-82.4532231, 27.9165298]], "h": [10.95, 10.95, 10.95, 10.95], "kind": "pergola", "color": "#8f7461"}, {"ring": [[-82.4531165, 27.9166101], [-82.4531073, 27.9166128], [-82.4531337, 27.916629], [-82.4531388, 27.9166227]], "h": [8.62, 8.62, 8.62, 8.62]}], "units": [{"at": [-82.453117, 27.9166236], "long": 3.6, "wide": 1.0, "turn": -36, "base": 8.6, "top": 13.95, "kind": "chimney"}]}
+    }
+  },
+  "grounds": {
+    "misread": [
+      {"id": "pav-2463--6204", "why": "A worn patch of gravel and bare earth in the grass of a corner lot, not concrete", "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"},
+      {"id": "pav--4113--2771", "why": "The terrace is a wide straight one, and its pool was built again since the photograph", "source": "usgs-lidar-2025", "date": "2025-01", "confidence": "measured"},
+      {"id": "pav--4215-2895", "why": "A piece of one straight terrace of gray boards", "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"},
+      {"id": "gap--4251-2718", "why": "A piece of one straight terrace of gray boards", "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"},
+      {"id": "gap--4222-2793", "why": "A piece of one straight terrace of gray boards", "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"},
+      {"id": "gap--4219-2824", "why": "A piece of one straight terrace of gray boards", "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"},
+      {"id": "bar-4878-1289", "why": "No wall: the edge of a pool dug since the photograph", "source": "usgs-lidar-2025", "date": "2025-01", "confidence": "measured"},
+      {"id": "bar-4900-1302", "why": "No wall: the edge of a pool dug since the photograph", "source": "usgs-lidar-2025", "date": "2025-01", "confidence": "measured"},
+      {"id": "bar-6579--2154", "why": "No wall: the edge of a pool dug since the photograph", "source": "usgs-lidar-2025", "date": "2025-01", "confidence": "measured"},
+      {"id": "pav--2495--756", "why": "One court of concrete squares behind a white wall that turns three corners", "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"},
+      {"id": "gap--2602--777", "why": "One court of concrete squares behind a white wall that turns three corners", "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"},
+      {"id": "bar-827-14914", "why": "No wall: the rim of a pool that stood empty in January 2025", "source": "usgs-lidar-2025", "date": "2025-01", "confidence": "measured"},
+      {"id": "bar-850-14950", "why": "No wall: the rim of a pool that stood empty in January 2025", "source": "usgs-lidar-2025", "date": "2025-01", "confidence": "measured"},
+      {"id": "bar-861-14892", "why": "No wall: the rim of a pool that stood empty in January 2025", "source": "usgs-lidar-2025", "date": "2025-01", "confidence": "measured"},
+      {"id": "bar-947-14906", "why": "No wall: the rim of a pool that stood empty in January 2025", "source": "usgs-lidar-2025", "date": "2025-01", "confidence": "measured"},
+      {"id": "pav--2278-12813", "why": "The terrace of a house that is gone: in the lidar of January 2025 its pool is filled in and only footings stand there", "source": "usgs-lidar-2025", "date": "2025-01", "confidence": "measured"},
+      {"id": "pav--2413-12883", "why": "The terrace of a house that is gone: in the lidar of January 2025 its pool is filled in and only footings stand there", "source": "usgs-lidar-2025", "date": "2025-01", "confidence": "measured"},
+      {"id": "bar--4174--1258", "why": "Not a hedge: a planter with low white walls", "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"},
+      {"id": "bar--4186--1236", "why": "Not a hedge: a planter with low white walls", "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"}
+    ],
+    "docksMisread": [
+      {"id": "dek-210-552", "why": "Two pieces of one deck: the lidar of January 2025 has it whole from end to end."},
+      {"id": "dek-211-558", "why": "Two pieces of one deck: the lidar of January 2025 has it whole from end to end."}
+    ],
+    "cleared": [
+      {"id": "cle-la-756--15507", "of": ["stalls", "bays", "cars"], "ring": [[-82.4572767, 27.9359959], [-82.457232, 27.9360347], [-82.4571852, 27.9359923], [-82.457236, 27.9359499]], "why": "a walled enclosure with hedges round it, where the script had seen a car and the lines of parking bays", "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"}
+    ],
+    "pools": [
+      {"id": "poo-la--2091--5333", "ring": [[-82.4601527, 27.9268331], [-82.4601294, 27.9268395], [-82.4601223, 27.9268205], [-82.4600928, 27.926797], [-82.460108, 27.9267817], [-82.4601395, 27.9268025]], "deep": "#5f9a95", "area": 16.3, "shape": "free", "deck": "#b9b2a2", "why": "Only its north corner shows through the light part of the screen; the rest lies under the dark part, and its length is a guess.", "source": "county-aerial-2023", "date": "2022-12", "confidence": "estimated"},
+      {"id": "poo-la--4066--2708", "ring": [[-82.4621622, 27.9245294], [-82.4621155, 27.9245294], [-82.4621186, 27.9244112], [-82.462082, 27.9244094], [-82.462082, 27.924394], [-82.4621815, 27.9243967], [-82.4621744, 27.9244364]], "deep": "#7fb1b0", "area": 85.0, "shape": "free", "deck": "#efece2", "why": "Built since the photograph: in the lidar it is a clean hole in the terrace. The color of its water is an ordinary one.", "source": "usgs-lidar-2025", "date": "2025-01", "confidence": "measured"},
+      {"id": "poo-la-4899-1284", "ring": [[-82.4530291, 27.9208711], [-82.4529895, 27.9208323], [-82.4530159, 27.9208107], [-82.4530565, 27.9208504]], "deep": "#79aab0", "area": 20.8, "shape": "rectangle", "deck": "#c9c3b6", "why": "Dug since the photograph: a pit with straight sides in the lidar, beside a new house. The color of its water and the terrace round it are ordinary ones.", "source": "usgs-lidar-2025", "date": "2025-01", "confidence": "measured"},
+      {"id": "poo-la-3771-10064", "ring": [[-82.4541639, 27.91296], [-82.4541385, 27.91295], [-82.454171, 27.9128751], [-82.4542035, 27.9128869]], "deep": "#79aab0", "area": 27.6, "shape": "rectangle", "deck": "#c9c3b6", "why": "Dug since the photograph: a pit with straight sides in the lidar, beside a new house. The color of its water and the terrace round it are ordinary ones.", "source": "usgs-lidar-2025", "date": "2025-01", "confidence": "measured"},
+      {"id": "poo-la-6590--2184", "ring": [[-82.4513345, 27.9240015], [-82.4512969, 27.9240051], [-82.4512756, 27.9239419], [-82.4513132, 27.9239338]], "deep": "#79aab0", "area": 28.2, "shape": "rectangle", "deck": "#c9c3b6", "why": "Dug since the photograph: a pit with straight sides in the lidar, beside a new house. The color of its water and the terrace round it are ordinary ones.", "source": "usgs-lidar-2025", "date": "2025-01", "confidence": "measured"},
+      {"id": "poo-la--1360-13898", "ring": [[-82.4593999, 27.9094723], [-82.4593674, 27.9094732], [-82.4593644, 27.9094533], [-82.4593776, 27.9094452], [-82.4593979, 27.9094506]], "deep": "#5f8f88", "area": 8.8, "shape": "free", "deck": "#a08a78", "why": "Only its west end shows beside the crown of a tree; the rest is a guess.", "source": "county-aerial-2023", "date": "2022-12", "confidence": "estimated"}
+    ],
+    "paving": [
+      {"id": "pav-la--2081--5328", "use": "pool-deck", "surface": "paver", "color": "#b9b2a2", "ring": [[-82.4601781, 27.9267907], [-82.4601578, 27.9268277], [-82.4601761, 27.926834], [-82.4601578, 27.9268747], [-82.4600898, 27.9268467], [-82.4601091, 27.9268088], [-82.4600745, 27.9267943], [-82.4600349, 27.9267564], [-82.4600451, 27.9267375]], "area": 93.9, "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"},
+      {"id": "pav-la--4055--2684", "use": "pool-deck", "surface": "stone", "color": "#efece2", "ring": [[-82.4621673, 27.9245718], [-82.4620007, 27.9245718], [-82.4619946, 27.9243317], [-82.4620556, 27.9243363], [-82.462212, 27.924357], [-82.462209, 27.9243859], [-82.4621978, 27.9244003]], "area": 477.4, "why": "It stands 1.9 m over the lawn; the map lays it on the ground.", "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"},
+      {"id": "pav-la--4226-2806", "use": "patio", "surface": "wood", "color": "#969089", "ring": [[-82.4623268, 27.9195897], [-82.4622862, 27.9195897], [-82.4622862, 27.9195185], [-82.4622709, 27.9195004], [-82.4622709, 27.9194282], [-82.4622547, 27.9194192], [-82.4622547, 27.9193714], [-82.4623217, 27.9193705], [-82.4623248, 27.9194291], [-82.4622984, 27.9194291], [-82.4622984, 27.919486], [-82.4623258, 27.919486]], "area": 108.9, "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"},
+      {"id": "pav-la-4899-1284", "use": "pool-deck", "surface": "concrete", "color": "#c9c3b6", "ring": [[-82.4530281, 27.9208849], [-82.4529737, 27.9208317], [-82.4530166, 27.9207966], [-82.4530726, 27.9208513]], "area": 46.4, "source": "default", "confidence": "estimated"},
+      {"id": "pav-la-3771-10065", "use": "pool-deck", "surface": "concrete", "color": "#c9c3b6", "ring": [[-82.4541693, 27.9129729], [-82.4541243, 27.9129553], [-82.4541647, 27.9128621], [-82.4542187, 27.9128816]], "area": 58.9, "source": "default", "confidence": "estimated"},
+      {"id": "pav-la-6590--2184", "use": "pool-deck", "surface": "concrete", "color": "#c9c3b6", "ring": [[-82.4513486, 27.92401], [-82.451289, 27.9240156], [-82.4512616, 27.9239348], [-82.451321, 27.9239219]], "area": 57.6, "source": "default", "confidence": "estimated"},
+      {"id": "pav-la--2515--770", "use": "patio", "surface": "paver", "color": "#b4b1a7", "ring": [[-82.4605835, 27.9227237], [-82.4605601, 27.9227472], [-82.4605388, 27.9227318], [-82.4605276, 27.9227436], [-82.4605043, 27.9227237], [-82.4605225, 27.9227075], [-82.4604778, 27.9226957], [-82.4604778, 27.9226299], [-82.4605357, 27.9226299], [-82.4605317, 27.9226858], [-82.4605865, 27.9226912], [-82.4606373, 27.9226353], [-82.4606556, 27.9226768], [-82.4606312, 27.9227093]], "area": 114.2, "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"},
+      {"id": "pav-la--1405-13932", "use": "pool-deck", "surface": "paver", "color": "#8d8478", "ring": [[-82.4594924, 27.9094876], [-82.4593583, 27.9094876], [-82.4593573, 27.9093884], [-82.4594365, 27.9093902], [-82.4594924, 27.9093884]], "area": 144.4, "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"},
+      {"id": "pav-la--220--14376", "use": "service", "surface": "concrete", "color": "#aaa498", "ring": [[-82.4582966, 27.9349347], [-82.4582702, 27.9349112], [-82.4581514, 27.9350087], [-82.4581768, 27.9350367]], "area": 61.7, "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"},
+      {"id": "pav-la--304--14465", "use": "patio", "surface": "concrete", "color": "#cfccc3", "ring": [[-82.4583312, 27.9350556], [-82.4583088, 27.9350737], [-82.4582845, 27.9350511], [-82.4583088, 27.9350322]], "area": 10.6, "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"},
+      {"id": "pav-la--1709--236", "use": "pool-deck", "surface": "stone", "color": "#c9bfa9", "ring": [[-82.4598022, 27.9222094], [-82.4597535, 27.9222725], [-82.4597128, 27.9222779], [-82.4596885, 27.9222563], [-82.4596783, 27.922231], [-82.4597007, 27.9222039], [-82.4597291, 27.9221678], [-82.4597606, 27.9221408], [-82.4598002, 27.9221552]], "area": 116.5, "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"}
+    ],
+    "beds": [],
+    "worn": [
+      {"id": "wor-la-2454--6249", "ring": [[-82.4555557, 27.9277112], [-82.4555374, 27.9277355], [-82.4555151, 27.9277337], [-82.4554886, 27.9277175], [-82.4554907, 27.927694], [-82.455509, 27.9276633], [-82.4555049, 27.9276236], [-82.4554643, 27.9275966], [-82.4554277, 27.9275821], [-82.4554196, 27.927555], [-82.4554551, 27.9275568], [-82.4555008, 27.9275713], [-82.4555313, 27.9275767], [-82.4555598, 27.9276002], [-82.4555801, 27.9276363], [-82.455574, 27.927676]], "color": "#b3a895", "bare": 0.9, "area": 140.5, "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"}
+    ],
+    "barriers": [
+      {"id": "bar-la-750--15502", "kind": "wall", "material": "stucco", "height": 2.4, "width": 0.25, "color": "#dedad0", "line": [[-82.4572665, 27.9359851], [-82.457232, 27.9360121], [-82.4572106, 27.9359923], [-82.4572442, 27.935967]], "source": "usgs-lidar-2025", "date": "2025-01", "confidence": "measured"},
+      {"id": "bar-la-733--15488", "kind": "fence", "material": "wood", "height": 2, "width": 0.08, "color": "#8b8474", "line": [[-82.4572462, 27.9359688], [-82.4572645, 27.9359833]], "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"},
+      {"id": "bar-la-736--15528", "kind": "hedge", "material": "hedge", "height": 1.3, "width": 1.5, "color": "#55603a", "line": [[-82.4572716, 27.9359977], [-82.457233, 27.9360275]], "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"},
+      {"id": "bar-la-779--15522", "kind": "hedge", "material": "hedge", "height": 1.3, "width": 1.5, "color": "#55603a", "line": [[-82.4572218, 27.9360212], [-82.4571954, 27.9359923]], "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"},
+      {"id": "bar-la-768--15481", "kind": "hedge", "material": "hedge", "height": 1.2, "width": 1.4, "color": "#55603a", "line": [[-82.4572055, 27.9359806], [-82.457234, 27.9359589]], "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"},
+      {"id": "bar-la--2500--809", "kind": "wall", "material": "stucco", "height": 0.9, "width": 0.25, "color": "#f0eee7", "line": [[-82.4605835, 27.9227237], [-82.4605601, 27.9227472], [-82.4605388, 27.9227318], [-82.4605276, 27.9227436], [-82.4605043, 27.9227237], [-82.4605225, 27.9227075]], "source": "usgs-lidar-2025", "date": "2025-01", "confidence": "measured"},
+      {"id": "bar-la--4180--1252", "kind": "wall", "material": "stucco", "height": 0.5, "width": 0.35, "color": "#efece3", "line": [[-82.462274, 27.9231406], [-82.462211, 27.9231568], [-82.462208, 27.9231442], [-82.4622486, 27.9231325], [-82.4622395, 27.9231054], [-82.4622608, 27.9231], [-82.462274, 27.9231406]], "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"}
+    ],
+    "cages": [
+      {"ring": [[-82.4601781, 27.9267907], [-82.4601578, 27.9268277], [-82.4601761, 27.926834], [-82.4601578, 27.9268747], [-82.4600898, 27.9268467], [-82.4601091, 27.9268088], [-82.4600745, 27.9267943], [-82.4600349, 27.9267564], [-82.4600451, 27.9267375]], "top": 5.8, "form": "flat", "sides": [[5.8, 0], [5.8, 0], [5.8, 0], [5.8, 0], [5.8, 0], [5.8, 0], [5.8, 0], [5.8, 0], [5.8, 0]], "frame": "#5b5a54", "source": "usgs-lidar-2025", "date": "2025-01", "confidence": "measured"},
+      {"ring": [[-82.4594924, 27.9094876], [-82.4593583, 27.9094876], [-82.4593573, 27.9093884], [-82.4594365, 27.9093902], [-82.4594924, 27.9093884]], "top": 2.4, "form": "flat", "sides": [[2.4, 0], [2.4, 0], [2.4, 0], [2.4, 0], [2.4, 0]], "frame": "#a89f86", "source": "usgs-lidar-2025", "date": "2025-01", "confidence": "measured"}
+    ],
+    "docks": [
+      {"id": "dek-la-2104-5553", "kind": "deck", "ring": [[-82.4558981, 27.9170441], [-82.4558584, 27.9170432], [-82.4558462, 27.9170153], [-82.4558381, 27.9169737], [-82.455831, 27.9169295], [-82.4558747, 27.9169259], [-82.4558909, 27.9169918]], "high": 1.93, "color": "#c4bda9", "source": "usgs-lidar-2025", "date": "2025-01", "confidence": "measured"}
+    ],
+    "relaid": [
+      {"id": "rel-la-5787--914", "in": "pav-5787--914", "color": "#d4cbbb", "why": "Read from the water of the pool; this is the terrace beside it.", "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"},
+      {"id": "rel-la--2472-12767", "in": "pav--2472-12767", "color": "#afad94", "why": "Read from the water of the pool; this is the terrace beside it.", "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"},
+      {"id": "rel-la--725--3087", "in": "pav--725--3087", "color": "#c3beb2", "why": "Read in the shade of a house or a crown: the photograph does not show its stone in the sun, so it is given the tone most have.", "source": "default", "confidence": "estimated"},
+      {"id": "rel-la--401--13943", "in": "pav--401--13943", "color": "#cbc6ba", "why": "Read in the shade of a house or a crown: the photograph does not show its stone in the sun, so it is given the tone most have.", "source": "default", "confidence": "estimated"},
+      {"id": "rel-la-210--5001", "in": "pav-210--5001", "color": "#c3beb2", "why": "Read in the shade of a house or a crown: the photograph does not show its stone in the sun, so it is given the tone most have.", "source": "default", "confidence": "estimated"},
+      {"id": "rel-la-1318-633", "in": "pav-1318-633", "color": "#c3beb2", "why": "Read in the shade of a house or a crown: the photograph does not show its stone in the sun, so it is given the tone most have.", "source": "default", "confidence": "estimated"},
+      {"id": "rel-la-6325--5755", "in": "pav-6325--5755", "color": "#c3beb2", "why": "Read in the shade of a house or a crown: the photograph does not show its stone in the sun, so it is given the tone most have.", "source": "default", "confidence": "estimated"},
+      {"id": "rel-la-7271--821", "in": "pav-7271--821", "color": "#c3beb2", "why": "Read in the shade of a house or a crown: the photograph does not show its stone in the sun, so it is given the tone most have.", "source": "default", "confidence": "estimated"}
+    ]
+  }
+}
