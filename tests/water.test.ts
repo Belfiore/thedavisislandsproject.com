@@ -98,10 +98,10 @@ test('today the waves have no crease in them, and an earlier year keeps the ones
 test('the look of the bay: the banks, the channel and the open water lie where the aerials show them', () => {
   const bed = (JSON.parse(readFileSync('public/port.json', 'utf8')) as { water: Bed }).water
   const data = bedData(bed)
-  assert.equal(data.length, bed.width * bed.height * 2)
+  assert.equal(data.length, bed.width * bed.height * 4)
   const at = (x: number, z: number) => {
-    const i = (Math.floor((z - bed.north) / bed.cell) * bed.width + Math.floor((x - bed.west) / bed.cell)) * 2
-    return { shoal: data[i] / 255, dark: data[i + 1] / 255 }
+    const i = (Math.floor((z - bed.north) / bed.cell) * bed.width + Math.floor((x - bed.west) / bed.cell)) * 4
+    return { shoal: data[i] / 255, dark: data[i + 1] / 255, green: data[i + 2] / 255 }
   }
   // The bank off the west shore, the one round the south point, the one outside the basin's arm and the one along Bayshore, each where both winters show it.
   for (const [x, z] of [[-640, 870], [-420, 1480], [700, 1640], [-1900, -480]]) assert.ok(at(x, z).shoal > 0.45, `${x},${z}: ${at(x, z).shoal}`)
@@ -109,6 +109,9 @@ test('the look of the bay: the banks, the channel and the open water lie where t
   for (const [x, z] of [[560, -900], [380, -1400], [330, -1010]]) assert.ok(at(x, z).dark > 0.7 && at(x, z).shoal < 0.1, `${x},${z}: ${JSON.stringify(at(x, z))}`)
   // Out in Hillsborough Bay it is neither.
   for (const [x, z] of [[-1500, 300], [-1100, 1500]]) assert.ok(at(x, z).dark < 0.35 && at(x, z).shoal < 0.1, `${x},${z}: ${JSON.stringify(at(x, z))}`)
+  // The quiet basin of the yacht club is olive, and the open bay is blue.
+  assert.ok(at(750, 1365).green > 0.6, `basin: ${JSON.stringify(at(750, 1365))}`)
+  for (const [x, z] of [[-1500, 300], [-1100, 1500]]) assert.ok(at(x, z).green < 0.35, `${x},${z}: ${JSON.stringify(at(x, z))}`)
   // The hand it was read by: rows of base 32, one character a cell.
-  assert.ok([...bed.shoal, ...bed.dark].every((row) => /^[0-9a-v]+$/.test(row) && row.length === bed.width))
+  assert.ok([...bed.shoal, ...bed.dark, ...bed.green].every((row) => /^[0-9a-v]+$/.test(row) && row.length === bed.width))
 })

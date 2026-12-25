@@ -9,6 +9,7 @@ that day. The two agree on every bank and every channel, which is why it is kept
 
   shoal   0 to 31: no bottom seen, to bare sand or olive grass showing through
   dark    0 to 31: as light as the open bay, to the near black of the dredged channels and canals
+  green   0 to 31: as blue as the open bay, to the olive of the quiet water in the basins
 
 One character a cell in base 32, 24 m to the cell, rows from north to south. The land is filled from
 the water beside it, so that a reader may interpolate up to the wall. The photographs themselves are
@@ -93,8 +94,10 @@ def main():
         # well, but stay dark.
         tan = np.clip((rgb[..., 0] - 0.92 * rgb[..., 2]) / 45, 0, 1) * np.clip((light - pale * 0.82) / (pale * 0.3), 0, 1)
         gloom = 1 - np.clip((light - dark) / (pale - dark), 0, 1)
+        # Over the open bay the blue is a little stronger than the green, on both flights, and in a quiet basin weaker.
+        olive = np.clip((rgb[..., 1] - rgb[..., 2] + 6) / 24, 0, 1)
         cells = []
-        for value, part in ((tan, 50), (gloom, 60)):
+        for value, part in ((tan, 50), (gloom, 60), (olive, 50)):
             block = np.where(seen, value, np.nan).reshape(high, many, wide, many).swapaxes(1, 2).reshape(high, wide, -1)
             with np.errstate(all='ignore'):
                 cells.append(np.where(np.isfinite(block).sum(axis=2) >= 8, np.nanpercentile(block, part, axis=2), np.nan))
@@ -119,12 +122,13 @@ def main():
         # A bank lies there on both flights. What shows on one alone is mud behind a boat, or a cloud.
         shoal = np.nanmean([r[0] for r in readings], axis=0) * 0.25 + np.nanmin([r[0] for r in readings], axis=0) * 0.75
         gloom = np.nanmean([r[1] for r in readings], axis=0)
+        olive = np.nanmean([r[2] for r in readings], axis=0)
         apart = np.nanmean(np.abs(readings[0][0] - readings[1][0]) > 0.5)
-    shoal, gloom = settle(shoal, 0.9), settle(gloom, 1.0)
+    shoal, gloom, olive = settle(shoal, 0.9), settle(gloom, 1.0), settle(olive, 1.2)
     digits = '0123456789abcdefghijklmnopqrstuv'
     rows = lambda layer: [''.join(digits[int(round(v))] for v in line) for line in np.clip(layer, 0, 1) * 31]  # noqa: E731
     data = {
-        'about': 'How the bay looks from the air, 24 m to the cell: where the bottom shows (shoal) and where the water is dark (dark), 0 to 31 in base 32. No depth is measured or claimed. scripts/scene/water.py',
+        'about': 'How the bay looks from the air, 24 m to the cell: where the bottom shows (shoal) where the water is dark (dark) and where it is olive (green), 0 to 31 in base 32. No depth is measured or claimed. scripts/scene/water.py',
         'source': 'src-3207',
         'title': 'Hillsborough County aerial photographs, winters 2021/22 and 2022/23, read at 2.4 m to the pixel',
         'date': '2023-01-06',
@@ -136,6 +140,7 @@ def main():
         'height': high,
         'shoal': rows(shoal),
         'dark': rows(gloom),
+        'green': rows(olive),
     }
     Path('data/scene/water-2026.json').write_text(json.dumps(data, indent=1) + '\n')
     print(f'{wide} by {high} cells; the two flights differ by more than half on {apart:.1%} of the cells')

@@ -66,6 +66,7 @@ const species: Record<string, { kind: Kind; form?: number; green?: string }> = {
   norfolk: { kind: 'conifer', form: 0 },
   cypress: { kind: 'conifer', form: 1 },
   pine: { kind: 'conifer', form: 2 },
+  casuarina: { kind: 'conifer', form: 3, green: '#8c9870' },
   foxtail: { kind: 'royal', form: 1 },
   bismarck: { kind: 'sabal', form: 2 },
   poinciana: { kind: 'flowering', form: 3 },
@@ -367,6 +368,7 @@ const greens = {
   magnolia: ['#26352a', '#2f4030', '#3b4e37', '#4c6040', '#66784f', '#8b9a6e'],
   crape: ['#4a4a30', '#5d5a38', '#726c42', '#87804e', '#9c945e', '#b0a873'],
   pine: ['#2f3e2c', '#3a4c33', '#4a5f3d', '#5e7449', '#778b5b', '#93a475'],
+  casuarina: ['#323c2d', '#424e3b', '#57654f', '#6d7b61', '#849173', '#9ca887'],
   areca: ['#33502a', '#4b6b33', '#6b8a3f', '#94a854'],
   paradise: ['#2c4730', '#416139', '#5d7d49', '#83a065'],
   bismarck: ['#4d5a53', '#67766d', '#84938a', '#a0ada2'],
@@ -580,6 +582,7 @@ const shapes: Record<Kind, Shape[]> = {
     { low: 0.6, natural: 4.6 },
     { low: 0.3, natural: 6.4 },
     { low: 2.3, natural: 4.3 },
+    { low: 0.42, natural: 2.75 },
   ],
   crape: [{ low: 1.3, natural: 2.5 }],
   mangrove: [
@@ -822,7 +825,9 @@ function flowering(near: boolean, which = 0) {
 
 /**
  * A conifer: the Norfolk pine with its flat tiers of boughs, a narrow cypress where the crown is slender, or a slash pine, whose
- * trunk goes up bare for more than half its height to an open, uneven head of needles in tufts.
+ * trunk goes up bare for more than half its height to an open, uneven head of needles in tufts. The fourth is the Australian pine
+ * of the south end's banks (Casuarina): a loose gray-green crown almost from the ground up, all long feathery boughs that reach
+ * out and up beyond one another, a many-pointed star from above.
  */
 function conifer(near: boolean, which = 0) {
   const form = new Form()
@@ -840,6 +845,21 @@ function conifer(near: boolean, which = 0) {
     if (near) for (const { at } of lobes) form.stem([[0, at[1] - 0.24, 0], [at[0], at[1] - 0.04, at[2]]], [0.035, 0.012], 3, [wood])
     dress(form, { lobes, low: 2.3, tones: greens.pine, cards: [230, 56], size: [0.2, 0.32], seed: 241, leaf: 4 }, near)
     return form.fit(shapes.conifer[2], 1, 0.95)
+  }
+  if (which === 3) {
+    form.stem([[0, 0, 0], [0.04, 0.8, 0.01], [-0.02, 1.7, 0.02], [0.02, 2.3, 0]], [0.06, 0.048, 0.03, 0.012], near ? 6 : 3, [wood])
+    // The boughs reach out like the arms of a star, seven below and five above between them, each a string of soft sprays that grows thin
+    // to its end, and a few long plumes stand past the rest. No cone and no ball: it is ragged all round.
+    const lobes: Lobe[] = [{ at: [0.03, 2.2, 0], r: [0.26, 0.36, 0.26] }, { at: [0, 1.35, 0], r: [0.42, 0.55, 0.42] }]
+    for (let i = 0; i < 12; i++) {
+      const [low, h] = [i < 7, (k: number) => chance(i, k, 307)]
+      const turn = (low ? i * 0.898 : i * 1.257 + 0.4) + 0.4 * (h(1) - 0.5)
+      const [out, up] = [(low ? 0.7 : 0.45) + 0.16 * h(2), (low ? 0.85 : 1.6) + 0.3 * h(3)]
+      lobes.push({ at: [Math.cos(turn) * out, up, Math.sin(turn) * out], r: [0.12 + 0.13 * Math.abs(Math.cos(turn)), 0.17, 0.12 + 0.13 * Math.abs(Math.sin(turn))] })
+    }
+    dress(form, { lobes, low: 0.5, tones: greens.casuarina, cards: [250, 52], size: [0.15, 0.26], seed: 317, leaf: 4 }, near)
+    head(form, [0, 1.1, 0], { fronds: [14, 8], steps: [2, 1], rise: [0.7, -0.05], long: 1, droop: 0.35, half: [0.06, 0.1], cell: cells.plume, fold: [0, 0], tones: greens.casuarina, uneven: 0.4, seed: 331 }, near)
+    return form.fit(shapes.conifer[3], 1, 0.95)
   }
   if (which === 1) {
     const lobes: Lobe[] = [0.7, 1.5, 2.5, 3.6, 4.7, 5.6].flatMap((y, i) => {
@@ -1262,7 +1282,7 @@ export const forms: Record<Kind, { models: Make[]; dot?: () => Form }> = {
   queen: { models: makes(queen), dot: () => star(4.4, greens.queen, 0.7, 0.24) },
   date: { models: makes(date), dot: () => star(3.4, greens.date, 0.9, 0.36, 0.14, bark.date) },
   fan: { models: makes(fan), dot: () => star(10, greens.fan, 0.9, 0.36) },
-  conifer: { models: makes(conifer, 3), dot: () => mass([0, 2.2, 0], [1, 2.4, 1], greens.norfolk, 3, 1, 0.85, 0.26) },
+  conifer: { models: makes(conifer, 4), dot: () => mass([0, 2.2, 0], [1, 2.4, 1], greens.norfolk, 3, 1, 0.85, 0.26) },
   crape: { models: makes(crape), dot: () => mass([0, 1.8, 0], [1, 0.5, 1], greens.crape, 4, 1) },
   mangrove: { models: makes(mangrove, 2), dot: () => mass([0, 0.45, 0], [1, 0.7, 1], greens.mangrove, 5, 1) },
   flowering: { models: makes(flowering, 4), dot: () => mass([0, 1.1, 0], [1, 0.3, 1], greens.flowering, 6, 1) },

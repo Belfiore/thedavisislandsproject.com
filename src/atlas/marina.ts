@@ -20,7 +20,7 @@
 import * as T from 'three'
 import record from '../../data/scene/south-end-2026.json'
 import { trailers } from './trailers'
-import { berths, docks, slung, type Berth, type Dock } from './docks'
+import { ashore, bare, berths, docks, slung, type Berth, type Dock } from './docks'
 import { chance } from './flora'
 import { local, type AtlasData } from './geo'
 import { slopeAt } from './shore'
@@ -47,6 +47,8 @@ export type Boat = {
   canvas?: string
   /** A shape that is not the common one of her kind: a cruising catamaran, or a hull under a cover from stem to stern, with her mast up or without one. */
   form?: Form
+  /** Which of her kind's deck plans she has (`plansOf`), where it was seen. */
+  plan?: number
 }
 export type Form = 'multihull' | 'covered' | 'tented'
 /** Things that stand on a dock or a quay: a jib hoist, a fuel pump, a pumpout stand. `turn` is where it faces. */
@@ -191,13 +193,13 @@ const landings: { ring: XY[]; top: number }[] = [
 ]
 /**
  * What lay in the City's slips in January 2025, boat by boat from the lidar, with the aerial of 2023 for which end is the
- * bow: the kind nearest in size and rig, the middle, the way the bow points and the length. The largest are up to 18 m
- * long and are drawn at the greatest length of their kind.
+ * bow: the kind nearest in size and rig, the middle, the way the bow points and the length, and for some the deck plan
+ * that is nearest to what the photograph shows (`plansOf`).
  */
-export const cityBoats: [kind: Craft, x: number, z: number, turn: number, length: number][] = [
-  ['runabout', 358.1, -961.8, -1.16, 6.5], ['sloop', 355, -957.9, 2.28, 11], ['sloop', 344.8, -950.7, 2.28, 12.4], ['cruiser', 339.9, -947, 2.18, 12.3], ['sloop', 330, -939, 2.29, 12.3], ['sloop', 326.2, -935.2, 2.09, 9.2],
-  ['cruiser', 358.4, -942.3, -0.92, 10.6], ['cruiser', 353.9, -938, 2.12, 11], ['sloop', 349.5, -933.9, -1, 12.4], ['cruiser', 345, -930.4, -0.88, 12.2], ['sloop', 340.4, -925.5, 2.22, 11.8], ['cruiser', 335.3, -921.9, -1.07, 12.5],
-  ['runabout', 413.9, -938.1, 0.66, 8.6], ['runabout', 398.1, -934.3, 0.47, 6.5], ['sloop', 420, -932.8, 0.7, 12.2], ['sloop', 423.1, -927.4, -2.41, 12.2], ['cruiser', 429, -922, 0.66, 12.4], ['cruiser', 431.8, -915.9, 0.63, 12.4], ['cruiser', 411.7, -923.1, -0.93, 12.5],
+export const cityBoats: [kind: Craft, x: number, z: number, turn: number, length: number, plan?: number][] = [
+  ['runabout', 358.1, -961.8, -1.16, 6.5], ['sloop', 355, -957.9, 2.28, 11], ['sloop', 344.8, -950.7, 2.28, 12.4], ['cruiser', 339.9, -947, 2.18, 12.3, 1], ['sloop', 330, -939, 2.29, 12.3], ['sloop', 326.2, -935.2, 2.09, 9.2],
+  ['cruiser', 358.4, -942.3, -0.92, 10.6, 1], ['cruiser', 353.9, -938, 2.12, 11, 0], ['sloop', 349.5, -933.9, -1, 12.4], ['cruiser', 345, -930.4, -0.88, 12.2, 0], ['sloop', 340.4, -925.5, 2.22, 11.8], ['cruiser', 334.9, -921.8, -1.0, 16.4, 1],
+  ['runabout', 413.9, -938.1, 0.66, 8.6], ['runabout', 398.1, -934.3, 0.47, 6.5], ['sloop', 420, -932.8, 0.7, 12.2], ['sloop', 423.1, -927.4, -2.41, 12.2], ['cruiser', 428.5, -921.6, 0.66, 15, 1], ['cruiser', 431.8, -915.9, 0.63, 12.4], ['cruiser', 412.5, -921.9, -0.97, 17.4, 2],
   ['cruiser', 402.6, -923.6, -0.93, 12.3], ['sloop', 396.3, -920.9, 2.31, 11], ['cruiser', 391.3, -915.1, -0.91, 10.6], ['cruiser', 386.6, -910.6, -0.92, 12.5], ['cruiser', 380.6, -906.3, -0.88, 12.4], ['cruiser', 374, -902.9, -0.9, 12.5], ['sloop', 376.1, -917.7, -2.44, 8],
   ['runabout', 431.5, -1012, -1.08, 8.4], ['runabout', 446.4, -1003.4, 0.45, 7], ['runabout', 447.2, -999, 0.45, 6.4], ['runabout', 451.2, -994, 0.45, 8.3], ['runabout', 457.1, -985.2, -2.82, 8.4],
 ]
@@ -334,7 +336,7 @@ export function harbour(
   piers: { id: number; ring?: XY[]; line?: XY[] }[],
   homes: XY[],
   built: { blocks?: XY[][]; ways?: XY[][] } = {},
-  measured: { docks: Dock[]; berths: Berth[] } = { docks: [], berths: [] },
+  measured: { docks: Dock[]; berths: Berth[]; bare?: Pile[]; ashore?: typeof ashore } = { docks: [], berths: [] },
 ): Harbour {
   const decks: Deck[] = [],
     piles: Pile[] = [],
@@ -544,7 +546,7 @@ export function harbour(
     boat('dinghy', x, z, 2.5 + (chance(i, 97) - 0.5) * 0.5, 9500 + i, Infinity, { sailing: true })
   }
   berthed.forEach(([kind, x, z, turn, length], i) => boat(kind, x, z, turn, 9100 + i, Infinity, { length }))
-  cityBoats.forEach(([kind, x, z, turn, length], i) => boat(kind, x, z, turn, 9200 + i, Infinity, { length }))
+  cityBoats.forEach(([kind, x, z, turn, length, plan], i) => boat(kind, x, z, turn, 9200 + i, Infinity, { length, ...(plan === undefined ? {} : { plan }) }))
   // The private docks, each where the lidar has it, and the boats that lay at them in the photograph (docks.ts).
   // One that hangs in a lift is an open boat with her motors at the stern, however long she is.
   for (const { ring, holes, top, tone, floats } of measured.docks) {
@@ -553,6 +555,11 @@ export function harbour(
     decks.push({ ring: closed, top, of: 'timber', tone, ...(holes.length ? { holes } : {}), ...(floats ? { floats } : {}) })
     fence(closed)
   }
+  piles.push(...(measured.bare ?? []))
+  // Boats kept beside a house, each on her trailer where the photograph has her.
+  measured.ashore?.forEach(({ at: [x, z], turn, long, cover }, i) =>
+    boat(long < 5.6 ? 'skiff' : 'runabout', x, z, turn, 8600 + i, Infinity, { length: long, ashore: 'trailer', ...(cover ? { form: 'covered' as const, canvas: canvases.gray } : {}) }),
+  )
   measured.berths.forEach(({ at: [x, z], turn, long, raised }, i) => {
     if (!within(clubBasin, x, z)) boat(long < 5.2 ? 'skiff' : long < 11.5 || raised ? 'runabout' : 'cruiser', x, z, turn, 10200 + i, Infinity, { length: long, ...(raised ? { ashore: 'lift' as const } : {}) })
   })
@@ -899,7 +906,7 @@ export function thin(stations: Station[]): Station[] {
 /** How far a rail leans in from the hull's side to the deck, as a share of the half-beam. */
 const railIn = 0.1
 /** The band of water a boat afloat stands in: a pale ring at her waterline, this wide at most. */
-export const ring = { wide: 0.16, of: '#a9d6cf' }
+export const ring = { wide: 0.13, of: '#7f9488' }
 type Hull = {
   long: number
   beam: number
@@ -986,15 +993,20 @@ function loft(f: Faces, h: Hull) {
   }
   return sections
 }
-/** How a boat is drawn: close to or from far off, afloat or ashore, and at a mooring with her lamp at the masthead. */
-export type Drawn = { fine?: boolean; afloat?: boolean; moored?: boolean }
+/**
+ * How a boat is drawn: close to or from far off, afloat or ashore, and at a mooring with her lamp at the masthead. `plan` is which of her
+ * kind's deck plans she has (`plansOf`): no two yards lay a deck out alike, and one drawn forty times over is no fleet.
+ */
+export type Drawn = { fine?: boolean; afloat?: boolean; moored?: boolean; plan?: number }
+/** How many deck plans a kind has, where it has more than one. */
+export const plansOf: Partial<Record<Craft, number>> = { sloop: 3, cruiser: 3, runabout: 4, skiff: 2 }
 /** A cruising sailboat lying to her lines: sails furled, the mainsail under its cover on the boom. */
-export function sloop({ fine = true, afloat = true, moored = false }: Drawn = {}) {
+export function sloop({ fine = true, afloat = true, moored = false, plan = 0 }: Drawn = {}) {
   const f = new Faces(true)
   const long = 10,
     beam = 3.1
-  const white = paint('#f7f6f2'),
-    deck = paint('#ecebe5'),
+  const white = paint('#fbfaf8'),
+    deck = paint(['#f1f0ec', '#e2e1da', '#efeee9'][plan]),
     // Most of the club's boats show no wood from above: a pale rail and the pale floor of the cockpit.
     rail = paint('#c9c7bf'),
     sole = paint('#cdc4b0'),
@@ -1028,8 +1040,15 @@ export function sloop({ fine = true, afloat = true, moored = false }: Drawn = {}
     f.spar([step - 0.1, 2.45, 0], [step - 4, 2.4, 0], 0.19, 0.11, cover, 5)
     // The hood over the companionway and the awning over the cockpit, of the same canvas on thin legs.
     f.house(-1.55, 0.98, 0, 0.75, 0.72, 1.7, cover, 0.3, 0.12)
-    f.house(-3.35, 2.92, 0, 1.75, 0.06, 1.95, cover, 0, 0.06)
-    for (const [x, z] of [[-4.1, 0.9], [-4.1, -0.9], [-2.6, 0.9], [-2.6, -0.9]]) f.quad([x - 0.03, 0.98, z], [x + 0.03, 0.98, z], [x + 0.03, 2.93, z], [x - 0.03, 2.93, z], spar)
+    if (plan === 0) {
+      f.house(-3.35, 2.92, 0, 1.75, 0.06, 1.95, cover, 0, 0.06)
+      for (const [x, z] of [[-4.1, 0.9], [-4.1, -0.9], [-2.6, 0.9], [-2.6, -0.9]]) f.quad([x - 0.03, 0.98, z], [x + 0.03, 0.98, z], [x + 0.03, 2.93, z], [x - 0.03, 2.93, z], spar)
+    } else {
+        // Without an awning her cockpit lies open: the benches along it, and on the third a tender upside down on the foredeck.
+      if (plan === 1) for (const way of [0.72, -0.72]) f.quad([-4, 1.18, way - 0.18], [-4, 1.18, way + 0.18], [-1.8, 1.18, way + 0.18], [-1.8, 1.18, way - 0.18], deck)
+      else f.quad([-4.1, 1.18, -0.85], [-4.1, 1.18, 0.85], [-3.6, 1.18, 0.85], [-3.6, 1.18, -0.85], deck)
+      if (plan === 2) f.house(3.1, 1.08, 0, 1.9, 0.34, 1.05, paint('#a4abad'), 0, 0.3)
+    }
     // The furled headsail on its stay, from the masthead to the bow.
     const head: V = [step + 0.05, 0.95 + mast * 0.94, 0],
       tack: V = [long / 2 - 0.25, 1.3, 0]
@@ -1037,21 +1056,27 @@ export function sloop({ fine = true, afloat = true, moored = false }: Drawn = {}
   } else {
     f.spar([step, 0.95, 0], [step, 0.95 + mast, 0], 0.1, 0.08, spar, 3)
     f.spar([step - 0.1, 2.4, 0], [step - 4, 2.36, 0], 0.19, 0.12, cover, 3)
-    f.quad([-4.2, 2.98, -0.95], [-4.2, 2.98, 0.95], [-2.5, 2.98, 0.95], [-2.5, 2.98, -0.95], cover)
+    if (plan === 0) f.quad([-4.2, 2.98, -0.95], [-4.2, 2.98, 0.95], [-2.5, 2.98, 0.95], [-2.5, 2.98, -0.95], cover)
+    else f.quad([-4, 1.04, -0.6], [-4, 1.04, 0.6], [-1.8, 1.04, 0.6], [-1.8, 1.04, -0.6], sole)
   }
   if (moored) f.lamp(step, 0.95 + mast, 0, spar)
   return f
 }
-/** A cabin cruiser: a deep hull, a house with windows, and a bridge on top under a canopy. */
-export function cruiser({ fine = true, afloat = true }: Drawn = {}) {
+/**
+ * A cabin cruiser: a deep hull and a house with windows. The first has a bridge on top under a canopy, the second is a low express boat,
+ * all foredeck, with her cockpit open behind a raked screen, and the third a motor yacht with a long house and a roof over her bridge.
+ */
+export function cruiser({ fine = true, afloat = true, plan = 0 }: Drawn = {}) {
   const f = new Faces(true)
   const long = 10.5,
     beam = 3.5
-  const white = paint('#f5f3ee'),
-    deck = paint('#e4e2da'),
-    glass = paint('#3b5560'),
+  const white = paint('#fbfaf8'),
+    deck = paint('#f0efeb'),
+    glass = paint('#33444d'),
     canvas = paint('#2f4f6b'),
-    stripe = paint('#7f3327')
+    sole = paint('#b9b6ac'),
+    pale = paint('#d3d2cb'),
+    stripe = paint(['#2c4a63', '#4b565d', '#8f979a'][plan])
   loft(f, {
     long,
     beam,
@@ -1061,29 +1086,58 @@ export function cruiser({ fine = true, afloat = true }: Drawn = {}) {
     deck,
     fine,
     afloat,
-    rail: { of: stripe, high: 0.08 },
+    rail: { of: plan === 0 ? stripe : pale, high: 0.06 },
     camber: 0.02,
   })
-  // The house, glazed along both sides and across its raked front.
-  f.house(-0.2, 1.125, 0, 4.6, 1.25, 2.6, white, 0.12, 0.16, { colour: glass, from: 0.42, to: 0.8, along: 0.9, screen: true })
-  // The bridge and its canopy, and the swim platform at the stern.
-  f.house(-0.7, 2.375, 0, 2.2, 0.5, 2.1, white, 0, 0.1)
-  f.house(-0.7, 3.71, 0, 2.5, 0.08, 2.3, canvas, 0, fine ? 0.04 : 0)
-  if (fine) {
-    for (const [x, z] of [[-1.8, -1], [-1.8, 1], [0.4, -0.95], [0.4, 0.95]]) f.spar([x, 2.85, z * 0.95], [x, 3.72, z], 0.035, 0.035, deck, 3)
-    f.house(-long / 2 - 0.35, 0.26, 0, 0.7, 0.08, 2.6, paint('#b08d62'))
+  /** A flat piece looking up. */
+  const lie = (x0: number, x1: number, half: number, y: number, c: T.Color, end = half) => f.quad([x0, y, -half], [x0, y, half], [x1, y, end], [x1, y, -end], c)
+  if (plan === 1) {
+    f.house(0.7, 1.16, 0, 3.7, 0.66, 2.5, white, 0.5, 0.36, { colour: glass, from: 0.2, to: 0.92, along: 0.86, screen: true })
+    // The cockpit: its floor, the seats round it, and the arch over its front end.
+    lie(-4.7, -1.3, 1.32, 1.12, sole)
+    if (fine) {
+      for (const way of [-1, 1]) f.house(-3.1, 1.12, way * 1.12, 2.7, 0.3, 0.44, white)
+      f.house(-4.55, 1.12, 0, 0.5, 0.32, 2.5, white)
+      f.house(-1.1, 1.12, 0.55, 0.6, 0.62, 0.7, white)
+      f.house(-1.75, 2.57, 0, 0.42, 0.1, 2.6, white, 0, 0.05)
+      for (const way of [-1, 1]) f.spar([-2.1, 1.2, way * 1.42], [-1.75, 2.62, way * 1.24], 0.06, 0.06, white, 3)
+      for (const x of [2.5, 3.5]) lie(x - 0.26, x + 0.26, 0.26, 1.56 + (x - 2.5) * 0.1, glass)
+    }
+    lie(-1.7, 0.1, 1.15, 2.68, canvas, 1)
+  } else {
+    // The house, glazed along both sides and across its raked front.
+    const [at, size] = plan === 2 ? [-0.75, 6.2] : [-0.2, 4.6]
+    f.house(at, 1.125, 0, size, 1.2, 2.55, white, 0.14, 0.18, { colour: glass, from: 0.42, to: 0.82, along: 0.9, screen: true })
+    // The bridge, its floor and its canopy.
+    f.house(-0.7, 2.325, 0, plan === 2 ? 3.4 : 2.5, 0.42, 2.15, white, 0.1, 0.08)
+    if (plan === 2) f.house(-0.95, 3.62, 0, 2.7, 0.08, 2.3, white, 0, fine ? 0.05 : 0)
+    else f.house(-0.95, 3.62, 0, 1.7, 0.08, 2.1, canvas, 0, fine ? 0.04 : 0)
+    if (fine) {
+      lie(plan === 2 ? -2.2 : -1.8, 0.2, 0.9, 2.76, sole)
+      f.house(0.15, 2.72, 0, 0.32, 0.4, 1.9, glass, 0.5, 0.05)
+      for (const [x, z] of [[-1.9, -0.95], [-1.9, 0.95], [-0.2, -0.9], [-0.2, 0.9]]) f.spar([x, 2.7, z * 0.95], [x, 3.63, z], 0.035, 0.035, pale, 3)
+      lie(2.9, 3.4, 0.25, 1.5, glass)
+      lie(-4.9, plan === 2 ? -3.95 : -2.6, 1.3, 1.11, sole)
+    }
   }
+  // The swim platform at the stern.
+  if (fine) f.house(-long / 2 - 0.35, 0.26, 0, 0.7, 0.08, 2.6, pale)
   return f
 }
-/** An open boat with a steering console under a hard top, and an outboard on the transom. */
-export function runabout({ fine = true, afloat = true }: Drawn = {}) {
+/**
+ * An open boat with an outboard on the transom. The first has a steering console under a hard top, the second the console alone, the
+ * third a raked screen across her with seats before and behind it, and the fourth a canvas top on a frame and two outboards.
+ */
+export function runabout({ fine = true, afloat = true, plan = 0 }: Drawn = {}) {
   const f = new Faces(true)
   const long = 7,
     beam = 2.5
-  const white = paint('#f6f5f0'),
-    deck = paint('#dfe2df'),
-    dark = paint('#2b3136'),
-    stripe = paint('#27506a')
+  const white = paint('#fbfaf7'),
+    deck = paint(['#eeefec', '#f1f0eb', '#efece5', '#e9ebea'][plan]),
+    dark = paint(plan % 2 ? '#d9dbda' : '#2b3136'),
+    top = paint('#e9ecec'),
+    cushion = paint(['#e9e6dc', '#e4dfd2', '#d8cdb8', '#dfe2e2'][plan]),
+    stripe = paint(['#27506a', '#7c868a', '#3b4148', '#5b7d92'][plan])
   loft(f, {
     long,
     beam,
@@ -1093,36 +1147,55 @@ export function runabout({ fine = true, afloat = true }: Drawn = {}) {
     deck,
     fine,
     afloat,
-    rail: { of: stripe, high: 0.06 },
-    well: { from: 0.04, to: 0.8, deep: 0.3, gunwale: 0.14, of: shade(deck, 0.66) },
+    rail: { of: plan === 0 ? stripe : paint('#c9cdcb'), high: 0.05 },
+    well: { from: 0.04, to: plan === 2 ? 0.9 : 0.8, deep: 0.3, gunwale: 0.14, of: shade(deck, plan === 2 ? 0.74 : 0.78) },
   })
-  // The console and its windscreen, the leaning post behind it, and the top over them on four legs.
   const sole = fine ? 0.5 : 0.76
-  f.house(-0.2, sole, 0, 0.9, 1.8 - sole, 0.95, white, 0, 0.06)
-  // From far off the top is one sheet, and the outboard its lid: there are more of these at the docks than of any other.
-  if (!fine) f.quad([-1.45, 2.755, -0.85], [-1.45, 2.755, 0.85], [0.75, 2.755, 0.85], [0.75, 2.755, -0.85], paint('#e9ecec'))
-  else f.house(-0.35, 2.685, 0, 2.2, 0.07, 1.7, paint('#e9ecec'), 0, 0.05)
-  if (fine) {
-    f.quad([0.26, 1.8, -0.45], [0.26, 1.8, 0.45], [0.05, 2.2, 0.45], [0.05, 2.2, -0.45], paint('#55737d'))
-    f.house(-1.15, sole, 0, 0.6, 1.27 - sole, 1.0, paint('#e9e6dc'))
-    for (const [x, z] of [[-1.2, -0.7], [-1.2, 0.7], [0.5, -0.7], [0.5, 0.7]]) f.spar([x, sole, z * 0.72], [x, 2.69, z], 0.03, 0.03, paint('#c9cdcd'), 3)
+  if (plan === 2) {
+    // The screen right across her, the two seats behind it, the bench at the stern and the cushions in the bow.
+    f.quad([0.75, 0.86, -1.08], [0.75, 0.86, 1.08], [0.3, 1.42, 0.92], [0.3, 1.42, -0.92], paint('#48606a'))
+    f.quad([-2.9, 0.84, -0.9], [-2.9, 0.84, 0.9], [-2.1, 0.84, 0.9], [-2.1, 0.84, -0.9], cushion)
+    if (fine) {
+      for (const z of [-0.55, 0.55]) f.house(-0.5, sole, z, 0.6, 0.72, 0.56, cushion)
+      f.house(2, sole, 0, 1.3, 0.3, 1.1, cushion, 0, 0.12)
+      f.house(-2.5, sole, 0, 0.8, 0.34, 1.9, cushion)
+    }
+  } else {
+    // The console and its windscreen, the leaning post behind it, and the top over them on four legs.
+    f.house(-0.2, sole, 0, 0.9, (plan === 1 ? 1.6 : 1.8) - sole, 0.95, white, 0, 0.06)
+    // From far off the top is one sheet, and the outboard its lid: there are more of these at the docks than of any other.
+    if (plan !== 1) {
+      const [ahead, aft, half] = plan === 3 ? [0.55, -1.7, 0.95] : [0.75, -1.45, 0.85]
+      if (!fine) f.quad([aft, 2.755, -half], [aft, 2.755, half], [ahead, 2.755, half], [ahead, 2.755, -half], top)
+      else f.house((ahead + aft) / 2, 2.685, 0, ahead - aft, 0.07, half * 2, top, 0, 0.05)
+    }
+    // Her screen is the highest thing on a boat without a top, so that one keeps it from far off too.
+    if (fine || plan === 1) f.quad([0.26, plan === 1 ? 1.6 : 1.8, -0.45], [0.26, plan === 1 ? 1.6 : 1.8, 0.45], [0.05, plan === 1 ? 1.98 : 2.2, 0.45], [0.05, plan === 1 ? 1.98 : 2.2, -0.45], paint('#55737d'))
+    if (fine) {
+      if (plan !== 3) f.house(-1.15, sole, 0, 0.6, 1.27 - sole, 1.0, cushion)
+      if (plan !== 1) for (const [x, z] of [[-1.2, -0.7], [-1.2, 0.7], [0.5, -0.7], [0.5, 0.7]]) f.spar([x, sole, z * 0.72], [x, 2.69, z], 0.03, 0.03, paint('#c9cdcd'), 3)
+      else f.house(1.75, sole, 0, 1.2, 0.34, 1.15, cushion, 0, 0.14)
+    }
   }
   // The outboard: its cowl over the transom and its leg down into the water.
   if (fine) {
-    f.house(-long / 2 - 0.3, 0.72, 0, 0.56, 0.56, 0.44, dark, 0, 0.06)
-    f.house(-long / 2 - 0.3, -0.3, 0, 0.2, 1.02, 0.16, dark)
+    for (const z of plan === 3 ? [-0.36, 0.36] : [0]) {
+      f.house(-long / 2 - 0.3, 0.72, z, 0.56, 0.56, 0.44, dark, 0, 0.06)
+      f.house(-long / 2 - 0.3, -0.3, z, 0.2, 1.02, 0.16, dark)
+    }
   } else {
-    const [aft, fore] = [-long / 2 - 0.58, -long / 2 - 0.02]
-    f.quad([aft, 1.28, -0.22], [aft, 1.28, 0.22], [fore, 1.28, 0.22], [fore, 1.28, -0.22], dark)
+    const [aft, fore] = [-long / 2 - 0.58, -long / 2 - 0.02],
+      half = plan === 3 ? 0.56 : 0.22
+    f.quad([aft, 1.28, -half], [aft, 1.28, half], [fore, 1.28, half], [fore, 1.28, -half], dark)
   }
   return f
 }
 /** A skiff: an open hull, two thwarts and a small outboard. */
-export function skiff({ fine = true, afloat = true }: Drawn = {}) {
+export function skiff({ fine = true, afloat = true, plan = 0 }: Drawn = {}) {
   const f = new Faces(true)
   const long = 4.6,
     beam = 1.8
-  const hullTone = paint('#e9e6da'),
+  const hullTone = paint(plan ? '#f4f3ee' : '#e9e6da'),
     inside = paint('#c9c4b4')
   loft(f, {
     long,
@@ -1135,7 +1208,12 @@ export function skiff({ fine = true, afloat = true }: Drawn = {}) {
     afloat,
     well: { from: 0.03, to: 0.88, deep: 0.24, gunwale: 0.12, of: inside },
   })
-  if (fine) for (const x of [-0.9, 0.5]) f.house(x, 0.36, 0, 0.3, 0.2, 1.36, paint('#b08d62'))
+  // Thwarts of wood in the one, and in the other a small console and a box to sit on.
+  if (fine && !plan) for (const x of [-0.9, 0.5]) f.house(x, 0.36, 0, 0.3, 0.2, 1.36, paint('#a8957a'))
+  if (plan) {
+    f.house(0.1, 0.36, 0.14, 0.46, 0.72, 0.5, hullTone, 0.1, 0.05)
+    if (fine) f.house(-0.85, 0.36, 0, 0.5, 0.36, 0.8, paint('#dfe2e0'))
+  }
   f.house(-long / 2 - 0.18, 0.2, 0, 0.3, 0.7, 0.26, paint('#2b3136'), 0, 0.03)
   return f
 }
@@ -1582,7 +1660,7 @@ export function marina(data: AtlasData, shore: ShoreField) {
   const plan = harbour(land, shore, piers, homes, {
     blocks: rings.filter((ring) => nearby(ring[0])),
     ways: data.lines.filter((l) => l.kind !== 'pier' && l.p.some((q) => nearby(local(q) as XY))).map((l) => l.p.map(local) as XY[]),
-  }, { docks, berths })
+  }, { docks, berths, bare, ashore })
   const group = new T.Group()
   group.name = 'Harbour'
   // The decks: a top, and sides down to below the water for a pier, or to its floats for a dock.
@@ -1669,12 +1747,21 @@ export function marina(data: AtlasData, shore: ShoreField) {
     return { positions: new Float32Array(f.positions), colours, normals: new Float32Array(f.normals!), lamps: f.lamps, count: f.positions.length / 3, cloth }
   }
   const models = new Map<string, Solid>()
+  /** Her deck plan, and the color of her canvas where none was read: each goes by where she lies, so that both are the drawing's. */
+  const own = (b: Boat, k: number) => chance(Math.round(b.x * 10), Math.round(b.z * 10), k)
+  const planOf = (b: Boat) => (b.form ? 0 : b.plan ?? Math.floor(own(b, 61) * (plansOf[b.kind] ?? 1)))
+  const canvasFor = (b: Boat) => {
+    if (b.canvas || b.form || !['sloop', 'cruiser', 'runabout'].includes(b.kind)) return b.canvas
+    const some = b.kind === 'sloop' ? ['navy', 'gray', 'blue', 'tan', 'white', 'black', 'gray'] : b.kind === 'cruiser' ? ['black', 'white', 'navy', 'tan', 'gray', 'white'] : ['white', 'white', 'black', 'gray', 'navy', 'white', 'blue']
+    return canvases[some[Math.floor(own(b, 62) * some.length)]]
+  }
   const model = (b: Boat, fine: boolean) => {
     const furled = b.kind === 'dinghy' && !b.sailing
-    const key = [b.form ?? b.kind, fine, !b.ashore, !!b.moored, furled].join()
+    const plan = planOf(b)
+    const key = [b.form ?? b.kind, fine, !b.ashore, !!b.moored, furled, plan].join()
     let made = models.get(key)
     if (!made) {
-      const drawn = { fine, afloat: !b.ashore, moored: !!b.moored }
+      const drawn = { fine, afloat: !b.ashore, moored: !!b.moored, plan }
       models.set(key, (made = solid(furled && !b.form ? dinghyOf(false, drawn) : shaped(b).form(drawn), canvasOf[b.form ?? b.kind])))
     }
     return made
@@ -1736,9 +1823,10 @@ export function marina(data: AtlasData, shore: ShoreField) {
       set(made, e, at)
       face(made, e, at)
       // Gelcoat weathers: a little warmer or cooler, never far from white. A kayak is all of one color, the one on record.
-      const hue = paint(b.canvas ?? canvases.white)
-      const cloth = b.canvas && !(b.canvas === canvases.white && ['racer', 'runabout', 'dinghy', 'skiff'].includes(b.form ?? b.kind)) ? made.cloth : undefined
-      const [wr, wg, wb] = b.kind === 'kayak' ? [hue.r, hue.g, hue.b] : [0.93 + 0.07 * b.tone, 0.93 + 0.06 * b.tone, 0.9 + 0.1 * (1 - b.tone)]
+      const canvas = canvasFor(b)
+      const hue = paint(canvas ?? canvases.white)
+      const cloth = canvas && !(canvas === canvases.white && ['racer', 'runabout', 'dinghy', 'skiff'].includes(b.form ?? b.kind)) ? made.cloth : undefined
+      const [wr, wg, wb] = b.kind === 'kayak' ? [hue.r, hue.g, hue.b] : [0.97 + 0.03 * b.tone, 0.97 + 0.025 * b.tone, 0.955 + 0.045 * (1 - b.tone)]
       const shades = made.colours
       for (let i = 0, o = at * 3; i < shades.length; i += 3, o += 3) {
         // A kayak's shell takes its colour, in the light and shade the shell was drawn with. Its seat stays dark.

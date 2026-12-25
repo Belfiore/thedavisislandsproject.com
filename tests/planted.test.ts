@@ -75,7 +75,7 @@ test('the island has beds along its fronts, whole figures each', () => {
   assert.ok(strips.length % 8 === 0 && strips.length / 8 > 3000, `${strips.length / 8} strips`)
   // Five figures a shrub since each says its kind. Every one costs time to draw: there were 18314 when they stood apart.
   // The beds traced round the landmarks added about 1,500 in December 2026, those of the photographed houses and the pool 500,
-  // and those of the shops' street 300.
-  assert.ok(shrubs.length % 5 === 0 && shrubs.length / 5 > 8000 && shrubs.length / 5 < 20000, `${shrubs.length / 5} shrubs`)
+  // and those of the shops' street 300. The 23 beds that the second audit found bare in the map, each traced on the photograph, added 525.
+  assert.ok(shrubs.length % 5 === 0 && shrubs.length / 5 > 8000 && shrubs.length / 5 < 20600, `${shrubs.length / 5} shrubs`)
   assert.ok([...strips, ...shrubs].every(Number.isFinite))
 })

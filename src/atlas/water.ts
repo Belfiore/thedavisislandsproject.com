@@ -237,23 +237,23 @@ export const tones = {
 }
 
 /**
- * Today's bay as it looks from the air (the aerials of 2021 to 2023): blue-green out in the open, dark olive along the island's
- * own walls, near black over the dredged channels, amber on the banks, and nowhere turquoise. As shown on the screen. Earlier
- * years keep the colours above.
+ * Today's bay as it looks from the air (the aerials of 2021 to 2023): grey blue out in the open, olive in the quiet water of the
+ * basins and along the island's own walls, near black over the dredged channels, amber on the banks, and nowhere turquoise. As
+ * shown on the screen. Earlier years keep the colours above.
  */
-export const seen = { shallow: '#83793a', coast: '#28433d', deep: '#1f4d58', channel: '#0b1f1d' }
+export const seen = { shallow: '#83793a', coast: '#343c33', deep: '#3e6870', channel: '#070c14', basin: '#2b3f1a' }
 
 /**
- * Where the bottom of the bay shows through and where the water is dark, as two winters of aerials show it
+ * Where the bottom of the bay shows through, where the water is dark and where it is olive, as two winters of aerials show it
  * (data/scene/water-2026.json, scripts/scene/water.py). A look, not a depth: the bay is not surveyed here.
  */
-export type Bed = { west: number; north: number; cell: number; width: number; height: number; shoal: string[]; dark: string[] }
-/** The two readings as the card takes them, two bytes a cell. */
+export type Bed = { west: number; north: number; cell: number; width: number; height: number; shoal: string[]; dark: string[]; green: string[] }
+/** The three readings as the card takes them, four bytes a cell with the last left empty. */
 export function bedData(bed: Bed) {
-  const data = new Uint8Array(bed.width * bed.height * 2)
-  for (const [k, rows] of [bed.shoal, bed.dark].entries())
+  const data = new Uint8Array(bed.width * bed.height * 4)
+  for (const [k, rows] of [bed.shoal, bed.dark, bed.green].entries())
     rows.forEach((row, j) => {
-      for (let i = 0; i < bed.width; i++) data[(j * bed.width + i) * 2 + k] = Math.round((parseInt(row[i], 32) * 255) / 31)
+      for (let i = 0; i < bed.width; i++) data[(j * bed.width + i) * 4 + k] = Math.round((parseInt(row[i], 32) * 255) / 31)
     })
   return data
 }
@@ -294,7 +294,7 @@ const float today = 1.0;
 #else
 const float today = 0.0;
 #endif
-uniform vec3 stain[4];
+uniform vec3 stain[5];
 uniform sampler2D bed;
 uniform vec4 bedFrame;
 varying vec3 world;
@@ -309,18 +309,24 @@ void main() {
   vec2 inside = step(vec2(0.0), uv) * step(uv, vec2(1.0));
   vec2 f = texture2D(field, uv).rg;
   float offshore = mix(1.0, f.r * f.r, inside.x * inside.y * coast);
+#ifdef TODAY
+  float line_ = 1000.0;
+#endif
   // Close to today's shore the way to the line itself is known, and the wash along a wall is as straight as the wall.
   if (exact > 0.5) {
     float out_ = (f.g * 2.0 - 1.0) * ${brink.toFixed(1)};
     offshore = mix(max(out_, 0.0) / ${reach.toFixed(1)}, offshore, smoothstep(${(brink * 0.5).toFixed(1)}, ${(brink * 0.9).toFixed(1)}, out_));
+#ifdef TODAY
+    line_ = out_;
+#endif
   }
 
   // Ripples at four scales, each drifting its own way. Sheltered water lies calmer.
   float calm = mix(today > 0.5 ? 0.22 : 0.42, 1.0, smoothstep(0.02, today > 0.5 ? 0.55 : 0.45, offshore));
   vec3 a, b, c, d;
   float speck = 1.0;
-  // Where the bottom shows, and where the water is dark: x and y of a cell of the bed, when it is known.
-  vec2 bottom = vec2(0.0);
+  // Where the bottom shows, where the water is dark and where it is olive: a cell of the bed, when it is known.
+  vec3 bottom = vec3(0.0);
   if (today > 0.5) {
     // Each size of wave runs its own way across the map, and is let go of before its repeat can be seen as a grid.
     float pixel = max(length(dFdx(p)), length(dFdy(p)));
@@ -335,7 +341,7 @@ void main() {
     vec2 at = (p + (q - p) * 0.35 - bedFrame.xy) * bedFrame.zw;
     // The photographs end somewhere: the last tenth of the way the bay goes over into plain open water.
     vec2 edge = smoothstep(vec2(0.0), vec2(0.07), at) * smoothstep(vec2(0.0), vec2(0.07), 1.0 - at);
-    bottom = texture2D(bed, at).rg * edge.x * edge.y;
+    bottom = texture2D(bed, at).rgb * edge.x * edge.y;
   } else {
     a = wave(p, 19.0, vec2(0.058, 0.032));
     b = wave(p.yx, 61.0, vec2(-0.022, 0.035));
@@ -354,7 +360,8 @@ void main() {
   float gust = 0.0;
   if (today > 0.5) {
     body = mix(shore * stain[1], deep * stain[2], smoothstep(0.0, 0.35, offshore));
-    body = mix(body, deep * stain[3], bottom.y * 0.82);
+    body = mix(body, deep * stain[3], bottom.y * 0.88);
+    body = mix(body, deep * stain[4], bottom.z * 0.85);
     // The banks are amber sand, with dark grass along their outer edge and in patches.
     float bank = smoothstep(0.1, 0.86, bottom.x + ((b.z - 0.42) * 0.16 + (c.z - 0.42) * 0.18) * smoothstep(0.0, 0.1, bottom.x));
     float grass = bank * smoothstep(0.42, 0.6, b.z * 0.5 + c.z * 0.5) * (1.0 - smoothstep(0.55, 0.95, bottom.x)) + bank * 0.25 * smoothstep(0.5, 0.7, b.z);
@@ -362,7 +369,7 @@ void main() {
     body = mix(body, shallow * stain[0] * vec3(0.3, 0.42, 0.5), grass * 0.4);
     // The wind comes down in patches: ruffled water is a little darker and sparkles, the slicks between are pale and smooth.
     gust = smoothstep(0.3, 0.62, d.z * 0.55 + c.z * 0.45);
-    body *= mix(1.07, 0.94, gust);
+    body *= mix(1.045, 0.96, gust);
   }
   // Broad patches of lighter and darker water, as wind and cloud leave them.
   body *= 0.93 + 0.14 * d.z + 0.05 * c.z;
@@ -375,14 +382,16 @@ void main() {
   // Wave faces turned to the sun are lighter, those turned away darker.
   float lit = dot(n, sun);
   vec3 colour = body * (0.72 + 0.42 * lit);
-  // The sky mirrored in the surface, more at a glancing angle.
-  float mirror = 0.08 + 0.5 * pow(1.0 - max(dot(n, eye), 0.0), 3.0);
+  // The sky mirrored in the surface, more at a glancing angle. Straight down it is next to nothing, and at the share it had the bay
+  // came out slate blue from above, where the photograph has it olive.
+  float mirror = mix(0.08, 0.04, today) + 0.5 * pow(1.0 - max(dot(n, eye), 0.0), 3.0);
   colour = mix(colour, sky, mirror);
   // The sun on the wavelets that face it: a sharp glint, and a broad warm sheen round it.
   vec3 halfway = normalize(sun + eye);
   float facing = max(dot(n, halfway), 0.0);
   vec3 fine = normalize(vec3(-(a.x * 1.9 + b.x * 0.7) * calm, 1.0, -(a.y * 1.9 + b.y * 0.7) * calm));
   float shine = 1.5 * pow(facing, 420.0) + 0.24 * pow(facing, 36.0);
+  float aloft = 1.0;
   // Today the light of the sun lies on the water as a soft sheen with sparkles in it, thickest where the wind ruffles it. The
   // glint above burned out a whole reach of the channel to white.
   if (today > 0.5) {
@@ -390,18 +399,24 @@ void main() {
     // The logarithm once, for both powers of it.
     float turned = log2(max(dot(fine, halfway), 0.0001));
     shine = 0.035 * pow(facing, 30.0) + speck * up * up * up * up * up * (0.2 + 0.8 * gust) * (1.1 * exp2(700.0 * turned) + 0.1 * exp2(60.0 * turned));
+    // Straight down one looks into the water and not along it: the photographs from the air have no sparkle there.
+    aloft = 1.0 - smoothstep(0.9, 0.985, eye.y);
+    shine *= 0.12 + 0.88 * aloft;
   }
   colour += glint * shine;
   // Flecks of light on the finest ripples, wherever the camera stands: in drifts, as a breeze leaves them.
   float drift = smoothstep(0.42, 0.78, c.z * 0.6 + d.z * 0.4 + 0.25 * b.z);
-  colour += glint * 0.34 * smoothstep(0.986, 1.0, dot(fine, normalize(sun + vec3(0.0, 1.0, 0.0)))) * drift * speck;
+  colour += glint * 0.34 * smoothstep(0.986, 1.0, dot(fine, normalize(sun + vec3(0.0, 1.0, 0.0)))) * drift * speck * aloft;
   // Against the seawall: a pale wash where the bottom shows, and a thin bright line at the wall.
   float near = 1.0 - smoothstep(0.0, 0.035, offshore);
-  colour = mix(colour, shallow * stain[0] * mix(1.12, 0.92, today), near * mix(0.3, 0.22, today));
+  colour = mix(colour, shallow * stain[0] * mix(1.12, 0.92, today), near * mix(0.3, 0.16, today));
   if (today > 0.5) {
-    // Today a broken line a hand or two wide, where the chop slaps the wall, and next to nothing of it in the quiet of a canal.
-    float lap = 1.0 - smoothstep(0.0, (0.35 + 0.9 * a.z) / ${reach.toFixed(1)}, offshore);
-    colour = mix(colour, foam, lap * smoothstep(0.34, 0.62, a.z * 0.6 + b.z * 0.4) * (0.12 + 0.3 * gust) * coast);
+#ifdef TODAY
+    // Today a broken line a hand wide, where the chop slaps the wall, and next to nothing of it in the quiet of a canal. It lies
+    // at the line itself: the water under a bank or behind the corner of a wall is no place for foam, and it stood there as a bright wedge.
+    float lap = smoothstep(-0.3, -0.02, line_) * (1.0 - smoothstep(0.05, 0.2 + 0.7 * a.z, line_));
+    colour = mix(colour, body * 1.5 + 0.02, lap * smoothstep(0.36, 0.66, a.z * 0.6 + b.z * 0.4) * (0.08 + 0.34 * gust) * coast);
+#endif
   } else {
     colour = mix(colour, foam, (1.0 - smoothstep(0.0, 0.0035, offshore)) * (0.26 + 0.2 * a.z) * coast);
   }
@@ -444,7 +459,7 @@ export function baySurface(land: XY[][] = [], sun = new T.Vector3(0.5, 0.82, -0.
   /** Today's waves, made when today is first shown. */
   let rounded: T.DataTexture | undefined
   // Nothing is known of the bottom until `bed` is given.
-  let bottom = new T.DataTexture(new Uint8Array([0, 0]), 1, 1, T.RGFormat, T.UnsignedByteType)
+  let bottom = new T.DataTexture(new Uint8Array(4), 1, 1, T.RGBAFormat, T.UnsignedByteType)
   bottom.needsUpdate = true
   const colour = (hex: string) => new T.Color(hex).convertSRGBToLinear()
   const material = new T.ShaderMaterial({
@@ -468,7 +483,7 @@ export function baySurface(land: XY[][] = [], sun = new T.Vector3(0.5, 0.82, -0.
         exact: { value: 0 },
         field: { value: null },
         ripple: { value: null },
-        stain: { value: [new T.Vector3(1, 1, 1), new T.Vector3(1, 1, 1), new T.Vector3(1, 1, 1), new T.Vector3(1, 1, 1)] },
+        stain: { value: [new T.Vector3(1, 1, 1), new T.Vector3(1, 1, 1), new T.Vector3(1, 1, 1), new T.Vector3(1, 1, 1), new T.Vector3(1, 1, 1)] },
         bed: { value: null },
         bedFrame: { value: new T.Vector4(0, 0, 0, 0) },
       },
@@ -545,16 +560,16 @@ export function baySurface(land: XY[][] = [], sun = new T.Vector3(0.5, 0.82, -0.
       else delete material.defines.TODAY
       material.needsUpdate = true
       u.ripple.value = on ? (rounded ??= waves(0.3)) : ripple
-      // The light rig hands over the colours above, decoded twice; this is what turns each into today's. The channel's comes of the deep's.
-      for (const [i, key] of (['shallow', 'coast', 'deep', 'channel'] as const).entries()) {
-        const [was, is] = [colour(tones[key === 'channel' ? 'deep' : key]), new T.Color(seen[key])]
+      // The light rig hands over the colours above, decoded twice; this is what turns each into today's. The channel's and the basin's come of the deep's.
+      for (const [i, key] of (['shallow', 'coast', 'deep', 'channel', 'basin'] as const).entries()) {
+        const [was, is] = [colour(tones[key === 'channel' || key === 'basin' ? 'deep' : key]), new T.Color(seen[key])]
         u.stain.value[i].set(...((on ? [is.r / was.r, is.g / was.g, is.b / was.b] : [1, 1, 1]) as [number, number, number]))
       }
     },
     /** How the bay looks from the air, once that is fetched. Read for today only. */
     bed(known: Bed) {
       bottom.dispose()
-      bottom = new T.DataTexture(bedData(known), known.width, known.height, T.RGFormat, T.UnsignedByteType)
+      bottom = new T.DataTexture(bedData(known), known.width, known.height, T.RGBAFormat, T.UnsignedByteType)
       bottom.unpackAlignment = 1
       bottom.magFilter = bottom.minFilter = T.LinearFilter
       bottom.needsUpdate = true
