@@ -271,9 +271,9 @@ test('each tree is tinted toward the green the aerial shows, and stays a tree', 
       const t = tint(p)
       const own = ownGreen(p)
       const [r, g, b] = [own.r * t.r, own.g * t.g, own.b * t.b]
-      // Neither black nor bleached, whatever was read: the darkest crowns of the photograph are a third as light as the middle one of their kind,
+      // Neither black nor bleached, whatever was read: a crown darker than half its own leaves stood in the shade when the photograph was taken,
       // and the palest leaves let less than half the light back.
-      assert.ok(t.g >= 0.33 && Math.min(t.r, t.b) >= 0.2 && Math.max(r, g, b) < 0.5, `${kind} toward ${green}: ${[r, g, b].map((v) => v.toFixed(2))}`)
+      assert.ok(t.g >= 0.45 && Math.min(t.r, t.b) >= 0.25 && Math.max(r, g, b) < 0.5, `${kind} toward ${green}: ${[r, g, b].map((v) => v.toFixed(2))}`)
       // A crape myrtle's last leaves are russet in December, and it may be as red as that.
       if (kind === 'crape') assert.ok(g > b && g > r * 0.55, `crape toward ${green} is a leaf's color`)
       else if (kind !== 'flowering') assert.ok(g > b && g > r * 0.8, `${kind} toward ${green} is still green`)

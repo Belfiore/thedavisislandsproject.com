@@ -1501,6 +1501,15 @@ const usual: Partial<Record<Kind, string>> = { oak: '#8c8b66', broadleaf: '#9a97
 /** The middle green of all of them, for a kind that has too few trees for one of its own. */
 const middling = '#8f8f68'
 /**
+ * The green of a crown as the sun would show it. One that is dark and blue as well was read in the shade, where only the sky lights
+ * it, and nothing is known of its own color: it is taken for one of its kind, a little deeper than most.
+ */
+export function unshaded(read: T.Color, mean: T.Color) {
+  const ease = (from: number, to: number, v: number) => ((t) => t * t * (3 - 2 * t))(clamp((v - from) / (to - from), 0, 1))
+  const shade = ease(0.13, 0.08, read.g) * ease(0.45, 0.75, Math.max(0.004, read.b) / Math.max(0.004, read.g))
+  return shade ? read.clone().lerp(mean.clone().multiplyScalar(0.72), shade) : read
+}
+/**
  * The tint laid over a plant's own leaves: a little yellower or bluer, lighter or darker. Where the aerial gives the crown's
  * colour the tint carries the form's mean tone toward it. That colour is of the sunlit quarter of a crown, and what the map
  * shows of one is mostly the same light on the same leaf shades, which evens it out: measured over nine hundred crowns, two that differ
@@ -1514,13 +1523,14 @@ export function tint(p: Plant) {
   const green = p.green ?? usual[p.kind]
   if (green) {
     const known = (h: string) => seen.get(h) ?? (seen.set(h, hex(h)), seen.get(h)!)
-    const want = known(green),
-      mean = known(usual[p.kind] ?? middling)
+    const mean = known(usual[p.kind] ?? middling),
+      want = unshaded(known(green), mean)
     const own = ownGreen(p)
     const share = (c: T.Color, k: 'r' | 'b') => Math.max(0.004, c[k]) / Math.max(0.004, c.g)
     // Past a point a darker crown is drawn only half as much darker, and a paler one paler, so that none is black or white and yet no two are leveled.
+    // The darkest is nearly half as light as its leaves are: one read darker than that stood in the shade of a house or of a taller tree that morning.
     const laid = ((mean.g * 1.07) / own.g) * Math.pow(Math.max(0.01, want.g) / mean.g, 1.5)
-    const g = laid < 0.6 ? Math.max(0.36, Math.sqrt(0.6 * laid)) : Math.min(2.3, laid > 1.8 ? Math.sqrt(1.8 * laid) : laid)
+    const g = laid < 0.91 ? Math.max(0.45, 0.33 + 0.64 * laid) : Math.min(2.3, laid > 1.8 ? Math.sqrt(1.8 * laid) : laid)
     // The hue of its kind, and beyond that how far this crown is from it.
     const hue = (k: 'r' | 'b') => Math.pow(share(mean, k) / share(own, k), 0.62) * Math.pow(share(want, k) / share(mean, k), 1.15)
     const r = g * clamp(Math.min(hue('r'), 1.2 / share(own, 'r')), 0.68 / share(own, 'r'), 1.42),

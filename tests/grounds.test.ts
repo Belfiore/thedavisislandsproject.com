@@ -64,12 +64,15 @@ test('the ground is laid level and face up: no sheet is lit from below, and none
   const yard = everywhere()
   const lying = yard.group.children.filter((c): c is T.Mesh => c instanceof T.Mesh && !!c.geometry.getAttribute('position'))
   assert.ok(lying.length > 20, `${lying.length} squares`)
+  // A terrace on walls of its own lies as much higher as the lidar has it, with the pool in it.
+  const terraces = [...grounds.paving, ...grounds.pools].flatMap(({ r, up }) => (up ? [{ up: up / 100, box: [0, 1].flatMap((k) => ((v) => [Math.min(...v) / 10 - 0.4, Math.max(...v) / 10 + 0.4])(r.filter((_, i) => i % 2 === k))) }] : []))
+  const raised = (x: number, z: number) => Math.max(0, ...terraces.filter(({ box }) => x > box[0] && x < box[1] && z > box[2] && z < box[3]).map((t) => t.up))
   let triangles = 0
   for (const mesh of lying) {
     const { position, normal } = mesh.geometry.attributes
     triangles += position.count / 3
     for (let i = 0; i < position.count; i++) {
-      assert.ok(position.getY(i) > 0.3 && position.getY(i) < (byShops(position.getX(i), position.getZ(i)) ? 0.95 : 0.9), `something lies at ${position.getY(i)}`)
+      assert.ok(position.getY(i) > 0.3 && position.getY(i) < (byShops(position.getX(i), position.getZ(i)) ? 0.95 : 0.9) + (position.getY(i) > 0.9 ? raised(position.getX(i), position.getZ(i)) : 0), `something lies at ${position.getY(i)}`)
       assert.ok(normal.getY(i) > -0.02, `a sheet faces down at ${[0, 1, 2].map((k) => position.getComponent(i, k).toFixed(3))}, stuff ${mesh.geometry.attributes.stuff?.getX(i)}`)
     }
   }
@@ -606,6 +609,23 @@ test('a shelf in a pool lies in it and is paler, and a cage is a grid of even pa
 /** An outline in decimetres moved in by so many. */
 const inwardOf = (r: number[], by: number) => inward(Array.from({ length: r.length / 2 }, (_, i): [number, number] => [r[i * 2], r[i * 2 + 1]]), by).flat()
 
+test('a terrace that stands over the lawn is raised with every pool and basin that lies in it', () => {
+  const raised = grounds.pools.filter((p) => p.up)
+  assert.ok(raised.length >= 30 && grounds.paving.filter((p) => p.up).length >= 30)
+  for (const p of [...raised, ...grounds.paving.filter((p) => p.up)]) assert.ok(p.up! >= 40 && p.up! < 250, `${p.up} cm`)
+  const inside = ([x, z]: number[], r: number[]) => {
+    let hit = false
+    for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) if (r[i + 1] > z !== r[j + 1] > z && x < ((r[j] - r[i]) * (z - r[i + 1])) / (r[j + 1] - r[i + 1]) + r[i]) hit = !hit
+    return hit
+  }
+  // Water in a raised terrace that stayed on the ground would lie under its slab, where nobody sees it.
+  for (const slab of grounds.paving.filter((p) => p.up && !p.h?.length))
+    for (const pool of grounds.pools) {
+      const middle = [0, 1].map((k) => pool.r.reduce((sum, v, i) => (i % 2 === k ? sum + v : sum), 0) / (pool.r.length / 2))
+      if (inside(middle, slab.r)) assert.equal(pool.up, slab.up, `the pool at ${middle.map((v) => v / 10)}`)
+    }
+})
+
 test('an arrow on a lane is one whole shape the size of a real one, and lies on the street', () => {
   const arrows = grounds.arrows ?? []
   const drawn = file('streets').arrows.rows.filter((row: { ring: [number, number][] }) => !across(...middleOf(flat(row.ring)))).length
@@ -847,4 +867,99 @@ test('two pieces of paving that meet leave hardly a crack of lawn between them',
   }
   // There were 313 by this count until the compile script closed them (scripts/compile-grounds.mjs). What is left are the odd places its rule leaves alone.
   assert.ok(sides > 9000 && cracks < 60, `${cracks} cracks along ${sides} sides`)
+})
+
+const houses = ['scene', 'island'].flatMap((name) => (JSON.parse(readFileSync(`src/content/${name}.generated.json`, 'utf8')).buildings as { id: string; ring: [number, number][]; look?: { use?: string; garage?: { cars: number; attached: boolean }; drive?: [number, number] }; shape?: { f?: [number[], ...unknown[]][] } }[]).map((b) => ({ ...b, r: flat(b.ring) })))
+const bounds = (r: number[]) => {
+  const [xs, zs] = [0, 1].map((k) => r.filter((_, i) => i % 2 === k))
+  return [Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs)]
+}
+/** How far a place lies from an outline, in decimeters. */
+const offEdge = (r: number[], x: number, z: number) => {
+  let near = Infinity
+  for (let i = 0; i < r.length; i += 2) {
+    const [ax, az, dx, dz] = [r[i], r[i + 1], r[(i + 2) % r.length] - r[i], r[(i + 3) % r.length] - r[i + 1]]
+    const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1)))
+    near = Math.min(near, Math.hypot(x - ax - dx * t, z - az - dz * t))
+  }
+  return near
+}
+/** Whether two outlines come within so many decimeters of each other: corner to side, both ways, or one in the other. */
+const meet = (a: { r: number[]; b: number[] }, b: { r: number[]; b: number[] }, by: number) => {
+  if (a.b[0] - by > b.b[2] || b.b[0] - by > a.b[2] || a.b[1] - by > b.b[3] || b.b[1] - by > a.b[3]) return false
+  const touches = (p: number[], q: number[]) => p.some((_, i) => i % 2 === 0 && (holds(q, p[i], p[i + 1]) || offEdge(q, p[i], p[i + 1]) <= by))
+  return touches(a.r, b.r) || touches(b.r, a.r)
+}
+const squared = <X extends { b: number[] }>(all: X[]) => {
+  const cells = new Map<string, X[]>()
+  for (const one of all) for (let x = Math.floor(one.b[0] / 400); x <= one.b[2] / 400; x++) for (let z = Math.floor(one.b[1] / 400); z <= one.b[3] / 400; z++) cells.set(`${x},${z}`, [...(cells.get(`${x},${z}`) ?? []), one])
+  return ([x0, z0, x1, z1]: number[], by: number) => {
+    const out = new Set<X>()
+    for (let x = Math.floor((x0 - by) / 400); x <= (x1 + by) / 400; x++) for (let z = Math.floor((z0 - by) / 400); z <= (z1 + by) / 400; z++) for (const one of cells.get(`${x},${z}`) ?? []) out.add(one)
+    return [...out]
+  }
+}
+const pieces = grounds.paving.map((p) => ({ ...p, b: bounds(p.r) }))
+const laidOut = {
+  paving: squared(pieces),
+  roads: squared(grounds.roads.map(({ r }) => ({ r, b: bounds(r) }))),
+  houses: squared(houses.map(({ r }) => ({ r, b: bounds(r) }))),
+  pools: squared(grounds.pools.map(({ r }) => ({ r, b: bounds(r) }))),
+}
+const onWalk = (x: number, z: number, by: number) => grounds.walks.some(({ p, w }) => p.some((_, i) => i % 2 === 0 && i + 3 < p.length && offEdge([p[i], p[i + 1], p[i + 2], p[i + 3]], x, z) < w / 2 + by))
+/** What people traced, by the first corner of each piece: the rest a script read. */
+const tracedCorners = new Set(((laidOver('grounds') as { paving: { ring: [number, number][] }[] }).paving ?? []).map(({ ring }) => flat([ring[0]]).map(Math.round).join()))
+const readByScript = pieces.filter((p) => p.y === undefined && !p.o && !tracedCorners.has(p.r.slice(0, 2).map(Math.round).join()))
+
+test('no blot of paving lies by itself in a lawn, and no court runs out in a thin tongue', () => {
+  const area = (r: number[]) => Math.abs(r.reduce((n, v, i) => n + (i % 2 ? 0 : v * r[(i + 3) % r.length] - r[(i + 2) % r.length] * r[i + 1]), 0)) / 200
+  const loose = readByScript.filter((p) => {
+    if (p.r.length <= 8 || area(p.r) > 5) return false
+    if (laidOut.paving(p.b, 5).some((o) => o !== p && meet(p, o, 5)) || laidOut.roads(p.b, 8).some((o) => meet(p, o, 8)) || laidOut.houses(p.b, 8).some((o) => meet(p, o, 8)) || laidOut.pools(p.b, 8).some((o) => meet(p, o, 8))) return false
+    return !p.r.some((_, i) => i % 2 === 0 && onWalk(p.r[i], p.r[i + 1], 6))
+  })
+  assert.deepEqual(loose.map((p) => [p.u, ...p.r.slice(0, 2)].join(' ')), [])
+  // A corner so sharp that two meters behind it the piece is still not half a meter wide.
+  const points = readByScript.filter((p) => p.u !== 'walk').flatMap(({ u, r }) =>
+    r.flatMap((_, i) => {
+      if (i % 2) return []
+      const n = r.length
+      const [ax, az, x, z, cx, cz] = [r[(i + n - 2) % n], r[(i + n - 1) % n], r[i], r[i + 1], r[(i + 2) % n], r[(i + 3) % n]]
+      const [p, q] = [Math.hypot(ax - x, az - z), Math.hypot(cx - x, cz - z)]
+      if (Math.min(p, q) < 20) return []
+      const [e, f, g, h] = [x + ((ax - x) / p) * 20, z + ((az - z) / p) * 20, x + ((cx - x) / q) * 20, z + ((cz - z) / q) * 20]
+      // Under a wall and in the corner beside it nobody sees one: the compile script draws each piece out under the house it ends at.
+      return Math.hypot(e - g, f - h) < 5 && holds(r, (e + g) / 2, (f + h) / 2) && !laidOut.houses([x, z, x, z], 15).some((o) => holds(o.r, x, z) || offEdge(o.r, x, z) < 15) ? [`${u} ${x},${z}`] : []
+    }),
+  )
+  assert.ok(points.length < 12, `${points.length} thin points: ${points.slice(0, 20).join('; ')}`)
+})
+
+test('a house with a garage door has paving that runs from its walls to a street', () => {
+  // What a car drives over, from piece to piece, until one of them meets a street or the sidewalk beside it. A home in a row shares the lot of its row.
+  const drives = new Set(['driveway', 'parking', 'service', 'plaza', 'patio', 'court'])
+  const known = new Map<(typeof pieces)[number], boolean>()
+  const reaches = (one: (typeof pieces)[number]) => {
+    if (known.has(one)) return known.get(one)!
+    const seen = new Set([one])
+    const list = [one]
+    let out = false
+    for (const p of list) {
+      if (laidOut.roads(p.b, 12).some((o) => meet(p, o, 12)) || p.r.some((_, i) => i % 2 === 0 && onWalk(p.r[i], p.r[i + 1], 12))) out = true
+      for (const o of laidOut.paving(p.b, 6)) if (!seen.has(o) && drives.has(o.u) && meet(p, o, 6)) (seen.add(o), list.push(o))
+    }
+    for (const p of seen) known.set(p, out)
+    return out
+  }
+  const cut = houses.filter((h) => h.look?.garage?.attached && h.look.use !== 'townhouse').filter((h) => {
+    // Its outline on record, and the planes of its roof as the lidar has them: a house built since stands where these are.
+    const parts = [h.r, ...(h.shape?.f ?? []).map(([p]) => p.flatMap((v, i) => (i % 3 === 2 ? [] : [h.r[i % 3] + v / 10])))].map((r) => ({ r, b: bounds(r) }))
+    return !parts.some((one) => laidOut.paving(one.b, 25).some((p) => drives.has(p.u) && meet(one, p, 25) && reaches(p)) || laidOut.roads(one.b, 25).some((o) => meet(one, o, 25)))
+  })
+  // There were 244 whose door stood on lawn. On four of these no door is drawn at all. Before the
+  // other two the photograph shows a terrace behind a gate and stepping slabs in a lawn, and no drive.
+  assert.deepEqual(cut.map((h) => h.id).sort(), ['city-119831', 'city-203264', 'city-361451', 'city-416311', 'city-695511', 'city-772014'])
+  // A drive that runs up to a wall from end to end was once not seen to meet it, and the door went to another wall.
+  for (const id of ['city-328251', 'city-440709', 'city-742445', 'city-86909']) assert.ok(houses.find((h) => h.id === id)?.look?.drive, `${id}: no drive meets it`)
+  assert.ok(houses.filter((h) => h.look?.garage?.attached && h.look.drive).length > 1000)
 })

@@ -19,7 +19,7 @@ import { earth } from './geometry'
 import { packed as pixels } from './patches'
 import { Corners, wider, type P } from './sheet'
 import { stuffs, type Finish } from './street/parts'
-import { shadowed, surfaced } from './surface'
+import { behind, laidUnder, shadowed, surfaced } from './surface'
 import { waterLevel, type XY } from './water'
 
 export const kinds = ['seawall', 'riprap', 'mangrove', 'beach', 'bank', 'ramp'] as const
@@ -118,6 +118,8 @@ export const rings: Ring[] = (data?.rings ?? []).map(({ p, s }) => {
     })),
   }
 })
+/** Over how many meters on either side the bottom off one kind of shore goes over into the next one's. */
+const blent = 34
 const near = (p?: { at: XY }, q?: { at: XY }) => !!p && !!q && Math.hypot(p.at[0] - q.at[0], p.at[1] - q.at[1]) < 3
 // Where one stretch's look into the water ends and the next one's begins, both get the same one, halfway between the two and as far
 // out as either goes, or the edge of the one would show across the other.
@@ -144,6 +146,16 @@ for (const { stretches } of rings)
     const one = { at: a.at, out, sand: both(a.sand, b.sand), weed: both(a.weed, b.weed), light: both(a.light, b.light), tone }
     Object.assign(a, one)
     Object.assign(b, one)
+    // Each stretch was read in one tone of its own. In the photograph the bottom goes over from the one to the other little by little, and
+    // it changed here between two places, in a straight line across the shallows.
+    for (const [part, own] of [[[...before].reverse(), s.bottom!.tone], [after, next.bottom!.tone]] as const) {
+      let on = 0
+      // Not as far as the other end of a short stretch, which has the tone it shares with the one beyond.
+      for (let k = 1; k < part.length - 1 && on < blent; k++) {
+        on += Math.hypot(part[k].at[0] - part[k - 1].at[0], part[k].at[1] - part[k - 1].at[1])
+        part[k].tone = '#' + new T.Color(tone).lerp(new T.Color(part[k].tone ?? own), T.MathUtils.smoothstep(on, 0, blent)).getHexString()
+      }
+    }
   })
 // Round a hollow the ways out from places side by side would cross, so those between are cut short. Out past there they are filled in
 // from the first ones on either side that go on.
@@ -679,6 +691,14 @@ export const rooted = (plants: Plant[]): Plant[] =>
         if (nearShore(x, z) && !dry([x, z])) {
           if (sprout || p.kind === 'mangrove') return { ...p, ground: waterLevel + 0.05, ...(p.tall ? { tall: p.tall + Math.min(0.9, lawn - waterLevel) } : {}) }
           ;[x, z] = ashore(x, z, 0.7)
+        }
+        // The foot the lidar saw of a trunk that leans out is no more in the water than its crown is.
+        if (p.foot && p.kind !== 'mangrove') {
+          const foot: XY = [x + p.foot[0], z + p.foot[1]]
+          if (nearShore(...foot) && !dry(foot)) {
+            const on = ashore(...foot, 0.6)
+            p = { ...p, foot: [on[0] - x, on[1] - z] }
+          }
         }
         const y = slopeAt(x, z)
         return y === undefined ? (x === p.x && z === p.z ? p : { ...p, x, z }) : { ...p, x, z, ground: y, ...(p.tall ? { tall: p.tall + Math.min(0.9, lawn - y) } : {}) }
@@ -1318,6 +1338,8 @@ export function shoreToday() {
   // The tone in the middle of the mottle the old land wears (geometry.ts), and not the mottle: the grass has light and dark enough of its own.
   const land = new T.Mesh(sheet, new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide, color: new T.Color(0.83, 0.838, 0.806) }))
   land.name = 'Land'
+  // Everything else on the island lies on it, much of it no more than a hand higher.
+  laidUnder(land.material, behind.land)
   land.receiveShadow = true
   land.renderOrder = 0.5
   group.add(land)
