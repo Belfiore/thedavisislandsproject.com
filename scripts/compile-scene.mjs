@@ -711,6 +711,7 @@ if (grown) {
     assert.ok(row.why && row.source && levels.includes(row.confidence), `${row.id}: no provenance`)
     known(row.id, own)
     assert.ok(!seen.has(row.id), `${row.id} is put right twice, and only one of the two can count`)
+    assert.ok(!misread.has(row.id), `${row.id} is taken out and put right as well`)
     seen.set(row.id, { ...(row.kind ? { kind: row.kind } : {}), ...(row.tone ? { tone: row.tone } : {}) })
   }
   // No trunk stands on a bridge. Where the lidar's lowest returns of a crown that hangs over one are taken for its foot, the

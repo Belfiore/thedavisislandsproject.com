@@ -516,7 +516,7 @@ test('a tree added by hand is one the lidar shows and the list of trees has not'
 })
 
 test('what a hand put right about a tree names one that is there, once, and is so on the map', () => {
-  type Tree = Row & { at: [number, number]; trunk?: [number, number]; kind: string; height: number; why: string }
+  type Tree = Row & { at: [number, number]; kind: string; radius: number; why: string }
   const hand = laidOver('grounds') as { misread: Tree[]; plants: Tree[]; grown: Tree[] }
   const read = new Map((file('trees').trees as Tree[]).map((t) => [t.id, t]))
   const own = new Map(hand.grown.map((t) => [t.id, t]))
@@ -524,11 +524,16 @@ test('what a hand put right about a tree names one that is there, once, and is s
   assert.equal(new Set(hand.plants.map((row) => row.id)).size, hand.plants.length, 'a tree is put right twice')
   const drawn = [islandTrees, canopy!].flatMap(({ kinds, trees }) => trees.map((t) => [t[0], t[1], kinds[t[5]]] as const))
   const near = (x: number, z: number) => drawn.filter((t) => Math.hypot(t[0] - x, t[1] - z) < 1.5)
+  const gone = new Set(hand.misread.map((row) => row.id))
   for (const row of hand.plants) {
     const tree = read.get(row.id) ?? own.get(row.id)
     assert.ok(tree, `${row.id} (${row.why}) is no tree`)
+    assert.ok(!gone.has(row.id), `${row.id} is taken out and put right`)
     if (row.kind) assert.ok(near(...(flat([tree.at]) as [number, number])).some((t) => t[2] === row.kind), `${row.id} is no ${row.kind} on the map`)
   }
+  // Two files that put back the same plant would draw it twice, one in the other: a bush may stand under a palm, and nothing else.
+  const put = hand.grown.map((t) => ({ ...t, place: (flat([t.at]) as [number, number]).map((v) => v / 10), low: t.kind === 'shrub' }))
+  for (const [i, t] of put.entries()) for (const s of put.slice(0, i)) if (s.low === t.low) assert.ok(Math.hypot(t.place[0] - s.place[0], t.place[1] - s.place[1]) > 0.6 * Math.max(t.radius, s.radius), `${s.id} and ${t.id} are one plant`)
   // The palm at the head of the Mirasol's row, the two at the shore of the hospital that were read as one, and no shrub in the steel of the new tower.
   const kindsAt = (x: number, z: number) => near(x * 10, z * 10).map((t) => t[2])
   assert.deepEqual(kindsAt(67.5, -1068.2), ['coconut'])
