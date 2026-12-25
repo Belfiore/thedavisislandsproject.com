@@ -256,6 +256,14 @@ function sheet(s: Sheet, a: XY, b: XY, low: number, high: number, hex: string, m
 type Boards = 'plain' | 'capped' | 'slats'
 const boardsOf = (n: number, light: number): Boards => (n < 0.12 && light < 125 ? 'slats' : n < 0.45 ? 'capped' : 'plain')
 
+/** How far the stretches of a wall run on past the corner `i` of its line, in halves of its thickness, so that they meet on the outside of the bend: a round wall of short stretches that all ran on by the whole of it had teeth like a gear. */
+export function meeting(line: XY[], i: number) {
+  const round = line.length > 3 && Math.hypot(line[0][0] - line[line.length - 1][0], line[0][1] - line[line.length - 1][1]) < 0.01
+  const [a, p, b] = [line[i - 1] ?? (round ? line[line.length - 2] : undefined), line[i], line[i + 1] ?? (round ? line[1] : undefined)]
+  if (!a || !b) return 1
+  const turn = Math.atan2(b[1] - p[1], b[0] - p[0]) - Math.atan2(p[1] - a[1], p[0] - a[0])
+  return Math.min(1, Math.tan(Math.min(Math.PI / 4, Math.acos(Math.cos(turn)) / 2)))
+}
 /** Stands one unbroken piece of a fence. */
 function run(kit: Kit, f: Fence, line: XY[], ends: [boolean, boolean]) {
   const { frame: s, panels } = kit
@@ -276,8 +284,9 @@ function run(kit: Kit, f: Fence, line: XY[], ends: [boolean, boolean]) {
       const side = [line[i], line[i + 1]]
       const [a, b] = [foot(line[i]), foot(line[i + 1])]
       const top = Math.max(a, b) + f.high
-      s.wall(side, wide, Math.min(a, b) - 0.1, top - thick, hex, made)
-      s.wall(side, wide + over, top - thick, top, cap, brick && low ? made : 0)
+      const on = [meeting(line, i), meeting(line, i + 1)]
+      s.wall(side, wide, Math.min(a, b) - 0.1, top - thick, hex, made, hex, on)
+      s.wall(side, wide + over, top - thick, top, cap, brick && low ? made : 0, cap, on)
     }
     const at = posts(line, f.bay ?? 4.8)
     const stands = piers(at, f.bay ?? 4.8)

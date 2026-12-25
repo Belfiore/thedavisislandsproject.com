@@ -215,17 +215,17 @@ export class Sheet extends Corners {
     if (thick < 0.08) for (const [i, j] of [[1, 0], [0, 1]]) this.quad(at(a, -i, -j), at(b, -i, -j), at(b, i, j), at(a, i, j), hex, made)
     else for (const [[i0, j0], [i1, j1]] of [[[-1, -1], [1, -1]], [[1, -1], [1, 1]], [[1, 1], [-1, 1]], [[-1, 1], [-1, -1]]]) this.quad(at(a, i0, j0), at(b, i0, j0), at(b, i1, j1), at(a, i1, j1), hex, made)
   }
-  /** A wall of some thickness along a line, with its cap. */
-  wall(points: XY[], wide: number, low: number, high: number, hex: string, made = 0, cap = hex) {
+  /** A wall of some thickness along a line, with its cap. Each stretch runs on past its ends by so many halves of its thickness: one, to close a square corner. */
+  wall(points: XY[], wide: number, low: number, high: number, hex: string, made = 0, cap = hex, [before, after] = [1, 1]) {
     for (let i = 0; i + 1 < points.length; i++) {
       const [a, b] = [points[i], points[i + 1]]
       const long = Math.hypot(b[0] - a[0], b[1] - a[1])
       if (long < 0.05) continue
       const [ux, uz] = [((b[0] - a[0]) / long) * (wide / 2), ((b[1] - a[1]) / long) * (wide / 2)]
       const c = (p: XY, along: number, side: number, y: number): P => [p[0] + ux * along - uz * side, y, p[1] + uz * along + ux * side]
-      for (const side of [-1, 1]) this.quad(c(a, -1, side, low), c(b, 1, side, low), c(b, 1, side, high), c(a, -1, side, high), hex, made)
-      for (const [p, along] of [[a, -1], [b, 1]] as [XY, number][]) this.quad(c(p, along, -1, low), c(p, along, 1, low), c(p, along, 1, high), c(p, along, -1, high), hex, made)
-      this.quad(c(a, -1, -1, high), c(b, 1, -1, high), c(b, 1, 1, high), c(a, -1, 1, high), cap, made)
+      for (const side of [-1, 1]) this.quad(c(a, -before, side, low), c(b, after, side, low), c(b, after, side, high), c(a, -before, side, high), hex, made)
+      for (const [p, along] of [[a, -before], [b, after]] as [XY, number][]) this.quad(c(p, along, -1, low), c(p, along, 1, low), c(p, along, 1, high), c(p, along, -1, high), hex, made)
+      this.quad(c(a, -before, -1, high), c(b, after, -1, high), c(b, after, 1, high), c(a, -before, 1, high), cap, made)
     }
   }
   /** A square block standing on its end, its sides turned by a bearing: its top and four sides. */
