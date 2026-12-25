@@ -17,7 +17,7 @@
 // Pure: the same graph gives the same plan.
 import { threshold } from '../day-rhythm'
 import type { AtlasData } from '../geo'
-import type { Track } from '../paths'
+import { place, pose, type Track } from '../paths'
 import type { Bridges } from '@/content/bridges'
 import { party, riders, type Party } from './afoot'
 import { bayshore, type Slots } from './bayshore'
@@ -85,22 +85,35 @@ export function planStreets(data: AtlasData, bridges: Bridges, compiled: Ways, b
   type Way = { line: number; track: Track; curbs: number[] }
   const known = new Map<string, Way | null>()
   const shapes = { car: [2.35, 0.9], cart: [1.2, 0.6], ride: [0.8, 0.22], walk: [0.2, 0.2] }
-  /** Whether somebody who takes a way would run into a parked car, a tree, a post or a wall. Such a way is left out, and the trip goes to another door. */
-  const strikes = (k: Line['k'], track: Track, crowd?: Body) => {
+  /** Whether somebody who takes a way, or so much of it, would run into a parked car, a tree, a post, a wall or someone at a table. Such a way is left out, and the trip goes to another door. */
+  const strikes = (k: Line['k'], track: Track, crowd?: Body, from = 0, to = Infinity) => {
     const [half, wide] = crowd ? [Math.max(crowd.front, crowd.back), crowd.half] : k === 'cart' ? shapes.cart : k === 'ride' || k === 'race' || k === 'bay-ride' || k === 'lane' ? shapes.ride : k === 'walk' || k === 'bay-walk' || k === 'village' ? shapes.walk : shapes.car
     const { n, x, z, s } = track.path
-    let d = 0
-    for (let i = 1; i < n; i++) {
+    let d = from
+    for (let i = 1; i < n && d < to; i++) {
       const l = s[i] - s[i - 1]
-      if (l < 1e-6) continue
+      if (l < 1e-6 || s[i] <= d) continue
       const c = (x[i] - x[i - 1]) / l,
         e = (z[i] - z[i - 1]) / l
       // On foot one squeezes by: a shoulder may come a few centimeters nearer.
-      for (; d < s[i]; d += 0.6) if (room(x[i - 1] + c * (d - s[i - 1]), z[i - 1] + e * (d - s[i - 1]), c, e, half, half, wide) < (k === 'walk' ? -0.04 : 0)) return true
+      for (; d < Math.min(s[i], to); d += 0.6) if (room(x[i - 1] + c * (d - s[i - 1]), z[i - 1] + e * (d - s[i - 1]), c, e, half, half, wide) < (k === 'walk' || k === 'village' ? -0.04 : 0)) return true
     }
     return false
   }
-  let struck = 0
+  /** Whether a car or a cart that takes a way would have to turn on the spot somewhere: by more than 60 degrees within two meters. It does where its berth is so near a corner that no bend fits between the two. */
+  const spins = (track: Track) => {
+    const turns: number[] = []
+    const here = pose()
+    for (let d = 0; d <= track.path.length; d += 0.25) {
+      const { turn } = place(track.path, d, here, 3)
+      turns.push(turn)
+      const by = Math.abs(turn - (turns[turns.length - 9] ?? turn)) % (Math.PI * 2)
+      if (Math.min(by, Math.PI * 2 - by) > Math.PI / 3) return true
+    }
+    return false
+  }
+  let struck = 0,
+    spun = 0
   /** Whether a party with a dog or a stroller, which takes more of the walk than one who goes alone, has room along a way. */
   const roomy = new Map<string, boolean>()
   const roomFor = (crowd: Party, way: Way) => {
@@ -149,6 +162,10 @@ export function planStreets(data: AtlasData, bridges: Bridges, compiled: Ways, b
       if (way && !['village', 'lane'].includes(line!.k) && strikes(line!.k, way.track)) {
         way = null
         struck++
+      }
+      if (way && ['in', 'out', 'car', 'cart'].includes(line!.k) && spins(way.track)) {
+        way = null
+        spun++
       }
       if (way) lines.push(line!)
       known.set(key, way)
@@ -464,9 +481,10 @@ export function planStreets(data: AtlasData, bridges: Bridges, compiled: Ways, b
     settle('people in the Village', kind, seed, 10, (again) => {
       const way = oneOf(pavement, threshold(seed, 61 + again * 90))!
       const { length } = way.track.path
-      // From one door to another: somewhere along the pavement to somewhere farther along it.
+      // From one door to another: somewhere along the pavement to somewhere farther along it, where the tables and the trees leave room for all of them.
       const far = Math.min(length, least + threshold(seed, 62) * (most - least))
       const from = threshold(seed, 63 + again * 90) * (length - far)
+      if (strikes('village', way.track, crowd.body, from, from + far)) return undefined
       return walking(crowd, way, at + 1 + again * 2, [from / footPace, (from + far) / footPace])
     })
   }
@@ -600,5 +618,5 @@ export function planStreets(data: AtlasData, bridges: Bridges, compiled: Ways, b
     slots,
     trips: kept.map((t) => [...t.slice(0, 3), renamed.get(t[3])!, ...t.slice(4)]).sort((a, b) => a[4] - b[4]),
   }
-  return { plan, net, ground, asked, made, blocked, boats, struck, home: home.size }
+  return { plan, net, ground, asked, made, blocked, boats, struck, spun, home: home.size }
 }

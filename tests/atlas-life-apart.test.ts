@@ -1,21 +1,28 @@
-// Nobody who moves on the streets passes through anybody else, or through a parked car, a tree, a post, a fence or a wall, and
-// everybody stands on the ground. The whole of one round of the plan (src/atlas/life/planner.ts) is gone through at its busiest.
+// Nobody who moves on the streets passes through anybody else, those who sit at the tables among them, or through a parked car, a tree,
+// a post, a fence or a wall, and everybody stands on the ground. The whole of one round of the plan (src/atlas/life/planner.ts) is gone through at its busiest.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { standing } from '../scripts/standing'
 import type { AtlasData } from '../src/atlas/geo'
 import { round } from '../src/atlas/life/demand'
+import { gathering, type PeoplePlaces } from '../src/atlas/life/places'
+import { bodies, graph, type Plan } from '../src/atlas/life/planned'
 import { standingId } from '../src/atlas/life/rigs'
 import { flat } from '../src/atlas/life/roads'
 import { census, type Seen } from '../src/atlas/life/schedule'
+import { tracksOf } from '../src/atlas/life/tracks'
 import { streetLife } from '../src/atlas/life/traffic'
+import { parked, stalls } from '../src/atlas/life/village'
+import { keyOf, waysOf } from '../src/atlas/life/ways'
+import { going, ride } from '../src/atlas/paths'
 import { length as villageLength, street } from '../src/atlas/street/route'
 import { deckAt, type Bridges } from '../src/content/bridges'
 
 const read = <V>(file: string) => JSON.parse(readFileSync(file, 'utf8')) as V
 const bridges = read<Bridges>('public/bridges.json')
 const streets = streetLife(read<AtlasData>('public/atlas.json'), undefined, bridges)
+const plan = read<Plan>('src/content/traffic.generated.json')
 const still = standing()
 const list = census(2000)
 const about = (sim: number) => {
@@ -98,6 +105,56 @@ test('nobody passes through anybody else, nor through anything that stands on th
   assert.ok(met.length <= looks / 1e5, `${met.length} meetings: ${met.slice(0, 8).join('; ')}`)
   assert.ok(struck.length <= 2, `${struck.length} run into something: ${struck.slice(0, 8).join('; ')}`)
   assert.deepEqual(lifted.slice(0, 8), [])
+})
+
+test('nobody walks or rides through those who sit, stand and play in their places', () => {
+  const places = gathering(read<PeoplePlaces>('data/scene/people-places.json'))
+  const met: string[] = []
+  let looks = 0
+  for (let t = 0; t < round; t += 3) {
+    const sim = Date.parse('2026-12-19T12:35:00-05:00') + t * 1000
+    const there: { x: number; y: number; z: number }[] = []
+    places.each(sim, { x: 400, z: 0, reach: 1e5, share: 1 }, { person: (p) => p.fade > 0.25 && there.push({ x: p.x, y: p.y, z: p.z }), dog: () => {}, ball: () => {} })
+    looks += there.length
+    for (const s of about(sim)) if (s.fade > 0.25 && s.sort !== 'boat') for (const p of there) if (Math.abs(p.x - s.x) < 0.35 && Math.abs(p.z - s.z) < 0.35 && Math.abs(p.y - s.y) < 1 && Math.hypot(p.x - s.x, p.z - s.z) < 0.35) met.push(`${s.sort} at ${s.x.toFixed(0)}, ${s.z.toFixed(0)}, ${t} s`)
+  }
+  assert.ok(looks > 100 * (round / 3), `${looks} looked at`)
+  assert.deepEqual(met.slice(0, 8), [])
+})
+
+test('a space of the Village that is free for a car has nothing in it, and one that is not has something', () => {
+  // Where this fails and nothing else does, the plan is older than what it must keep clear of: see `parts` in scripts/compile-traffic.ts.
+  const { pickup } = bodies
+  const free = new Set(plan.spaces)
+  stalls().forEach((stall, i) => {
+    const [x, z] = parked(stall, 2 * pickup.front)
+    const { room, thing } = still.near(x, z, Math.cos(stall.turn), -Math.sin(stall.turn), pickup.front, pickup.back, pickup.half)
+    assert.equal(free.has(i), room > 0.05, `space ${i} has ${room.toFixed(2)} m of room beside ${thing ? 'a ' + thing.what : 'nothing'}`)
+  })
+})
+
+test('no car or cart turns on the spot: at the most 65 degrees in any two meters of its way', () => {
+  const net = graph(read<AtlasData>('public/atlas.json'), undefined, bridges)
+  const tracks = tracksOf(net, waysOf(net.edges, plan.ways))
+  const edges = plan.edges.map((key) => net.edges.find((e) => keyOf(e) === key))
+  const at = going()
+  let ways = 0
+  for (const line of plan.lines) {
+    if (!['in', 'out', 'car', 'cart'].includes(line.k)) continue
+    const track = tracks.make(line, edges)!
+    ways++
+    // Ten times a second, as it is drawn.
+    const seen: [d: number, turn: number][] = []
+    for (let t = 0; t <= track.duration; t += 0.1) {
+      ride(track, t, at, 3)
+      seen.push([at.d, at.turn])
+      while (at.d - seen[0][0] > 2) seen.shift()
+      const by = Math.abs(at.turn - seen[0][1]) % (Math.PI * 2)
+      const degrees = (Math.min(by, Math.PI * 2 - by) * 180) / Math.PI
+      assert.ok(degrees < 65, `${line.k}: ${degrees.toFixed(0)} degrees at ${at.x.toFixed(0)}, ${at.z.toFixed(0)}`)
+    }
+  }
+  assert.ok(ways > 300, `${ways} ways`)
 })
 
 test('there are at least twice the people on foot and three times the cyclists there were before phase 7', () => {

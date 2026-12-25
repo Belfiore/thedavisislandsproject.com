@@ -1,12 +1,17 @@
 // What stands on the ground of today's island: parked cars, tree trunks, poles, lamps, fences and walls, read from what the
-// site compiles. The plan of the streets (compile-traffic.ts) takes no way that runs into one of them, and the tests of the
-// movers see to it that nobody drives, rides or walks into one.
+// site compiles, and in the Village the trees its street survey gives and the seats at the tables. The plan of the streets
+// (compile-traffic.ts) takes no way that runs into one of them, and the tests of the movers see to it that nobody drives,
+// rides or walks into one.
 import { readFileSync } from 'node:fs'
 import type { Flat, Grounds } from '../src/content/grounds'
 import type { Grove } from '../src/content/scene'
+import type { PeoplePlaces } from '../src/atlas/life/places'
 import { rig, waits } from '../src/atlas/life/rigs'
+import { local } from '../src/atlas/geo'
+import { planted } from '../src/atlas/street/props'
+import { world } from '../src/atlas/street/route'
 
-export type Thing = { what: 'car' | 'trunk' | 'shrub' | 'pole' | 'lamp' | 'barrier' | 'pillar'; ax: number; az: number; bx: number; bz: number; r: number }
+export type Thing = { what: 'car' | 'trunk' | 'shrub' | 'pole' | 'lamp' | 'barrier' | 'pillar' | 'seat'; ax: number; az: number; bx: number; bz: number; r: number }
 const read = <V>(path: string) => JSON.parse(readFileSync(path, 'utf8')) as V
 const side = 8
 export function standing() {
@@ -34,6 +39,12 @@ export function standing() {
   each(grounds.poles, 5, ([x, z]) => post('pole', x / 10, z / 10, 0.15))
   for (const l of grounds.lamps ?? []) each(l.p, 4, ([x, z]) => post('lamp', x / 10, z / 10, 0.1))
   for (const p of grounds.pillars ?? []) each(p.p, 5, ([x, z, , w]) => post('pillar', x / 10, z / 10, w / 20))
+  // The street's own trees are not in the grounds, for the model of the street has them. Whoever sits at a table takes his chair's place.
+  for (const { drawn, station, offset, height } of planted()) {
+    const [x, , z] = world(station, offset)
+    if (drawn) post('trunk', x, z, Math.min(0.45, 0.1 + height / 50))
+  }
+  for (const spot of read<PeoplePlaces>('data/scene/people-places.json').spots) if (spot.place === 'village') post('seat', ...local(spot.at), 0.3)
   const line = (flat: Flat) => Array.from({ length: flat.length / 2 }, (_, i) => [flat[i * 2] / 10, flat[i * 2 + 1] / 10])
   // A seawall is lower than the ground behind it, and the bridges go over it.
   for (const b of grounds.barriers) if (b.k !== 'seawall') line(b.p).forEach((p, i, all) => i && put({ what: 'barrier', ax: all[i - 1][0], az: all[i - 1][1], bx: p[0], bz: p[1], r: Math.min(0.15, (b.w ?? 1) / 20) }))
