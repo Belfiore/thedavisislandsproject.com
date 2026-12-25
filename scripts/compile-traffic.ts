@@ -3,9 +3,9 @@
 //
 //   tsx scripts/compile-traffic.ts     after compile-ways
 //
-// It takes some seconds, so it is left out when nothing it depends on has changed: the file says what it was made from.
+// It takes about a minute, so it is left out when nothing it depends on has changed: the file says what it was made from.
 import { createHash } from 'node:crypto'
-import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import type { Bridges } from '../src/content/bridges'
 import type { AtlasData } from '../src/atlas/geo'
 import { planStreets } from '../src/atlas/life/planner'
@@ -16,7 +16,13 @@ import { standing } from './standing'
 
 const out = 'src/content/traffic.generated.json'
 const text = (file: string) => readFileSync(file, 'utf8')
-const parts = ['public/atlas.json', 'public/bridges.json', 'src/content/ways.generated.json', 'data/scene/south-end-2026.json', 'src/atlas/paths.ts', 'src/atlas/day-rhythm.ts', 'scripts/compile-traffic.ts', 'scripts/standing.ts', ...readdirSync('src/atlas/life').filter((f) => ['afoot', 'bayshore', 'demand', 'figure', 'plan', 'planned', 'planner', 'rigs', 'roads', 'routes', 'tracks', 'village', 'ways'].includes(f.replace('.ts', ''))).map((f) => 'src/atlas/life/' + f)]
+/** The parts of the atlas that say where everyone goes, and what they read. A file more costs a minute now and then, and one that is missing leaves a plan that knows nothing of a car or a tree set since. */
+const atlas = ['clock', 'day-rhythm', 'geo', 'paths', 'shore', 'sky', 'south-end', 'street/ground', 'street/props', 'street/route', ...['afoot', 'bayshore', 'companions', 'demand', 'figure', 'plan', 'planned', 'planner', 'rigs', 'roads', 'routes', 'schedule', 'tracks', 'village', 'ways'].map((f) => 'life/' + f)]
+const parts = [
+  'public/atlas.json', 'public/bridges.json', 'data/scene/people-places.json', 'data/scene/south-end-2026.json',
+  ...['grounds', 'scene', 'shore', 'streetscape', 'trees', 'ways'].map((f) => `src/content/${f}.generated.json`),
+  ...atlas.map((f) => `src/atlas/${f}.ts`), 'scripts/compile-traffic.ts', 'scripts/standing.ts',
+]
 const hash = createHash('sha256')
 for (const p of parts) hash.update(p).update(text(p).replace(/"built":"[^"]*"/, ''))
 const built = hash.digest('hex').slice(0, 16)

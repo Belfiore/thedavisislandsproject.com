@@ -7,12 +7,13 @@ import { standing } from '../scripts/standing'
 import type { AtlasData } from '../src/atlas/geo'
 import { round } from '../src/atlas/life/demand'
 import { gathering, type PeoplePlaces } from '../src/atlas/life/places'
-import { graph, type Plan } from '../src/atlas/life/planned'
+import { bodies, graph, type Plan } from '../src/atlas/life/planned'
 import { standingId } from '../src/atlas/life/rigs'
 import { flat } from '../src/atlas/life/roads'
 import { census, type Seen } from '../src/atlas/life/schedule'
 import { tracksOf } from '../src/atlas/life/tracks'
 import { streetLife } from '../src/atlas/life/traffic'
+import { parked, stalls } from '../src/atlas/life/village'
 import { keyOf, waysOf } from '../src/atlas/life/ways'
 import { going, ride } from '../src/atlas/paths'
 import { length as villageLength, street } from '../src/atlas/street/route'
@@ -119,6 +120,17 @@ test('nobody walks or rides through those who sit, stand and play in their place
   }
   assert.ok(looks > 100 * (round / 3), `${looks} looked at`)
   assert.deepEqual(met.slice(0, 8), [])
+})
+
+test('a space of the Village that is free for a car has nothing in it, and one that is not has something', () => {
+  // Where this fails and nothing else does, the plan is older than what it must keep clear of: see `parts` in scripts/compile-traffic.ts.
+  const { pickup } = bodies
+  const free = new Set(plan.spaces)
+  stalls().forEach((stall, i) => {
+    const [x, z] = parked(stall, 2 * pickup.front)
+    const { room, thing } = still.near(x, z, Math.cos(stall.turn), -Math.sin(stall.turn), pickup.front, pickup.back, pickup.half)
+    assert.equal(free.has(i), room > 0.05, `space ${i} has ${room.toFixed(2)} m of room beside ${thing ? 'a ' + thing.what : 'nothing'}`)
+  })
 })
 
 test('no car or cart turns on the spot: at the most 65 degrees in any two meters of its way', () => {
