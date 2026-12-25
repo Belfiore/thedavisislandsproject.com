@@ -2,7 +2,7 @@
 
 On December 25, 2026 the owner asked for a review of all the work of these phases, and for the bugs in it to be fixed. Eight reviewers each took one part of the code and the records and showed for each bug how it goes wrong. Five others, who had not written it, then tried to disprove each report, by running it wherever it could be run.
 
-58 bugs were reported. 5 were the same as another, seen from another side. 1 was no bug. That leaves **52 bugs**: 4 serious, 16 moderate and 32 minor. 22 of them are older than phase 5 and are in `main` today, all of the serious ones among them. The others came in with phase 5 (4), phase 6 (9), phase 7 (9) and phase 8 (8). All repairs are in phase 8.
+58 bugs were reported. 5 were the same as another, seen from another side. 1 was no bug. That leaves **52 bugs**: 4 serious, 16 moderate and 32 minor. 22 of them are older than phase 5, all of the serious ones among them. The others came in with phase 5 (4), phase 6 (9), phase 7 (9) and phase 8 (8). Phases 5 and 6 were merged into `main` on December 25, so 35 of the bugs were there when this was written. All repairs are in phase 8.
 
 | Weight | What went wrong | Since | What was done | What holds it |
 |---|---|---|---|---|
