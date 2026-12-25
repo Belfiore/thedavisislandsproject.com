@@ -1960,7 +1960,7 @@ Two sources disagree there. Some fences of the dog runs stand in the aerial of 2
 
 ## The bay has the colors of two winters (2026-12-25)
 
-The shallows had been read from one flight, and one winter day's sun glare and mud were drawn as sandbanks. Today's bay is now read from the County's photographs of two winters: a bank is drawn where both show it. Open water is blue-green, the dredged channels nearly black, the banks amber. The pale rim along the walls is gone, because no photograph shows one; a thin, broken line of foam is left where the water laps. Earlier years keep their water to the pixel.
+The shallows had been read from one flight, and one winter day's sun glare and mud were drawn as sandbanks. Today's bay is now read from the County's photographs of two winters: a bank is drawn where both show it. Open water is gray blue, the basins and canals between the houses are olive, the dredged channels nearly black, the banks amber. How green the water is comes cell by cell from the same photographs (`green` in `data/scene/water-2026.json`): one look at one flight had made the whole bay slate blue, and one repair had made all of it olive. The pale rim along the walls is gone, because no photograph shows one; a thin, broken line of foam is left where the water laps. Earlier years keep their water to the pixel.
 
 ## Lamplight falls on the color of the ground (2026-12-25)
 
@@ -1981,3 +1981,31 @@ Across the channel lay one beige plate with a few gray blocks, and it was the em
 - **It is a setting.** Colors are muted, walls have an ordinary pattern of windows, and nothing there can be clicked. The island stays the brightest thing in the picture.
 - **It costs the visitor little.** The file is 195 KB, comes after the island, and is made in short pieces while the page is idle. Over the whole island the ground there is one small picture painted in the browser. In the middle distances a view with the city in it takes longer than one with bare land did, and no longer than a residential street close to.
 - **OpenStreetMap's heights were checked before they were used.** On the island its imported heights stand 6.3 m above the lidar (median of 1,887 buildings), so the same amount is taken off across the water, where no lidar was read.
+
+## Pools and the terraces round them are traced by eye (2026-12-25)
+
+A script had read the pools off the photograph. Where a plain rectangle did not fit well enough, because of a step, a tub or the shade of a tree, it smoothed the outline, and most back yards ended up with a soft blob in a ragged patch of pavement. The second audit named this more often than anything else. All of them were traced again by eye, the edge of the water, the tub and the outer edge of the terrace, on the photograph beside the lidar. Water sends no lidar pulse back, so a pool is a clean hole in it, under a tree or a cage too.
+
+- The same holes were searched for over the whole island, and those with no pool drawn on them were looked at one by one. Pools dug since the photograph are drawn from the hole alone. Their color is an ordinary one, and so is a terrace nobody has seen. The records say so.
+- A terrace runs on under its pool. The holes the script had cut for the water no longer fitted the water, and a crescent of lawn showed beside it.
+- Where a drawn terrace takes the place of what the script had read, it names those pieces (`instead`), so nothing lies there twice.
+
+## Walls follow the roof where the City's outline is far off (2026-12-25)
+
+An outline was moved under its roof by a meter at most, because a longer move could follow a neighbor's roof. On 34 houses the City's outline stands two to five meters off, and their walls, steps and shade stood beside the roof. An outline may now move twice as far where the lidar's roof fits the new place well and clearly better than the old one. Each of the 24 that could be judged on the photograph is right.
+
+## Steps give way to a pool (2026-12-25)
+
+Back doors get ordinary steps, and the air conditioner an ordinary place at the wall. On 198 houses these stood in the water or on the edge of a pool. The steps now end before it, or the door keeps a sill, and the machine stands somewhere else.
+
+## Stone read in the shade gets the color it has in the sun (2026-12-25)
+
+The color of a terrace is the middle tone of what the photograph shows inside its outline. Where a house, a crown or the water beside it covers most of that, the tone was the shadow's. It is now read again from the part that lies in the sun. Where no part does, the stone has the tone that most have, marked `estimated`.
+
+## A raised terrace, a planter, a chimney or a hedge is not a roof (2026-12-25)
+
+The roof planes come from the lidar by height, and what stands beside a house at that height had become a piece of roof in the air. Six such places were taken out by hand (`data/scene/places/audit-yards.json`, `audit-buildings.json`), each with its reason. No rule finds the rest: a low roof and a high terrace look the same to the lidar.
+
+## The hospital's seawall stands on today's shore (2026-12-25)
+
+It had been drawn on the outline that all years of the map share, two to four meters outside the wall the lidar of 2025 shows, with a strip of water behind it. It follows today's shore, and its test now compares it with the shore the map draws instead of a list of points of its own. Earlier years have no such wall and are as before.
