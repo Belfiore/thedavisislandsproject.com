@@ -136,7 +136,7 @@ test('the pool has a pale rim with a dark line round it, square where the rounde
   assert.equal(over(-23, 12), undefined)
   assert.equal(over(-31.1, 12.4), paints.edge)
   // The palm over that walk leans in from the planting beside it.
-  assert.ok(here.grounds.misread.some((row) => row.id === 'tre-1094--10808'))
+  assert.equal(islandTrees.trees.filter((t) => Math.hypot(t[0] - 1094, t[1] + 10808) < 15 && t[2] > 40).length, 1, 'the palm stands once')
   const palm = here.grounds.grown.find((row) => row.id === 'tre-1093--10808') as unknown as { trunk: XY }
   assert.ok(back(...(local(palm.trunk) as XY))[1] < 15.2)
 })

@@ -515,6 +515,27 @@ test('a tree added by hand is one the lidar shows and the list of trees has not'
   }
 })
 
+test('what a hand put right about a tree names one that is there, once, and is so on the map', () => {
+  type Tree = Row & { at: [number, number]; trunk?: [number, number]; kind: string; height: number; why: string }
+  const hand = laidOver('grounds') as { misread: Tree[]; plants: Tree[]; grown: Tree[] }
+  const read = new Map((file('trees').trees as Tree[]).map((t) => [t.id, t]))
+  const own = new Map(hand.grown.map((t) => [t.id, t]))
+  for (const row of hand.misread) if (row.id!.startsWith('tre-')) assert.ok(read.has(row.id), `${row.id} (${row.why}) is no tree: it was read again under another name, or is gone`)
+  assert.equal(new Set(hand.plants.map((row) => row.id)).size, hand.plants.length, 'a tree is put right twice')
+  const drawn = [islandTrees, canopy!].flatMap(({ kinds, trees }) => trees.map((t) => [t[0], t[1], kinds[t[5]]] as const))
+  const near = (x: number, z: number) => drawn.filter((t) => Math.hypot(t[0] - x, t[1] - z) < 1.5)
+  for (const row of hand.plants) {
+    const tree = read.get(row.id) ?? own.get(row.id)
+    assert.ok(tree, `${row.id} (${row.why}) is no tree`)
+    if (row.kind) assert.ok(near(...(flat([tree.at]) as [number, number])).some((t) => t[2] === row.kind), `${row.id} is no ${row.kind} on the map`)
+  }
+  // The palm at the head of the Mirasol's row, the two at the shore of the hospital that were read as one, and no shrub in the steel of the new tower.
+  const kindsAt = (x: number, z: number) => near(x * 10, z * 10).map((t) => t[2])
+  assert.deepEqual(kindsAt(67.5, -1068.2), ['coconut'])
+  assert.deepEqual([kindsAt(84.8, -1704.2), kindsAt(86.1, -1701.7), kindsAt(85.5, -1702.9)], [['sabal'], ['sabal'], []])
+  assert.deepEqual(kindsAt(-122.9, -1936.4), [])
+})
+
 test('a drive runs in under the wall it ends at, and no pole or lamp stands in the street', () => {
   const houses = ['scene', 'island'].flatMap((name) => (JSON.parse(readFileSync(`src/content/${name}.generated.json`, 'utf8')).buildings as { ring: [number, number][] }[]).map((b) => flat(b.ring)))
   let under = 0
@@ -656,8 +677,7 @@ test('an arrow on a lane is one whole shape the size of a real one, and lies on 
 test('what was read a second time or misread is left out: the row names it, says why, and exists', () => {
   const hand = file('grounds-by-hand') as { misread: (Row & { why: string })[]; plants: (Row & { why: string; kind: string })[] }
   const [ground, fences, trees] = [file('grounds'), file('barriers'), file('trees')]
-  // Some that a hand had left out the list of trees now leaves out itself, by a rule, and says so in `left`.
-  const known = new Set([...ground.docks, ...ground.paving, ...fences.barriers, ...trees.trees, ...(trees.left ?? [])].map((row: Row) => row.id))
+  const known = new Set([...ground.docks, ...ground.paving, ...fences.barriers, ...trees.trees].map((row: Row) => row.id))
   for (const row of [...hand.misread, ...hand.plants]) {
     assert.ok(known.has(row.id), `${row.id} is in no file`)
     assert.ok(row.why && row.source && row.date && levels.has(row.confidence!), `${row.id}: no reason, source or date`)

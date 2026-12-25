@@ -6,7 +6,6 @@
  "sources": {"county-aerial-2023": {"title": "Hillsborough County aerial photograph of 2023, about 7.5 cm a pixel (research src-3207)", "url": "https://maps.hillsboroughcounty.org/arcgis/rest/services/Aerials/HC_Aerials_2023_WGS/ImageServer", "fetched": "2026-12-23", "date": "2022-11 to 2023-01", "rights": "For looking and measuring only. No picture of it is kept or shown.", "method": "Looked at by eye at 12 to 35 pixels a meter. Colors are medians of what lay in the sun."}, "usgs-lidar-2025": {"title": "USGS 3DEP lidar, FL_HillsboroughPinellas_B24 (2025)", "url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/FL_HillsboroughPinellas_B24/FL_HillsboroughPinellas_1_B24/LAZ/", "fetched": "2026-12-23", "date": "2025-01", "rights": "U.S. Government work, public domain.", "research": "src-3205", "method": "Heights of walls, hedges, shrubs and palms read off the returns."}},
  "grounds": {
   "misread": [
-   {"id": "tre-1094--10808", "why": "a palm whose foot was taken for the middle of its crown, on the walk: grown again with its foot beside the walk", "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"},
    {"id": "pav-805--10726", "why": "the pool deck read in the shade of the palms and of the tower, a third of it missing: traced again by eye", "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"},
    {"id": "poo-800--10741", "why": "the pool with its middle lost in glare and the shade of a palm: a free form, where the photograph shows a long rectangle with a rounded bay at each end", "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"},
    {"id": "pav-914--10413", "why": "a gap of light between two palms", "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"},
@@ -35,7 +34,7 @@
    {"id": "tre-1168--10603", "why": "the clipped hedge at the corner of the front lawn", "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"},
    {"id": "tre-1167--10372", "why": "the clipped hedge before the south wing", "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"},
    {"id": "tre-1162--10393", "why": "the clipped hedge before the south wing", "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"},
-   {"id": "tre-749--10617", "why": "a chair or a parasol on the paved terrace, and the edge of the quay: no plant stands there", "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"},
+   {"id": "tre-751--10632", "why": "a chair or a parasol on the paved terrace, or the tips of the palm that hangs over it: no plant stands there", "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"},
    {"id": "tre-1132--10325", "why": "the clipped hedge beside the south wing", "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"},
    {"id": "tre-726--10656", "why": "the low fronds and the foot of the palm there: the lidar finds nothing between one and four metres", "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"},
    {"id": "tre-826--10520", "why": "the low fronds and the foot of the palm there: the lidar finds nothing between one and four metres", "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"},
@@ -52,10 +51,9 @@
   ],
   "plants": [
    {"id": "tre-869--10365", "kind": "queen", "why": "a slender palm among the tall ones: by the lidar a crown at seven metres on a bare stem", "source": "usgs-lidar-2025", "date": "2025-01", "confidence": "interpreted"},
-   {"id": "tre-1048--10109", "kind": "broadleaf", "why": "a rounded shrub in the hedge between the two rows of bays, not a palm", "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"},
    {"id": "tre-1092--10113", "kind": "broadleaf", "why": "a rounded shrub in the hedge between the two rows of bays, not a palm", "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"},
    {"id": "tre-656--10786", "kind": "coconut", "why": "a coconut palm on the aerial, by the reach and the droop of its fronds and its leaning trunk, one of the row along the basin", "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"},
-   {"id": "tre-664--10689", "kind": "coconut", "why": "a coconut palm on the aerial, by the reach and the droop of its fronds and its leaning trunk, one of the row along the basin", "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"},
+   {"id": "tre-675--10682", "kind": "coconut", "why": "a coconut palm on the aerial, by the reach and the droop of its fronds and its leaning trunk, one of the row along the basin", "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"},
    {"id": "tre-732--10644", "kind": "coconut", "why": "a coconut palm on the aerial, by the reach and the droop of its fronds and its leaning trunk, one of the row along the basin", "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"},
    {"id": "tre-830--10521", "kind": "coconut", "why": "a coconut palm on the aerial, by the reach and the droop of its fronds and its leaning trunk, one of the row along the basin", "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"},
    {"id": "tre-897--10511", "kind": "coconut", "why": "a coconut palm on the aerial, by the reach and the droop of its fronds and its leaning trunk, one of the row along the basin", "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"},

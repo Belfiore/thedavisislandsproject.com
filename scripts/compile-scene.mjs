@@ -694,12 +694,25 @@ if (grown) {
   // Near enough the same green is the same green: the file holds a few dozen.
   const green = (tone) => '#' + [1, 3, 5].map((i) => Math.min(255, Math.round(parseInt(tone.slice(i, i + 2), 16) / 12) * 12).toString(16).padStart(2, '0')).join('')
   // Read as plants by the lidar, and seen on the aerial to be the small roofs of outbuildings-2026.json they stand in.
-  const roofed = new Set(['tre-1798--10950', 'tre--705--5096', 'tre-1836--3698', 'tre-3526--946', 'tre-3617--84', 'tre--2122-762', 'tre-1623-1982', 'tre-7200-2694'])
+  const roofed = ['tre-1798--10950', 'tre-3526--946']
   // The kinds and the colors of a few trees, corrected by eye, and what stands in the lidar and was not told apart there.
   const hand = drawnByHand('grounds', folder)
+  // A plant that is read again may get another name. What was put right by hand for the old one would be lost without a word, and the mistake back on
+  // the map: scripts/scene/trees.py says which plant stands there now.
+  const found = new Set(grown.trees.map((t) => t.id))
+  const known = (id, others) => assert.ok(found.has(id) || others?.has(id), `${id} was put right by hand and is no plant of trees-2026.json: point it at the one that stands there now, or drop it`)
+  for (const id of roofed) known(id)
   // Those a photograph shows to be something else, each with its reason. The file has rows of other kinds too.
-  const misread = new Set((hand?.misread ?? []).map((row) => row.id))
-  const seen = new Map((hand?.plants ?? []).map((row) => (assert.ok(row.why && row.source && levels.includes(row.confidence), `${row.id}: no provenance`), [row.id, { ...(row.kind ? { kind: row.kind } : {}), ...(row.tone ? { tone: row.tone } : {}) }])))
+  const misread = new Set([...roofed, ...(hand?.misread ?? []).map((row) => row.id)])
+  for (const id of misread) if (id.startsWith('tre-')) known(id)
+  const own = new Set((hand?.grown ?? []).map((row) => row.id))
+  const seen = new Map()
+  for (const row of hand?.plants ?? []) {
+    assert.ok(row.why && row.source && levels.includes(row.confidence), `${row.id}: no provenance`)
+    known(row.id, own)
+    assert.ok(!seen.has(row.id), `${row.id} is put right twice, and only one of the two can count`)
+    seen.set(row.id, { ...(row.kind ? { kind: row.kind } : {}), ...(row.tone ? { tone: row.tone } : {}) })
+  }
   // No trunk stands on a bridge. Where the lidar's lowest returns of a crown that hangs over one are taken for its foot, the
   // tree is stood beside the bridge and leans in over it.
   const spans = (read('bridges-2026.json')?.bridges ?? []).flatMap((b) => b.stations.slice(1).map((q, i) => [b.stations[i].left, q.left, q.right, b.stations[i].right].map(metres)))
@@ -726,9 +739,9 @@ if (grown) {
       return row.kind === 'shrub' ? t.kind === 'shrub' && off < 1 : palms.has(row.kind) ? palms.has(t.kind) && off < 1.8 && Math.abs(t.height - row.height) < 3 : t.kind !== 'shrub' && !palms.has(t.kind) && off < 2
     })
   }
-  for (const found of [...grown.trees.filter((t) => !again(t)), ...(hand?.grown ?? [])]) {
-    const t = { ...found, ...seen.get(found.id) }
-    if (roofed.has(t.id) || misread.has(t.id)) continue
+  for (const row of [...grown.trees.filter((t) => !again(t)), ...(hand?.grown ?? [])]) {
+    const t = { ...row, ...seen.get(row.id) }
+    if (misread.has(t.id)) continue
     assert.ok(t.source && levels.includes(t.confidence), `${t.id}: no provenance`)
     const at = metres(lonLat(t.at, t.id))
     if (!land.some((ring) => inside(at, ring) || beside(at, ring, 6))) continue
