@@ -37,7 +37,7 @@ import { helipads } from './street/surround'
 import { governor, levels, paceFor, startLevel } from './quality'
 import { covers, extentFor, margin, type Cast } from './shadow-frame'
 import { bared, disposeSurfaces, grained, shared as surfaces, nowadays } from './surface'
-import { beside, breeze, flora, grove, leavesNight, leavesReady } from './flora'
+import { beside, breeze, clearOf, flora, grove, leavesNight, leavesReady } from './flora'
 import { shoulderGLSL } from './tone'
 import { figureMesh, islandMesh, poolMesh, selectedMesh, signLight, streetMesh, surroundMesh } from './street/mesh'
 import { streetCamera } from './street/camera'
@@ -1604,7 +1604,7 @@ export function start(
     town.add(greenery.group)
     if (grown) {
       // Of the thousands of surveyed trees, those little over a pixel across are not drawn over the whole island.
-      trees = flora(rooted(grove(grown)), 0.5, 0.0032)
+      trees = flora(rooted(grounds ? clearOf(grove(grown), grounds.pools.map((p) => p.r), [...(grounds.cars ?? []), ...kerbside]) : grove(grown)), 0.5, 0.0032)
       trees.group.name = 'Trees'
       town.add(trees.group)
     }
@@ -1628,6 +1628,12 @@ export function start(
     if (found) {
       beyond = portScene(found)
       if (found.water) water.bed(found.water)
+      // The docks of the far shores were read from a map that has the finger piers of the island's own marina too, as slabs twice as wide as they are:
+      // they lay across the boats and over the piers that marina.ts draws there from the lidar.
+      if (city && water.present) {
+        const own = water.present
+        city = { ...city, docks: city.docks.filter(([, , x, z]) => own.toLand(x, z) >= 125) }
+      }
       far = farShore(beyond, across?.landing, city)
       town.add(far.group)
       if (far.city) founding = idle(buildFar)

@@ -596,10 +596,10 @@ test('docks and boats: every boat floats clear of the shore and of its neighbour
     if (read(b)) continue
     const home = berths.some((l) => l.at[0] === b.x && l.at[1] === b.z)
     // Those in the City's slips have the length the lidar gave them, the longest a motor yacht of 17.4 m.
-    // One on its trailer in a yard has the length of its hull on the photograph, from 4 m up to 6.6.
+    // One on its trailer in a yard has the length of its hull on the photograph, from 4 m up to 6.6, and a keelboat by the road at the south end up to 7.4.
     const yard = ashore.some((l) => l.at[0] === b.x && l.at[1] === b.z)
     const city = cityBoats.some(([, x, z]) => x === b.x && z === b.z)
-    const most = berthed.some(([, x, z]) => x === b.x && z === b.z) ? 12 : home ? 14.5 : yard ? 6.6 : city ? Math.max(high, 17.4) : high
+    const most = berthed.some(([, x, z]) => x === b.x && z === b.z) ? 12 : home ? 14.5 : yard ? (b.kind === 'racer' ? 7.4 : 6.6) : city ? Math.max(high, 17.4) : high
     assert.ok(b.length >= (home || yard ? 4 : Math.min(low, 5.5)) && b.length <= most && b.tone >= 0 && b.tone <= 1, `${b.kind} ${b.length}`)
   }
   // No two boats lie in one berth. Prams on their dollies stand closer than boats afloat do.
@@ -656,7 +656,8 @@ test('docks and boats: every boat floats clear of the shore and of its neighbour
   // The yacht club: sail everywhere. Keelboats in the slips of its three long docks, racing boats with their masts up on trailers
   // round the yard and along the road, prams on the grass, and three hoists on the quay.
   const yacht = boats.filter((b) => b.x > 590 && b.x < 990 && b.z > 1395 && b.z < 1625)
-  assert.ok(yacht.length >= 200 && yacht.length <= 240, `${yacht.length} boats at the club`)
+  // 240 at the most until the second audit, which found keelboats on the trailers by the road that were read as empty.
+  assert.ok(yacht.length >= 200 && yacht.length <= 260, `${yacht.length} boats at the club`)
   assert.ok(share(yacht, ['sloop', 'racer', 'dinghy', 'catamaran']) > 0.8, 'the club is not sail-first')
   assert.ok(yacht.filter((b) => b.kind === 'racer' && b.ashore === 'trailer').length >= 30, 'no dry-sail yard')
   assert.ok(yacht.filter((b) => b.kind === 'sloop' && !b.ashore).length >= 90, 'empty slips')
@@ -677,8 +678,8 @@ test('docks and boats: every boat floats clear of the shore and of its neighbour
   assert.ok(moored.every((b) => !b.ashore && b.x > moorings.west && b.x < moorings.east && b.z > moorings.north && b.z < moorings.south))
   assert.equal(buoys.length, moored.length)
   assert.equal(boats.filter((b) => b.ashore === 'trailer' && b.x > trailerPark.west && b.x < trailerPark.east && b.z > trailerPark.north && b.z < trailerPark.south).length, trailers.filter((t) => t.carries === 'boat').length)
-  // Four kayaks lay among the boats that were read, and none on the beach.
-  assert.equal(boats.filter((b) => b.kind === 'kayak').length, 4)
+  // Three kayaks lay among the boats that were read, and none on the beach. A fourth lay by the road until the lidar of January 2025 showed bare grass there.
+  assert.equal(boats.filter((b) => b.kind === 'kayak').length, 3)
   // Sailboats carry masts: the tallest things afloat are the keelboats.
   const high = (kind: keyof typeof craft) => {
     const f = craft[kind].form()
@@ -708,8 +709,9 @@ test('docks and boats: every boat floats clear of the shore and of its neighbour
   })
   assert.equal(calls, 4)
   assert.equal(docks.cost.draws, 4)
-  // The boats that were seen, behind the houses and at the club, are 436 where 262 were once made up (tests/boats.test.ts).
-  assert.ok(docks.cost.fleet < 116000, `${docks.cost.fleet} triangles of boats`)
+  // The boats that were seen, behind the houses and at the club, are 456 where 262 were once made up (tests/boats.test.ts). The second
+  // audit found 26 keelboats on trailers that were read as empty, and drew the lines the boats in the berths lie to: 116,000 was the bound before.
+  assert.ok(docks.cost.fleet < 121000, `${docks.cost.fleet} triangles of boats`)
   docks.dispose()
   assert.equal(gone, calls)
 })

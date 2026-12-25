@@ -20,7 +20,7 @@
 import * as T from 'three'
 import record from '../../data/scene/south-end-2026.json'
 import { trailers } from './trailers'
-import { ashore, bare, berths, docks, slung, type Berth, type Dock } from './docks'
+import { ashore, bare, berths, docks, gone, slung, type Berth, type Dock } from './docks'
 import { chance } from './flora'
 import { local, type AtlasData } from './geo'
 import { slopeAt } from './shore'
@@ -208,7 +208,7 @@ export const moorings = { west: 560, east: 1045, north: 1180, south: 1470 }
 const spot = (x: number, z: number) => local([x, z]) as XY
 type BoatRow = [kind: Craft, x: number, z: number, bearing: number, length: number, canvas: string, form?: string]
 /** The colors of the canvas over the boats, as near as a photograph from above gives them. */
-export const canvases: Record<string, string> = { white: '#e6e4da', blue: '#4579ab', gray: '#8b9194', green: '#568575', red: '#a5453c', black: '#2a2e32', tan: '#c3b08c', navy: '#2b3b57' }
+export const canvases: Record<string, string> = { white: '#eaebea', blue: '#4579ab', gray: '#8b9194', green: '#568575', red: '#a5453c', black: '#2a2e32', tan: '#c3b08c', navy: '#2b3b57' }
 const lying = (rows: unknown) =>
   (rows as BoatRow[]).map(([kind, x, z, bearing, length, canvas, form]): Omit<Boat, 'tone'> => {
     const [at, by] = spot(x, z)
@@ -230,7 +230,8 @@ export const club = {
   hoists: record.club.hoists.rows.map(({ foot, arm, on }) => ({ foot: spot(foot[0], foot[1]), arm: spot(arm[0], arm[1]), on })),
   berths: lying(record.club.berths.rows),
   moorings: lying(record.club.moorings.rows),
-  yard: lying(record.club.yard.rows),
+  // Along the road the lidar of 2025 has the row otherwise than the photograph: those boats come with the boats ashore of docks.ts.
+  yard: lying(record.club.yard.rows).filter((b) => !gone([b.x, b.z])),
   hulls: lying(record.club.hulls.rows),
 }
 /** The water its docks stand in: what the lidar saw there is drawn from this record and not a second time (docks.ts). */
@@ -556,9 +557,9 @@ export function harbour(
     fence(closed)
   }
   piles.push(...(measured.bare ?? []))
-  // Boats kept beside a house, each on her trailer where the photograph has her.
-  measured.ashore?.forEach(({ at: [x, z], turn, long, cover }, i) =>
-    boat(long < 5.6 ? 'skiff' : 'runabout', x, z, turn, 8600 + i, Infinity, { length: long, ashore: 'trailer', ...(cover ? { form: 'covered' as const, canvas: canvases.gray } : {}) }),
+  // Boats on their trailers beside a house, where the photograph has them, and in the row along the road at the south end, where the lidar has them.
+  measured.ashore?.forEach(({ at: [x, z], turn, long, cover, racer }, i) =>
+    boat(racer ? 'racer' : long < 5.6 ? 'skiff' : 'runabout', x, z, turn, 8600 + i, Infinity, { length: long, ashore: 'trailer', ...(cover ? { form: 'covered' as const, canvas: canvases[cover] } : {}) }),
   )
   measured.berths.forEach(({ at: [x, z], turn, long, raised }, i) => {
     if (!within(clubBasin, x, z)) boat(long < 5.2 ? 'skiff' : long < 11.5 || raised ? 'runabout' : 'cruiser', x, z, turn, 10200 + i, Infinity, { length: long, ...(raised ? { ashore: 'lift' as const } : {}) })
@@ -998,6 +999,14 @@ function loft(f: Faces, h: Hull) {
  * kind's deck plans she has (`plansOf`): no two yards lay a deck out alike, and one drawn forty times over is no fleet.
  */
 export type Drawn = { fine?: boolean; afloat?: boolean; moored?: boolean; plan?: number }
+/** The paint each kind's deck is modeled in, one or more, by which its corners are found again; and her beam as a share of her length. */
+const decksOf: Partial<Record<Craft, string[]>> = {
+  sloop: ['#f1f0ec', '#e2e1da', '#efeee9'],
+  cruiser: ['#f0efeb'],
+  runabout: ['#eeefec', '#f1f0eb', '#efece5', '#e9ebea'],
+  racer: ['#dfe1dc'],
+}
+const beams: Partial<Record<Craft, number>> = { sloop: 0.31, cruiser: 0.33, runabout: 0.32, racer: 0.33 }
 /** How many deck plans a kind has, where it has more than one. */
 export const plansOf: Partial<Record<Craft, number>> = { sloop: 3, cruiser: 3, runabout: 4, skiff: 2 }
 /** A cruising sailboat lying to her lines: sails furled, the mainsail under its cover on the boom. */
@@ -1731,26 +1740,52 @@ export function marina(data: AtlasData, shore: ShoreField) {
   piles.raycast = () => {}
   piles.name = 'piles'
   group.add(piles)
+  // What a line can be made fast to, by squares of ten meters: the head of a pile, or the edge of a deck.
+  const fast = new Map<string, { a: XY; b?: XY; y: number }[]>()
+  const square = (x: number, z: number) => Math.floor(x / 10) + ':' + Math.floor(z / 10)
+  const file = (one: { a: XY; b?: XY; y: number }, ...at: XY[]) => new Set(at.map((p) => square(...p))).forEach((key) => fast.set(key, [...(fast.get(key) ?? []), one]))
+  for (const p of plan.piles) if (p.top > waterLevel + 0.6) file({ a: [p.x, p.z], y: p.top - 0.25 }, [p.x, p.z])
+  for (const deck of plan.decks)
+    for (let i = 1; i < deck.ring.length; i++) {
+      const [a, b] = [deck.ring[i - 1], deck.ring[i]]
+      const parts = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 8) || 1
+      file({ a, b, y: deck.top + 0.06 }, ...Array.from({ length: parts + 1 }, (_, k): XY => [a[0] + ((b[0] - a[0]) * k) / parts, a[1] + ((b[1] - a[1]) * k) / parts]))
+    }
+  const holds = ([x, z]: XY) => {
+    const near = new Set([-1, 0, 1].flatMap((i) => [-1, 0, 1].flatMap((j) => fast.get(square(x + i * 6, z + j * 6)) ?? [])))
+    return [...near].map(({ a, b, y }) => {
+      const [dx, dz] = b ? [b[0] - a[0], b[1] - a[1]] : [0, 0]
+      const t = b ? Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz || 1))) : 0
+      const [px, pz] = [a[0] + dx * t, a[1] + dz * t]
+      return { x: px, z: pz, y, far: Math.hypot(px - x, pz - z) }
+    })
+  }
   // The fleet: each kind is modelled once close to and once from far off, and every boat is a copy laid into one mesh.
   // `cloth` marks the corners that are canvas, with how dark each is beside the canvas as it is modeled.
-  type Solid = { positions: Float32Array; colours: Float32Array; normals: Float32Array; lamps: Lamp[]; count: number; cloth?: Float32Array }
-  const solid = (f: Faces, canvas: string[] = []): Solid => {
+  // `boards` marks the corners of her deck in the same way.
+  type Solid = { positions: Float32Array; colours: Float32Array; normals: Float32Array; lamps: Lamp[]; count: number; cloth?: Float32Array; boards?: Float32Array }
+  const solid = (f: Faces, canvas: string[] = [], laid: string[] = []): Solid => {
     const colours = new Float32Array(f.colours)
-    const marks = canvas.map(paint)
-    const cloth = marks.length ? new Float32Array(colours.length / 3) : undefined
-    if (cloth)
-      for (let i = 0; i < cloth.length; i++)
-        for (const mark of marks) {
+    const marked = (tones: string[]) => {
+      if (!tones.length) return
+      const found = new Float32Array(colours.length / 3)
+      for (const mark of tones.map(paint))
+        for (let i = 0; i < found.length; i++) {
           const share = f.colours[i * 3] / mark.r
-          if (share < 1.001 && share > 0.7 && Math.abs(f.colours[i * 3 + 1] - mark.g * share) < 1e-6 && Math.abs(f.colours[i * 3 + 2] - mark.b * share) < 1e-6) cloth[i] = share
+          if (share < 1.001 && share > 0.7 && Math.abs(f.colours[i * 3 + 1] - mark.g * share) < 1e-6 && Math.abs(f.colours[i * 3 + 2] - mark.b * share) < 1e-6) found[i] = share
         }
-    return { positions: new Float32Array(f.positions), colours, normals: new Float32Array(f.normals!), lamps: f.lamps, count: f.positions.length / 3, cloth }
+      return found
+    }
+    return { positions: new Float32Array(f.positions), colours, normals: new Float32Array(f.normals!), lamps: f.lamps, count: f.positions.length / 3, cloth: marked(canvas), boards: marked(laid) }
   }
   const models = new Map<string, Solid>()
   /** Her deck plan, and the color of her canvas where none was read: each goes by where she lies, so that both are the drawing's. */
   const own = (b: Boat, k: number) => chance(Math.round(b.x * 10), Math.round(b.z * 10), k)
   const planOf = (b: Boat) => (b.form ? 0 : b.plan ?? Math.floor(own(b, 61) * (plansOf[b.kind] ?? 1)))
+  /** The paint of her deck: most are white, some a pale gray or sand, and one in seven the blue gray of an old nonskid. */
+  const deckFor = (b: Boat) => (b.form || !decksOf[b.kind] ? undefined : [undefined, '#f7f8f8', '#dcdfe0', undefined, '#ebe6da', '#cdd5da', '#f4f5f6'][Math.floor(own(b, 64) * 7)])
   const canvasFor = (b: Boat) => {
+    if (b.kind === 'racer' && b.ashore && !b.canvas && !b.form) return canvases[(['white', 'navy', 'white', 'gray', 'blue', 'white', 'tan', 'black'] as const)[Math.floor(own(b, 62) * 8)]]
     if (b.canvas || b.form || !['sloop', 'cruiser', 'runabout'].includes(b.kind)) return b.canvas
     const some = b.kind === 'sloop' ? ['navy', 'gray', 'blue', 'tan', 'white', 'black', 'gray'] : b.kind === 'cruiser' ? ['black', 'white', 'navy', 'tan', 'gray', 'white'] : ['white', 'white', 'black', 'gray', 'navy', 'white', 'blue']
     return canvases[some[Math.floor(own(b, 62) * some.length)]]
@@ -1762,13 +1797,37 @@ export function marina(data: AtlasData, shore: ShoreField) {
     let made = models.get(key)
     if (!made) {
       const drawn = { fine, afloat: !b.ashore, moored: !!b.moored, plan }
-      models.set(key, (made = solid(furled && !b.form ? dinghyOf(false, drawn) : shaped(b).form(drawn), canvasOf[b.form ?? b.kind])))
+      models.set(key, (made = solid(furled && !b.form ? dinghyOf(false, drawn) : shaped(b).form(drawn), canvasOf[b.form ?? b.kind], b.form ? [] : decksOf[b.kind])))
     }
     return made
   }
   const rig = solid(trailer())
+  // The lines a boat in a berth lies to: from each bow and each quarter to the nearest pile, or to the edge of the dock.
+  const lines = plan.boats.map((b) => (b.ashore || b.moored || b.sailing || !decksOf[b.kind] ? [] : tied(b, shaped(b).long)))
+  function tied(b: Boat, long: number) {
+    const k = b.length / long
+    const [c, s] = [Math.cos(b.turn), -Math.sin(b.turn)]
+    const wide = (beams[b.kind] ?? 0.3) * b.length
+    const f: number[] = []
+    for (const [along, side] of [[0.42, 0.22], [0.42, -0.22], [-0.45, 0.4], [-0.45, -0.4]]) {
+      const from: XY = [b.x + c * along * b.length - s * side * wide, b.z + s * along * b.length + c * side * wide]
+      const out = (x: number, z: number) => ((x - b.x) * -s + (z - b.z) * c) * Math.sign(side)
+      let best: { x: number; z: number; y: number; far: number } | undefined
+      for (const { x, z, y, far } of holds(from)) {
+        // A line leads outward from her own side, and is neither a stub nor longer than one that would be led there.
+        if (out(x, z) < wide * 0.5 + 0.12 && Math.abs((x - b.x) * c + (z - b.z) * s) < b.length * 0.5 || out(x, z) < -0.2 || far < 0.5 || far > 5.5) continue
+        if (!best || far < best.far) best = { x, z, y, far }
+      }
+      if (!best) continue
+      const y = waterLevel + 0.95 * k
+      const [nx, nz] = [(-(best.z - from[1]) / best.far) * 0.03, ((best.x - from[0]) / best.far) * 0.03]
+      const [p, q, r, t] = [[from[0] + nx, y, from[1] + nz], [from[0] - nx, y, from[1] - nz], [best.x - nx, best.y, best.z - nz], [best.x + nx, best.y, best.z + nz]]
+      f.push(...p, ...r, ...q, ...p, ...t, ...r)
+    }
+    return f
+  }
   const trailers = plan.boats.filter((b) => b.ashore === 'trailer').length
-  const corners = (fine: boolean) => plan.boats.reduce((n, b) => n + model(b, fine).count, 0) + trailers * rig.count
+  const corners = (fine: boolean) => plan.boats.reduce((n, b) => n + model(b, fine).count, 0) + trailers * rig.count + (fine ? lines.reduce((n, l) => n + l.length / 3, 0) : 0)
   const close = corners(true),
     distant = corners(false)
   const positions = new Float32Array((close + distant) * 3),
@@ -1822,11 +1881,13 @@ export function marina(data: AtlasData, shore: ShoreField) {
       const e = berth(b)
       set(made, e, at)
       face(made, e, at)
-      // Gelcoat weathers: a little warmer or cooler, never far from white. A kayak is all of one color, the one on record.
+      // Gelcoat weathers: a little warmer or cooler, never far from white. The sun here is warm, and what is written as plain white came out cream. A kayak is all of one color, the one on record.
       const canvas = canvasFor(b)
       const hue = paint(canvas ?? canvases.white)
+      const deck = deckFor(b)
+      const laid = deck ? paint(deck) : undefined
       const cloth = canvas && !(canvas === canvases.white && ['racer', 'runabout', 'dinghy', 'skiff'].includes(b.form ?? b.kind)) ? made.cloth : undefined
-      const [wr, wg, wb] = b.kind === 'kayak' ? [hue.r, hue.g, hue.b] : [0.97 + 0.03 * b.tone, 0.97 + 0.025 * b.tone, 0.955 + 0.045 * (1 - b.tone)]
+      const [wr, wg, wb] = b.kind === 'kayak' ? [hue.r, hue.g, hue.b] : [0.95 + 0.03 * b.tone, 0.97 + 0.025 * b.tone, 1.02 + 0.05 * (1 - b.tone)]
       const shades = made.colours
       for (let i = 0, o = at * 3; i < shades.length; i += 3, o += 3) {
         // A kayak's shell takes its colour, in the light and shade the shell was drawn with. Its seat stays dark.
@@ -1840,6 +1901,12 @@ export function marina(data: AtlasData, shore: ShoreField) {
           colours[o + 1] = hue.g * dark
           colours[o + 2] = hue.b * dark
         }
+        const board = laid && made.boards ? made.boards[i / 3] : 0
+        if (board) {
+          colours[o] = laid!.r * board * wr
+          colours[o + 1] = laid!.g * board * wg
+          colours[o + 2] = laid!.b * board * wb
+        }
       }
       const lighted = (of: Lamp['of']) => (of === 'anchor' ? !!b.moored : !b.ashore && (b.kind === 'cruiser' || b.kind === 'sloop') && chance(index, 71) < lampShare)
       for (const lamp of made.lamps)
@@ -1848,8 +1915,18 @@ export function marina(data: AtlasData, shore: ShoreField) {
           const glow = glows[lamp.of]
           lamps.push({ start: at + lamp.start, count: lamp.count, base: [colours[o], colours[o + 1], colours[o + 2]], glow: [glow.r, glow.g, glow.b] })
         }
-      runs[index][fine ? 'near' : 'far'] = [at, made.count]
+      const ties = fine ? lines[index] : []
+      runs[index][fine ? 'near' : 'far'] = [at, made.count + ties.length / 3]
       at += made.count
+      if (ties.length) {
+        const rope = own(b, 65) < 0.75 ? paint('#ece9df') : paint('#39424b')
+        positions.set(ties, at * 3)
+        for (let v = at; v < at + ties.length / 3; v++) {
+          normals.set([0, 1, 0], v * 3)
+          colours.set([rope.r, rope.g, rope.b], v * 3)
+        }
+        at += ties.length / 3
+      }
       if (b.ashore === 'trailer') {
         const under = m.compose(new T.Vector3(b.x, ground, b.z), spin.setFromAxisAngle(up, b.turn), new T.Vector3(b.length, b.length, b.length)).elements
         set(rig, under, at)
@@ -1934,7 +2011,10 @@ export function marina(data: AtlasData, shore: ShoreField) {
           const [start, count] = runs[index][fine ? 'near' : 'far']
           // Away, every corner of her is one point, and a triangle with no area draws nothing and casts nothing.
           if (out) for (let v = start; v < start + count; v++) positions.set([b.x, waterLevel, b.z], v * 3)
-          else set(model(b, fine), berth(b), start)
+          else {
+            set(model(b, fine), berth(b), start)
+            if (fine) positions.set(lines[index], (start + model(b, fine).count) * 3)
+          }
           position.addUpdateRange(start * 3, count * 3)
         }
       })

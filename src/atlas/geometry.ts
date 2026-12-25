@@ -283,7 +283,11 @@ export function geometry(data: AtlasData, trim: (shape: XY[]) => XY[] = (shape) 
     } else if (courts.has(a.id)) {
       // A clay court inside a pale surround, and a click on it opens the landmark it belongs to.
       greens.solid(points, 0.5, 0.64, fills.clay, undefined, a.id)
-    } else (lawnlike.has(a.kind) ? greens : airside.has(a.kind) ? strips : paved).solid(points, 0.5, a.kind === 'runway' ? 0.88 : 0.62, fills[a.kind] ?? '#c7c3ab', undefined, landmarkOfWay(a.id) ? a.id : 0)
+    } else {
+      // The one piece of water inside the shore is a garden's pool, which the surveyed pools take the place of as the surveyed streets do of the mapped ones.
+      const sheet = lawnlike.has(a.kind) ? greens : airside.has(a.kind) ? strips : a.kind === 'water' ? ways : paved
+      sheet.solid(points, 0.5, a.kind === 'runway' ? 0.88 : 0.62, fills[a.kind] ?? '#c7c3ab', undefined, landmarkOfWay(a.id) ? a.id : 0)
+    }
   }
   // Parks, gardens and pitches lie in a mesh of their own, for the same reason as the streets below.
   // The streets as the map has them, one width to a kind. They are kept apart from the rest of the

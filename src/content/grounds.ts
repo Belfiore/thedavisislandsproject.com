@@ -17,6 +17,8 @@ export type Pool = {
   d?: string
   /** The pale shallow shelf along its side, where that is as plain to see as the pool. */
   s?: { r: Flat; c: string }
+  /** A tub that stands in it, with a rim of its own. */
+  t?: { r: Flat; c: string }
   /** The screened cage over it: its outline and the height of its level middle in decimetres; for each side of the outline the height of its eave and how far in the roof has risen from there, 0 where it does not slope; the colour of its frame, the sides that hang on a house, and what most of the ground under it is paved with. */
   g?: Cage
 }

@@ -191,8 +191,23 @@ const pools = both('pools').flatMap(([row, fine]) => {
   // Two pools under one cage: it is drawn with the first.
   const over = cages.find((one) => !one.met && inside(one.r, ...middle(r)))
   if (over) over.met = true
-  return [{ r, c: hex(row.deep, row.id), ...(row.shelf ? { s: { r: ring(row.shelf.ring, fine), c: hex(row.shelf.color, row.id) } } : {}), ...(row.deck ? { d: hex(row.deck, row.id) } : {}), ...(over ? { g: { r: over.r, h: over.h, e: over.e, w: over.w, f: over.f } } : {}) }]
+  return [{ r, c: hex(row.deep, row.id), ...(row.shelf ? { s: { r: ring(row.shelf.ring, fine), c: hex(row.shelf.color, row.id) } } : {}), ...(row.tub ? { t: { r: ring(row.tub.ring, fine), c: hex(row.tub.color, row.id) } } : {}), ...(row.deck ? { d: hex(row.deck, row.id) } : {}), ...(over ? { g: { r: over.r, h: over.h, e: over.e, w: over.w, f: over.f } } : {}) }]
 })
+// The script cut a hole in each deck where it saw water, and the pool was measured again afterward (basins-2026.json) or traced
+// anew, so the old hole no longer fits and a crescent of lawn shows between the straight pool and its own deck. The water lies
+// above the deck in any case: where a pool fills a hole the deck runs on under it. A hole much larger than its pool is a bed.
+const spread = (r) => Math.abs(r.reduce((n, v, i) => n + (i % 2 ? 0 : v * r[(i + 3) % r.length] - r[(i + 2) % r.length] * r[i + 1]), 0)) / 200
+let closed = 0
+{
+  const by = filed(pools, (p) => p.r)
+  for (const piece of paving) {
+    if (!piece.h || !named.has(piece)) continue
+    const left = piece.h.filter((h) => !by(...middle(h)).some(({ r }) => (inside(h, ...middle(r)) || inside(r, ...middle(h))) && spread(h) < 1.7 * spread(r)))
+    closed += piece.h.length - left.length
+    if (left.length) piece.h = left
+    else delete piece.h
+  }
+}
 // A cage over a terrace or a tub, with no pool on the list under it, stands for itself.
 const bare = cages.filter((one) => !one.met).map(({ r, h, e, w, f }) => ({ r, h, e, w, f }))
 const caged = [...pools.flatMap((p) => p.g ?? []), ...bare]
@@ -404,8 +419,8 @@ if (airfield) vouched(airfield.paint, 'paint of the airfield')
 // made two or three loose bars of a letter. A row says what stands there, where and which way it is read, and the strokes are
 // drawn here: in a box one wide and one high, its foot toward the driver who reads it.
 const glyphs = {
-  A: '0,0 .5,1 1,0|.22,.36 .78,.36', B: '0,0 0,1 .9,.85 .9,.62 0,.52 1,.38 1,.14 0,0', D: '0,0 0,1 1,.75 1,.25 0,0', E: '1,1 0,1 0,0 1,0|0,.5 .8,.5', H: '0,0 0,1|1,0 1,1|0,.5 1,.5', I: '.5,0 .5,1',
-  L: '0,1 0,0 1,0', M: '0,0 0,1 .5,.4 1,1 1,0', N: '0,0 0,1 1,0 1,1', O: '0,.15 0,.85 .5,1 1,.85 1,.15 .5,0 0,.15', P: '0,0 0,1 1,.88 1,.58 0,.46', S: '1,1 0,.92 0,.58 1,.42 1,.08 0,0', T: '0,1 1,1|.5,1 .5,0', V: '0,1 .5,0 1,1',
+  A: '0,0 .5,1 1,0|.22,.36 .78,.36', B: '0,0 0,1 .9,.85 .9,.62 0,.52 1,.38 1,.14 0,0', D: '0,0 0,1 1,.75 1,.25 0,0', E: '1,1 0,1 0,0 1,0|0,.5 .8,.5', G: '1,.84 .5,1 0,.85 0,.15 .5,0 1,.14 1,.46 .56,.46', H: '0,0 0,1|1,0 1,1|0,.5 1,.5', I: '.5,0 .5,1',
+  L: '0,1 0,0 1,0', M: '0,0 0,1 .5,.4 1,1 1,0', N: '0,0 0,1 1,0 1,1', O: '0,.15 0,.85 .5,1 1,.85 1,.15 .5,0 0,.15', P: '0,0 0,1 1,.88 1,.58 0,.46', R: '0,0 0,1 1,.88 1,.6 0,.5|.42,.52 1,0', S: '1,1 0,.92 0,.58 1,.42 1,.08 0,0', T: '0,1 1,1|.5,1 .5,0', V: '0,1 .5,0 1,1',
   W: '0,1 .25,0 .5,.8 .75,0 1,1', Y: '0,1 .5,.5 1,1|.5,.5 .5,0', 0: '0,.12 0,.88 .5,1 1,.88 1,.12 .5,0 0,.12', 3: '0,1 1,.9 1,.6 .3,.52 1,.44 1,.1 0,0',
   // The rider: two wheels, the frame, the bars and the saddle.
   bicycle: '.24,.02 .44,.14 .44,.3 .24,.42 .04,.3 .04,.14 .24,.02|.76,.02 .96,.14 .96,.3 .76,.42 .56,.3 .56,.14 .76,.02|.24,.22 .38,.62 .72,.62 .5,.22 .24,.22|.5,.22 .34,.8|.18,.8 .46,.8|.76,.22 .68,.9 .92,.9',
@@ -661,6 +676,53 @@ for (const one of paving) {
   one.r = drawn
   drawnOut += done.size
 }
+// Two pieces that meet were read apart, and between many of them a crack was left as wide as a hand, where the lawn showed as a
+// dark crooked line. The side of the lower piece is drawn out over the crack until it reaches the other, or the road.
+let cracks = 0
+{
+  const [widest, step] = [3.5, 3]
+  const low = ['patio', 'pool-deck', 'court', 'plaza', 'service', 'parking', 'driveway', 'walk']
+  const level = (p) => (p.u === undefined ? 9 : low.indexOf(p.u))
+  const others = filed([...paving.filter((p) => !p.o && p.y === undefined && p.s !== 'turf'), ...roads], ({ r }) => r)
+  const covers = (p, x, z) => inside(p.r, x, z) && !p.h?.some((h) => inside(h, x, z))
+  for (const one of paving.filter((p) => !p.o && p.y === undefined && p.s !== 'turf').sort((a, b) => level(a) - level(b))) {
+    const { r } = one
+    const way = Math.sign(twice(r)) || 1
+    const out = []
+    let done = 0
+    for (let i = 0; i < r.length; i += 2) {
+      const [ax, az, dx, dz] = [r[i], r[i + 1], r[(i + 2) % r.length] - r[i], r[(i + 3) % r.length] - r[i + 1]]
+      out.push(ax, az)
+      const long = Math.hypot(dx, dz)
+      if (long < 2 * step) continue
+      const [ux, uz, nx, nz] = [dx / long, dz / long, (dz / long) * way, (-dx / long) * way]
+      const many = Math.round(long / step)
+      // How wide the crack is at each place along the side, or nothing where there is none.
+      const wide = Array.from({ length: many + 1 }, (_, k) => {
+        const t = Math.min(long - 0.4, Math.max(0.4, (long * k) / many))
+        const [x, z] = [ax + ux * t, az + uz * t]
+        const near = others(x, z).filter((p) => p !== one)
+        for (let d = 0.4; near.length && d <= widest; d += 0.4) if (near.some((p) => covers(p, x + nx * d, z + nz * d))) return d
+        return 0
+      })
+      for (let k = 0; k <= many; k++) {
+        if (wide[k] <= 0.4) continue
+        const from = k
+        while (k < many && wide[k + 1] > 0) k++
+        if (k - from < 2) continue
+        const at = (n) => [ax + (dx * n) / many, az + (dz * n) / many]
+        const [[bx, bz], [cx, cz]] = [at(from), at(k)]
+        out.push(bx, bz, bx + nx * (wide[from] + 0.3), bz + nz * (wide[from] + 0.3), cx + nx * (wide[k] + 0.3), cz + nz * (wide[k] + 0.3), cx, cz)
+        done++
+      }
+    }
+    if (!done) continue
+    const drawn = out.map((v) => Math.round(v * 10) / 10).filter((v, i, all) => { const j = i - (i % 2); return !j || all[j] !== all[j - 2] || all[j + 1] !== all[j - 1] })
+    if (!sound({ ...one, r: drawn })) continue
+    one.r = drawn
+    cracks += done
+  }
+}
 // A cage hangs on its house: a side that runs along the edge of a roof is drawn up to it, and has no screen of its own there.
 let leant = 0
 for (const g of caged) {
@@ -858,6 +920,6 @@ console.log(`Bayshore · ${overBay} pieces of road, curb, walk and paint left to
 console.log(`Joints · ${crossings} edges of a sidewalk over a drive of concrete · ${beside.filter((n) => n >= 0).length} of ${kerbs.length} curbs beside a street`)
 console.log(`Beds · ${planting.strips.length} strips along the fronts of houses, ${planting.shrubs.length} shrubs in them`)
 if (areas.length) console.log(`By hand · ${areas.length} places · ${byHand.paving.length} pieces of paving, ${byHand.pools.length} pools, ${byHand.stalls.length} painted lines, ${decks.reduce((n, d) => n + d.p.length / 6, 0)} more on the roof of a parking deck · ${beds.length} beds with ${bushes.length} shrubs`)
-console.log(`Set right · ${drawnOut} corners of paving drawn out under a wall · ${leant} cages drawn up to one · ${moved.length} poles moved behind the curb · ${struck.length} places cleared of misread paint and curbs · ${pillars.reduce((n, l) => n + l.p.length / 5, 0)} pillars · ${stood.length / 5} cars seen in the lots`)
+console.log(`Set right · ${closed} old holes for a pool closed in a deck · ${drawnOut} corners of paving drawn out under a wall · ${cracks} cracks between two pieces closed · ${leant} cages drawn up to one · ${moved.length} poles moved behind the curb · ${struck.length} places cleared of misread paint and curbs · ${pillars.reduce((n, l) => n + l.p.length / 5, 0)} pillars · ${stood.length / 5} cars seen in the lots`)
 console.log(`Fences · ${set.counts.gates} gates and ${set.counts.gaps} gaps where a drive or a walk passes · ${set.counts.drawnOut} ends drawn out to a house, ${set.counts.joined} to another fence · ${set.counts.cut} cut, ${set.counts.trunks} of them at a trunk, ${set.counts.dropped} stubs left out · ${set.counts.aside} set beside the walk they were read on`)
 console.log(`Lines · ${lamps.reduce((n, l) => n + l.p.length / 4, 0)} street lamps · ${poles.length / 5} utility poles · ${wires.length / 7} spans`)

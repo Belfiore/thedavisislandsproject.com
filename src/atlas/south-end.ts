@@ -11,6 +11,7 @@
 import * as T from 'three'
 import record from '../../data/scene/south-end-2026.json'
 import { furnish } from './bays'
+import { gone } from './docks'
 import { chance } from './flora'
 import { local } from './geo'
 import { lampGlow, type Lamp } from './lamps'
@@ -49,7 +50,7 @@ export const south = {
   low: record.club.low.at.map(spot),
   prams: record.club.prams.at.map(([x, z, turn]) => ({ at: spot([x, z]), turn })),
   rack: record.club.rack.at.map(spot),
-  trailers: (record.club.trailers.rows as [number, number, number, number, number, string?][]).map(([a, b, c, d, guards, body]) => ({ tongue: spot([a, b]), tail: spot([c, d]), guards, body })),
+  trailers: (record.club.trailers.rows as [number, number, number, number, number, string?][]).map(([a, b, c, d, guards, body]) => ({ tongue: spot([a, b]), tail: spot([c, d]), guards, body })).filter((t) => !gone([(t.tongue[0] + t.tail[0]) / 2, (t.tongue[1] + t.tail[1]) / 2])),
   fingers: record.club.fingers.rows.map(([a, b, c, d]) => ({ root: spot([a, b]), tip: spot([c, d]) })),
   steps: (record.club.steps.rows as { id: string; from: number[]; to: number[]; width: number; top: Level; foot: Level; treads: number }[]).map((r) => ({ ...r, from: spot(r.from), to: spot(r.to) })),
   quay: { edge: record.club.quay.edge.map(spot), blocks: record.club.quay.blocks.map((b) => ({ ring: b.ring.map(spot), high: b.high })) },
@@ -616,6 +617,24 @@ function smoothed(sunk: Sunk) {
   })
 }
 
+/**
+ * The hollow corner south of the old boat ramp, between its wall and the mangroves. Sand has washed in there, and the photograph of
+ * December 2022 shows it through the water, pale brown at the wall and gone in the olive of the basin some eighteen meters out.
+ * The film of the shallows reads a corner from both of its walls and left this one as dark as the deep.
+ */
+function washedIn(sunk: Sunk) {
+  const [rows, cols] = [14, 9]
+  const [north, south, east, wide] = [1204, 1236, 1041.5, 24]
+  const at = (i: number, k: number): XY => [east - wide * (k / cols) + 2.5 * Math.max(0, i / rows - 0.4), north + ((south - north) * i) / rows]
+  sunk.net(rows, cols, at, (i, k) => {
+    const [x, z] = at(i, k)
+    // West of the wall's end the water is open to the north, and the sand gives out that way as well.
+    const open = x > 1030.5 ? 1 : Math.min(1, (z - north) / 5)
+    const out = east - x + 5 * (chance(i, k, 419) - 0.5) * (k > 1 ? 1 : 0)
+    return [between([[0, '#90865a'], [5, '#837b50'], [10, '#777149'], [16, '#646544'], [24, '#555a3f']], out), 0.88 * Math.max(0, 1 - k / cols) ** 0.6 * open * Math.min(1, (rows - i) / 5)]
+  })
+}
+
 /** Brush on a bank: stems that spread from one root, and leaves in tufts on them, or none where it is dead. */
 function shrub(s: Sheet, [x, z]: XY, wide: number, high: number, dead: boolean, id: number) {
   const foot = Math.max(slopeAt(x, z) ?? lawn, waterLevel) - 0.05
@@ -900,6 +919,7 @@ export function southOf() {
   breakwater(s)
   seaplaneRamp(s, sunk)
   smoothed(sunk)
+  washedIn(sunk)
   clubDocks(s)
   hoistQuay(s)
   // The wet asphalt before it, a fan that thins out up the drive, and the ways of the wheels.

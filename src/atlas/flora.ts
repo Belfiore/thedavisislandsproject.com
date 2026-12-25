@@ -858,7 +858,7 @@ function conifer(near: boolean, which = 0) {
       lobes.push({ at: [Math.cos(turn) * out, up, Math.sin(turn) * out], r: [0.12 + 0.13 * Math.abs(Math.cos(turn)), 0.17, 0.12 + 0.13 * Math.abs(Math.sin(turn))] })
     }
     dress(form, { lobes, low: 0.5, tones: greens.casuarina, cards: [250, 52], size: [0.15, 0.26], seed: 317, leaf: 4 }, near)
-    head(form, [0, 1.1, 0], { fronds: [14, 8], steps: [2, 1], rise: [0.7, -0.05], long: 1, droop: 0.35, half: [0.06, 0.1], cell: cells.plume, fold: [0, 0], tones: greens.casuarina, uneven: 0.4, seed: 331 }, near)
+    head(form, [0, 1.1, 0], { fronds: [14, 8], steps: [2, 1], rise: [0.75, 0.1], long: 0.8, droop: 0.4, half: [0.13, 0.17], cell: cells.plume, fold: [0, 0], tones: ['#414d3b', '#4d5a45', '#5b6951', '#67765b', '#74836a'], uneven: 0.2, seed: 331 }, near)
     return form.fit(shapes.conifer[3], 1, 0.95)
   }
   if (which === 1) {
@@ -2920,6 +2920,55 @@ export function grove({ kinds, greens, trees }: Grove): Plant[] {
   })
   grownTogether(plants.filter((p) => p.kind === 'shrub'))
   return plants
+}
+/**
+ * Plants kept out of the water of the pools and off the parked cars. The lidar gives a crown by its middle and a hedge as a row of circles, so a
+ * palm that leans over a pool had its trunk in the water, and a bush read beside a drive grew through the car that stands there today. A trunk is
+ * set at the water's edge and leans over from there. A bush whose own middle is in the water or on a car is none, and one that only reaches there
+ * is clipped. `pools` are outlines and `cars` five numbers each (where, which way, what sort and paint), both in tenths of a meter.
+ */
+export function clearOf(plants: Plant[], pools: readonly (readonly number[])[], cars: readonly number[]): Plant[] {
+  const cells = new Map<string, { pools: (readonly number[])[]; cars: number[] }>()
+  const cell = (i: number, j: number) => cells.get(i + ':' + j) ?? cells.set(i + ':' + j, { pools: [], cars: [] }).get(i + ':' + j)!
+  for (const r of pools) {
+    let [x0, z0, x1, z1] = [Infinity, Infinity, -Infinity, -Infinity]
+    for (let i = 0; i < r.length; i += 2) [x0, z0, x1, z1] = [Math.min(x0, r[i]), Math.min(z0, r[i + 1]), Math.max(x1, r[i]), Math.max(z1, r[i + 1])]
+    for (let i = Math.floor((x0 - 20) / 100); i <= Math.floor((x1 + 20) / 100); i++) for (let j = Math.floor((z0 - 20) / 100); j <= Math.floor((z1 + 20) / 100); j++) cell(i, j).pools.push(r)
+  }
+  for (let k = 0; k + 4 < cars.length; k += 5) for (let i = Math.floor((cars[k] - 45) / 100); i <= Math.floor((cars[k] + 45) / 100); i++) for (let j = Math.floor((cars[k + 1] - 45) / 100); j <= Math.floor((cars[k + 1] + 45) / 100); j++) cell(i, j).cars.push(k)
+  return plants.flatMap((p) => {
+    if (p.ground !== undefined || p.kind === 'hedge') return [p]
+    const near = cells.get(Math.floor(p.x / 10) + ':' + Math.floor(p.z / 10))
+    if (!near) return [p]
+    const low = p.kind === 'shrub'
+    // How far the plant may reach, for one that stands clear.
+    let room = Infinity
+    for (const r of near.pools) {
+      const [x, z] = [(p.x + (p.foot?.[0] ?? 0)) * 10, (p.z + (p.foot?.[1] ?? 0)) * 10]
+      let [odd, best, ex, ez] = [false, Infinity, 0, 0]
+      for (let a = 0, b = r.length - 2; a < r.length; b = a, a += 2) {
+        const [ax, az, dx, dz] = [r[a], r[a + 1], r[b] - r[a], r[b + 1] - r[a + 1]]
+        if (az > z !== r[b + 1] > z && x < (dx * (z - az)) / dz + ax) odd = !odd
+        const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1)))
+        const far = Math.hypot(ax + dx * t - x, az + dz * t - z)
+        if (far < best) [best, ex, ez] = [far, ax + dx * t - x, az + dz * t - z]
+      }
+      if (low) {
+        if (odd) return []
+        room = Math.min(room, best / 10 + 0.25)
+      } else if (odd) p = { ...p, foot: [(p.foot?.[0] ?? 0) + (ex * (1 + 5 / (best || 1))) / 10, (p.foot?.[1] ?? 0) + (ez * (1 + 5 / (best || 1))) / 10] }
+    }
+    if (low)
+      for (const k of near.cars) {
+        const [c, s] = [Math.cos(((cars[k + 2] - 90) * Math.PI) / 180), Math.sin(((cars[k + 2] - 90) * Math.PI) / 180)]
+        const [east, south] = [p.x - cars[k] / 10, p.z - cars[k + 1] / 10]
+        const [along, aside] = [Math.max(0, Math.abs(east * c + south * s) - 2.45), Math.max(0, Math.abs(south * c - east * s) - 0.95)]
+        const off = Math.hypot(along, aside)
+        if (off < 0.25) return []
+        room = Math.min(room, off)
+      }
+    return [low && room < p.size ? { ...p, size: Math.max(0.4, room) } : p]
+  })
 }
 /**
  * Shrubs that touch are one bed. The survey cuts such a bed into plants and gives each the circle of as much ground as its own piece,

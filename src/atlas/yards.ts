@@ -115,6 +115,10 @@ function pool(s: Sheet, floor: Sheet, p: Pool) {
   // The water shows its floor: a little paler over the shelf at the edge, and by degrees its own color toward the middle.
   const level = levels.walk + 0.024
   const deep = inward(ring, Math.min(1.1, Math.sqrt(Math.abs(area(ring))) * 0.17))
+  if (p.t) {
+    floor.flat(inward(open(p.t.r), -0.25), [], level + 0.012, coping, number('concrete'))
+    s.flat(open(p.t.r), [], level + 0.024, undersky(poolTone(p.t.c)), number('pool'))
+  }
   // Where a pale shelf runs along its side the deep end has an edge as sharp as a step, and no shading over.
   if (p.s) {
     s.flat(ring, [], level, water, number('pool'))
@@ -197,7 +201,8 @@ export function laidAs(s: Paved, hex: string, sun = 1) {
   const [dim, low, high, own] = s === 'asphalt' ? [1.035, 72, 218, painted ? 0.9 : Math.min(0.35, 9 / Math.max(1, spread))] : s === 'shell' ? [1.03, 150, 242, 0.6] : s === 'brick' && spread > 24 ? [0.93, 70, 190, 0.86] : s === 'paver' && spread > 24 ? [0.93, 70, 212, 0.8] : s === 'wood' || s === 'clay' || s === 'turf' || s === 'sand' ? [0.95, 70, 215, 1] : [0.98, 146, 226, 0.7]
   // Black tar is drawn darker than it is written here, more so the darker it is: what is told apart from old asphalt is brought back by as much.
   const plain = clamp(grey * dim * sun, low, high)
-  const light = s === 'asphalt' && plain < 150 ? 150 - (150 - plain) / 1.37 : plain
+  // An artificial lawn read as dark as the photograph has it went almost black in the shade of a house, far under the grass beside it.
+  const light = s === 'asphalt' && plain < 150 ? 150 - (150 - plain) / 1.37 : s === 'turf' && plain < 128 ? 128 - (128 - plain) * 0.45 : plain
   const lean = s === 'asphalt' ? [0.989, 1, 0.972] : s === 'concrete' || s === 'shell' ? [0.988, 1, 1] : s === 'sand' ? [0.97, 1, 0.985] : [1, 1, 1]
   return '#' + rgb.map((v, i) => Math.round(clamp((light + (v - grey) * own * (light / Math.max(grey, 40))) * lean[i], 0, 255)).toString(16).padStart(2, '0')).join('')
 }

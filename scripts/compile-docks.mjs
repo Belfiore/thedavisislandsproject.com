@@ -77,11 +77,14 @@ const out = {
   boats: of('boat').map((row) => [...cm(row.at), row.bearing, Math.round(row.long * 10), Math.round(row.wide * 10), row.raised ? 1 : 0]),
   // Piles that stand by themselves: where, and how far their heads stand over the water.
   piles,
-  // Boats that stand ashore on their trailers beside a house: where, which way the bow points, the length and whether she lies under a cover.
+  // Boats that stand ashore on their trailers: where, which way the bow points, the length, whether she lies under a cover, gray or blue, and
+  // whether she is a keelboat with her mast up.
   ashore: (hand?.boatsAshore ?? []).map((row) => {
     assert.ok(row.id && row.source && levels.has(row.confidence) && /^\d{4}(-\d{2}){0,2}$/.test(row.date) && row.long > 3 && row.long < 12, `${row.id}: a boat ashore says from what, when and how long`)
-    return [...cm(row.at), row.bearing, Math.round(row.long * 10), row.cover ? 1 : 0]
+    return [...cm(row.at), row.bearing, Math.round(row.long * 10), row.racer ? 3 : row.cover === 'blue' ? 2 : row.cover ? 1 : 0]
   }),
+  // Ground that the later survey shows bare, or with other boats than the photograph has: what the photograph shows on trailers there is gone.
+  cleared: (hand?.yardsCleared ?? []).map((row) => (assert.ok(row.id && row.why && row.source && levels.has(row.confidence), `${row.id}: a yard that was cleared says from what and why`), row.ring.flatMap(cm))),
 }
 writeFileSync(target, JSON.stringify(out) + '\n')
 console.log(`Docks · ${out.decks.length} decks and floats · ${out.lifts.length} lifts · ${out.piles.length} piles by themselves · ${out.boats.length} boats, ${out.boats.filter((b) => b[5]).length} of them on a lift · ${gone.size} readings set aside by hand`)

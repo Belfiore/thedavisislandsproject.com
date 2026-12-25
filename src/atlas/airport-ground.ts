@@ -51,7 +51,7 @@ export type Airport = {
   /** The tone of the grass, in squares of so many meters from a corner in scene meters: red, green and blue and how much of it is clippings, a letter each. */
   tones: Rows<string> & { west: number; north: number; size: number }
   /** Where the grass is thin or gone, and how much of the middle of each place shows. */
-  bare: Rows<{ id: string; bearing: number; color: string; bare: number; /** Over how many meters it gives way to the grass, if not over the usual share of its size. */ ease?: number; ring: Point[] }>
+  bare: Rows<{ id: string; bearing: number; color: string; bare: number; /** Over how many meters it gives way to the grass, if not over the usual share of its size. */ ease?: number; /** How much shows at each corner of its middle, where one track is worn through here and grown over there. */ thin?: number[]; ring: Point[] }>
 }
 
 /** A place given in scene meters as a longitude and a latitude: what the second audit measured is written down in meters. */
@@ -67,7 +67,10 @@ export const amended = {
   toned: { 'air-field-8691-7272': '#c0b9a9', 'air-field-8814-7323': '#c0b9a9' } as Record<string, string>,
   // The dark asphalt of the main taxiway runs on past the mouth of the one by the hangars, whose pale concrete begins along its edge.
   paving: [
-    { id: 'air-field-8655-6760', of: 'main taxiway', surface: 'asphalt', color: '#a99e8c', ring: [[862, 663], [875.3, 665.4], [875.5, 667.8], [859.9, 688.4], [856.9, 692.3], [854, 690]] },
+    { id: 'air-field-8655-6760', of: 'main taxiway', surface: 'asphalt', color: '#a99e8c', ring: [[864.2, 663], [875.3, 665.4], [875.5, 667.8], [860, 688.4], [857.2, 692.2], [854.2, 696.2], [850, 692]] },
+    // The pale concrete meets it in one straight joint, down to the grass between the two, and a square of it by the joint was laid anew.
+    { id: 'air-field-8620-6930', of: 'taxiway by the hangars', surface: 'asphalt', color: '#c0b9a9', ring: [[866.32, 680], [867, 690], [867, 700], [865.1, 700], [863.9, 698.1], [862.5, 696.7], [860.3, 695.7], [858.6, 695.5], [856.2, 695.7], [854.2, 696.2], [857.2, 692.2], [861.1, 695.1], [864, 691.4], [860, 688.4]] },
+    { id: 'air-field-8606-6918', of: 'taxiway by the hangars', surface: 'asphalt', color: '#b0a797', ring: [[860, 688.4], [864, 691.4], [861.1, 695.1], [857.2, 692.2]] },
     // A patch in the crosswind runway, a shade darker than the asphalt round it.
     { id: 'air-field-10438-8480', of: 'crosswind runway', surface: 'asphalt', color: '#a29d90', ring: [[1038.4, 837.9], [1042.7, 837.2], [1043.8, 844.7], [1047.3, 844.6], [1048, 849.8], [1044.2, 850], [1045.1, 858.1], [1040.9, 858.2]] },
     { id: 'air-field-8747-6712', of: 'taxiway by the hangars', surface: 'asphalt', color: '#c0b9a9', ring: [[875.4, 667.9], [874.8, 670.8], [874.6, 675.2], [873.6, 675.2], [873.3, 670.6]] },
@@ -87,8 +90,11 @@ export const amended = {
   ] as (Omit<Thing, 'at'> & { at: XY })[],
   bare: [
     // The sandy track to the gate and the ground trodden wide where it begins.
-    { id: 'air-bare-5400-7560', bearing: 39, color: '#c8bfac', bare: 0.95, ease: 1.7, ring: [[500.5, 719.2], [512, 727], [520, 734], [528, 741.3], [531, 744.6], [536, 748.4], [541, 752], [546, 756], [551, 759.5], [556, 761.6], [560, 764.4], [564.5, 767.6], [563, 771], [562.5, 775.5], [558, 776.8], [554.2, 776], [553.6, 770], [551.3, 765.6], [548.6, 763.3], [545.6, 762.7], [543.6, 764], [543.4, 767.5], [544.2, 771.5], [543, 774.2], [540.8, 773.2], [539.4, 767], [537.4, 761], [535, 755.8], [531.4, 750.6], [527, 745.6], [520, 738.6], [512, 731.2], [499.6, 722.6]] },
-    { id: 'air-bare-5563-7497', bearing: 39, color: '#d9d2c0', bare: 0.92, ease: 1.2, ring: [[554.5, 746.8], [557, 745.4], [559.4, 746.2], [560.8, 748], [560.6, 751.2], [559, 753.2], [556, 753.4], [553.4, 754.8], [551.6, 753.4], [552.4, 751.4], [552.8, 749.2]] },
+    // It comes across the field as a worn streak, opens where the wheels turn, and runs out in two arms, one of them hardly more than a stain.
+    { id: 'air-bare-5400-7560', bearing: 39, color: '#c8bfac', bare: 0.95, ease: 1.5, thin: [0.62, 0.62, 0.58, 0.6, 0.68, 0.8, 0.95, 1, 1, 0.95, 0.8, 0.62, 0.8, 0.8, 0.75, 0.62, 0.7, 0.66, 0.75, 0.66, 0.6, 0.58, 0.55, 0.55, 0.6, 0.68, 0.75, 0.75, 0.66, 0.58, 0.58, 0.55, 0.4], ring: [[502.4, 716.4], [508, 723], [516, 729.6], [524, 736.8], [531, 744], [536, 748], [541, 751.4], [546, 755.2], [551, 758.6], [556, 761], [560, 763.6], [566, 766.6], [564.4, 770], [563, 776.4], [558, 777.4], [553.4, 776.4], [552.6, 770.6], [550, 766], [546.6, 763.4], [543.8, 764.4], [543.8, 768], [544.6, 772], [543.6, 775.4], [540.4, 774.6], [539, 768], [536.8, 761], [534.4, 755.6], [530.6, 750], [526.4, 745], [519.6, 738.6], [511, 731.4], [504, 727.6], [497.6, 726.4]] },
+    // White shell in a ragged heap, with crumbs of it round about.
+    { id: 'air-bare-5563-7497', bearing: 39, color: '#d9d2c0', bare: 1, ease: 2.5, thin: [0.55, 0.6, 0.72, 0.8, 0.85, 0.75, 0.65, 0.52, 0.5, 0.6], ring: [[552.6, 747.4], [555.6, 744.6], [558.6, 744.4], [561.4, 746.6], [561.6, 751.4], [559.4, 754], [555.6, 754.2], [552.6, 755.4], [550.6, 753.4], [551.4, 750]] },
+    { id: 'air-bare-5630-7620', bearing: 39, color: '#d3cbb4', bare: 0.44, ease: 1.2, ring: [[561, 760], [563.4, 759.4], [565.6, 761], [566, 764.6], [563.6, 765], [561.4, 763]] },
     { id: 'air-bare-5640-7489', bearing: 39, color: '#d3cbb8', bare: 0.7, ease: 0.5, ring: [[560.4, 748.6], [564, 748.2], [567.6, 747.6], [567.8, 748.9], [564, 749.6], [560.6, 750.2]] },
     // White gravel by the west gate, broken and grown through, and the wheel marks it runs out in.
     { id: 'air-bare-7970-4340', bearing: 39, color: '#cfc8bb', bare: 0.66, ease: 1.3, ring: [[786.8, 418.8], [789.6, 416.8], [793.6, 420.8], [795.6, 424.2], [797.6, 428.4], [799.4, 431.2], [800.2, 434.6], [802, 438.6], [804.4, 442], [805.8, 445.6], [805.9, 449], [805.8, 453.4], [804, 453.8], [802.6, 449.6], [801.6, 445], [799.6, 440.6], [797.4, 436.2], [794.6, 432], [791.8, 428], [789.4, 423.8], [787.8, 421.2]] },
@@ -100,7 +106,7 @@ export const amended = {
     { id: 'air-bare-6600-5660', bearing: 39, color: '#999a69', bare: 0.54, ease: 9, ring: [[657, 550], [664, 547], [671, 546], [678, 545], [684, 544], [688, 549], [689, 555], [684, 560], [683, 566], [679, 573], [674, 580], [667, 581.5], [661, 577.5], [656, 579.5], [649, 582], [645, 580], [640, 582], [637, 588], [633, 593], [628, 597], [622, 599], [619.5, 594], [623, 587], [628, 580], [632, 573], [638, 567], [645, 563], [650, 557]] },
     { id: 'air-bare-6270-6070', bearing: 39, color: '#999a69', bare: 0.5, ease: 3.6, ring: [[621, 602.5], [627, 603], [632, 606], [631, 611.5], [626, 612.5], [620.5, 609]] },
     { id: 'air-bare-6830-5250', bearing: 39, color: '#999a69', bare: 0.46, ease: 3, ring: [[678.6, 523.4], [683.6, 521], [687.4, 524], [683.6, 528], [679, 527.4]] },
-  ] as { id: string; bearing: number; color: string; bare: number; ease: number; ring: XY[] }[],
+  ] as { id: string; bearing: number; color: string; bare: number; ease: number; thin?: number[]; ring: XY[] }[],
 }
 /** The tracing of the airfield as the second audit has it. */
 export function amend(data: Airport): Airport {
@@ -926,13 +932,15 @@ export function grassOf(data: Airport) {
     }
   }
   const laid: XY[][] = []
-  for (const { ring, color, bare, bearing, ease } of data.bare.rows) {
+  for (const { ring, color, bare, bearing, ease, thin } of data.bare.rows) {
     c.set(color)
     const own = ring.map(at)
     // One that lies on another, sand in the middle of dun grass, is laid a hair over it: at one height the two fought.
     const y = levels.bare + 0.0015 * laid.filter((other) => inside(own[0], other) || inside(other[0], own)).length
     laid.push(own)
     const turn = area(own) > 0 ? 1 : -1
+    // A track is worn through in one place and half grown over in another: `thin` says it corner by corner.
+    const much = (n: number) => thin?.[n] ?? bare
     // It gives out over a few meters, and over less where it is narrow. One with no middle of its own is half gone all over.
     let within: XY[] = []
     for (let wide = ease ?? Math.min(4, Math.sqrt(Math.abs(area(own))) * 0.2); wide > 0.15 && !within.length; wide *= 0.6) {
@@ -940,8 +948,8 @@ export function grassOf(data: Airport) {
       if (Math.sign(area(within)) !== turn || Math.abs(area(within)) < Math.abs(area(own)) * 0.3) within = []
     }
     if (!within.length) { lay(own, [], y, bearing, () => bare * 0.75); continue }
-    lay(own, [within], y, bearing, (n) => (n < own.length ? 0 : bare))
-    lay(within, [], y, bearing, () => bare)
+    lay(own, [within], y, bearing, (n) => (n < own.length ? 0 : much(n - own.length)))
+    lay(within, [], y, bearing, much)
   }
   const g = new T.BufferGeometry()
   g.setAttribute('position', new T.Float32BufferAttribute(places, 3))
@@ -1023,13 +1031,15 @@ vec3 field = mownGrass(tone, vMown, 1.0 + min(0.0, vMownAt.z));
 if (vMownAt.z > 0.0) {
   // Bare ground gives out in tongues and tufts.
   vec2 skew = vec2(vMownAt.x + vMownAt.y * 0.37, vMownAt.y - vMownAt.x * 0.29);
-  vec4 wide = texture2D(atlasGrain, skew / 43.0), near = texture2D(atlasGrain, skew.yx / 11.0 + 0.21), fine = texture2D(atlasGrain, vMownAt.xy / 2.7);
+  vec4 wide = texture2D(atlasGrain, skew / 43.0), near = texture2D(atlasGrain, skew.yx / 11.0 + 0.21), fine = texture2D(atlasGrain, vMownAt.xy / 2.7), crumb = texture2D(atlasGrain, skew / 0.93 + 0.4);
   float ragged = (wide.a - 0.5) * 0.6 + (near.a - 0.5) * 1.5 + (fine.a - 0.5) * 1.5 + (fine.r - 0.5) * 0.9;
+  // Its edge is lost in crumbs and blades, not cut like a coast.
+  ragged += ((crumb.r - 0.5) * 1.5 + (crumb.a - 0.5) * 0.8) * step(vColor.r * 0.53, vColor.b);
   // From afar the scraps run together, and the place is only as pale as its share of them.
   float far = min(1.0, fwidth(vMownAt.x) * 1.2);
   // What has little blue in it is grass too, green or dried to straw: it keeps the tufts of the mown and passes softly into it. Sand and shell are paler and grayer.
   float grown = step(vColor.b, vColor.r * 0.53);
-  float grain = mix(1.0 + (near.g - 0.5) * 0.2 + (fine.g - 0.5) * 0.16 + (fine.r - 0.5) * 0.4, field.g / max(0.02, tone.g), grown);
+  float grain = mix(1.0 + (wide.r - 0.5) * 0.3 + (near.g - 0.5) * 0.34 + (fine.g - 0.5) * 0.2 + (fine.r - 0.5) * 0.45, field.g / max(0.02, tone.g), grown);
   field = mix(field, vColor.rgb * mix(vec3(1.03, 0.98, 0.84), vec3(1.0), grown) * grain, smoothstep(0.24 - grown * 0.16 - far * 0.2, 0.74 + grown * 0.2 + far * 0.2, vMownAt.z + ragged * min(1.0, vMownAt.z * 3.0) * (1.3 - vMownAt.z * 0.85)));
 }
 diffuseColor.rgb *= field * ${lift};`,

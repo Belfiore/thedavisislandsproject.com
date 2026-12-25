@@ -10,7 +10,7 @@ import { lawn, toned, type Kit } from './fences'
 import { area, type P, type XY } from './sheet'
 import { waterLevel } from './water'
 
-type Packed = { decks: { r: number[]; o?: number[][]; h: number; c?: string; f?: 1 }[]; lifts: number[][]; boats: number[][]; piles?: number[][]; ashore?: number[][] }
+type Packed = { decks: { r: number[]; o?: number[][]; h: number; c?: string; f?: 1 }[]; lifts: number[][]; boats: number[][]; piles?: number[][]; ashore?: number[][]; cleared?: number[][] }
 const data = packed as unknown as Packed | null
 /** A deck in scene meters: its outline, the wells in it, the level of its boards, their color, and whether it floats. */
 export type Dock = { ring: XY[]; holes: XY[][]; top: number; tone: string; floats: boolean }
@@ -33,8 +33,11 @@ export const lifts: Lift[] = (data?.lifts ?? []).map(([x, z, b, l, w]) => ({ at:
 export const berths: Berth[] = (data?.boats ?? []).map(([x, z, b, l, w, up]) => ({ at: [x / 100, z / 100], turn: ((90 - b) * Math.PI) / 180, long: l / 10, wide: w / 10, raised: !!up }))
 /** The piles of a dock that is gone, or that a boat ties up to: where each stands and the level of its head. */
 export const bare: { x: number; z: number; top: number }[] = (data?.piles ?? []).map(([x, z, h]) => ({ x: x / 100, z: z / 100, top: over(h / 100) }))
-/** Boats that stand on their trailers beside a house: the middle, radians about the vertical as the harbor has them, the length, and whether a cover lies over her. */
-export const ashore: { at: XY; turn: number; long: number; cover: boolean }[] = (data?.ashore ?? []).map(([x, z, bearing, long, cover]) => ({ at: [x / 100, z / 100], turn: Math.PI / 2 - (bearing * Math.PI) / 180, long: long / 10, cover: !!cover }))
+/** Boats that stand on their trailers beside a house or along the road at the south end: the middle, radians about the vertical as the harbor has them, the length, the color of the cover over her if she has one, and whether she is a keelboat with her mast up. */
+export const ashore: { at: XY; turn: number; long: number; cover?: 'gray' | 'blue'; racer: boolean }[] = (data?.ashore ?? []).map(([x, z, bearing, long, how]) => ({ at: [x / 100, z / 100], turn: Math.PI / 2 - (bearing * Math.PI) / 180, long: long / 10, ...(how === 1 || how === 2 ? { cover: how === 1 ? 'gray' : 'blue' } : {}), racer: how === 3 }))
+const cleared = (data?.cleared ?? []).map(pairs)
+/** Whether a boat or a trailer of the photograph is gone: the lidar, two years later, shows the ground there bare or taken by other boats. */
+export const gone = ([x, z]: XY) => cleared.some((ring) => ring.reduce((is, [bx, bz], i) => { const [ax, az] = ring.at(i - 1)!; return az > z !== bz > z && x < ((bx - ax) * (z - az)) / (bz - az) + ax ? !is : is }, false))
 /** The level of the slings of a lift, and with them of a keel: about a step over the boards. */
 export const slung = 0.62
 

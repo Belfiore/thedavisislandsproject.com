@@ -227,10 +227,13 @@ const known = (rows, what) =>
     vouched(row, `${what} ${i + 1}`)
     return row
   })
+// A band of bare ground read as one sheet, that a second look has in pieces with grass and shrubs between them: `of` is a place in the sheet.
+const broken = (hand?.shoreWashed ?? []).map(seenByHand)
+for (const by of broken) assert.ok(by.rings.length && shore.washed.some((row) => inside(...xz(by.of), row.ring.map(xz))), `${by.id} lies on ground that was read as washed`)
 const packed = {
   rings: out,
   // Bare ground whose edge is lost in the grass, and the floor under the mangroves at the head of a canal: the outline and the color.
-  washed: [...known(shore.washed, 'washed ground'), ...known(shore.mud, 'mud')].map((row) => ({ p: flat(row.ring), c: row.tone.slice(1) })),
+  washed: [...known(shore.washed, 'washed ground').filter((row) => !broken.some((by) => inside(...xz(by.of), row.ring.map(xz)))), ...known(shore.mud, 'mud'), ...broken].flatMap((row) => (row.rings ?? [row.ring]).map((r) => ({ p: flat(r), c: row.tone.slice(1) }))),
   // Lawn mown up to the wall, where no low shrub stands.
   mown: known(shore.mown, 'mown lawn').map((row) => flat(row.ring)),
   // The cap of a wall that goes on over land.

@@ -383,6 +383,8 @@ test('what the second audit of December 2026 saw on the field is laid over the t
   assert.equal(now.things.rows.length, field.things.rows.length + amended.things.length)
   const ids = [now.paving, now.lines, now.things, now.bare].flatMap((of) => (of.rows as { id: string }[]).map((row) => row.id))
   assert.equal(new Set(ids).size, ids.length, 'a name is there twice')
+  // A track that is worn here and grown over there says so at each of its corners.
+  for (const row of amended.bare) assert.ok(!row.thin || (row.thin.length === row.ring.length && row.thin.every((v) => v > 0 && v <= 1)), row.id)
   // The bar that was missed lies between two strokes of the runway's centerline and joins them.
   const strokes = field.lines.rows.filter((row) => row.mark === 'centerline').map((row) => row.line.map((p) => local(p)))
   for (const end of amended.lines[0].line) {

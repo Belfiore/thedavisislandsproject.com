@@ -314,7 +314,7 @@ test('nothing flat lies on the far side of the water, where the ground has its o
 
 type Word = { id: string; text?: string; sign?: string; at: [number, number]; up: number; width: number; height: number }
 /** How many strokes a word or a sign on the street is written with. */
-const written = ({ text, sign }: Word) => (sign ? 20 : [...text!].reduce((n, letter) => n + { A: 3, B: 7, D: 4, E: 4, H: 3, I: 1, L: 2, M: 4, N: 3, O: 6, P: 4, S: 5, T: 2, V: 2, W: 4, Y: 3, 0: 6, 3: 6 }[letter]!, 0))
+const written = ({ text, sign }: Word) => (sign ? 20 : [...text!].reduce((n, letter) => n + { A: 3, B: 7, D: 4, E: 4, G: 7, H: 3, I: 1, L: 2, M: 4, N: 3, O: 6, P: 4, R: 5, S: 5, T: 2, V: 2, W: 4, Y: 3, 0: 6, 3: 6 }[letter]!, 0))
 
 test('what the streets show wrong by hand is left out and put right, and nothing else', () => {
   const streets = file('streets')
@@ -458,10 +458,17 @@ test('pillars, a small gate and the cars of two lots stand where they were seen'
   const { pillars, misread } = laidOver('grounds') as unknown as { pillars: { id: string }[]; misread: { id: string }[] }
   const again = new Set(misread.map((row) => row.id))
   assert.equal(grounds.pillars!.reduce((n, l) => n + l.p.length / 5, 0), pillars.filter((row) => !again.has(row.id)).length)
-  const monument: number[][] = []
+  const monument: number[][] = [], standing: number[][] = []
   for (const { p } of grounds.pillars!) for (let i = 0; i < p.length; i += 5) {
     // The short posts round a lot of grass or shell are two hands wide at most, and no pillar is as low.
     const post = p[i + 2] === 7 || p[i + 2] === 8
+    // What the second audit found standing on a base of its own is no pillar and says so by its name: the two parts of a play structure, the
+    // round tables of a court, each five squares turned in one another, and two rows of machines in a service yard. None is as high as a man.
+    if (p[i + 3] > 9 && p[i + 3] <= 15) {
+      standing.push([p[i], p[i + 1]])
+      assert.ok(p[i + 2] <= 20, `a thing ${p[i + 2]} high`)
+      continue
+    }
     // One is a monument: a wide low block and a tall shaft on it, as the lidar has them.
     if (p[i + 3] > 15) {
       monument.push([p[i], p[i + 1]])
@@ -471,6 +478,7 @@ test('pillars, a small gate and the cars of two lots stand where they were seen'
     assert.ok(post ? p[i + 3] >= 1 && p[i + 3] <= 9 : p[i + 2] >= 8 && p[i + 2] <= 25 && p[i + 3] >= 3 && p[i + 3] <= 9, `a pillar ${p[i + 2]} by ${p[i + 3]}`)
   }
   assert.ok(monument.length <= 2 && monument.every(([x, z]) => Math.hypot(x - monument[0][0], z - monument[0][1]) < 10), `${monument.length} blocks as wide as a monument`)
+  assert.deepEqual([...new Set(standing.map(([x, z]) => `${Math.round(x / 100)},${Math.round(z / 100)}`))].sort(), ['-31,-72', '-32,-72', '15,-145', '9,-152'], 'where the wide things stand')
   assert.equal(grounds.gateways!.length, byHand.gateways.length)
   const cars = grounds.cars!.slice(-byHand.cars.length * 5)
   for (let i = 0; i < cars.length; i += 5) for (let j = 0; j < i; j += 5) assert.ok(Math.hypot(cars[i] - cars[j], cars[i + 1] - cars[j + 1]) > 20, 'two cars in one place')
@@ -810,4 +818,30 @@ test('the ground tiles hold every close record, once, and the overview is what a
   assert.ok(overview.tiles.length > 20 && overview.tiles.length < 120, `${overview.tiles.length} tiles`)
   const raw = readFileSync('src/content/grounds-overview.generated.json').length
   assert.ok(raw < readFileSync('src/content/grounds.generated.json').length, 'the overview is smaller than the whole record')
+})
+
+test('two pieces of paving that meet leave hardly a crack of lawn between them', () => {
+  const sheets = [...grounds.paving.filter((p) => !p.o && p.y === undefined && p.s !== 'turf'), ...grounds.roads].map(({ r }) => r)
+  const cells = new Map<string, number[][]>()
+  for (const r of sheets) {
+    const [xs, zs] = [0, 1].map((k) => r.filter((_, i) => i % 2 === k))
+    for (let x = Math.floor((Math.min(...xs) - 5) / 100); x <= (Math.max(...xs) + 5) / 100; x++)
+      for (let z = Math.floor((Math.min(...zs) - 5) / 100); z <= (Math.max(...zs) + 5) / 100; z++) cells.set(`${x},${z}`, [...(cells.get(`${x},${z}`) ?? []), r])
+  }
+  const laid = (x: number, z: number, but: number[]) => (cells.get(`${Math.floor(x / 100)},${Math.floor(z / 100)}`) ?? []).some((r) => r !== but && holds(r, x, z))
+  // From the middle of each side of more than two meters: bare a hand out from it, and paved again at the next hand.
+  let sides = 0, cracks = 0
+  for (const r of sheets.slice(0, -grounds.roads.length)) {
+    const turn = Math.sign(r.reduce((n, v, i) => n + (i % 2 ? 0 : v * r[(i + 3) % r.length] - r[(i + 2) % r.length] * r[i + 1]), 0))
+    for (let i = 0; i < r.length; i += 2) {
+      const [ax, az, dx, dz] = [r[i], r[i + 1], r[(i + 2) % r.length] - r[i], r[(i + 3) % r.length] - r[i + 1]]
+      const long = Math.hypot(dx, dz)
+      if (long < 20) continue
+      sides++
+      const at = (d: number): [number, number] => [ax + dx / 2 + ((dz / long) * turn) * d, az + dz / 2 - ((dx / long) * turn) * d]
+      if (!laid(...at(1), r) && laid(...at(3), r)) cracks++
+    }
+  }
+  // There were 313 by this count until the compile script closed them (scripts/compile-grounds.mjs). What is left are the odd places its rule leaves alone.
+  assert.ok(sides > 9000 && cracks < 60, `${cracks} cracks along ${sides} sides`)
 })
