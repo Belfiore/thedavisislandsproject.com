@@ -1,7 +1,7 @@
 {
  "period": "present",
  "built": "2026-12-24",
- "note": "The trailers that stood in the lot at the Seaplane Basin ramp when the County flew over it, each from its hitch to its end, read by eye. `behind` is what it is hitched to, as the car that stands there in grounds.json shows; a row without it stands by itself. `carries` is what lay on it; the rest were empty, their boats out on the water. Which rig stands there on another day is not known, so on the map they are dressing in their true places. Positions are GeoJSON WGS84 [longitude, latitude].",
+ "note": "The trailers that stood in the lot at the Seaplane Basin ramp when the County flew over it, each from its hitch to its end, read by eye. `behind` is what it is hitched to, as the car that stands there in grounds.json shows; a row without it stands by itself. `carries` is what lay on it; the rest were empty, their boats out on the water. Those that `move` are the ones that are driven about on the map (rigs in south-end-2026.json), and do not stand here as well. Which rig stands there on another day is not known, so on the map they are dressing in their true places. Positions are GeoJSON WGS84 [longitude, latitude].",
  "sources": {
   "county-aerial-2023": {
    "title": "Hillsborough County aerial photograph, 2023 service",
@@ -15,12 +15,12 @@
  "trailers": [
   {"id": "rig-11348-12506", "hitch": [-82.4464713, 27.9107148], "end": [-82.446388, 27.9107394], "behind": "pickup"},
   {"id": "rig-11386-12530", "hitch": [-82.4464327, 27.9106932], "end": [-82.4463819, 27.9107112], "behind": "car"},
-  {"id": "rig-11390-12578", "hitch": [-82.4464286, 27.9106499], "end": [-82.4463665, 27.9106715], "behind": "pickup"},
+  {"id": "rig-11390-12578", "hitch": [-82.4464286, 27.9106499], "end": [-82.4463665, 27.9106715], "behind": "pickup", "moves": true},
   {"id": "rig-11402-12616", "hitch": [-82.4464164, 27.9106156], "end": [-82.4463433, 27.9106427], "behind": "car"},
   {"id": "rig-11426-12662", "hitch": [-82.4463921, 27.9105741], "end": [-82.446327, 27.9105975], "behind": "pickup"},
   {"id": "rig-11463-12698", "hitch": [-82.4463543, 27.9105416], "end": [-82.4462998, 27.9105632], "behind": "pickup"},
   {"id": "rig-11482-12732", "hitch": [-82.4463352, 27.9105109], "end": [-82.4462783, 27.9105344], "behind": "pickup"},
-  {"id": "rig-11480-12784", "hitch": [-82.4463372, 27.910464], "end": [-82.4462689, 27.9104911], "behind": "pickup"},
+  {"id": "rig-11480-12784", "hitch": [-82.4463372, 27.910464], "end": [-82.4462689, 27.9104911], "behind": "pickup", "moves": true},
   {"id": "rig-11506-12822", "hitch": [-82.4463108, 27.9104297], "end": [-82.4462567, 27.9104514], "behind": "pickup"},
   {"id": "rig-11522-12850", "hitch": [-82.4462945, 27.9104044], "end": [-82.4462384, 27.9104279], "behind": "car"},
   {"id": "rig-11550-12878", "hitch": [-82.4462661, 27.9103792], "end": [-82.4462275, 27.9103936], "behind": "pickup"},
@@ -29,9 +29,9 @@
   {"id": "rig-11592-12970", "hitch": [-82.4462234, 27.9102961], "end": [-82.4462783, 27.9102763], "behind": "pickup"},
   {"id": "rig-11606-12998", "hitch": [-82.4462092, 27.9102709], "end": [-82.446247, 27.910259], "behind": "pickup", "carries": "jet ski"},
   {"id": "rig-11618-13022", "hitch": [-82.446197, 27.9102492], "end": [-82.4462295, 27.910233], "behind": "pickup", "carries": "covered"},
-  {"id": "rig-11680-12447", "hitch": [-82.4461341, 27.9107677], "end": [-82.4460655, 27.9108015], "behind": "pickup", "carries": "boat"},
-  {"id": "rig-11822-12560", "hitch": [-82.4459893, 27.9106661], "end": [-82.4459573, 27.9106079], "behind": "pickup", "carries": "boat"},
-  {"id": "rig-11905-12758", "hitch": [-82.4459055, 27.9104875], "end": [-82.445872, 27.9104306], "behind": "pickup", "carries": "boat"},
+  {"id": "rig-11680-12447", "hitch": [-82.4461341, 27.9107677], "end": [-82.4460655, 27.9108015], "behind": "pickup", "carries": "boat", "moves": true},
+  {"id": "rig-11822-12560", "hitch": [-82.4459893, 27.9106661], "end": [-82.4459573, 27.9106079], "behind": "pickup", "carries": "boat", "moves": true},
+  {"id": "rig-11905-12758", "hitch": [-82.4459055, 27.9104875], "end": [-82.445872, 27.9104306], "behind": "pickup", "carries": "boat", "moves": true},
   {"id": "rig-11707-12785", "hitch": [-82.4461066, 27.9104631], "end": [-82.4461432, 27.910524], "behind": "pickup"},
   {"id": "rig-11002-12506", "hitch": [-82.4468228, 27.9107149], "end": [-82.4467649, 27.9107622], "behind": "pickup"},
   {"id": "rig-11063-12650", "hitch": [-82.4467603, 27.9105849], "end": [-82.4467299, 27.9106079], "behind": "pickup"},

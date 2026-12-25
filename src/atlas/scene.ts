@@ -4,8 +4,8 @@ import { mapControls, between, bearing, half, tiltRange, type Limits, type Pose 
 import { marina } from './marina'
 import { waterfront } from './waterfront'
 import { fields, mown } from './fields'
-import { trailerLot } from './trailers'
-import { airportGround } from './airport-ground'
+import { southEnd } from './south-end'
+import { airport } from './airport-ground'
 import { flightTime, poseOf } from './landmarks'
 import { slugOfWay } from './landmark-ways'
 import { catalog, placeOf, type LandmarkView } from '@/content/landmark-catalog'
@@ -16,14 +16,13 @@ import { sunAt, sunVector, type Sun } from './sky'
 import { clock } from './clock'
 import { atlasLoop } from './loop'
 import { boatAway } from './day-rhythm'
+import { adrift } from './life/paddlers'
 import { nightOf } from './day-clock'
 import { lampGlow } from './lamps'
 import { shopLamps } from './street/fronts'
 import { alight } from './street/hospital'
 import { present } from '../content/village'
 import { islandLife, type IslandLife } from './life'
-import { spotLife } from './life/spots'
-import { rampLife } from './life/rigs'
 import { simClock, stride as clockStride } from './life/schedule'
 import { waterLife, type FarWater } from './life/waterways'
 import { airLife } from './life/airways'
@@ -213,8 +212,12 @@ export function start(
   // What it lays along the shore line goes by the old one: today's has its own.
   const shoreside = waterfront(shore ? { ...data, land: [] } : data, false)
   town.add(shoreside.ground, shoreside.paint)
-  // The trailers at the boat ramp, and what stands about on the airfield: today only, with the rest of the town.
-  town.add(trailerLot(), airportGround().group)
+  // What stands and lies about at the south end, from the boat ramp to the yard of the yacht club: today only, with the rest of the town.
+  const south = southEnd()
+  town.add(south.group)
+  // The airfield, whose ground and paint come a moment later with their own data.
+  const airfield = airport(request)
+  town.add(airfield.group)
   // Around the Village, today only: City outlines at their lidar heights, and the lidar's tree crowns.
   const around = surroundMesh(true)
   town.add(around.group)
@@ -498,8 +501,8 @@ export function start(
         ...(shore && docks ? [waterLife(round, shore, docks.plan, farWater, spans)] : []),
         airLife(current, ground, () => roofPads),
         ...(beyond ? [shipLife(beyond)] : []),
-        spotLife(),
-        rampLife(),
+        // Who stays at a place: on the courts and the fields, at the pool, at a table, on a dock.
+        { streams: [], crowd: { from: 4.5, make: () => import('./life/places').then((m) => (setTimeout(request), m.peopleInPlaces())) } },
       ],
       spans,
     )
@@ -595,7 +598,7 @@ export function start(
     const minute = when === undefined ? -1 : exact ? when : Math.floor(when / 60000)
     if (minute === boatsFor) return
     boatsFor = minute
-    if (harbour?.away?.(when === undefined ? () => false : (index) => boatAway(index, when) > 0.5)) fresh = true
+    if (harbour?.away?.(when === undefined ? () => false : (index) => boatAway(index, when) > 0.5 || (!!docks && adrift(docks.plan.boats[index])))) fresh = true
   }
   /** Stands everything that moves for a frame, or clears it away. Returns the instant the docked boats are away at. */
   function stir(time: number, at: number, pose: Pose) {
@@ -626,6 +629,7 @@ export function start(
         z: pose.z,
         // A little more than the view holds, so that what is about to come into it counts.
         reach: (Math.hypot(half * (width / height), half / Math.max(0.2, Math.cos(pose.tilt))) / pose.zoom) * 1.15 + 40,
+        pane: view?.walk ? undefined : { across: (half * (width / height)) / pose.zoom, deep: half / Math.max(0.2, Math.cos(pose.tilt)) / pose.zoom, bearing: bearing(pose), rise: Math.tan(pose.tilt) },
       }) > 0
     const c = life.census()
     nearby = c.near > 0
@@ -769,6 +773,8 @@ export function start(
     if (town.visible && shore?.detail(!!walk || camera.zoom >= 5, frame?.sharp, about ?? frame, eye, cost)) fresh = true
     if (town.visible && shore?.waiting) request()
     if (town.visible && pitches?.detail(seenPlain ? frame?.sharp : 0)) fresh = true
+    if (town.visible && airfield.detail(seenPlain ? frame?.sharp : 0, seenPlain && (!!walk || camera.zoom >= 5))) fresh = true
+    if (town.visible && south.detail(seenPlain ? frame?.sharp : 0, seenPlain && (!!walk || camera.zoom >= 5))) fresh = true
     if (lines?.detail(!!walk || camera.zoom >= 5, about, eye)) fresh = true
     // The piles of a dock are hairs until the map is near enough for a dock to be more than a line.
     if (piles) piles.visible = !!walk || camera.zoom >= 2.5
@@ -825,6 +831,10 @@ export function start(
     }
     // And those of the courts and the ball fields, in the evening.
     pitches?.glow(town.visible ? light.map.lamps : 0, timed ? at : undefined)
+    // And those of the airfield, all night.
+    airfield.glow(town.visible ? light.map.lamps : 0)
+    // And the masts at the boat ramp and the lamp in the yacht club's yard.
+    south.glow(town.visible ? light.map.lamps : 0)
     // The lamps on the hospital's garages and the red lights on its cranes, once it has been drawn.
     const nursing = beyond && view.year === present
     if (nursing && !campusGlow.length && alight.decks.size) {
@@ -897,7 +907,7 @@ export function start(
     // The shadow map is drawn again when the view or the sun has moved, and not at all once the sun is down.
     renderer.shadowMap.needsUpdate = fresh && by.casts
     // A map drawn wide for a move holds the shadows of the ground beside the view as well.
-    if (fresh) castInto(frame && gliding ? { ...frame, across: frame.across * margin, deep: frame.deep * margin } : frame, target, [...(isle?.patches ?? []), ...around.patches, ...(yard?.casting ?? []), ...(pitches?.casting ?? []), ...(decksOver?.patches ?? []), ...(landing?.patches ?? []), ...(deck ? [deck.near] : [])], walk ? 0 : texel)
+    if (fresh) castInto(frame && gliding ? { ...frame, across: frame.across * margin, deep: frame.deep * margin } : frame, target, [...(isle?.patches ?? []), ...around.patches, ...(yard?.casting ?? []), ...(pitches?.casting ?? []), ...airfield.casting, ...south.casting, ...(decksOver?.patches ?? []), ...(landing?.patches ?? []), ...(deck ? [deck.near] : [])], walk ? 0 : texel)
     fresh = false
     // On the street, on a screen wide enough to carry it, corners and recesses are shaded,
     // at the level that draws them.
@@ -1561,7 +1571,7 @@ export function start(
       // The sheets still answer a click: a court opens the landmark it belongs to.
       ways.visible = !grounds.roads.length
       greens.visible = !grounds.lawns
-      strips.visible = !grounds.paving.some((p) => p.y !== undefined)
+      strips.visible = false
       if (grounds.lawns) for (const land of shore ? [terrain, shore.land] : [terrain]) lawned(land, grounds.lawns, land !== terrain)
     }
     greenery = undergrowth(data, water.present, yard?.covered, grounds && [...rooted(beside(hedgerows(grounds.barriers, undefined, (x, z) => !!water.present && (water.present.toLand(x, z) > 0 || amongRocks(x, z))), grounds.barriers)), ...thicket().filter(({ x, z }) => !mown(x, z)), ...bedding(grounds.planting ?? { strips: [], shrubs: [] }), ...courtPlants])
@@ -1764,6 +1774,8 @@ export function start(
       yard?.dispose()
       shore?.dispose()
       pitches?.dispose()
+      airfield.dispose()
+      south.dispose()
       lines?.dispose()
       lanterns?.dispose()
       trees?.dispose()

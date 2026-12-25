@@ -6,6 +6,7 @@ import { test } from 'node:test'
 import * as T from 'three'
 import { covers, crossingsToday, groundColors, heightAt, heights, low, mainStreet, sides, standsAt, unpaved, type Spot } from '../src/atlas/mainstreet'
 import { parkedCars, trailer } from '../src/atlas/parked'
+import { trailers as lot } from '../src/atlas/trailers'
 import { Sheet } from '../src/atlas/sheet'
 import type { Model } from '../src/atlas/street/parts'
 import { promenade } from '../src/atlas/street/promenade'
@@ -100,7 +101,11 @@ test('the airfield is paved where the photograph shows its ramp, its taxiways an
   const paved = field.paving.reduce((n, row) => n + row.area!, 0)
   assert.ok(paved > 90000 && paved < 260000, `${Math.round(paved)} square meters`)
   // The ramp before the hangars, both runways and a taxiway.
-  for (const [x, z] of [[837, 917], [934, 926], [776, 713], [538, 1044], [987, 705]]) assert.ok(on(grounds.paving, x, z).length, `grass on the airfield at ${x}, ${z}`)
+  // It is drawn from the tracing by eye (airport-2026.json), which has to have them too, and nothing of the machine's is drawn under it.
+  const traced = (file('airport-2026') as unknown as { paving: { rows: Row[] } }).paving.rows.map((row) => flat(row.ring!))
+  // `flat` gives decimeters, as the ground's own file has them.
+  for (const [x, z] of [[837, 917], [934, 926], [776, 713], [538, 1044], [987, 705]]) assert.ok(traced.some((ring) => holds(ring, x * 10, z * 10)), `grass on the airfield at ${x}, ${z}`)
+  assert.ok(grounds.paving.every((p) => !('y' in p)))
   assert.ok(field.paint.rows.length > 200)
 })
 
@@ -150,7 +155,9 @@ test('at the boat ramp the pickups stand before their empty trailers', () => {
   }
   const cars = Array.from({ length: grounds.cars!.length / 5 }, (_, i) => grounds.cars!.slice(i * 5, i * 5 + 5)).filter(([x, z]) => x > 10500 && x < 11750 && z > 11900 && z < 13250)
   const kinds = [0, 1, 2, 3].map((k) => cars.filter((c) => c[3] === k).length)
-  assert.ok(kinds[2] >= 18 && kinds[3] >= 18, kinds.join())
+  // The trailers in the lot have a record of their own (trailers-2026.json) and are no longer among its cars, where each stood a second time.
+  assert.ok(kinds[2] >= 18 && kinds[3] === 0, kinds.join())
+  assert.ok(lot.filter((t) => t.behind).length >= 18, `${lot.length} trailers`)
   const drawn = parkedCars([{ x: 0, z: 0, floor: 0.5, bearing: 240, body: 3, paint: 33 }])
   drawn.detail(20, undefined, undefined)
   assert.equal(drawn.group.children.filter((m) => m.visible).length, 1)

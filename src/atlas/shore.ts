@@ -1226,8 +1226,11 @@ export function shoreToday() {
     heaped = rocky(true)
   const forms = Array.from({ length: shapes }, (_, i) => (i < blocks ? stoneForm(i + 1) : flagForm(i + 1)))
   const below = drownedStuff()
-  const washed = (g: T.BufferGeometry) => {
-    const m = new T.Mesh(g, below)
+  // The bare ground on the lawns lies a hand under the roads beside it. The film's offset grows with the tilt of the view, and drew it over them.
+  const bared = drownedStuff()
+  bared.polygonOffset = false
+  const washed = (g: T.BufferGeometry, stuff = below) => {
+    const m = new T.Mesh(g, stuff)
     m.name = 'Shallows'
     m.receiveShadow = true
     // After the bay, on which it lies.
@@ -1490,7 +1493,7 @@ export function shoreToday() {
   const fringe = around.geometry()
   if (fringe) far.add(washed(fringe))
   const bare = patches.geometry()
-  if (bare) group.add(washed(bare))
+  if (bare) group.add(washed(bare, bared))
   group.add(far)
 
   /** Makes a square of the shore: its skin, and its stones, the largest first. */
@@ -1603,6 +1606,7 @@ export function shoreToday() {
       stony.dispose()
       heaped.dispose()
       below.dispose()
+      bared.dispose()
     },
   }
 }

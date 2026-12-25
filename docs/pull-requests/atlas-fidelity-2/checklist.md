@@ -197,13 +197,20 @@ The two places are Villa de Leon with its court, corner and neighbors, `/explore
 
 ## Phase 7: south end, airport, boats and life (sections 5E, 5F, 5G)
 
+The first drawing of this phase came to main with pull request #95. This one takes its place: what had been set out by rule is read from the County's aerial and the lidar.
+
 | | Item | Where | Held by |
 |---|---|---|---|
-| [x] | Yacht club gate and fence, dry-storage rows, shore boats | `barriers-2026.json`, `src/atlas/marina.ts` | `tests/south.test.ts` |
-| [x] | Dog beach sand, mangroves, fences into the water | `src/atlas/south.ts`, `waterfront.ts` | `tests/south.test.ts`, `tests/waterfront.test.ts` |
-| [x] | Ramp lot paved, trailers in stalls, breakwater, floating docks | `src/atlas/south.ts`, `marina.ts` | `tests/south.test.ts`, `tests/dressing.test.ts` |
-| [x] | Truck-and-trailer rigs that swing in the turns | `src/atlas/life/rigs.ts` | drawn with map life |
-| [x] | Terminal drawn as the terminal, not a hangar, with Street View walls of December 2026 | `src/atlas/street/terminal.ts` | `tests/landmarks.test.ts`, `tests/south.test.ts` |
-| [x] | Pale runways, no edge lines, aprons, tie-downs, fuel, windsock | `geometry.ts`, `waterfront.ts`, `airport-ground.ts` | `tests/waterfront.test.ts`, `tests/south.test.ts` |
-| [x] | Twice the walkers, three times the cyclists, children, people at the places they use | `life/traffic.ts`, `life/index.ts`, `life/spots.ts` | `tests/atlas-life-traffic.test.ts`, `tests/south.test.ts` |
-| [x] | Before and after for the four places, and busy-hour life views | [phase-7](phase-7) | looked at at `atlaslevel=0` |
+| [x] | The yacht club's gate, walls and yard: boats, trailers, racks, hoists and docks, each where it was seen; the square quay with its notch and steps | `data/scene/south-end-2026.json`, `src/atlas/south-end.ts`, `src/atlas/marina.ts` | `tests/south-end.test.ts`, `tests/boats.test.ts` |
+| [x] | The beaches, the dog runs with their fences, wash station, shelters, benches and bare ground | `src/atlas/south-end.ts`, `data/scene/places/south-end.json` | `tests/south-end.test.ts` |
+| [x] | The boat ramp as one grooved plane into the water, two gangways and floating docks, the lot with 26 standing trailers | `src/atlas/south-end.ts`, `src/atlas/trailers.ts` | `tests/south-end.test.ts`, `tests/south.test.ts` |
+| [x] | One road round the airfield with its dashes, shell lots with 556 short posts, no made-up bays | `data/scene/south-end-2026.json` | `tests/south-end.test.ts` |
+| [x] | The airfield traced once: slabs, runway and taxi paint, 46 signs, 552 lamps, mown grass | `data/scene/airport-2026.json`, `src/atlas/airport-ground.ts` | `tests/airport.test.ts` |
+| [x] | 25 parked aircraft of six kinds where they stood; aircraft that taxi keep to the yellow line | `src/atlas/airport-ground.ts`, `src/atlas/life/airways.ts` | `tests/airport.test.ts`, `tests/atlas-life-air.test.ts` |
+| [x] | The terminal with its folded roof, canopy, terrace, wing and covered walk; the lots, fences and gates round it | `src/atlas/street/terminal.ts`, `data/scene/places/airport.json` | `tests/airport.test.ts` |
+| [x] | Rigs that drive in over the bridge, back down a lane, launch, park and leave, the trailer following the truck | `src/atlas/life/rigs.ts` | `tests/atlas-life-rigs.test.ts` |
+| [x] | At least twice the walkers and three times the cyclists, varied, in pairs and groups, with dogs, strollers and children, and nobody through anybody | `src/atlas/life/planner.ts`, `traffic.ts`, `scripts/compile-traffic.ts` | `tests/atlas-life-traffic.test.ts`, `tests/atlas-life-apart.test.ts` |
+| [x] | People at the courts, fields, pool, playgrounds, beaches, tables, docks, seawall and in yards | `data/scene/people-places.json`, `src/atlas/life/places.ts` | `tests/atlas-life-places.test.ts` |
+| [x] | Two reviewers who had not seen the work, some 50 findings, each checked against the aerial | | the pull request says what was not repaired |
+| [x] | No bookmark more than 15% slower | | measured, software rendering: 2% at most |
+| [x] | Before, after and the aerial side by side for 32 places (names ending in `-after` and `-near` are pictures of the first drawing) | [phase-7](phase-7), `scripts/atlas-places.json` | |

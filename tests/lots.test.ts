@@ -99,8 +99,8 @@ test('a piece traced by hand stands in place of the ones it names', () => {
 
 test('a bay is as large as a car and lies in its lot, and its bar and its sign stand at its head', () => {
   const lots = (grounds.bays ?? []).map(({ p }) => baysIn(p)).flat()
-  // The lots drawn by hand round the larger buildings and at the ramp have their own painted lines and are not among these.
-  assert.ok(lots.length > 440, `${lots.length} bays`)
+  // The lots drawn by hand round the larger buildings, at the ramp and, since phase 7, at the airport have their own painted lines and are not among these.
+  assert.ok(lots.length > 400, `${lots.length} bays`)
   // As long as its lines can be seen from the air: where a crown or a car hid their ends, that is less than a car.
   assert.ok(lots.filter((b) => b.long > 4.5).length > lots.length * 0.7)
   for (const { wide, long, kind } of lots) assert.ok(wide > 2 && wide < 5 && long >= 2.6 && long < 8 && kind >= 0 && kind < 4, `${wide} by ${long}`)

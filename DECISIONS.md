@@ -1931,3 +1931,29 @@ six views at both sizes, by leaving out only what cannot be seen:
 - **The wake lines of today's bay are gone.** They were regular stripes, which no photograph shows.
 - **Limits in tests that counted sheets and triangles follow.** The fields are one sheet a place, so that a view of one draws no other; a clump of arecas is
   four triangles from afar and throws no shadow there.
+
+## The airport is drawn from its own record (2026-12-24)
+
+Runway paint had come from a rule: thin numerals and a threshold that no picture shows. Every line of paint, every slab, lamp, sign and tie-down is now traced once from the County's aerial and the lidar into `data/scene/airport-2026.json`, and `src/atlas/airport-ground.ts` draws it, today only. The machine's own reading of the airfield (`airfield-2026.json`) stays on file and is left out of the picture where the traced one lies. The runways have no white edge lines, because the real ones have none.
+
+- **Aircraft on the ground are those of one day.** The aerial shows 25. Each stands where it stood, by kind, bearing and stripes. No registration is drawn. Aircraft that come and go use the tie-downs that were free that day and keep to the painted yellow lines.
+- **What no picture shows is said to be a guess:** the make of the hangar doors, the faces of the signs whose words cannot be read, and the lamps' height.
+
+## Boats ashore and at the ramp are those of one day (2026-12-24)
+
+Rows of boats at the yacht club had been set out by a rule. Each boat, trailer, rack and hoist is now read off the aerial of December 2022, and 26 of the 31 trailers at the ramp stand where they stood. The other five move: they are the rigs. All boats of the island close to are 113,000 triangles instead of 67,000, and the test's limit went up with them, because these are the boats that are there. They are drawn only for the stretch of shore in view.
+
+## A trailer follows its truck (2026-12-24)
+
+The first rigs jumped from place to place and swung by a sine. A rig now comes over the bridge, drives the real streets, backs a boat down one of the two lanes, parks in a long stall and leaves later. The trailer's axle rolls toward the hitch and cannot slide sideways, forward or back, so it swings the way a real one does; the sharpest angle at the hitch is 48 degrees. Rigs run from first light to mid-afternoon.
+
+## Street life is planned before it is shown (2026-12-24)
+
+The owner asked for at least twice the walkers and three times the cyclists. Dropped on the map at random, that many people walked through each other, through parked cars and through trees. One round of a little over 19 minutes is now worked out when the site is built (`scripts/compile-ways.ts`, `scripts/compile-traffic.ts`): who goes where, along which walk, so that nobody meets anybody. Each hour of each day shows its share of it. The browser loads one file of about 135 KB, with the street life and not before.
+
+- **The busy hours have three to four times the walkers and more than four times the cyclists** of commit 87bbe7f, counted the same way.
+- **People in places** sit, play, swim, fish, garden and walk dogs at some 640 spots read off the aerial and the models (`data/scene/people-places.json`). Who they are, how many and when is the atlas's own choice, and the file says so. After dark they are only where there are lights.
+
+## The south end's fences are where they were seen, not where one would expect them (2026-12-24)
+
+Two sources disagree there. Some fences of the dog runs stand in the aerial of 2022 and give no echo in the lidar of 2025. They are drawn, because a wire fence often gives none, and marked `interpreted`. The gate of the yacht club was open in the one and closed in the other; it is drawn open. No sign carries words that no source shows.

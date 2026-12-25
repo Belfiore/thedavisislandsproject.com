@@ -1,16 +1,17 @@
 // The trailers in the lot at the Seaplane Basin ramp, each where the aerial of December 2022 has it, behind the car or the
 // pickup that brought it (data/scene/trailers-2026.json; the cars are those of parked.ts). Most are empty: their boats are out
-// on the water. Those with a boat on them are among the boats of the harbor (marina.ts). Today only.
-import * as T from 'three'
+// on the water. Those with a boat on them are among the boats of the harbor (marina.ts). They are drawn with what else stands at
+// the south end (south-end.ts). Today only.
 import data from '../../data/scene/trailers-2026.json'
 import { local } from './geo'
 import { chance } from './flora'
-import { Kit, lawn, type XY } from './kit'
+import { lawn, type XY } from './kit'
+import type { Sheet } from './sheet'
 
-type Row = { id: string; hitch: number[]; end: number[]; behind?: string; carries?: string }
+type Row = { id: string; hitch: number[]; end: number[]; behind?: string; carries?: string; moves?: boolean }
 
-/** Each trailer in scene meters: its hitch, its end, and what lies on it. */
-export const trailers = (data.trailers as Row[]).map((row) => {
+/** Each trailer in scene meters: its hitch, its end, and what lies on it. One that `moves` is driven about among the rigs of the ramp (life/rigs.ts) and does not stand here as well. */
+export const trailers = (data.trailers as Row[]).filter((row) => !row.moves).map((row) => {
   const hitch = local(row.hitch as [number, number]) as XY,
     end = local(row.end as [number, number]) as XY
   return { ...row, hitch, end, long: Math.hypot(hitch[0] - end[0], hitch[1] - end[1]) }
@@ -22,7 +23,7 @@ const galvanized = '#a9aeac',
   lamp = '#a5372c'
 
 /** An empty boat trailer: the tongue and its jack, a frame that opens like a V, cross members, two bunks for the hull, wheels under their fenders and lamps. */
-function empty(k: Kit, hitch: XY, end: XY, seed: number) {
+function empty(k: Pick<Sheet, 'quad' | 'tri'>, hitch: XY, end: XY, seed: number) {
   const long = Math.hypot(hitch[0] - end[0], hitch[1] - end[1])
   const [ux, uz] = [(hitch[0] - end[0]) / long, (hitch[1] - end[1]) / long]
   const wide = Math.min(1.15, 0.62 + long * 0.07)
@@ -80,8 +81,7 @@ function empty(k: Kit, hitch: XY, end: XY, seed: number) {
   return { at, bar, deck, wide }
 }
 
-export function trailerLot() {
-  const k = new Kit()
+export function trailerLot(k: Pick<Sheet, 'quad' | 'tri'>) {
   for (const [n, { hitch, end, long, carries }] of trailers.entries()) {
     if (carries === 'boat') continue
     const { at, bar, deck, wide } = empty(k, hitch, end, n)
@@ -92,5 +92,4 @@ export function trailerLot() {
     if (carries === 'covered') bar(at(0.1, 0, deck + 0.28), at(long * 0.72, 0, deck + 0.28), wide * 1.5, 0.6, '#4d555b')
     if (carries === 'box') bar(at(0, 0, deck - 0.12), at(long * 0.8, 0, deck - 0.12), 2.1, 1.95, '#e6e4dc')
   }
-  return k.mesh('trailers at the ramp')
 }

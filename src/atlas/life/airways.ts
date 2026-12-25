@@ -8,10 +8,11 @@
 // owner asked on 2026-12-21 that aircraft always be seen taking off and flying circuits, and
 // helicopters be seen to land on the hospital and leave. The helicopters are drawn generic, in
 // no operator's colours; the hospital's land on the scene's two rooftop pads, whose place on the
-// roof is illustrative, and the tours lift from the middle of a mapped apron, which is the
-// atlas's own choice.
+// roof is illustrative, and the tours lift from one of the three pads painted by the ramp.
 //
-// The runways and taxiways are the atlas's own (OpenStreetMap). Circuits are flown on the side
+// The runways are the atlas's own (OpenStreetMap). The taxiways are the yellow lines of the field as
+// they were traced from the aerial (data/scene/airport-2026.json): the mapped ones cross lawn in three
+// places. Aircraft stand on tie-downs that were empty in the photograph. Circuits are flown on the side
 // the owner's brief of 2026-12-20 gives for each runway: 04 right, 36 right, 22 left, 18 left,
 // all of which fall over the water east and south-east of the field.
 //
@@ -42,16 +43,50 @@ export const displaced: Record<string, number> = { '22': 520 }
  * 7 PM, `evening` to 9:30 PM, `dawn` from 6 AM, and `night`.
  */
 export const tempo = { every: 80 * SECOND, lands: 24 * SECOND, aloft: 184 * SECOND, day: 0.75, evening: 0.3, dawn: 0.3, night: 0 }
-/** How far to the right of a taxiway's line an aircraft keeps, in metres: two that meet pass wing tip to wing tip, not through each other. */
-const keepRight = 5.5
+/**
+ * The yellow lines aircraft taxi along, as corners in scene meters, read off the paint of data/scene/airport-2026.json: a
+ * corner is where two lines would meet, and the turn there is rounded as the paint is. Lines that share a corner are joined.
+ */
+const lines: XZ[][] = [
+  // The long taxiway beside runway 4/22, from the end of 4 past the pads and the ramp to the end of 22.
+  [[396.6, 1217.2], [399, 1231], [404, 1240], [414, 1246], [430, 1246], [480, 1183], [592, 1033], [646, 962], [686, 908], [721, 862], [822, 728], [862, 675], [966, 536], [1015, 473], [1038, 442], [1069, 397], [1066, 384], [1050, 372], [1036, 373], [1028.7, 377]],
+  // From it to the runway beside it, in two places.
+  [[592, 1033], [581, 1031], [563, 1016], [556.4, 1004.8]],
+  [[822, 728], [814, 723], [794, 706], [786.6, 698.9]],
+  // The taxiway west of runway 18/36, to the end of 18.
+  [[1069.6, 1015.8], [1062, 1030], [1034, 1038], [1024, 1018], [991, 756], [982, 678], [969, 570], [966, 536], [954, 451], [949, 409], [932, 273], [930, 250], [940, 239], [960, 237], [970, 243], [975.1, 248.7]],
+  // The one east of it, with the two spurs to the hangars there.
+  [[1038, 442], [1049, 427], [1057, 542], [1068, 632], [1079, 721], [1109, 964], [1114, 1017], [1100, 1030], [1083, 1030], [1069.6, 1015.8]],
+  [[1068, 632], [1073, 642], [1101, 639], [1128, 636]],
+  // Along the ramp, by the hangars, and across to the runway.
+  [[646, 962], [665, 961], [720, 995], [750, 993], [765, 993], [792, 991], [812, 988], [828, 995], [876, 1030], [925, 1046], [945, 1044], [1034, 1038]],
+  [[862, 675], [870, 693], [878, 754], [871, 790], [853, 850], [842, 895], [821, 977], [812, 988]],
+  [[878, 754], [991, 756], [1010, 744], [1035.3, 737.4]],
+  // Into the first apron of tie-downs.
+  [[853, 850], [805, 861], [781, 866]],
+  // On to the stands: seven tie-downs that were free, and none that was not.
+  [[781, 866], [780, 879]], [[750, 993], [751, 977]], [[765, 993], [765, 976]], [[792, 991], [792, 972]], [[945, 1044], [945, 1030]],
+]
+/** Where an aircraft stands, by name. The one by the east hangars is on the pavement before their doors. */
+const places = { north: [780, 879], west: [751, 977], middle: [765, 976], ramp: [792, 972], south: [945, 1030], east: [1128, 636] } satisfies Record<string, XZ>
+/**
+ * The stands each runway's traffic sets out from and comes back to: a pair whose ways never run against each other along one
+ * line, so that aircraft can keep to it as the paint asks and none meets another nose to nose.
+ */
+const pairs: Record<string, [out: keyof typeof places, back: keyof typeof places]> = { '04': ['middle', 'ramp'], '22': ['ramp', 'middle'], '36': ['south', 'ramp'], '18': ['north', 'south'] }
+/** The pad the tours lift from: the eastern one of the three by the ramp. A helicopter stood on the northern one when the photograph was taken. */
+export const tourPad: XZ = [674.7, 1001.4]
+/** The rotating beacon behind the folded hangar, and how high its lamp is over the scene's ground, off the lidar. */
+const beacon: [number, number, number] = [889.2, 17.2, 1083]
 /** How long before the runway in use changes no aircraft sets out: time for the last to land and clear. */
 const changeover = 7 * MINUTE
 /** A helicopter tour: how high it flies, how far off the shore, and how long it stands on its pad before and after. */
-export const tour = { high: 150, off: 320, stand: 22 * SECOND, every: 4 * MINUTE }
+export const tour = { high: 150, off: 320, stand: 16 * SECOND, every: 4 * MINUTE }
 /** A visit to the hospital's roof: how often one is offered a place, and how long the helicopter stands, in milliseconds. */
 export const call = { every: 6 * MINUTE, least: 110 * SECOND, most: 200 * SECOND }
-const runwayLevel = 0.9,
-  taxiLevel = 0.74
+/** The pavement of the field, a hand over the lawn (airport-ground.ts, `levels`). */
+const runwayLevel = 0.71,
+  taxiLevel = 0.71
 
 export type Strip = {
   /** '04', '22', '18' or '36'. */
@@ -68,57 +103,21 @@ export type Strip = {
   side: 1 | -1
 }
 
-/** The two ends of each mapped runway as strips to fly: named by which of the field's two runways it is and the way it points. */
+/** The two runways: the ends of the pavement on the line of their painted centerlines, in scene meters, and how wide they are (data/scene/airport-2026.json). */
+const runways: { names: [there: string, back: string]; ends: [XZ, XZ]; wide: number }[] = [
+  { names: ['04', '22'], ends: [[386.7, 1230.4], [1043, 358]], wide: 31.1 },
+  { names: ['36', '18'], ends: [[1072.3, 1038.2], [972, 224]], wide: 24.5 },
+]
+/** The two ends of each runway as strips to fly, each named for the way it points. None where the atlas has no airfield. */
 export function strips(data: AtlasData): Strip[] {
-  const out: Strip[] = []
-  for (const area of data.areas) {
-    if (area.kind !== 'runway') continue
-    const ring = area.p.map(local) as XZ[]
-    const cx = ring.reduce((n, p) => n + p[0], 0) / ring.length,
-      cz = ring.reduce((n, p) => n + p[1], 0) / ring.length
-    // The long axis of the outline: the direction its points spread most along.
-    let xx = 0,
-      xz = 0,
-      zz = 0
-    for (const [x, z] of ring) {
-      xx += (x - cx) ** 2
-      xz += (x - cx) * (z - cz)
-      zz += (z - cz) ** 2
-    }
-    const angle = 0.5 * Math.atan2(2 * xz, xx - zz)
-    const ax = Math.cos(angle),
-      az = Math.sin(angle)
-    let low = Infinity,
-      high = -Infinity
-    for (const [x, z] of ring) {
-      const t = (x - cx) * ax + (z - cz) * az
-      low = Math.min(low, t)
-      high = Math.max(high, t)
-    }
-    // The centreline runs down the middle of the outline's width, wherever its corners happen to fall.
-    let left = Infinity,
-      right = -Infinity
-    for (const [x, z] of ring) {
-      const t = -(x - cx) * az + (z - cz) * ax
-      left = Math.min(left, t)
-      right = Math.max(right, t)
-    }
-    const mid = (left + right) / 2
-    const mx = cx - az * mid,
-      mz = cz + ax * mid
-    const a: XZ = [mx + ax * low, mz + az * low],
-      b: XZ = [mx + ax * high, mz + az * high]
-    for (const [from, to] of [[a, b], [b, a]] as [XZ, XZ][]) {
-      const long = Math.hypot(to[0] - from[0], to[1] - from[1])
-      const way: XZ = [(to[0] - from[0]) / long, (to[1] - from[1]) / long]
-      // The compass heading it is flown on. The field has a runway near 040/220 and one near north/south.
-      const heading = ((Math.atan2(way[0], -way[1]) * 180) / Math.PI + 360) % 360
-      const diagonal = Math.min(Math.abs(heading - 40), Math.abs(heading - 220)) < 25
-      const name = diagonal ? (heading < 130 ? '04' : '22') : heading > 90 && heading < 270 ? '18' : '36'
-      out.push({ name, start: from, end: to, way, long, wide: right - left, side: circuits[name] })
-    }
-  }
-  return out
+  if (!data.areas.some((a) => a.kind === 'runway')) return []
+  return runways.flatMap(({ names, ends, wide }) =>
+    [0, 1].map((k): Strip => {
+      const [start, end] = [ends[k], ends[1 - k]]
+      const long = Math.hypot(end[0] - start[0], end[1] - start[1])
+      return { name: names[k], start, end, way: [(end[0] - start[0]) / long, (end[1] - start[1]) / long], long, wide, side: circuits[names[k]] }
+    }),
+  )
 }
 
 type Fix = { p: XZ; y: number; cap: number }
@@ -262,42 +261,14 @@ export function clear(outline: XZ[], off: number, apart: number): XZ[] {
   return out
 }
 /**
- * Where the tours lift from: the middle of the mapped apron with the most room about it, clear
- * of the places aircraft stand. The atlas maps no helipad at the airport, so this is its own choice.
- */
-export function helipad(data: AtlasData, standing: XZ[]): XZ | undefined {
-  let best: XZ | undefined,
-    most = 0
-  for (const area of data.areas) {
-    if (area.kind !== 'apron') continue
-    const ring = area.p.map(local) as XZ[]
-    const mid: XZ = [ring.reduce((n, p) => n + p[0], 0) / ring.length, ring.reduce((n, p) => n + p[1], 0) / ring.length]
-    // How far its middle is from its own edge and from where aircraft stand.
-    let room = Infinity
-    for (let i = 0; i < ring.length; i++) {
-      const a = ring[i],
-        b = ring[(i + 1) % ring.length]
-      const l2 = (b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2
-      const t = l2 ? Math.min(1, Math.max(0, ((mid[0] - a[0]) * (b[0] - a[0]) + (mid[1] - a[1]) * (b[1] - a[1])) / l2)) : 0
-      room = Math.min(room, Math.hypot(mid[0] - a[0] - (b[0] - a[0]) * t, mid[1] - a[1] - (b[1] - a[1]) * t))
-    }
-    for (const p of standing) room = Math.min(room, Math.hypot(mid[0] - p[0], mid[1] - p[1]) - 12)
-    if (room > most) {
-      most = room
-      best = mid
-    }
-  }
-  return best
-}
-
-/**
  * Everything that flies, as streams. `ground(x, z)` is the height a shadow falls on at a place:
  * the land's, or the water's. `pads()` gives the hospital's rooftop helipads as [x, y, z] once
  * the island's buildings are known, and nothing before.
  */
 export function airLife(data: AtlasData, ground: (x: number, z: number) => number, pads: () => [number, number, number][]) {
   const field = strips(data)
-  const taxiways = network(data, ['taxiway'] as RoadKind[], 400)
+  const back = ([x, z]: XZ): [number, number] => [x / 98432.57 - 82.458, 27.922 - z / 110818.18]
+  const taxiways = network({ ...data, lines: lines.map((line, i) => ({ id: -1 - i, kind: 'taxiway', p: line.map(back) })) } as AtlasData, ['taxiway'] as RoadKind[], 400)
   const nearestNode = (p: XZ) => {
     let best = -1,
       least = Infinity
@@ -310,20 +281,14 @@ export function airLife(data: AtlasData, ground: (x: number, z: number) => numbe
     }
     return best
   }
-  // Where aircraft stand: the aprons the atlas maps, each at the taxiway nearest its middle.
-  const stands = data.areas
-    .filter((a) => a.kind === 'apron')
-    .map((a) => {
-      const ring = a.p.map(local) as XZ[]
-      return nearestNode([ring.reduce((n, p) => n + p[0], 0) / ring.length, ring.reduce((n, p) => n + p[1], 0) / ring.length])
-    })
-    .filter((j, i, list) => j >= 0 && list.indexOf(j) === i)
+  const standOf = Object.fromEntries(Object.entries(places).map(([name, p]) => [name, nearestNode(p as XZ)])) as Record<keyof typeof places, number>
+  const stands = Object.values(standOf)
   const trees = new Map<number, ReturnType<typeof reach>>()
   const taxi = (from: number, to: number): XZ[] => {
     let tree = trees.get(from)
     if (!tree) trees.set(from, (tree = reach(taxiways, from, true, () => true, true, (e) => e.length)))
     const run = legs(taxiways, tree, to)
-    return run?.length ? lane(run, () => keepRight).line : [[taxiways.x[from], taxiways.z[from]]]
+    return run?.length ? lane(run, () => 0).line : [[taxiways.x[from], taxiways.z[from]]]
   }
   const on = (s: Strip, along0: number, across = 0): XZ => [s.start[0] + s.way[0] * along0 - s.way[1] * across * s.side, s.start[1] + s.way[1] * along0 + s.way[0] * across * s.side]
 
@@ -347,7 +312,7 @@ export function airLife(data: AtlasData, ground: (x: number, z: number) => numbe
    * and as steep as every other's, and the circuit takes the same time.
    */
   const aim = (s: Strip) => 70 + (displaced[s.name] ?? 0)
-  /** Where a landing aircraft turns off: the first taxiway that meets the runway far enough on for it to have slowed, and how far along that is. */
+  /** Where a landing aircraft turns off: the first taxiway that meets the runway far enough on for it to have slowed (which the first one on 04, 282 m from its end, is not), and how far along that is. */
   const turnOff = (s: Strip): { exit: number; slow: number } => {
     let exit = -1,
       slow = Infinity
@@ -355,7 +320,7 @@ export function airLife(data: AtlasData, ground: (x: number, z: number) => numbe
       const dx = taxiways.x[j] - s.start[0],
         dz = taxiways.z[j] - s.start[1]
       const far = dx * s.way[0] + dz * s.way[1]
-      if (Math.abs(-dx * s.way[1] + dz * s.way[0]) < 8 && far >= aim(s) + 200 && far <= s.long - 15 && far < slow) {
+      if (Math.abs(-dx * s.way[1] + dz * s.way[0]) < 8 && far >= aim(s) + 215 && far <= s.long - 15 && far < slow) {
         slow = far
         exit = j
       }
@@ -366,26 +331,8 @@ export function airLife(data: AtlasData, ground: (x: number, z: number) => numbe
     }
     return { exit, slow }
   }
-  const lengthOf = (line: XZ[]) => line.reduce((sum, p, i) => (i ? sum + Math.hypot(p[0] - line[i - 1][0], p[1] - line[i - 1][1]) : 0), 0)
-  const homes = new Map<string, { out: number; back: number }>()
-  /**
-   * The stands a runway's traffic uses: aircraft set out from the stand with the shortest way to
-   * the runway's start and come to rest at the one with the shortest way from its turn-off. One
-   * of each, so that every aircraft going out follows the one before it and every one coming in
-   * does the same, a place of the timetable apart, and none taxis beside or through another.
-   */
-  const home = (s: Strip) => {
-    let found = homes.get(s.name)
-    if (!found) {
-      const entry = nearestNode(on(s, 15)),
-        { exit } = turnOff(s)
-      const by = (way: (stand: number) => XZ[]) => stands.slice().sort((a, b) => lengthOf(way(a)) - lengthOf(way(b)))
-      const out = by((stand) => taxi(stand, entry))[0]
-      const back = by((stand) => taxi(exit, stand)).find((stand) => stand !== out || stands.length === 1)!
-      homes.set(s.name, (found = { out, back }))
-    }
-    return found
-  }
+  /** The stands a runway's traffic uses: see `pairs`. */
+  const home = (s: Strip) => ({ out: standOf[pairs[s.name][0]], back: standOf[pairs[s.name][1]] })
   /** Down the last of the approach, on to the runway and to a stand. */
   const land = (s: Strip, stand: number): { air: Fix[]; ground: Fix[] } => {
     const { exit, slow } = turnOff(s)
@@ -662,13 +609,13 @@ export function airLife(data: AtlasData, ground: (x: number, z: number) => numbe
   })
 
   // ------------------------------------------------------------------------------------------
-  // Helicopter tours from the airport toward sunset: up from an apron, once round the island
+  // Helicopter tours from the airport toward sunset: up from a pad, once round the island
   // off its shore, and down where they lifted from.
   // ------------------------------------------------------------------------------------------
   const round = (() => {
     const points = data.land.flatMap((ring) => ring.map(local) as XZ[])
-    const pad = stands.length ? helipad(data, stands.map((j) => [taxiways.x[j], taxiways.z[j]] as XZ)) : undefined
-    if (points.length < 3 || !pad) return undefined
+    const pad = tourPad
+    if (points.length < 3 || !field.length) return undefined
     const ring = clear(hull(points), tour.off, 140)
     if (ring.length < 4) return undefined
     // Joined at the point of the ring nearest the pad, and flown with the island on the left: north up the eastern shore first.
@@ -708,27 +655,16 @@ export function airLife(data: AtlasData, ground: (x: number, z: number) => numbe
   })
 
   // ------------------------------------------------------------------------------------------
-  // The field's lights after dark: the runway edges, and the white and green beacon.
+  // The white and green beacon after dark. The lamps along the pavement are the field's own (airport-ground.ts).
   // ------------------------------------------------------------------------------------------
-  const edges: { x: number; z: number; tone: RGB }[] = []
-  for (const s of field) {
-    if (s.name !== '04' && s.name !== '18') continue
-    for (let d = 0; d <= s.long + 1; d += 60)
-      for (const side of [-1, 1]) {
-        const [x, z] = on(s, Math.min(d, s.long), side * (s.wide / 2 + 1.5) * s.side)
-        edges.push({ x, z, tone: d === 0 ? [0.15, 0.85, 0.3] : d + 60 > s.long ? [0.85, 0.14, 0.1] : [0.8, 0.76, 0.6] })
-      }
-  }
-  const beacon = stands.length ? ([taxiways.x[stands[0]], taxiways.z[stands[0]]] as XZ) : undefined
   streams.push({
-    name: 'the airfield lights',
+    name: 'the airfield beacon',
     each() {},
     lamps(sim, add) {
-      for (const e of edges) add(e.x, runwayLevel + 0.25, e.z, 0, 4.2, 4.2, e.tone[0], e.tone[1], e.tone[2])
-      if (!beacon) return
+      if (!field.length) return
       // White, then green, turn and turn about. Held still it shows one or the other.
       const white = Math.floor(sim / 2400) % 2 === 0
-      add(beacon[0], 14, beacon[1], 0, 9, 9, white ? 0.8 : 0.1, white ? 0.8 : 0.8, white ? 0.7 : 0.2)
+      add(beacon[0], beacon[1], beacon[2], 0, 7, 7, white ? 0.8 : 0.1, white ? 0.8 : 0.8, white ? 0.7 : 0.2)
     },
   })
 

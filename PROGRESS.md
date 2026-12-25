@@ -1,3 +1,23 @@
+# The south end, the airport, and people where people are · December 25, 2026
+
+Branch `claude/atlas-fidelity-2-phase-7`, from `claude/atlas-fidelity-2-phase-6` (pull request #102). Not merged and not deployed. `/timeline` is untouched. Nothing under `research/` was edited. Phase 7 of [docs/atlas-fidelity-2-prompt.md](docs/atlas-fidelity-2-prompt.md), sections 5E, 5F and 5G. A first drawing of this phase came to main with pull request #95. This one takes its place. Item by item in [the checklist](docs/pull-requests/atlas-fidelity-2/checklist.md).
+
+**The yacht club, the beaches, the ramp.** The club's gate, quay, docks, hoists and yard, with every boat and trailer read off the aerial. The dog runs with their fences, wash station, shelters and bare ground. The ramp as one grooved plane that goes on under the water, with two gangways, and 26 trailers in its lot. One road round the airfield, its dashes, and lots of shell with 556 short posts.
+
+**The airport.** Slabs, runway and taxi paint, 46 signs, 552 lamps, mown grass, and 25 parked aircraft of six kinds, each where the photograph has it. The terminal with its folded white roof, terrace, wing and walk. The hangars, lots, fences and gates.
+
+**People.** The busy hours have three to four times the walkers and more than four times the cyclists of before. They are varied, go alone, in pairs and in groups, with dogs, strollers and children. One round of 19 minutes is planned when the site is built, so that nobody walks through anybody. Others play, swim, sail, fish, garden and sit at tables at some 640 places. Rigs come over the bridge, back down the ramp, park and leave.
+
+**Compared by fresh eyes.** Two reviewers who had not seen the work named some 50 differences. Each was checked against the aerial and the lidar, and nearly all are repaired.
+
+**Speed.** Software rendering, against phase 6, in all six views at both sizes: 1% faster to 2% slower. Two views that had been empty cost more: the yacht club from above 14 to 16%, the airport's hangars 35%, and they still draw in less than half the time of a residential street.
+
+**Checks (2026-12-25).** `npm run typecheck` clean. `npm test` 1,070 of 1,070. `python3 -m unittest discover -s tests -p 'test_*.py'` 18 of 18. `npm run build` passes. The kept picture of the Village still matches. 1926 and 1952 are the same to the pixel. The browser suite's result is in the pull request.
+
+**Side by side.** Aerial, before and after for 32 places are in [docs/pull-requests/atlas-fidelity-2/phase-7](docs/pull-requests/atlas-fidelity-2/phase-7).
+
+**Still wrong.** The boats ashore are those of a day in December when many were out: another photograph, of January, has a boat on nearly every trailer. The bay walk and the bridge are thinner of people than the brief wants. No sign carries words that no source shows. The pavement of the airfield has soft clouds where the real one has cracks.
+
 # Self-guided historic tour · December 25, 2026
 
 Branch `cursor/self-guided-historic-tour-ee98`, from main. Not merged and not deployed. `/timeline` is untouched. Nothing under `research/` was edited.

@@ -124,8 +124,8 @@ test('there is always an aircraft in the circuit, and more come and go by day', 
 })
 
 test('aircraft on the ground keep clear of one another', () => {
-  // One runway is in use each day, aircraft taxi out from one stand and back to another, and each keeps to the right
-  // of the taxiway's line: through the busiest hours no two on the ground are ever within a wingspan's half.
+  // One runway is in use each day, aircraft taxi out from one stand and back to another, and the two ways never run against
+  // each other along one line: through the busiest hours no two on the ground are ever within a wingspan's half.
   let pairs = 0
   for (const date of [21, 23, 24, 25])
     for (let second = 0; second < 3 * 3600; second += 3) {
@@ -208,7 +208,7 @@ test('helicopters land on the scene’s own rooftop helipads, and only there', (
 test('helicopter tours lift from an apron at the airport toward sunset, go round the island off its shore and come back', () => {
   const round = air.round!
   assert.ok(round)
-  // The pad is on a mapped apron, clear of the stands the aircraft use.
+  // The pad is the painted one by the ramp, on the mapped apron there, clear of the stands the aircraft use.
   const inside = (p: [number, number], ring: number[][]) => {
     let odd = false
     for (let i = 0, j = ring.length - 1; i < ring.length; j = i++)
@@ -263,9 +263,12 @@ test('helicopter tours lift from an apron at the airport toward sunset, go round
 test('the airfield shows its lights through the lamps hook, and the same time gives the same sky', () => {
   const lights: number[][] = []
   for (const stream of air.streams) stream.lamps?.(at(2026, 12, 21, 21), (x, y, z, _turn, long, across, r, g, b) => lights.push([x, y, z, long, across, r, g, b]))
-  assert.ok(lights.length > 50 && lights.length < 120)
-  // Green at a threshold, red at a far end, and one beacon above the field.
-  assert.ok(lights.some((l) => l[6] > l[5] * 2) && lights.some((l) => l[5] > l[6] * 3) && lights.filter((l) => l[1] > 10).length === 1)
+  // One beacon where the lidar has its mast, white and green by turns. The lamps along the pavement, which stood here as a
+  // rule's own until the field was traced, are the field's now (airport-ground.ts), each once: tests/airport.test.ts counts them.
+  assert.equal(lights.length, 1)
+  assert.ok(Math.hypot(lights[0][0] - 889.2, lights[0][2] - 1083) < 0.5 && lights[0][1] > 16 && lights[0][1] < 18.5)
+  const tones = new Set([0, 2400].map((ms) => { let green = false; for (const stream of air.streams) stream.lamps?.(at(2026, 12, 21, 21) + ms, (_x, _y, _z, _t, _l, _a, r, g) => (green = g > r * 2)); return green }))
+  assert.equal(tones.size, 2)
   const sim = at(2026, 12, 21, 11, 30) + 20500
   const picture = () => about(sim).map((s) => [s.id, s.model, s.x, s.y, s.z, s.turn, s.pitch, s.roll, s.fade])
   const first = picture()

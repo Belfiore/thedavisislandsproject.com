@@ -30,7 +30,7 @@ export const illustrative =
   'Movement, time-of-day activity and night lights are illustrative: the cars, boats, people and aircraft show plausible activity on today’s roads and waterways from described and assumed daily patterns, not counts, logs, a schedule or live tracking.'
 
 /** The kinds of thing whose numbers would follow the hour. */
-export const kinds = ['walker', 'car', 'village', 'hospital', 'boat', 'cart', 'cyclist', 'crew', 'beachgoer', 'anchored', 'helicopter', 'tour'] as const
+export const kinds = ['walker', 'car', 'village', 'hospital', 'boat', 'cart', 'cyclist', 'crew', 'beachgoer', 'anchored', 'helicopter', 'tour', 'court', 'field', 'playground', 'pool', 'dogs', 'waterside', 'garden'] as const
 export type Kind = (typeof kinds)[number]
 /** What each kind stands for. */
 export const kindNotes: Record<Kind, string> = {
@@ -46,6 +46,13 @@ export const kindNotes: Record<Kind, string> = {
   anchored: 'Boats anchored off the south tip.',
   helicopter: 'Helicopters landing on Tampa General’s rooftop pads and leaving again.',
   tour: 'Helicopter tours round the island from Peter O. Knight Airport toward sunset.',
+  court: 'People playing on the tennis courts and the basketball court.',
+  field: 'Practices on the ball fields, with those who watch them.',
+  playground: 'Children on a playground, and who came with them.',
+  pool: 'Swimmers and people on the loungers at the Roy Jenkins Pool and the yacht club’s pool.',
+  dogs: 'Dogs and their owners on the dog beach and in the dog runs.',
+  waterside: 'People on the docks, at the marina, at the boat ramp, fishing from the seawall, on benches and at picnic tables.',
+  garden: 'Gardeners, and people by their cars.',
 }
 
 type Days = 'every' | 'weekday' | 'weekend'
@@ -282,6 +289,39 @@ export const patterns: Pattern[] = [
     applied: 'applied today',
     rule: 'A race fleet is drawn only inside a window the brief gives (life/waterways.ts, raceWindow). Race days are never computed from the moon.',
     bumps: [],
+  },
+  {
+    key: 'places',
+    name: 'People in places',
+    basis: 'plausible assumption',
+    note: 'Who is on the courts, the fields, the playgrounds, at the pools, with the dogs, by the water and in the gardens, by the hour and by weekday or weekend: early and late in the day at the courts and with the dogs, toward evening for a practice on a weekday and in the morning at a weekend. Where the places are is measured. How many people are at each, what they do and when they come is the atlas’s own choice: no booking, opening hour, league or count was read, and nobody drawn is anyone.',
+    drives: 'The people who stay at one place (life/places.ts). Those at the tables of the Village follow the Village’s own level.',
+    applied: 'applied today',
+    rule: 'Nobody is drawn at a place after dark but where there is light: on the courts and the fields until their lamps go out at 10 PM (fields.ts), and at the tables of the Village.',
+    bumps: [
+      { kind: 'court', days: 'every', from: h(7, 0), to: h(21, 55), ramp: 45, level: 0.35 },
+      { kind: 'court', days: 'weekday', from: h(7, 0), to: h(11, 0), ramp: 60, level: 0.4 },
+      { kind: 'court', days: 'weekday', from: h(16, 30), to: h(21, 45), ramp: 60, level: 0.55 },
+      { kind: 'court', days: 'weekend', from: h(7, 15), to: h(13, 30), ramp: 60, level: 0.6 },
+      { kind: 'court', days: 'weekend', from: h(15, 0), to: h(21, 30), ramp: 75, level: 0.4 },
+      { kind: 'field', days: 'weekday', from: h(15, 45), to: h(21, 45), ramp: 60, level: 0.75 },
+      { kind: 'field', days: 'weekday', from: h(8, 30), to: h(16, 0), ramp: 60, level: 0.12 },
+      { kind: 'field', days: 'weekend', from: h(8, 0), to: h(15, 0), ramp: 60, level: 0.8 },
+      { kind: 'field', days: 'weekend', from: h(15, 0), to: h(21, 45), ramp: 60, level: 0.6 },
+      { kind: 'playground', days: 'weekday', from: h(9, 0), to: h(12, 30), ramp: 45, level: 0.45 },
+      { kind: 'playground', days: 'weekday', from: h(14, 45), to: h(19, 0), ramp: 45, level: 0.7 },
+      { kind: 'playground', days: 'weekend', from: h(8, 30), to: h(19, 0), ramp: 60, level: 0.75 },
+      { kind: 'pool', days: 'every', from: h(7, 30), to: h(18, 30), ramp: 90, level: 0.5 },
+      { kind: 'pool', days: 'weekend', from: h(9, 0), to: h(17, 30), ramp: 75, level: 0.5 },
+      { kind: 'dogs', days: 'every', from: h(6, 30), to: h(11, 0), ramp: 45, level: 0.6 },
+      { kind: 'dogs', days: 'every', from: h(9, 30), to: h(17, 0), ramp: 60, level: 0.3 },
+      { kind: 'dogs', days: 'every', from: h(15, 30), to: h(20, 30), ramp: 60, level: 0.65 },
+      { kind: 'dogs', days: 'weekend', from: h(8, 0), to: h(18, 0), ramp: 90, level: 0.4 },
+      { kind: 'waterside', days: 'every', from: h(6, 0), to: h(20, 30), ramp: 75, level: 0.45 },
+      { kind: 'waterside', days: 'weekend', from: h(7, 0), to: h(20, 0), ramp: 90, level: 0.4 },
+      { kind: 'garden', days: 'weekday', from: h(7, 30), to: h(17, 0), ramp: 60, level: 0.5 },
+      { kind: 'garden', days: 'weekend', from: h(8, 0), to: h(18, 0), ramp: 75, level: 0.5 },
+    ],
   },
 ]
 

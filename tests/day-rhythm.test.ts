@@ -60,6 +60,8 @@ test('day rhythm: every pattern in the brief is in the schedule with the basis t
     'Tampa General': 'plausible assumption',
     'Ordinary daytime': 'plausible assumption',
     'Yacht club racing': 'described by Seb',
+    // The people who stay at one place (life/places.ts): where the places are is measured, and who is there when is a choice.
+    'People in places': 'plausible assumption',
   })
   const of = (name: string) => patterns.find((p) => p.name === name)!
   // The two patterns the brief gives two bases.

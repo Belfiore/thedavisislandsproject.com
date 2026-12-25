@@ -226,7 +226,8 @@ export const promenade = { west: 240, east: 440, north: -1020, south: -862 }
  * surface under it, so the two never fight for one depth. Present day only: both belong in the
  * town group, which is shown for the survey year alone. The map of today draws the tennis courts
  * itself, with their clay, their fences and their lamps where the aerial shows them (fields.ts),
- * half a meter beside the mapped outlines: it asks for no lines here. The storm replay does.
+ * half a meter beside the mapped outlines, and the paint of the runways and the taxiways as it was
+ * traced (airport-ground.ts): it asks for no lines here. The storm replay does.
  */
 export function waterfront(data: AtlasData, lined = true) {
   const paint = new Surface(),
@@ -244,9 +245,10 @@ export function waterfront(data: AtlasData, lined = true) {
     return area ? (strip(runway, area.p.map(local) as XY[]) ?? []) : []
   })
   const marks = strips.flatMap((s) => markings(s, strips.filter((o) => o !== s).map((o) => o.ring)))
-  for (const m of marks) quad(paint, m.quad, levels.runway + 0.012, tones.marking, strips.find((s) => s.runway.designator === m.of || s.runway.ends.includes(m.of))?.runway.way)
+  // The map of today draws the paint that lies there, line by line as it was traced (airport-ground.ts). This rule is the storm replay's.
+  for (const m of lined ? marks : []) quad(paint, m.quad, levels.runway + 0.012, tones.marking, strips.find((s) => s.runway.designator === m.of || s.runway.ends.includes(m.of))?.runway.way)
   // A yellow line down the middle of every taxiway.
-  for (const line of data.lines) if (line.kind === 'taxiway') paint.ribbon(line.p.map(local) as XY[], -0.22, 0.22, levels.taxiway + 0.012, tones.taxi)
+  for (const line of data.lines) if (lined && line.kind === 'taxiway') paint.ribbon(line.p.map(local) as XY[], -0.22, 0.22, levels.taxiway + 0.012, tones.taxi)
   // The tennis courts.
   let lines = 0
   for (const a of data.areas) {

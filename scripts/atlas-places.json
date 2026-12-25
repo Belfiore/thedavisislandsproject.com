@@ -25,5 +25,10 @@
   { "key": "marina", "name": "The marina and its building", "at": [407, -975], "side": 130, "near": [28, 30, 56] },
   { "key": "pool", "name": "The Roy Jenkins Pool", "at": [327, -801], "side": 100, "near": [34, 210, 56] },
   { "key": "yacht-clubhouse", "name": "The Davis Islands Yacht Club", "at": [695, 1573], "side": 100, "near": [32, 330, 58] },
-  { "key": "photographed-houses", "name": "Two houses that have a photograph, and their street", "at": [93, -888], "side": 110, "near": [30, 20, 52] }
+  { "key": "photographed-houses", "name": "Two houses that have a photograph, and their street", "at": [93, -888], "side": 110, "near": [30, 20, 52] },
+  {"key": "airport", "name": "Peter O. Knight Airport", "at": [880, 860], "side": 620, "near": [6.5, 340, 50]},
+  {"key": "tie-downs", "name": "The airport's tie-downs", "at": [800, 890], "side": 170, "near": [18, 340, 50]},
+  {"key": "runway-36", "name": "The south end of runway 36", "at": [1060, 930], "side": 180, "near": [16, 350, 46]},
+  {"key": "dog-runs", "name": "The dog runs and the bare lots", "at": [1130, 1340], "side": 180, "near": [17, 300, 50]},
+  {"key": "dry-storage", "name": "The yacht club's boats ashore", "at": [925, 1590], "side": 180, "near": [17, 0, 50]}
 ]
