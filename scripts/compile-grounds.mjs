@@ -11,6 +11,7 @@ import { box, chance, filed, inside } from './parked.mjs'
 import { planted } from './planted.mjs'
 import { bedded } from './bedded.mjs'
 import { fenced } from './fenced.mjs'
+import { bushes as low, trunksOf } from './trunks.mjs'
 import { byHand as drawnByHand } from './by-hand.mjs'
 
 const read = (name) => (existsSync('data/scene/' + name) ? JSON.parse(readFileSync('data/scene/' + name, 'utf8')) : undefined)
@@ -830,12 +831,14 @@ for (const g of caged) {
 /** The cars that stood in the lots when the photograph was taken: where, how they lay, and about what they were. */
 const stood = own('cars').flatMap((row) => [...flat([row.at]), row.bearing, ['saloon', 'tall', 'pickup', 'trailer'].indexOf(row.body), row.paint])
 assert.ok(stood.every((v) => v !== -1), 'a car of an unknown body')
-const trees26 = ['trees', 'scene'].flatMap((name) => {
-  const file = JSON.parse(readFileSync(`src/content/${name}.generated.json`, 'utf8'))
-  return file.trees ?? file.canopy?.trees ?? []
-})
+const compiled = (name) => JSON.parse(readFileSync(`src/content/${name}.generated.json`, 'utf8'))
+const village = compiled('scene').canopy ?? { kinds: [], trees: [] }
+const groves = [compiled('trees'), village]
+const trees26 = groves.flatMap((grove) => grove.trees)
+const trunks = groves.flatMap(trunksOf)
 // The fences, walls and hedges among all that: cut at the houses, the pools, the streets and the trunks, with a gate where a drive or a walk passes (fenced.mjs).
-const set = fenced({ rows: barriers, houses: built.filter((b) => !b.open).map((b) => ({ r: b.ring, wall: b.wall })), pools, cages: bare, roads, drives: paving.filter((p) => p.u === 'driveway' && !p.o).map((p) => p.r), walks: paving.filter((p) => p.u === 'walk' && !p.o).map((p) => p.r), paths: walks, trunks: trees26.filter((t) => t[5] > 1 && t[4] >= 4).map(([x, z, , reach, , kind, , foot, south]) => [foot ?? x, south ?? z, [2, 4].includes(kind) ? 1 + reach * 0.035 : 1.8]) })
+// A tree whose leaves reach the ground shows no trunk.
+const set = fenced({ rows: barriers, houses: built.filter((b) => !b.open).map((b) => ({ r: b.ring, wall: b.wall })), pools, cages: bare, roads, drives: paving.filter((p) => p.u === 'driveway' && !p.o).map((p) => p.r), walks: paving.filter((p) => p.u === 'walk' && !p.o).map((p) => p.r), paths: walks, trunks: trunks.filter((t) => t.base >= 4).map(({ x, z, r }) => [x, z, r]) })
 barriers.splice(0, barriers.length, ...set.rows)
 // Every other car that stood on the island: by the lidar, in January 2025, and in the marked lots by the photograph (scripts/scene/lots.py).
 // One that a hand has set stands in its place, and none stands in a house whose outline was traced since.
@@ -859,12 +862,13 @@ const cars = (ground?.cars ?? []).flatMap((row) => {
   if (housesAt(x, z).some((r) => inside(r, x, z)) || traced([x, z, x, z]) || !onHard(x, z)) return []
   return [[x, z, row.bearing, bodies.indexOf(row.body), row.paint]]
 })
-// The lidar has the car to a foot, but of a tree the top of its crown, which can hang two meters to one side of its trunk. A car
-// that a trunk would come up through is drawn as much as 1.6 m farther along its bay, or 1 m to one side, and else not at all.
-const trunkAt = filed(trees26.filter((t) => t[4] !== 0), (t) => [t[0] - 30, t[1] - 30, t[0] + 30, t[1] + 30])
+// Both are the lidar's, the car to a foot and the tree by its crown, whose trunk may stand two meters to one side (trunks.mjs), so the two can
+// lie in one place. A car that a trunk would come up through is drawn as much as 1.6 m farther along its bay, or 1 m to one side, and else not at all.
+// A bush on a car is that car, taken for one, and the map leaves it out (clearOf in src/atlas/flora.ts), but for those that come with the Village.
+const trunkAt = filed([...trunks.filter((t) => t.base), ...village.trees.filter((t) => t[4] && low.has(village.kinds[t[5]])).map(([x, z]) => ({ x, z }))], ({ x, z }) => [x - 30, z - 30, x + 30, z + 30])
 const struckAt = (x, z, bearing) => {
   const [c, s] = [Math.cos(((bearing - 90) * Math.PI) / 180), Math.sin(((bearing - 90) * Math.PI) / 180)]
-  return trunkAt(x, z).some(([a, b]) => Math.abs((a - x) * c + (b - z) * s) < 25 && Math.abs((b - z) * c - (a - x) * s) < 11)
+  return trunkAt(x, z).some((t) => Math.abs((t.x - x) * c + (t.z - z) * s) < 25 && Math.abs((t.z - z) * c - (t.x - x) * s) < 11)
 }
 let [nudged, unplaced] = [0, 0]
 for (const car of cars) {
@@ -892,7 +896,7 @@ const planting = planted({ houses: built.filter((b) => !b.group && !traced(b.rin
 // A house at the edge of a traced place keeps its default beds only outside it.
 planting.strips = planting.strips.filter((s) => !traced(s))
 planting.shrubs = planting.shrubs.filter(([x, z]) => !areas.some((a) => inside(a, x, z)))
-const bushes = bedded({ beds, houses, trees: trees26 })
+const bushes = bedded({ beds, houses, trees: [...trees26.filter((t) => t[2] < 25), ...trunks.filter((t) => t.high >= 25).map(({ x, z, high }) => [x, z, high])] })
 
 // Each curb is turned so that its street lies on its right, and keeps which street that is: the leaves and the sand that
 // gather there are drawn on that side, over that street's own tone.

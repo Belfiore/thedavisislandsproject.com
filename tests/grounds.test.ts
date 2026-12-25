@@ -16,7 +16,7 @@ import { stuffs } from '../src/atlas/street/parts'
 import { underfoot } from '../src/atlas/surface'
 import { landward, presentShore, trimmer } from '../src/atlas/shore'
 import { baySurface, cell, seen, shoreField, tones } from '../src/atlas/water'
-import { framed, type Frame } from '../src/atlas/flora'
+import { framed, grove, placing, type Frame } from '../src/atlas/flora'
 import { street } from '../src/atlas/street/route'
 import { hedgerows, inward, jointTone, laidAs, lawnTones, poolTone, posts, yards } from '../src/atlas/yards'
 
@@ -755,7 +755,8 @@ test('no hedge stands in the bay: what the lidar read beyond the seawall is palm
 })
 
 test('a car stands in a drive clear of the trunks and of the other cars', () => {
-  const trunks = [...islandTrees.trees, ...(canopy?.trees ?? [])].filter((t) => t[4] !== 0)
+  // A trunk stands where the map draws its foot, and not under the middle of the crown. A bush read where a car stands is left out by the map (clearOf).
+  const trunks = [islandTrees, canopy!].flatMap(grove).filter((p) => p.base && !['shrub', 'areca', 'paradise'].includes(p.kind)).map((p) => { const { 12: x, 14: z } = placing(p).elements; return [x * 10, z * 10] })
   const cars = Array.from({ length: grounds.cars!.length / 5 }, (_, i) => grounds.cars!.slice(i * 5, i * 5 + 5))
   let struck = 0
   for (const [x, z, bearing] of cars) {
@@ -765,8 +766,8 @@ test('a car stands in a drive clear of the trunks and of the other cars', () => 
     if (trunks.some(([a, b]) => Math.abs((a - x) * c + (b - z) * s) < 24 && Math.abs((b - z) * c - (a - x) * s) < 10)) struck++
     assert.equal(cars.filter(([a, b]) => Math.hypot(a - x, b - z) < 20).length, 1, `two cars at ${x}, ${z}`)
   }
-  // The few that are left stood in the lots when the photograph was taken, under a crown the lidar has a little to one side.
-  assert.ok(struck <= 4, `${struck} of ${cars.length} cars stand in a trunk`)
+  // The few that are left were set by hand where the photograph shows them, beside a trunk the lidar has a little to one side.
+  assert.ok(struck <= 2, `${struck} of ${cars.length} cars stand in a trunk`)
 })
 
 /** The record as the squares are cut from it: back to today's shore, once, when the site is built (scripts/compile-tiles.ts). */

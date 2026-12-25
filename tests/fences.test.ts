@@ -5,10 +5,15 @@ import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 // @ts-expect-error: a plain ES module without types
 import { byHand as laidOver } from '../scripts/by-hand.mjs'
+// @ts-expect-error: a plain ES module without types
+import { trunksOf } from '../scripts/trunks.mjs'
 import { grounds } from '../src/content/grounds'
+import { canopy } from '../src/content/scene'
+import { islandTrees } from '../src/content/trees'
 import { local, type AtlasData } from '../src/atlas/geo'
 import { cage, doorOf, hull, roofAt } from '../src/atlas/cages'
 import { berths, dock, docks, lift, lifts } from '../src/atlas/docks'
+import { extent, grove, placing } from '../src/atlas/flora'
 import { fence, lawn, Panels, parted, pergola, piers, posts, type Kit, type Make } from '../src/atlas/fences'
 import { berthed, marina } from '../src/atlas/marina'
 import { area, Sheet, type XY } from '../src/atlas/sheet'
@@ -119,6 +124,29 @@ test('fences: none of the island runs through a house, a pool or a street', () =
       if (b.k !== 'gate' && road(p).some((r) => holds(r, p) && toEdge(p, r) > 0.6)) inside.road.push(at)
     }
   for (const [what, list] of Object.entries(inside)) assert.equal(list.length, 0, `${list.length} places of a fence lie in a ${what}: ${[...new Set(list)].slice(0, 12).join('; ')}`)
+})
+
+test('fences: a trunk stands where the map draws it, and no fence or garden wall runs through one', () => {
+  let looked = 0
+  const through: string[] = []
+  // A rail, a net and a gate were each measured or seen by themselves, and are never cut.
+  const lines = near(standing.filter((b) => !['hedge', 'rail', 'net', 'backstop', 'gate'].includes(b.k)), (b) => pairs(b.p))
+  for (const list of [islandTrees, canopy!]) {
+    const drawn = grove(list).filter((p) => !['shrub', 'areca', 'paradise'].includes(p.kind))
+    const known = trunksOf(list) as { x: number; z: number; r: number; high: number; base: number }[]
+    assert.equal(known.length, drawn.length)
+    for (const [i, p] of drawn.entries()) {
+      const { 12: x, 14: z } = placing(p).elements
+      const at = `${p.species ?? p.kind} at ${p.x}, ${p.z}`
+      assert.ok(Math.hypot(known[i].x / 10 - x, known[i].z / 10 - z) < 0.001 && Math.abs(known[i].high / 10 - extent(p).height) < 0.001, `the compile steps stand the ${at} at ${known[i].x / 10}, ${known[i].z / 10} and the map at ${x}, ${z}`)
+      // Leaves that hang to the ground hide the trunk and the fence.
+      if ((p.base ?? 0) < 0.4) continue
+      looked++
+      if (lines([x, z]).some((line) => line.slice(1).some((b, k) => toSide([x, z], line[k], b) < 0.1))) through.push(at)
+    }
+  }
+  assert.ok(looked > 8000, `${looked} trunks looked at`)
+  assert.equal(through.length, 0, `${through.length} trunks stand in a fence: ${through.slice(0, 12).join('; ')}`)
 })
 
 test('fences: neighbors are not all alike, and a drive that a fence crosses has its gate', () => {

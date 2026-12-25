@@ -45,7 +45,8 @@ const patchOf = (x, z) => {
   return best.slice(1)
 }
 /**
- * Everything in decimetres. `beds` are { r, h, plants }, `houses` rings, `trees` rows of east, south, height, radius.
+ * Everything in decimetres. `beds` are { r, h, plants }, `houses` rings, `trees` rows of east, south, height, radius: a low one where its
+ * leaves are and a tall one where its trunk stands.
  * Returns five figures a shrub: east, south, height, radius and kind.
  */
 export function bedded({ beds, houses, trees }) {
