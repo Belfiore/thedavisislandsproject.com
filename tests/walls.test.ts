@@ -194,3 +194,21 @@ test('the solar panels of one slope lie as one block: pushed from an edge togeth
   }
   assert.ok(whole > 1200 && lost / whole < 0.03, `${lost} of ${whole} lost, ${kept} laid`)
 })
+
+test('which way an outline runs does not hang on the corner it was begun at: a wing is no court', () => {
+  const area = (r: XY[]) => r.reduce((sum, [x, y], i) => sum + x * r[(i + 1) % r.length][1] - r[(i + 1) % r.length][0] * y, 0) / 2
+  let looked = 0
+  for (const b of all) {
+    const rings = b.shape?.walls
+    if (!rings || rings.length < 2) continue
+    const now = standing(b).map(area)
+    for (const step of [1, 2]) {
+      const turned = { ...b, shape: { ...b.shape!, walls: rings.map((r) => [...r.slice(step * 2), ...r.slice(0, step * 2)]) } } as typeof b
+      for (const [i, one] of standing(turned).map(area).entries()) assert.ok(Math.sign(one) === Math.sign(now[i]), `${b.id}: outline ${i} turns inside out when it is begun ${step} corners on`)
+    }
+    looked++
+  }
+  assert.ok(looked > 25, `${looked}`)
+  // The low front wing of this house begins on the line of its main walls, and its windows were lost for it.
+  assert.ok(standing(by('city-317493')).every((ring) => area(ring) > 0))
+})

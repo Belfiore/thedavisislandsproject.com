@@ -74,6 +74,53 @@ test('On a phone one finger moves the map and two enlarge the map, not the page'
   await context.close()
 })
 
+test('On a phone a finger that comes down on a cluster of pins moves the map, and one that taps opens its list', async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, reducedMotion: 'reduce' })
+  const page = await context.newPage()
+  await page.goto('/explore?' + quiet)
+  await ready(page)
+  const before = await pin(page)
+  const box = (await page.locator('.pinCluster').first().boundingBox())!
+  const [x, y] = [box.x + box.width / 2, box.y + box.height / 2]
+  const touch = await context.newCDPSession(page)
+  const send = (type: 'touchStart' | 'touchMove' | 'touchEnd', touchPoints: { x: number; y: number; id: number }[]) =>
+    touch.send('Input.dispatchTouchEvent', { type, touchPoints })
+  await send('touchStart', [{ x, y, id: 1 }])
+  for (let i = 1; i <= 10; i++) await send('touchMove', [{ x: x + 5 * i, y: y + 4 * i, id: 1 }])
+  await send('touchEnd', [])
+  const after = await pin(page)
+  expect(Math.abs(after[0] - before[0] - 50)).toBeLessThan(3)
+  expect(Math.abs(after[1] - before[1] - 40)).toBeLessThan(3)
+  const nearby = page.getByRole('dialog', { name: 'Nearby pins' })
+  await expect(nearby).toHaveCount(0)
+
+  // One finger on a pin and the other on the map are a pinch like any other.
+  const held = (await page.locator('.pinCluster').first().boundingBox())!
+  const [u, v] = [held.x + held.width / 2, held.y + held.height / 2]
+  const way = u > 195 ? -1 : 1
+  /** How far two pins stand from each other: they ride on the land, so that is how far in the camera is. */
+  const apart = () =>
+    page.evaluate(() => {
+      const [a, b] = [...document.querySelectorAll<HTMLElement>('.stage [data-lm-pin]')].flatMap((el) => {
+        const at = /translate3d\((-?[\d.]+)px, (-?[\d.]+)px/.exec(el.style.transform)
+        return at ? [[Number(at[1]), Number(at[2])]] : []
+      })
+      return Math.hypot(a[0] - b[0], a[1] - b[1])
+    })
+  const near = await apart()
+  await send('touchStart', [{ x: u, y: v, id: 1 }])
+  await send('touchStart', [{ x: u, y: v, id: 1 }, { x: u + 60 * way, y: v, id: 2 }])
+  for (let i = 1; i <= 10; i++) await send('touchMove', [{ x: u, y: v, id: 1 }, { x: u + (60 + 9 * i) * way, y: v, id: 2 }])
+  await send('touchEnd', [])
+  await pin(page)
+  expect((await apart()) / near).toBeGreaterThan(1.6)
+  await expect(nearby).toHaveCount(0)
+
+  await page.locator('.pinCluster').first().tap()
+  await expect(nearby).toBeVisible()
+  await context.close()
+})
+
 test('A window that changes its size frames the first view again, and leaves the reader where they have gone', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.setViewportSize({ width: 1200, height: 800 })

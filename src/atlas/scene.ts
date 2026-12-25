@@ -1723,14 +1723,9 @@ export function start(
     down = e.isPrimary && e.button === 0 ? e : undefined
   }
   function onUp(e: PointerEvent) {
-    if (
-      !down ||
-      !view ||
-      !(town.visible || street?.group.visible) ||
-      Math.hypot(down.clientX - e.clientX, down.clientY - e.clientY) > 5
-    )
-      return
+    const from = down
     down = undefined
+    if (!from || !view || !(town.visible || street?.group.visible) || Math.hypot(from.clientX - e.clientX, from.clientY - e.clientY) > 5) return
     const ray = cast(e)
     // On the street only the street model can be picked. A drag to look around never selects.
     const hit = ray.intersectObjects<T.Mesh>(

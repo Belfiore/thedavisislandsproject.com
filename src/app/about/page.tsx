@@ -597,15 +597,17 @@ export default function About() {
             The cover is an AI-assisted illustration based on the island outline. Its buildings,
             boats and labels are artistic interpretations, and so are the drawings on this page. The{' '}
             <Link href="/explore">3D atlas</Link> draws today’s buildings on City of Tampa outlines,
-            or OpenStreetMap’s where the City has none. The shore, the slopes and heights of the
-            roofs and the places of the trees are measured from the 2025 USGS lidar survey. Roof
-            colours, streets, drives, pools, docks, fences and the paint on courts and runways are
-            read from Hillsborough County’s aerial of the winter of 2022 to 2023, so anything
-            finished since may be out of date. Wall colours and windows are read from photographs
+            and where the City has none on outlines read from the 2025 USGS lidar survey or taken from
+            OpenStreetMap. The shore, the slopes and heights of the roofs, the docks, most fences and
+            hedges and the places of the trees are measured from the same lidar. Roof colours,
+            streets, drives, pools and the paint on courts and runways are read from Hillsborough
+            County’s aerial of the winter of 2022 to 2023, so anything finished since may be out of
+            date. Wall colours and windows are read from photographs
             where a wall could be seen. Where nothing shows a detail, the atlas draws an ordinary
             one and its records mark it as an estimate: most windows, many wall colours and the
-            kinds of most trees are such estimates. The boats at the docks lie where the aerial
-            has them on one winter day. No boat stands for a named vessel. What the waterfront
+            kinds of most trees are such estimates. The boats at the private docks and
+            the City’s marina lie where the lidar has them in January 2025, and those at the yacht
+            club where the aerial has them on one winter day. No boat stands for a named vessel. What the waterfront
             research found is on each{' '}
             <Link href="/explore?landmark=tgh">landmark card</Link>.
           </p>
@@ -619,7 +621,8 @@ export default function About() {
             they fly: an aircraft is always in the circuit at Peter O. Knight Airport, a helicopter
             lands at Tampa General every few minutes, and helicopter tours circle the island toward
             sunset. None follows a schedule or stands for any operator. The hospital’s two rooftop
-            pads are drawn where the lidar and the aerial show them. That tours lift from a pad
+            pads are drawn where the lidar of January 2025 shows them; the aerial is older than they
+            are. That tours lift from a pad
             painted by the airport’s ramp is the atlas’s own choice. Cruise ships
             come up the ship channel east of the island in the early morning and sail in the
             afternoon, each with a tug and a police boat, and a freighter, a tanker and a barge come
@@ -639,7 +642,10 @@ export default function About() {
           <p>
             The earliest views use approximate chart traces. The{' '}
             <Link href="/explore?year=1927">Young plan</Link> is an approximate outline based on a
-            preview. Later views use a modern shoreline for orientation. The pool model is
+            preview. The years from 1928 to 1941 are drawn on the shoreline of the 1942 survey without what
+            the 1927 plan does not have, and later years on the last government map before them, of
+            1942, 1954, 1969, 1981 or 1995. Only today’s map, and the Village view in every year, stands on
+            today’s shore. The pool model is
             illustrative.
           </p>
         </div>

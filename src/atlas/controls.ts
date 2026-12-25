@@ -166,9 +166,14 @@ export function glide(p: Pose, held: Iterable<string>, dt: number, fast = false)
 }
 
 type Touch = { id: number; x: number; y: number }
+/** How far a finger may slip and still have tapped, in pixels. */
+const slack = 5
 /**
  * Listens on the canvas and keeps the pose. `changed` is called whenever a frame is wanted, and
  * `grabbed` when the reader takes hold of the map (which ends any flight in progress).
+ *
+ * The pins lie over the canvas, beside it in the page. A finger that comes down on one has the map too, as soon
+ * as it moves or a second one joins it. If it only taps, it is the pin's.
  */
 export function mapControls(canvas: HTMLElement, limits: Limits, start: Pose, changed: () => void, grabbed: () => void = () => {}) {
   let now = clampPose(start, limits),
@@ -180,6 +185,10 @@ export function mapControls(canvas: HTMLElement, limits: Limits, start: Pose, ch
   let fast = false
   let drag: { id: number; x: number; y: number; turning: boolean } | undefined
   const touches: Touch[] = []
+  /** Fingers that came down on a pin and have not moved yet, and when one that did was last lifted. */
+  const waiting: Touch[] = []
+  let slid = -Infinity
+  const pinned = new Set<number>()
   let pinch: { span: number; angle: number; mode?: 'pinch' | 'tilt'; moved: number[] } | undefined
   let time = ease
 
@@ -192,19 +201,34 @@ export function mapControls(canvas: HTMLElement, limits: Limits, start: Pose, ch
     const box = canvas.getBoundingClientRect()
     return [e.clientX - box.left - box.width / 2, e.clientY - box.top - box.height / 2] as const
   }
+  /** A finger takes hold of the map. */
+  function hold(finger: Touch) {
+    touches.push(finger)
+    pinch = undefined
+    if (touches.length === 2) {
+      const [a, b] = touches
+      pinch = { span: Math.hypot(b.x - a.x, b.y - a.y), angle: Math.atan2(b.y - a.y, b.x - a.x), moved: [0, 0] }
+    }
+    canvas.setPointerCapture(finger.id)
+  }
+  /** So do those that wait on a pin. */
+  function take() {
+    if (!waiting.length) return
+    grabbed()
+    for (const finger of waiting.splice(0)) {
+      pinned.add(finger.id)
+      hold(finger)
+    }
+  }
   function down(e: PointerEvent) {
     if (!enabled) return
-    grabbed()
     if (e.pointerType === 'touch') {
-      touches.push({ id: e.pointerId, x: e.clientX, y: e.clientY })
-      pinch = undefined
-      if (touches.length === 2) {
-        const [a, b] = touches
-        pinch = { span: Math.hypot(b.x - a.x, b.y - a.y), angle: Math.atan2(b.y - a.y, b.x - a.x), moved: [0, 0] }
-      }
-      canvas.setPointerCapture(e.pointerId)
+      take()
+      grabbed()
+      hold({ id: e.pointerId, x: e.clientX, y: e.clientY })
       return
     }
+    grabbed()
     if (e.button > 2) return
     // The middle button would otherwise start the browser's own scrolling.
     if (e.button === 1) e.preventDefault()
@@ -255,6 +279,29 @@ export function mapControls(canvas: HTMLElement, limits: Limits, start: Pose, ch
     drag.x = e.clientX
     drag.y = e.clientY
     aim(drag.turning ? orbit(goal, dx, dy, height()) : pan(goal, dx, dy, height()), true)
+  }
+  const onPin = (e: Event) => e.target instanceof Element && e.target !== canvas && !!e.target.closest('button') && !e.target.closest('[role="dialog"]')
+  function overDown(e: PointerEvent) {
+    if (!enabled || e.pointerType !== 'touch' || !onPin(e)) return
+    waiting.push({ id: e.pointerId, x: e.clientX, y: e.clientY })
+    if (waiting.length + touches.length > 1) take()
+  }
+  function overMove(e: PointerEvent) {
+    const finger = waiting.find((p) => p.id === e.pointerId)
+    if (!finger || Math.hypot(e.clientX - finger.x, e.clientY - finger.y) <= slack) return
+    take()
+    move(e)
+  }
+  function overUp(e: PointerEvent) {
+    const i = waiting.findIndex((p) => p.id === e.pointerId)
+    if (i >= 0) waiting.splice(i, 1)
+    if (pinned.delete(e.pointerId)) slid = e.timeStamp
+  }
+  // The browser may still call a short drag a tap.
+  function overClick(e: MouseEvent) {
+    if (e.detail === 0 || e.timeStamp - slid > 500 || !onPin(e)) return
+    e.stopPropagation()
+    e.preventDefault()
   }
   function up(e: PointerEvent) {
     const i = touches.findIndex((p) => p.id === e.pointerId)
@@ -307,6 +354,12 @@ export function mapControls(canvas: HTMLElement, limits: Limits, start: Pose, ch
   canvas.addEventListener('blur', blur)
   canvas.addEventListener('contextmenu', menu)
   canvas.addEventListener('mousedown', mouse)
+  const stage = canvas.parentElement
+  stage?.addEventListener('pointerdown', overDown)
+  stage?.addEventListener('pointermove', overMove)
+  stage?.addEventListener('pointerup', overUp)
+  stage?.addEventListener('pointercancel', overUp)
+  stage?.addEventListener('click', overClick, true)
   return {
     /** The pose drawn now. */
     get pose() {
@@ -324,7 +377,8 @@ export function mapControls(canvas: HTMLElement, limits: Limits, start: Pose, ch
       if (!on) {
         held.clear()
         drag = undefined
-        touches.length = 0
+        touches.length = waiting.length = 0
+        pinned.clear()
       }
     },
     /** True while the reader is holding the map or a key. */
@@ -359,6 +413,11 @@ export function mapControls(canvas: HTMLElement, limits: Limits, start: Pose, ch
       canvas.removeEventListener('blur', blur)
       canvas.removeEventListener('contextmenu', menu)
       canvas.removeEventListener('mousedown', mouse)
+      stage?.removeEventListener('pointerdown', overDown)
+      stage?.removeEventListener('pointermove', overMove)
+      stage?.removeEventListener('pointerup', overUp)
+      stage?.removeEventListener('pointercancel', overUp)
+      stage?.removeEventListener('click', overClick, true)
     },
   }
 }
