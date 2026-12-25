@@ -232,7 +232,8 @@ test('a roof that no outline has is added once, clear of every mapped building, 
     // One drawn by hand in more than one color keeps them: a pale rim round a gray floor.
     const colors = hands.added.find((one) => one.id === b.id)?.faces?.flatMap((f) => (f.color && f.kind !== 'pergola' ? [f.color] : [])) ?? []
     assert.deepEqual(Object.values(b.shape.dyed ?? {}).map(([color]) => color).filter((c) => colors.includes(c)), colors, b.id + ' keeps the colors it was drawn in')
-    assert.ok(!b.look?.wall, b.id + ' has no wall color: no picture shows one')
+    // No picture shows its walls: an open one has none, and a closed one wears those of its house, marked as a guess (outbuildings.mjs).
+    assert.ok(!b.look?.wall || (!b.open && b.look.guess?.includes('wall')), b.id + ' has a wall color that no picture shows')
   }
   // On posts there is roof, soffit and post, and no wall under the edge: far fewer faces than a closed shed has.
   const open = added.filter((b) => b.open)

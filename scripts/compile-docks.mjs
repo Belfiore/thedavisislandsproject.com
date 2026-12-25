@@ -25,6 +25,8 @@ const measured = read(source).docks
 // What one hand drew another may have drawn again since, so either list can lose a row.
 const drawn = [...measured, ...(hand?.docks ?? [])]
 for (const [id, row] of gone) assert.ok(row.why && drawn.some((d) => d.id === id), `${id} is on no list of docks, or nothing says why it goes`)
+// A dock drawn again by hand under the name of the reading it replaces went with it: both were on the list of what is set aside.
+for (const row of hand?.docks ?? []) assert.ok(!measured.some((d) => d.id === row.id), `${row.id}: a dock drawn by hand has the name of a surveyed one, and needs its own`)
 const rows = drawn.filter((row) => !gone.has(row.id))
 const names = new Set()
 for (const row of rows) {
@@ -70,7 +72,17 @@ for (const row of read('data/scene/grounds-2026.json').docks) {
   if (taken.some((ring) => inside(at, ring) || ring.some((p, i) => off(at, p, ring[(i + 1) % ring.length]) < 45))) continue
   piles.push([...at, Math.round(row.height * 100)])
 }
-const deck = (row) => ({ r: row.ring.flatMap(cm), ...(row.holes ? { o: row.holes.map((h) => h.flatMap(cm)) } : {}), h: Math.round(row.high * 100), c: row.color, ...(row.kind === 'float' ? { f: 1 } : {}) })
+// A dock is of wood or of concrete: gray, tan or brown. One that reads green lay under a tree in the photograph, and a pink or a violet one
+// under kayaks. Its own color is not known, and it takes the ordinary one of the map (src/atlas/docks.ts).
+let covered = 0
+const boards = (hex) => {
+  if (!hex) return hex
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16))
+  const green = (g - (r + b) / 2) / Math.max(r, g, b, 1)
+  if (green <= 0.06 && green >= -0.04) return hex
+  covered++
+}
+const deck = (row) => ({ r: row.ring.flatMap(cm), ...(row.holes ? { o: row.holes.map((h) => h.flatMap(cm)) } : {}), h: Math.round(row.high * 100), c: boards(row.color), ...(row.kind === 'float' ? { f: 1 } : {}) })
 const out = {
   decks: [...of('deck'), ...of('float')].map(deck),
   lifts: of('lift').map((row) => [...cm(row.at), row.bearing, Math.round(row.long * 10), Math.round(row.wide * 10)]),
@@ -87,4 +99,4 @@ const out = {
   cleared: (hand?.yardsCleared ?? []).map((row) => (assert.ok(row.id && row.why && row.source && levels.has(row.confidence), `${row.id}: a yard that was cleared says from what and why`), row.ring.flatMap(cm))),
 }
 writeFileSync(target, JSON.stringify(out) + '\n')
-console.log(`Docks · ${out.decks.length} decks and floats · ${out.lifts.length} lifts · ${out.piles.length} piles by themselves · ${out.boats.length} boats, ${out.boats.filter((b) => b[5]).length} of them on a lift · ${gone.size} readings set aside by hand`)
+console.log(`Docks · ${out.decks.length} decks and floats · ${out.lifts.length} lifts · ${out.piles.length} piles by themselves · ${out.boats.length} boats, ${out.boats.filter((b) => b[5]).length} of them on a lift · ${gone.size} readings set aside by hand · ${covered} with the color of what lay over them`)

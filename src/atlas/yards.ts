@@ -15,7 +15,7 @@ import { cage } from './cages'
 import { dock, docks, lift, lifts } from './docks'
 import { fence, gate, lawn, Panels, pergola, posts, standing, woven, type Fence, type Kit, type Make } from './fences'
 import { aside, area, clamp, distinct, fine, number, Sheet, type P, type Slabs, type XY } from './sheet'
-import { grainTexture, graining, shadowed, shared, sheer, surfaced } from './surface'
+import { behind, grainTexture, graining, laidUnder, shadowed, shared, sheer, surfaced } from './surface'
 import { Film, filmed, marks } from './wear'
 import { stuffs, type Finish } from './street/parts'
 
@@ -111,9 +111,10 @@ function pool(s: Sheet, floor: Sheet, p: Pool) {
   const ring = open(p.r)
   if (ring.length < 3) return
   const water = undersky(poolTone(p.c))
-  floor.flat(inward(ring, -0.3), [], levels.walk + 0.008, coping, number('concrete'))
+  const over = (p.up ?? 0) / 100
+  floor.flat(inward(ring, -0.3), [], levels.walk + over + 0.008, coping, number('concrete'))
   // The water shows its floor: a little paler over the shelf at the edge, and by degrees its own color toward the middle.
-  const level = levels.walk + 0.024
+  const level = levels.walk + over + 0.024
   const deep = inward(ring, Math.min(1.1, Math.sqrt(Math.abs(area(ring))) * 0.17))
   if (p.t) {
     floor.flat(inward(open(p.t.r), -0.25), [], level + 0.012, coping, number('concrete'))
@@ -130,6 +131,18 @@ function pool(s: Sheet, floor: Sheet, p: Pool) {
     s.flat(ring, [deep], level, lighter(water, 0.16), number('pool'), water)
     s.flat(deep, [], level, water, number('pool'))
   } else s.flat(ring, [], level, water, number('pool'))
+}
+/** The walls of a terrace that stands over the lawn, plastered in a paler tone than it is laid with, and a band of stone along its edge that a foot may stand on. */
+function terrace({ frame }: Kit, ring: XY[], high: number, tone: string) {
+  const [foot, top] = [lawn - 0.05, levels['pool-deck'] + high]
+  const face = mixed(tone, '#ddd7ca', 0.55)
+  const inner = inward(ring, 0.3)
+  ring.forEach((a, i) => {
+    const k = (i + 1) % ring.length
+    const [b, c, d] = [ring[k], inner[k], inner[i]]
+    frame.quad([a[0], foot, a[1]], [b[0], foot, b[1]], [b[0], top, b[1]], [a[0], top, a[1]], face)
+    frame.quad([a[0], top + 0.005, a[1]], [b[0], top + 0.005, b[1]], [c[0], top + 0.005, c[1]], [d[0], top + 0.005, d[1]], lighter(face, 0.2))
+  })
 }
 const part = (h: string, i: number) => parseInt(h.slice(1 + i * 2, 3 + i * 2), 16)
 const lighter = (hex: string, k: number) => '#' + [0, 1, 2].map((i) => Math.round(part(hex, i) * (1 - k) + 255 * k).toString(16).padStart(2, '0')).join('')
@@ -480,11 +493,12 @@ export function yards(data: Grounds, grown?: Grove, tiles?: GroundTiles) {
         lie([x * 10, z * 10, (x + dx) * 10, (z + dz) * 10], (flat) => flat.ribbon([[x, z], [x + dx, z + dz]], w, y, c))
       }
     for (const { c, r } of from.arrows ?? []) lie(r, (flat) => flat.flat(open(r), [], levels.road + 0.016, c))
-    for (const { u, s, c, r, h, j, x, o, y } of from.paving) {
+    for (const { u, s, c, r, h, j, x, o, y, up: high = 0 } of from.paving) {
       if (y !== undefined) continue
+      if (high) up(r, (kit) => terrace(kit, open(r), high / 100, laid(s, c)))
       lie(r, (flat, _, film) => {
         const ring = open(r),
-          level = o ? levels.over : (s === 'concrete' && aprons[u]) || (levels[u] ?? 0.58)
+          level = high / 100 + (o ? levels.over : (s === 'concrete' && aprons[u]) || (levels[u] ?? 0.58))
         if (s === 'concrete' && !j && !o) flat.slabs = slabsOf(u, ring)
         // Shell and gravel have no edge: they are trodden and washed out over the grass beside them.
         const loose = s === 'shell' || s === 'gravel'
@@ -1108,6 +1122,8 @@ export function lawnSheet(lawns: NonNullable<Grounds['lawns']>, lots: NonNullabl
     if (!places.length) continue
     const material = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide })
     turfed(material, lawns, own)
+    // Under all that lies on it, and over the land (shore.ts), at every tilt.
+    laidUnder(material, behind[own])
     const g = new T.BufferGeometry()
     g.setAttribute('position', new T.Float32BufferAttribute(places, 3))
     g.setAttribute('normal', new T.BufferAttribute(new Int8Array(places.map((_, i) => (i % 3 === 1 ? 127 : 0))), 3, true))

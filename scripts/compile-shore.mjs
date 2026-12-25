@@ -46,11 +46,17 @@ for (const row of (hand?.shoreLines ?? []).map(seenByHand)) {
   // The new line takes the place of the old one from the point nearest its first to the point nearest its last, or to the end of the stretch, which its neighbor then follows.
   const [from, to] = [at(row.line[0]), row.ends ? s.line.length - 1 : at(row.line.at(-1))]
   assert.ok(to > from, `${row.id}: runs against its stretch`)
+  // What the shore is made of is right or wrong for the whole of a stretch, and what was read of the old kind goes with it.
+  if (row.kind) {
+    assert.ok(kinds.includes(row.kind) && row.crest > 0 && from === 0 && to === s.line.length - 1, `${row.id}: another kind of shore is given with its height, for a whole stretch`)
+    for (const field of ['width', 'sand', 'berm', 'top', 'rock']) delete s[field]
+    Object.assign(s, { kind: row.kind, crest: row.crest })
+  }
   const like = row.line.map((p, i) => (i ? (i === row.line.length - 1 ? to : at(p)) : from))
   const put = (list, fresh) => list && [...list.slice(0, from), ...fresh, ...list.slice(to + 1)]
   if (row.top) s.top ??= s.line.map(() => null)
   s.width = put(s.width, like.map((i, n) => row.width?.[n] ?? s.width?.[i]))
-  s.sand = put(s.sand, like.map((i) => s.sand?.[i]))
+  s.sand = put(s.sand, like.map((i, n) => row.sand?.[n] ?? s.sand?.[i]))
   s.berm = put(s.berm, like.map((i) => s.berm?.[i]))
   s.top = put(s.top, like.map((_, n) => row.top?.[n] ?? null))
   s.line = put(s.line, row.line)
@@ -221,6 +227,21 @@ function bottom({ id, at, count, shallows }, points) {
     })),
   }
 }
+// Where a hand found a wall in what was read as mangroves, the clumps in the water before it were the leaves of the trees behind it.
+const walled = new Set((hand?.shoreLines ?? []).filter((row) => row.kind && row.kind !== 'mangrove').map((row) => row.stretch))
+const thicket = shore.thicket.filter((clump) => {
+  const [x, z] = xz(clump)
+  let [best, id] = [Infinity, '']
+  if (walled.size)
+    for (const s of shore.stretches) {
+      const line = s.line.map(xz)
+      for (let i = 1; i < line.length; i++) {
+        const d = off(x, z, line[i - 1], line[i])
+        if (d < best) [best, id] = [d, s.id]
+      }
+    }
+  return !walled.has(id)
+})
 const flat = (points) => points.map(xz).flatMap(([x, z]) => [dm(x), dm(z)])
 const known = (rows, what) =>
   (rows ?? []).map((row, i) => {
@@ -252,10 +273,10 @@ const packed = {
   // The beach grass: where each clump stands, how far it spreads and how high.
   oats: known(shore.oats, 'beach grass').flatMap((row) => row.clumps.flatMap(([lon, lat, wide, high]) => [...xz([lon, lat]).map(dm), dm(wide), dm(high)])),
   // Each clump by its way from the one before it: x, z and height.
-  thicket: shore.thicket.map(([lon, lat, high]) => [...xz([lon, lat]).map(dm), dm(high)]).flatMap(([x, z, h], i, all) => (i ? [x - all[i - 1][0], z - all[i - 1][1], h] : [x, z, h])),
+  thicket: thicket.map(([lon, lat, high]) => [...xz([lon, lat]).map(dm), dm(high)]).flatMap(([x, z, h], i, all) => (i ? [x - all[i - 1][0], z - all[i - 1][1], h] : [x, z, h])),
 }
 writeFileSync(target, JSON.stringify(packed) + '\n')
 const long = (s) => s.line.reduce((sum, p, i) => (i ? sum + Math.hypot(...[0, 1].map((k) => xz(p)[k] - xz(s.line[i - 1])[k])) : 0), 0)
 const by = {}
 for (const s of shore.stretches) by[s.kind] = (by[s.kind] ?? 0) + long(s)
-console.log(`Shore · ${out.map((r) => r.p.length / 2).join(' and ')} places · ${Object.entries(by).map(([k, m]) => `${Math.round(m)} m ${k}`).join(' · ')} · ${shore.thicket.length} clumps of thicket`)
+console.log(`Shore · ${out.map((r) => r.p.length / 2).join(' and ')} places · ${Object.entries(by).map(([k, m]) => `${Math.round(m)} m ${k}`).join(' · ')} · ${thicket.length} clumps of thicket`)

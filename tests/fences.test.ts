@@ -253,6 +253,20 @@ test('docks: they lie over the water between its level and the lawns, two of the
   assert.ok(twice.length <= 4, `docks that lie in another: ${twice.join('; ')}`)
 })
 
+test('docks: one is as gray or brown as wood and concrete are, and none is lost for its name', () => {
+  // One that lay under a tree in the photograph was drawn as green as the tree, and one under kayaks in their pink.
+  for (const { tone, ring } of docks) {
+    const [r, g, b] = [1, 3, 5].map((i) => parseInt(tone.slice(i, i + 2), 16))
+    const green = (g - (r + b) / 2) / Math.max(r, g, b)
+    assert.ok(green <= 0.06 && green >= -0.04, `a dock of ${tone} at ${ring[0]}`)
+  }
+  // The dock round this lift was drawn again under the name of the reading it replaced, and went with it: the lift stood alone in the canal.
+  assert.ok(docks.some((d) => holds(d.ring, [450.4, 240.6]) || d.ring.some(([x, z]) => Math.hypot(x - 451, z - 239) < 4)))
+  const hand = laidOver('grounds')
+  const surveyed = new Set((file('docks').docks as Row[]).map((row) => row.id))
+  for (const row of hand.docks as Row[]) assert.ok(!surveyed.has(row.id), `${row.id} is the name of a surveyed dock`)
+})
+
 test('docks: a slip is open water, and no boat of the Mirasol lies on the planks', () => {
   // The shape of a dock is that of the photograph: walks round a slip and not one slab over it.
   const slabs = docks.filter((d) => Math.abs(area(d.ring)) - d.holes.reduce((n, h) => n + Math.abs(area(h)), 0) > 150)

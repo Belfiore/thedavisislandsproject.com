@@ -143,6 +143,9 @@ for (const name of relaid.keys()) assert.ok([...ground.paving, ...own('paving')]
 // A piece that was traced anew takes the place of the script's own that it names, wherever those reach.
 const replaced = new Map(own('paving').flatMap((row) => (row.instead ?? []).map((name) => [name, row.id])))
 for (const [name, by] of replaced) assert.ok(ground.paving.some((row) => row.id === name), `${by} stands instead of ${name}, which is in no file`)
+// A terrace that stands over the lawn on walls of its own, with the pool in it: how high, by the lidar on it and beside it.
+const raised = new Map(own('raised').flatMap((row) => (assert.ok(row.why && row.of?.length && row.up >= 0.4 && row.up < 2.5, `${row.id} says what stands how high, and why`), row.of.map((name) => [name, Math.round(row.up * 100)]))))
+for (const name of raised.keys()) assert.ok([...ground.paving, ...own('paving'), ...ground.pools, ...own('pools')].some((row) => row.id === name), `${name}, which is raised, is in no file`)
 // The airfield, read by itself (scripts/scene/airfield.py): no other row of the script's is kept there.
 const airfield = read('airfield-2026.json')
 // It was then traced by eye, runway, paint and all (airport-2026.json), and is drawn from that by its own module
@@ -166,7 +169,7 @@ const paving = both('paving').flatMap(([row, fine]) => {
   // The strips between its slabs, and the bands laid across it: the width in whole centimetres.
   const joints = [row.joints ?? []].flat().map((j) => ({ c: hex(j.color, row.id), w: Math.round(j.width * 100), l: j.lines.map((l) => flat(l, 10)).filter((l) => l.length >= 4) })).filter(({ w, l }) => w > 0 && l.length)
   const again = relaid.get(row.id)
-  const piece = { u: row.use, s: again?.surface ?? row.surface, c: hex(again?.color ?? row.color, row.id), r: shape, ...(row.over ? { o: 1 } : {}), ...(holes.length ? { h: holes } : {}), ...(joints.length ? { j: joints } : {}) }
+  const piece = { u: row.use, s: again?.surface ?? row.surface, c: hex(again?.color ?? row.color, row.id), r: shape, ...(row.over ? { o: 1 } : {}), ...(raised.has(row.id) ? { up: raised.get(row.id) } : {}), ...(holes.length ? { h: holes } : {}), ...(joints.length ? { j: joints } : {}) }
   if (fine === 1) named.set(piece, row.id)
   return [piece]
 })
@@ -191,7 +194,7 @@ const pools = both('pools').flatMap(([row, fine]) => {
   // Two pools under one cage: it is drawn with the first.
   const over = cages.find((one) => !one.met && inside(one.r, ...middle(r)))
   if (over) over.met = true
-  return [{ r, c: hex(row.deep, row.id), ...(row.shelf ? { s: { r: ring(row.shelf.ring, fine), c: hex(row.shelf.color, row.id) } } : {}), ...(row.tub ? { t: { r: ring(row.tub.ring, fine), c: hex(row.tub.color, row.id) } } : {}), ...(row.deck ? { d: hex(row.deck, row.id) } : {}), ...(over ? { g: { r: over.r, h: over.h, e: over.e, w: over.w, f: over.f } } : {}) }]
+  return [{ r, c: hex(row.deep, row.id), ...(raised.has(row.id) ? { up: raised.get(row.id) } : {}), ...(row.shelf ? { s: { r: ring(row.shelf.ring, fine), c: hex(row.shelf.color, row.id) } } : {}), ...(row.tub ? { t: { r: ring(row.tub.ring, fine), c: hex(row.tub.color, row.id) } } : {}), ...(row.deck ? { d: hex(row.deck, row.id) } : {}), ...(over ? { g: { r: over.r, h: over.h, e: over.e, w: over.w, f: over.f } } : {}) }]
 })
 // The script cut a hole in each deck where it saw water, and the pool was measured again afterward (basins-2026.json) or traced
 // anew, so the old hole no longer fits and a crescent of lawn shows between the straight pool and its own deck. The water lies
@@ -345,12 +348,78 @@ const nearest = (p, x, z, closed = false) => {
   walks.splice(0, walks.length, ...walks.filter((walk) => !twice.has(walk)))
   console.log(`Walks · ${twice.size} read twice and laid once`)
 }
+/** The outline drawn tight round some places, as a cord would lie. */
+const hull = (places) => {
+  const all = [...places].sort((a, b) => a[0] - b[0] || a[1] - b[1])
+  const side = (list) => {
+    const out = []
+    for (const p of list) {
+      while (out.length > 1 && (out.at(-1)[0] - out.at(-2)[0]) * (p[1] - out.at(-2)[1]) - (out.at(-1)[1] - out.at(-2)[1]) * (p[0] - out.at(-2)[0]) <= 0) out.pop()
+      out.push(p)
+    }
+    return out.slice(0, -1)
+  }
+  return [...side(all), ...side(all.reverse())]
+}
+// What the script read of a drive or a court often ended in a point: a thin strip along a wall, a curb or the edge of the shade, that
+// is no paving anyone would know. Where such a tongue is narrower than 0.7 m from there to its tip and longer than 1.6 m, it is cut off at that
+// neck. A walk is narrow by itself, and what was traced by hand stands as it was drawn.
+const trimmed = (r, holes = []) => {
+  for (let again = 0; again < 8; again++) {
+    const n = r.length / 2
+    // The outline with a place at least every half meter, and how far each lies along it.
+    const at = []
+    let run = 0
+    for (let i = 0; i < n; i++) {
+      const [x, z, u, v] = [r[i * 2], r[i * 2 + 1], r[((i + 1) % n) * 2], r[((i + 1) % n) * 2 + 1]]
+      const long = Math.hypot(u - x, v - z)
+      const steps = Math.max(1, Math.ceil(long / 5))
+      for (let k = 0; k < steps; k++) at.push([x + ((u - x) * k) / steps, z + ((v - z) * k) / steps, run + (long * k) / steps, k ? -1 : i])
+      run += long
+    }
+    if (at.length > 1600) return r
+    let best
+    for (let i = 0; i < at.length; i++)
+      for (let j = i + 2; j < at.length; j++) {
+        const [a, b] = [at[i], at[j]]
+        if (Math.abs(a[0] - b[0]) >= 7 || Math.abs(a[1] - b[1]) >= 7 || Math.hypot(a[0] - b[0], a[1] - b[1]) >= 7) continue
+        const round = b[2] - a[2]
+        const short = Math.min(round, run - round)
+        if (short < 34 || (best && short <= best.short)) continue
+        const mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]
+        if (!inside(r, ...mid)) continue
+        const outer = round <= run - round
+        const tip = (outer ? at.slice(i, j + 1) : [...at.slice(j), ...at.slice(0, i + 1)]).flatMap(([x, z]) => [x, z])
+        const left = [...(outer ? [...at.slice(j), ...at.slice(0, i + 1)] : at.slice(i, j + 1))]
+        const area = spread(tip) * 100
+        if (area > (short / 2) * 5.5 || spread(left.flatMap(([x, z]) => [x, z])) * 100 < area * 2 || holes.some((h) => inside(tip, h[0], h[1]))) continue
+        best = { short, left }
+      }
+    if (!best) return r
+    // The corners that were read, and the two places of the cut.
+    r = best.left.filter(([, , , corner], i) => corner >= 0 || i === 0 || i === best.left.length - 1).flatMap(([x, z]) => [Math.round(x), Math.round(z)])
+  }
+  return r
+}
+{
+  let points = 0
+  for (const one of paving) {
+    if (!named.has(one) || one.o || one.u === 'walk' || one.r.length < 8) continue
+    const r = trimmed(one.r, one.h)
+    if (r === one.r || r.length < 6) continue
+    if (facets.has(one.r)) facets.set(r, trimmed(facets.get(one.r), one.h))
+    one.r = r
+    points++
+  }
+  console.log(`Points · ${points} pieces of paving lost a thin tongue`)
+}
 // Where the sun showed paving and the map had a lawn (scripts/scene/gaps.py) the piece has the form of what was seen of it, a blot.
 // On the verge such a blot is the short walk or the ramp from the sidewalk to the curb, and those are slabs with straight sides:
-// it is laid as one, as wide as it covers. A small one that meets nothing at all is no paving that anyone would know there.
+// it is laid as one, as wide as it covers. A small piece that meets nothing at all is no paving that anyone would know there, whichever script read it.
 {
   const byWalk = filed(walks, ({ p }) => p)
   const byRoad = filed(roads, ({ r }) => r)
+  const byPool = filed(pools, ({ r }) => r)
   const gone = new Set()
   let [straight, loose, along] = [0, 0, 0]
   const others = filed(paving, ({ r }) => r)
@@ -365,7 +434,8 @@ const nearest = (p, x, z, closed = false) => {
     if (all && on > all * 0.72) gone.add(one), along++
   }
   for (const one of paving) {
-    if (gone.has(one) || !named.get(one)?.startsWith('gap-') || one.h) continue
+    if (gone.has(one) || !named.has(one) || one.o || one.h) continue
+    const gap = named.get(one).startsWith('gap-')
     const { r } = one
     const covers = (Math.abs(r.reduce((n, v, i) => n + (i % 2 ? 0 : v * r[(i + 3) % r.length] - r[(i + 2) % r.length] * r[i + 1]), 0)) / 2) / 100
     if (covers > 30) continue
@@ -376,7 +446,7 @@ const nearest = (p, x, z, closed = false) => {
     const road = byRoad(x, z).map((o) => ({ o, on: nearest(o.r, x, z, true) })).sort((a, b) => a.on.far - b.on.far)[0]
     const meets = { walk: walk && reach(walk.w.p) < walk.w.w / 2 + 6, road: road && reach(road.o.r, true) < 7 }
     const beside = others(x, z).some((o) => o !== one && (inside(o.r, x, z) || reach(o.r, true) < 5 || corners.some(([a, b]) => inside(o.r, a, b))))
-    if (meets.walk && meets.road && !beside) {
+    if (gap && meets.walk && meets.road && !beside) {
       const [dx, dz] = [road.on.x - walk.on.x, road.on.z - walk.on.z]
       const long = Math.hypot(dx, dz)
       // The line from the walk to the curb has to pass through the piece: at a corner the two nearest places may lie the same way.
@@ -393,10 +463,14 @@ const nearest = (p, x, z, closed = false) => {
       }
     }
     // A slab of four corners is one, a bench's or a pump's; so is a long narrow piece, which is a walk.
-    if (covers < 15 && corners.length > 4 && !beside && !(meets.walk && meets.road)) {
+    // Whatever else the script read is a scrap only where it meets nothing at all, no house either, and is a blot of a few square meters, a stretch
+    // of a walk that begins and ends in the lawn, or has the form of a star: a terrace by itself in a garden is a plain slab or a round one.
+    if (gap ? covers < 15 && corners.length > 4 && !beside && !(meets.walk && meets.road) : covers < 25 && corners.length > 4 && !beside && !meets.walk && !meets.road) {
       const reachOf = Math.max(...corners.map(([a, b]) => Math.hypot(a - x, b - z))) / 5
-      if (reachOf * reachOf > covers * 2.6) continue
+      const lost = !gap && one.u === 'walk' && covers < 10
+      if (!lost && reachOf * reachOf > covers * (one.u === 'walk' || meets.walk || meets.road ? 2.6 : 6)) continue
       if (housesClose(x, z, corners)) continue
+      if (!gap && (nearHouse(x, z).some((h) => corners.some(([a, b]) => beyond(h, a, b) < 0.8)) || byPool(x, z).some((p) => reach(p.r, true) < 8) || (covers > 5 && !lost && covers > spread(hull(corners).flat()) * 0.76))) continue
       gone.add(one)
       loose++
     }

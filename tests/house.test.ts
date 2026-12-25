@@ -104,9 +104,12 @@ test('a deep eave two storeys up has no post of its own, and a gallery has a row
     })
     return Math.floor(sides.length / 4)
   }
-  // The long building beside Villa de Leon, whose roof reaches out over single corners, and a house with a gallery.
+  // The long building beside Villa de Leon, whose roof reaches out over single corners, and a house with a gallery: under its upper
+  // roofs the lidar has the ground more than a meter in. (The house that stood here before was a new one on the outline of the
+  // smaller house it replaced: its walls are now laid under its own roof, and no ground was seen under that.)
   assert.equal(tall('city-64804'), 0)
-  assert.equal(tall('city-149033'), 6)
+  assert.equal(tall('city-72688'), 6)
+  assert.equal(tall('city-149033'), 0)
 })
 
 test('no two neighbours need be alike: the houses of a street differ in their frames, doors and walls', () => {

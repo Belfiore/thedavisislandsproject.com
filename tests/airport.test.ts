@@ -396,3 +396,36 @@ test('what the second audit of December 2026 saw on the field is laid over the t
     assert.ok(off < 1.5, `an end of the bar is ${off.toFixed(2)} m from the paint`)
   }
 })
+
+test('a strip of mown grass runs on without a hook in it, and the one along the seawall as far as the road does', () => {
+  const now = amend(field)
+  assert.equal(now.bands.rows.length, field.bands.rows.length)
+  const beach: XZ[] = [[1190, 1060], [1185, 1085], [1185, 1000], [1200, 1000]]
+  for (const { id, upto, outer, inner } of amended.strips) {
+    assert.equal(outer.length, inner.length, id)
+    const [was, row] = [field.bands.rows, now.bands.rows].map((rows) => rows.find((r) => r.id === id)!)
+    assert.ok(was.outer.length > upto && row.outer.length === upto + outer.length && row.inner.length === row.outer.length, id)
+    // Nothing before the place where it was cut off is moved.
+    assert.deepEqual(row.outer.slice(0, upto), was.outer.slice(0, upto))
+    const [a, b] = [row.outer.map(at), row.inner.map(at)]
+    for (let i = upto - 6; i + 1 < a.length; i++) {
+      const wide = Math.hypot(a[i][0] - b[i][0], a[i][1] - b[i][1])
+      const mid = (k: number): XZ => [(a[k][0] + b[k][0]) / 2, (a[k][1] + b[k][1]) / 2]
+      const [p, q] = [mid(i), mid(i + 1)]
+      const run = Math.hypot(q[0] - p[0], q[1] - p[1])
+      // The mower goes along it: from one side to the other lies near enough square to its way.
+      const slant = Math.abs((a[i][0] - b[i][0]) * (q[0] - p[0]) + (a[i][1] - b[i][1]) * (q[1] - p[1])) / wide / run
+      assert.ok(wide > 8 && wide < 26 && slant < 0.6, `${id} at ${p.map(Math.round)}: ${wide.toFixed(1)} m wide, ${slant.toFixed(2)} off square`)
+    }
+    assert.ok(Math.max(...a.map((v) => v[1])) > 1100, `${id} ends before the beach`)
+    const ring = [...a, ...[...b].reverse()]
+    for (const v of beach) assert.ok(!holds(ring, v), `grass on the sand at ${v}`)
+  }
+  // The grass and the bare places on it are two parts of one sheet, for the one lies a finger over the other.
+  const g = grassOf(now)
+  assert.equal(g.groups.length, 2)
+  assert.equal(g.groups[1].start + g.groups[1].count, g.getAttribute('position').count)
+  const y = g.getAttribute('position')
+  assert.ok(y.getY(0) < y.getY(g.groups[1].start))
+  g.dispose()
+})
