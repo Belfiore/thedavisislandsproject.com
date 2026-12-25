@@ -145,6 +145,9 @@ const replaced = new Map(own('paving').flatMap((row) => (row.instead ?? []).map(
 for (const [name, by] of replaced) assert.ok(ground.paving.some((row) => row.id === name), `${by} stands instead of ${name}, which is in no file`)
 // The airfield, read by itself (scripts/scene/airfield.py): no other row of the script's is kept there.
 const airfield = read('airfield-2026.json')
+// It was then traced by eye, runway, paint and all (airport-2026.json), and is drawn from that by its own module
+// (src/atlas/airport-ground.ts). The machine's rows still say here what is paved, but are not drawn a second time.
+const fieldDrawn = read('airport-2026.json') !== undefined
 const field = airfield && ring(airfield.outline)
 /** The heights its pieces lie at in meters: over the strips that the map has of the taxiways and the runways, under their paint. */
 const aloft = { field: 0.706, runway: 0.885, paint: 0.7135 }
@@ -646,9 +649,9 @@ const out = {
   beside,
   ...(gutters.length ? { gutters } : {}),
   walks,
-  marks,
+  marks: fieldDrawn ? marks.filter((m) => m.y === undefined) : marks,
   arrows,
-  paving: kept(paving, 'pieces of paving'),
+  paving: kept(fieldDrawn ? paving.filter((p) => p.y === undefined) : paving, 'pieces of paving'),
   pools: kept(pools, 'pools'),
   ...(bare.length ? { cages: bare } : {}),
   stalls: [...lines].map(([c, p]) => ({ c, p })),

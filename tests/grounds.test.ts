@@ -155,7 +155,8 @@ test('a car is the size of a car, stands on its wheels, and is in a drive', () =
     for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) if (r[i + 1] > z !== r[j + 1] > z && x < ((r[j] - r[i]) * (z - r[i + 1])) / (r[j + 1] - r[i + 1]) + r[i]) odd = !odd
     return odd
   }
-  const hard = [...grounds.paving, ...grounds.roads].map(({ r }) => ({ r, x0: Math.min(...r.filter((_, i) => i % 2 === 0)) - 6, x1: Math.max(...r.filter((_, i) => i % 2 === 0)) + 6 }))
+  // Ground worn bare is a place to park too: the lot of dirt north of the boat ramp and the sandy sides of the shore road were paving here until they were seen to be none.
+  const hard = [...grounds.paving, ...grounds.roads, ...grounds.worn!].map(({ r }) => ({ r, x0: Math.min(...r.filter((_, i) => i % 2 === 0)) - 6, x1: Math.max(...r.filter((_, i) => i % 2 === 0)) + 6 }))
   const beside = [[0, 0], [6, 0], [-6, 0], [0, 6], [0, -6], [4, 4], [-4, 4], [4, -4], [-4, -4]]
   let [out, home, turf] = [0, 0, 0]
   // Beside the boat ramp and the river people park on the grass. Those cars were traced one by one and are the last of the list.
@@ -322,7 +323,8 @@ test('what the streets show wrong by hand is left out and put right, and nothing
   // What one hand traced and a second look put right is left out by its name. The shops' street, whose paint is in mainstreet.ts, and the lots traced since make it some 230. 38 until the landmarks were traced: the two apartment houses stand at junctions whose crosswalks and lanes were laid again whole.
   assert.ok(wrong > 15 && wrong < 280, `${wrong} strokes left out`)
   const beyond = streets.paint.rows.filter((row: { line: [number, number][] }) => across(...half(row.line))).length
-  assert.equal(grounds.marks.reduce((n, m) => n + m.p.length / 5, 0), streets.paint.rows.length - beyond - wrong + (laidOver('grounds') as { paint: Row[] }).paint.filter((row) => !misread.has(row.id!)).length + file('airfield').paint.rows.length, 'as many strokes as there are rows, those of the airfield with them')
+  // The paint of the airfield is no longer among the strokes: it is drawn from the tracing by eye (airport-2026.json, src/atlas/airport-ground.ts).
+  assert.equal(grounds.marks.reduce((n, m) => n + m.p.length / 5, 0), streets.paint.rows.length - beyond - wrong + (laidOver('grounds') as { paint: Row[] }).paint.filter((row) => !misread.has(row.id!)).length, 'as many strokes as there are rows, those of the airfield with them')
   for (const row of cleared) assert.ok(row.why, `${row.id} does not say why`)
   // A street whose tone was read again has it, and the side street is paler than the boulevard: by 8 or 9 of 255 in the
   // photograph. (This asked for 10 until December 2026, from a first and coarser reading.)
@@ -352,14 +354,18 @@ test('what lies on a carriageway is a tip, a refuge or a painted lane, and never
   const over = grounds.paving.filter((p) => p.o && p.u !== 'patio' && p.u !== 'pool-deck')
   // The painted ones are the green of the bicycle lanes and their crossings, traced by hand like the rest.
   const green = over.filter(({ c }) => { const [r, g, b] = [1, 3, 5].map((i) => parseInt((c ?? '#000000').slice(i, i + 2), 16)); return g > r + 12 && g > b })
-  assert.ok(over.length - green.length > 0 && over.length - green.length < 40, `${over.length} of which ${green.length} are green lanes`)
+  // 40 until December 2026: the road round the boat ramp and three concrete pads beside it are traced anew and lie over the street's own outline.
+  assert.ok(over.length - green.length > 0 && over.length - green.length < 50, `${over.length} of which ${green.length} are green lanes`)
   for (const { r } of over) assert.ok(!holds(r, -1714, -15236), 'it would hide the medallion the building draws there')
   const gate = grounds.paving.find((p) => holds(p.r, -1714, -15236))
   assert.equal(gate?.u, 'plaza')
 })
 
 test('pillars, a small gate and the cars of two lots stand where they were seen', () => {
-  assert.equal(grounds.pillars!.reduce((n, l) => n + l.p.length / 5, 0), (laidOver('grounds') as { pillars: unknown[] }).pillars.length)
+  // The bollards at the south end were read again, each where it stands, and are drawn from south-end-2026.json: the first reading of them is left out by name.
+  const { pillars, misread } = laidOver('grounds') as unknown as { pillars: { id: string }[]; misread: { id: string }[] }
+  const again = new Set(misread.map((row) => row.id))
+  assert.equal(grounds.pillars!.reduce((n, l) => n + l.p.length / 5, 0), pillars.filter((row) => !again.has(row.id)).length)
   for (const { p } of grounds.pillars!) for (let i = 0; i < p.length; i += 5) {
     // The short posts round a lot of grass or shell are two hands wide at most, and no pillar is as low.
     const post = p[i + 2] === 7 || p[i + 2] === 8
@@ -685,9 +691,10 @@ test('the ground tiles hold every close record, once, and the overview is what a
   const overview = JSON.parse(readFileSync('src/content/grounds-overview.generated.json', 'utf8')) as typeof grounds & { tiles: string[]; hold: number[][] }
   const tiles = overview.tiles.map((key) => JSON.parse(readFileSync(`public/grounds/${key}.json`, 'utf8')))
   const count = (key: 'paving' | 'pools' | 'kerbs' | 'barriers') => tiles.reduce((n, tile) => n + (tile[key]?.length ?? 0), 0)
-  // The airfield, which has heights of its own, stays whole, in the overview.
+  // Paving with a height of its own would stay whole, in the overview. Only the airfield had such, and it is now drawn
+  // from its own tracing (src/atlas/airport-ground.ts), so that none of it may be left here to lie under that.
   const whole = ashore.paving.filter((p) => p.y !== undefined).length
-  assert.ok(whole > 300)
+  assert.equal(whole, 0)
   assert.equal(overview.paving.filter((p) => p.y !== undefined).length, whole)
   assert.equal(count('paving'), ashore.paving.length - whole)
   assert.equal(count('pools'), ashore.pools.length)
