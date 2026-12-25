@@ -1,7 +1,7 @@
 // Where a car stands in a driveway today. Which driveway has a car in it changes by the hour, so
 // this records nothing: it is dressing, like the boats at the docks. What it keeps true is the
-// size of things. A car stands whole on its own paving, clear of the house, the sidewalk and the
-// street, and lies along the drive.
+// size of things. A car stands whole on its own paving, clear of the house, the sidewalk, the street,
+// the trunks, hedges and fences and of any other car, and lies along the drive.
 export const inside = (ring, x, z) => {
   let odd = false
   for (let a = 0, b = ring.length - 2; a < ring.length; b = a, a += 2) if (ring[a + 1] > z !== ring[b + 1] > z && x < ((ring[b] - ring[a]) * (z - ring[a + 1])) / (ring[b + 1] - ring[a + 1]) + ring[a]) odd = !odd
@@ -35,10 +35,12 @@ export const filed = (shapes, of) => {
   return (x, z) => cells.get(Math.floor(x / 200) + ':' + Math.floor(z / 200)) ?? []
 }
 const half = [24.5, 10.3]
-/** Everything in decimetres: driveways as rings, houses as rings, sidewalks with their width, curbs as lines, and `beds` the rings of what lies inside a drive and is not paved with it. Five figures a car: east, south, the bearing its nose points, its make of body and its paint. */
-export function parked({ drives, houses, walks, kerbs, beds = [], sort = 9 }) {
-  const near = { bed: filed(beds, (r) => r), house: filed(houses, (r) => r), walk: filed(walks, (w) => w.p), kerb: filed(kerbs, (k) => k) }
+/** Everything in decimetres: driveways as rings, houses as rings, sidewalks with their width, curbs as lines, `beds` the rings of what lies inside a drive and is not paved with it, `solid` what else stands in the way, as [east, south, radius], and `there` the cars that stand already, five figures each. Five figures a car: east, south, the bearing its nose points, its make of body and its paint. */
+export function parked({ drives, houses, walks, kerbs, beds = [], solid = [], there = [], sort = 9 }) {
+  const near = { bed: filed(beds, (r) => r), house: filed(houses, (r) => r), walk: filed(walks, (w) => w.p), kerb: filed(kerbs, (k) => k), solid: filed(solid, ([x, z, r]) => [x - r - 25, z - r - 25, x + r + 25, z + r + 25]) }
   const out = []
+  /** Every car so far, whichever drive it stands in: two pieces of paving can lie one over the other. */
+  const all = Array.from({ length: there.length / 5 }, (_, i) => ({ x: there[i * 5], z: there[i * 5 + 1], way: ((there[i * 5 + 2] - 90) * Math.PI) / 180 }))
   for (const drive of drives) {
     const [x0, z0, x1, z1] = box(drive)
     if ((x1 - x0) * (z1 - z0) < 1500) continue
@@ -72,6 +74,7 @@ export function parked({ drives, houses, walks, kerbs, beds = [], sort = 9 }) {
             }
           }
           if (!fits) continue
+          if (near.solid(x, z).some(([sx, sz, r]) => Math.abs((sx - x) * c + (sz - z) * s) < half[0] + r && Math.abs((sz - z) * c - (sx - x) * s) < half[1] + r)) continue
           const curb = near.kerb(x, z).reduce((n, k) => Math.min(n, away(k, x, z)), 200)
           if (curb < 28) continue
           // Best well up the drive, along its longer side, in its middle.
@@ -82,12 +85,14 @@ export function parked({ drives, houses, walks, kerbs, beds = [], sort = 9 }) {
     const stood = []
     for (const spot of spots) {
       if (stood.length >= wanted) break
-      const clear = stood.every((o) => {
+      const clear = all.every((o) => {
         const [dx, dz] = [spot.x - o.x, spot.z - o.z]
         const [along, across] = [Math.abs(dx * Math.cos(o.way) + dz * Math.sin(o.way)), Math.abs(-dx * Math.sin(o.way) + dz * Math.cos(o.way))]
         return Math.abs(Math.sin(o.way - spot.way)) < 0.2 ? along > 56 || across > 27 : Math.hypot(dx, dz) > 55
       })
-      if (clear) stood.push(spot)
+      if (!clear) continue
+      stood.push(spot)
+      all.push(spot)
     }
     for (const { x, z, way } of stood) {
       // Most are driven in nose first: the nose points from the street.

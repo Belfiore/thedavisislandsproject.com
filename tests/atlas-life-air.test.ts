@@ -175,6 +175,16 @@ test('helicopters land on the scene’s own rooftop helipads, and only there', (
     const coming = [0, 1500].map((ms) => about(trip.lands - 20000 + ms).find((s) => s.id === trip.id && s.model === 'rotor')!.turn)
     assert.notEqual(coming[0], coming[1])
   }
+  // On its way in and out none comes near the Taneja Tower or the jibs of its cranes: 78 m tall, east of both pads.
+  const middle = local(islandBuildings.find((b) => b.id === 'city-411945')!.ring[0] as [number, number])
+  for (let n = 0; n < 60; n++) {
+    const trip = air.visits.at(n + 5000000)
+    if (!trip) continue
+    for (const t of [-40, -20, -10, 0].map((s) => trip.lands + s * 1000).concat([5, 15, 30, 50].map((s) => trip.lifts + s * 1000))) {
+      const body = about(t).find((s) => s.id === trip.id && s.model === 'helicopter')
+      if (body && body.y < 95) assert.ok(Math.hypot(body.x - middle[0], body.z - middle[1]) > 95, `a helicopter at ${body.x.toFixed(0)}, ${body.z.toFixed(0)}`)
+    }
+  }
   // Often: most places by day and about a third of them at night, far more than the hospital's own number.
   assert.ok(visits > 2400 * 0.5 && visits < 2400 * 0.8, `${visits} visits in 2400 places`)
   const share = (from: number, hours: number) => {

@@ -190,14 +190,24 @@ test('a pergola is bars with the sky between them, on four posts', () => {
 
 test('no wall that is only a guess has the tone of the roof over it', () => {
   let count = 0
+  const held = new Set<string>()
   for (const b of islandBuildings) {
     if (!guessed(b)) continue
     count++
+    // A row has one paint under roofs of several colors. Where none of the defaults stands out from them all it keeps its own.
+    const over = b.look?.row?.roofs?.map(sunlit)
+    if (over && ![...tints.stucco, ...tints.block, ...tints.quiet].some((color) => over.every((roof) => contrast(color, roof) >= apart))) {
+      held.add(b.look!.group!)
+      continue
+    }
     const tones = dress(b)
     const pitched = crownOf(b)?.faces.some((f) => f.sloped) ?? (b.roof.type === 'hip' || b.roof.type === 'gable')
     assert.ok(contrast(tones.wall, pitched ? tones.slope : tones.deck) >= apart, `${b.id}: ${tones.wall} under ${pitched ? tones.slope : tones.deck}`)
   }
+  // It was 2,300 before 1,404 walls were sampled from the street in December 2026.
   assert.ok(count > 800, `${count} walls no one has seen`)
+  // Until December 24, 2026 there was one: the two white houses under a white roof and a gray one, now drawn under one roof color.
+  assert.deepEqual([...held], [], 'every row stands out from its roofs')
   // A wall that was read off a photograph stays as it was read, whatever its roof.
   for (const b of all) if (b.look?.wall && b.look.made !== 'brick' && !b.look.shot && !b.look.guess?.includes('wall')) assert.equal(dress(b).wall, b.look.wall, b.id)
   assert.ok(contrast('#000000', '#ffffff') > 0.99 && contrast(tints.stucco[0], tints.stucco[0]) === 0)
@@ -209,4 +219,19 @@ test('a slope to the north is darker than one to the south, and a plane with a t
   const [north, south] = faces.map((f) => light(toned(f, '#a0a0a0')))
   assert.ok(north < light('#a0a0a0') && south > light('#a0a0a0'), `north ${north}, south ${south}`)
   assert.equal(toned(planes({ ...gable, dyed: { 0: ['#74716a'] } }, corner).faces[0], '#a0a0a0'), sunlit('#74716a'))
+})
+
+test('a plane under the covering of the other kind says so, and takes its color from the building it belongs to', () => {
+  const read = JSON.parse(readFileSync('data/scene/roof-coverings-2026.json', 'utf8'))
+  assert.deepEqual([read.period, read.source, read.confidence], ['present', 'county-aerial-2023', 'measured'])
+  assert.equal(Object.keys(read.buildings).length, read.counts.buildings)
+  let laid = 0
+  for (const b of [...sceneBuildings, ...islandBuildings]) {
+    const rows = read.buildings[b.id]
+    if (!rows) continue
+    for (const { as } of rows) assert.ok(as === 'flats' || as === 'slopes', b.id)
+    const tones = [b.look?.roof, b.look?.roof2]
+    if (b.shape?.dyed && Object.values(b.shape.dyed).some(([color]) => tones.includes(color))) laid++
+  }
+  assert.ok(laid >= 25, `${laid} roofs have one`)
 })

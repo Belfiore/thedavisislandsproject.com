@@ -10,20 +10,19 @@
 // an outline, and it never stands above the highest return the lidar measured.
 //
 // Present day only (research ADR-3202): `surroundings` is called for the survey year alone.
-import { drawVillaDeLeon, villaDeLeon, type Tint } from './villa-de-leon'
-import { drawnLandmarks, fittedLandmarks } from './tier1'
-import { drawTerminal, terminalId, terminalWing } from './terminal'
 import { ShapeUtils, Vector2 } from 'three'
-import { canopy, sceneBuildings, sceneScope, sourceTitle, surroundings as around, type SceneBuilding } from '../../content/scene'
-import { islandBuildings } from '../../content/island'
+import { canopy, sceneScope, sourceTitle, surroundings as around, type RoofCover, type SceneBuilding } from '../../content/scene'
 import { surveyed } from '../../content/streetscape'
 import { garages, hangars, mainComplex, wings as mappedWings } from '../../content/landmarks'
 import { local, type Building } from '../geo'
 import { atPool } from '../pool'
 import { Tools, type Face, type Model, type Provenance } from './parts'
-import { edges, enclosure, pitchedFrom, planes, profile, raise, type Pergola, type Plane, type Unit, above, heightAt } from './roof'
+import { asRead, edges, enclosure, overhangs, pitchedFrom, planes, profile, raise, type Pergola, type Plane, type Unit, above, heightAt } from './roof'
 import { pergola, unit } from './rooftop'
+import { drawn } from './models'
+import { furnishBlock } from './blocks'
 import { caps, furnish, shaded, styleOf, type Stretch } from './house'
+import { furnishRow } from './rows'
 import { street, world, type V } from './route'
 
 export type XY = [number, number]
@@ -51,14 +50,27 @@ export function crownOf(b: SceneBuilding) {
   if (!made) {
     made = planes(b.shape, b.ring[0])
     // A scrap of a plane that hangs in the air away from the walls, touching no other, is a branch or a sail.
-    const [walls] = plan(b)
+    const walls = plan(b)
     const all = made.faces
     const joined = (f: Plane) => all.some((g) => g !== f && g.west < f.east + 0.4 && g.east > f.west - 0.4 && g.south < f.north + 0.4 && g.north > f.south - 0.4 && f.rings[0].some((p) => g.rings[0].some((q) => Math.hypot(p[0] - q[0], p[1] - q[1]) < 0.4)))
-    const faces = all.filter((f) => Math.abs(area(f.rings[0].map((p): XY => [p[0], p[1]]))) > 12 || joined(f) || f.rings[0].some((p) => outside(walls, [p[0], p[1]]) < 0.6))
+    const faces = all.filter((f) => Math.abs(area(f.rings[0].map((p): XY => [p[0], p[1]]))) > 12 || joined(f) || f.rings[0].some((p) => astray(walls, [p[0], p[1]]) < 0.6))
     if (faces.length < all.length) made = { ...made, faces }
     shapes.set(b, made)
   }
   return made.faces.length ? made : undefined
+}
+const leans = new WeakMap<SceneBuilding, boolean>()
+/**
+ * Whether any plane of a building's roof is pitched. The map asks it of every building before its first picture, to
+ * choose their colours, so it is read off the record and does not wait for the roof to be put together.
+ */
+export function pitchedRoof(b: SceneBuilding) {
+  let is = leans.get(b)
+  if (is === undefined) {
+    const read = b.shape?.f.length ? asRead(b.shape, b.ring[0]) : []
+    leans.set(b, (is = read.length ? read.some((f) => f.sloped) : b.roof.type === 'hip' || b.roof.type === 'gable'))
+  }
+  return is
 }
 
 const area = (ring: XY[]) => ring.reduce((n, [x, y], i) => n + x * ring[(i + 1) % ring.length][1] - ring[(i + 1) % ring.length][0] * y, 0) / 2
@@ -78,7 +90,8 @@ export function outline(ring: [number, number][], lean: [east: number, south: nu
 const plan = (b: SceneBuilding): XY[][] => {
   const [x0, z0] = local(b.ring[0])
   const traced = b.shape?.walls?.map((ring) => Array.from({ length: ring.length / 2 }, (_, i) => street(x0 + ring[i * 2] / 100, z0 + ring[i * 2 + 1] / 100) as XY))
-  if (traced) return traced.map((ring, i) => (area(ring) < 0 === (i === 0) ? ring.reverse() : ring))
+  // The first is the house. Another inside it is a court, and one outside it a garage or a wing that stands by itself.
+  if (traced) return traced.map((ring, i) => (area(ring) < 0 === (i === 0 || !within(ring[0], traced[0])) ? ring.reverse() : ring))
   return [outline(b.ring, b.shape?.lean), ...(b.holes ?? []).map((h) => outline(h, b.shape?.lean).reverse())]
 }
 const cross = (a: XY, b: XY, c: XY, d: XY) => {
@@ -107,81 +120,12 @@ export function standing(b: SceneBuilding): XY[][] {
   const rings = plan(b)
   const faces = crownOf(b)?.faces ?? []
   const pitched = faces.reduce((n, f) => n + (f.pitch >= pitchedFrom ? 1 : 0), 0) > faces.length / 2
-  // An attached unit keeps its party walls where its neighbours have theirs.
-  const by = pitched && !b.shape?.walls ? styleOf(b).eave : 0
+  // The homes of a row have their walls laid under their roofs already (scripts/rows.mjs). One that has not keeps its
+  // party walls where its neighbors have theirs.
+  const by = pitched && !b.look?.group && !b.shape?.walls ? styleOf(b).eave : 0
   const back = by ? (inset(rings[0], by) ?? inset(smooth(rings[0], 0.7), by) ?? inset(rings[0], by / 2)) : undefined
-  const stood = back ? [back, ...rings.slice(1)] : rings
-  footprints.set(b, (made = closedRow(b, stood)))
+  footprints.set(b, (made = back ? [back, ...rings.slice(1)] : rings))
   return made
-}
-/** The eight townhomes east of the Village, drawn as one row on another branch. */
-const heldTownhomes = new Set(['city-51680', 'city-374119', 'city-187107', 'city-388606', 'city-21645', 'city-83776', 'city-238060', 'city-244095'])
-const rowUses = new Set(['townhouse', 'condo', 'apartments', 'duplex'])
-const reach = 1.6
-let rowIndex: Map<string, SceneBuilding[]> | undefined
-function rowsOf() {
-  if (rowIndex) return rowIndex
-  rowIndex = new Map()
-  for (const one of [...sceneBuildings, ...islandBuildings]) {
-    const group = one.look?.group
-    if (!group || heldTownhomes.has(one.id) || one.village || group === 'townhomes-1997' || group === 'row-city-318208') continue
-    if (!rowUses.has(one.look?.use ?? '')) continue
-    rowIndex.set(group, [...(rowIndex.get(group) ?? []), one])
-  }
-  return rowIndex
-}
-/** Facing walls of an attached row set on the middle of the gap, moving no corner more than 1.6 m. */
-function closedRow(b: SceneBuilding, rings: XY[][]): XY[][] {
-  const mates = (rowsOf().get(b.look?.group ?? '') ?? []).filter((one) => one.id !== b.id && (b.look?.attached ?? []).includes(one.id))
-  if (!mates.length || b.shape?.walls) return rings
-  const ring = rings[0].map((p): XY => [p[0], p[1]])
-  for (const mate of mates) {
-    const other = plan(mate)[0]
-    for (let i = 0; i < ring.length; i++) {
-      const a = ring[i],
-        c = ring[(i + 1) % ring.length]
-      let best = { far: Infinity, mid: 0 }
-      for (let j = 0; j < other.length; j++) {
-        const p = other[j],
-          q = other[(j + 1) % other.length]
-        const far = gap(a, c, p, q)
-        if (far < best.far) best = { far, mid: j }
-      }
-      if (best.far > 2.6 || best.far < 0.04) continue
-      const p = other[best.mid],
-        q = other[(best.mid + 1) % other.length]
-      if (!overlap(a, c, p, q)) continue
-      for (const end of [i, (i + 1) % ring.length]) {
-        const toward = nearestOn(ring[end], p, q)
-        const dx = toward[0] - ring[end][0],
-          dy = toward[1] - ring[end][1]
-        const far = Math.hypot(dx, dy) || 1
-        const move = Math.min(reach, far / 2)
-        ring[end] = [ring[end][0] + (dx / far) * move, ring[end][1] + (dy / far) * move]
-        // The neighbour moves the other half on its own drawing, so the two walls meet.
-      }
-    }
-  }
-  return [ring, ...rings.slice(1)]
-}
-const gap = (a: XY, b: XY, c: XY, d: XY) => Math.min(nearestOn(a, c, d).far, nearestOn(b, c, d).far, nearestOn(c, a, b).far, nearestOn(d, a, b).far)
-function nearestOn(p: XY, a: XY, b: XY): XY & { far: number } {
-  const dx = b[0] - a[0],
-    dy = b[1] - a[1]
-  const k = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy || 1)))
-  const at: XY = [a[0] + dx * k, a[1] + dy * k]
-  return Object.assign(at, { far: Math.hypot(p[0] - at[0], p[1] - at[1]) })
-}
-function overlap(a: XY, b: XY, c: XY, d: XY) {
-  const axis = (p: XY, q: XY) => {
-    const long = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1
-    return [(q[0] - p[0]) / long, (q[1] - p[1]) / long] as XY
-  }
-  const [ux, uy] = axis(a, b)
-  const proj = (p: XY) => p[0] * ux + p[1] * uy
-  const [a0, a1] = [proj(a), proj(b)].sort((x, y) => x - y)
-  const [b0, b1] = [proj(c), proj(d)].sort((x, y) => x - y)
-  return Math.min(a1, b1) - Math.max(a0, b0) > 1.2
 }
 /** How far a point lies outside a closed outline: nothing where it is within. */
 function outside(ring: XY[], [x, y]: XY) {
@@ -197,6 +141,8 @@ function outside(ring: XY[], [x, y]: XY) {
   }
   return hit ? 0 : least
 }
+/** The same for a building whose walls stand in more than one ring: how far a point lies outside all of them. */
+const astray = (rings: XY[][], p: XY) => rings.reduce((n, ring, i) => (i === 0 || area(ring) > 0 ? Math.min(n, outside(ring, p)) : n), Infinity)
 /** The posts under a roof that reaches well past the walls: a porch, a carport, a covered terrace. */
 function posts(t: Tools, faces: Plane[], rings: XY[][], floor: number, color: string) {
   const stood: XY[] = [],
@@ -206,7 +152,7 @@ function posts(t: Tools, faces: Plane[], rings: XY[][], floor: number, color: st
     const ring = f.rings[0]
     const mid: XY = [ring.reduce((n, p) => n + p[0], 0) / ring.length, ring.reduce((n, p) => n + p[1], 0) / ring.length]
     for (const [x, y, z] of ring) {
-      if (z < 1.9 || z > 7 || outside(rings[0], [x, y]) < 2.2) continue
+      if (z < 1.9 || z > 7 || astray(rings, [x, y]) < 2.2) continue
       // A little in from the corner, under the roof it carries.
       const off = Math.hypot(mid[0] - x, mid[1] - y) || 1
       const at: XY = [x + ((mid[0] - x) / off) * Math.min(0.3, off), y + ((mid[1] - y) / off) * Math.min(0.3, off)]
@@ -601,6 +547,8 @@ export function campus(b: SceneBuilding, far = false, slack = 0.6): Campus | und
   plans.set(key, plan)
   return plan
 }
+/** The wall of each wing from afar, by its name on the map: brick or yellow as it is drawn close to (hospital.ts, `paint`), so that nothing changes color as the map comes near. */
+const wingWalls: Record<string, string> = { 'West/Bayshore': '#d9be8d', 'Central Core': '#ab876d', 'North Wing': '#ab876d', 'Northeast Wing': '#b8936e', 'East Wing': '#a6886c', 'South Wing': '#b8936e' }
 function complex(t: Tools, b: SceneBuilding, far: boolean, slack: number, tones: Tones): Massing {
   const { wall, deck, rim } = tones
   const plan = campus(b, far, slack)!
@@ -611,7 +559,7 @@ function complex(t: Tools, b: SceneBuilding, far: boolean, slack: number, tones:
   // A block on its outline, with the dressing's low rim where the outline can carry one.
   // The dressing tells the levels apart by their roofs: the higher, the paler.
   const roof = (height: number) => (tones === plain ? deck : height >= 30 ? '#dcd7c9' : height >= 19 ? '#cfc9b9' : '#bcbab2')
-  const raise = (ring: XY[], height: number) => {
+  const raise = (ring: XY[], height: number, wall: string) => {
     const deck = roof(height)
     const level = floor + height
     const lip = tones !== plain && !far ? Math.min(0.5, b.height.top - height) : 0
@@ -626,11 +574,12 @@ function complex(t: Tools, b: SceneBuilding, far: boolean, slack: number, tones:
     sides(t, rim, [...inner].reverse(), level, level + lip)
     cap(t, deck, inner, level)
   }
-  if (plan.front) raise(plan.front, plan.frontLevel)
+  if (plan.front) raise(plan.front, plan.frontLevel, tones === plain ? wall : wingWalls['West/Bayshore'])
   for (const w of plan.wings) {
-    raise(w.ring, w.level)
+    const own = tones === plain ? wall : (wingWalls[w.name] ?? wall)
+    raise(w.ring, w.level, own)
     for (const tier of w.crown) {
-      for (const side of tier.walls) t.quad(wall, [...side.a, tier.base], [...side.b, tier.base], [...side.b, tier.top], [...side.a, tier.top])
+      for (const side of tier.walls) t.quad(own, [...side.a, tier.base], [...side.b, tier.base], [...side.b, tier.top], [...side.a, tier.top])
       for (const [p, q, u, v] of tier.roofs) t.quad(roof(b.height.top), [...p, tier.top], [...q, tier.top], [...u, tier.top], [...v, tier.top])
     }
   }
@@ -644,8 +593,7 @@ function complex(t: Tools, b: SceneBuilding, far: boolean, slack: number, tones:
  */
 export function mass(t: Tools, b: SceneBuilding, far = false, slack = 0.6, tones: Tones = plain): Massing {
   const { wall, deck, slope, rim } = tones
-  const laid = b.shape?.walls ? standing(b)[0] : outline(b.ring)
-  const ring = far ? loose(laid, slack) : laid
+  const ring = far ? loose(outline(b.ring), slack) : outline(b.ring)
   const holes = far ? [] : (b.holes ?? []).map((h) => outline(h).reverse())
   const { eave, top, value } = b.height
   const pitched = b.roof.type === 'hip' || b.roof.type === 'gable'
@@ -668,7 +616,7 @@ export function mass(t: Tools, b: SceneBuilding, far = false, slack = 0.6, tones
       if (made && shown !== color) t.part.finish = { [shown]: made, ...t.part.finish }
       return shown
     }
-    raise(t, real, b.open ? [] : tones === plain ? [ring, ...holes] : standing(b), { wall, slope, deck, trim: rim, ...(b.look?.roof2 ? {} : { crown: slope }), ...(tones === plain ? {} : { tone, edge: b.shape?.edge && b.shape.edge / 100 }) }, foot, grade(b), eave)
+    raise(t, real, b.open ? [] : tones === plain ? [ring, ...holes] : standing(b), { wall, slope, deck, trim: tones === plain ? rim : fascia(b, tones), ...(b.look?.roof2 ? {} : { crown: slope }), ...(tones === plain ? {} : { tone, shade: shaded, edge: b.shape?.edge && b.shape.edge / 100 }) }, foot, grade(b), eave)
     if (b.open) pillars(t, b, real.faces, rim)
     else if (tones !== plain) posts(t, real.faces, standing(b), grade(b), rim)
     if (tones !== plain && b.look?.cover !== 'metal-seam') caps(t, real.faces.filter((f) => f.pitch >= pitchedFrom), grade(b), ridgeTone(slope, b.look?.cover), b.look?.cover === 'barrel-tile' ? 0.17 : 0.13, b.look?.cover === 'barrel-tile' ? 0.04 : 0.03)
@@ -772,7 +720,7 @@ function exposed(color: string, light: number) {
  * its south side a quarter more. `slopes` was fitted until some sixty roofs seen from above came out so. It is light
  * and not the roof's color.
  */
-const slopes = { all: 0.42, south: 0.78, west: 0.15 }
+const slopes = { all: 0.42, south: 0.55, west: 0.15 }
 const facing = (f: Plane) => {
   const [[x, , z], [x1, , z1]] = [world(0, 0), world(-f.b, -f.c)]
   const [east, south] = [(x1 - x) / (f.pitch || 1), (z1 - z) / (f.pitch || 1)]
@@ -864,26 +812,41 @@ export function dress(b: SceneBuilding): Tones {
   const own = b.look,
     rest = likely(b)
   if (!own) return clear(b, rest)
-  const shared = sharedRoof(b)
-  const [roof, roof2] = [shared?.roof ?? own.roof, shared?.roof2 ?? own.roof2].map((color) => color && sunlit(color))
+  const [roof, roof2] = [own.roof, own.roof2].map((color, i) => color && (([own.cover, own.cover2][i] === 'metal-seam') ? unmirrored(sunlit(color)) : sunlit(color)))
   // A roof read as pitched that turns out to have no slope is one thing, and has that one colour.
-  const pitched = crownOf(b)?.faces.some((f) => f.pitch >= pitchedFrom) ?? (b.roof.type === 'hip' || b.roof.type === 'gable')
+  const pitched = pitchedRoof(b)
   return clear(b, {
     // Brick is laid in a darker pattern of courses, which takes back what the curve gives it.
     wall: (own.wall && own.made === 'brick' ? (own.guess?.includes('wall') && !own.shot ? brick(own.wall) : sunlit(own.wall)) : own.wall && own.shot ? aired(own.wall) : own.wall) ?? rest.wall,
     slope: roof ?? roof2 ?? rest.slope,
-    deck: roof2 ?? (pitched ? rest.deck : (roof ?? rest.deck)),
+    deck: roof2 ?? (pitched ? level(roof ?? rest.slope, own.cover) : (roof ?? rest.deck)),
     rim: own.trim ?? rest.rim,
   })
 }
-/** One roof scheme for an attached row of one year and one kind, taken from the first unit that has a measured colour. */
-function sharedRoof(b: SceneBuilding) {
-  const mates = rowsOf().get(b.look?.group ?? '')
-  if (!mates || mates.length < 2) return
-  const years = new Set(mates.map((one) => one.look?.built))
-  if (years.size !== 1) return
-  const lead = mates.find((one) => one.look?.roof && !one.look.guess?.includes('roof')) ?? mates[0]
-  return lead.look
+/**
+ * A metal roof's tone less the sky it mirrors. The record was read off a photograph, where the sky already lies on the
+ * sheet, and the shader (surface.ts) lays it on once more: a dark metal roof came out a fifth paler than the photograph
+ * has it, near the tone of a white wall in shade. A pale roof is as bright as the sky and hardly changes.
+ */
+const unmirrored = (color: string) =>
+  '#' + [1, 3, 5].map((at) => {
+    const v = parseInt(color.slice(at, at + 2), 16) / 255
+    const seen = v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4
+    const own = Math.min(seen, Math.max(seen * 0.7, (seen - mirrored * 0.6) / (1 - mirrored)))
+    return Math.round(255 * (own <= 0.0031308 ? own * 12.92 : 1.055 * own ** (1 / 2.4) - 0.055)).toString(16).padStart(2, '0')
+  }).join('')
+/** How much of the sky a metal roof mirrors straight up (`sheens.metal` in surface.ts), and how bright that sky is. */
+const mirrored = 0.13
+/**
+ * A flat on a pitched roof whose own colour no one has read: that of the roof round it, and not a tone of its own, which
+ * made a patch on the slope. Among clay tiles it is what the clay leaves on a gray sheet.
+ */
+const level = (slope: string, cover?: RoofCover) => {
+  // A hair darker, so that the two are two paints and each keeps what it is laid in.
+  if (cover !== 'barrel-tile') return shaded(slope, -0.03)
+  const c = [1, 3, 5].map((at) => parseInt(slope.slice(at, at + 2), 16))
+  const gray = c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11
+  return '#' + c.map((v) => Math.round(v + (gray - v) * 0.6).toString(16).padStart(2, '0')).join('')
 }
 /** The least a wall no one has seen differs from the roof over it: a step the eye takes in at once, as a distance in OKLab. */
 export const apart = 0.08
@@ -908,24 +871,49 @@ export function contrast(one: string, other: string) {
   const [a, b] = [labOf(one), labOf(other)]
   return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2])
 }
+/** A wall as it looks on the side away from the sun: about half its light. */
+const inShade = (color: string) => exposedTo(color, 0.5)
+const exposedTo = (color: string, share: number) =>
+  '#' + [1, 3, 5].map((at) => {
+    const v = parseInt(color.slice(at, at + 2), 16) / 255
+    const own = (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4) * share
+    return Math.round(255 * (own <= 0.0031308 ? own * 12.92 : 1.055 * own ** (1 / 2.4) - 0.055)).toString(16).padStart(2, '0')
+  }).join('')
+/**
+ * The board along the eaves. A pale wall on its shaded side can come to the very tone of a roof in the sun, and the
+ * house melts into one lump. Where nobody has seen the trim, the board between two such tones is a dark one, of bronze on
+ * a newer house and of brown wood on an older one. The walls and the roof keep the tones they have.
+ */
+export function fascia(b: SceneBuilding, { wall, slope, rim }: Tones): string {
+  if (b.look?.trim && !b.look.guess?.includes('trim')) return rim
+  // The map's sun stands in the east: a south wall is in shade under a slope in full light, and an east wall is lit under one that is less so.
+  const [south, east] = [exposed(slope, 1 + slopes.all + slopes.south), exposed(slope, 1 + slopes.all - slopes.west)]
+  if (Math.min(contrast(inShade(wall), south), contrast(wall, east)) >= apart / 2) return rim
+  const board = /19[2-5]0s|prewar|midcentury/.test(b.look?.era ?? '') ? '#6a5a4a' : '#4b443d'
+  const off = (color: string) => Math.min(contrast(color, wall), contrast(color, east), contrast(inShade(color), south), contrast(inShade(color), inShade(wall)))
+  return off(board) > off(rim) + 0.05 ? board : rim
+}
 /** Whether the tone of a building's walls is a guess that may give way: no photograph, no record and no research has it. */
-export const guessed = (b: SceneBuilding) => !(b.look?.wall && (b.look.shot || !b.look.guess?.includes('wall'))) && !garages.has(b.id) && !hangars.has(b.id) && b.id !== mainComplex.id
+export const guessed = (b: SceneBuilding) => !(b.look?.wall && (b.look.shot || !b.look.guess?.includes('wall'))) && !garages.has(b.id) && !hangars.has(b.id) && b.id !== mainComplex.id && b.height.method !== 'floors on record'
 /**
  * A house whose walls match its roof reads as one lump. Where no one has seen the walls, and the default falls beside
  * the tone of the roof, they get one of the nearest of the quiet defaults that do not. It is as much a guess as before.
  */
 function clear(b: SceneBuilding, tones: Tones): Tones {
   if (!guessed(b)) return tones
-  const pitched = crownOf(b)?.faces.some((f) => f.sloped) ?? (b.roof.type === 'hip' || b.roof.type === 'gable')
-  const roof = pitched ? tones.slope : tones.deck
-  if (contrast(tones.wall, roof) >= apart) return tones
+  const pitched = pitchedRoof(b)
+  // The homes of a row have one paint, so it is held against the roofs of them all.
+  const row = b.look?.row?.roofs?.length ? b.look.row.roofs.map(sunlit) : undefined
+  const roofs = row ?? [pitched ? tones.slope : tones.deck]
+  const nearest = (color: string) => Math.min(...roofs.map((roof) => contrast(color, roof)))
+  if (nearest(tones.wall) >= apart) return tones
   const others = (b.look?.made === 'brick' ? tints.brick.map(brick) : [...tints.stucco, ...tints.block, ...tints.quiet])
-    .filter((color) => contrast(color, roof) >= apart)
+    .filter((color) => nearest(color) >= apart)
     .map((color) => ({ color, far: contrast(color, tones.wall) }))
     .sort((p, q) => p.far - q.far)
   // The nearest few, in an order fixed by the id, so that two such houses side by side are seldom alike.
   const few = others.filter(({ far }) => far < others[0].far + 0.02)
-  return few.length ? { ...tones, wall: few[Math.floor(hashOf(b.id, 11) * few.length)].color } : tones
+  return few.length ? { ...tones, wall: few[Math.floor(hashOf(row ? b.look!.group! : b.id, 11) * few.length)].color } : tones
 }
 /**
  * The default: the same building always gets the same tones, from its id. Homes under pitched
@@ -1068,9 +1056,7 @@ function adornCampus(model: Model, b: SceneBuilding, id: number) {
       const at = (u: number, v: number): XY => [r.c[0] + r.u[0] * (k + u) + r.v[0] * (m + v), r.c[1] + r.u[1] * (k + u) + r.v[1] * (m + v)]
       const clear = [at(-wide / 2 - 2, -deep / 2 - 2), at(wide / 2 + 2, -deep / 2 - 2), at(wide / 2 + 2, deep / 2 + 2), at(-wide / 2 - 2, deep / 2 + 2)]
       if (!clear.every((p) => within(p, w.ring))) continue
-      const deck_ = floor + w.level
-      t.slab(i % 2 ? '#9aa0a0' : plant, [at(-wide / 2, -deep / 2), at(wide / 2, -deep / 2), at(wide / 2, deep / 2), at(-wide / 2, deep / 2)], deck_, Math.min(top, deck_ + 2.4))
-      t.rod('#6d7373', [...at(0, 0), Math.min(top, deck_ + 2.25)], [...at(0, 0), Math.min(top, deck_ + 2.4)], 0.7, 0.7, 10)
+      t.slab(plant, [at(-wide / 2, -deep / 2), at(wide / 2, -deep / 2), at(wide / 2, deep / 2), at(-wide / 2, deep / 2)], floor + w.level, Math.min(top, floor + w.level + 2.4))
     }
   }
   helidecks(model, b, id)
@@ -1160,13 +1146,15 @@ function doors(t: Tools, ring: XY[], level: number) {
 }
 /** How high a wall between two levels of a roof has to be, in metres, before it is taken for a storey with windows in it. */
 const storeyed = 2.1
+/** The same over the garages of a row, whose roofs run up against the house between its floors: there the bedrooms look out over them. */
+const overGarage = 1.4
 /** The walls that stand between two levels of a roof, each stretch joined with the next in its line. */
-function upper(faces: Plane[], base: number): Stretch[] {
+function upper(faces: Plane[], outlines: XY[][], base: number, least = storeyed): Stretch[] {
   const out: Stretch[] = []
   for (const { a, b, low } of edges(faces)) {
-    if (!low) continue
+    if (!low || overhangs(outlines, a, b)) continue
     const one: Stretch = { a: [a[0], a[1]], b: [b[0], b[1]], low: base + Math.max(...low), high: base + Math.min(a[2], b[2]) }
-    if (one.high - one.low < storeyed) continue
+    if (one.high - one.low < least) continue
     const last = out.at(-1)
     const turn = last && (last.b[0] - last.a[0]) * (one.b[1] - one.a[1]) - (last.b[1] - last.a[1]) * (one.b[0] - one.a[0])
     if (last && Math.hypot(last.b[0] - one.a[0], last.b[1] - one.a[1]) < 0.1 && Math.abs(turn!) < 0.3) {
@@ -1175,12 +1163,14 @@ function upper(faces: Plane[], base: number): Stretch[] {
       last.high = Math.min(last.high, one.high)
     } else out.push(one)
   }
-  return out.filter((w) => w.high - w.low > storeyed && Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]) > 1.8)
+  return out.filter((w) => w.high - w.low > least && Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]) > 1.8)
 }
 /**
  * What stands on and in a building whose roof was read off the lidar: each unit where the lidar
  * found it, and rows of windows, still by rule, on the walls that have room for them.
  */
+/** Doors, windows and what goes with them: those of a row built as one from rows.ts, a larger building's from blocks.ts, any other's from house.ts. */
+const fitted: typeof furnish = (t, b, stretches, f) => furnishRow(t, b, stretches, f) ?? furnishBlock(t, b, stretches, f) ?? furnish(t, b, stretches, f)
 function fitOut(model: Model, b: SceneBuilding, id: number, against?: (p: XY) => boolean) {
   const real = crownOf(b)!
   const base = grade(b)
@@ -1209,13 +1199,13 @@ function fitOut(model: Model, b: SceneBuilding, id: number, against?: (p: XY) =>
   if (b.look) {
     // Every wall under the real roof, and every wall between two of its levels, gets the openings of its age.
     const walls_: Stretch[] = enclosure(real.faces, standing(b), b.height.eave).map((run) => ({ a: run.a, b: run.b, low: base, high: base + Math.min(run.za, run.zb) }))
-    furnish(t, b, walls_, { wall: tones.wall, trim: tones.rim, roof: tones.slope, ground: base, against, roofed: true, drive: b.look.drive && (street(b.look.drive[0] / 10, b.look.drive[1] / 10) as XY), path: b.look.path && (street(b.look.path[0] / 10, b.look.path[1] / 10) as XY), upper: upper(real.faces, base) })
+    fitted(t, b, walls_, { wall: tones.wall, trim: tones.rim, roof: tones.slope, ground: base, against, roofed: true, drive: b.look.drive && (street(b.look.drive[0] / 10, b.look.drive[1] / 10) as XY), path: b.look.path && (street(b.look.path[0] / 10, b.look.path[1] / 10) as XY), upper: upper(real.faces, standing(b), base, b.look.row ? overGarage : storeyed) })
     return
   }
   if (!glazed(b)) return
   const stand = (a: XY, q: XY, low: number, high: number) => high - low > 2.4 && glaze(t, a, q, outward(a, q), low, high)
   for (const run of enclosure(real.faces, rings, b.height.eave)) stand(run.a, run.b, base, base + Math.min(run.za, run.zb))
-  for (const { a, b: q, low } of edges(real.faces)) if (low) stand([a[0], a[1]], [q[0], q[1]], base + Math.max(...low), base + Math.min(a[2], q[2]))
+  for (const { a, b: q, low } of edges(real.faces)) if (low && !overhangs(rings, a, q)) stand([a[0], a[1]], [q[0], q[1]], base + Math.max(...low), base + Math.min(a[2], q[2]))
 }
 const dressing: Provenance = {
   source: 'Scene dressing',
@@ -1261,14 +1251,12 @@ export function adorn(model: Model, b: SceneBuilding, massing: Massing, id = 0, 
       // Each housing stands wholly on the roof, clear of its edge.
       const clear = [at(-w / 2 - 1, -d / 2 - 1), at(w / 2 + 1, -d / 2 - 1), at(w / 2 + 1, d / 2 + 1), at(-w / 2 - 1, d / 2 + 1)]
       if (!clear.every((p) => within(p, ring) && !holes.some((h) => within(p, h)))) continue
-      const high_ = level + Math.min(1.3, room)
-      t.slab(i % 2 ? '#9b9f9b' : plant, corners, level, high_)
-      t.rod('#4a4f50', [...at(0, 0), high_ - 0.02], [...at(0, 0), high_], Math.min(0.34, Math.min(w, d) * 0.28), Math.min(0.34, Math.min(w, d) * 0.28), 8)
+      t.slab(plant, corners, level, level + Math.min(1.3, room))
     }
   }
   const high = pitched ? floor + eave : level
   if (b.look) {
-    furnish(
+    fitted(
       t,
       b,
       [ring, ...holes].flatMap((edge) => edge.map((a, i): Stretch => ({ a, b: edge[(i + 1) % edge.length], low: floor, high }))),
@@ -1357,14 +1345,15 @@ export function replaced(b: Building) {
  */
 const crowd = (list: SceneBuilding[]) => {
   const all = list.map((b) => {
-    const ring = outline(b.ring)
-    const [xs, ys] = [ring.map((p) => p[0]), ring.map((p) => p[1])]
-    return { b, ring, box: [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)] }
+    // The homes of a row stand where their shared walls do, not where their outlines were drawn.
+    const rings = b.look?.group && b.shape?.walls ? standing(b).filter((ring) => area(ring) > 0) : [outline(b.ring)]
+    const [xs, ys] = [rings.flatMap((r) => r.map((p) => p[0])), rings.flatMap((r) => r.map((p) => p[1]))]
+    return { b, rings, box: [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)] }
   })
   return (own: SceneBuilding) => {
     const mine = all.find((o) => o.b === own)!.box
     const near = all.filter((o) => o.b !== own && o.box[0] < mine[1] + 3 && o.box[1] > mine[0] - 3 && o.box[2] < mine[3] + 3 && o.box[3] > mine[2] - 3)
-    return (p: XY) => near.some((o) => p[0] >= o.box[0] && p[0] <= o.box[1] && p[1] >= o.box[2] && p[1] <= o.box[3] && within(p, o.ring))
+    return (p: XY) => near.some((o) => p[0] >= o.box[0] && p[0] <= o.box[1] && p[1] >= o.box[2] && p[1] <= o.box[3] && o.rings.some((ring) => within(p, ring)))
   }
 }
 /** A distant outline: corners closer than `slack` to the line between their neighbours are dropped. */
@@ -1374,8 +1363,6 @@ const loose = (ring: XY[], slack: number): XY[] => {
   // Too much of the plan went with them: try again with half the slack.
   return slack > 0.6 ? loose(ring, Math.max(0.6, slack / 2)) : ring
 }
-/** The buildings with a model of their own (villa-de-leon.ts, tier1.ts, terminal.ts). */
-const drawn: Record<string, (model: Model, id: number, tint: Tint) => void> = { [villaDeLeon]: drawVillaDeLeon, ...drawnLandmarks, [terminalId]: drawTerminal }
 /** How far an outline is loosened for the whole-island view, where a house is a few pixels wide. */
 export const distant = 2
 /**
@@ -1397,22 +1384,13 @@ export function island(model: Model, buildings: (SceneBuilding & { mapped?: numb
     const own = dressed && !far && b.look ? drawn[b.id] : undefined
     if (own) {
       const { wall, deck, slope, rim } = dress(b)
-      own(model, b.mapped ?? 0, { wall, deck, tile: slope, trim: rim })
-      model.splice(model.indexOf(t.part), 1)
-      return { building: b, massing: 'by hand' as const }
-    }
-    // The older wing is drawn with the terminal, close to.
-    if (dressed && !far && b.id === terminalWing) {
+      own(model, b.mapped ?? 0, { wall, deck, tile: slope, trim: rim }, b)
       model.splice(model.indexOf(t.part), 1)
       return { building: b, massing: 'by hand' as const }
     }
     const massing = mass(t, b, far, distant, dressed ? dress(b) : plain)
     if (dressed) windows(t, b, far)
     if (dressed && !far) adorn(model, b, massing, b.mapped ?? 0, others!(b))
-    if (dressed && !far && fittedLandmarks[b.id]) {
-      const { wall, deck, slope, rim } = dress(b)
-      fittedLandmarks[b.id](model, b.mapped ?? 0, { wall, deck, tile: slope, trim: rim })
-    }
     return { building: b, massing }
   })
 }
@@ -1435,27 +1413,23 @@ export type Detail = 'near' | 'far, full' | 'far, plain' | 'all'
 export function surroundings(model: Model, detail: Detail = 'all', dressed = false): Around[] {
   const mine = around.filter((b) => detail === 'all' || (detail === 'near') === (b.lod === 1))
   const others = dressed && detail !== 'far, plain' ? crowd(around) : undefined
-  const drawnBlocks = mine.map((b) => {
+  const shown = mine.map((b): Around => {
     const t = new Tools(model, 'Building • ' + b.id)
     t.part.from = sourceOf(b)
     const far = detail === 'far, plain'
     const own = dressed && !far && b.look ? drawn[b.id] : undefined
     if (own) {
       const { wall, deck, slope, rim } = dress(b)
-      own(model, 0, { wall, deck, tile: slope, trim: rim })
+      own(model, 0, { wall, deck, tile: slope, trim: rim }, b)
       model.splice(model.indexOf(t.part), 1)
       return { building: b, massing: 'by hand' as const }
     }
     const massing = mass(t, b, far, undefined, dressed ? dress(b) : plain)
     if (dressed) windows(t, b, far)
     if (dressed && !far) adorn(model, b, massing, 0, others!(b))
-    if (dressed && !far && fittedLandmarks[b.id]) {
-      const { wall, deck, slope, rim } = dress(b)
-      fittedLandmarks[b.id](model, 0, { wall, deck, tile: slope, trim: rim })
-    }
     return { building: b, massing }
   })
   // The map draws the lidar's crowns as trees of its own (flora.ts), so the dressed scene leaves these out.
   if (!dressed && (detail === 'all' || detail === 'near')) crowns(model)
-  return drawnBlocks
+  return shown
 }

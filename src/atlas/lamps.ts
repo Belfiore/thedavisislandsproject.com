@@ -14,8 +14,11 @@ import { survey, type SurveyLight } from '../content/streetscape'
 import { lanternHeight, placeOf } from './street/props'
 import { world, type V } from './street/route'
 
-/** `within` is for a lamp on a bridge, whose light falls no farther than the deck: the way across it, and how far each edge is from the lamp. */
-export type Lamp = { id: string; form: SurveyLight['form']; head: V; pool: V; reach: number; within?: { across: [number, number]; from: number; to: number } }
+/**
+ * `within` is for a lamp on a bridge, whose light falls no farther than the deck: the way across it, and how far each edge is
+ * from the lamp. `size` is half the width of the glow round a lamp in meters, where it is not a street lamp's.
+ */
+export type Lamp = { id: string; form: SurveyLight['form']; head: V; pool: V; reach: number; size?: number; within?: { across: [number, number]; from: number; to: number } }
 
 /** The forms of pole the survey shows carrying a lamp. */
 export const lit = new Set<SurveyLight['form']>(['lantern', 'cobra'])
@@ -66,7 +69,7 @@ void main() {
 `
 
 /** The glow of the surveyed lamps, as one mesh. `glow(share)` sets how strongly it shows: the light rig's `lamps`. */
-export function lampGlow(lamps: Lamp[] = lampHeads()) {
+export function lampGlow(lamps: Lamp[] = lampHeads(), color: [number, number, number] = [1, 0.74, 0.42]) {
   const positions: number[] = [],
     corners: number[] = [],
     shapes: number[] = []
@@ -82,21 +85,22 @@ export function lampGlow(lamps: Lamp[] = lampHeads()) {
     const { across: [e, n], from, to } = lamp.within ?? { across: [0, 1], from: -lamp.reach, to: lamp.reach }
     for (const [at, size, kind] of [
       [lamp.pool, lamp.reach, 0],
-      [lamp.head, 1.25, 1],
+      [lamp.head, lamp.size ?? 1.25, 1],
     ] as [V, number, number][])
-      for (const [x, y] of quad) {
-        positions.push(...at)
-        // The pool's quad lies along the way of its road and is cut at the edges; the light itself is as round as ever.
-        const v = kind ? y : Math.max(from / size, Math.min(to / size, y))
-        corners.push(...(kind ? [x, y] : [x * n + v * e, v * n - x * e]))
-        shapes.push(size, kind)
-      }
+      if (size)
+        for (const [x, y] of quad) {
+          positions.push(...at)
+          // The pool's quad lies along the way of its road and is cut at the edges; the light itself is as round as ever.
+          const v = kind ? y : Math.max(from / size, Math.min(to / size, y))
+          corners.push(...(kind ? [x, y] : [x * n + v * e, v * n - x * e]))
+          shapes.push(size, kind)
+        }
   }
   const geometry = new T.BufferGeometry()
   geometry.setAttribute('position', new T.Float32BufferAttribute(positions, 3))
   geometry.setAttribute('corner', new T.Float32BufferAttribute(corners, 2))
   geometry.setAttribute('shape', new T.Float32BufferAttribute(shapes, 2))
-  const uniforms = { uGlow: { value: 0 }, uWarm: { value: new T.Color(1, 0.74, 0.42) } }
+  const uniforms = { uGlow: { value: 0 }, uWarm: { value: new T.Color(...color) } }
   const material = new T.ShaderMaterial({
     uniforms,
     vertexShader: vertex,

@@ -9,7 +9,8 @@
 // Where the ground of Bayshore was measured (bayshore.ts draws it), the mainland comes with that cut out of it, and the
 // two share an edge: no wall is drawn along it, since no water is there.
 //
-// One mesh, so one more draw.
+// Two meshes, so two more draws: the land, and its walls and the terminals. The land's tone is uneven, as ground seen
+// from the air is, and that is all: a pattern of woods was tried and looked like camouflage, and most of that shore is port.
 import * as T from 'three'
 import type { Landing } from '../content/bridges'
 import { Surface } from './geometry'
@@ -18,7 +19,7 @@ import type { XZ } from './paths'
 import { waterLevel } from './water'
 
 /** The far land's tones: its ground, the wall at the water and its wet foot, and a terminal's walls and roof. */
-export const farTone = { land: '#cdd0b4', wall: '#d6cfbd', wet: '#8f8a76', terminal: '#ece7da', roof: '#a9aeae' }
+export const farTone = { land: '#a5ae90', wall: '#d6cfbd', wet: '#8f8a76', terminal: '#ece7da', roof: '#a9aeae' }
 /** How high the far land stands, a little under the island's own, and the top of its wall. */
 export const farTop = 0.44
 const top = farTop,
@@ -66,8 +67,47 @@ export function farRings(port: Pick<Port, 'shores'>, landing?: Landing | null): 
   return [...lands.map((land) => [land, ...rings.filter((ring) => ring !== land && within(land, ring[0]))]), ...rest.filter((rings) => rings.length)]
 }
 
+/** How many metres one tile of the mottle covers, and how many texels it is across. */
+const tile = 560,
+  texels = 256
+/** Broad soft patches, a little warmer or cooler than the land's own tone and up to a tenth darker. It repeats without a seam. */
+export function mottle() {
+  const hash = (x: number, z: number, n: number) => {
+    let h = (Math.imul(x, 374761393) ^ Math.imul(z, 668265263) ^ Math.imul(n, 2246822519)) >>> 0
+    h = Math.imul(h ^ (h >>> 13), 1274126177) >>> 0
+    return ((h ^ (h >>> 16)) >>> 0) / 4294967296
+  }
+  /** Smooth noise of `cells` to the tile. */
+  const noise = (u: number, v: number, cells: number, n: number) => {
+    const [x, z] = [u * cells, v * cells]
+    const [i, j] = [Math.floor(x), Math.floor(z)]
+    const ease = (t: number) => t * t * (3 - 2 * t)
+    const [s, t] = [ease(x - i), ease(z - j)]
+    const at = (a: number, b: number) => hash((i + a) % cells, (j + b) % cells, n)
+    return (at(0, 0) * (1 - s) + at(1, 0) * s) * (1 - t) + (at(0, 1) * (1 - s) + at(1, 1) * s) * t
+  }
+  const data = new Uint8Array(texels * texels * 4)
+  for (let j = 0; j < texels; j++)
+    for (let i = 0; i < texels; i++) {
+      const [u, v] = [i / texels, j / texels]
+      const broad = noise(u, v, 5, 1) * 0.6 + noise(u, v, 13, 2) * 0.4,
+        fine = noise(u, v, 37, 3) * 0.6 + noise(u, v, 83, 4) * 0.4
+      const tone = 0.9 + 0.07 * broad + 0.05 * fine,
+        warm = (noise(u, v, 9, 5) - 0.5) * 0.05
+      data.set([tone + warm, tone, tone - warm * 1.4].map((c) => Math.round(255 * Math.min(1, c))).concat(255), (j * texels + i) * 4)
+    }
+  const map = new T.DataTexture(data, texels, texels, T.RGBAFormat, T.UnsignedByteType)
+  map.wrapS = map.wrapT = T.RepeatWrapping
+  map.magFilter = T.LinearFilter
+  map.minFilter = T.LinearMipmapLinearFilter
+  map.generateMipmaps = true
+  map.needsUpdate = true
+  return map
+}
+
 export function farShore(port: Port, landing?: Landing | null) {
-  const land = new Surface()
+  const land = new Surface(),
+    sheet = new Surface()
   const ground = new T.Color(farTone.land),
     wall = new T.Color(farTone.wall),
     wet = new T.Color(farTone.wet)
@@ -77,7 +117,7 @@ export function farShore(port: Port, landing?: Landing | null) {
     const flat = rings.flat()
     const contour = (ring: XZ[]) => ring.map(([x, z]) => new T.Vector2(x, -z))
     for (const [i, j, k] of T.ShapeUtils.triangulateShape(contour(outer), holes.map(contour)))
-      land.tri([flat[i][0], top, flat[i][1]], [flat[j][0], top, flat[j][1]], [flat[k][0], top, flat[k][1]], ground)
+      sheet.tri([flat[i][0], top, flat[i][1]], [flat[j][0], top, flat[j][1]], [flat[k][0], top, flat[k][1]], ground)
     // The wall at the water, round the outside and round every water inside: concrete above, stained below.
     for (const ring of rings)
       for (let i = 0; i < ring.length; i++) {
@@ -96,11 +136,18 @@ export function farShore(port: Port, landing?: Landing | null) {
   }
   const mesh = land.mesh()
   mesh.name = 'far shore'
-  mesh.matrixAutoUpdate = false
+  const cover = mottle()
+  const ground_ = sheet.mesh({ map: cover, every: tile })
+  ground_.name = 'far land'
+  mesh.add(ground_)
+  mesh.matrixAutoUpdate = ground_.matrixAutoUpdate = false
   return {
     group: mesh,
-    triangles: land.positions.length / 9,
+    triangles: (land.positions.length + sheet.positions.length) / 9,
     dispose() {
+      cover.dispose()
+      ground_.geometry.dispose()
+      ;(ground_.material as T.Material).dispose()
       mesh.geometry.dispose()
       ;(mesh.material as T.Material).dispose()
     },

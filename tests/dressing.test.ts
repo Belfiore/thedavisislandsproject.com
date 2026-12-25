@@ -9,12 +9,13 @@ import * as T from 'three'
 import { local, type AtlasData } from '../src/atlas/geo'
 import { dispose, earth, geometry, undergrowth } from '../src/atlas/geometry'
 import { chance, crown, extent, flora, framed, grove, placing, planting, shades, type Grounds, type Plant, type XY } from '../src/atlas/flora'
-import { afloat, craft, fixed, fuelDock, harbour, hoistQuay, lengths, marina, moorings, rampPiers, spines, trailerPark } from '../src/atlas/marina'
+import { berthed, afloat, craft, fixed, fuelDock, harbour, hoistQuay, lengths, marina, moorings, rampPiers, spines, trailerPark } from '../src/atlas/marina'
 import { shoreField, waterLevel } from '../src/atlas/water'
 import type { Face, Model } from '../src/atlas/street/parts'
 import { finishOf } from '../src/atlas/street/parts'
-import { campus, dress, glazed, island, levels, outline, pads, plain, ridgeTone, tiers, tints, toEdge, crownOf, helipads, aired, sunlit, toned } from '../src/atlas/street/surround'
-import { drawnLandmarks } from '../src/atlas/street/tier1'
+import { shaded } from '../src/atlas/street/house'
+import { plans } from '../src/atlas/street/blocks'
+import { campus, dress, glazed, island, levels, outline, pads, plain, ridgeTone, tiers, tints, toEdge, crownOf, helipads, aired, sunlit, toned, fascia, contrast } from '../src/atlas/street/surround'
 import { garages, hangars, wings } from '../src/content/landmarks'
 import { planted } from '../src/atlas/street/props'
 import { promenade } from '../src/atlas/street/promenade'
@@ -50,9 +51,10 @@ test('the dressing never moves a measured height, and says that it is illustrati
   for (const tone of Object.values(plain)) all.add(tone)
   all.add('#f0ebdf')
   let dressed = 0
-  for (const { building: b } of drawn) {
-    // Hand-drawn landmarks and the airport terminal have models of their own.
-    if (b.id === villaDeLeon || drawnLandmarks[b.id] || b.id === 'city-318208' || b.id === 'city-350201') continue
+  for (const { building: b, massing } of drawn) {
+    // The Villa de Leon and the others drawn by hand have models of their own, each measured in a test of its own.
+    if (massing === 'by hand') continue
+    assert.notEqual(b.id, villaDeLeon)
     const mass = model.find((p) => p.name === 'Building • ' + b.id)!,
       extra = model.find((p) => p.name === 'Dressing • ' + b.id)
     // The mass keeps its measured source; nothing drawn on or in it rises above the highest return.
@@ -60,7 +62,10 @@ test('the dressing never moves a measured height, and says that it is illustrati
     for (const part of [mass, extra]) {
       if (!part?.faces.length) continue
       const top = tops(part.faces) - datum(b)
-      assert.ok(top <= crest(b) + 0.05, `${part.name} drawn to ${top.toFixed(2)} of ${crest(b)}`)
+      // A parapet is no plane of the roof. Where one was measured by itself, it is in the building's own plan (blocks.ts).
+      // One home has a corner tower under a roof steeper than any plane fitted to the lidar: its returns end at 19.2 m (rows.ts).
+      const rim = Math.max(crest(b), b.id === 'city-359294' ? 19.2 : 0, ...(plans[b.id]?.walls ?? []).flatMap((w) => w.z))
+      assert.ok(top <= rim + 0.05, `${part.name} drawn to ${top.toFixed(2)} of ${rim}`)
     }
     assert.ok(tops(mass.faces) - datum(b) >= footing(b), b.id + ' stands lower than it was measured')
     // Walls and roofs take the colours read for this building, and the dressing's own tones where none was read.
@@ -68,13 +73,19 @@ test('the dressing never moves a measured height, and says that it is illustrati
     own.add(ridgeTone(dress(b).slope, b.look?.cover))
     // A slope is a shade darker or lighter than its roof by the way it faces, and a few planes were read by themselves.
     for (const f of crownOf(b)?.faces ?? []) for (const paint of [dress(b).slope, dress(b).deck]) own.add(toned(f, paint))
+    // The metal edge round a flat among slopes, and the dark line beside it (`curbs` in street/roof.ts).
+    for (const paint of [...own]) for (const by of [-0.3, -0.1, 0.14]) own.add(shaded(paint, by))
+    own.add(fascia(b, dress(b)))
+    // The stair towers over the roof of the apartment tower at the bridge are salmon in the photograph from Bayshore (blocks.ts).
+    if (b.id === 'city-695574') own.add('#d6ad9e')
     for (const [paint] of mass.faces) assert.ok(own.has(paint) || all.has(paint), `${b.id} ${paint}`)
     // A material is named only for a building whose record names one.
     if (mass.finish) assert.ok(b.look, `${b.id} is finished with nothing on record`)
     if (!extra) continue
     assert.equal(extra.from?.confidence, 'interpreted')
-    assert.equal(extra.from?.source, 'Scene dressing')
-    assert.match(extra.from!.basis!, /Illustrative/)
+    // The larger blocks have walls and galleries read off the lidar, and say so. Their windows are as illustrative as any.
+    if (extra.from?.source === 'Scene dressing') assert.match(extra.from.basis!, /Illustrative/)
+    else assert.match(`${extra.from?.source}. ${extra.from?.basis}`, /lidar.*set as such buildings have them/, b.id)
     assert.equal(extra.signs.length, 0, 'the dressing letters nothing')
     if (extra.faces.length) dressed++
     // Windows are glass and rooftop plant is metal, and nothing else is added, but to a building with a record of how it
@@ -184,13 +195,12 @@ test('from afar Tampa General stands wing by wing on its six mapped wings, every
   assert.ok(Math.hypot(at[0][0] - at[1][0], at[0][1] - at[1][1]) > 25)
 })
 
-test('close to, Tampa General is its measured roof planes, with the two helipads the lidar shows', () => {
+test('close to, Tampa General is drawn by hand, with the two helipads where the lidar shows them', () => {
   const model: Model = []
   const [drawn] = island(model, [hospital], present, false, true)
-  assert.equal(drawn.massing, 'measured planes')
+  assert.equal(drawn.massing, 'by hand')
   const { faces } = crownOf(hospital)!
   assert.ok(faces.length > 300, `${faces.length} planes`)
-  assert.ok(Math.abs(tops(model[0].faces) - datum(hospital) - crest(hospital)) < 0.05)
   const pad = model.find((p) => p.name === 'Helipads • ' + hospital.id)!
   assert.equal(pad.from?.confidence, 'measured')
   assert.match(pad.from!.source, /lidar/i)
@@ -243,8 +253,9 @@ test('garages show open decks and hangars show doors: neither is dressed as a st
   const model: Model = []
   const named = islandBuildings.filter((b) => garages.has(b.id) || hangars.has(b.id))
   assert.equal(named.length, 13)
-  island(model, named, present, false, true)
-  for (const b of named) {
+  // The three garages of the hospital are drawn by hand and have checks of their own (hospital.test.ts).
+  for (const { building: b, massing } of island(model, named, present, false, true)) {
+    if (massing === 'by hand') continue
     const tones = dress(b)
     const mass = model.find((p) => p.name === 'Building • ' + b.id)!,
       extra = model.find((p) => p.name === 'Dressing • ' + b.id)!
@@ -261,7 +272,7 @@ test('garages show open decks and hangars show doors: neither is dressed as a st
       assert.ok(rows.size >= 5 && rows.size <= 7, `${b.id} shows ${rows.size} decks`)
     } else {
       assert.ok((b.look?.wall && (b.look.shot ? aired(b.look.wall) : b.look.wall) === tones.wall) || tints.cladding.includes(tones.wall), b.id)
-      assert.ok([b.look?.roof2, b.look?.roof].some((color) => color && sunlit(color) === tones.deck) || tints.seam.includes(tones.deck), b.id)
+      assert.ok([b.look?.roof2, b.look?.roof].some((color) => color && sunlit(color) === tones.deck) || tints.seam.includes(tones.deck) || contrast(tones.deck, tones.slope) < 0.03, b.id)
       for (const [paint] of extra.faces) assert.equal(finishOf(extra, paint), 'metal', b.id + ' has windows')
       if (flat) assert.ok(extra.faces.length >= 6, b.id + ' has no doors')
     }
@@ -470,14 +481,15 @@ test('greenery is instanced: one mesh a kind and level of detail, detailed only 
   assert.ok(green.detail(false, new T.Vector3(), 2000, true))
   assert.equal(drawn('oak'), green.counts.oak)
   assert.ok(meshes.reduce((n, m) => n + triangles(m), 0) < far / 2, 'the view of the whole island is the cheapest')
-  // Measured, a detailed oak is 836 to 900 triangles, a plain one 138 to 154, and one mass twenty. A plain oak costs twice
+  // Measured, a detailed oak is 836 to 900 triangles, a plain one 138 to 154, and one mass 26: twenty of crown and,
+  // since the crowns were seen floating at the plainest picture level, six of trunk, which the whole island leaves out. A plain oak costs twice
   // what it did (72) on purpose: from afar it was a smooth lump, and now it is boughs of leaves over a dark body, which is
   // what most visitors see. Over the 24,766 surveyed plants the costliest view that draws trees plainly is 1.39 million
   // triangles (0.62 million with the old forms), the costliest with near trees 1.09 million, and the whole island 0.26.
   const oaks = meshes.filter((m) => m.name === 'oak').map((m) => ({ near: m.geometry.getAttribute('position').count / 3 > 300, cost: (m.geometry.index ? m.geometry.index.count : m.geometry.getAttribute('position').count) / 3 }))
   const massOak = oaks.pop()!.cost
   const [near, plainOak] = [true, false].map((close) => Math.max(...oaks.filter((o) => o.near === close).map((o) => o.cost)))
-  assert.ok(near > 300 && near <= 900 && plainOak > 20 && plainOak <= 160 && massOak === 20, `${near}, ${plainOak} and ${massOak} triangles an oak`)
+  assert.ok(near > 300 && near <= 900 && plainOak > 20 && plainOak <= 160 && massOak === 26, `${near}, ${plainOak} and ${massOak} triangles an oak`)
   let gone = 0
   for (const m of meshes) m.geometry.addEventListener('dispose', () => gone++)
   green.dispose()
@@ -522,7 +534,7 @@ test('docks and boats: every boat floats clear of the shore and of its neighbour
   }
   for (const p of piles) assert.ok(p.top > waterLevel + 0.5 && p.top < 4)
   const kinds = new Set(boats.map((b) => b.kind))
-  assert.deepEqual([...kinds].sort(), ['catamaran', 'cruiser', 'dinghy', 'kayak', 'racer', 'runabout', 'skiff', 'sloop', 'tender'])
+  assert.deepEqual([...kinds].sort(), ['cruiser', 'dinghy', 'kayak', 'racer', 'runabout', 'skiff', 'sloop', 'tender'])
   const onLand = (x: number, z: number) => land.some((ring) => inside([x, z], ring))
   for (const b of boats) {
     // In the water, with at least a couple of metres between its middle and any land. A boat
@@ -534,13 +546,17 @@ test('docks and boats: every boat floats clear of the shore and of its neighbour
     }
     assert.ok(!b.sailing || (b.kind === 'dinghy' && !b.ashore), 'only a dinghy afloat is under sail')
     const [low, high] = lengths[b.kind]
-    assert.ok(b.length >= Math.min(low, 5.5) && b.length <= high && b.tone >= 0 && b.tone <= 1, `${b.kind} ${b.length}`)
+    // The boats at the pier of the Mirasol have the length the lidar gives them. A big open boat there is up to 12 m long.
+    const most = berthed.some(([, x, z]) => x === b.x && z === b.z) ? 12 : high
+    assert.ok(b.length >= Math.min(low, 5.5) && b.length <= most && b.tone >= 0 && b.tone <= 1, `${b.kind} ${b.length}`)
   }
   // No two boats lie in one berth. Prams on their dollies stand closer than boats afloat do.
+  // So do the keelboats in the club's yard: side by side on trailers, 3 m apart in the aerial, each a little over 2 m wide.
+  const parked = (b: (typeof boats)[number]) => b.ashore === 'trailer'
   const small = (b: (typeof boats)[number]) => b.ashore === 'dolly' || b.kind === 'kayak'
   for (let i = 0; i < boats.length; i++)
     for (let j = i + 1; j < boats.length; j++)
-      assert.ok(Math.hypot(boats[i].x - boats[j].x, boats[i].z - boats[j].z) > (small(boats[i]) && small(boats[j]) ? 1.5 : 3.4), `boats ${i} and ${j} overlap`)
+      assert.ok(Math.hypot(boats[i].x - boats[j].x, boats[i].z - boats[j].z) > (small(boats[i]) && small(boats[j]) ? 1.5 : parked(boats[i]) && parked(boats[j]) ? 2.8 : 3.4), `boats ${i} and ${j} overlap`)
   const near = (x: number, z: number, r: number) => boats.filter((b) => Math.hypot(b.x - x, b.z - z) < r)
   const share = (list: typeof boats, of: string[]) => list.filter((b) => of.includes(b.kind)).length / list.length
   // Slips stand only along the piers the map draws: each run of slips lies on its mapped pier.
@@ -570,12 +586,12 @@ test('docks and boats: every boat floats clear of the shore and of its neighbour
   assert.ok(city.every((b) => ['cruiser', 'runabout', 'sloop'].includes(b.kind)))
   assert.deepEqual(gear.filter((g) => g.kind !== 'hoist').map((g) => g.kind).sort(), ['pump', 'pump', 'pumpout'])
   // The yacht club: sail everywhere. Keelboats in the slips, racing boats on their trailers with
-  // masts up, catamarans and prams on the lawn, dinghies out sailing, and three hoists on the quay.
+  // masts up, dinghies out sailing, and three hoists on the quay.
   const club = boats.filter((b) => b.x > 590 && b.x < 890 && b.z > 1395 && b.z < 1610)
   assert.ok(club.length >= 45, `${club.length} boats at the club`)
-  assert.ok(share(club, ['sloop', 'racer', 'dinghy', 'catamaran']) > 0.88, 'the club is not sail-first')
+  assert.ok(share(club, ['sloop', 'racer', 'dinghy']) > 0.88, 'the club is not sail-first')
   assert.ok(club.filter((b) => b.kind === 'racer' && b.ashore === 'trailer').length >= 6, 'no dry-sail yard')
-  assert.ok(club.filter((b) => b.kind === 'catamaran').length >= 3 && club.filter((b) => b.sailing).length >= 3)
+  assert.ok(club.filter((b) => b.sailing).length >= 3)
   const hoists = gear.filter((g) => g.kind === 'hoist')
   assert.equal(hoists.length, 3)
   for (const h of hoists) assert.ok(onLand(h.x, h.z) && shore.toWater(h.x, h.z) < 8 && h.x > hoistQuay.west && h.x < hoistQuay.east)
@@ -595,7 +611,7 @@ test('docks and boats: every boat floats clear of the shore and of its neighbour
     const f = craft[kind].form()
     return Math.max(...Array.from({ length: f.positions.length / 3 }, (_, i) => f.positions[i * 3 + 1]))
   }
-  assert.ok(high('sloop') > 8 && high('sloop') > high('cruiser') * 2 && high('racer') > 8 && high('catamaran') > 7 && high('skiff') < 2 && high('kayak') < 1)
+  assert.ok(high('sloop') > 8 && high('sloop') > high('cruiser') * 2 && high('racer') > 8 && high('skiff') < 2 && high('kayak') < 1)
   // The same harbour every time.
   const again = harbour(
     land,

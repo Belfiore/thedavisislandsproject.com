@@ -122,9 +122,25 @@ test('island buildings stand on the island, outside the Village blocks, and none
   }
 })
 
+/** Risen since the lidar flew, and drawn from what is on record of it: the Taneja Tower of the hospital. */
+const risen = 'city-411945'
+test('a building newer than the lidar stands at an estimate that says so, and there is one', () => {
+  const late = islandBuildings.filter((b) => b.height.method === 'floors on record')
+  assert.deepEqual(late.map((b) => b.id), [risen])
+  const [tower] = late
+  for (const level of [tower.confidence, tower.outline.confidence, tower.height.confidence]) assert.equal(level, 'estimated')
+  assert.equal(tower.outline.source, 'tower-on-record-2026')
+  assert.equal(tower.height.source, 'tower-on-record-2026')
+  assert.ok(tower.flags.some((f) => f.includes('since the lidar flew')))
+  assert.equal(tower.storeys, 13)
+  // Its area is between the two figures published, 534,000 and 565,000 square feet, within a tenth.
+  const feet = tower.area * 13 * 10.764
+  assert.ok(feet > 534_000 * 0.9 && feet < 565_000 * 1.1, `${feet.toFixed(0)} sq ft`)
+})
+
 test('outlines are the City’s; an OpenStreetMap outline only fills a gap, and says so; a roof neither has is read from the lidar', () => {
   const sources: Record<string, number> = {}
-  for (const b of islandBuildings) sources[b.outline.source] = (sources[b.outline.source] ?? 0) + 1
+  for (const b of islandBuildings) if (b.id !== risen) sources[b.outline.source] = (sources[b.outline.source] ?? 0) + 1
   assert.deepEqual(Object.keys(sources).sort(), ['city-footprints', 'osm', 'usgs-lidar-2025'])
   assert.ok(sources['city-footprints'] > 12 * sources.osm, JSON.stringify(sources))
   const boxOf = (ring: XY[]) => [Math.min(...ring.map((p) => p[0])), Math.min(...ring.map((p) => p[1])), Math.max(...ring.map((p) => p[0])), Math.max(...ring.map((p) => p[1]))]
@@ -165,7 +181,7 @@ test('every island height is the lidar median, or a storey estimate that says so
       assert.ok(b.flags.some((f) => f.includes('County roll')), b.id)
       assert.notEqual(b.confidence, 'measured', b.id)
       assert.equal(b.roof.type, 'unknown', b.id + ' has no roof form: plain massing')
-    } else if (b.height.method !== 'assumed') {
+    } else if (b.height.method !== 'assumed' && b.id !== risen) {
       assert.equal(b.height.method, 'lidar-median', b.id)
       assert.equal(b.height.confidence, 'measured', b.id)
       assert.equal(b.height.source, 'usgs-lidar-2025', b.id)
@@ -178,7 +194,7 @@ test('every island height is the lidar median, or a storey estimate that says so
   }
   // Once a tile is read, an estimate is the exception: a roof the lidar could not see.
   const waiting = new Set(islandWaiting)
-  const unseen = islandBuildings.filter((b) => b.height.method !== 'lidar-median' && !waiting.has(b.id))
+  const unseen = islandBuildings.filter((b) => b.height.method !== 'lidar-median' && !waiting.has(b.id) && b.id !== risen)
   assert.ok(unseen.length < (islandBuildings.length - waiting.size) * 0.03, `${unseen.length} estimates where the lidar was read`)
   assert.ok(estimates >= unseen.length)
   for (const b of unseen) assert.ok(b.flags.some((f) => f.startsWith('No roof returns')), b.id)
@@ -315,10 +331,11 @@ test('undressed, island buildings are plain masses at their measured heights, ea
       // Nothing rises above the highest roof return, and the mass reaches at least the eave.
       if (massing === 'measured planes') {
         // The real roof, counted from the lawn beside it: as high as its highest measured corner and never higher.
-        // One small roof has a sliver at the top that is too thin to draw, so the drawing may stop short of it.
+        // One small roof has a sliver at the top that is too thin to draw, so the drawing may stop short of it. Where the reading
+        // left a horn above the ridge (`settled` in street/roof.ts), the drawing stops at the height recorded for the building.
         const top = tops(part.faces) - 0.76 - grade(b)
         const corner = Math.max(...b.shape!.f.flatMap((f) => f.flatMap((ring) => ring.filter((_, k) => k % 3 === 2)))) / 100
-        assert.ok(top <= corner + 0.05 && top >= corner - 0.6, `${b.id} drawn to ${top.toFixed(2)}, highest corner ${corner}`)
+        assert.ok(top <= corner + 0.05 && top >= Math.min(corner, b.height.top + 0.05) - 0.6, `${b.id} drawn to ${top.toFixed(2)}, highest corner ${corner}`)
         if (unmapped(b)) assert.ok(corner <= b.height.top + 0.05 && corner >= b.height.eave - 0.05, `${b.id} planes reach ${corner} of ${b.height.top}`)
       } else {
         const top = tops(part.faces) - 0.76 - 0.16

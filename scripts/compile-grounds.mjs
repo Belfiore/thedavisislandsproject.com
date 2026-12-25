@@ -1,6 +1,6 @@
 // Turns the survey of the ground (data/scene/grounds-2026.json, barriers-2026.json, streets-2026.json, wires-2026.json) into the
 // small file the map draws from: places in whole decimetres of the scene, no provenance. The two places traced by hand
-// (grounds-by-hand-2026.json) replace what the script read there, and keep whole centimetres.
+// (grounds-by-hand-2026.json) and those finished since (places/, by-hand.mjs) replace what the script read there, and keep whole centimetres.
 // The provenance is checked here and stays in the source files.
 //
 //   node scripts/compile-grounds.mjs
@@ -10,9 +10,10 @@ import { ShapeUtils, Vector2 } from 'three'
 import { box, chance, filed, inside, parked } from './parked.mjs'
 import { planted } from './planted.mjs'
 import { bedded } from './bedded.mjs'
+import { byHand as drawnByHand } from './by-hand.mjs'
 
 const read = (name) => (existsSync('data/scene/' + name) ? JSON.parse(readFileSync('data/scene/' + name, 'utf8')) : undefined)
-const [ground, fences, streets, lines26, byHand] = [read('grounds-2026.json'), read('barriers-2026.json'), read('streets-2026.json'), read('wires-2026.json'), read('grounds-by-hand-2026.json')]
+const [ground, fences, streets, lines26, byHand] = [read('grounds-2026.json'), read('barriers-2026.json'), read('streets-2026.json'), read('wires-2026.json'), drawnByHand('grounds')]
 const levels = new Set(['measured', 'estimated', 'interpreted'])
 /** Decimetres east and south of the scene's origin [-82.458, 27.922]: whole ones, or tenths of one (`fine` 10) where a curve was traced by hand. */
 const flat = (line, fine = 1) => {
@@ -417,15 +418,26 @@ for (const { g } of pools) {
 /** The cars that stood in the lots when the photograph was taken: where, how they lay, and about what they were. */
 const stood = own('cars').flatMap((row) => [...flat([row.at]), row.bearing, ['saloon', 'tall', 'pickup'].indexOf(row.body), row.paint])
 assert.ok(stood.every((v) => v !== -1), 'a car of an unknown body')
-// Cars in the drives: dressing, stood only where one fits.
-const cars = parked({ drives: paving.filter((p) => p.u === 'driveway').map((p) => p.r), houses, walks, kerbs, beds: paving.filter((p) => p.u === 'driveway').flatMap((p) => p.h ?? []) })
-
-// The beds along the fronts of the houses: dressing too, laid only where nothing else is known to be. The two places
-// finished by hand have theirs as they were traced.
 const trees26 = ['trees', 'scene'].flatMap((name) => {
   const file = JSON.parse(readFileSync(`src/content/${name}.generated.json`, 'utf8'))
   return file.trees ?? file.canopy?.trees ?? []
 })
+// Cars in the drives: dressing, stood only where one fits. A trunk takes 3 dm to every side, a shrub most of its reach.
+const standing = [
+  ...trees26.map(([x, z, , reach, kind]) => [x, z, kind ? 3 : reach * 0.8]),
+  ...barriers.flatMap(({ p, w = 1 }) => {
+    const out = []
+    for (let i = 0; i + 3 < p.length; i += 2) {
+      const n = Math.ceil(Math.hypot(p[i + 2] - p[i], p[i + 3] - p[i + 1]) / 6)
+      for (let k = 0; k <= n; k++) out.push([p[i] + ((p[i + 2] - p[i]) * k) / (n || 1), p[i + 1] + ((p[i + 3] - p[i + 1]) * k) / (n || 1), w / 2 + 1])
+    }
+    return out
+  }),
+]
+const cars = parked({ solid: standing, there: stood, drives: paving.filter((p) => p.u === 'driveway').map((p) => p.r), houses, walks, kerbs, beds: paving.filter((p) => p.u === 'driveway').flatMap((p) => p.h ?? []) })
+
+// The beds along the fronts of the houses: dressing too, laid only where nothing else is known to be. The two places
+// finished by hand have theirs as they were traced.
 const planting = planted({ houses: built.filter((b) => !b.group && !traced(b.ring)), paved: [...paving.map((p) => p.r), ...roads.map((r) => r.r)], others: houses, trees: trees26, kept: [...pools, ...beds].map((p) => p.r) })
 
 // A house at the edge of a traced place keeps its default beds only outside it.

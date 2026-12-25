@@ -61,8 +61,8 @@ export const modelledLit = (at: number) => (litShare(at, 'shop') + litShare(at, 
  * dark. With no time of day nothing is lit.
  */
 export function nightOf(at: number | undefined, lamps: number) {
-  if (at === undefined || lamps <= 0) return { lit: 0, homes: 0, glow: 0, boats: 0 }
-  return { lit: modelledLit(at), homes: litShare(at, 'home'), glow: lamps, boats: lamps }
+  if (at === undefined || lamps <= 0) return { lit: 0, shops: 0, homes: 0, glow: 0, boats: 0 }
+  return { lit: modelledLit(at), shops: litShare(at, 'shop'), homes: litShare(at, 'home'), glow: lamps, boats: lamps }
 }
 
 const weekdays = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']

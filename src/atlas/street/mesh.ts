@@ -9,8 +9,10 @@ import { surveyed } from '../../content/streetscape'
 import { canopy, surroundings as around, type SceneBuilding } from '../../content/scene'
 import { promenade } from './promenade'
 import { grade, island, selection, standing, surroundings, type Detail } from './surround'
+import { footing } from './photographed-houses'
 import { chance, flora, framed, grove, type Air, type Frame, type Plant } from '../flora'
 import { scaleFigures } from './ground'
+import { poolToday } from './waterside'
 import { Tools, finishOf, stuffs, type Finish, type Model, type Letters, type Part } from './parts'
 import { length, street, world, type V } from './route'
 import { patched } from '../patches'
@@ -161,13 +163,22 @@ function triangles(parts: Model) {
   for (const part of parts) {
     const pavers = part.lay === 'pavers'
     let face = 0,
-      run = 0
+      run = 0,
+      window: { x: number; y: number; z: number; pane: number } | undefined
     for (const [color, a, b, c, d] of part.faces) {
       let tint = palette.get(color)
       if (!tint) palette.set(color, (tint = new T.Color(color)))
       const made = stuffOf[f],
         kind = kindsOf[f++]
-      const pane = kind === 2 ? paneOf(part.id, face) : 0
+      // The highest number is the last to be lit, and no share of the windows ever reaches it.
+      // The lights of one window are drawn one after the other, and a lamp behind it lights them all: a pane close to the
+      // first of its window takes that one's number. `reach` keeps a long band of windows from counting as one.
+      let pane = 0
+      if (kind === 2) {
+        const [x, y, z] = c ? [(a[0] + c[0]) / 2, (a[1] + c[1]) / 2, (a[2] + c[2]) / 2] : a
+        if (!window || Math.abs(y - window.y) > reach || Math.hypot(x - window.x, z - window.z) > reach) window = { x, y, z, pane: paneOf(part.id, face) }
+        pane = part.vacant ? 255 : part.shop ? Math.ceil(window.pane / 3) : window.pane
+      }
       // A plain wall standing on the ground, of a part that asks: where each corner is in its bays and storeys.
       const lit = bays && part.bays && kind === 0 && d ? wallBays(a, b, c, d, part.bays.floor) : undefined
       while (part.facings && run < part.facings.length && part.facings[run].to <= face) run++
@@ -264,6 +275,9 @@ function triangles(parts: Model) {
   return { geo, ids }
 }
 
+/** How far apart, in meters, the middles of two panes may lie and still belong to one window: a patio door is 2.4 m wide. */
+const reach = 1.7
+
 /**
  * The bytes for the four corners of a wall that may show lit windows (surface.ts): nothing unless
  * the face is an upright rectangle standing at or below `floor`, with room for a bay and a storey.
@@ -325,7 +339,10 @@ const finished = (surfaces = true, today = false) => [
     { shininess: 140, specular: '#93a7b2' },
     { shininess: 38, specular: '#4d4c48' },
   ].map((shine) => {
-    const material = new T.MeshPhongMaterial({ vertexColors: true, side: T.DoubleSide, ...shine })
+    // Set back as far as the matt faces of today are (solid, below): else the bars, frames and blinds that stand a
+    // finger's breadth before their glass sink behind it, and a window seen from a little way off is a blank pane.
+    const back = today ? { polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 0 } : {}
+    const material = new T.MeshPhongMaterial({ vertexColors: true, side: T.DoubleSide, ...back, ...shine })
     return surfaces ? surfaced(material, { grain: false, glass: true }) : material
   }),
   // Road paint and paving joints: pulled toward the eye, so they never fight the paving for one depth.
@@ -448,8 +465,8 @@ export const skirtReach = 1.9
  * slowly from there, as shade in a corner does.
  */
 export const skirtFall: [number, number][] = [
-  [0, 0.5],
-  [0.45, 0.25],
+  [0, 0.36],
+  [0.45, 0.17],
   [skirtReach, 0],
 ]
 /** A building's outline pushed out by `reach` metres, each corner along the line between its two walls. */
@@ -476,7 +493,7 @@ export function skirts(buildings: SceneBuilding[]) {
     shades: number[] = []
   for (const b of buildings) {
     if (b.open || b.over) continue
-    const [ring] = standing(b)
+    const ring = footing[b.id]?.map(([x, z]) => street(x, z) as [number, number]) ?? standing(b)[0]
     const n = ring.length
     if (n < 3) continue
     // Over the lawn and the paving on it, which lie lower than the walks of the street.
@@ -495,7 +512,8 @@ export function skirts(buildings: SceneBuilding[]) {
         ]
         for (const k of [0, 1, 2, 2, 1, 3]) {
           positions.push(...world(quad[k][0][0], quad[k][0][1], level))
-          shades.push(0.1, 0.13, 0.12, quad[k][1])
+          // Black, so that it takes light away from any ground at any hour. A gray lightened the lawns at night.
+          shades.push(0, 0, 0, quad[k][1])
         }
       }
     }
@@ -513,14 +531,23 @@ export function skirts(buildings: SceneBuilding[]) {
  * The blocks around the Village today, dressed, with the lidar's tree crowns drawn as trees. The
  * buildings a block away come at two levels of detail, built when first wanted: `detail(true)`
  * shows their roofs, `detail(false)` level-topped masses. The trees within `reach` metres of
- * `centre` are drawn in detail when `trees` is set.
+ * `centre` are drawn in detail when `trees` is set. With `pieces`, the buildings are drawn in
+ * patches, as the squares of the island are (islandMesh, below).
  */
-export function surroundMesh() {
+export function surroundMesh(pieces = false) {
   const group = new T.Group()
+  const cut: { of: T.Object3D; parts: T.Group[] }[] = []
   const tier = (detail: Detail) => {
     const parts: Model = []
     const drawn = surroundings(parts, detail, true)
-    const mesh = layer(parts, true)
+    let mesh: T.Object3D = layer(parts, true)
+    // As the rest of the island is: in patches, of which a view draws those in sight, and of each what is wide enough for it.
+    if (pieces && detail !== 'far, plain') {
+      const whole = mesh as T.Mesh
+      const patches = byFinish(whole).map((one) => patched(one))
+      mesh = new T.Group().add(...patches, ...whole.children)
+      cut.push({ of: mesh, parts: patches })
+    }
     if (detail !== 'far, plain') mesh.add(skirts(drawn.map((d) => d.building)))
     group.add(mesh)
     return mesh
@@ -529,22 +556,42 @@ export function surroundMesh() {
   // Each crown stands where the lidar found it, as tall and as wide. The street's own trees are the survey's.
   const trees = flora(canopy ? grove(canopy) : [])
   group.add(trees.group)
-  let full: T.Mesh | undefined, plain: T.Mesh | undefined
+  let full: T.Object3D | undefined, plain: T.Object3D | undefined
   return {
     group,
     /** How many buildings stand around the Village. */
     count: around.length,
+    /** The patches in use, whose shadows the scene may limit to its view (patches.ts). */
+    get patches(): T.Object3D[] {
+      return group.visible ? cut.flatMap(({ of, parts }) => (of.visible ? parts : [])) : []
+    },
     detail(close: boolean, fine = close, centre = new T.Vector3(), reach = Infinity, only: boolean | 'street' | Air = false, frame?: Frame) {
       if (close) full ??= tier('far, full')
       else plain ??= tier('far, plain')
       if (full) full.visible = close
       if (plain) plain.visible = !close
-      return trees.detail(fine, centre, reach, only, frame)
+      let changed = false
+      for (const { of, parts } of cut) if (of.visible) for (const p of parts) if ((p.userData.thin as (sharp: number) => boolean)(frame?.sharp ?? Infinity)) changed = true
+      return trees.detail(fine, centre, reach, only, frame) || changed
     },
     /** Every form of tree is sent to the card from the first frame (flora.ts, `steady`). */
     steady: () => trees.steady(),
     dispose: () => trees.dispose(),
   }
+}
+/** A mesh of several finishes as one mesh for each of them. */
+function byFinish(mesh: T.Mesh): T.Mesh[] {
+  const { groups, attributes } = mesh.geometry
+  const finishes = mesh.material as T.Material[]
+  return groups.filter(({ count }) => count).map(({ start, count, materialIndex }) => {
+    const geometry = new T.BufferGeometry()
+    for (const [name, a] of Object.entries(attributes) as [string, T.BufferAttribute][])
+      geometry.setAttribute(name, new T.BufferAttribute((a.array as T.TypedArray).slice(start * a.itemSize, (start + count) * a.itemSize), a.itemSize, a.normalized))
+    const one = new T.Mesh(geometry, finishes[materialIndex ?? 0])
+    one.castShadow = mesh.castShadow
+    one.receiveShadow = mesh.receiveShadow
+    return one
+  })
 }
 /** The side of the squares the island is drawn in, in metres. */
 export const square = 400
@@ -578,6 +625,9 @@ export function islandMesh(buildings: (SceneBuilding & { mapped?: number })[], p
     mesh.castShadow = mesh.receiveShadow = true
     // From across the island a contact shadow is less than a pixel wide, so only the close view has one.
     if (!far) {
+      // The names over the doors of a building drawn by hand.
+      const signs = parts.flatMap((p) => p.signs)
+      if (signs.length && typeof document !== 'undefined') mesh.add(lettering(signs))
       const shade = skirts(list)
       if (pieces) {
         // The whole stays for a click to land on and is not drawn: its patches are.
@@ -675,7 +725,10 @@ export function islandMesh(buildings: (SceneBuilding & { mapped?: number })[], p
           s.full!.traverse((o) => {
             if (!(o instanceof T.Mesh)) return
             o.geometry.dispose()
-            if (o.material !== matt) (o.material as T.Material).dispose()
+            if (o.material === matt) return
+            const own = o.material as T.MeshBasicMaterial
+            own.map?.dispose()
+            own.dispose()
           })
           s.full = undefined
         }
@@ -687,6 +740,11 @@ export function islandMesh(buildings: (SceneBuilding & { mapped?: number })[], p
       for (const s of squares) if (s.full) s.full.visible = true
     },
   }
+}
+/** The Roy Jenkins Pool as it stands today, one mesh, for the landmark the scene swaps in close up. */
+export function poolMesh(data: AtlasData): T.Mesh | undefined {
+  const parts = poolToday([...data.buildings, ...data.areas].map((f) => f.id))
+  return parts && layer(parts, true)
 }
 /** The selected building on the island map: its measured mass in the selection's tones. */
 export function selectedMesh(list: SceneBuilding[]) {

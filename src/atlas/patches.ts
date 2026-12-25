@@ -30,11 +30,16 @@ export function widthOf(positions: ArrayLike<number>, i: number) {
   return long ? Math.sqrt(((uy * vz - uz * vy) ** 2 + (uz * vx - ux * vz) ** 2 + (ux * vy - uy * vx) ** 2) / long) : 0
 }
 /** The widths, in metres, by which the triangles of a patch are ranked, widest first. */
-export const steps = [1.6, 1.1, 0.8, 0.55, 0.4, 0.28, slight, 0.14, 0.1, 0.07, 0.05, 0]
+export const steps = [1.6, 1.1, 0.8, 0.55, 0.4, 0.28, slight, 0.14, 0.1, 0.07, 0.05, 0.035, 0.024, 0]
 /** The least part of a pixel that a triangle has to be wide to be worth drawing: under this it changes a shade or two of what it lies on. */
-const worthwhile = 0.3
+const worthwhile = 0.4
+/**
+ * How many of the picture's pixels lie side by side in one as wide as those of an ordinary screen. A phone packs them closer
+ * than the eye tells apart, so what is worth drawing is counted by the size it is seen at (scene.ts sets it).
+ */
+export const packed = { pixels: 1 }
 /** Which of the `steps` a view with so many pixels to the metre is drawn to. */
-export const stepFor = (sharp: number) => steps.findIndex((s) => s <= worthwhile / sharp)
+export const stepFor = (sharp: number) => steps.findIndex((s) => s <= (worthwhile * packed.pixels) / sharp)
 /**
  * The order in which the triangles of a mesh without an index fall into patches, by the middle of each on the ground,
  * and how many each patch has: `runs` all of them, `broad` those that throw a shadow worth drawing, which come first,
@@ -146,7 +151,9 @@ export function patched(mesh: T.Mesh, ids?: ArrayLike<number>, size = mesh.geome
     m.castShadow = mesh.castShadow && broad[n] > 0
     if (m.castShadow) {
       m.userData.casts = true
-      m.onBeforeShadow = () => part.setDrawRange(first, broad[n] * 3)
+      let thrown = broad[n]
+      m.onBeforeShadow = () => part.setDrawRange(first, thrown * 3)
+      m.userData.shade = (cell: number) => (thrown = shadeFrom(upto[n], broad[n], cell))
       m.onAfterShadow = () => part.setDrawRange(first, drawn)
     }
     m.receiveShadow = mesh.receiveShadow
@@ -158,6 +165,11 @@ export function patched(mesh: T.Mesh, ids?: ArrayLike<number>, size = mesh.geome
   }
   patches.userData.thin = thinner((step) => ranges.forEach((range) => range(step)))
   return patches
+}
+/** How many triangles of a patch throw a shadow in a map whose cells are `cell` metres wide: a slat narrower than most of a cell only speckles it. */
+export function shadeFrom(upto: readonly number[], broad: number, cell: number) {
+  const k = steps.findIndex((s) => s <= Math.max(slight, cell * 0.8))
+  return k < steps.indexOf(slight) ? upto[k] : broad
 }
 /** Calls `set` with the step a view is drawn to whenever that is another than before, and says so. */
 function thinner(set: (step: number) => void) {
@@ -255,10 +267,14 @@ export function inView(meshes: T.InstancedMesh[]) {
  * Before the shadow map is drawn for a view, leaves out the patches whose shadows cannot reach it: the map covers a
  * square round the view, and twice the ground the view does. Without a view every patch casts.
  */
-export function castInto(frame: Frame | undefined, centre: T.Vector3, patches: T.Object3D[]) {
+export function castInto(frame: Frame | undefined, centre: T.Vector3, patches: T.Object3D[], cell = 0) {
   for (const group of patches)
     for (const m of group.children as T.Mesh[]) {
       if (!m.userData.casts) continue
+      if (m.userData.shade && !m.userData.shade(cell)) {
+        m.castShadow = false
+        continue
+      }
       const { center, radius } = m.geometry.boundingSphere!
       m.castShadow = !frame || shades(frame, center.x - centre.x, center.z - centre.z, highest, radius + beyond)
     }

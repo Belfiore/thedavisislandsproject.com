@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import * as T from 'three'
 import { dispose } from '../src/atlas/geometry'
 import type { AtlasData } from '../src/atlas/geo'
-import { finishOf, glass, type Model } from '../src/atlas/street/parts'
+import { finishOf, glass, stuffs, type Model } from '../src/atlas/street/parts'
 import { buildings, surveyFinishes } from '../src/atlas/street/fronts'
 import { exchange } from '../src/atlas/street/exchange'
 import { levels, mass, surroundings } from '../src/atlas/street/surround'
@@ -43,7 +43,7 @@ test('today’s walls carry the survey’s finish, and earlier years carry none'
     const drawn = named(now, id)
     assert.ok(drawn.some(([, f]) => f === 'brick'), id + ' has no brick')
     // The colour drawn is the colour the survey gives for that finish, to within a shade.
-    for (const [paint, finish] of drawn) {
+    for (const [paint, finish] of drawn.filter(([, f]) => f === 'brick' || f === 'stucco')) {
       const rgb = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16))
       const near = Math.min(...surveyFinishes(id).filter((f) => f.finish === finish).map((f) => Math.hypot(...rgb(paint).map((v, i) => v - f.rgb[i]))))
       assert.ok(near <= 24, `${id} ${paint} is ${near.toFixed(0)} from the surveyed colour`)
@@ -67,7 +67,9 @@ test('glass and metal follow the element drawn, and every finish reaches the Ble
   assert.equal(finishOf({ finish: { '#e8d28a': 'stucco' } }, '#e8d28a'), 'stucco')
   const scene = exchange(present, atlas.buildings)
   const all = new Set(scene.parts.flatMap((p) => Object.values(p.finish ?? {})))
-  assert.deepEqual([...all].sort(), ['brick', 'glass', 'metal', 'stucco'])
+  // Walls and glass as before, and since the shops have roofs of their own what those are covered with.
+  for (const finish of ['brick', 'glass', 'metal', 'stucco', 'membrane', 'barrel-tile', 'metal-seam', 'wood'] as const) assert.ok(all.has(finish), finish)
+  for (const finish of all) assert.ok(stuffs.includes(finish), finish)
   for (const p of scene.parts) for (const paint of Object.keys(p.finish ?? {})) assert.ok(p.faces.some(([c]) => c === paint), p.name)
   // The blocks around the Village stay neutral: no finish is known for them.
   for (const p of scene.parts.filter((p) => p.name.startsWith('Building • '))) assert.equal(p.finish, undefined, p.name)

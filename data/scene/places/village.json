@@ -1,0 +1,47 @@
+{
+ "period": "present",
+ "built": "2026-12-24",
+ "name": "The Village on East Davis Boulevard",
+ "note": "The ground of the shops where the readings of the lidar left a gap. The shops themselves, their roofs, fronts and backs are drawn in src/atlas/street/shops.ts and the tables beside it.",
+ "sources": {
+  "county-aerial-2023": {
+   "title": "Hillsborough County aerial photograph of 2023, about 7.5 cm a pixel (research src-3207)",
+   "url": "https://maps.hillsboroughcounty.org/arcgis/rest/services/Aerials/HC_Aerials_2023_WGS/ImageServer",
+   "fetched": "2026-12-23",
+   "date": "2022-11 to 2023-01",
+   "rights": "For looking and measuring only. No picture of it is kept or shown.",
+   "method": "The slab under the cover over the pumps, by the paving that shows on all four sides of it."
+  }
+ },
+ "grounds": {
+  "paving": [
+   {
+    "id": "pav-5191--4448",
+    "ring": [
+     [
+      -82.4528068,
+      27.9260098
+     ],
+     [
+      -82.4526716,
+      27.9260682
+     ],
+     [
+      -82.4526446,
+      27.926019
+     ],
+     [
+      -82.4527799,
+      27.9259606
+     ]
+    ],
+    "use": "parking",
+    "surface": "concrete",
+    "color": "#cbc1ad",
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "estimated"
+   }
+  ]
+ }
+}

@@ -908,11 +908,16 @@ export function bedding({ shrubs }: NonNullable<Grounds['planting']>): Plant[] {
   }
   return out
 }
-/** The hedges of the survey, cut into lengths for the greenery to plant (flora.ts). */
-export function hedgerows(list: Barrier[], longest = 4): Plant[] {
-  const out: Plant[] = []
+/**
+ * The hedges of the survey, cut into lengths for the greenery to plant (flora.ts). Nothing stands where `wet` says
+ * there is water: palms that lean out over the seawall read as a hedge beyond it, and where a third of a hedge
+ * would stand in the bay the aerial shows none on the lawn behind either.
+ */
+export function hedgerows(list: Barrier[], longest = 4, wet: (x: number, z: number) => boolean = () => false): Plant[] {
+  const all: Plant[] = []
   for (const b of list) {
     if (b.k !== 'hedge') continue
+    const out: Plant[] = []
     const line = open(b.p)
     for (let i = 0; i + 1 < line.length; i++) {
       const [a, c] = [line[i], line[i + 1]]
@@ -925,8 +930,10 @@ export function hedgerows(list: Barrier[], longest = 4): Plant[] {
         out.push({ kind: 'hedge', x, z, size: long / n + 0.12, tall: b.t / 10, wide: (b.w ?? 9) / 10, ...(b.g ? { green: b.g } : {}), turn: -Math.atan2(c[1] - a[1], c[0] - a[0]), tone: chance(Math.round(x * 10), Math.round(z * 10), 3) })
       }
     }
+    const dry = out.filter((p) => !wet(p.x, p.z))
+    if (dry.length > out.length * 0.67) all.push(...dry)
   }
-  return out
+  return all
 }
 
 /**

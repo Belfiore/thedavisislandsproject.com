@@ -20,7 +20,7 @@
 // the file: which windows are lit, whether the lamps are on, and whether a docked boat is at
 // its dock or away.
 import { dayNumber, instantOf, shiftDays, wallOf } from './clock'
-import { clamp, smooth, sunAt } from './sky'
+import { clamp, roomsOn, smooth, sunAt } from './sky'
 import { sunDay } from './sun-times'
 
 export type Basis = 'from research' | 'described by Seb' | 'plausible assumption'
@@ -454,8 +454,8 @@ export const litHabits: Record<Lit, [minute: number, level: number][]> = {
 const habits = Object.fromEntries(Object.entries(litHabits).map(([kind, knots]) => [kind, through(knots)])) as Record<Lit, (m: number) => number>
 
 /**
- * How dark it is for a sun height in degrees, 0 by day to 1 at night: how far the lamps are on.
- * The same curve as the light rig's `lamps` (light.ts), so lamps, windows and the sky agree.
+ * How dark it is for a sun height in degrees, 0 by day to 1 at night: how far the lamps of the cars are on.
+ * The windows follow the light rig's own curve (`roomsOn` in sky.ts), which starts before sunset.
  */
 export const lampsOn = (elevation: number) => 1 - smooth(-5, 0.5, elevation)
 
@@ -464,7 +464,7 @@ export const lampsOn = (elevation: number) => 1 - smooth(-5, 0.5, elevation)
  * as the sun goes down the share rises to the habit of the hour. Illustrative, not surveyed.
  */
 export function litShare(ms: number, kind: Lit): number {
-  const dark = lampsOn(sunAt(ms).elevation)
+  const dark = roomsOn(sunAt(ms).elevation)
   return dark === 0 ? 0 : dark * habits[kind](moment(ms).minutes)
 }
 /** True when the window with this seed is lit. Each window has a fixed place in the order they come on and go off. */

@@ -1,14 +1,17 @@
 // The working waterfront: piers and docks on their piles, and boats at them.
 //
-// The piers OpenStreetMap maps are drawn where it maps them: the two in the Marjorie Park yacht
-// basin, the Davis Island Yacht Club's four docks and the two at the Seaplane Basin's boat ramp.
-// Everything else here is atmosphere and records nothing: the slips and finger docks along those
-// piers, the fuel dock, the club's hoists and dry-sail yard, the ramp between its two piers, the
-// private docks behind the waterfront houses, and every boat anywhere. What each harbour is drawn
-// with follows research batch 93xx (research/datasets/waterfront-landmarks): power cruisers and
-// centre consoles at the City marina, sail at the club, trailered boats and kayaks at the basin.
-// No vessel is a real one, and none is dated. They are placed by rule from the map, so the
-// harbour looks the same on every visit, and they are drawn for the present day only.
+// The City's marina at Marjorie Park is drawn piece by piece: its floating docks, the ways down to
+// them, their piles, and the boats that lay there, each where the lidar of January 2025 and the
+// aerial of January 2023 have it (cityDocks, gangways, cityBoats).
+//
+// The other piers OpenStreetMap maps are drawn where it maps them: the Davis Island Yacht Club's
+// four docks and the two at the Seaplane Basin's boat ramp. Everything else here is atmosphere and
+// records nothing: the slips and finger docks along the club's piers, its hoists and dry-sail yard,
+// the ramp between its two piers, the private docks behind the waterfront houses, and the boats at
+// all of them. What each harbour is drawn with follows research batch 93xx
+// (research/datasets/waterfront-landmarks): sail at the club, trailered boats and kayaks at the
+// basin. No vessel is a real one, and none is dated. Those are placed by rule from the map, so the
+// harbour looks the same on every visit, and all of it is drawn for the present day only.
 //
 // A hull is lofted from a few stations into a faired shape and shaded as a curve, in a fine form
 // for a close view and a plain one for far off. After dark a boat may show a cabin's windows or a
@@ -17,6 +20,7 @@
 import * as T from 'three'
 import { chance } from './flora'
 import { local, type AtlasData } from './geo'
+import { clubAshore } from './street/waterside'
 import { waterLevel, type ShoreField } from './water'
 
 export type XY = [number, number]
@@ -43,7 +47,8 @@ export type Gear = { kind: 'hoist' | 'pump' | 'pumpout'; x: number; z: number; t
 export type Ramp = { head: XY; foot: XY; width: number; lanes: number }
 /** A deck is an outline and the height of its top. `mapped` is the OpenStreetMap feature it draws, if any. */
 export type Deck = { ring: XY[]; top: number; of: 'timber' | 'concrete'; mapped?: number }
-export type Pile = { x: number; z: number; top: number }
+/** A pile is of wood unless it says so. */
+export type Pile = { x: number; z: number; top: number; of?: 'concrete' }
 export type Harbour = { decks: Deck[]; piles: Pile[]; boats: Boat[]; buoys: XY[]; gear: Gear[]; ramp?: Ramp }
 
 /** The decks of fixed piers and of floating docks, in scene metres. */
@@ -111,11 +116,89 @@ export const fleets: Record<'marina' | 'club', Fleet> = {
 export const spines: { name: string; pier: number; line: XY[]; from: number; to: number; fleet: keyof typeof fleets; berths?: number; full: number }[] = [
   { name: 'Davis Island Yacht Club, long dock', pier: 624248557, line: [[778.2, 1569.6], [866, 1409]], from: 0.1, to: 0.74, fleet: 'club', full: 0.8 },
   { name: 'Davis Island Yacht Club, west dock', pier: 624251566, line: [[654.4, 1524], [643.2, 1441.9]], from: 0.12, to: 0.95, fleet: 'club', full: 0.8 },
+  // The City's two carry their slips on record. The docks and the boats there are laid out one by one, in `cityDocks` and `cityBoats`.
   { name: 'Marjorie Park Marina, inner pier', pier: 281708591, line: [[365.9, -956.7], [332.2, -930.1]], from: 0.03, to: 0.99, fleet: 'marina', berths: 8, full: 0.88 },
   { name: 'Marjorie Park Marina, outer pier', pier: 281708601, line: [[398.8, -943.2], [423, -912.9]], from: 0.05, to: 0.99, fleet: 'marina', berths: 8, full: 0.88 },
 ]
-/** The head of the Marjorie Park Marina's outer pier, drawn as its fuel and pumpout dock. */
+/** The head of the Marjorie Park Marina's outer pier, where the map's own lines end. Its fuel stands are not here: see `cityDocks`. */
 export const fuelDock: { pier: number; line: [XY, XY] } = { pier: 281708601, line: [[423, -912.9], [434.1, -920.7]] }
+/**
+ * The floating docks of the City's marina at Marjorie Park, piece by piece: measured on the County's aerial of January
+ * 2023 and found in the same places by the lidar of January 2025. The map's data has one line for the west dock and one
+ * for the south dock, and neither of the two on the east side.
+ *
+ * `runs` are the long floats and `fingers` the slips' own, each from its root to its tip, all with their width. A finger
+ * has a white corner plate on each side of its root, and on the west and south docks a white locker on that plate.
+ * `piles` are of concrete with a white cap and stand 4.2 m over the water, `stands` are the posts with water and power.
+ * The pumps stand where the lidar has four things as high as a man on the long dock of the east side, which has no slip
+ * beside it: that they are the pumps is read from that. Research has diesel, gas and a pumpout here, and no place for them.
+ */
+export const cityDocks: { runs: { a: XY; b: XY; wide: number; mapped?: number; up: number }[]; rests: XY[][]; fingers: { root: XY; tip: XY; lockers: boolean; wide?: number }[]; piles: XY[]; stands: XY[]; gear: [kind: 'pump' | 'pumpout', x: number, z: number][] } = {
+  runs: [
+    // West, south, the arm of the south dock that runs southeast, and the short one northeast of its gangway.
+    { a: [367.2, -958], b: [332.2, -930.4], wide: 2.1, mapped: 281708591, up: 0.03 },
+    { a: [407.4, -937.4], b: [371.6, -911.9], wide: 2.1, up: 0.03 },
+    { a: [406.2, -936.4], b: [424.2, -912.6], wide: 2.1, mapped: 281708601, up: 0.015 },
+    { a: [406.4, -936.8], b: [413.6, -941.5], wide: 1.7, up: 0 },
+    // Northeast, with an arm at either end, and the long dock to the east.
+    { a: [420.8, -1039.6], b: [451.4, -977.3], wide: 2.1, up: 0.03 },
+    { a: [421.2, -1038.4], b: [433.7, -1044], wide: 1.9, up: 0.015 },
+    { a: [450.4, -978.4], b: [463.6, -984.5], wide: 1.9, up: 0.015 },
+    { a: [444.8, -964.3], b: [473, -924.9], wide: 2.9, up: 0.03 },
+  ],
+  rests: [
+    [[363.8, -960.3], [366.1, -960.8], [368.2, -957.5], [365.2, -955.2]],
+    [[433.9, -1002.5], [437.3, -1003.9], [442.8, -992.6], [440.9, -992.1], [438.6, -991.6]],
+    [[441.3, -963.5], [443.6, -965.3], [446.1, -960.9], [445.3, -959.2], [444.3, -959.1]],
+  ],
+  fingers: [
+    ...([[361.3, -954.5, 353.7, -964.1], [351.7, -947, 344, -956.4], [342.3, -939.6, 334.5, -948.9], [333.1, -932.4, 324.5, -941.3], [362.5, -953.1, 369.4, -943.3], [352.9, -945.5, 359.9, -935.8], [343.5, -938.1, 350.4, -928.3], [334.1, -930.7, 340.4, -920.5]] as const),
+    ...([[396.1, -928.2, 403.4, -917.1], [384.8, -920.2, 392.5, -908.8], [373.4, -912, 380.4, -901.1], [415.1, -926.3, 426.7, -933.8], [424.1, -914.4, 435.1, -922.4]] as const),
+  ]
+    .map(([x, z, u, w]): { root: XY; tip: XY; lockers: boolean; wide?: number } => ({ root: [x, z], tip: [u, w], lockers: true }))
+    .concat(([[427.3, -1028.5, 438.3, -1033.9], [432.1, -1018.7, 443.1, -1024.1], [436.9, -1008.9, 447.9, -1014], [441.7, -999.1, 452.6, -1004.1], [446.5, -989.4, 457.6, -994.3]] as const).map(([x, z, u, w]) => ({ root: [x, z], tip: [u, w], lockers: false, wide: 1.25 }))),
+  piles: [
+    [355.9, -950.8], [347.8, -941.3], [336.7, -935.7],
+    [413.1, -941.3], [411.5, -931.1], [400.8, -931.9], [389.6, -923.4], [378.8, -915.1], [420, -920.2],
+    [425.1, -1033.8], [430, -1023.4], [434.8, -1013.8], [439.6, -1003.6], [444.4, -994], [449.1, -984.4], [433.3, -1043.8], [462.2, -984.2],
+    [444.2, -965], [442.3, -964], [444.3, -959.8], [448.1, -956.2], [455.1, -950], [458.6, -942.1], [467.5, -933.4], [471.9, -924.6], [473.5, -925.8],
+  ],
+  stands: [
+    [439, -1003.2], [441.1, -996.8], [443.7, -993.6], [424.4, -1032.8], [429.2, -1022.7], [434.1, -1012.6], [448.4, -983.6], [426.6, -1028.9], [431.4, -1019.2], [436.4, -1009.4],
+    [450.8, -956.2], [357.2, -950.7], [348.3, -943.9], [338.2, -935.9], [401.6, -932.2], [390.8, -924.4], [380.2, -917], [411, -930.3], [419, -919.7],
+  ],
+  gear: [['pump', 461, -940.8], ['pump', 463.9, -936], ['pumpout', 468.2, -931]],
+}
+/**
+ * The ways down to them, as trusses of pale metal: the head on the seawall, the foot on a float, and how high the deck
+ * is at either end. The northeast one runs level to a landing on its float, and from there a ramp goes down along the
+ * float and doubles back: the lidar has every level of it.
+ */
+export const gangways: { head: XY; foot: XY; from: number; to: number; wide: number }[] = [
+  { head: [356.9, -977.2], foot: [365.6, -960], from: 0.62, to: afloat + 0.1, wide: 1.5 },
+  { head: [397.9, -944.3], foot: [405.9, -937.3], from: 0.62, to: afloat + 0.1, wide: 1.5 },
+  { head: [436.3, -964.4], foot: [443, -962.4], from: 0.62, to: afloat + 0.1, wide: 1.5 },
+  { head: [430.7, -989.5], foot: [439.3, -993.1], from: 0.62, to: 0.6, wide: 1.5 },
+  { head: [439.4, -994.4], foot: [435.8, -1002.3], from: 0.6, to: -0.12, wide: 1.5 },
+  { head: [437.3, -1002.1], foot: [440.8, -994.7], from: -0.12, to: afloat + 0.08, wide: 1.3 },
+]
+/** The landings of that ramp: its two platforms, each with the height of its top. */
+const landings: { ring: XY[]; top: number }[] = [
+  { ring: [[438.3, -993.4], [440.3, -994.6], [441.2, -993.1], [438.9, -991.9]], top: 0.6 },
+  { ring: [[434.4, -1002.4], [437.4, -1003.6], [438, -1002.2], [435.1, -1001]], top: -0.12 },
+]
+/**
+ * What lay in the City's slips in January 2025, boat by boat from the lidar, with the aerial of 2023 for which end is the
+ * bow: the kind nearest in size and rig, the middle, the way the bow points and the length. The largest are up to 18 m
+ * long and are drawn at the greatest length of their kind.
+ */
+export const cityBoats: [kind: Craft, x: number, z: number, turn: number, length: number][] = [
+  ['runabout', 358.1, -961.8, -1.16, 6.5], ['sloop', 355, -957.9, 2.28, 11], ['sloop', 344.8, -950.7, 2.28, 12.4], ['cruiser', 339.9, -947, 2.18, 12.3], ['sloop', 330, -939, 2.29, 12.3], ['sloop', 326.2, -935.2, 2.09, 9.2],
+  ['cruiser', 358.4, -942.3, -0.92, 10.6], ['cruiser', 353.9, -938, 2.12, 11], ['sloop', 349.5, -933.9, -1, 12.4], ['cruiser', 345, -930.4, -0.88, 12.2], ['sloop', 340.4, -925.5, 2.22, 11.8], ['cruiser', 335.3, -921.9, -1.07, 12.5],
+  ['runabout', 413.9, -938.1, 0.66, 8.6], ['runabout', 398.1, -934.3, 0.47, 6.5], ['sloop', 420, -932.8, 0.7, 12.2], ['sloop', 423.1, -927.4, -2.41, 12.2], ['cruiser', 429, -922, 0.66, 12.4], ['cruiser', 431.8, -915.9, 0.63, 12.4], ['cruiser', 411.7, -923.1, -0.93, 12.5],
+  ['cruiser', 402.6, -923.6, -0.93, 12.3], ['sloop', 396.3, -920.9, 2.31, 11], ['cruiser', 391.3, -915.1, -0.91, 10.6], ['cruiser', 386.6, -910.6, -0.92, 12.5], ['cruiser', 380.6, -906.3, -0.88, 12.4], ['cruiser', 374, -902.9, -0.9, 12.5], ['sloop', 376.1, -917.7, -2.44, 8],
+  ['runabout', 431.5, -1012, -1.08, 8.4], ['runabout', 446.4, -1003.4, 0.45, 7], ['runabout', 447.2, -999, 0.45, 6.4], ['runabout', 451.2, -994, 0.45, 8.3], ['runabout', 457.1, -985.2, -2.82, 8.4],
+]
 /** Where boats lie at moorings: the Seaplane Basin. */
 export const moorings = { west: 560, east: 1000, north: 1180, south: 1425 }
 /** The two courtesy piers of the Seaplane Basin's boat ramp, on its east shore. The ramp lies between them. */
@@ -123,8 +206,22 @@ export const rampPiers = [624251703, 624251704]
 /** The trailer park behind the ramp, the stretch of shore drawn as the dog beach, and the yacht club's grounds. */
 export const trailerPark = { west: 1088, east: 1198, north: 1218, south: 1322 }
 export const beach = { west: 1036, east: 1088, north: 1310, south: 1535 }
-export const clubYard = { west: 690, east: 776, north: 1542, south: 1606 }
-export const clubLawn = { west: 596, east: 644, north: 1540, south: 1572 }
+/**
+ * The boats at the pier of the Mirasol, where the lidar of January 2025 found them: the kind nearest in size, the middle
+ * of each, the way its bow points and its length. The pier itself is drawn with the house (street/mirasol.ts).
+ */
+export const berthed: [kind: Craft, x: number, z: number, turn: number, length: number][] = [
+  ['runabout', 66.6, -1055.4, 2.21, 7.4],
+  ['runabout', 61.4, -1054, 2.21, 9.5],
+  ['runabout', 53.1, -1048.4, 2.16, 11.6],
+  ['runabout', 44.1, -1041.7, 2.21, 11.6],
+  ['runabout', 51.5, -1030.7, 2.15, 11.4],
+  ['cruiser', 56.7, -1034.5, -0.95, 11.9],
+  ['runabout', 65.8, -1040.8, 2.13, 10.2],
+  ['runabout', 69.1, -1043.4, -0.91, 10.2],
+]
+/** The water before it, where no dock is made up. */
+export const mirasolBasin = { west: 30, east: 90, north: -1080, south: -1012 }
 /** The stretch of the club's seawall where its three hoists stand, beside the small-boat dock. */
 export const hoistQuay = { west: 728, east: 772, north: 1528, south: 1552, count: 3 }
 
@@ -182,7 +279,26 @@ export function harbour(
     for (const [kind, share] of fleet) if (roll < (sum += share)) return kind
     return fleet[fleet.length - 1][0]
   }
+  // The City's docks at Marjorie Park, instead of the two lines the map has for them.
+  const float = (ring: XY[], up = 0, mapped?: number) => {
+    const closed = [...ring, ring[0]]
+    decks.push({ ring: closed, top: afloat + up, of: 'concrete', mapped })
+    fence(closed)
+  }
+  // Where two floats meet, one lies a finger's width over the other, so that no edge shows through.
+  for (const { a, b, wide, mapped, up } of cityDocks.runs) float(plank(...a, ...b, wide).slice(0, 4), up, mapped)
+  for (const ring of cityDocks.rests) float(ring)
+  for (const { root, tip, wide } of cityDocks.fingers) {
+    float(plank(...root, ...tip, wide ?? 1.4).slice(0, 4))
+    // The pile at the tip, in its guide.
+    const long = Math.hypot(tip[0] - root[0], tip[1] - root[1])
+    piles.push({ x: tip[0] - ((tip[0] - root[0]) / long) * 0.55, z: tip[1] - ((tip[1] - root[1]) / long) * 0.55, top: waterLevel + 4.2, of: 'concrete' })
+  }
+  for (const [x, z] of cityDocks.piles) piles.push({ x, z, top: waterLevel + 4.2, of: 'concrete' })
+  for (const [kind, x, z] of cityDocks.gear) gear.push({ kind, x, z, turn: Math.atan2(-39.4, 28.2), top: afloat })
+  const drawn = new Set(cityDocks.runs.map((run) => run.mapped))
   for (const pier of piers) {
+    if (drawn.has(pier.id)) continue
     if (pier.ring) {
       decks.push({ ring: pier.ring, top: fixed, of: 'concrete', mapped: pier.id })
       fence(pier.ring)
@@ -253,26 +369,11 @@ export function harbour(
     }
   }
   spines.forEach((spine, n) => {
+    if (drawn.has(spine.pier)) return
     const [a, b] = spine.line
     const at = (t: number): XY => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]
     for (const out of [1, -1]) slips(at(spine.from), at(spine.to), out, 1.5, fleets[spine.fleet], 500 + n * 10 + out, spine.full, spine.berths)
   })
-  // The fuel dock at the head of the City marina's outer pier: two pumps, a pumpout stand, and
-  // now and then a visiting boat alongside.
-  {
-    const [a, b] = fuelDock.line
-    const long = Math.hypot(b[0] - a[0], b[1] - a[1])
-    const along = (t: number, off = 0): XY => [a[0] + (b[0] - a[0]) * t + ((b[1] - a[1]) / long) * off, a[1] + (b[1] - a[1]) * t - ((b[0] - a[0]) / long) * off]
-    const face = Math.atan2(-(b[1] - a[1]), b[0] - a[0])
-    for (const [t, kind] of [[0.3, 'pump'], [0.55, 'pump'], [0.84, 'pumpout']] as const) gear.push({ kind, x: along(t)[0], z: along(t)[1], turn: face, top: fixed })
-    for (const out of [1, -1]) {
-      const [x, z] = along(0.5, out * 3.4)
-      if (wet(x, z) && clear(x, z, 1.6) && shore.toLand(x, z) > 6 && boats.every((o) => Math.hypot(o.x - x, o.z - z) > 8)) {
-        boat(out > 0 ? 'cruiser' : 'runabout', x, z, face, 4100 + out, 9.5)
-        break
-      }
-    }
-  }
   // The Seaplane Basin: a few boats lying to moorings, all swung the same way by the wind.
   for (let gx = moorings.west, i = 0; gx < moorings.east; gx += 62, i++)
     for (let gz = moorings.north, j = 0; gz < moorings.south; gz += 62, j++) {
@@ -362,31 +463,10 @@ export function harbour(
     if (z >= hoistQuay.south || !clear(x, z, 2.5)) continue
     gear.push({ kind: 'hoist', x, z: z + 1.4, turn: Math.PI / 2, top: ground })
   }
-  // Its dry-sail yard: keelboats on their trailers in two tidy rows on the pavement.
-  let yard = 0
-  for (const x of [746, 766])
-    for (let z = 1562, j = 0; z <= 1590; z += 4.6, j++) {
-      if (yard >= 14) continue
-      boat('racer', x, z, Math.PI / 2, 9100 + yard, Infinity, { ashore: 'trailer' })
-      yard++
-    }
-  // Sailboats stored on land along the south shore road, only where the land is under them.
-  for (let x = 724, i = 0; x <= 930; x += 4.4, i++) {
-    if (chance(i, 92) > 0.82) continue
-    let z = 1606
-    while (z < 1622 && wet(x, z)) z += 0.5
-    if (z >= 1622 || !open(x, z, 2, 2)) continue
-    boat(i % 5 === 0 ? 'dinghy' : 'sloop', x, z, Math.PI / 2, 9200 + i, i % 5 === 0 ? 3.2 : 9.4, { ashore: 'trailer' })
-  }
-  // Its small boats on the lawn at the point: catamarans on the grass and prams on their dollies.
-  let cats = 0,
-    prams = 0
-  for (let z = clubLawn.north + 3, j = 0; z < clubLawn.south; z += 7, j++)
-    for (let x = clubLawn.west, i = 0; x < clubLawn.east; x += 3.9, i++) {
-      if (!open(x, z, 3.5, 3) || toWay(x, z) < 2.5) continue
-      if (j % 2 === 0 && cats < 6) boat('catamaran', x, z, Math.PI / 2, 9300 + i * 13 + j + cats++ * 0, Infinity, { ashore: 'dolly' })
-      else if (j % 2 && prams < 12) for (const k of [-0.9, 0.9]) boat('dinghy', x + k, z, Math.PI / 2, 9400 + i * 13 + j + (k > 0 ? 500 : 0) + prams++ * 0, 2.6, { ashore: 'dolly' })
-    }
+  // Its dry-sail yard: the keelboats on their trailers with their masts up, each where the aerial of 2022 has it.
+  clubAshore.forEach(({ at: [x, z], bearing, long }, i) => {
+    if (open(x, z, 0.5)) boat('racer', x, z, Math.PI / 2 - (bearing * Math.PI) / 180, 9600 + i, Infinity, { length: long, ashore: 'trailer' })
+  })
   // And a handful of dinghies out sailing off its docks, on the same wind.
   for (let i = 0; i < 9; i++) {
     const x = 690 + 130 * chance(i, 95),
@@ -394,6 +474,8 @@ export function harbour(
     if (!wet(x, z) || shore.toLand(x, z) < 14 || !clear(x, z, 12) || boats.some((o) => Math.hypot(o.x - x, o.z - z) < 14)) continue
     boat('dinghy', x, z, 2.5 + (chance(i, 97) - 0.5) * 0.5, 9500 + i, Infinity, { sailing: true })
   }
+  berthed.forEach(([kind, x, z, turn, length], i) => boat(kind, x, z, turn, 9100 + i, Infinity, { length }))
+  cityBoats.forEach(([kind, x, z, turn, length], i) => boat(kind, x, z, turn, 9200 + i, Infinity, { length }))
   // Behind the waterfront houses: a private dock here and there, and a boat at most of them.
   const near = new Map<string, XY[]>()
   for (const h of homes) {
@@ -406,7 +488,7 @@ export function harbour(
     return false
   }
   const working = (x: number, z: number) =>
-    (x > 520 && z > 620) || z < -1380 || (x > 225 && x < 480 && z > -1050 && z < -835)
+    (x > 520 && z > 620) || z < -1380 || (x > 225 && x < 480 && z > -1050 && z < -835) || within(mirasolBasin, x, z)
   land.forEach((ring, r) => {
     let carried = 9
     for (let i = 1; i < ring.length; i++) {
@@ -1170,6 +1252,104 @@ function pump(out: boolean) {
   return f
 }
 
+/** A thin straight bar from one point to another, square in section, `r` from its middle to a face. */
+function bar(f: Faces, a: V, b: V, r: number, colour: T.Color) {
+  const axis = new T.Vector3(b[0] - a[0], b[1] - a[1], b[2] - a[2]).normalize()
+  const u = new T.Vector3().crossVectors(axis, Math.abs(axis.y) > 0.9 ? new T.Vector3(1, 0, 0) : new T.Vector3(0, 1, 0)).normalize()
+  const v = new T.Vector3().crossVectors(axis, u)
+  const at = (p: V, i: number): V => {
+    const [c, s] = [[1, 1], [-1, 1], [-1, -1], [1, -1]][i % 4].map((k) => k * r)
+    return [p[0] + u.x * c + v.x * s, p[1] + u.y * c + v.y * s, p[2] + u.z * c + v.z * s]
+  }
+  for (let i = 0; i < 4; i++) f.quad(at(a, i), at(a, i + 1), at(b, i + 1), at(b, i), colour)
+}
+/** Everything on the City's docks but the floats: corner plates and lockers, stands, piles, the gangways and the ramp, and a work float. */
+function fitOut(f: Faces, piles: Pile[]) {
+  const white = paint('#eeece4'),
+    metal = paint('#cfd2ce'),
+    tread = paint('#bfc1ba'),
+    joint = paint('#b9b2a3'),
+    post = paint('#c2beb2')
+  /** A flat piece with its sides: `down` is how far they go. */
+  const slab = (corners: XY[], top: number, down: number, colour: T.Color, side = shade(colour, 0.72)) => {
+    // Its top has to look up whichever way round the corners are given, or the sun's shadows stripe it from far off.
+    const turn = corners.reduce((sum, [x, z], i) => sum + x * corners[(i + 1) % corners.length][1] - corners[(i + 1) % corners.length][0] * z, 0)
+    const ring = turn > 0 ? [...corners].reverse() : corners
+    for (let i = 1; i + 1 < ring.length; i++) f.tri([ring[0][0], top, ring[0][1]], [ring[i][0], top, ring[i][1]], [ring[i + 1][0], top, ring[i + 1][1]], colour)
+    ring.forEach((a, i) => {
+      const b = ring[(i + 1) % ring.length]
+      f.quad([a[0], top, a[1]], [a[0], top - down, a[1]], [b[0], top - down, b[1]], [b[0], top, b[1]], side)
+    })
+  }
+  const step = ([x, z]: XY, [ux, uz]: XY, along: number, off: number): XY => [x + ux * along - uz * off, z + uz * along + ux * off]
+  const way = (a: XY, b: XY): [XY, number] => {
+    const long = Math.hypot(b[0] - a[0], b[1] - a[1])
+    return [[(b[0] - a[0]) / long, (b[1] - a[1]) / long], long]
+  }
+  for (const { root, tip, lockers, wide = 1.4 } of cityDocks.fingers) {
+    const [u] = way(root, tip)
+    // The corner plates, from the edge of the long float out along the finger, and the locker each carries.
+    for (const k of [-1, 1]) {
+      const at = (along: number, off: number) => step(root, u, along, k * (wide / 2 + off))
+      const plate = [at(0.2, 0), at(0.2, 1.25), at(1.75, 0)]
+      slab(plate, afloat, 0.3, white)
+      if (lockers) slab([at(0.3, 0.05), at(0.3, 0.95), at(1.35, 0.05)], afloat + 0.52, 0.52, white)
+    }
+    // The pile guide at the tip.
+    slab([[-0.95, -0.4], [-0.15, -0.4], [-0.15, 0.4], [-0.95, 0.4]].map(([a, b]) => step(tip, u, a, b)), afloat + 0.06, 0.06, white)
+  }
+  // The joints between the floats of a run, one every 6 m.
+  for (const { a, b, wide, up } of cityDocks.runs) {
+    const [u, long] = way(a, b)
+    const at = (d: number, off: number): V => {
+      const [x, z] = step(a, u, d, off)
+      return [x, afloat + up + 0.015, z]
+    }
+    for (let d = 6; d < long - 2; d += 6) f.quad(at(d - 0.05, wide / 2), at(d + 0.05, wide / 2), at(d + 0.05, -wide / 2), at(d - 0.05, -wide / 2), joint)
+  }
+  for (const [x, z] of cityDocks.stands) {
+    f.box(x, afloat + 0.55, z, 0.24, 1.1, 0.24, white)
+    f.box(x, afloat + 1.16, z, 0.34, 0.12, 0.34, metal)
+  }
+  for (const { x, z, top } of piles) {
+    const [low, r] = [waterLevel - 2.2, 0.21]
+    const corners: XY[] = [[-r, -r], [r, -r], [r, r], [-r, r]]
+    corners.forEach(([p, q], i) => {
+      const [s, t] = corners[(i + 1) % 4]
+      f.quad([x + p, top - 0.22, z + q], [x + p, low, z + q], [x + s, low, z + t], [x + s, top - 0.22, z + t], post)
+      f.quad([x + p * 1.2, top - 0.14, z + q * 1.2], [x + p * 1.2, top - 0.26, z + q * 1.2], [x + s * 1.2, top - 0.26, z + t * 1.2], [x + s * 1.2, top - 0.14, z + t * 1.2], white)
+      f.tri([x, top + 0.06, z], [x + p * 1.2, top - 0.14, z + q * 1.2], [x + s * 1.2, top - 0.14, z + t * 1.2], white)
+    })
+  }
+  for (const { ring, top } of landings) slab(ring, top, 0.14, tread)
+  gangways.forEach(({ head, foot, from, to, wide }, n) => {
+    const [u, long] = way(head, foot)
+    const at = (t: number, off: number, up: number): V => {
+      const [x, z] = step(head, u, long * t, off)
+      return [x, from + (to - from) * t + up, z]
+    }
+    f.quad(at(0, -wide / 2, 0), at(0, wide / 2, 0), at(1, wide / 2, 0), at(1, -wide / 2, 0), tread)
+    for (const k of [-1, 1]) {
+      const off = (k * wide) / 2
+      f.quad(at(0, off, 0.06), at(0, off, -0.16), at(1, off, -0.16), at(1, off, 0.06), metal)
+      bar(f, at(0, off, 1.07), at(1, off, 1.07), 0.04, metal)
+      const bays = Math.max(3, Math.round(long / 1.5))
+      for (let i = 0; i <= bays; i++) {
+        bar(f, at(i / bays, off, 0), at(i / bays, off, 1.07), 0.028, metal)
+        // The ramp has a rail between, the trusses their slanting bars.
+        if (n < 4 && i < bays) bar(f, at(i / bays, off, i % 2 ? 1.07 : 0.03), at((i + 1) / bays, off, i % 2 ? 0.03 : 1.07), 0.022, metal)
+      }
+      if (n > 3) bar(f, at(0, off, 0.55), at(1, off, 0.55), 0.022, metal)
+    }
+  })
+  // The flat work float at the west dock, there in January 2023 and in January 2025, with a rail at its south end.
+  const barge: XY[] = [[364, -952.4], [367.1, -954.9], [373.6, -946.4], [370.4, -943.9]]
+  slab(barge, -0.12, 0.75, paint('#e9e9e4'), paint('#b9bab6'))
+  const [, , s, e] = barge
+  for (const k of [0, 0.5, 1]) bar(f, [e[0] + (s[0] - e[0]) * k, -0.12, e[1] + (s[1] - e[1]) * k], [e[0] + (s[0] - e[0]) * k, 0.85, e[1] + (s[1] - e[1]) * k], 0.03, metal)
+  bar(f, [e[0], 0.85, e[1]], [s[0], 0.85, s[1]], 0.03, metal)
+}
+
 /** How bright a lit window or lamp is drawn, as a multiple of its colour: the scene's light at night is a fraction of the day's. */
 export const lampGain = 5
 /** The share of the cruisers and sloops afloat that are drawn with someone aboard after dark. The drawing's, not a count. */
@@ -1221,17 +1401,30 @@ export function marina(data: AtlasData, shore: ShoreField) {
   group.name = 'Harbour'
   // The decks: a top, and sides down to below the water for a pier, or to its floats for a dock.
   const f = new Faces()
-  const tones = { timber: [paint('#b7a283'), paint('#86735a')], concrete: [paint('#d3cdbf'), paint('#aaa494')] }
+  const tones = { timber: [paint('#b7a283'), paint('#86735a')], concrete: [paint('#d3cdbf'), paint('#aaa494')], float: [paint('#cfc8b8'), paint('#7d7262')] }
+  const floating = (deck: Deck) => deck.of === 'concrete' && deck.top < 0
+  const floats = plan.decks.filter(floating)
   for (const deck of plan.decks) {
-    const [top, side] = tones[deck.of]
+    // A float of concrete has walers of dark timber along its sides.
+    const [top, side] = tones[floating(deck) ? 'float' : deck.of]
     const ring = deck.ring
     const foot = deck.top - (deck.top > 0 ? 0.3 : 0.5)
     const contour = ring.slice(0, -1).map(([x, z]) => new T.Vector2(x, -z))
     for (const [i, j, k] of T.ShapeUtils.triangulateShape(contour, [])) f.tri([ring[i][0], deck.top, ring[i][1]], [ring[j][0], deck.top, ring[j][1]], [ring[k][0], deck.top, ring[k][1]], top)
     for (let i = 1; i < ring.length; i++) {
-      const a = ring[i - 1],
-        b = ring[i]
-      f.quad([a[0], deck.top, a[1]], [a[0], foot, a[1]], [b[0], foot, b[1]], [b[0], deck.top, b[1]], side)
+      const long = floating(deck) ? Math.hypot(ring[i][0] - ring[i - 1][0], ring[i][1] - ring[i - 1][1]) : 0
+      // Where one float meets another its side is not drawn: it would lie just under the other's top.
+      const n = Math.max(1, Math.round(long / 0.3))
+      const along = (k: number): XY => [ring[i - 1][0] + ((ring[i][0] - ring[i - 1][0]) * k) / n, ring[i - 1][1] + ((ring[i][1] - ring[i - 1][1]) * k) / n]
+      const hidden = (k: number) => n > 1 && floats.some((other) => other !== deck && inside(...along(k + 0.5), other.ring))
+      for (let k = 0; k < n; k++) {
+        if (hidden(k)) continue
+        let last = k + 1
+        while (last < n && !hidden(last)) last++
+        const [a, b] = [along(k), along(last)]
+        f.quad([a[0], deck.top, a[1]], [a[0], foot, a[1]], [b[0], foot, b[1]], [b[0], deck.top, b[1]], side)
+        k = last
+      }
     }
   }
   const m = new T.Matrix4()
@@ -1265,6 +1458,7 @@ export function marina(data: AtlasData, shore: ShoreField) {
   // Dockside gear, each drawn once and laid in where it stands.
   const forms = { hoist: hoist(), pump: pump(false), pumpout: pump(true) }
   for (const g of plan.gear) f.add(forms[g.kind], m.compose(new T.Vector3(g.x, g.top, g.z), spin.setFromAxisAngle(up, g.turn), one))
+  fitOut(f, plan.piles.filter((p) => p.of === 'concrete'))
   const lit = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide })
   const decks = new T.Mesh(f.geometry(), lit)
   decks.castShadow = decks.receiveShadow = true
@@ -1283,9 +1477,11 @@ export function marina(data: AtlasData, shore: ShoreField) {
     post.quad(ring(a, 0.94, 0.17), ring(b, 0.94, 0.17), ring(b, 0.985, 0.15), ring(a, 0.985, 0.15), cap)
     post.tri(ring(a, 0.985, 0.15), ring(b, 0.985, 0.15), [0, 1, 0], cap)
   }
-  const piles = new T.InstancedMesh(post.geometry(), lit, plan.piles.length)
+  // The concrete ones of the City's docks are drawn with those.
+  const wooden = plan.piles.filter((p) => !p.of)
+  const piles = new T.InstancedMesh(post.geometry(), lit, wooden.length)
   const bed = waterLevel - 2.2
-  plan.piles.forEach((p, i) => piles.setMatrixAt(i, m.makeScale(1, p.top - bed, 1).setPosition(p.x, bed, p.z)))
+  wooden.forEach((p, i) => piles.setMatrixAt(i, m.makeScale(1, p.top - bed, 1).setPosition(p.x, bed, p.z)))
   piles.castShadow = true
   piles.frustumCulled = false
   piles.raycast = () => {}

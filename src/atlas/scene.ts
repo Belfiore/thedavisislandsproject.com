@@ -17,6 +17,9 @@ import { atlasLoop } from './loop'
 import { boatAway } from './day-rhythm'
 import { nightOf } from './day-clock'
 import { lampGlow } from './lamps'
+import { shopLamps } from './street/fronts'
+import { alight } from './street/hospital'
+import { present } from '../content/village'
 import { islandLife, type IslandLife } from './life'
 import { spotLife } from './life/spots'
 import { rampLife } from './life/rigs'
@@ -34,7 +37,7 @@ import { covers, extentFor, margin, type Cast } from './shadow-frame'
 import { bared, disposeSurfaces, grained, shared as surfaces, nowadays } from './surface'
 import { breeze, flora, grove, leavesNight, leavesReady } from './flora'
 import { shoulderGLSL } from './tone'
-import { figureMesh, islandMesh, selectedMesh, signLight, streetMesh, surroundMesh } from './street/mesh'
+import { figureMesh, islandMesh, poolMesh, selectedMesh, signLight, streetMesh, surroundMesh } from './street/mesh'
 import { streetCamera } from './street/camera'
 import { world } from './street/route'
 import { isFront, facing, lotBlock, walls } from './street/outline'
@@ -47,7 +50,7 @@ import { afar, bedding, hedgerows, lawned, yards, type GroundTiles } from './yar
 import { sports } from './fields'
 import { fields } from '@/content/fields'
 import { headsOf, poles } from './poles'
-import { castInto, inView, patched } from './patches'
+import { castInto, inView, packed, patched } from './patches'
 import { courtPlants, kerbside } from './street/villa-de-leon'
 import { eras, type Geography } from './eras'
 import { lotLayer, type LotData } from './lots'
@@ -199,6 +202,7 @@ export function start(
   type Harbour = { away?: (isAway: (index: number) => boolean) => boolean; lights?: (share: number) => void }
   const harbour = docks as (typeof docks & Harbour) | undefined
   let lamps: ReturnType<typeof lampGlow> | undefined
+  let shopGlow: ReturnType<typeof lampGlow> | undefined
   // And what is painted or laid on the ground there: runway markings, court lines, sand, the basin's walk.
   const shoreside = waterfront(data)
   town.add(shoreside.ground, shoreside.paint)
@@ -208,7 +212,7 @@ export function start(
   const field = airportGround()
   town.add(field.group)
   // Around the Village, today only: City outlines at their lidar heights, and the lidar's tree crowns.
-  const around = surroundMesh()
+  const around = surroundMesh(true)
   town.add(around.group)
   // The rest of the island, today only, drawn the same way. Its data arrives after the first view.
   let isle: ReturnType<typeof islandMesh> | undefined
@@ -222,6 +226,7 @@ export function start(
   let shownLamps: Lamps[] = []
   let lanterns: ReturnType<typeof lampGlow> | undefined
   let beacons: ReturnType<typeof lampGlow> | undefined
+  let campusGlow: ReturnType<typeof lampGlow>[] = []
   let measured: ((way: number) => IslandBuilding[]) | undefined
   let figures: ReturnType<typeof figureMesh> | undefined
   let shade: ReturnType<typeof occlusion> | undefined
@@ -559,6 +564,7 @@ export function start(
    * All of it is worked out from the instant alone, so the same time gives the same picture,
    * forward or back. With no time of day the sun is the fixed one and nothing is lit.
    */
+  let openShops = 0
   function shine(at: number) {
     const second = timed ? Math.floor(at / 1000) : -1
     if (second === litFor) return
@@ -567,6 +573,7 @@ export function start(
     leavesNight.value = timed ? light.map.lamps : 0
     const night = nightOf(timed ? at : undefined, light.map.lamps)
     surfaces.atlasLit.value = night.lit
+    openShops = night.shops
     surfaces.atlasGlow.value = night.glow
     surfaces.atlasHomes.value = night.homes
     harbour?.lights?.(night.boats)
@@ -708,7 +715,7 @@ export function start(
       }
       // Swap the simple forms for a single detailed mesh on closer modern views.
       if (!landmark && Math.hypot(poolX - detailCenter.x, poolZ - detailCenter.z) < 600) {
-        landmark = poolModel(data)
+        landmark = poolMesh(data) ?? poolModel(data)
         if (landmark) town.add(landmark)
       }
       neighborhood = details(data, detailCenter, !!landmark)
@@ -784,6 +791,13 @@ export function start(
     // After dark the surveyed lamps of the street glow, where the street itself is drawn: one mesh, made the first night it is needed.
     const glowing = close && surveyed(view.year) && light.map.lamps > 0.01
     if (glowing && !lamps) scene.add((lamps = lampGlow()).mesh)
+    // Today's strings of lights and the lamps over the shops' names glow too.
+    const festive = glowing && view.year === present
+    if (festive && !shopGlow) scene.add((shopGlow = lampGlow(shopLamps.map(({ at, size, pool }, i) => ({ id: `shop-${i}`, form: 'lantern', head: at, pool: pool?.at ?? at, reach: pool?.reach ?? 0, size })))).mesh)
+    if (shopGlow) {
+      shopGlow.mesh.visible = festive
+      if (festive) shopGlow.glow(light.map.lamps * (0.35 + 0.65 * openShops))
+    }
     // And the City's lamps along every other street, once those are known.
     const beyond = !!lines && surveyed(view.year) && light.map.lamps > 0.01
     if (beyond && !lanterns) scene.add((lanterns = lampGlow(headsOf(shownLamps))).mesh)
@@ -797,6 +811,17 @@ export function start(
     if (beacons) {
       beacons.mesh.visible = crossed
       if (crossed) beacons.glow(light.map.lamps)
+    }
+    // The lamps on the hospital's garages and the red lights on its cranes, once it has been drawn.
+    const nursing = beyond && view.year === present
+    if (nursing && !campusGlow.length && alight.decks.size) {
+      const [decks, cranes] = [alight.decks, alight.cranes].map((lit) => [...lit].map(([id, { at, size, pool }]) => ({ id, form: 'cobra' as const, head: at, pool: pool?.at ?? at, reach: pool?.reach ?? 0, size })))
+      campusGlow = [lampGlow(decks, [1, 0.84, 0.62]), lampGlow(cranes, [1, 0.16, 0.1])]
+      for (const { mesh } of campusGlow) scene.add(mesh)
+    }
+    for (const glow of campusGlow) {
+      glow.mesh.visible = nursing
+      if (nursing) glow.glow(light.map.lamps)
     }
     if (lamps) {
       lamps.mesh.visible = glowing
@@ -859,7 +884,7 @@ export function start(
     // The shadow map is drawn again when the view or the sun has moved, and not at all once the sun is down.
     renderer.shadowMap.needsUpdate = fresh && by.casts
     // A map drawn wide for a move holds the shadows of the ground beside the view as well.
-    if (fresh) castInto(frame && gliding ? { ...frame, across: frame.across * margin, deep: frame.deep * margin } : frame, target, [...(isle?.patches ?? []), ...(yard?.casting ?? []), ...(decksOver?.patches ?? []), ...(landing?.patches ?? []), ...(deck ? [deck.near] : [])])
+    if (fresh) castInto(frame && gliding ? { ...frame, across: frame.across * margin, deep: frame.deep * margin } : frame, target, [...(isle?.patches ?? []), ...around.patches, ...(yard?.casting ?? []), ...(decksOver?.patches ?? []), ...(landing?.patches ?? []), ...(deck ? [deck.near] : [])], walk ? 0 : texel)
     fresh = false
     // On the street, on a screen wide enough to carry it, corners and recesses are shaded,
     // at the level that draws them.
@@ -1277,6 +1302,7 @@ export function start(
     limits.zoom[0] = Math.min(0.45, zoom * 0.75)
     camera.updateProjectionMatrix()
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, level.pixelRatio))
+    packed.pixels = Math.max(1, renderer.getPixelRatio())
     renderer.setSize(width, height, false)
     if (sun.shadow.mapSize.x !== shadowSize()) {
       // A map of another size is made afresh the next time shadows are drawn.
@@ -1518,7 +1544,7 @@ export function start(
       greens.visible = !grounds.lawns
       if (grounds.lawns) lawned(terrain, grounds.lawns)
     }
-    greenery = undergrowth(data, water.shore, yard?.covered, grounds && [...hedgerows(grounds.barriers), ...bedding(grounds.planting ?? { strips: [], shrubs: [] }), ...courtPlants])
+    greenery = undergrowth(data, water.shore, yard?.covered, grounds && [...hedgerows(grounds.barriers, undefined, (x, z) => !!water.shore && water.shore.toLand(x, z) > 0), ...bedding(grounds.planting ?? { strips: [], shrubs: [] }), ...courtPlants])
     town.add(greenery.group)
     if (grown) {
       // Of the thousands of surveyed trees, those little over a pixel across are not drawn over the whole island.
@@ -1728,6 +1754,7 @@ export function start(
       landing?.dispose()
       avenue?.dispose()
       beacons?.dispose()
+      for (const glow of campusGlow) glow.dispose()
       if (making) settle(making)
       lamps?.dispose()
       sun.shadow.dispose()

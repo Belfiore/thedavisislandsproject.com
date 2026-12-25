@@ -350,8 +350,8 @@ test('day rhythm: windows are dark by day, most are lit in the evening and few a
         assert.ok(share >= 0 && share <= 1)
         // The lights come on over the half hour the sky takes to darken: under a twentieth a minute, never a step.
         assert.ok(Math.abs(share - last) < 0.05, `${kind} stepped at ${wallOf(ms).hour}:${wallOf(ms).minute}`)
-        // None while the sun is up.
-        if (sunAt(ms).elevation > 0.5) assert.equal(share, 0, `${kind} lit by day`)
+        // None by day. A room is dark a little before the sun is down, some twenty minutes in December.
+        if (sunAt(ms).elevation > 4.6) assert.equal(share, 0, `${kind} lit by day`)
         last = share
       }
     }

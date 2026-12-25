@@ -7,7 +7,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import * as T from 'three'
 import { local, type AtlasData } from '../src/atlas/geo'
-import { across, closeTo, craft, curve, drawnFine, fair, lampGain, lengths, marina, thin, type Craft, type Station } from '../src/atlas/marina'
+import { across, cityBoats, cityDocks, closeTo, craft, curve, drawnFine, fair, gangways, lampGain, lengths, marina, thin, type Craft, type Station } from '../src/atlas/marina'
 import { shoreField } from '../src/atlas/water'
 
 const atlas = JSON.parse(readFileSync('public/atlas.json', 'utf8')) as AtlasData
@@ -204,9 +204,9 @@ test('boats: the harbour is the harbour it was, in one draw, within its budget',
   // The same boats in the same places: their number by kind, and the sums of where and how they lie.
   const count: Record<string, number> = {}
   for (const b of boats) count[b.kind] = (count[b.kind] ?? 0) + 1
-  assert.deepEqual(count, { sloop: 70, racer: 33, tender: 4, cruiser: 14, runabout: 79, skiff: 16, kayak: 9, catamaran: 6, dinghy: 27 })
+  assert.deepEqual(count, { sloop: 45, racer: 48, tender: 4, cruiser: 16, runabout: 86, skiff: 16, kayak: 9, dinghy: 6 })
   const sum = (pick: (b: (typeof boats)[number]) => number) => boats.reduce((n, b) => n + pick(b), 0)
-  for (const [got, was] of [[sum((b) => b.x), 130143.433], [sum((b) => b.z), 229887.376], [sum((b) => b.length), 1875.837], [sum((b) => b.tone), 121.3876], [sum((b) => b.turn), 244.3048]])
+  for (const [got, was] of [[sum((b) => b.x), 101655.7502], [sum((b) => b.z), 151913.1889], [sum((b) => b.length), 1808.3274], [sum((b) => b.tone), 108.5311], [sum((b) => b.turn), 94.2886]])
     assert.ok(Math.abs(got - was) < 1e-3, `${got} was ${was}`)
   // The boats at moorings are the ones with a buoy, and none of them is ashore or in a slip.
   const moored = boats.filter((b) => b.moored)
@@ -241,6 +241,58 @@ test('boats: the harbour is the harbour it was, in one draw, within its budget',
   assert.equal(fleet.material, (docks.group.getObjectByName('decks') as T.Mesh).material)
   docks.dispose()
 })
+
+test('the City’s docks at Marjorie Park: each float, way down and boat where the aerial and the lidar have it', () => {
+  const plan = marina(atlas, shore).plan
+  const land = atlas.land.map((ring) => ring.map((p) => local(p) as [number, number]))
+  const within = (x: number, z: number, ring: [number, number][]) => ring.reduce((hit, [ax, az], i) => {
+    const [bx, bz] = ring[(i + 1) % ring.length]
+    return az > z !== bz > z && x < ax + ((z - az) / (bz - az)) * (bx - ax) ? !hit : hit
+  }, false)
+  const floats = plan.decks.filter((d) => d.of === 'concrete' && d.top < 0)
+  assert.equal(floats.length, cityDocks.runs.length + cityDocks.rests.length + cityDocks.fingers.length)
+  // Both of the map's lines are drawn as floats, and no pier of planks is left beside them.
+  for (const id of [281708591, 281708601]) assert.deepEqual(plan.decks.filter((d) => d.mapped === id).map((d) => d.of), ['concrete'])
+  // Every finger grows out of a long float, and nothing that floats lies on the land.
+  const on = (x: number, z: number) => floats.some((d) => within(x, z, d.ring))
+  for (const { root, tip } of cityDocks.fingers) {
+    const along = (k: number): [number, number] => [root[0] + (tip[0] - root[0]) * k, root[1] + (tip[1] - root[1]) * k]
+    assert.ok(floats.filter((d) => within(...along(0.06), d.ring) || within(...along(-0.02), d.ring)).length >= 2, `the finger at ${root} touches no float`)
+  }
+  for (const d of floats) for (const [x, z] of d.ring) assert.ok(!land.some((ring) => within(x, z, ring)), `a float ashore at ${x}, ${z}`)
+  // The two docks of the east side, which the map lacks, are there: 74 m and 48 m of them.
+  for (const [x, z] of [[436, -1009], [460, -943], [457, -981.5]]) assert.ok(on(x, z), `no dock at ${x}, ${z}`)
+  // Each way down starts at the seawall or on a landing over a float, and ends on a float.
+  assert.equal(gangways.length, 6)
+  for (const { head, foot, from, to } of gangways) {
+    assert.ok(shore.toLand(...head) <= 3 || on(...head), `the way down at ${head} starts over water`)
+    assert.ok(on(...foot), `the way down to ${foot} ends in the water`)
+    assert.ok(from >= to - 1e-9 || Math.abs(from - to) < 0.1)
+  }
+  // The piles are of concrete, stand in the water and at the floats, and the pumps stand on the long dock.
+  const posts = plan.piles.filter((p) => p.of === 'concrete')
+  assert.equal(posts.length, cityDocks.piles.length + cityDocks.fingers.length)
+  for (const p of posts) assert.ok(on(p.x, p.z) || floats.some((d) => d.ring.some((_, i) => i > 0 && toLine([p.x, p.z], d.ring[i - 1], d.ring[i]) < 1.3)), `a pile adrift at ${p.x}, ${p.z}`)
+  for (const g of plan.gear.filter((g) => g.kind !== 'hoist')) assert.ok(on(g.x, g.z), `a ${g.kind} in the water`)
+  // Every boat lies beside a float, with its middle over open water, and no two hulls cross.
+  const hulls = cityBoats.map(([kind, x, z, turn, length]) => ({ kind, x, z, length, ux: Math.cos(turn), uz: -Math.sin(turn), wide: (craft[kind].beam * length) / craft[kind].long }))
+  for (const b of hulls) {
+    assert.ok(plan.boats.some((o) => o.kind === b.kind && o.x === b.x && o.z === b.z && o.length === b.length))
+    assert.ok(!on(b.x, b.z), `a ${b.kind} on a dock at ${b.x}, ${b.z}`)
+    assert.ok(floats.some((d) => d.ring.some((_, i) => i > 0 && toLine([b.x, b.z], d.ring[i - 1], d.ring[i]) < 5)), `a ${b.kind} adrift at ${b.x}, ${b.z}`)
+    for (const o of hulls)
+      if (o !== b)
+        for (const k of [-0.45, -0.2, 0, 0.2, 0.4]) {
+          const [px, pz] = [b.x + b.ux * b.length * k - o.x, b.z + b.uz * b.length * k - o.z]
+          assert.ok(Math.abs(px * o.ux + pz * o.uz) > o.length * 0.47 || Math.abs(px * o.uz - pz * o.ux) > o.wide / 2, `the ${b.kind} at ${b.x}, ${b.z} lies over the ${o.kind} at ${o.x}, ${o.z}`)
+        }
+  }
+})
+const toLine = (p: [number, number], a: [number, number], b: [number, number]) => {
+  const [u, v] = [b[0] - a[0], b[1] - a[1]]
+  const k = Math.min(1, Math.max(0, ((p[0] - a[0]) * u + (p[1] - a[1]) * v) / (u * u + v * v || 1)))
+  return Math.hypot(p[0] - a[0] - u * k, p[1] - a[1] - v * k)
+}
 
 /** How many triangles of a mesh have any area. */
 const drawn = (position: T.BufferAttribute | T.InterleavedBufferAttribute) => {

@@ -54,6 +54,10 @@ export type Part = {
    * it. Scene dressing for a building whose windows are not modelled. The exchange ignores it.
    */
   bays?: { floor: number }
+  /** A shop of today: its windows are lit first, and after closing three times the share of the others stays lit. */
+  shop?: true
+  /** Nobody is in yet: its windows stay dark at night. */
+  vacant?: true
   /**
    * Which way some of the faces look, in the scene's axes, for runs of them in their order: `from` the first of a run
    * and `to` the one after its last. Corners are kept in whole centimetres, and a long sliver of a roof laid
