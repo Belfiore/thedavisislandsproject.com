@@ -167,6 +167,22 @@ test('wear is thin, darkens, warms or pales by no more than two fifths, and fade
   for (let i = 0; i < p.count; i++) assert.ok(Math.abs(p.getY(i) - 0.55) < 1e-6 && p.getX(i) > -0.5 && p.getX(i) < 10.5)
 })
 
+test('dust thins out evenly and lies no thicker anywhere than shell itself, and nothing else on the ground is taken for it', () => {
+  // The film's shader knows dust by how pale it is, and gives it a fifth of the grain that litter and tar have.
+  const [, plain, dusty, from] = readFileSync('src/atlas/wear.ts', 'utf8').match(/patches \* mix\(([\d.]+), ([\d.]+), step\(([\d.]+), vTone\.b\)\)/)!.map(Number)
+  assert.ok(dusty * 4 < plain)
+  for (const [name, mark] of Object.entries(marks)) assert.equal(mark[2] / 2 > from, name === 'dust', name)
+  // Bands of it laid over one another made a white crust.
+  const far = ([x, z]: number[], [ax, az]: number[], [bx, bz]: number[]) => {
+    const t = Math.max(0, Math.min(1, ((x - ax) * (bx - ax) + (z - az) * (bz - az)) / ((bx - ax) ** 2 + (bz - az) ** 2 || 1)))
+    return Math.hypot(x - ax - (bx - ax) * t, z - az - (bz - az) * t)
+  }
+  const dust = (grounds.tracks ?? []).filter((t) => t.m === 'dust').map((t) => ({ ...t, line: Array.from({ length: t.p.length / 2 }, (_, i) => [t.p[i * 2] / 10, t.p[i * 2 + 1] / 10]) }))
+  assert.ok(dust.length)
+  const at = (p: number[]) => dust.reduce((sum, { line, w, s }) => sum + s * Math.max(0, 1 - Math.min(...line.slice(1).map((b, i) => far(p, line[i], b))) / (w / 200)), 0)
+  for (const { line } of dust) for (const p of line) assert.ok(at(p) <= 0.6, `${p}: ${at(p)}`)
+})
+
 test('a lawn stops at a lot line only where a household mows up to it', () => {
   // The strip along the boulevard by the airfield belongs to no house, and its grass runs on into the field.
   assert.ok(grounds.lots!.length > 1000 && grounds.lots!.length < 1250)

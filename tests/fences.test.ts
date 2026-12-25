@@ -9,7 +9,7 @@ import { grounds } from '../src/content/grounds'
 import { local, type AtlasData } from '../src/atlas/geo'
 import { cage, doorOf, hull, roofAt } from '../src/atlas/cages'
 import { berths, dock, docks, lift, lifts } from '../src/atlas/docks'
-import { fence, lawn, Panels, parted, pergola, piers, posts, type Kit, type Make } from '../src/atlas/fences'
+import { fence, lawn, meeting, Panels, parted, pergola, piers, posts, type Kit, type Make } from '../src/atlas/fences'
 import { berthed, marina } from '../src/atlas/marina'
 import { area, Sheet, type XY } from '../src/atlas/sheet'
 import { shoreField, waterLevel } from '../src/atlas/water'
@@ -107,6 +107,13 @@ const near = <V,>(all: V[], ringOf: (v: V) => XY[]) => {
   return ([x, z]: XY) => grid.get(`${Math.floor(x / 20)},${Math.floor(z / 20)}`) ?? []
 }
 
+/** The few walls that were seen to stand in the water of a basin: where each begins. */
+const steeped = ['last-yards', 'left-yards']
+  .flatMap((name) => (JSON.parse(readFileSync(`data/scene/places/${name}.json`, 'utf8')).grounds.barriers ?? []) as { id: string; stands?: string; line: [number, number][] }[])
+  .filter((row) => row.stands)
+  .map(({ id, line: [[lon, lat]] }) => ({ id, x: (lon + 82.458) * 98432.57, z: (27.922 - lat) * 110818.18 }))
+const begins = (b: { p: number[] }, { x, z }: { x: number; z: number }) => Math.hypot(b.p[0] / 10 - x, b.p[1] / 10 - z) < 0.3
+
 test('fences: none of the island runs through a house, a pool or a street', () => {
   const [house, pool, road] = [near(houses, (r) => r), near(grounds.pools, (p) => pairs(p.r)), near(grounds.roads, (r) => pairs(r.r))]
   const inside = { house: [] as string[], pool: [] as string[], road: [] as string[] }
@@ -115,7 +122,7 @@ test('fences: none of the island runs through a house, a pool or a street', () =
       const at = `${b.m} at ${p.map(Math.round)}`
       // The outline of a house is that of its roof: a fence may run on under the eave as far as the wall.
       if (house(p).some((r) => holds(r, p) && toEdge(p, r) > 0.95)) inside.house.push(at)
-      if (pool(p).some((r) => holds(r, p) && toEdge(p, r) > 0.3)) inside.pool.push(at)
+      if (!steeped.some((at) => begins(b, at)) && pool(p).some((r) => holds(r, p) && toEdge(p, r) > 0.3)) inside.pool.push(at)
       if (b.k !== 'gate' && road(p).some((r) => holds(r, p) && toEdge(p, r) > 0.6)) inside.road.push(at)
     }
   for (const [what, list] of Object.entries(inside)) assert.equal(list.length, 0, `${list.length} places of a fence lie in a ${what}: ${[...new Set(list)].slice(0, 12).join('; ')}`)
@@ -323,4 +330,20 @@ test('a wall in a curve has no pier at every bend, and a straight one or one wit
   assert.ok(curve[0] && curve[12] && curve.filter(Boolean).length <= 5, `${curve.filter(Boolean).length} piers in a curve`)
   assert.deepEqual(of([[0, 0], [3, 0], [6, 0], [9, 0]]), [true, true, true, true])
   assert.deepEqual(of([[0, 0], [1, 0], [1, 1], [0, 1]]), [true, true, true, true])
+})
+
+test('a round wall of short stretches is round, and a square corner of a thick wall is closed', () => {
+  const ring = Array.from({ length: 25 }, (_, i): [number, number] => [Math.cos((i * Math.PI) / 12) * 2, Math.sin((i * Math.PI) / 12) * 2])
+  // On a ring of 24 stretches each runs on by the tangent of half the bend and no more, at its seam too.
+  for (const i of [0, 1, 7, 24]) assert.ok(Math.abs(meeting(ring, i) - Math.tan(Math.PI / 24)) < 1e-9, `${i}: ${meeting(ring, i)}`)
+  // At a square corner it is the half of its thickness it always was, and at the end of a wall as well.
+  const bent: [number, number][] = [[0, 0], [4, 0], [4, 4]]
+  for (const i of [0, 1, 2]) assert.ok(Math.abs(meeting(bent, i) - 1) < 1e-9)
+  assert.equal(meeting([[0, 0], [2, 0], [4, 0]], 1), 0)
+})
+
+test('a wall seen to stand in the water of a basin is there, and no other is let into a pool', () => {
+  assert.ok(steeped.length >= 3 && steeped.length < 10)
+  for (const at of steeped) assert.ok(grounds.barriers.some((b) => begins(b, at)), `${at.id} was cut away`)
+  assert.ok(!grounds.barriers.some((b) => 'wet' in b))
 })

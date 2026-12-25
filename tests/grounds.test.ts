@@ -626,6 +626,19 @@ test('a terrace that stands over the lawn is raised with every pool and basin th
     }
 })
 
+test('a floor that rises and falls is one smooth wave from end to end', () => {
+  const waves = grounds.paving.filter((p) => p.wave)
+  assert.ok(waves.length)
+  for (const { r, up, wave } of waves) {
+    assert.equal(r.length, 8, 'a wave runs along the first of four sides')
+    const steps = Array.from({ length: wave!.p.length / 3 }, (_, i) => wave!.p.slice(i * 3, i * 3 + 3))
+    // It begins and ends with the slab, is as high as its row says, and has no step that a foot would catch on but at its two rims.
+    assert.ok(steps[0][0] === 0 && Math.abs(steps[steps.length - 1][0] - Math.hypot(r[2] - r[0], r[3] - r[1]) * 10) < 25, `${steps[steps.length - 1][0]}`)
+    assert.equal(Math.max(...steps.map((s) => s[1])), up)
+    for (let i = 1; i < steps.length; i++) assert.ok(steps[i][0] > steps[i - 1][0] && (Math.abs(steps[i][1] - steps[i - 1][1]) < (steps[i][0] - steps[i - 1][0]) * 0.55 || i >= steps.length - 2), `step ${i}`)
+  }
+})
+
 test('an arrow on a lane is one whole shape the size of a real one, and lies on the street', () => {
   const arrows = grounds.arrows ?? []
   const drawn = file('streets').arrows.rows.filter((row: { ring: [number, number][] }) => !across(...middleOf(flat(row.ring)))).length

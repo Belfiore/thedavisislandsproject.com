@@ -324,7 +324,7 @@ void main() {
   // Ripples at four scales, each drifting its own way. Sheltered water lies calmer.
   float calm = mix(today > 0.5 ? 0.22 : 0.42, 1.0, smoothstep(0.02, today > 0.5 ? 0.55 : 0.45, offshore));
   vec3 a, b, c, d;
-  float speck = 1.0;
+  float speck = 1.0, span = 0.1;
   // Where the bottom shows, where the water is dark and where it is olive: a cell of the bed, when it is known.
   vec3 bottom = vec3(0.0);
   if (today > 0.5) {
@@ -338,6 +338,7 @@ void main() {
     a = mix(wave(mat2(0.921, 0.39, -0.39, 0.921) * q, 23.0, vec2(0.048, 0.026)), none, smoothstep(0.1, 0.42, pixel));
     b = mix(wave(mat2(0.454, -0.891, 0.891, 0.454) * q, 67.0, vec2(-0.02, 0.032)), none, smoothstep(0.35, 1.3, pixel));
     speck = 1.0 - smoothstep(0.08, 0.3, pixel);
+    span = pixel;
     vec2 at = (p + (q - p) * 0.35 - bedFrame.xy) * bedFrame.zw;
     // The photographs end somewhere: the last tenth of the way the bay goes over into plain open water.
     vec2 edge = smoothstep(vec2(0.0), vec2(0.07), at) * smoothstep(vec2(0.0), vec2(0.07), 1.0 - at);
@@ -399,12 +400,27 @@ void main() {
     float turned = log2(max(dot(fine, halfway), 0.0001));
     // The faces that throw the sun back run on for meters over the ripples of the sheet, and drawn whole they lay on a canal like
     // straw. A chop of half a meter breaks them into points, on the crests alone, and the wind lets them go little by little.
-    float chop = sin(p.x * 6.1 + p.y * 3.7 + a.x * 57.0 + b.y * 90.0 + time * 1.3) * sin(p.y * 7.9 - p.x * 4.3 + a.y * 49.0 - b.x * 80.0 - time * 1.1);
-    float points = smoothstep(0.2, 1.0, chop) * smoothstep(0.3, 0.6, a.z);
-    float shine = 0.035 * pow(facing, 30.0) + speck * up * up * up * up * up * smoothstep(0.3, 0.9, breeze) * (0.75 * points * exp2(420.0 * turned) + 0.05 * exp2(60.0 * turned));
+    float sparkle = 0.0;
+    float distant = smoothstep(0.075, 0.125, span);
+    if (distant > 0.0) {
+      float chop = sin(p.x * 6.1 + p.y * 3.7 + a.x * 57.0 + b.y * 90.0 + time * 1.3) * sin(p.y * 7.9 - p.x * 4.3 + a.y * 49.0 - b.x * 80.0 - time * 1.1);
+      sparkle = 0.75 * distant * smoothstep(0.2, 1.0, chop) * smoothstep(0.3, 0.6, a.z) * exp2(420.0 * turned);
+    }
+    // From close by even those are strokes many pixels long, and looked like scratches. There every hand of water has one wavelet of
+    // its own that flashes as the sheet moves under it: a pale point that is a pixel or two across however near the map comes.
+    if (distant < 1.0) {
+      vec2 at = mat2(4.61, 2.41, -2.41, 4.61) * p, own = floor(at);
+      vec3 luck = fract(own.xyx * vec3(0.1031, 0.103, 0.0973));
+      luck += dot(luck, luck.yxz + 33.33);
+      luck = fract((luck.xxy + luck.yzz) * luck.zyx);
+      float off = length(at - own - 0.12 - 0.76 * luck.xy) / (5.2 * span);
+      float flash = smoothstep(0.35, 1.0, sin(luck.z * 6.2832 + time * (0.7 + luck.x) + a.x * 9.0)) * (0.35 + luck.y * luck.y);
+      sparkle += 1.5 * (1.0 - distant) * (1.0 - smoothstep(0.35, 0.95, off)) * flash * smoothstep(0.32, 0.62, a.z * 0.5 + b.z * 0.5) * exp2(190.0 * turned);
+    }
+    float shine = 0.035 * pow(facing, 30.0) + speck * up * up * up * up * up * smoothstep(0.3, 0.9, breeze) * (sparkle + 0.05 * exp2(60.0 * turned));
     // Straight down one looks into the water and not along it: the photographs from the air have no sparkle there. And the light
-    // is paler than on a wall, for the sky is in it.
-    colour += glint * vec3(0.88, 0.97, 1.16) * shine * (1.0 - 0.88 * smoothstep(0.9, 0.985, eye.y));
+    // is paler than on a wall, for the sky is in it, and a single speck from close by is the sun itself, and white.
+    colour += glint * mix(vec3(0.98, 1.08, 1.42), vec3(0.88, 0.97, 1.16), distant) * shine * (1.0 - 0.88 * smoothstep(0.9, 0.985, eye.y));
   } else {
     colour += glint * (1.5 * pow(facing, 420.0) + 0.24 * pow(facing, 36.0));
     // Flecks of light on the finest ripples, wherever the camera stands: in drifts, as a breeze leaves them.

@@ -4,7 +4,7 @@
 // the lidar (data/scene/grounds-2026.json, barriers-2026.json). What is drawn on it here, a
 // pool's coping, the posts of a fence, the frame of a cage, is the ordinary make of such a thing.
 import * as T from 'three'
-import type { Barrier, Bed, Flat, Grounds, GroundTile, Paved, Pool, Use } from '../content/grounds'
+import type { Barrier, Bed, Flat, Grounds, GroundTile, Paved, Pool, Use, Wave } from '../content/grounds'
 import type { Grove } from '../content/scene'
 import { chance, framed, type Frame, type Plant } from './flora'
 import { baysIn, furnish } from './bays'
@@ -165,6 +165,31 @@ function terrace({ frame }: Kit, ring: XY[], high: number, tone: string) {
     frame.quad([a[0], foot, a[1]], [b[0], foot, b[1]], [b[0], top, b[1]], [a[0], top, a[1]], face)
     frame.quad([a[0], top + 0.005, a[1]], [b[0], top + 0.005, b[1]], [c[0], top + 0.005, c[1]], [d[0], top + 0.005, d[1]], lighter(face, 0.2))
   })
+}
+/** A basin whose floor rises and falls along it as one smooth wave, between two padded sides that lean in over it. */
+function wavy({ frame }: Kit, [a, b, c, d]: XY[], { p, b: broad, c: pad }: Wave, tone: string) {
+  const long = Math.hypot(b[0] - a[0], b[1] - a[1]), wide = Math.hypot(d[0] - a[0], d[1] - a[1])
+  /** A place so far along and across it, so high over the lawn. */
+  const at = (s: number, t: number, high: number): P => [0, 1].map((k) => a[k] + ((b[k] - a[k]) * s) / long + ((d[k] - a[k]) * t) / wide).toSpliced(1, 0, lawn + high) as P
+  const steps = Array.from({ length: p.length / 3 }, (_, i) => p.slice(i * 3, i * 3 + 3).map((v) => v / 100))
+  const inner = broad / 100, outer = darker(pad, 0.12)
+  for (const [i, [s, h, over]] of steps.entries()) {
+    if (i) {
+      const [r, g, under] = steps[i - 1]
+      frame.quad(at(r, inner, g), at(r, wide - inner, g), at(s, wide - inner, h), at(s, inner, h), tone)
+      for (const [edge, foot] of [[0, inner], [wide, wide - inner]]) {
+        const [low, top] = [[at(r, edge, -0.05), at(s, edge, -0.05)], [at(r, edge, g + under), at(s, edge, h + over)]]
+        const [e, f] = [at(r, foot, g), at(s, foot, h)]
+        if (edge) frame.quad(low[1], low[0], top[0], top[1], outer), frame.quad(f, e, top[0], top[1], pad), frame.quad(top[1], top[0], e, f, pad)
+        else frame.quad(low[0], low[1], top[1], top[0], outer), frame.quad(e, f, top[1], top[0], pad), frame.quad(top[0], top[1], f, e, pad)
+      }
+    }
+  }
+  for (const [s, h] of [steps[0], steps[steps.length - 1]]) {
+    const face = [at(s, 0, -0.05), at(s, wide, -0.05), at(s, wide, h), at(s, 0, h)] as const
+    if (s) frame.quad(face[1], face[0], face[3], face[2], outer)
+    else frame.quad(...face, outer)
+  }
 }
 const part = (h: string, i: number) => parseInt(h.slice(1 + i * 2, 3 + i * 2), 16)
 const lighter = (hex: string, k: number) => '#' + [0, 1, 2].map((i) => Math.round(part(hex, i) * (1 - k) + 255 * k).toString(16).padStart(2, '0')).join('')
@@ -515,8 +540,12 @@ export function yards(data: Grounds, grown?: Grove, tiles?: GroundTiles) {
         lie([x * 10, z * 10, (x + dx) * 10, (z + dz) * 10], (flat) => flat.ribbon([[x, z], [x + dx, z + dz]], w, y, c))
       }
     for (const { c, r } of from.arrows ?? []) lie(r, (flat) => flat.flat(open(r), [], levels.road + 0.016, c))
-    for (const { u, s, c, r, h, j, x, o, y, up: high = 0 } of from.paving) {
+    for (const { u, s, c, r, h, j, x, o, y, up: high = 0, wave } of from.paving) {
       if (y !== undefined) continue
+      if (wave) {
+        up(r, (kit) => wavy(kit, open(r), wave, laid(s, c)))
+        continue
+      }
       if (high) up(r, (kit) => terrace(kit, open(r), high / 100, laid(s, c)))
       lie(r, (flat, _, film) => {
         const ring = open(r),
@@ -524,8 +553,10 @@ export function yards(data: Grounds, grown?: Grove, tiles?: GroundTiles) {
         if (s === 'concrete' && !j && !o) flat.slabs = slabsOf(u, ring)
         // Shell and gravel have no edge: they are trodden and washed out over the grass beside them.
         const loose = s === 'shell' || s === 'gravel'
-        flat.flat(loose ? ragged(ring) : ring, (h ?? []).map((one) => (loose ? ragged(open(one)) : open(one))), level, laid(s, c), number(made[s] ?? 'concrete'))
-        if (loose) for (const one of [ring, ...(h ?? []).map(open)]) film.verge(one, (area(one) > 0 ? -1 : 1) * (one === ring ? 1 : -1) * 1.1, levels.over + 0.012, marks.dust, 0.85, true)
+        const [edge, ...gaps] = [ring, ...(h ?? []).map(open)].map((one) => (loose ? ragged(one) : one))
+        flat.flat(edge, gaps, level, laid(s, c), number(made[s] ?? 'concrete'))
+        // The dust begins where the shell ends: from the line it was traced by, a bare strip showed between them.
+        if (loose) for (const one of [edge, ...gaps]) film.verge(one, (area(one) > 0 ? -1 : 1) * (one === edge ? 1 : -1) * 1.1, levels.over + 0.012, marks.dust, 0.55, true)
         flat.slabs = undefined
         // Where a sidewalk runs on over a drive of concrete, only a joint on either side of it shows.
         for (const line of x ?? []) flat.ribbon(open(line), 0.05, level + 0.002, darker(laid(s, c), 0.24), number('concrete'))
@@ -629,7 +660,7 @@ export function yards(data: Grounds, grown?: Grove, tiles?: GroundTiles) {
     // The grass wears thin behind a curb, where sand and leaves off the street gather and nobody mows close. The street lies on its right.
     from.kerbs.forEach((line) => lie(line, (_, __, film) => film.verge(open(line), -(0.45 + 0.5 * chance(line[0], line[1], 71)), low, marks.sand, 0.12 + 0.5 * chance(line[0], line[1], 77) ** 2)))
     // The paths that wheels keep to over bare ground.
-    for (const { m, w, s, p } of from.tracks ?? []) lie(p, (_, __, film) => film.band(open(p), w / 100, levels.over + 0.012, marks[m], s, 1))
+    for (const { m, w, s, p } of from.tracks ?? []) lie(p, (_, __, film) => film.band(open(p), w / 100, levels.over + 0.012, marks[m], s, m === 'dust' ? Math.min(9, w / 40) : 1))
     for (const { w, p } of from.walks ?? [])
       lie(p, (_, __, film) => {
         const line = distinct(open(p))

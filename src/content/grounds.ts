@@ -7,7 +7,9 @@ export type Paved = 'concrete' | 'paver' | 'asphalt' | 'gravel' | 'shell' | 'bri
 export type Flat = number[]
 /** The strips that part the slabs of a piece of paving, or the bands laid across it: a colour, a width in centimetres, and the lines. */
 export type Joints = { c: string; w: number; l: Flat[] }
-export type Paving = { u: Use; s: Paved; c: string; r: Flat; h?: Flat[]; j?: Joints[]; /** Where the two edges of a sidewalk that runs on over it cross it. Dressing. */ x?: Flat[]; /** 1 where it lies on a carriageway: a refuge, the tip of an island. */ o?: 1; /** The height it lies at in meters, on the airfield, over the strips the map has of the taxiways and the runways. */ y?: number; /** How far a terrace stands over the lawn on walls of its own, in centimeters. */ up?: number }
+/** A floor that rises and falls along the first of its four sides: three figures at a time, how far along, how high over the lawn and how much higher its long sides stand there, and how broad (`b`) and of what color those are. Centimeters. */
+export type Wave = { p: number[]; b: number; c: string }
+export type Paving = { u: Use; s: Paved; c: string; r: Flat; h?: Flat[]; wave?: Wave; j?: Joints[]; /** Where the two edges of a sidewalk that runs on over it cross it. Dressing. */ x?: Flat[]; /** 1 where it lies on a carriageway: a refuge, the tip of an island. */ o?: 1; /** The height it lies at in meters, on the airfield, over the strips the map has of the taxiways and the runways. */ y?: number; /** How far a terrace stands over the lawn on walls of its own, in centimeters. */ up?: number }
 /** A planted or mulched place beside a house, and what covers the ground in it. */
 export type Bed = { k: 'mulch' | 'groundcover' | 'rock' | 'sand'; c: string; r: Flat; h?: Flat[]; /** 1 where it is planted with shrubs that touch. */ p?: 1; /** How many earlier beds it lies on, a worn patch in a rough field, and what the last of those is: the one shades over into the other. */ n?: number; o?: { k: Bed['k']; c: string } }
 export type Pool = {
@@ -52,7 +54,7 @@ export type Grounds = {
   beds?: Bed[]
   /** Ground worn bare, sand or shell, that the grass thins out into, and the paths of wheels over it: what they leave (wear.ts), how wide in centimeters, how strong. */
   worn?: { c: string; r: Flat; /** How much of its middle is bare, in hundredths, where that is not all of it. */ b?: number }[]
-  tracks?: { m: 'tire' | 'polish' | 'sand' | 'litter' | 'oil' | 'edge' | 'leaves'; w: number; s: number; p: Flat }[]
+  tracks?: { m: 'tire' | 'polish' | 'sand' | 'dust' | 'litter' | 'oil' | 'edge' | 'leaves'; w: number; s: number; p: Flat }[]
   /** The outlines of those places. */
   traced?: Flat[]
   /** Painted lines: [east, south, east, south] in decimetres, by colour. */

@@ -145,6 +145,8 @@ const replaced = new Map(own('paving').flatMap((row) => (row.instead ?? []).map(
 for (const [name, by] of replaced) assert.ok(ground.paving.some((row) => row.id === name), `${by} stands instead of ${name}, which is in no file`)
 // A terrace that stands over the lawn on walls of its own, with the pool in it: how high, by the lidar on it and beside it.
 const raised = new Map(own('raised').flatMap((row) => (assert.ok(row.why && row.of?.length && row.up >= 0.4 && row.up < 2.5, `${row.id} says what stands how high, and why`), row.of.map((name) => [name, Math.round(row.up * 100)]))))
+// One of them has a floor that rises and falls along its first side: meters along it, how high, and how much higher its long sides stand.
+const waves = new Map(own('raised').filter((row) => row.wave).map((row) => [row.of[0], { b: Math.round(row.bank * 100), c: hex(row.sides, row.id), p: row.wave.flatMap((at) => (assert.equal(at.length, 3, `${row.id} gives each step whole`), at.map((v) => Math.round(v * 100)))) }]))
 for (const name of raised.keys()) assert.ok([...ground.paving, ...own('paving'), ...ground.pools, ...own('pools')].some((row) => row.id === name), `${name}, which is raised, is in no file`)
 // The airfield, read by itself (scripts/scene/airfield.py): no other row of the script's is kept there.
 const airfield = read('airfield-2026.json')
@@ -169,7 +171,7 @@ const paving = both('paving').flatMap(([row, fine]) => {
   // The strips between its slabs, and the bands laid across it: the width in whole centimetres.
   const joints = [row.joints ?? []].flat().map((j) => ({ c: hex(j.color, row.id), w: Math.round(j.width * 100), l: j.lines.map((l) => flat(l, 10)).filter((l) => l.length >= 4) })).filter(({ w, l }) => w > 0 && l.length)
   const again = relaid.get(row.id)
-  const piece = { u: row.use, s: again?.surface ?? row.surface, c: hex(again?.color ?? row.color, row.id), r: shape, ...(row.over ? { o: 1 } : {}), ...(raised.has(row.id) ? { up: raised.get(row.id) } : {}), ...(holes.length ? { h: holes } : {}), ...(joints.length ? { j: joints } : {}) }
+  const piece = { u: row.use, s: again?.surface ?? row.surface, c: hex(again?.color ?? row.color, row.id), r: shape, ...(row.over ? { o: 1 } : {}), ...(raised.has(row.id) ? { up: raised.get(row.id) } : {}), ...(waves.has(row.id) ? { wave: waves.get(row.id) } : {}), ...(holes.length ? { h: holes } : {}), ...(joints.length ? { j: joints } : {}) }
   if (fine === 1) named.set(piece, row.id)
   return [piece]
 })
@@ -273,7 +275,7 @@ const barriers = [...(fences?.barriers ?? []).map((row) => [row, 1]), ...own('ba
   vouched(row, 'barrier')
   const p = flat(row.line, fine)
   if (p.length < 4 || (fine === 1 && eave(row))) return []
-  return [{ k: row.kind, m: row.material, ...(row.kind === 'gate' ? { gate: { opens: row.opens, tall: row.leaf, ajar: row.open } } : {}), ...(fine === 1 && !row.note ? { read: row.colorFrom !== 'default' } : {}), t: Math.max(3, Math.round(row.height * 10)), ...(row.width >= 0.12 ? { w: Math.round(row.width * 10) } : {}), ...(row.color ? { c: hex(row.color, row.id) } : {}), ...(row.kind === 'hedge' && row.leaves ? { g: hex(row.leaves, row.id) } : {}), ...(row.cap ? { e: hex(row.cap, row.id) } : {}), ...(row.screen ? { s: row.screen.map((v) => Math.round(v * 10)) } : {}), ...(row.middle ? { y: Math.round((row.height - row.middle) * 100) } : {}), p }]
+  return [{ k: row.kind, m: row.material, ...(row.kind === 'gate' ? { gate: { opens: row.opens, tall: row.leaf, ajar: row.open } } : {}), ...(fine === 1 && !row.note ? { read: row.colorFrom !== 'default' } : {}), t: Math.max(row.stands ? 2 : 3, Math.round(row.height * 10)), ...(row.stands ? { wet: true } : {}), ...(row.width >= 0.12 ? { w: Math.round(row.width * 10) } : {}), ...(row.color ? { c: hex(row.color, row.id) } : {}), ...(row.kind === 'hedge' && row.leaves ? { g: hex(row.leaves, row.id) } : {}), ...(row.cap ? { e: hex(row.cap, row.id) } : {}), ...(row.screen ? { s: row.screen.map((v) => Math.round(v * 10)) } : {}), ...(row.middle ? { y: Math.round((row.height - row.middle) * 100) } : {}), p }]
 })
 /** The single white posts of a gateway, five figures each: east and south, height and width in decimetres, and the bearing of a side. The tones stand apart. */
 const pillars = Object.entries(Object.groupBy(own('pillars'), (row) => hex(row.color, row.id))).map(([c, list]) => ({ c, p: list.flatMap((row) => [...flat([row.at], 10), Math.round(row.height * 10), Math.round(row.width * 10), Math.round(row.turn ?? 0)]) }))
