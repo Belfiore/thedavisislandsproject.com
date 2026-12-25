@@ -688,8 +688,8 @@ export default function Atlas({ memories }: { memories?: AtlasMemories }) {
       fetch(file)
         .then((r) => (r.ok ? r.json() : undefined))
         .catch(() => undefined)
-    Promise.all([had('/port.json'), had('/bridges.json')]).then(([port, bridges]) => {
-      if (live) engine.current?.port(port, bridges)
+    Promise.all([had('/port.json'), had('/bridges.json'), had('/far.json')]).then(([port, bridges, far]) => {
+      if (live) engine.current?.port(port, bridges, far)
     })
     return () => {
       live = false

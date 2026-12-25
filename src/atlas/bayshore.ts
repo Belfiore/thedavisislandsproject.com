@@ -761,13 +761,13 @@ function* lay(ground: Ground, cell: number, lawn: Lawn, holes: XY[][], round: bo
 /** The road where it runs on past its last station. */
 const endTone = [0, 1, 2].map((c) => part(laidAs('concrete', '#d9cfbe'), c))
 /**
- * A street or a yard on the ground, which goes over into the color of the far land where the ground does: the streets
- * run on beyond it, and are not drawn there.
+ * A street or a yard on the ground. Where the ground goes over into the color of the far land a yard does too, and what is as large as
+ * a street into that of the far streets, which run on from it (far-city.ts).
  */
 function lies(on: Lawn, relief: Relief, ground: Ground, p: Landing['paved'][number], over: number) {
   const hex = laidAs(p.surface, p.color)
   const made = number(p.surface === 'brick' ? 'paver' : p.surface)
-  const [laid, beyond] = [hex, farTone.land].map((from) => [0, 1, 2].map((c) => part(from, c)))
+  const [laid, beyond] = [hex, Math.abs(area(plan(p.ring))) > 600 ? farTone.road : farTone.land].map((from) => [0, 1, 2].map((c) => part(from, c)))
   const up: P = [0, 1, 0]
   relief.drape(plan(p.ring), (p.holes ?? []).map(plan), over, (a, b, c) => {
     const turn = area([[a[0], a[2]], [b[0], b[2]], [c[0], c[2]]]) > 0

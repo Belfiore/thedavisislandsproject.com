@@ -1,25 +1,24 @@
-// The far shores: Harbour Island and the mainland and port shores the ship channel runs between,
-// as plain land with a wall at the water, and the cruise terminals as plain blocks.
+// The far shores: Harbour Island and the mainland and port shores the ship channel runs between, as land with a wall at the
+// water, and the cruise terminals as plain blocks.
 //
-// It is the setting of a model, not a survey: no street, tree or building of the far shore is
-// drawn but the terminals the ships lie at, and the land is a quieter tone than the island's so
-// that it is not taken for part of what the atlas records. It is today's shore and is shown for
-// today only: the scene adds it to the group that an earlier year hides (ADR-3202).
+// It is the setting of a model, not a survey, and quieter than the island so that it is not taken for part of what the atlas
+// records. What stands on it, and the tones of its ground, are far-city.ts's, once public/far.json has come: without that file
+// the land is one plain tone. It is today's shore and is shown for today only: the scene adds it to the group that an earlier
+// year hides (ADR-3202).
 //
 // Where the ground of Bayshore was measured (bayshore.ts draws it), the mainland comes with that cut out of it, and the
-// two share an edge: no wall is drawn along it, since no water is there.
-//
-// Two meshes, so two more draws: the land, and its walls and the terminals. The land's tone is uneven, as ground seen
-// from the air is, and that is all: a pattern of woods was tried and looked like camouflage, and most of that shore is port.
+// two share an edge: no wall is drawn along it, since no water is there. The chart the shores were read from ends in straight
+// lines, and there the land runs on, by the coastline of OpenStreetMap, to where the haze takes it.
 import * as T from 'three'
 import type { Landing } from '../content/bridges'
+import { farCity, plan, type FarData } from './far-city'
 import { Surface } from './geometry'
 import type { Port } from './port'
 import type { XZ } from './paths'
 import { waterLevel } from './water'
 
-/** The far land's tones: its ground, the wall at the water and its wet foot, and a terminal's walls and roof. */
-export const farTone = { land: '#a5ae90', wall: '#d6cfbd', wet: '#8f8a76', terminal: '#ece7da', roof: '#a9aeae' }
+/** The far land's tones: its ground (the mean of what the photographs show where it meets the landing, `plain` in data/scene/far-2026.json) and its streets there, the wall at the water and its wet foot, and a terminal's walls and roof. */
+export const farTone = { land: '#898b72', road: '#a8a499', wall: '#d6cfbd', wet: '#8f8a76', terminal: '#ece7da', roof: '#a9aeae' }
 /** How high the far land stands, a little under the island's own, and the top of its wall. */
 export const farTop = 0.44
 const top = farTop,
@@ -105,25 +104,47 @@ export function mottle() {
   return map
 }
 
-export function farShore(port: Port, landing?: Landing | null) {
+/** The window of the chart the port's shores were cut from, whose straight sides are no shore. */
+export function windowOf(port: Pick<Port, 'shores'>) {
+  const all = port.shores.flatMap((s) => s.rings.flat())
+  const [xs, zs] = [all.map((p) => p[0]), all.map((p) => p[1])]
+  const [least, most] = [(v: number[]) => v.reduce((a, b) => Math.min(a, b), Infinity), (v: number[]) => v.reduce((a, b) => Math.max(a, b), -Infinity)]
+  const sides = [least(xs), most(xs), least(zs), most(zs)]
+  return {
+    sides,
+    /** Whether a stretch of an outline is where the chart was cut. */
+    cut: (a: XZ, b: XZ) => sides.some((at, i) => Math.abs(a[i >> 1] - at) < 1 && Math.abs(b[i >> 1] - at) < 1),
+  }
+}
+
+/** The land, and with `data` the city on it, which is made a piece at a time (`prepare`). */
+export function farShore(port: Port, landing?: Landing | null, data?: FarData | null) {
   const land = new Surface(),
     sheet = new Surface()
   const ground = new T.Color(farTone.land),
     wall = new T.Color(farTone.wall),
     wet = new T.Color(farTone.wet)
   const stain = waterLevel + 0.38
-  for (const rings of farRings(port, landing)) {
+  const lay = (rings: XZ[][], y: number) => {
     const [outer, ...holes] = rings
     const flat = rings.flat()
     const contour = (ring: XZ[]) => ring.map(([x, z]) => new T.Vector2(x, -z))
-    for (const [i, j, k] of T.ShapeUtils.triangulateShape(contour(outer), holes.map(contour)))
-      sheet.tri([flat[i][0], top, flat[i][1]], [flat[j][0], top, flat[j][1]], [flat[k][0], top, flat[k][1]], ground)
+    for (const [i, j, k] of T.ShapeUtils.triangulateShape(contour(outer), holes.map(contour))) sheet.tri([flat[i][0], y, flat[i][1]], [flat[j][0], y, flat[j][1]], [flat[k][0], y, flat[k][1]], ground)
+  }
+  // The land past the chart's window laps a little under what lies in it.
+  for (const rings of data?.coast ?? []) lay(rings.map((ring) => plan(ring)), top - 0.04)
+  const chart = windowOf(port)
+  // Where the chart's line follows a deck and not the seawall, the land is as wide as it is (far.py, LEDGE).
+  const off = ([x, z]: XZ) => !!data?.ledge.some(([a, b]) => Math.hypot(a - x, b - z) < 2.5)
+  for (const rings of farRings(port, landing).map((all) => all.map((ring) => ring.filter((p) => !off(p))))) {
+    lay(rings, top)
     // The wall at the water, round the outside and round every water inside: concrete above, stained below.
     for (const ring of rings)
       for (let i = 0; i < ring.length; i++) {
         const a = ring[i],
           b = ring[(i + 1) % ring.length]
         if (landing && along(landing.region, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2)) continue
+        if (data && chart.cut(a, b)) continue
         land.tri([a[0], lip, a[1]], [a[0], stain, a[1]], [b[0], stain, b[1]], wall)
         land.tri([a[0], lip, a[1]], [b[0], stain, b[1]], [b[0], lip, b[1]], wall)
         land.tri([a[0], stain, a[1]], [a[0], -5, a[1]], [b[0], -5, b[1]], wet)
@@ -136,20 +157,29 @@ export function farShore(port: Port, landing?: Landing | null) {
   }
   const mesh = land.mesh()
   mesh.name = 'far shore'
-  const cover = mottle()
-  const ground_ = sheet.mesh({ map: cover, every: tile })
-  ground_.name = 'far land'
-  mesh.add(ground_)
-  mesh.matrixAutoUpdate = ground_.matrixAutoUpdate = false
+  const city = data ? farCity(data, top, sheet.positions) : undefined
+  const cover = city ? undefined : mottle()
+  if (cover) {
+    const plain = sheet.mesh({ map: cover, every: tile })
+    plain.name = 'far land'
+    plain.matrixAutoUpdate = false
+    mesh.add(plain)
+  }
+  if (city) mesh.add(city.group)
+  mesh.matrixAutoUpdate = false
   return {
     group: mesh,
-    triangles: (land.positions.length + sheet.positions.length) / 9,
+    get triangles() {
+      return (land.positions.length + sheet.positions.length) / 9 + (city?.triangles ?? 0)
+    },
+    city,
     dispose() {
-      cover.dispose()
-      ground_.geometry.dispose()
-      ;(ground_.material as T.Material).dispose()
-      mesh.geometry.dispose()
-      ;(mesh.material as T.Material).dispose()
+      cover?.dispose()
+      city?.dispose()
+      for (const m of [mesh, ...(cover ? (mesh.children as T.Mesh[]) : [])]) {
+        m.geometry.dispose()
+        ;(m.material as T.Material).dispose()
+      }
     },
   }
 }

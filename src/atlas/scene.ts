@@ -28,6 +28,7 @@ import { waterLife, type FarWater } from './life/waterways'
 import { airLife } from './life/airways'
 import { shipLife } from './life/shipping'
 import { boatExits, portScene, type Port, type PortData } from './port'
+import type { FarData } from './far-city'
 import { farRings, farShore, farTop, type FarShore } from './far-shore'
 import { bridgeMesh } from './bridges'
 import { bayshoreMesh } from './bayshore'
@@ -234,6 +235,7 @@ export function start(
   let shownLamps: Lamps[] = []
   let lanterns: ReturnType<typeof lampGlow> | undefined
   let beacons: ReturnType<typeof lampGlow> | undefined
+  let farLamps: ReturnType<typeof lampGlow> | undefined
   let campusGlow: ReturnType<typeof lampGlow>[] = []
   let measured: ((way: number) => IslandBuilding[]) | undefined
   let figures: ReturnType<typeof figureMesh> | undefined
@@ -473,7 +475,16 @@ export function start(
     decksOver: ReturnType<typeof bridgeMesh> | undefined,
     landing: ReturnType<typeof bayshoreMesh> | undefined,
     avenue: ReturnType<typeof flora> | undefined,
+    founding = 0,
     answered = false
+  /** The city on the far shores is made while the page has nothing else to do, a few milliseconds at a time. */
+  function buildFar() {
+    const from = performance.now()
+    let more = true
+    while (more && performance.now() - from < 6) more = !!far?.city?.prepare()
+    founding = more ? idle(buildFar) : 0
+    if (!more) request()
+  }
   const lifeWanted = () => lively && timed && answered && town.visible && !!view && !view.walk
   function enliven() {
     making = 0
@@ -799,7 +810,8 @@ export function start(
       }
       if (part.detail(frame, eye)) fresh = true
     }
-    for (const green of town.visible ? [greenery, trees, avenue] : []) if (green?.detail(fine, walk ? walker.camera.position : target, walk ? 240 : span, walk ? 'street' : true, planted)) fresh = true
+    if (town.visible && far?.city?.detail(frame, eye, walker.reach + 20)) fresh = true
+    for (const green of town.visible ? [greenery, trees, avenue, ...(far?.city?.greens(frame, eye, walker.reach + 20) ?? [])] : []) if (green?.detail(fine, walk ? walker.camera.position : target, walk ? 240 : span, walk ? 'street' : true, planted)) fresh = true
     // The water is not drawn at all where none can be seen.
     water.mesh.visible = wet()
     const close = view.village
@@ -834,6 +846,13 @@ export function start(
     if (beacons) {
       beacons.mesh.visible = crossed
       if (crossed) beacons.glow(light.map.lamps)
+    }
+    // And along the main streets of the far shores, once they are made and where they are in view.
+    const faraway = town.visible && !walk && !founding && !!far?.city?.shown && light.map.lamps > 0.01
+    if (faraway && !farLamps) scene.add((farLamps = lampGlow(far!.city!.lamps())).mesh)
+    if (farLamps) {
+      farLamps.mesh.visible = faraway
+      if (faraway) farLamps.glow(light.map.lamps)
     }
     // And those of the courts and the ball fields, in the evening.
     pitches?.glow(town.visible ? light.map.lamps : 0, timed ? at : undefined)
@@ -913,7 +932,7 @@ export function start(
     // The shadow map is drawn again when the view or the sun has moved, and not at all once the sun is down.
     renderer.shadowMap.needsUpdate = fresh && by.casts
     // A map drawn wide for a move holds the shadows of the ground beside the view as well.
-    if (fresh) castInto(frame && gliding ? { ...frame, across: frame.across * margin, deep: frame.deep * margin } : frame, target, [...(isle?.patches ?? []), ...around.patches, ...(yard?.casting ?? []), ...(pitches?.casting ?? []), ...airfield.casting, ...south.casting, ...(decksOver?.patches ?? []), ...(landing?.patches ?? []), ...(deck ? [deck.near] : [])], walk ? 0 : texel)
+    if (fresh) castInto(frame && gliding ? { ...frame, across: frame.across * margin, deep: frame.deep * margin } : frame, target, [...(isle?.patches ?? []), ...around.patches, ...(yard?.casting ?? []), ...(pitches?.casting ?? []), ...airfield.casting, ...south.casting, ...(decksOver?.patches ?? []), ...(landing?.patches ?? []), ...(far?.city ? [far.city.patches] : []), ...(deck ? [deck.near] : [])], walk ? 0 : texel)
     fresh = false
     // On the street, on a screen wide enough to carry it, corners and recesses are shaded,
     // at the level that draws them.
@@ -1603,14 +1622,15 @@ export function start(
    * they land. Today's, and added to what an earlier year hides. Called without a part that could not
    * be had: life then goes on without it, and without the bridges the map's own flat lines stand for them.
    */
-  function port(found?: PortData, across?: Bridges) {
+  function port(found?: PortData, across?: Bridges, city?: FarData) {
     if (answered) return
     answered = true
     if (found) {
       beyond = portScene(found)
       if (found.water) water.bed(found.water)
-      far = farShore(beyond, across?.landing)
+      far = farShore(beyond, across?.landing, city)
       town.add(far.group)
+      if (far.city) founding = idle(buildFar)
     }
     if (across) {
       spans = across
@@ -1796,8 +1816,10 @@ export function start(
       landing?.dispose()
       avenue?.dispose()
       beacons?.dispose()
+      farLamps?.dispose()
       for (const glow of campusGlow) glow.dispose()
       if (making) settle(making)
+      if (founding) settle(founding)
       lamps?.dispose()
       sun.shadow.dispose()
       shade?.dispose()
