@@ -1,3 +1,11 @@
+# Self-guided historic tour · December 25, 2026
+
+Branch `cursor/self-guided-historic-tour-ee98`, from main. Not merged and not deployed. `/timeline` is untouched. Nothing under `research/` was edited.
+
+`/tour` is a phone-first guide to 18 historic stops. Visitors choose the full island loop or the 14-stop walkable core, step through stops, open the verified Google Maps pin, hear the stop with the browser's own speech, and mark stops visited in this browser. Photographs reuse rights-cleared repository addresses already shown elsewhere on the site, plus local story pictures for the Coliseum, airport and Village. Private residential stops 5 and 8 keep the street-and-sidewalk note.
+
+**Checks (2026-12-25).** `npm run typecheck` clean. `npm test` 743 of 743. `python3 -m unittest discover -s tests -p 'test_*.py'` 18 of 18. `npm run build` passes, 1,089 pages. Targeted Playwright: `tour`, `navigation` and `home`, 20 of 20.
+
 # The shore, the trees, the ground, the fields and the fences, as they were measured · December 24, 2026
 
 Branch `claude/atlas-fidelity-2-phase-6`, from `claude/atlas-fidelity-2-phase-5` (pull request #101). Not merged and not deployed. `/timeline` is untouched. Nothing under `research/` was edited. Phase 6 of [docs/atlas-fidelity-2-prompt.md](docs/atlas-fidelity-2-prompt.md), sections 5C and 5D. The first part of this phase came to main with pull request #92. This is the second part: what had been drawn by rule is now read from the lidar of January 2025 and the County's aerial. Item by item in [the checklist](docs/pull-requests/atlas-fidelity-2/checklist.md).

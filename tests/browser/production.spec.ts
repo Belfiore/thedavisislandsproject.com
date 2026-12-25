@@ -14,6 +14,7 @@ const pages = [
   '/archive',
   '/about',
   '/village/records',
+  '/tour',
 ]
 const into = 'a[href^="/community"], a[href^="/admin"]'
 
@@ -83,8 +84,8 @@ test('no page of a hosted site links into the preview', async ({ page, request }
   await expect(
     page.locator('footer.siteFooter').getByRole('link', { name: 'About', exact: true }),
   ).toBeVisible()
-  // The logo, fourteen links in three groups and the map credit: no share link on a host.
-  await expect(page.locator('footer.siteFooter a')).toHaveCount(16)
+  // The logo, fifteen links in three groups and the map credit: no share link on a host.
+  await expect(page.locator('footer.siteFooter a')).toHaveCount(17)
   await expect(page.getByRole('heading', { name: 'Research record' })).toBeVisible()
   await expect(page.getByText('Memories of this place')).toHaveCount(0)
   await expect(page.getByText('Suggest a correction')).toHaveCount(0)
@@ -111,6 +112,7 @@ test('no page of a hosted site links into the preview', async ({ page, request }
   expect(sitemap).toContain('/places/220-east')
   expect(sitemap).toContain('/stories/residents/guidelines')
   expect(sitemap).toContain('/village</loc>')
+  expect(sitemap).toContain('/tour</loc>')
   expect(sitemap).not.toContain('/community')
   expect(sitemap).not.toContain('/admin')
   if (process.env.TEST_URL) expect(asked).toEqual([])
