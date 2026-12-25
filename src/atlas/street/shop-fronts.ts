@@ -31,8 +31,9 @@ shops['bld-0018'] = {
   walls: [17.7, 19.3],
   masses: [
     { s: [10.3, 16.9], o: [17.7, 21.2], top: [3.55, 3.55], deck: roofs['201'], cap: soft('#4A3B30'), open: 'f' },
-    { s: [12.3, 16.9], o: [21.2, 42.4], top: [3.55, 3.5], deck: roofs['201'], cap: soft('#4A3B30'), open: 'f' },
-    { s: [16.9, 23.2], o: [19.3, 42.4], top: [3.55, 3.5], deck: roofs['201'], cap: soft('#4A3B30'), open: 'f' },
+    // One roof over both: no parapet stands between them.
+    { s: [12.3, 16.9], o: [21.2, 42.4], top: [3.55, 3.5], deck: roofs['201'], cap: soft('#4A3B30'), open: 'fs' },
+    { s: [16.9, 23.2], o: [19.3, 42.4], top: [3.55, 3.5], deck: roofs['201'], cap: soft('#4A3B30'), open: 'fn' },
   ],
   things: [['stack', 15.2, 26.5, 0.14, 0.14, 4], ['stack', 20.5, 34, 0.14, 0.14, 4]],
   marks: [['#cbbfa8', 19.6, 24, 4.4, 5], ['#c6baa4', 15, 33, 3.6, 7], ['#e9e6dc', 20.3, 37.4, 4.2, 5.4], ['#bfb39d', 21.4, 30, 1.6, 6], ['#eae7de', 14.6, 20.6, 3.8, 2.6]],

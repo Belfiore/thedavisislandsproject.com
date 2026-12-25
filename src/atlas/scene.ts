@@ -31,6 +31,7 @@ import { boatExits, portScene, type Port, type PortData } from './port'
 import { farRings, farShore, farTop, type FarShore } from './far-shore'
 import { bridgeMesh } from './bridges'
 import { bayshoreMesh } from './bayshore'
+import { basins } from './street/basins'
 import { helipads } from './street/surround'
 import { governor, levels, paceFor, startLevel } from './quality'
 import { covers, extentFor, margin, type Cast } from './shadow-frame'
@@ -1561,6 +1562,7 @@ export function start(
   /** The island's measured buildings and trees, once fetched. */
   function island(buildings: IslandBuilding[], find: (way: number) => IslandBuilding[], grown?: Grove, grounds?: Grounds, tiles?: GroundTiles) {
     if (isle) return
+    if (grounds) basins(grounds.pools.map((p) => p.r))
     isle = islandMesh(buildings, true)
     // What lies on the ground, cut back to today's shore, for all that is made of it below.
     // The squares of close ground come cut back already (scripts/compile-tiles.ts).

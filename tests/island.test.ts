@@ -11,6 +11,8 @@ import { street } from '../src/atlas/street/route'
 import type { Face, Model } from '../src/atlas/street/parts'
 import { chosen, grade, inScope, island, levels as steps, outline, replaced, selection, type XY } from '../src/atlas/street/surround'
 import { islandMesh, selectedMesh, square } from '../src/atlas/street/mesh'
+// @ts-expect-error: a plain ES module without types
+import { byHand } from '../scripts/by-hand.mjs'
 import { framed, type Frame } from '../src/atlas/flora'
 import { surveyed } from '../src/content/streetscape'
 import { present } from '../src/content/village'
@@ -21,6 +23,10 @@ import { islandBuildings, islandCounts, islandFor, islandGaps, islandRemoved, is
 const atlas = JSON.parse(readFileSync('public/atlas.json', 'utf8')) as AtlasData
 const raw = JSON.parse(readFileSync('data/scene/island-2026.json', 'utf8'))
 const levels = ['measured', 'estimated', 'interpreted']
+// What was put right by hand (data/scene/places): houses that stand on a new plan since the City drew its outlines, and
+// outlines that nothing stands on: the lidar of January 2025 shows bare ground there, and the County roll has no newer building.
+const hands = byHand('roofs') as unknown as { buildings: Record<string, { walls?: unknown[]; source: string | string[] }>; gone: { id: string; why: string }[]; added: { id: string; why: string; confidence: string }[] }
+const pulledDown = new Map(hands.gone.map((row) => [row.id, row.why]))
 const earlier = [present - 1, 2022, 1985, 1952, 1926]
 // Roofs that no outline has (data/scene/outbuildings-2026.json): their edge is read from the lidar itself.
 const unmapped = (b: { id: string }) => b.id.startsWith('out-')
@@ -147,7 +153,9 @@ test('outlines are the City’s; an OpenStreetMap outline only fills a gap, and 
   const city = islandBuildings.filter((b) => b.outline.source === 'city-footprints').map((b) => ({ ring: outline(b.ring), box: boxOf(outline(b.ring)) }))
   for (const b of islandBuildings) {
     assert.equal(b.id.startsWith('osm-'), b.outline.source === 'osm', b.id)
-    assert.equal(unmapped(b), b.outline.source === 'usgs-lidar-2025', b.id)
+    // A house on a new plan keeps the City's id. Its walls were traced on the lidar, and its record by hand says so.
+    if (!unmapped(b) && b.outline.source === 'usgs-lidar-2025') assert.ok(hands.buildings[b.id]?.walls?.length && [hands.buildings[b.id].source].flat().includes('usgs-lidar-2025'), `${b.id} was traced again`)
+    else assert.equal(unmapped(b), b.outline.source === 'usgs-lidar-2025', b.id)
     if (b.outline.source !== 'osm') continue
     assert.ok(b.flags.some((f) => f.startsWith('Outline from OpenStreetMap')), b.id + ' is flagged as a gap filler')
     // With no City outline, only a roof in the lidar shows that the mapped building still stands.
@@ -183,7 +191,14 @@ test('every island height is the lidar median, or a storey estimate that says so
       assert.equal(b.roof.type, 'unknown', b.id + ' has no roof form: plain massing')
     } else if (b.height.method !== 'assumed' && b.id !== risen) {
       assert.equal(b.height.method, 'lidar-median', b.id)
-      assert.equal(b.height.confidence, 'measured', b.id)
+      // Measured, or marked as less: a shed whose returns are mostly leaves, or a house added by hand whose record says it is
+      // not measured (its walls stood without a roof, or the lidar has only parts of it). The mark and the reason are the record's.
+      if (b.height.confidence !== 'measured') {
+        const row = hands.added.find((one) => one.id === b.id)
+        assert.notEqual(b.confidence, 'measured', b.id)
+        if (row) assert.ok(row.confidence === b.height.confidence && b.flags.includes(row.why), `${b.id} is marked as its record is`)
+        else assert.ok(b.flags.some((f) => f.startsWith('Under a tree')), b.id)
+      }
       assert.equal(b.height.source, 'usgs-lidar-2025', b.id)
       assert.equal(b.height.date, '2025', b.id)
     }
@@ -199,7 +214,8 @@ test('every island height is the lidar median, or a storey estimate that says so
   assert.ok(estimates >= unseen.length)
   for (const b of unseen) assert.ok(b.flags.some((f) => f.startsWith('No roof returns')), b.id)
   assert.equal(Object.values(islandCounts).reduce((a, b) => a + b, 0), islandBuildings.length)
-  for (const key of Object.keys(islandCounts)) assert.match(key, /^(city-footprints|osm|usgs-lidar-2025) \/ (lidar-median( \(last returns\))?|storeys-estimate|assumed)$/)
+  // They are counted as drawn: the tower on record is one of them.
+  for (const key of Object.keys(islandCounts)) assert.match(key, /^((city-footprints|osm|usgs-lidar-2025) \/ (lidar-median( \(last returns\))?|storeys-estimate|assumed)|tower-on-record-2026 \/ floors on record)$/)
 })
 
 test('a roof that no outline has is added once, clear of every mapped building, and an open one stands on posts', () => {
@@ -265,6 +281,11 @@ test('every mapped block is accounted for: a measured building in its place, or 
     const mine = islandFor(block.way)
     if (block.now) {
       stood++
+      // One that was pulled down since leaves bare ground, and neither it nor its mapped block is drawn.
+      if (pulledDown.has(block.now)) {
+        assert.ok(!drawn.has(block.now) && !mine.length && pulledDown.get(block.now)!.length > 20, `way ${block.way}: ${block.now} is gone`)
+        continue
+      }
       assert.ok(drawn.has(block.now) || sceneBuilding(block.now), `way ${block.way} gives way to ${block.now}`)
       if (mine.length) assert.equal(mine[0].id, block.now, `way ${block.way}`)
     } else {

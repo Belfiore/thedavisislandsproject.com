@@ -838,6 +838,29 @@ function center(model: Model, id: number, tint: Tint) {
   run(t, [[-162, 1741.6, 17.7], [-163.2, 1752, 17.7]], 0.8, 0.6, paint.steel)
   run(t, [[-143, 1763.6, 17.75], [-154, 1765.4, 17.75]], 1.1, 0.7, paint.steel)
   run(t, [[-152, 1772.8, 18.2], [-168, 1775, 18.2], [-174, 1775.8, 18.2]], 1, 0.7, paint.steel)
+  // West of the machines' own deck the low roof is crowded: a dozen exhausts of all sizes round a run of duct, a rack of
+  // pipes on a steel frame, four cans in a row, and two rows of small square skylights before the long hoods (lidar, aerial).
+  if (!listing) {
+    for (const [x, z, r, h] of [
+      [-189, -1757.6, 0.75, 18.6], [-187.2, -1757, 0.55, 18.3], [-186.6, -1754.8, 0.45, 18.4], [-185.2, -1756.8, 0.5, 18.1], [-184.4, -1753.8, 0.4, 18.2], [-183.2, -1752.4, 0.45, 17.9], [-182.7, -1756.4, 0.5, 18.3],
+      [-180.4, -1752.4, 0.55, 17.9], [-178.8, -1751.8, 0.45, 17.8], [-181.4, -1759, 0.55, 17.9], [-180.4, -1764.6, 0.6, 18.1], [-189.6, -1751.2, 0.4, 17.7], [-182.4, -1749.8, 0.4, 17.6], [-198, -1750.4, 0.45, 17.6],
+    ] as const) exhaust(t, [x, -z], r, 16.7, h)
+    for (let k = 0; k < 4; k++) stack(t, [-194 + k * 0.1, 1753.4 - k * 0.9], 0.3, 16.7, 17.9, paint.steel)
+    run(t, [[-190.4, 1759.4, 17.6], [-187.8, 1755.8, 17.6], [-188, 1752.6, 17.6]], 0.45, 0.4, paint.steel)
+    run(t, [[-185.8, 1755.6, 17.5], [-181.6, 1754.6, 17.5], [-178.4, 1753, 17.5]], 0.4, 0.35, paint.steel)
+    // The rack: a broad duct along its north end, and pipes on frames to the south of it.
+    run(t, [[-184, 1778.2, 19.1], [-175, 1776.9, 19.1]], 1, 0.8, paint.steel)
+    for (const x of [-183.9, -183, -182.1]) t.rod('#aeb1ac', [x, 1777.6, 18.3], [x - 0.9, 1770.8, 18.3], 0.14, 0.14, 6)
+    for (let k = 0; k < 4; k++) {
+      const [x, y] = [-184.4 - k * 0.27, 1777 - k * 2.05]
+      t.rod('#7f8583', [x, y, 18.15], [x + 2.8, y + 0.4, 18.15], 0.07, 0.07, 4)
+      for (const [u, v] of [[0, 0], [2.8, 0.4]] as const) t.rod('#7f8583', [x + u, y + v, 16.7], [x + u, y + v, 18.35], 0.07, 0.07, 4)
+    }
+    for (let k = 0; k < 9; k++) for (const v of [0, 2.3]) {
+      const [x, y] = [-176.6 + k * 2.05 + v * 0.15, 1745.2 - k * 0.3 - v]
+      if (x < -164.6 || x > -162.2) t.slab('#d6d6cf', [[x - 0.4, y - 0.4], [x + 0.4, y - 0.4], [x + 0.4, y + 0.4], [x - 0.4, y + 0.4]], 16.7, 16.95, '#e4e6e3')
+    }
+  }
   // The lattice mast that stands over the brick in both photographs, plain gray. The lidar has its foot, its arm and its head at 75 m.
   if (!listing) mast(t, [-118, 1786], 42.3, 75)
 }

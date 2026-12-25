@@ -10,6 +10,8 @@ import { Openings, panes } from '../src/atlas/street/masonry'
 import { drawn } from '../src/atlas/street/models'
 import { models as north } from '../src/atlas/street/photographed-houses'
 import { models as south } from '../src/atlas/street/photographed-houses-south'
+import { basins, inBasin } from '../src/atlas/street/basins'
+import { grounds } from '../src/content/grounds'
 import { courtPlants, drawVillaDeLeon, villaDeLeon } from '../src/atlas/street/villa-de-leon'
 import { enclosure } from '../src/atlas/street/roof'
 import { street, type V } from '../src/atlas/street/route'
@@ -38,8 +40,11 @@ test('the openings of a house are those of its age, and the same on every visit'
     if (faces.length < 40) bare++
     // Nothing hangs in the air beside the house or stands above its roof.
     const highest = Math.max(...b.shape!.f.flatMap((f) => f.flatMap((r) => r.filter((_, k) => k % 3 === 2)))) / 100
-    const ring = b.ring.map(local)
-    const [w, e, n, south] = [Math.min(...ring.map((p) => p[0])), Math.max(...ring.map((p) => p[0])), Math.min(...ring.map((p) => p[1])), Math.max(...ring.map((p) => p[1]))]
+    // Beside its walls, that is, and those stand where the lidar measured them, which for some is meters off the City's outline.
+    const walls: Model = []
+    mass(new Tools(walls, b.id), b, false, 0.6, dress(b))
+    const ring = [...b.ring.map(local), ...walls.flatMap((p) => p.faces).flatMap(([, ...c]) => c.filter((p): p is V => p !== undefined).map((p) => [p[0], p[2]]))]
+    const [w, e, n, south] = [ring.reduce((m, p) => Math.min(m, p[0]), Infinity), ring.reduce((m, p) => Math.max(m, p[0]), -Infinity), ring.reduce((m, p) => Math.min(m, p[1]), Infinity), ring.reduce((m, p) => Math.max(m, p[1]), -Infinity)]
     for (const [, ...corners] of faces)
       for (const p of corners) {
         if (!p) continue
@@ -255,4 +260,28 @@ test('a balcony is drawn only where one is on record or in a photograph', () => 
   const without = ordinary.filter((b) => !b.look!.balconies && !hands[b.id])
   assert.ok(without.length > 1000)
   for (const b of without.filter((_, i) => i % 8 === 0)) assert.equal(furnish(new Tools([], 'test'), b, box, { wall: '#eeeeee', trim: '#ffffff', roof: '#123456', ground: 0, roofed: true }).balconies, 0, `${b.id} has a balcony that nothing shows`)
+})
+
+test('the steps at a back door end short of the pool, and no machine stands in it', () => {
+  const pools = grounds.pools.map((p) => p.r)
+  // Every house with a pool within a few meters of its walls.
+  const beside = islandBuildings.filter((b) => {
+    if (!b.look || b.open || drawn[b.id] || !crownOf(b)) return false
+    const walls = b.ring.map(local)
+    return pools.some((r) => walls.some(([x, z]) => Math.hypot(x - r[0] / 10, z - r[1] / 10) < 12))
+  })
+  // The treads and landings that lie over the water of a pool: level faces between the ground and a floor.
+  const wet = (b: (typeof every)[number]) =>
+    fitted(b).filter(([, ...corners]) => {
+      const c = corners.filter(Boolean) as V[]
+      if (Math.max(...c.map((p) => p[1])) - Math.min(...c.map((p) => p[1])) > 0.02 || c[0][1] > 1.6) return false
+      const [x, z] = [0, 2].map((k) => c.reduce((n, p) => n + p[k], 0) / c.length)
+      return inBasin(street(x, z) as [number, number])
+    }).length
+  basins(pools)
+  const now = beside.filter((b) => wet(b) > 0)
+  assert.ok(beside.length > 300, `${beside.length} houses beside a pool`)
+  // One house has a ledge over the shallow end.
+  assert.ok(now.length < 2, `in the water: ${now.slice(0, 8).map((b) => b.id).join(', ')}`)
+  basins([])
 })

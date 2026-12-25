@@ -9,6 +9,7 @@
 // and is marked as estimated: it is no statement about where any window of any house is.
 import type { SceneBuilding } from '../../content/scene'
 import { local } from '../geo'
+import { inBasin } from './basins'
 import { heightAt, over, type Plane } from './roof'
 import { street, type V } from './route'
 import { Tools, glass, type Finish, type Part } from './parts'
@@ -812,9 +813,18 @@ function dwelling(t: Tools, b: SceneBuilding, stretches: Stretch[], f: Fitting):
       ;[axis, hall] = [across(best.w.s.at(best.m, 0)), best.w]
     }
   }
+  /** Steps down to the ground, their landing cut short before a pool. Where even the treads would stand in it there is a sill and no more. */
+  function ashore(w: Wall, l: number, r: number, color: string, landing: number, cheek?: string) {
+    const treads = 0.3 * Math.max(0, Math.round((floor - f.ground) / 0.18) - 1) + 0.3
+    let dry = landing + treads + 0.3
+    for (let m = l; m <= r + 0.01; m += (r - l) / 6) for (let out = 0.15; out < dry; out += 0.15) if (inBasin(flat(w.s.at(m, 0, out)))) dry = out
+    const left = dry - 0.3 - treads
+    if (left >= 0.3) flight(w.s, l, r, f.ground, floor, color, Math.min(landing, left), cheek)
+    else if (dry > 0.3) w.s.block(color, l, r, f.ground - 0.15, floor, Math.min(0.35, dry - 0.15))
+  }
   function stair(w: Wall, l: number, r: number, landing: number) {
     const tone = style.entry === 'stoop' && roll(16) < 0.6 ? brickwork : style.entry === 'arch' && roll(16) < 0.3 ? '#b2795c' : concrete
-    flight(w.s, l, r, f.ground, floor, tone, landing, rise > 0.7 ? f.wall : undefined)
+    ashore(w, l, r, tone, landing, rise > 0.7 ? f.wall : undefined)
   }
 
   // ------------------------------------------------------------------ windows
@@ -913,7 +923,7 @@ function dwelling(t: Tools, b: SceneBuilding, stretches: Stretch[], f: Fitting):
       patio = slide(w, (p + q) / 2, wide, floor)
       if (patio) {
         note(w, (p + q) / 2)
-        if (w.deep === undefined) flight(w.s, (p + q) / 2 - wide / 2 - 0.3, (p + q) / 2 + wide / 2 + 0.3, f.ground, floor, concrete, 1.2)
+        if (w.deep === undefined) ashore(w, (p + q) / 2 - wide / 2 - 0.3, (p + q) / 2 + wide / 2 + 0.3, concrete, 1.2)
       }
     }
   }
@@ -1062,7 +1072,7 @@ function dwelling(t: Tools, b: SceneBuilding, stretches: Stretch[], f: Fitting):
   const machine = walls
     .filter((w) => w.facing < 0.3 && w.s.long > 2.4)
     .flatMap((w) => lanes(w, f.ground, f.ground + 1.1, 0.2).filter(([p, q]) => q - p > 1.5).flatMap(([p, q]) => [p + 0.75, q - 0.75].map((m) => ({ w, m, at: w.s.at(m, 0, 0.8) }))))
-    .filter(({ at, w, m }) => !f.against?.([at[0], at[1]]) && !blocked(w, m))
+    .filter(({ at, w, m }) => !f.against?.([at[0], at[1]]) && !blocked(w, m) && ![0, 1.4].some((out) => [-0.6, 0, 0.6].some((by) => inBasin(flat(w.s.at(m + by, 0, out))))))
     .map((o) => ({ ...o, worth: Math.abs(o.w.facing) * 2 - (f.drive ? Math.min(12, Math.hypot(o.at[0] - f.drive[0], o.at[1] - f.drive[1])) * 0.25 : 0) + (o.at[0] * front[0] + o.at[1] * front[1] - most) * 0.12 + roll(46, o.w.i) }))
     .sort((p, q) => p.worth - q.worth)[0]
   if (machine) {
@@ -1339,8 +1349,8 @@ export function furnish(t: Tools, b: SceneBuilding, stretches: Stretch[], f: Fit
  * The lines where two slopes of a roof meet over it, its ridges and hips, each once: where a
  * tiled roof has its caps, and a shingled one a doubled strip.
  */
-export function ridges(faces: Plane[]): { a: V; b: V }[] {
-  const out: { a: V; b: V }[] = []
+export function ridges(faces: Plane[]): { a: V; b: V; sides: [Plane, Plane] }[] {
+  const out: { a: V; b: V; sides: [Plane, Plane] }[] = []
   faces.forEach((f, n) => {
     const ring = f.rings[0]
     for (let i = 0; i < ring.length; i++) {
@@ -1354,14 +1364,19 @@ export function ridges(faces: Plane[]): { a: V; b: V }[] {
       // Over a ridge each slope, carried on past it, rises above the other. In a valley it falls below.
       const g = faces[beside]
       const inside_: XY = [mid[0] - ox * 0.5, mid[1] - oy * 0.5]
-      if (heightAt(g, ...inside_) - heightAt(f, ...inside_) > 0.06) out.push({ a, b })
+      if (heightAt(g, ...inside_) - heightAt(f, ...inside_) > 0.06) out.push({ a, b, sides: [f, g] })
     }
   })
   return out
 }
-/** The caps along a roof's ridges: a low rounded roll of the roof's own tone. */
-export function caps(t: Tools, faces: Plane[], base: number, color: string, wide = 0.17, rise = 0.07) {
-  for (const { a, b } of ridges(faces)) {
+/** The color and the size of one roll. */
+export type Cap = { color: string; wide: number; rise: number }
+/** The caps along a roof's ridges: a low rounded roll in the tone of the two slopes that meet there, or none where they are sheets of metal. */
+export function caps(t: Tools, faces: Plane[], base: number, of: (sides: [Plane, Plane]) => Cap | undefined) {
+  for (const { a, b, sides } of ridges(faces)) {
+    const cap = of(sides)
+    if (!cap) continue
+    const { color, wide, rise } = cap
     const long = Math.hypot(b[0] - a[0], b[1] - a[1])
     const [ox, oy] = [((b[1] - a[1]) / long) * wide, ((a[0] - b[0]) / long) * wide]
     const drop = wide * 0.42

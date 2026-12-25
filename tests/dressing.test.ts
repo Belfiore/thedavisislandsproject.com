@@ -20,7 +20,7 @@ import type { Face, Model } from '../src/atlas/street/parts'
 import { finishOf } from '../src/atlas/street/parts'
 import { shaded } from '../src/atlas/street/house'
 import { plans } from '../src/atlas/street/blocks'
-import { campus, dress, glazed, island, levels, outline, pads, plain, ridgeTone, tiers, tints, toEdge, crownOf, helipads, aired, sunlit, toned, fascia, contrast } from '../src/atlas/street/surround'
+import { campus, dress, glazed, island, levels, outline, pads, plain, ridgeTone, rollTone, tiers, tints, toEdge, crownOf, helipads, aired, sunlit, toned, fascia, contrast } from '../src/atlas/street/surround'
 import { garages, hangars, wings } from '../src/content/landmarks'
 import { planted } from '../src/atlas/street/props'
 import { promenade } from '../src/atlas/street/promenade'
@@ -83,6 +83,8 @@ test('the dressing never moves a measured height, and says that it is illustrati
     own.add(ridgeTone(dress(b).slope, b.look?.cover))
     // A slope is a shade darker or lighter than its roof by the way it faces, and a few planes were read by themselves.
     for (const f of crownOf(b)?.faces ?? []) for (const paint of [dress(b).slope, dress(b).deck]) own.add(toned(f, paint))
+    // The roll on a ridge between two of those has their tone, as the others have the roof's.
+    for (const f of crownOf(b)?.faces ?? []) if (f.own) own.add(rollTone(f.own[0], f.own[1] ?? b.look?.cover))
     // The metal edge round a flat among slopes, and the dark line beside it (`curbs` in street/roof.ts).
     for (const paint of [...own]) for (const by of [-0.3, -0.1, 0.14]) own.add(shaded(paint, by))
     own.add(fascia(b, dress(b)))

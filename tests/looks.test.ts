@@ -22,6 +22,10 @@ const read = <T>(name: string): T | null => (existsSync(`data/scene/${name}`) ? 
 const looks = read<File>('looks-2026.json')!
 // The first file of what was read by hand and those of the places finished since, as one.
 const byHand = drawnByHand('looks') as unknown as File
+// Tones read again plane by plane in the sun, and outlines the lidar of 2025 shows nothing standing on (data/scene/places).
+const roofsByHand = drawnByHand('roofs') as unknown as { toned: { id: string; slopes?: string; flats?: string }[]; gone: { id: string; why: string; source: string | string[] }[] }
+const retoned = new Map(roofsByHand.toned.map((row) => [row.id, row]))
+const pulledDown = new Map(roofsByHand.gone.map((row) => [row.id, row]))
 const streetColors = read<{ sources: Record<string, { title: string }>; buildings: Record<string, { wallColor: string; trimColor?: string; confidence: string; source: string; date: string }> }>('wall-colors-street-2026.json')!
 const levels = ['measured', 'interpreted', 'estimated']
 const all = [...sceneBuildings, ...islandBuildings]
@@ -142,7 +146,10 @@ test('a raised roof stands on its own walls and never above what was measured', 
 })
 
 test('every reading of a building has a source, a level and a value of its kind', () => {
-  const known = new Set(all.map((b) => b.id))
+  // A house that was pulled down since it was read keeps its reading in the record, and says there why it is off the map.
+  const onMap = new Set(all.map((b) => b.id))
+  for (const [id, row] of pulledDown) assert.ok(!onMap.has(id) && row.why && row.source, `${id} is gone and still on the map, or gives no reason`)
+  const known = new Set([...onMap, ...pulledDown.keys()])
   for (const [name, file] of [['looks', looks], ['by hand', byHand]] as const) {
     for (const [id, look] of Object.entries(file.buildings)) {
       assert.ok(known.has(id), `${name}: ${id} is no building on the map`)
@@ -177,14 +184,19 @@ test('a default is marked as one, all the way to the map', () => {
     for (const field of ['wall', 'trim'] as const) {
       const f = read[field]
       if (!f || f.value == null) continue
-      assert.equal(b.look?.[field], f.value, `${b.id}: ${field} reached the map changed`)
+      // A wing whose walls were taken from the main building on its lot has the walls that one has on the map: a picture of it may have been read since.
+      const main = field === 'wall' && f.source === 'default' && f.note === 'as the main building on its lot' && b.look?.group ? all.filter((o) => o.look?.group === b.look!.group).reduce((a, o) => (o.area > a.area ? o : a)) : undefined
+      assert.equal(b.look?.[field], main && main !== b ? main.look?.wall : f.value, `${b.id}: ${field} reached the map changed`)
       assert.equal(b.look?.guess?.includes(field) ?? false, f.confidence === 'estimated', `${b.id}: ${field} does not say whether it is a guess`)
     }
     // The data names the larger part of a roof first, the map its pitched part: the same colours either way round.
     for (const field of ['roof', 'roof2'] as const) {
       const f = read[field]
       if (!f || f.value == null) continue
+      // A tone read again on its slopes or its flats stands in the place of the first reading of that part.
+      const again = retoned.get(b.id)
       const as = (['roof', 'roof2'] as const).filter((k) => b.look?.[k] === f.value)
+      if (!as.length && ((again?.slopes && b.look?.roof === again.slopes) || (again?.flats && b.look?.roof2 === again.flats))) continue
       assert.ok(as.length, `${b.id}: ${field} did not reach the map`)
       assert.ok(as.some((k) => (b.look?.guess?.includes(k) ?? false) === (f.confidence === 'estimated')), `${b.id}: ${field} does not say whether it is a guess`)
     }
@@ -254,8 +266,9 @@ test('Street View wall colors fill defaults and leave a higher reading alone', (
     assert.equal(wall?.value, sample.wallColor, id)
     applied++
   }
-  // The rest have a wall read by hand off a photograph (data/scene/places), and one from the air.
-  assert.equal(applied, 1387, `${applied} sampled walls applied`)
+  // The rest have a wall read by hand off a photograph (data/scene/places), and one from the air. Five of those came with
+  // the second audit: three new houses, one of them in two halves, whose pictures are older than they are, and one with white walls in the aerial.
+  assert.equal(applied, 1382, `${applied} sampled walls applied`)
   assert.equal(looks.buildings['osm-522963576']!.wall!.value, '#cd949d')
   assert.equal(byHand.buildings['osm-522963576']!.wall!.value, '#cd949d')
   for (const id of ['city-51680', 'city-374119', 'city-187107', 'city-388606', 'city-21645', 'city-83776', 'city-238060', 'city-244095']) {

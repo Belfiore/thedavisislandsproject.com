@@ -1205,7 +1205,9 @@ function drawBasinHouse(model: Model, id: number, tint: Tint) {
     }
   })
   level(t, felt, ring, deck)
-  parapet(t, ring, deck, top, coping, coping, 0.22, false)
+  // Over its northwest end the deck is white, as wide as the building and 4 m long.
+  t.slab(coping, [[-w + 0.2, -d + 0.2], [-w + 3.9, -d + 0.2], [-w + 3.9, d - 0.2], [-w + 0.2, d - 0.2]], deck, deck + 0.04)
+  parapet(t, ring, deck, top, coping, coping, 0.34, false)
   for (const [u, v, a, b] of [[-3.9, 0.3, 1, 0.9], [-0.9, -0.3, 1.3, 0.9], [-1.4, 1.2, 0.7, 0.6], [2, -0.6, 1.4, 0.9], [4.9, 0.4, 1, 0.9]]) t.box('#d3d4cf', u, v, deck, a, b, 0.32)
 }
 

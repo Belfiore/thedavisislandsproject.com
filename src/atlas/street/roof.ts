@@ -33,6 +33,8 @@ export type Plane = {
   sloped: boolean
   /** Whether slopes run level into a flat all round, so that it is their ridge or their crown. */
   ringed?: boolean
+  /** The flat foot of a hip along the eaves: a strip that every slope beside it rises from. It is laid in their covering where no other was read. */
+  skirt?: boolean
   /** The colour and the covering of this plane alone, where they are not those of the rest of its roof. */
   own?: [color: string, cover?: RoofCover]
 }
@@ -411,7 +413,8 @@ const patch = 4
 function laps(f: Plane, faces: Plane[]) {
   const ring = f.rings[0]
   let round = 0,
-    flush = 0
+    flush = 0,
+    up = 0
   ring.forEach((a, i) => {
     const b = ring[(i + 1) % ring.length]
     const [dx, dy] = [b[0] - a[0], b[1] - a[1]],
@@ -420,12 +423,16 @@ function laps(f: Plane, faces: Plane[]) {
     if (long < 0.05) return
     const [x, y] = [(a[0] + b[0]) / 2 + (dy / long) * 0.1, (a[1] + b[1]) / 2 - (dx / long) * 0.1]
     const beside = above(faces, x, y, f)
-    if (beside && beside.pitch >= pitchedFrom && Math.abs(heightAt(beside, x, y) - (a[2] + b[2]) / 2) < 0.3) flush += long
+    if (!beside || beside.pitch < pitchedFrom || Math.abs(heightAt(beside, x, y) - (a[2] + b[2]) / 2) >= 0.3) return
+    flush += long
+    // Outside a counter-clockwise ring is on its right.
+    if (beside.b * dy - beside.c * dx > 0) up += long
   })
   const wide = (2 * Math.abs(signed(ring))) / round
   // A flat no larger than a dormer's top among the slopes is one of their pieces as well.
   f.sloped = flush > round * 0.5 && (wide < 1.3 || Math.abs(signed(ring)) < patch)
   f.ringed = flush > round * 0.7 && wide < 3
+  f.skirt = up === flush && up > round * 0.3 && wide < 1.7
 }
 
 /** Whether a point lies in a plane's outline and in none of its holes. */
@@ -875,8 +882,10 @@ export type Paint = { wall: string; slope: string; deck: string; trim: string; c
  */
 export function raise(t: Tools, { faces }: { faces: Plane[] }, outlines: XY[][], paint: Paint, foot: number, floor: number, least: number) {
   const deep = paint.edge ?? eaveDepth
+  // Only a roof in its own tones has them: plain massing stays as it was.
+  const footed = (f: Plane) => !!(f.skirt && paint.crown && paint.tone)
   const colorOf = (f: Plane) => {
-    const color = f.sloped ? paint.slope : ((f.ringed && paint.crown) || paint.deck)
+    const color = f.sloped || footed(f) ? paint.slope : ((f.ringed && paint.crown) || paint.deck)
     return paint.tone?.(f, color) ?? color
   }
   const enclosing = enclosure(faces, outlines, least)
@@ -904,6 +913,7 @@ export function raise(t: Tools, { faces }: { faces: Plane[] }, outlines: XY[][],
     t.look(from, all[0], [-f.b, -f.c, 1])
   }
   if (paint.shade) for (const c of curbs(faces)) {
+    if (footed(c.face)) continue
     const [on, beside] = [colorOf(c.face), colorOf(c.beside)]
     const light = parseInt(on.slice(1, 3), 16) > 140
     // The metal edge of the flat, a finger high, and the dark line it throws on whichever of the two lies lower beside it.

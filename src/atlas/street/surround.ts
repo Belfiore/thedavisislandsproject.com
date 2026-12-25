@@ -619,7 +619,16 @@ export function mass(t: Tools, b: SceneBuilding, far = false, slack = 0.6, tones
     raise(t, real, b.open ? [] : tones === plain ? [ring, ...holes] : standing(b), { wall, slope, deck, trim: tones === plain ? rim : fascia(b, tones), ...(b.look?.roof2 ? {} : { crown: slope }), ...(tones === plain ? {} : { tone, shade: shaded, edge: b.shape?.edge && b.shape.edge / 100 }) }, foot, grade(b), eave)
     if (b.open) pillars(t, b, real.faces, rim)
     else if (tones !== plain) posts(t, real.faces, standing(b), grade(b), rim)
-    if (tones !== plain && b.look?.cover !== 'metal-seam') caps(t, real.faces.filter((f) => f.pitch >= pitchedFrom), grade(b), ridgeTone(slope, b.look?.cover), b.look?.cover === 'barrel-tile' ? 0.17 : 0.13, b.look?.cover === 'barrel-tile' ? 0.04 : 0.03)
+    if (tones !== plain) {
+      const size = (cover?: string) => (cover === 'barrel-tile' ? { wide: 0.17, rise: 0.04 } : { wide: 0.13, rise: 0.03 })
+      const main = b.look?.cover === 'metal-seam' ? undefined : { color: ridgeTone(slope, b.look?.cover), ...size(b.look?.cover) }
+      // Where both slopes have a tone of their own the roll between them has it too: no roll of orange tile on a white hip.
+      caps(t, real.faces.filter((f) => f.pitch >= pitchedFrom), grade(b), ([f, g]) => {
+        if (!f.own || !g.own) return main
+        const cover = f.own[1] ?? b.look?.cover
+        return cover === 'metal-seam' ? undefined : { color: rollTone(f.own[0], cover), ...size(cover) }
+      })
+    }
     return 'measured planes'
   }
   if (b.id === mainComplex.id && !pitched) return complex(t, b, far, slack, tones)
@@ -936,6 +945,8 @@ export function likely(b: SceneBuilding): Tones {
 }
 /** The caps along a roof's ridges and hips: the roof's own color, a shade deeper. */
 export const ridgeTone = (slope: string, cover?: string) => shaded(exposed(slope, 1 + slopes.all), cover === 'barrel-tile' ? -0.1 : -0.06)
+/** The same between two slopes that were read by themselves, from their own tone. */
+export const rollTone = (own: string, cover?: string) => shaded(sunlit(own), cover === 'barrel-tile' ? -0.1 : -0.06)
 /** Whether a building is large enough for its storeys to read: three or more, or tall and broad. */
 export const glazed = (b: SceneBuilding) => b.storeys >= 3 || (b.height.value >= 9 && b.area >= 300)
 /**
