@@ -1,0 +1,54 @@
+{
+  "period": "present",
+  "built": "2026-12-25",
+  "name": "What was left in some yards at the very end",
+  "note": "Terraces, turf, a deck, a dust and a basin with a wave in it, each measured again on the photograph beside the lidar after two judges had looked at the second audit's repairs. `wave` gives a floor that rises and falls along its first side: meters along it, its height over the ground, and how much higher its long sides stand. Present day only (research ADR-3202). Positions are GeoJSON WGS84 [longitude, latitude], heights are meters.",
+  "sources": {
+    "county-aerial-2023": {
+      "title": "Hillsborough County aerial photograph of 2023, about 7.5 cm a pixel (research src-3207)",
+      "url": "https://maps.hillsboroughcounty.org/arcgis/rest/services/Aerials/HC_Aerials_2023_WGS/ImageServer",
+      "fetched": "2026-12-23",
+      "date": "2022-11 to 2023-01",
+      "rights": "For looking and measuring only. No picture of it is kept or shown.",
+      "method": "Looked at by eye at 12 to 21 pixels a meter. Colors are medians of what lay in the sun."
+    },
+    "usgs-lidar-2025": {
+      "title": "USGS 3DEP lidar, FL_HillsboroughPinellas_B24 (2025)",
+      "url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/FL_HillsboroughPinellas_B24/FL_HillsboroughPinellas_1_B24/LAZ/",
+      "fetched": "2026-12-23",
+      "date": "2025-01",
+      "rights": "U.S. Government work, public domain.",
+      "research": "src-3205",
+      "method": "Heights of walls, hedges and shrubs read off the returns."
+    }
+  },
+  "grounds": {
+    "misread": [
+      {"id": "gap-48-14958", "why": "A scrap at the end of the pool, read from the building site: the terrace is one piece there now.", "source": "usgs-lidar-2025", "date": "2025-01", "confidence": "measured"},
+      {"id": "bar--171--1067", "why": "The low side of a thing that fills the yard, not a wall that stands alone.", "source": "usgs-lidar-2025", "date": "2025-01", "confidence": "measured"},
+      {"id": "bar--246--1050", "why": "The low side of a thing that fills the yard, not a wall that stands alone.", "source": "usgs-lidar-2025", "date": "2025-01", "confidence": "measured"}
+    ],
+    "paving": [
+      {"id": "pav-l5--3165-14768", "use": "walk", "surface": "paver", "color": "#c9c9b0", "ring": [[-82.4612195, 27.9086899], [-82.4611961, 27.9086755], [-82.4612124, 27.9086583], [-82.4612347, 27.9086728]], "area": 6.8, "why": "a small landing between two palms at the wall", "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"},
+      {"id": "pav-l5--17-15038", "use": "patio", "surface": "turf", "color": "#7c915a", "ring": [[-82.4581178, 27.9084643], [-82.4579167, 27.9084643], [-82.4579167, 27.9083966], [-82.4581178, 27.9083966]], "area": 148.5, "why": "The ground sends back as little as the artificial lawns of the island do (a median of 88 where they have 99 to 117 and grass 210 to 240) and is as rough: turf, with three palms in it. Its green is that of the others.", "source": "usgs-lidar-2025", "date": "2025-01", "confidence": "measured"},
+      {"id": "pav-l5--20-15083", "use": "walk", "surface": "concrete", "color": "#d9d5ca", "ring": [[-82.4581341, 27.9083966], [-82.4579055, 27.9083966], [-82.4579055, 27.9083831], [-82.4581341, 27.9083813]], "area": 36.0, "why": "the broad cap along the seawall", "source": "usgs-lidar-2025", "date": "2025-01", "confidence": "measured"},
+      {"id": "pav-l5--250-15040", "use": "pool-deck", "surface": "concrete", "color": "#deddcf", "ring": [[-82.4582455, 27.9084145], [-82.4582656, 27.9084154], [-82.4582693, 27.9084135], [-82.4582693, 27.9083844], [-82.4582668, 27.9083809], [-82.4581379, 27.9083813], [-82.4581351, 27.908385], [-82.4581355, 27.9084603], [-82.4581393, 27.9084628], [-82.4581581, 27.908462], [-82.4581604, 27.9084587], [-82.45816, 27.9084448], [-82.4581803, 27.9084381], [-82.4581975, 27.9084603], [-82.4581886, 27.9084609], [-82.4581856, 27.9084642], [-82.4581877, 27.9084963], [-82.4581916, 27.9085028], [-82.4581964, 27.9085044], [-82.4581998, 27.9085011], [-82.4582339, 27.9085137], [-82.4582419, 27.908513], [-82.4582445, 27.9085087], [-82.4582397, 27.9084992], [-82.4582225, 27.9084821], [-82.4582136, 27.9084692], [-82.4582251, 27.9084559], [-82.4582452, 27.9084485], [-82.4582455, 27.9084302], [-82.4582422, 27.9084275], [-82.4582123, 27.9084239]], "area": 114.1, "instead": ["pav--46-15049"], "why": "the part of this terrace on its own side of the wall: beyond it the script had read bare sand", "source": ["usgs-lidar-2025", "county-aerial-2023"], "date": "2025-01", "confidence": "interpreted"},
+      {"id": "pav-l5-160-15070", "use": "walk", "surface": "concrete", "color": "#c4c0b0", "ring": [[-82.4579055, 27.9084129], [-82.4577846, 27.9084156], [-82.4577663, 27.9084165], [-82.4577663, 27.908393], [-82.4579055, 27.9083858]], "area": 38.0, "why": "the walk along the wall behind the next house", "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"},
+      {"id": "pav-l5--223--1033", "use": "patio", "surface": "concrete", "color": "#e4e6e2", "ring": [[-82.4582883, 27.9229421], [-82.4581572, 27.9229672], [-82.4581465, 27.9229231], [-82.4582776, 27.922898]], "area": 66.0, "why": "A pit under blue sheets in the photograph, and in the lidar a finished basin of 13 by 5 m with one long smooth wave in its floor, 1.4 m high, between padded sides. What it is called no source says.", "source": ["usgs-lidar-2025", "county-aerial-2023"], "date": "2025-01", "confidence": "interpreted"},
+      {"id": "pav-l5--228--1046", "use": "patio", "surface": "paver", "color": "#aca495", "ring": [[-82.4583154, 27.9229554], [-82.4582995, 27.9229626], [-82.4582822, 27.9229682], [-82.4581689, 27.9229899], [-82.458153, 27.9229671], [-82.4581439, 27.9229208], [-82.458299, 27.9228921]], "area": 123.1, "why": "the same paving as beside the house, by the strength and the evenness of the ground", "source": "usgs-lidar-2025", "date": "2025-01", "confidence": "interpreted"}
+    ],
+    "raised": [
+      {"id": "rai-l5--223--1033", "of": ["pav-l5--223--1033"], "up": 1.36, "sides": "#cbd0ce", "bank": 0.9, "wave": [[0, 0.46, 0], [2.2, 0.48, 0.04], [2.5, 0.42, 0.3], [3.0, 0.38, 0.7], [5.0, 0.41, 0.7], [5.8, 0.53, 0.72], [6.5, 0.71, 0.75], [7.2, 0.96, 0.82], [8.0, 1.26, 0.85], [8.6, 1.36, 0.85], [9.2, 1.34, 0.85], [10.0, 1.09, 0.8], [11.0, 0.62, 0.62], [12.0, 0.26, 0.36], [12.7, 0.06, 0.42], [12.9, 0.48, 0.02], [13.2, 0.48, 0]], "why": "The height of its floor along the middle, meter by meter, over the ground beside it, and how much higher its two long sides stand. No picture shows it finished: both tones are pale, as the lidar has them.", "source": "usgs-lidar-2025", "date": "2025-01", "confidence": "measured"}
+    ],
+    "barriers": [
+      {"id": "bar-l5--3131-14716", "kind": "hedge", "material": "hedge", "height": 1.1, "width": 0.9, "color": "#5f6f3c", "line": [[-82.4611626, 27.908745], [-82.4612002, 27.9086953]], "source": ["usgs-lidar-2025", "county-aerial-2023"], "date": "2025-01", "confidence": "measured"},
+      {"id": "bar-l5--124-15036", "kind": "hedge", "material": "hedge", "height": 1.1, "width": 1.1, "color": "#5f6f3c", "line": [[-82.458126, 27.9084607], [-82.458126, 27.9084011]], "source": "usgs-lidar-2025", "date": "2025-01", "confidence": "measured"},
+      {"id": "bar-l5-86-15036", "kind": "hedge", "material": "hedge", "height": 1.1, "width": 1.1, "color": "#5f6f3c", "line": [[-82.4579126, 27.9084607], [-82.4579126, 27.9084011]], "source": "usgs-lidar-2025", "date": "2025-01", "confidence": "measured"}
+    ],
+    "tracks": [
+      {"id": "tra-l5-4320-13209", "line": [[-82.4534567, 27.9102963], [-82.4535115, 27.9102331], [-82.4535116, 27.9102331], [-82.4535542, 27.9101834], [-82.4535547, 27.9101828], [-82.4535974, 27.9101269], [-82.4535978, 27.9101263], [-82.4536242, 27.9100875], [-82.4536243, 27.9100874], [-82.4536655, 27.9100258], [-82.4537039, 27.9099812], [-82.4537731, 27.9099224], [-82.4537741, 27.9099215], [-82.4538228, 27.9098719]], "width": 3.8, "mark": "dust", "strong": 0.27, "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"},
+      {"id": "tra-l5-4390-13370", "line": [[-82.4536214, 27.9100742], [-82.4535645, 27.9100326], [-82.4535238, 27.9099839], [-82.4535198, 27.9099262], [-82.4535645, 27.9098612], [-82.4536356, 27.9097998], [-82.4536986, 27.9097601]], "width": 3.6, "mark": "tire", "strong": 0.13, "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"},
+      {"id": "tra-l5-4320-13430", "line": [[-82.4535665, 27.9099966], [-82.4536153, 27.9099334], [-82.4536783, 27.909863], [-82.453727, 27.9098089]], "width": 3.6, "mark": "tire", "strong": 0.1, "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"}
+    ]
+  }
+}
