@@ -24,6 +24,25 @@ async function pin(page: Page) {
     .toBe(true)
   return (await at())!
 }
+/** The mean difference of two screenshots, of 255. */
+const alike = (page: Page, a: Buffer, b: Buffer) =>
+  page.evaluate(
+    async ([a, b]) => {
+      const read = async (data: string) => {
+        const image = new Image()
+        image.src = 'data:image/png;base64,' + data
+        await image.decode()
+        const flat = new OffscreenCanvas(image.width, image.height).getContext('2d')!
+        flat.drawImage(image, 0, 0)
+        return flat.getImageData(0, 0, image.width, image.height).data
+      }
+      const [p, q] = [await read(a), await read(b)]
+      let sum = 0
+      for (let i = 0; i < p.length; i++) sum += Math.abs(p[i] - q[i])
+      return p.length === q.length ? sum / p.length : 255
+    },
+    [a.toString('base64'), b.toString('base64')],
+  )
 const ready = (page: Page) => expect(page.locator('.mapState')).toHaveCount(0, { timeout: 30000 })
 
 test('On a phone one finger moves the map and two enlarge the map, not the page', async ({ browser }) => {
@@ -78,4 +97,74 @@ test('A window that changes its size frames the first view again, and leaves the
   const kept = await from()
   expect(Math.abs(kept[0] - gone[0])).toBeLessThan(0.02)
   expect(Math.abs(kept[1] - gone[1])).toBeLessThan(0.02)
+})
+
+test('A graphics card that is taken away and given back leaves the map as it was, and one that stays away is said', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  // The far shores come some time after the map, and would tell the two pictures apart.
+  await page.route(/\/(far|port|bridges)\.json$/, (route) => route.abort())
+  await page.goto('/explore?' + quiet)
+  await ready(page)
+  await expect(page.getByRole('button', { name: 'Reset view' })).toBeVisible()
+  await page.waitForTimeout(3000)
+  const card = (what: 'loseContext' | 'restoreContext') =>
+    page.locator('.stage canvas').first().evaluate((canvas: HTMLCanvasElement & { lose?: WEBGL_lose_context }, does) => {
+      canvas.lose ??= canvas.getContext('webgl2')!.getExtension('WEBGL_lose_context')!
+      canvas.lose[does]()
+    }, what)
+  const drawn = () => page.locator('.stage').first().screenshot()
+  await pin(page)
+  const before = await drawn()
+  await card('loseContext')
+  await page.waitForTimeout(1000)
+  await expect(page.locator('.mapState')).toHaveCount(0)
+  await card('restoreContext')
+  // The same picture stands there again, shadows and all.
+  await expect.poll(async () => alike(page, before, await drawn()), { timeout: 30000, intervals: [1500] }).toBeLessThan(1)
+  await expect(page.locator('.mapState')).toHaveCount(0)
+
+  await card('loseContext')
+  await expect(page.locator('.mapState')).toBeVisible({ timeout: 10000 })
+  await card('restoreContext')
+  await ready(page)
+  await expect(page.getByRole('button', { name: 'Reset view' })).toBeVisible()
+})
+
+test('What does not come of the map is left out of it, and what fails for a moment is asked for again', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  // The far city never answers, and the land's own measured buildings fail the first time.
+  let asked = 0
+  await page.route('**/far.json', () => {})
+  await page.route('**/bridges.json', (route) => (asked++ ? route.continue() : route.abort('connectionreset')))
+  await page.goto('/explore?at=2026-12-19T15:00&atlaslevel=3')
+  await ready(page)
+  await expect(page.locator('.stage canvas').first()).toHaveAttribute('data-life', /still|moving/, { timeout: 40000 })
+  expect(asked).toBeGreaterThan(1)
+})
+
+test('On the street a tap of an arrow key is a step, and a held key is a walk', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/village?year=2026&walk=bank&m=60&' + quiet)
+  await ready(page)
+  const slider = page.getByLabel('Position along East Davis')
+  await expect(slider).toHaveValue('60', { timeout: 30000 })
+  await page.locator('.stage canvas').first().focus()
+  for (let i = 1; i <= 3; i++) {
+    // Down and up at once, as a quick finger does and between two frames of a slow machine.
+    await page.evaluate(() => {
+      for (const type of ['keydown', 'keyup']) document.activeElement!.dispatchEvent(new KeyboardEvent(type, { key: 'ArrowUp', bubbles: true, cancelable: true }))
+    })
+    await expect.poll(async () => Math.abs(Number(await slider.inputValue()) - 60)).toBeCloseTo(i * 0.5, 5)
+  }
+})
+
+test('On a phone the list of a cluster goes when something else of the map opens', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/explore?life=0&at=2026-12-22T16:40')
+  await ready(page)
+  await page.locator('.pinCluster').first().click()
+  const nearby = page.getByRole('dialog', { name: 'Nearby pins' })
+  await expect(nearby).toBeVisible()
+  await page.getByRole('button', { name: /^Time/ }).first().click()
+  await expect(nearby).toHaveCount(0)
 })

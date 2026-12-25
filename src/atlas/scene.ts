@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { baySurface, shoreField, waterLevel, type XY } from './water'
-import { mapControls, between, bearing, clampPose, half, settled as alike, tiltRange, type Limits, type Pose } from './controls'
+import { mapControls, between, bearing, clampPose, half, strayed, tiltRange, type Limits, type Pose } from './controls'
 import { marina } from './marina'
 import { waterfront } from './waterfront'
 import { fields, mown } from './fields'
@@ -1267,8 +1267,6 @@ export function start(
   }
   /** Where the last view chosen for the reader put the camera. */
   let framed: Pose | undefined
-  /** True once the reader has moved the map away from the view that was chosen for them. */
-  const strayed = () => !!framed && !alike(clampPose(heading(), limits), clampPose(framed, limits), height)
   /** The view being flown to, or the one the camera is settling on. */
   const heading = () => flight?.to ?? controls.goal
   /**
@@ -1380,7 +1378,7 @@ export function start(
     // A view chosen for the reader is framed again in a map of another shape. Where they have gone by themselves they
     // stay.
     // Opening a building narrows the map while the camera is on its way there: let it carry on.
-    if (reshaped && !strayed()) focus(!flight)
+    if (reshaped && !(framed && strayed(framed, heading(), limits, height))) focus(!flight)
     // Drawn before the browser shows the map in its new shape, unless the machine is still busy with the last frame.
     loop.draw(performance.now())
   }
@@ -1787,6 +1785,8 @@ export function start(
   function onFound() {
     lost = false
     clearTimeout(missing)
+    // Everything is sent to the card again of its own accord, but for the shadows, which were drawn there.
+    fresh = true
     options.found?.()
     request()
   }

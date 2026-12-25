@@ -115,6 +115,8 @@ export function settled(a: Pose, b: Pose, height = 800) {
     Math.abs(a.tilt - b.tilt) < 0.0015
   )
 }
+/** True when the reader has moved the map from the view that was chosen for them, whose limits may since have changed. */
+export const strayed = (chosen: Pose, now: Pose, limits: Limits, height = 800) => !settled(clampPose(now, limits), clampPose(chosen, limits), height)
 /** A pose part of the way from one to another, for a flight. `t` runs from 0 to 1. */
 export function between(a: Pose, b: Pose, t: number): Pose {
   const mix = (u: number, v: number) => u + (v - u) * t

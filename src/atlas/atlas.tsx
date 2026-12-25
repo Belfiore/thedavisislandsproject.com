@@ -697,9 +697,10 @@ export default function Atlas({ memories }: { memories?: AtlasMemories }) {
     if (status !== 'ready') return
     let live = true
     const had = (file: string) =>
-      fetch(file)
-        .then((r) => (r.ok ? r.json() : undefined))
-        .catch(() => undefined)
+      again(
+        () => fetch(file).then((r) => (r.ok ? r.json() : Promise.reject(Error(file + ' did not come')))),
+        () => live,
+      )
     // The city on the far shores is the largest of the three and the least needed: past two seconds nothing waits for it.
     const city = had('/far.json')
     const soon = Promise.race([city, new Promise<undefined>((done) => setTimeout(done, 2000))])
