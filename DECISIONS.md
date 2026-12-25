@@ -1589,7 +1589,7 @@ wings and courts whose roof no source shows.
 - **Slopes differ by the way they face.** Seen from above, the map's sun alone left the four sides of a hip roof nearly one tone. A slope
   that faces north is now up to 18% darker, as the photograph has it by a wider margin (0.56 of a roof's mean, here 0.73). It is light, not
   the roof's color, and the color on record is the mean of the slopes.
-- **Eighteen roofs near the two finished places are set right by hand** (`data/scene/roofs-by-hand-2026.json`), each with the reason.
+- **Eighteen roofs near the two finished places are set right by hand** (`data/scene/roofs-by-hand-2026.json`), each with the reason (one of the eighteen has been drawn again whole since, in `data/scene/places/left-houses.json`).
 
 ## Weather and leaves are drawn at the size a photograph shows them (2026-12-24)
 
