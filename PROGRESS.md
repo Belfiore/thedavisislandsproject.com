@@ -1,3 +1,17 @@
+# The photo viewer's controls stay put when the picture zooms · December 25, 2026
+
+Branch `claude/adoring-lovelace-ffnyta`, from main at `945c9cb`. Not merged and not deployed.
+
+"One width for Enlarge and Fit to window" in `src/components/viewer/viewer.css` never took effect: `.lightboxControls button` outranked it. At 1440 px the button grew from 105 to 144 px on zoom and took 39 px from the caption. At 390 and 414 px, with previous and next buttons, zooming pushed those buttons to a second row and took 54 px from the photograph. The rule now outranks the general one, at both sizes.
+
+**Phones.** The 132 px written for phones was also too narrow: "Fit to window" needs 136. At that width the controls would take two rows at rest. So at 600 px and under the button is 76 px, words only, and shows "Fit"; its name for a screen reader is still "Fit to window". The controls stay on one row from 360 px up. At 320 px they take two rows with previous and next, as before.
+
+**Tablets.** At 768 px with previous and next, the controls now sit under the caption at rest as well as zoomed. Before, they moved there on zoom. Of two captions measured at rest, the photograph loses 15 px with a short one and gains 29 px with a long one.
+
+**Checks (2026-12-25).** `npm run typecheck` clean. Unit tests 739 of 739. `next build` passes. A new browser test in `tests/browser/viewer.spec.ts` holds every control, the caption and the stage to the same box at rest and zoomed at 1440, 1024, 768, 414, 390, 360 and 320 px, with and without previous and next, and one row of controls from 360 px up. It fails with the old selectors. `viewer` 11 of 11. The other specs that open the viewer (`timeline`, `visual-identity`, `journeys`, `gallery`, `archive`, `resident-stories`, `landmarks`, `buildings`, `record-drawer`, `branding`, `creation`): 176 of 177. The full `npm run test:e2e` was not run.
+
+**Still wrong.** The one failure is "a phone reader can search the archive" in `archive.spec.ts`. It fails now and then on main too (2 of 19 runs). The header closes the search dialog when the page first loads as well as when the route changes, so a tap on Search during loading can open it and have it shut at once. Left alone here.
+
 # Approved atlas work of 24 December brought together · December 24, 2026
 
 Branch `cursor/integrate-approved-atlas-prs-60f0`, from main at `7b53f74` (phase 6, pull request #92). Not merged and not deployed. `/timeline` is untouched. Nothing under `research/` was edited. Pull requests #93 to #99 stay open.

@@ -214,7 +214,17 @@ export function Lightbox({
                         ) : (
                           <ZoomIn size={17} aria-hidden />
                         )}
-                        {zoom.scale > 1 ? 'Fit to window' : 'Enlarge'}
+                        {/* One element, so the button's gap does not fall inside the words. On a phone only
+                            "Fit" shows; the button's name is still "Fit to window". */}
+                        <span>
+                          {zoom.scale > 1 ? (
+                            <>
+                              Fit<span className="zoomToggleRest"> to window</span>
+                            </>
+                          ) : (
+                            'Enlarge'
+                          )}
+                        </span>
                       </button>
                     </div>
                   )}

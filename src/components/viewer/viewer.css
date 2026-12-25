@@ -137,8 +137,9 @@ dialog.lightbox::backdrop {
   font: 600 13px var(--sans);
   font-variant-numeric: tabular-nums;
 }
-/* One width for "Enlarge" and "Fit to window", so zooming never moves the controls or the caption. */
-.zoomToggle {
+/* One width for "Enlarge" and "Fit to window", so zooming never moves the controls or the caption. It must be at
+   least the wider label's own width, and the selector must outrank ".lightboxControls button" above. */
+.lightboxControls .zoomToggle {
   min-width: 148px;
   padding: 0 16px;
 }
@@ -235,9 +236,23 @@ dialog.lightbox::backdrop {
     margin-left: 0;
     width: 100%;
     justify-content: space-between;
+    gap: 10px;
   }
-  .zoomToggle {
-    min-width: 132px;
+  /* Words only, and "Fit" for "Fit to window", so the zoom and previous/next buttons share one row from 360 px up.
+     The rest of the label is hidden from sight, not from a screen reader. */
+  .lightboxControls .zoomToggle {
+    min-width: 76px;
     padding: 0 12px;
+  }
+  .zoomToggle svg {
+    display: none;
+  }
+  .zoomToggleRest {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 }
