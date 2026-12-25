@@ -949,14 +949,16 @@ export const ridgeTone = (slope: string, cover?: string) => shaded(exposed(slope
 export const rollTone = (own: string, cover?: string) => shaded(sunlit(own), cover === 'barrel-tile' ? -0.1 : -0.06)
 /** Whether a building is large enough for its storeys to read: three or more, or tall and broad. */
 export const glazed = (b: SceneBuilding) => b.storeys >= 3 || (b.height.value >= 9 && b.area >= 300)
+/** The Taneja Tower, whose frame was up and whose floors were still open in 2026: nobody lights a room in it yet. */
+const unfinished = new Set(['city-411945'])
 /**
  * Whether a building's plain walls show lit windows after dark, drawn by the wall's shader: the
- * buildings whose windows are not modelled, large enough to be lived or worked in. A garage, a
- * hangar and the hospital show what they are instead, and a shed stays dark. A house on record has
- * windows of its own near to, and only from `far` are its walls lit so. Scene dressing: it records
- * nothing about any building, and nothing of it is drawn by day.
+ * buildings whose windows are not modelled, large enough to be lived or worked in. A garage and a
+ * hangar show what they are instead, and a shed stays dark. A house on record, a building of some
+ * size and the hospital have windows of their own near to, and only from `far` are their walls lit
+ * so. Scene dressing: it records nothing about any building, and nothing of it is drawn by day.
  */
-export const lamplit = (b: SceneBuilding, far: boolean) => !glazed(b) && (far || !b.look) && !garages.has(b.id) && !hangars.has(b.id) && b.id !== mainComplex.id && b.area >= 45
+export const lamplit = (b: SceneBuilding, far: boolean) => !unfinished.has(b.id) && (far || (!glazed(b) && !b.look && b.id !== mainComplex.id)) && !garages.has(b.id) && !hangars.has(b.id) && b.area >= 45
 /** Marks a building's part so. */
 const windows = (t: Tools, b: SceneBuilding, far: boolean) => {
   if (lamplit(b, far)) t.part.bays = { floor: t.point(0, 0, floor)[1] }
