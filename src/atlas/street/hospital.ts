@@ -2173,29 +2173,28 @@ function garageEast(model: Model, id: number) {
 /** How high the water stands against the ground beside the buildings. */
 const tide = -1.4
 /**
- * The shore of the hospital's land from the south end of the garages round the point to the bridge, the water on its right:
- * the outline that the island has for every year. It is drawn in two parts that meet at x = 0, for the map builds and hides
- * its models in squares of 400 m, and there one square ends.
+ * Today's shore of the hospital's land from the south end of the garages round the point to the bridge, the water on its
+ * right, as the lidar of 2025 has it (data/scene/shore). It is drawn in two parts that meet at x = 0, for the map builds and
+ * hides its models in squares of 400 m, and there one square ends.
  */
 const [eastShore, westShore] = [
-  line('127.5,-1625 40.6,-1805.8 6.8,-1878.9 0,-1886.6'),
-  line('0,-1886.6 -41.8,-1934.1 -62.6,-1958 -71.8,-1967.6 -78.4,-1971.1 -86,-1973.5 -94.4,-1973.4 -101.7,-1971.9 -109.9,-1968.4 -115.9,-1963.6 -162,-1912.7 -211.6,-1859.8 -223.4,-1845.9 -310.2,-1754.7 -323.9,-1740.3'),
+  line('127.5,-1623.3 122,-1627.8 120.4,-1630.3 107,-1658.2 103.7,-1667.7 91.9,-1692 81.1,-1714.6 65.5,-1747 58.2,-1764.5 28.1,-1826.6 10.7,-1863.7 3.9,-1877 0,-1883.3'),
+  line('0,-1883.3 -6.8,-1892.8 -26.8,-1915 -39.9,-1930.2 -67,-1960.9 -72,-1965.9 -79.8,-1970.3 -91.5,-1972.3 -101.3,-1970.6 -110.2,-1966 -115.5,-1961.4 -148.5,-1925.2 -185.1,-1886.8 -210.9,-1859 -244.1,-1824.3 -275,-1791.6 -314.2,-1749 -316.6,-1744.8'),
 ]
 /** Where the gangway of the float leaves it. */
-const gateway = line('81,-1721.5')[0]
+const gateway = line('77.8,-1721.5')[0]
 /** What the seawall is drawn from. */
 const wallSeen: Provenance = {
   source: 'Photographs of 2009 and 2023, USGS lidar 2025, Hillsborough County orthophotography 2023',
   date: '2023-02',
   confidence: 'interpreted',
-  basis: 'Cap, ribs, posts and rail as the photographs have them from the water, the place of the rail from the lidar. The depth of the cap and the size of the ribs are estimated from the pictures, and the wall follows the outline of the island.',
+  basis: 'Cap, ribs, posts and rail as the photographs have them from the water, the place of the rail from the lidar. The depth of the cap and the size of the ribs are estimated from the pictures, and the wall follows the shore as the lidar of 2025 has it.',
 }
 /**
  * The seawall of the hospital, as the photographs of 2009 and 2023 have it from the water: a deep gray cap of concrete, cast in
  * lengths of about 9 m, over ribs of sheet pile with the dark between them, and on the cap a pale gray rail of pipes from one
  * square post of concrete to the next. The rail stands where the lidar of 2025 has one; it had none along the site of the
- * new tower. On the east side the wall itself lies 2 to 4 m behind the outline that all years of the map share, and it is
- * drawn on that outline, a hand before the plain wall of the island.
+ * new tower. It is drawn a hand before the plain wall of the island.
  */
 function seawall(t: Tools, shore: XY[]) {
   const [cap, face, rib, dark, wet, seam, square, pipe] = ['#b5b0a4', '#a39e92', '#938d80', '#3a3a36', '#5f5b50', '#7b776c', '#bcb8ac', '#c3c7c6']

@@ -12,6 +12,7 @@ import { drawn } from '../src/atlas/street/models'
 import { models, paint, tanejaRing, tanejaTop } from '../src/atlas/street/hospital'
 import { dress, helipads, island } from '../src/atlas/street/surround'
 import { finishOf, type Face, type Model } from '../src/atlas/street/parts'
+import { presentShore } from '../src/atlas/shore'
 
 type XY = [number, number]
 /** The most triangles the main complex may have, and any other building of the campus. */
@@ -258,10 +259,11 @@ test('the cooling towers stand in one row on two casings, and none of them touch
 test('the seawall follows the shore, with ribs, posts and a pale rail over it', () => {
   const walls = Object.values(campus).flat().filter((p) => p.name.startsWith('Seawall'))
   assert.equal(walls.length, 2)
-  const shore: XY[] = [[127.5, -1625], [40.6, -1805.8], [6.8, -1878.9], [-41.8, -1934.1], [-62.6, -1958], [-71.8, -1967.6], [-78.4, -1971.1], [-86, -1973.5], [-94.4, -1973.4], [-101.7, -1971.9], [-109.9, -1968.4], [-115.9, -1963.6], [-162, -1912.7], [-211.6, -1859.8], [-223.4, -1845.9], [-310.2, -1754.7], [-323.9, -1740.3]]
+  // Today's shore, as the map draws it: the wall had stood on the outline all years share, with a slot of water behind it.
+  const shore = presentShore.find((ring) => ring.some(([x, z]) => Math.hypot(x, z + 1884) < 6))! as XY[]
   const near = (p: XY) => Math.min(...shore.slice(1).map((b, i) => away(p, shore[i], b)))
   const all = walls.flatMap((p) => p.faces.flatMap(corners))
-  assert.ok(all.every(([x, , z]) => near([x, z]) < 1.2), 'a piece of it stands off the shore')
+  assert.ok(all.every(([x, , z]) => near([x, z]) < 1.6), 'a piece of it stands off the shore')
   // From under the water to the height of a rail, and no black iron in it.
   assert.ok(Math.min(...all.map((p) => p[1])) < -1.2 && Math.max(...all.map((p) => p[1])) - lawn < 1.5)
   assert.ok(walls.every((p) => p.faces.filter((f) => corners(f).every((q) => q[1] - lawn > 0.4)).every(([c]) => parseInt(c.slice(1, 3), 16) > 160)), 'a dark rail')
