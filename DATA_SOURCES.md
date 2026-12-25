@@ -124,6 +124,13 @@ Pool site way [1053697726](https://www.openstreetmap.org/way/1053697726) locates
 
 **G26 · The trees, a second reading**, December 24, 2026, from G10, G11 and the City’s inventory in G13, by [trees.py](scripts/scene/trees.py): 37,113 plants with measured place, height and width, 442 of them with the City’s name. For the rest the kind is told from shape and color, with how sure that is in the record. Beds of low plants are given as clumps of about 3 m². `places/trees.json` holds 38 plants and corrections by hand.
 
+**G27 · The far shores as they look from the air**, read December 25, 2026 by [scripts/scene/far.py](scripts/scene/far.py), with [far_ground.py](scripts/scene/far_ground.py) and [heights.py](scripts/scene/heights.py), into `data/scene/far-2026.json`: Harbour Island, downtown, Hyde Park and the port, for the setting of the map and not as a survey. Present day only.
+
+- **Ground.** 2,150 flat pieces of one tone each, gathered from the overview tiles of G11 (two winters), with what stands on them taken out by the lidar. Interpreted. No photograph is kept.
+- **Buildings.** 4,458 blocks on the City's outlines (G13), the towers in the parts OpenStreetMap gives. 3,605 heights are measured by the lidar of 2025 (G10). 475 are OpenStreetMap's imported heights less 6.3 m, by which that import stands above the lidar on 1,887 buildings of the island. 124 are OpenStreetMap's own, 69 come from a count of storeys, and 185 are estimated. Which walls have windows, and which roofs of houses are hipped, is estimated.
+- **Lines and small things.** 1,358 stretches of street, 20 bridges, 175 of rail, the coast beyond the chart, 111 courts and pools and most of 339 docks are © OpenStreetMap contributors, [ODbL 1.0](https://www.openstreetmap.org/copyright), fetched December 25, 2026 from api.openstreetmap.org. Main roads farther out are the City's centerlines. Widths are ordinary ones for the kind. The private docks and 92 boats are those the lidar shows.
+- **Tanks and trees.** 177 tanks, 167 of them with a measured height; seven basins of the treatment plant, counted from above; some 12,500 crowns the lidar shows, whose kind is estimated.
+
 ### Rebuild and review
 
 From the repository root, use Python 3.9+ with no extra packages. Reuse cached responses when possible. To request a fresh snapshot, run one small query at a time with an identifying agent. Check Overpass availability before retrying. A refresh will have new timestamps and may change way IDs.

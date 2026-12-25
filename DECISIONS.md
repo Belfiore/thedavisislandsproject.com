@@ -1973,3 +1973,11 @@ The lidar gives a low white fence its line and height, not its make, and all of 
 ## What is only seen close to is made when it is first seen close to (2026-12-25)
 
 The map had modelled everything before its first picture: the detailed form of every kind of tree, the ornament of the blocks beside the shops' street, the swimmer of 1926. A visitor sees the island from far off first. These are now made the first time a view comes near enough to show them. Shrubs planted by rule are no longer worked out where the surveyed ones replace them all. The storm replay counts what it holds on the graphics card and still makes everything at the start.
+
+## The far shores are drawn as real ground, and quieter than the island (2026-12-25)
+
+Across the channel lay one beige plate with a few gray blocks, and it was the emptiest thing in every wide view. Harbour Island, downtown, Hyde Park and the port are now drawn from the same aerials and the same lidar as the island (`data/scene/far-2026.json`, `src/atlas/far-city.ts`), today only.
+
+- **It is a setting.** Colors are muted, walls have an ordinary pattern of windows, and nothing there can be clicked. The island stays the brightest thing in the picture.
+- **It costs the visitor little.** The file is 195 KB, comes after the island, and is made in short pieces while the page is idle. Over the whole island the ground there is one small picture painted in the browser. In the middle distances a view with the city in it takes longer than one with bare land did, and no longer than a residential street close to.
+- **OpenStreetMap's heights were checked before they were used.** On the island its imported heights stand 6.3 m above the lidar (median of 1,887 buildings), so the same amount is taken off across the water, where no lidar was read.
