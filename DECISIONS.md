@@ -656,6 +656,10 @@ Not built: moonlight, and lights reflected in the water.
 
 ## Only the lamps the survey shows are lit, and nothing else on the island
 
+**Replaced on 2026-12-24 for the present day:** the City keeps a list of the island's street lamps, and the map lights
+those heads after dark. Where each stands is mapped. That it is lit, its color and the width of its pool are
+illustrative, as below.
+
 After dark the Village's street lamps glow: a halo at the head and a warm pool on the ground, one
 mesh and one draw call, with no real light added to the scene (`src/atlas/lamps.ts`). It is in the
 scene only at night, in the Village close-up, on today's map.
@@ -2009,3 +2013,19 @@ The roof planes come from the lidar by height, and what stands beside a house at
 ## The hospital's seawall stands on today's shore (2026-12-25)
 
 It had been drawn on the outline that all years of the map share, two to four meters outside the wall the lidar of 2025 shows, with a strip of water behind it. It follows today's shore, and its test now compares it with the shore the map draws instead of a list of points of its own. Earlier years have no such wall and are as before.
+
+## The map keeps the reader's view (2026-12-25)
+
+A window that changed size, a phone that was turned and a step to a plainer level of the picture all set the camera back to the view the map had opened with. A slow laptop met this on its first gesture. The view now stays where the reader has put it, held within what the new window allows. Only a map nobody has moved yet is framed again.
+
+## What fails to load is asked for again, and the rest is shown (2026-12-25)
+
+One square of ground that did not come was asked for on every frame, up to a hundred times a second, and the squares beside it waited for it. Now each square is laid when its own file has come. One that failed is asked for again after 2, 8 and 30 seconds, and the plainer sheet stays in its place until then. The late files of the map (trees, ground, port, bridges, far shores) are asked for twice, and one that never comes is left out: the map no longer calls itself broken for it.
+
+## A slope is laid in its own covering (2026-12-25)
+
+What a face of a building is made of is found by its color. On 65 roofs the shaded tone of one slope came to the very tone of the flat part beside it, and half of a metal or shingle roof was drawn as a flat sheet. Such a tone is now moved by one step of blue, which no eye can see, so the two stay apart.
+
+## Level ground is cut into stout triangles (2026-12-25)
+
+The renderer's own cutter left triangles hundreds of meters long and as wide as a finger. A graphics card cannot place those well in depth, and the land came through the airport's grass in long straight lines. The cut is now turned until its triangles are as stout as the outline allows (`src/atlas/triangles.ts`).
