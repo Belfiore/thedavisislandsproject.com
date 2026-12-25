@@ -3,7 +3,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { airport, grassOf, groundOf, levels, standPlane, standingOf, tonesOf, type Airport } from '../src/atlas/airport-ground'
+import { airport, amend, amended, grassOf, groundOf, levels, standPlane, standingOf, tonesOf, type Airport } from '../src/atlas/airport-ground'
 import { airLife, tourPad } from '../src/atlas/life/airways'
 import { local, type AtlasData } from '../src/atlas/geo'
 import type { Model } from '../src/atlas/street/parts'
@@ -369,5 +369,28 @@ test('aircraft taxi on the pavement, along the yellow line, and stand where no p
   for (const [x, z] of [...air.standing, tourPad]) {
     assert.ok(paved([x, z]), `a stand on the lawn at ${x}, ${z}`)
     for (const p of field.planes.rows) assert.ok(Math.hypot(at(p.at)[0] - x, at(p.at)[1] - z) > 10, `${p.id} stands there`)
+  }
+})
+
+test('what the second audit of December 2026 saw on the field is laid over the tracing, and nothing else is changed', () => {
+  const now = amend(field)
+  const [soil, slabs] = [new Set(field.bare.rows.map((row) => row.id)), new Set(field.paving.rows.map((row) => row.id))]
+  for (const id of amended.without) assert.ok(soil.has(id) && !now.bare.rows.some((row) => row.id === id), `${id} was no bare ground`)
+  for (const [id, color] of Object.entries(amended.toned)) assert.ok(slabs.has(id) && now.paving.rows.find((row) => row.id === id)!.color === color, `${id} is no paving`)
+  assert.equal(now.bare.rows.length, field.bare.rows.length - amended.without.length + amended.bare.length)
+  assert.equal(now.paving.rows.length, field.paving.rows.length + amended.paving.length)
+  assert.equal(now.lines.rows.length, field.lines.rows.length + amended.lines.length)
+  assert.equal(now.things.rows.length, field.things.rows.length + amended.things.length)
+  const ids = [now.paving, now.lines, now.things, now.bare].flatMap((of) => (of.rows as { id: string }[]).map((row) => row.id))
+  assert.equal(new Set(ids).size, ids.length, 'a name is there twice')
+  // The bar that was missed lies between two strokes of the runway's centerline and joins them.
+  const strokes = field.lines.rows.filter((row) => row.mark === 'centerline').map((row) => row.line.map((p) => local(p)))
+  for (const end of amended.lines[0].line) {
+    const off = Math.min(...strokes.map(([[ax, az], [bx, bz]]) => {
+      const [dx, dz] = [bx - ax, bz - az]
+      const t = Math.min(1, Math.max(0, ((end[0] - ax) * dx + (end[1] - az) * dz) / (dx * dx + dz * dz)))
+      return Math.hypot(end[0] - ax - dx * t, end[1] - az - dz * t)
+    }))
+    assert.ok(off < 1.5, `an end of the bar is ${off.toFixed(2)} m from the paint`)
   }
 })

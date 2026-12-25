@@ -181,6 +181,23 @@ export function posts(line: XY[], gap: number): [XY, number][] {
   }
   return out
 }
+/**
+ * The posts of a wall that keep a pier. A wall laid in a curve is stored as short sides that each turn a little, and a
+ * mason stands no pier at every one of them: he stands one at an end, one at a true corner, and otherwise one a bay
+ * apart. A straight wall keeps every one it had.
+ */
+export function piers(at: [XY, number][], gap: number): boolean[] {
+  const keep = at.map(() => true)
+  let since = 0
+  for (let i = 1; i + 1 < at.length; i++) {
+    const [a, b, c] = [at[i - 1][0], at[i][0], at[i + 1][0]]
+    since += long2(a, b)
+    const turn = Math.abs(((turnOf(b, c) - turnOf(a, b) + 540) % 360) - 180)
+    keep[i] = turn < 1 || turn > 32 || (since > gap * 0.7 && long2(b, at[at.length - 1][0]) > gap * 0.5)
+    if (keep[i]) since = 0
+  }
+  return keep
+}
 /** The compass bearing of a side, as a block is turned by it. */
 const turnOf = (a: XY, b: XY) => (Math.atan2(b[1] - a[1], b[0] - a[0]) * 180) / Math.PI
 /** A line cut in the pieces that lie between its openings, and the two ends of each opening. */
@@ -263,9 +280,10 @@ function run(kit: Kit, f: Fence, line: XY[], ends: [boolean, boolean]) {
       s.wall(side, wide + over, top - thick, top, cap, brick && low ? made : 0)
     }
     const at = posts(line, f.bay ?? 4.8)
+    const stands = piers(at, f.bay ?? 4.8)
     at.forEach(([p], i) => {
       const end = i === 0 || i === at.length - 1
-      if (last(at, i) || (low && !end)) return
+      if (last(at, i) || (low && !end) || !stands[i]) return
       const next = at[Math.min(at.length - 1, i + 1)][0],
         before = at[Math.max(0, i - 1)][0]
       const top = foot(p) + f.high

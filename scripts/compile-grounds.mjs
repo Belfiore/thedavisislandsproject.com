@@ -79,7 +79,7 @@ const traced = (r) => areas.some((a) => inside(a, ...(r.length > 4 ? middle(r) :
 // The rows of the streets have no names: what a place shows to be wrong there is left out by the outline of the place and
 // the lists it is `of`, a line where its middle lies in it.
 const struck = own('cleared').map((row) => (assert.ok(row.why && row.of.length, `${row.id} says what is left out there, and why`), { id: row.id, of: new Set(row.of), r: ring(row.ring, 10), hits: 0 }))
-const stands = (name, line) => !struck.some((place) => place.of.has(name) && inside(place.r, ...along(line)) && ++place.hits)
+const stands = (name, line) => !struck.some((place) => place.of.has(name) && inside(place.r, ...(line.length > 4 && name === 'arrows' ? middle(line) : along(line))) && ++place.hits)
 // Bayshore, where the bridges land, has ground of its own height (landing-2026.json, drawn by bayshore.ts): what the survey of
 // the streets read there would lie through it a second time, flat.
 const landing = (read('landing-2026.json')?.region ?? []).map((r) => ring(r.ring ?? r))
@@ -151,6 +151,8 @@ const fieldDrawn = read('airport-2026.json') !== undefined
 const field = airfield && ring(airfield.outline)
 /** The heights its pieces lie at in meters: over the strips that the map has of the taxiways and the runways, under their paint. */
 const aloft = { field: 0.706, runway: 0.885, paint: 0.7135 }
+/** The names of the pieces that a script read. */
+const named = new Map()
 const paving = both('paving').flatMap(([row, fine]) => {
   vouched(row, 'paving')
   if (fine === 1 && replaced.has(row.id)) return []
@@ -164,7 +166,9 @@ const paving = both('paving').flatMap(([row, fine]) => {
   // The strips between its slabs, and the bands laid across it: the width in whole centimetres.
   const joints = [row.joints ?? []].flat().map((j) => ({ c: hex(j.color, row.id), w: Math.round(j.width * 100), l: j.lines.map((l) => flat(l, 10)).filter((l) => l.length >= 4) })).filter(({ w, l }) => w > 0 && l.length)
   const again = relaid.get(row.id)
-  return [{ u: row.use, s: again?.surface ?? row.surface, c: hex(again?.color ?? row.color, row.id), r: shape, ...(row.over ? { o: 1 } : {}), ...(holes.length ? { h: holes } : {}), ...(joints.length ? { j: joints } : {}) }]
+  const piece = { u: row.use, s: again?.surface ?? row.surface, c: hex(again?.color ?? row.color, row.id), r: shape, ...(row.over ? { o: 1 } : {}), ...(holes.length ? { h: holes } : {}), ...(joints.length ? { j: joints } : {}) }
+  if (fine === 1) named.set(piece, row.id)
+  return [piece]
 })
 for (const row of airfield?.paving ?? []) {
   vouched(row, 'airfield')
@@ -173,7 +177,7 @@ for (const row of airfield?.paving ?? []) {
 }
 // The cages over pools, each looked at and measured again (scripts/scene/cages.py), found by where they stand. What was read as a pool and is none, a roof or a hedge, is left out.
 const frames = read('cages-2026.json')
-const cages = (frames?.cages ?? []).map((row) => (vouched(row, 'cage'), assert.equal(row.sides.length, ring(row.ring, 10).length / 2, 'a cage says how each of its sides rises'), { r: ring(row.ring, 10), h: Math.round(row.top * 100) / 10, e: row.sides.map(([eave]) => Math.round(eave * 100) / 10), w: row.sides.map(([, run]) => Math.round(run * 10)), f: hex(row.frame, 'cage') }))
+const cages = [...(frames?.cages ?? []), ...own('cages')].map((row) => (vouched(row, 'cage'), assert.equal(row.sides.length, ring(row.ring, 10).length / 2, 'a cage says how each of its sides rises'), { r: ring(row.ring, 10), h: Math.round(row.top * 100) / 10, e: row.sides.map(([eave]) => Math.round(eave * 100) / 10), w: row.sides.map(([, run]) => Math.round(run * 10)), f: hex(row.frame, 'cage') }))
 const dry = (frames?.none ?? []).filter((row) => (vouched(row, 'cage'), assert.ok(row.why), row.dry)).map((row) => flat([row.at], 10))
 // A pool whose outline was measured again as the hole its water leaves in the lidar (scripts/scene/basins.py) takes that one.
 const basins = new Map((read('basins-2026.json')?.basins ?? []).map((row) => [row.pool, vouched(row, 'basin').ring]))
@@ -194,6 +198,7 @@ const bare = cages.filter((one) => !one.met).map(({ r, h, e, w, f }) => ({ r, h,
 const caged = [...pools.flatMap((p) => p.g ?? []), ...bare]
 const lines = new Map()
 for (const [row, fine] of both('stalls', 'line')) {
+  if (fine === 1 && !stands('stalls', flat(row.line))) continue
   const c = hex(row.color ?? '#f1efe6', 'stall')
   const p = flat(row.line, fine)
   if (p.length === 4) lines.set(c, [...(lines.get(c) ?? []), fine === 1 ? p : Object.assign(p, { traced: true })])
@@ -263,10 +268,15 @@ const rows = (name) => {
   if (!list) return []
   const all = Array.isArray(list) ? list : list.rows
   for (const row of all) vouched({ source: list.source, date: list.date, confidence: list.confidence, ...row }, name)
-  return [...all.filter((row) => here(row) && (!row.line || stands(name, flat(row.line, 10)))), ...own(name)]
+  return [...all.filter((row) => here(row) && (name === 'arrows' ? stands(name, ring(row.ring, 10)) : !row.line || stands(name, flat(row.line, 10)))), ...own(name)]
 }
 // The tone of a street where it was read again by eye, by a place on the piece it is the tone of.
 const tones = own('tones').map((row) => ({ id: row.id, at: flat([row.at]), c: hex(row.color, row.id) }))
+const built = ['scene', 'island'].flatMap((name) => JSON.parse(readFileSync(`src/content/${name}.generated.json`, 'utf8')).buildings.map((b) => ({ ...b.look, id: b.id, open: b.open, ring: ring(b.ring) })))
+const houses = built.map((b) => b.ring)
+const nearHouse = filed(houses, (r) => r)
+/** Whether a corner of a piece lies at or in a house. */
+const housesClose = (x, z, corners) => nearHouse(x, z).some((r) => corners.some(([a, b]) => beyond(r, a, b) < 0.5))
 // The streets: the carriageway as outlines, and the curbs and sidewalks along it as lines.
 const roads = rows('roads').flatMap((row) => {
   const r = rounded(ring(row.ring))
@@ -280,9 +290,109 @@ for (const { id, at } of tones) assert.ok(roads.some(({ o, r }) => o && inside(r
 const kerbs = rows('kerbs').map((row) => (row.id ? flat(row.line, 10) : rounded(flat(row.line), false))).filter((p) => p.length >= 4)
 /** The flat bands of concrete along a street, where they were traced: they run on past a driveway, where a curb is dropped. */
 const gutters = own('gutters').map((row) => ({ c: hex(row.color, row.id), w: Math.round(row.width * 100), p: flat(row.line, 10) }))
-const walks = [...rows('sidewalks'), ...rows('paths')].map((row) => ({ w: Math.round((row.width ?? 1.5) * 10), ...(row.color ? { c: hex(row.color, 'path') } : {}), p: row.id ? flat(row.line, 10) : rounded(flat(row.line), false) })).filter(({ p }) => p.length >= 4)
-/** Yellow road paint after years in this sun: the middle of 340 strokes on the photograph is a faded cream, not the orange it is when new. */
-const yellow = '#d4bf80'
+// The shared path round the airfield is of asphalt, which has no slabs and no joints between them.
+const walks = [...rows('sidewalks'), ...rows('paths')].map((row) => ({ w: Math.round((row.width ?? 1.5) * 10), ...(row.color ? { c: row.surface === 'asphalt' && row.color === '#d1cdbf' ? '#c3beaf' : hex(row.color, 'path') } : {}), ...(row.surface === 'asphalt' ? { s: 'asphalt' } : {}), p: row.id ? flat(row.line, 10) : rounded(flat(row.line), false) })).filter(({ p }) => p.length >= 4)
+/** How far a place lies from a line of [x, z] pairs run together, in decimetres, and the nearest place on it. */
+const nearest = (p, x, z, closed = false) => {
+  let best = { far: Infinity, x: p[0], z: p[1], turn: 0 }
+  for (let i = 0; i + (closed ? 1 : 3) < p.length; i += 2) {
+    const [ax, az, dx, dz] = [p[i], p[i + 1], p[(i + 2) % p.length] - p[i], p[(i + 3) % p.length] - p[i + 1]]
+    const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1)))
+    const far = Math.hypot(x - ax - dx * t, z - az - dz * t)
+    if (far < best.far) best = { far, x: ax + dx * t, z: az + dz * t, turn: Math.atan2(dz, dx) }
+  }
+  return best
+}
+// The path round the airfield is in the list of the sidewalks in pieces, and in that of the paths as one line: two slabs in one
+// place, that showed through each other in steps. A walk that lies along a longer one for most of its way is left out.
+{
+  const steps = ({ p }) => {
+    const out = []
+    for (let i = 0; i + 3 < p.length; i += 2) {
+      const [dx, dz] = [p[i + 2] - p[i], p[i + 3] - p[i + 1]]
+      const n = Math.max(1, Math.round(Math.hypot(dx, dz) / 10))
+      for (let k = 0; k < n; k++) out.push([p[i] + (dx * (k + 0.5)) / n, p[i + 1] + (dz * (k + 0.5)) / n, Math.atan2(dz, dx)])
+    }
+    return out
+  }
+  const all = walks.map((walk) => ({ walk, at: steps(walk) })).sort((a, b) => b.at.length - a.at.length)
+  const cells = new Map()
+  const key = (x, z) => Math.floor(x / 40) * 65536 + Math.floor(z / 40)
+  const twice = new Set()
+  for (const { walk, at } of all) {
+    const under = at.filter(([x, z, turn]) => [-40, 0, 40].some((a) => [-40, 0, 40].some((b) => (cells.get(key(x + a, z + b)) ?? []).some(([u, v, t, w]) => Math.hypot(u - x, v - z) < 0.22 * (w + walk.w) + 4 && Math.abs(Math.sin(t - turn)) < 0.35))))
+    if (under.length > at.length * 0.7) {
+      twice.add(walk)
+      continue
+    }
+    for (const [x, z, turn] of at) cells.set(key(x, z), [...(cells.get(key(x, z)) ?? []), [x, z, turn, walk.w]])
+  }
+  walks.splice(0, walks.length, ...walks.filter((walk) => !twice.has(walk)))
+  console.log(`Walks · ${twice.size} read twice and laid once`)
+}
+// Where the sun showed paving and the map had a lawn (scripts/scene/gaps.py) the piece has the form of what was seen of it, a blot.
+// On the verge such a blot is the short walk or the ramp from the sidewalk to the curb, and those are slabs with straight sides:
+// it is laid as one, as wide as it covers. A small one that meets nothing at all is no paving that anyone would know there.
+{
+  const byWalk = filed(walks, ({ p }) => p)
+  const byRoad = filed(roads, ({ r }) => r)
+  const gone = new Set()
+  let [straight, loose, along] = [0, 0, 0]
+  const others = filed(paving, ({ r }) => r)
+  // A piece of the script's that is a stretch of a walk seen a second time lay over that walk with its own tone and a ragged edge.
+  for (const one of paving) {
+    if (!named.has(one) || one.o || !['walk', 'patio', 'plaza', 'service'].includes(one.u)) continue
+    const [x0, z0, x1, z1] = box(one.r)
+    if (Math.max(x1 - x0, z1 - z0) > 900) continue
+    const step = Math.max(4, Math.sqrt((x1 - x0) * (z1 - z0)) / 14)
+    let [all, on] = [0, 0]
+    for (let x = x0 + step / 2; x < x1; x += step) for (let z = z0 + step / 2; z < z1; z += step) if (inside(one.r, x, z)) (all++, byWalk(x, z).some((w) => nearest(w.p, x, z).far < w.w / 2) && on++)
+    if (all && on > all * 0.72) gone.add(one), along++
+  }
+  for (const one of paving) {
+    if (gone.has(one) || !named.get(one)?.startsWith('gap-') || one.h) continue
+    const { r } = one
+    const covers = (Math.abs(r.reduce((n, v, i) => n + (i % 2 ? 0 : v * r[(i + 3) % r.length] - r[(i + 2) % r.length] * r[i + 1]), 0)) / 2) / 100
+    if (covers > 30) continue
+    const [x, z] = middle(r)
+    const corners = Array.from({ length: r.length / 2 }, (_, i) => [r[i * 2], r[i * 2 + 1]])
+    const reach = (line, closed) => Math.min(...corners.map(([a, b]) => nearest(line, a, b, closed).far))
+    const walk = byWalk(x, z).map((w) => ({ w, on: nearest(w.p, x, z) })).sort((a, b) => a.on.far - b.on.far)[0]
+    const road = byRoad(x, z).map((o) => ({ o, on: nearest(o.r, x, z, true) })).sort((a, b) => a.on.far - b.on.far)[0]
+    const meets = { walk: walk && reach(walk.w.p) < walk.w.w / 2 + 6, road: road && reach(road.o.r, true) < 7 }
+    const beside = others(x, z).some((o) => o !== one && (inside(o.r, x, z) || reach(o.r, true) < 5 || corners.some(([a, b]) => inside(o.r, a, b))))
+    if (meets.walk && meets.road && !beside) {
+      const [dx, dz] = [road.on.x - walk.on.x, road.on.z - walk.on.z]
+      const long = Math.hypot(dx, dz)
+      // The line from the walk to the curb has to pass through the piece: at a corner the two nearest places may lie the same way.
+      const by = Math.abs((x - walk.on.x) * dz - (z - walk.on.z) * dx) / (long || 1)
+      const square = Math.abs(Math.sin(road.on.turn - Math.atan2(dz, dx)))
+      if (long > 8 && long < 90 && by < 5 && square > 0.8) {
+        const open = Math.max(6, long - walk.w.w / 2)
+        const wide = Math.max(10, Math.min(60, (covers * 100) / open))
+        const [ux, uz, a, b] = [dx / long, dz / long, walk.w.w / 2 - 2, long + 3]
+        const at = (along, side) => [Math.round((walk.on.x + ux * along - (uz * wide * side) / 2) * 10) / 10, Math.round((walk.on.z + uz * along + (ux * wide * side) / 2) * 10) / 10]
+        Object.assign(one, { r: [...at(a, -1), ...at(b, -1), ...at(b, 1), ...at(a, 1)], u: 'walk', s: 'concrete' })
+        straight++
+        continue
+      }
+    }
+    // A slab of four corners is one, a bench's or a pump's; so is a long narrow piece, which is a walk.
+    if (covers < 15 && corners.length > 4 && !beside && !(meets.walk && meets.road)) {
+      const reachOf = Math.max(...corners.map(([a, b]) => Math.hypot(a - x, b - z))) / 5
+      if (reachOf * reachOf > covers * 2.6) continue
+      if (housesClose(x, z, corners)) continue
+      gone.add(one)
+      loose++
+    }
+  }
+  paving.splice(0, paving.length, ...paving.filter((one) => !gone.has(one)))
+  console.log(`Verges · ${straight} short walks to the curb laid straight, ${loose} loose blots and ${along} pieces of a walk over itself left out`)
+}
+/** Yellow road paint after years in this sun: the middle of 340 strokes on the photograph is a faded cream, not the orange it is when new. It is a quarter lighter than the street it lies on, or it is lost there. */
+const yellow = '#e6d28a'
+/** The least a yellow line is wide, in meters: six inches, as the rule has it and as the photograph shows it. The reading gave most of them less. */
+const sixInches = 0.15
 // The arrows on the lanes, as outlines to fill: tenths of a decimetre, for their heads are a hand wide.
 const arrows = rows('arrows').map((row) => {
   assert.ok(['left', 'right', 'ahead', 'bicycle'].includes(row.turn), `unknown arrow ${row.turn}`)
@@ -290,17 +400,73 @@ const arrows = rows('arrows').map((row) => {
 }).filter(({ r }) => r.length >= 6)
 // The paint is finer than a decimetre: whole centimetres, as steps from each line's first end.
 if (airfield) vouched(airfield.paint, 'paint of the airfield')
-const marks = [...Object.entries(Object.groupBy(rows('paint'), (row) => row.color)), ...Object.entries(Object.groupBy(airfield?.paint.rows ?? [], (row) => row.color)).map((of) => [...of, aloft.paint])].map(([color, strokes, y]) => ({
+// The words on the lanes and the rider of a bicycle lane: the script that read the strokes of the streets off the photograph
+// made two or three loose bars of a letter. A row says what stands there, where and which way it is read, and the strokes are
+// drawn here: in a box one wide and one high, its foot toward the driver who reads it.
+const glyphs = {
+  A: '0,0 .5,1 1,0|.22,.36 .78,.36', B: '0,0 0,1 .9,.85 .9,.62 0,.52 1,.38 1,.14 0,0', D: '0,0 0,1 1,.75 1,.25 0,0', E: '1,1 0,1 0,0 1,0|0,.5 .8,.5', H: '0,0 0,1|1,0 1,1|0,.5 1,.5', I: '.5,0 .5,1',
+  L: '0,1 0,0 1,0', M: '0,0 0,1 .5,.4 1,1 1,0', N: '0,0 0,1 1,0 1,1', O: '0,.15 0,.85 .5,1 1,.85 1,.15 .5,0 0,.15', P: '0,0 0,1 1,.88 1,.58 0,.46', S: '1,1 0,.92 0,.58 1,.42 1,.08 0,0', T: '0,1 1,1|.5,1 .5,0', V: '0,1 .5,0 1,1',
+  W: '0,1 .25,0 .5,.8 .75,0 1,1', Y: '0,1 .5,.5 1,1|.5,.5 .5,0', 0: '0,.12 0,.88 .5,1 1,.88 1,.12 .5,0 0,.12', 3: '0,1 1,.9 1,.6 .3,.52 1,.44 1,.1 0,0',
+  // The rider: two wheels, the frame, the bars and the saddle.
+  bicycle: '.24,.02 .44,.14 .44,.3 .24,.42 .04,.3 .04,.14 .24,.02|.76,.02 .96,.14 .96,.3 .76,.42 .56,.3 .56,.14 .76,.02|.24,.22 .38,.62 .72,.62 .5,.22 .24,.22|.5,.22 .34,.8|.18,.8 .46,.8|.76,.22 .68,.9 .92,.9',
+}
+const strokesOf = Object.fromEntries(Object.entries(glyphs).map(([k, all]) => [k, all.split('|').map((line) => line.split(' ').map((p) => p.split(',').map(Number)))]))
+/** The strokes of a word or a sign in centimeters: where each begins, how far it runs and how wide it is. */
+const lettered = (row) => {
+  const [x, z] = [(row.at[0] + 82.458) * 9843257, (27.922 - row.at[1]) * 11081818]
+  const [ux, uz] = [Math.sin((row.up * Math.PI) / 180), -Math.cos((row.up * Math.PI) / 180)]
+  const signs = row.sign ? [row.sign] : [...row.text]
+  const [each, thick] = [row.width / signs.length, row.stroke ?? 0.17]
+  const wide = (row.sign ? each : each * 0.76) - thick
+  return signs.flatMap((sign, i) => {
+    assert.ok(strokesOf[sign], `${row.id}: a road has no such letter here: ${sign}`)
+    const left = -row.width / 2 + each * i + (each - wide) / 2
+    const on = ([a, b]) => { const [e, f] = [(left + a * wide) * 100, (b - 0.5) * (row.height - thick) * 100]; return [Math.round(x - uz * e + ux * f), Math.round(z + ux * e + uz * f)] }
+    return strokesOf[sign].flatMap((line) => line.slice(1).flatMap((p, k) => { const [[a, b], [c, d]] = [on(line[k]), on(p)]; return [a, b, c - a, d - b, Math.round(thick * 100)] }))
+  })
+}
+const words = own('words').flatMap((row) => (assert.ok(!row.text !== !row.sign, `${row.id} is a word or a sign`), lettered(row)))
+// Lines were read tile by tile, and where two tiles meet a stroke is there twice, a hand's breadth or less beside itself, which
+// makes a thick place in a thin line. So do the reflectors on a yellow line, that were read as short wide bars along it. A stroke
+// that has others beside it all the way is left out.
+const strokes = (() => {
+  const all = rows('paint')
+  const ends = all.map((row) => { const [[a, b], [c, d]] = [flat([row.line[0]], 100), flat([row.line.at(-1)], 100)]; const long = Math.hypot(c - a, d - b); return { row, a, b, u: (c - a) / (long || 1), v: (d - b) / (long || 1), long } })
+  const cells = new Map()
+  const cell = (x, z) => Math.floor(x / 40) * 65536 + Math.floor(z / 40)
+  const kept = new Set()
+  let twice = 0
+  for (const one of ends.sort((p, q) => Number(Boolean(q.row.id)) - Number(Boolean(p.row.id)) || q.long - p.long)) {
+    const { row, a, b, u, v, long } = one
+    const steps = Math.max(2, Math.ceil(long / 2.5))
+    const stud = row.color === 'yellow' && row.width >= 0.3 && long < 16
+    const near = (x, z, other) => other.row.color === row.color && Math.abs(other.u * v - other.v * u) < (stud ? 0.6 : 0.12) && Math.abs((x - other.a) * other.v - (z - other.b) * other.u) < (stud && other.row.width < 0.3 ? 3 : row.color === 'yellow' ? 2 : 1.2) && (x - other.a) * other.u + (z - other.b) * other.v > -1.2 && (x - other.a) * other.u + (z - other.b) * other.v < other.long + 1.2
+    const at = Array.from({ length: steps + 1 }, (_, i) => [a + (u * long * i) / steps, b + (v * long * i) / steps])
+    if (!row.id && at.filter(([x, z]) => (cells.get(cell(x, z)) ?? []).some((other) => near(x, z, other))).length >= at.length * 0.86) {
+      twice++
+      continue
+    }
+    kept.add(row)
+    const seen = new Set()
+    for (let m = -10; m < long + 10; m += 5) for (const s of [-6, 6]) seen.add(cell(a + u * m - v * s, b + v * m + u * s))
+    for (const k of seen) cells.set(k, [...(cells.get(k) ?? []), one])
+  }
+  console.log(`Paint · ${twice} strokes that were read twice laid once`)
+  return all.filter((row) => kept.has(row))
+})()
+const marks = [...Object.entries(Object.groupBy(strokes, (row) => row.color)), ...Object.entries(Object.groupBy(airfield?.paint.rows ?? [], (row) => row.color)).map((of) => [...of, aloft.paint])].map(([color, strokes, y]) => ({
   c: color === 'yellow' ? yellow : '#ece9df',
   ...(y ? { y } : {}),
   p: strokes.flatMap((row) => {
     const [[a, b], [c, d]] = row.line
     const [x, z] = [Math.round((a + 82.458) * 9843257), Math.round((27.922 - b) * 11081818)]
-    return [x, z, Math.round((c + 82.458) * 9843257) - x, Math.round((27.922 - d) * 11081818) - z, Math.round(row.width * 100)]
+    return [x, z, Math.round((c + 82.458) * 9843257) - x, Math.round((27.922 - d) * 11081818) - z, Math.round((color === 'yellow' ? Math.max(sixInches, row.width) : row.width) * 100)]
   }),
 }))
-
-for (const { id, hits } of struck) assert.ok(hits, `${id} leaves something out`)
+// A thin yellow line runs down the middle of the shared path, on both sides of the field: it is plain on the photograph for the whole way.
+const pathLine = walks.filter((walk) => walk.s && walk.w >= 24 && walk.p.length > 100).flatMap(({ p }) => Array.from({ length: p.length / 2 - 1 }, (_, i) => [p[i * 2] * 10, p[i * 2 + 1] * 10, (p[i * 2 + 2] - p[i * 2]) * 10, (p[i * 2 + 3] - p[i * 2 + 1]) * 10, 10]).flat())
+if (pathLine.length) marks.push({ c: '#d2c18a', y: 0.62, p: pathLine })
+if (words.length) marks.find((of) => of.c === '#ece9df' && !of.y).p.push(...words)
 
 /** Twice the area of a flat ring, positive where it runs clockwise as the map is seen from above. */
 const twice = (r) => {
@@ -404,16 +570,23 @@ const armOf = ({ at, arm }) => {
   const a = (arm * Math.PI) / 180
   return Math.round(dx * Math.sin(a) - dz * Math.cos(a) >= 0 ? arm : (Math.atan2(dx, -dz) * 180) / Math.PI + 360) % 360
 }
-const lamps = Object.entries(Object.groupBy(lines26?.lamps ?? [], (row) => vouched(row, 'lamp').kind)).map(([k, list]) => ({ k, p: list.flatMap((row) => [...foot(row.at), dm(row.height), armOf(row)]) }))
-const poles = (lines26?.poles ?? []).flatMap((row) => (vouched(row, 'pole'), [...foot(row.at), dm(row.height), Math.round(row.turn), (row.crossarm ? 1 : 0) + (row.transformer ? 2 : 0)]))
+// Two readings of one lamp, of which only one was measured or neither: no two stand within eight meters of each other on one side of a street.
+const posts = (lines26?.lamps ?? []).filter((row, i, all) => {
+  const [x, z] = flat([row.at])
+  const twin = all.find((other, k) => other !== row && Math.hypot(flat([other.at])[0] - x, flat([other.at])[1] - z) < 78 && (row.confidence === other.confidence ? k < i : row.confidence !== 'measured'))
+  return !twin || row.confidence === 'measured'
+})
+const lamps = Object.entries(Object.groupBy(posts, (row) => vouched(row, 'lamp').kind)).map(([k, list]) => ({ k, p: list.flatMap((row) => [...foot(row.at), dm(row.height), armOf(row)]) }))
+// The pole of a lamp that was read twice goes with it, unless a line hangs on it.
+const gonePoles = new Set((lines26?.poles ?? []).filter((row) => row.confidence !== 'measured' && (lines26.lamps ?? []).some((lamp) => !posts.includes(lamp) && Math.hypot(...flat([lamp.at]).map((v, i) => v - flat([row.at])[i])) < 6) && !(lines26.spans ?? []).some((span) => [span.line[0], span.line.at(-1)].some((end) => Math.hypot(...flat([end]).map((v, i) => v - flat([row.at])[i])) < 12))))
+const poles = (lines26?.poles ?? []).filter((row) => !gonePoles.has(row)).flatMap((row) => (vouched(row, 'pole'), [...foot(row.at), dm(row.height), Math.round(row.turn), (row.crossarm ? 1 : 0) + (row.transformer ? 2 : 0)]))
+console.log(`Lamps · ${(lines26?.lamps ?? []).length - posts.length} read twice and stood once, ${(lines26?.poles ?? []).length - poles.length / 5} of them with a pole of its own`)
 const wires = (lines26?.spans ?? []).flatMap((row) => (vouched(row, 'line'), [...foot(row.line[0]), dm(row.heights[0]), ...foot(row.line[1]), dm(row.heights[1]), dm(row.sag)]))
 
-const built = ['scene', 'island'].flatMap((name) => JSON.parse(readFileSync(`src/content/${name}.generated.json`, 'utf8')).buildings.map((b) => ({ ...b.look, id: b.id, open: b.open, ring: ring(b.ring) })))
-const houses = built.map((b) => b.ring)
 // Where a drive, a walk or a terrace ends at a house it runs on under its wall. An outline is the edge of the roof, and the
 // wall stands up to 0.8 m inside it: a drive that ended at the outline, or a little short of it, left a strip of grass
 // before the garage door. The end is drawn out along the sides it has, so that neither its width nor its line changes.
-const housesNear = filed(houses, (r) => r)
+const housesNear = nearHouse
 const under = 11
 /** How far a place is out from the nearest wall of a house (less than nothing within), and the way in, or nothing where none is near. */
 const wallAt = (x, z, reach) => {
@@ -531,7 +704,7 @@ barriers.splice(0, barriers.length, ...set.rows)
 // Every other car that stood on the island: by the lidar, in January 2025, and in the marked lots by the photograph (scripts/scene/lots.py).
 // One that a hand has set stands in its place, and none stands in a house whose outline was traced since.
 const bodies = ['saloon', 'tall', 'pickup']
-const housesAt = filed(houses, (r) => r)
+const housesAt = nearHouse
 // A lawn stops short at a lot's line where a household mows up to it. The open grass of the parks, the shore and the airfield, whose
 // lines are only on paper, runs on into what is beside it: it keeps the smooth tones of the raster.
 const kempt = lots.filter(({ r }) => {
@@ -574,7 +747,7 @@ assert.ok(parked.every((v) => v !== -1), 'a car of an unknown body')
 // None lies on the grass: a line read off the roof of a deck, a crown's width beside it, is none of the ground's.
 for (const [c, all] of lines) lines.set(c, all.filter((p) => p.traced || onHard(Math.round((p[0] + p[2]) / 2), Math.round((p[1] + p[3]) / 2))))
 /** The bays of the lots: the middle, the bearing of the head, the width and the length, and 1 for a bar at the head, 2 for the disabled. */
-const bays = both('bays', 'at').flatMap(([row]) => (vouched(row, 'bay'), !onHard(...flat([row.at])) ? [] : [...flat([row.at]), row.bearing, dm(row.width), dm(row.length), (row.bar ? 1 : 0) + (row.disabled ? 2 : 0)]))
+const bays = both('bays', 'at').flatMap(([row, fine]) => (vouched(row, 'bay'), (fine === 1 && !stands('bays', [...flat([row.at]), ...flat([row.at])])) || !onHard(...flat([row.at])) ? [] : [...flat([row.at]), row.bearing, dm(row.width), dm(row.length), (row.bar ? 1 : 0) + (row.disabled ? 2 : 0)]))
 
 // The beds along the fronts of the houses: dressing too, laid only where nothing else is known to be. The two places
 // finished by hand have theirs as they were traced.
@@ -647,13 +820,15 @@ for (const { w, p } of walks)
     end()
   }
 
+for (const { id, hits } of struck) assert.ok(hits, `${id} leaves something out`)
+
 const out = {
   roads: streetList,
   kerbs,
   beside,
   ...(gutters.length ? { gutters } : {}),
   walks,
-  marks: fieldDrawn ? marks.filter((m) => m.y === undefined) : marks,
+  marks: fieldDrawn ? marks.filter((m) => m.y !== aloft.paint) : marks,
   arrows,
   paving: kept(fieldDrawn ? paving.filter((p) => p.y === undefined) : paving, 'pieces of paving'),
   pools: kept(pools, 'pools'),

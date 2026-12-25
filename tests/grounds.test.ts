@@ -194,10 +194,10 @@ test('the bay has its own colours today, and an earlier year the ones it always 
   assert.ok(today() && !plain())
   bay.today(false)
   assert.ok(!today() && plain())
-  // No part of today's water is turquoise: that is a light color with little red in it. The banks are sand, and may be lighter than the rest.
+  // No part of today's water is turquoise: that is a light color with little red in it. The banks are sand, and may be lighter than the rest. The open bay is the lightest of the deep water, as in both winters' photographs.
   for (const [part, hex] of Object.entries(seen)) {
     const c = new T.Color(hex).getHSL({ h: 0, s: 0, l: 0 }, T.SRGBColorSpace)
-    assert.ok(c.s < 0.7 && c.l < (part === 'shallow' ? 0.4 : 0.3), hex)
+    assert.ok(c.s < 0.7 && c.l < (part === 'shallow' ? 0.4 : 0.36), hex)
     if (part === 'shallow') assert.ok(c.h < 0.2, `${hex} is amber`)
   }
   assert.equal(tones.shallow, '#63c4b4')
@@ -312,6 +312,10 @@ test('nothing flat lies on the far side of the water, where the ground has its o
   assert.ok(grounds.roads.length > 380, `${grounds.roads.length} streets`)
 })
 
+type Word = { id: string; text?: string; sign?: string; at: [number, number]; up: number; width: number; height: number }
+/** How many strokes a word or a sign on the street is written with. */
+const written = ({ text, sign }: Word) => (sign ? 20 : [...text!].reduce((n, letter) => n + { A: 3, B: 7, D: 4, E: 4, H: 3, I: 1, L: 2, M: 4, N: 3, O: 6, P: 4, S: 5, T: 2, V: 2, W: 4, Y: 3, 0: 6, 3: 6 }[letter]!, 0))
+
 test('what the streets show wrong by hand is left out and put right, and nothing else', () => {
   const streets = file('streets')
   // What is cleared by hand is cleared in the shared file and in the files of the places.
@@ -321,10 +325,15 @@ test('what the streets show wrong by hand is left out and put right, and nothing
   const misread = new Set((laidOver('grounds') as unknown as { misread: { id: string }[] }).misread.map((row) => row.id))
   const wrong = streets.paint.rows.filter((row: { line: [number, number][] }) => rings('paint').some((r) => holds(r, ...half(row.line)))).length
   // What one hand traced and a second look put right is left out by its name. The shops' street, whose paint is in mainstreet.ts, and the lots traced since make it some 230. 38 until the landmarks were traced: the two apartment houses stand at junctions whose crosswalks and lanes were laid again whole.
-  assert.ok(wrong > 15 && wrong < 280, `${wrong} strokes left out`)
+  // 280 until the second audit of December 2026, which laid the words on the lanes, the hatched strips and the crosswalks of a dozen junctions again whole: a word alone had been read as some twenty loose strokes.
+  assert.ok(wrong > 15 && wrong < 640, `${wrong} strokes left out`)
   const beyond = streets.paint.rows.filter((row: { line: [number, number][] }) => across(...half(row.line))).length
   // The paint of the airfield is no longer among the strokes: it is drawn from the tracing by eye (airport-2026.json, src/atlas/airport-ground.ts).
-  assert.equal(grounds.marks.reduce((n, m) => n + m.p.length / 5, 0), streets.paint.rows.length - beyond - wrong + (laidOver('grounds') as { paint: Row[] }).paint.filter((row) => !misread.has(row.id!)).length, 'as many strokes as there are rows, those of the airfield with them')
+  // Nor are the strokes that two tiles of the photograph both had, and which are laid once. The words are written with strokes of their own, and the line down the shared path lies at the height of that path.
+  const { paint, words } = laidOver('grounds') as unknown as { paint: Row[]; words: Word[] }
+  const strokes = grounds.marks.filter((m) => m.y === undefined).reduce((n, m) => n + m.p.length / 5, 0) - words.reduce((n, row) => n + written(row), 0)
+  const twice = streets.paint.rows.length - beyond - wrong + paint.filter((row) => !misread.has(row.id!)).length - strokes
+  assert.ok(twice >= 0 && twice < 60, `${twice} strokes read twice: as many strokes as there are rows, but for these`)
   for (const row of cleared) assert.ok(row.why, `${row.id} does not say why`)
   // A street whose tone was read again has it, and the side street is paler than the boulevard: by 8 or 9 of 255 in the
   // photograph. (This asked for 10 until December 2026, from a first and coarser reading.)
@@ -345,8 +354,90 @@ test('what the streets show wrong by hand is left out and put right, and nothing
   }))
   for (const { w, p } of grounds.gutters!) {
     assert.ok(w >= 28 && w <= 70, `a gutter ${w} cm wide`)
-    for (let i = 0; i < p.length; i += 2) assert.ok(off(p[i], p[i + 1]) < 12, `a gutter ${off(p[i], p[i + 1]).toFixed(0)} dm off the street at ${p[i] / 10}, ${p[i + 1] / 10}`)
+    // Where the mouth of a drive flares past the curb the band goes on straight, over the street's own outline.
+    for (let i = 0; i < p.length; i += 2) assert.ok(off(p[i], p[i + 1]) < (grounds.roads.some(({ r }) => holds(r, p[i], p[i + 1])) ? 16 : 12), `a gutter ${off(p[i], p[i + 1]).toFixed(0)} dm off the street at ${p[i] / 10}, ${p[i + 1] / 10}`)
   }
+})
+
+test('paint is laid once: a double yellow line has two lines a hand apart, and no line lies on another', () => {
+  const lines = (yellow: boolean) => grounds.marks.filter((m) => m.y === undefined && (m.c !== '#ece9df') === yellow).flatMap(({ p }) => Array.from({ length: p.length / 5 }, (_, i) => p.slice(i * 5, i * 5 + 5)))
+  /** How far beside a stroke others run along it, in centimeters: at five places from end to end. A line that goes on where another ends overlaps it a little, so that both ends do not count. */
+  const beside = (all: number[][]) => {
+    const near = new Map<string, number[][]>()
+    const cell = (x: number, z: number) => `${Math.floor(x / 900)},${Math.floor(z / 900)}`
+    for (const one of all) for (const k of new Set([0, 0.25, 0.5, 0.75, 1].map((t) => cell(one[0] + one[2] * t, one[1] + one[3] * t)))) near.set(k, [...(near.get(k) ?? []), one])
+    return all.filter(([, , a, b]) => Math.hypot(a, b) > 300).map((one) => {
+      const [x, z, a, b] = one
+      const long = Math.hypot(a, b)
+      return [0.1, 0.3, 0.5, 0.7, 0.9].map((t) => {
+        const [mx, mz] = [x + a * t, z + b * t]
+        return (near.get(cell(mx, mz)) ?? []).flatMap((other) => {
+          const [p, q, c, d] = other
+          const run = Math.hypot(c, d)
+          if (other === one || run < 100 || Math.abs(c * b - d * a) / run / long > 0.1) return []
+          const on = ((mx - p) * c + (mz - q) * d) / run
+          return on > 0 && on < run ? [Math.abs((mx - p) * d - (mz - q) * c) / run] : []
+        })
+      })
+    })
+  }
+  const [yellow, white] = [beside(lines(true)), beside(lines(false))]
+  const double = yellow.filter((at) => at.filter((of) => of.some((off) => off > 20 && off < 45)).length > 2).length
+  assert.ok(double > yellow.length * 0.6, `${double} of ${yellow.length} yellow lines have another beside them`)
+  for (const [name, all] of [['yellow', yellow], ['white', white]] as const) {
+    const on = all.filter((at) => at.every((of) => of.some((off) => off < 10))).length
+    assert.ok(on <= all.length * 0.002, `${on} of ${all.length} ${name} lines lie on another from end to end`)
+  }
+  // The yellow of the streets is six inches wide at least, as it is painted.
+  for (const [, , , , w] of lines(true)) assert.ok(w >= 15, `a yellow line ${w} cm wide`)
+})
+
+test('a word on a lane is written whole, the right way up for the driver, and lies on a street', () => {
+  const words = (laidOver('grounds') as unknown as { words: Word[] }).words
+  assert.ok(words.length > 50 && words.some((w) => w.sign === 'bicycle') && ['ONLY', 'STOP'].every((text) => words.some((w) => w.text === text)))
+  const white = grounds.marks.find((m) => m.y === undefined && m.c === '#ece9df')!.p
+  const own = white.slice(-5 * words.reduce((n, row) => n + written(row), 0))
+  let from = 0
+  for (const row of words) {
+    const n = written(row)
+    const p = own.slice(from, (from += n * 5))
+    const [x, z] = flat([row.at]).map((v) => v * 10)
+    const [ux, uz] = [Math.sin((row.up * Math.PI) / 180), -Math.cos((row.up * Math.PI) / 180)]
+    const ups: number[] = [], sides: number[] = []
+    for (let i = 0; i < p.length; i += 5) for (const [a, b] of [[p[i], p[i + 1]], [p[i] + p[i + 2], p[i + 1] + p[i + 3]]]) {
+      ups.push((a - x) * ux + (b - z) * uz)
+      sides.push(-(a - x) * uz + (b - z) * ux)
+    }
+    const [high, wide] = [ups, sides].map((v) => Math.max(...v) - Math.min(...v))
+    assert.ok(high > row.height * 80 && high <= row.height * 100 + 3 && wide <= row.width * 100 + 3, `${row.id} is ${high.toFixed(0)} by ${wide.toFixed(0)} cm`)
+    assert.ok(grounds.roads.some(({ r }) => holds(r, x / 10, z / 10)) || grounds.paving.some(({ r }) => holds(r, x / 10, z / 10)), `${row.id} lies on no street`)
+  }
+})
+
+test('no walk is laid over another, and the shared path beside the field is asphalt with its yellow line', () => {
+  const off = (p: number[], x: number, z: number) => {
+    let least = Infinity
+    for (let i = 0; i + 3 < p.length; i += 2) {
+      const [dx, dz] = [p[i + 2] - p[i], p[i + 3] - p[i + 1]]
+      const t = Math.min(1, Math.max(0, ((x - p[i]) * dx + (z - p[i + 1]) * dz) / (dx * dx + dz * dz || 1)))
+      least = Math.min(least, Math.hypot(x - p[i] - dx * t, z - p[i + 1] - dz * t))
+    }
+    return least
+  }
+  const walks = grounds.walks as (typeof grounds.walks[number] & { s?: 'asphalt' })[]
+  const long = walks.filter(({ p }) => p.length >= 12)
+  const over = long.filter((a) => long.some((b) => b !== a && b.p.length >= a.p.length && b.s === a.s && a.p.every((_, i) => i % 2 || off(b.p, a.p[i], a.p[i + 1]) < 6)))
+  assert.deepEqual(over.map(({ p }) => [p[0] / 10, p[1] / 10]), [], 'walks that lie over another from end to end')
+  const paths = walks.filter((w) => w.s === 'asphalt' && w.p.length > 100)
+  assert.ok(paths.length >= 1 && paths.every((w) => w.w >= 24))
+  const line = grounds.marks.find((m) => m.y !== undefined)!
+  for (let i = 0; i < line.p.length; i += 5) assert.ok(paths.some((w) => off(w.p, line.p[i] / 10, line.p[i + 1] / 10) < 1), 'the line runs down the middle of the path')
+})
+
+test('a street lamp stands once', () => {
+  const at = grounds.lamps!.flatMap(({ p }) => Array.from({ length: p.length / 4 }, (_, i) => p.slice(i * 4, i * 4 + 4)))
+  assert.ok(at.length > 500)
+  for (let i = 0; i < at.length; i++) for (let j = 0; j < i; j++) assert.ok(Math.hypot(at[i][0] - at[j][0], at[i][1] - at[j][1]) > 20, `two lamps at ${at[i].slice(0, 2)}`)
 })
 
 test('what lies on a carriageway is a tip, a refuge or a painted lane, and never the ground of the medallion at the gate', () => {
@@ -355,7 +446,8 @@ test('what lies on a carriageway is a tip, a refuge or a painted lane, and never
   // The painted ones are the green of the bicycle lanes and their crossings, traced by hand like the rest.
   const green = over.filter(({ c }) => { const [r, g, b] = [1, 3, 5].map((i) => parseInt((c ?? '#000000').slice(i, i + 2), 16)); return g > r + 12 && g > b })
   // 40 until December 2026: the road round the boat ramp and three concrete pads beside it are traced anew and lie over the street's own outline.
-  assert.ok(over.length - green.length > 0 && over.length - green.length < 50, `${over.length} of which ${green.length} are green lanes`)
+  // 50 until the second audit of that month: the diamonds of pavers at a crossing and the borders of poured concrete round two others lie over the asphalt.
+  assert.ok(over.length - green.length > 0 && over.length - green.length < 60, `${over.length} of which ${green.length} are green lanes`)
   for (const { r } of over) assert.ok(!holds(r, -1714, -15236), 'it would hide the medallion the building draws there')
   const gate = grounds.paving.find((p) => holds(p.r, -1714, -15236))
   assert.equal(gate?.u, 'plaza')
@@ -366,11 +458,19 @@ test('pillars, a small gate and the cars of two lots stand where they were seen'
   const { pillars, misread } = laidOver('grounds') as unknown as { pillars: { id: string }[]; misread: { id: string }[] }
   const again = new Set(misread.map((row) => row.id))
   assert.equal(grounds.pillars!.reduce((n, l) => n + l.p.length / 5, 0), pillars.filter((row) => !again.has(row.id)).length)
+  const monument: number[][] = []
   for (const { p } of grounds.pillars!) for (let i = 0; i < p.length; i += 5) {
     // The short posts round a lot of grass or shell are two hands wide at most, and no pillar is as low.
     const post = p[i + 2] === 7 || p[i + 2] === 8
+    // One is a monument: a wide low block and a tall shaft on it, as the lidar has them.
+    if (p[i + 3] > 15) {
+      monument.push([p[i], p[i + 1]])
+      assert.ok(p[i + 2] <= 70 && p[i + 3] <= 35, `a block ${p[i + 2]} by ${p[i + 3]}`)
+      continue
+    }
     assert.ok(post ? p[i + 3] >= 1 && p[i + 3] <= 9 : p[i + 2] >= 8 && p[i + 2] <= 25 && p[i + 3] >= 3 && p[i + 3] <= 9, `a pillar ${p[i + 2]} by ${p[i + 3]}`)
   }
+  assert.ok(monument.length <= 2 && monument.every(([x, z]) => Math.hypot(x - monument[0][0], z - monument[0][1]) < 10), `${monument.length} blocks as wide as a monument`)
   assert.equal(grounds.gateways!.length, byHand.gateways.length)
   const cars = grounds.cars!.slice(-byHand.cars.length * 5)
   for (let i = 0; i < cars.length; i += 5) for (let j = 0; j < i; j += 5) assert.ok(Math.hypot(cars[i] - cars[j], cars[i + 1] - cars[j + 1]) > 20, 'two cars in one place')

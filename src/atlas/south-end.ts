@@ -83,6 +83,17 @@ function frame([x, z]: XY, bearing: number) {
   return (a: number, b: number, y: number): P => [x + ux * a + rx * b, y, z + uz * a + rz * b]
 }
 type At = ReturnType<typeof frame>
+/** A post in the water with a plate: where it stands, the way the plate faces, its top over the water, and whether there is one on its back as well. */
+type Plate = [at: XY, turn: number, high: number, two?: true]
+/** Six more of them, that the second audit found on the photograph of December 2022. Their tops are taken as high as those of the others, which the lidar has. */
+const plates: Plate[] = [
+  [[433.2, 1497.1], 187, 4.6],
+  [[551, 1535.1], 184, 4.6, true],
+  [[1022.6, 1409], 113, 4.6, true],
+  [[1032.8, 1332], 132, 4.6, true],
+  [[993.3, 1461.6], 122, 4.6, true],
+  [[960.4, 1513.5], 132, 4.6, true],
+]
 /** A block between two places along, two across and two heights: its sides and its top. */
 function block(s: Sheet, at: At, [a0, a1]: XY, [b0, b1]: XY, [y0, y1]: XY, hex: string, made = 0, top = hex) {
   // Its top is wound to face up, or its own shadow would lie on it in stripes.
@@ -819,11 +830,13 @@ export function southOf() {
     } else {
       // A rail on short posts, and at the club long spars on a rack.
       const y = lawn + height - width / 2
+      // What lies along the asphalt is weathered paler than it, and the grass behind it stands in its shade: that is what shows of it from above.
+      if (make !== 'rack') s.ribbon(line.map(([x, z]): XY => [x + 0.08, z + 0.2]), 0.3, 0.645, '#7f7c69')
       for (let i = 0; i + 1 < line.length; i++) {
         const [a, b] = [line[i], line[i + 1]]
         const long = Math.hypot(b[0] - a[0], b[1] - a[1]),
           n = Math.max(1, Math.round(long / 2.4))
-        for (const off of make === 'rack' ? [-0.09, 0.09] : [0]) s.bar([a[0] + off, y, a[1]], [b[0] + off, y, b[1]], make === 'rack' ? 0.13 : width, off > 0 ? toned(color, 0.92) : color, wood)
+        for (const off of make === 'rack' ? [-0.09, 0.09] : [0]) s.bar([a[0] + off, y, a[1]], [b[0] + off, y, b[1]], make === 'rack' ? 0.13 : width, off > 0 ? toned(color, 0.92) : make === 'rack' ? color : toned(color, 1.14), wood)
         for (let k = 0; k < n; k++) s.block(a[0] + ((b[0] - a[0]) * (k + 0.5)) / n, a[1] + ((b[1] - a[1]) * (k + 0.5)) / n, 0.14, lawn, y, toned(color, 0.8), 0, wood)
       }
     }
@@ -870,12 +883,13 @@ export function southOf() {
     furnish(s, { x, z, bearing, long, wide, kind: 3 }, 0.636)
   }
 
-  // The plates on the posts that stand in the water off the ramp and the beach.
-  for (const [lon, lat, turn, high] of record.marks.rows) {
-    const at = frame(spot([lon, lat]), turn),
+  // The plates on the posts that stand in the water off the ramp and the beach, and round the point to the basin.
+  for (const [p, turn, high, two] of [...record.marks.rows.map(([lon, lat, turn, high]): Plate => [spot([lon, lat]), turn, high]), ...plates]) {
+    const at = frame(p, turn),
       y = waterLevel + high
     turned(s, at, [[0.15, waterLevel - 0.6, '#77695a'], [0.13, y, '#8a7c6b']], 7, '#a2978a', wood)
     block(s, at, [0.15, 0.19], [-0.62, 0.62], [y - 1.0, y - 0.05], '#f0eee7')
+    if (two) block(s, at, [-0.19, -0.15], [-0.62, 0.62], [y - 1.0, y - 0.05], '#f0eee7')
   }
 
   // The slab of the shore begins farther up than the concrete does: the asphalt runs on over it to the edge.

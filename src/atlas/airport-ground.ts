@@ -31,7 +31,7 @@ export type Thing = { id: string; kind: string; at: Point; line?: Point[]; turn?
 export type Airport = {
   period: string
   name: string
-  paving: Rows<{ id: string; of: string; surface: 'asphalt' | 'concrete'; color: string; ring: Point[]; holes?: Point[][] }>
+  paving: Rows<{ id: string; of: string; surface: 'asphalt' | 'concrete'; color: string; /** Laid over the rest, and not beside it. */ over?: boolean; ring: Point[]; holes?: Point[][] }>
   fills: Rows<{ id: string; paint: Paint; ring: Point[]; holes?: Point[][] }>
   lines: Rows<{ id: string; mark: MarkKind; line: Point[] }>
   ties: Rows<{ id: string; bar: [Point, Point]; stem: Point; rings?: 1 }>
@@ -51,7 +51,68 @@ export type Airport = {
   /** The tone of the grass, in squares of so many meters from a corner in scene meters: red, green and blue and how much of it is clippings, a letter each. */
   tones: Rows<string> & { west: number; north: number; size: number }
   /** Where the grass is thin or gone, and how much of the middle of each place shows. */
-  bare: Rows<{ id: string; bearing: number; color: string; bare: number; ring: Point[] }>
+  bare: Rows<{ id: string; bearing: number; color: string; bare: number; /** Over how many meters it gives way to the grass, if not over the usual share of its size. */ ease?: number; ring: Point[] }>
+}
+
+/** A place given in scene meters as a longitude and a latitude: what the second audit measured is written down in meters. */
+const here = ([x, z]: XY): Point => [x / 98432.57 - 82.458, 27.922 - z / 110818.18]
+/**
+ * What the second audit found on the airfield when the drawn map was laid beside the photograph of December 2022 and the lidar of
+ * January 2025: what the tracing has wrong and is left out (`without`), what it has in another tone (`toned`), and what it has not.
+ */
+export const amended = {
+  // Bare ground that was traced as pieces laid one over the other, or as one blot where there are many.
+  without: ['air-bare-5199-7366', 'air-bare-5473-7629', 'air-bare-5577-7503', 'air-bare-8047-4596', 'air-bare-6751-5545'],
+  // Two strips along the taxiway by the hangars are of the pale concrete of the rest of it.
+  toned: { 'air-field-8691-7272': '#c0b9a9', 'air-field-8814-7323': '#c0b9a9' } as Record<string, string>,
+  // The dark asphalt of the main taxiway runs on past the mouth of the one by the hangars, whose pale concrete begins along its edge.
+  paving: [
+    { id: 'air-field-8655-6760', of: 'main taxiway', surface: 'asphalt', color: '#a99e8c', ring: [[862, 663], [875.3, 665.4], [875.5, 667.8], [859.9, 688.4], [856.9, 692.3], [854, 690]] },
+    // A patch in the crosswind runway, a shade darker than the asphalt round it.
+    { id: 'air-field-10438-8480', of: 'crosswind runway', surface: 'asphalt', color: '#a29d90', ring: [[1038.4, 837.9], [1042.7, 837.2], [1043.8, 844.7], [1047.3, 844.6], [1048, 849.8], [1044.2, 850], [1045.1, 858.1], [1040.9, 858.2]] },
+    { id: 'air-field-8747-6712', of: 'taxiway by the hangars', surface: 'asphalt', color: '#c0b9a9', ring: [[875.4, 667.9], [874.8, 670.8], [874.6, 675.2], [873.6, 675.2], [873.3, 670.6]] },
+  ] as { id: string; of: string; surface: 'asphalt' | 'concrete'; color: string; ring: XY[] }[],
+  // Of the dark bars between the strokes of the crosswind runway's centerline one was missed.
+  lines: [{ id: 'air-gap-10473-8355', mark: 'centerline-gap', line: [[1045.8, 823.5], [1048.8, 847.5]] }] as { id: string; mark: MarkKind; line: XY[] }[],
+  things: [
+    // A second windsock, a small one on a low mast by the main runway: the lidar has its top 2.3 m up.
+    { id: 'air-slab-9955-5930', kind: 'slab', at: [995.5, 593], size: [0.8, 1.4], turn: 5, color: '#dcd8cc' },
+    { id: 'air-sock-9955-5928', kind: 'sock', at: [995.5, 592.8], high: 2.4, size: [0.55], turn: 223, color: '#e5764a' },
+    // Two slabs by the perimeter road: a mast and the lid of a pit on one, a gray cabinet on the other.
+    { id: 'air-slab-12255-7435', kind: 'slab', at: [1225.55, 743.5], size: [5.1, 2.25], turn: 349, color: '#d3cab9' },
+    { id: 'air-disc-12258-7434', kind: 'disc', at: [1225.8, 743.4], size: [1.35], high: 0.12, color: '#c0b8a7' },
+    { id: 'air-post-12239-7435', kind: 'post', at: [1223.9, 743.5], size: [0.12], high: 1.7, color: '#d9d6cc' },
+    { id: 'air-slab-12267-7512', kind: 'slab', at: [1226.7, 751.2], size: [1.9, 2.1], turn: 352, color: '#d3cab9' },
+    { id: 'air-box-12267-7510', kind: 'box', at: [1226.75, 750.95], size: [1.3, 1.25], high: 1.45, turn: 352, color: '#a5aca6' },
+  ] as (Omit<Thing, 'at'> & { at: XY })[],
+  bare: [
+    // The sandy track to the gate and the ground trodden wide where it begins.
+    { id: 'air-bare-5400-7560', bearing: 39, color: '#c8bfac', bare: 0.95, ease: 1.7, ring: [[500.5, 719.2], [512, 727], [520, 734], [528, 741.3], [531, 744.6], [536, 748.4], [541, 752], [546, 756], [551, 759.5], [556, 761.6], [560, 764.4], [564.5, 767.6], [563, 771], [562.5, 775.5], [558, 776.8], [554.2, 776], [553.6, 770], [551.3, 765.6], [548.6, 763.3], [545.6, 762.7], [543.6, 764], [543.4, 767.5], [544.2, 771.5], [543, 774.2], [540.8, 773.2], [539.4, 767], [537.4, 761], [535, 755.8], [531.4, 750.6], [527, 745.6], [520, 738.6], [512, 731.2], [499.6, 722.6]] },
+    { id: 'air-bare-5563-7497', bearing: 39, color: '#d9d2c0', bare: 0.92, ease: 1.2, ring: [[554.5, 746.8], [557, 745.4], [559.4, 746.2], [560.8, 748], [560.6, 751.2], [559, 753.2], [556, 753.4], [553.4, 754.8], [551.6, 753.4], [552.4, 751.4], [552.8, 749.2]] },
+    { id: 'air-bare-5640-7489', bearing: 39, color: '#d3cbb8', bare: 0.7, ease: 0.5, ring: [[560.4, 748.6], [564, 748.2], [567.6, 747.6], [567.8, 748.9], [564, 749.6], [560.6, 750.2]] },
+    // White gravel by the west gate, broken and grown through, and the wheel marks it runs out in.
+    { id: 'air-bare-7970-4340', bearing: 39, color: '#cfc8bb', bare: 0.66, ease: 1.3, ring: [[786.8, 418.8], [789.6, 416.8], [793.6, 420.8], [795.6, 424.2], [797.6, 428.4], [799.4, 431.2], [800.2, 434.6], [802, 438.6], [804.4, 442], [805.8, 445.6], [805.9, 449], [805.8, 453.4], [804, 453.8], [802.6, 449.6], [801.6, 445], [799.6, 440.6], [797.4, 436.2], [794.6, 432], [791.8, 428], [789.4, 423.8], [787.8, 421.2]] },
+    { id: 'air-bare-7986-4251', bearing: 39, color: '#e4e0d7', bare: 1, ease: 0.5, ring: [[796.2, 424], [797.8, 422.6], [799.2, 422.6], [799.8, 424.4], [801.1, 425.6], [800.2, 427.4], [798.2, 427.2], [796.6, 426.2]] },
+    { id: 'air-bare-8044-4600', bearing: 0, color: '#918c60', bare: 0.34, ease: 0.8, ring: [[803.6, 453.4], [806.2, 453.2], [806.6, 459], [806.4, 466], [803.8, 466], [803.4, 459]] },
+    // Dry pale grass on the field's northwest side, in six patches.
+    { id: 'air-bare-7110-5310', bearing: 39, color: '#999a69', bare: 0.52, ease: 6, ring: [[699, 527], [704, 524.5], [709, 527], [712, 523], [716, 521], [721, 517.5], [724, 521.5], [720, 528], [716, 534], [713, 540.5], [709, 542.5], [705, 539], [702, 533]] },
+    { id: 'air-bare-6930-5390', bearing: 39, color: '#999a69', bare: 0.52, ease: 6, ring: [[685, 533], [689, 531], [694, 532.5], [698, 534.5], [702, 540], [699, 546], [694, 548.5], [690, 547], [686, 543], [684, 538]] },
+    { id: 'air-bare-6600-5660', bearing: 39, color: '#999a69', bare: 0.54, ease: 9, ring: [[657, 550], [664, 547], [671, 546], [678, 545], [684, 544], [688, 549], [689, 555], [684, 560], [683, 566], [679, 573], [674, 580], [667, 581.5], [661, 577.5], [656, 579.5], [649, 582], [645, 580], [640, 582], [637, 588], [633, 593], [628, 597], [622, 599], [619.5, 594], [623, 587], [628, 580], [632, 573], [638, 567], [645, 563], [650, 557]] },
+    { id: 'air-bare-6270-6070', bearing: 39, color: '#999a69', bare: 0.5, ease: 3.6, ring: [[621, 602.5], [627, 603], [632, 606], [631, 611.5], [626, 612.5], [620.5, 609]] },
+    { id: 'air-bare-6830-5250', bearing: 39, color: '#999a69', bare: 0.46, ease: 3, ring: [[678.6, 523.4], [683.6, 521], [687.4, 524], [683.6, 528], [679, 527.4]] },
+  ] as { id: string; bearing: number; color: string; bare: number; ease: number; ring: XY[] }[],
+}
+/** The tracing of the airfield as the second audit has it. */
+export function amend(data: Airport): Airport {
+  const closed = (ring: XY[]) => [...ring, ring[0]].map(here)
+  const more = <L extends Rows<unknown>>(list: L, rows: L['rows']): L => ({ ...list, rows: [...list.rows, ...rows] })
+  return {
+    ...data,
+    paving: more({ ...data.paving, rows: data.paving.rows.map((row) => (amended.toned[row.id] ? { ...row, color: amended.toned[row.id] } : row)) }, amended.paving.map((row) => ({ ...row, over: true, ring: closed(row.ring) }))),
+    lines: more(data.lines, amended.lines.map((row) => ({ ...row, line: row.line.map(here) }))),
+    things: more(data.things, amended.things.map((row) => ({ ...row, at: here(row.at) }))),
+    bare: more({ ...data.bare, rows: data.bare.rows.filter((row) => !amended.without.includes(row.id)) }, amended.bare.map((row) => ({ ...row, ring: row.ring.map(here) }))),
+  }
 }
 
 const at = (p: Point) => local(p) as XY
@@ -148,6 +209,15 @@ function hoop(s: Sheet, [x, z]: XY, radius: number, wide: number, y: number, hex
     s.level(radius > wide / 2 ? [a, c, d] : [[x, z], c, d], y, [hex, hex, hex])
   }
 }
+/** Whether a place lies within an outline. */
+const inside = ([x, z]: XY, ring: XY[]) => {
+  let odd = false
+  ring.forEach(([a, b], i) => {
+    const [c, d] = ring[(i + 1) % ring.length]
+    if (b > z !== d > z && x < ((c - a) * (z - b)) / (d - b) + a) odd = !odd
+  })
+  return odd
+}
 /** A ring drawn out by so much on every side, or drawn in by less than nothing. */
 function wider(ring: XY[], by: number) {
   const turn = area(ring) > 0 ? -by : by
@@ -158,10 +228,10 @@ export function groundOf(data: Airport) {
   const s = new Sheet(),
     film = new Film()
   const stuff = { asphalt: number('asphalt'), concrete: number('concrete') }
-  for (const { surface, color, ring, holes = [] } of data.paving.rows) {
+  for (const { surface, color, over, ring, holes = [] } of data.paving.rows) {
     const [out, gaps] = [ring.slice(0, -1).map(at), holes.map((h) => h.slice(0, -1).map(at))]
     // Each piece reaches a finger under the next: along a joint where the corners of the two do not meet, the grass showed in a row of dots.
-    s.flat(wider(out, 0.02), gaps.map((h) => wider(h, -0.02)), levels.field, laidAs(surface, color, surface === 'concrete' ? 1.05 : 1), stuff[surface])
+    s.flat(wider(out, 0.02), gaps.map((h) => wider(h, -0.02)), levels.field + (over ? 0.003 : 0), laidAs(surface, color, surface === 'concrete' ? 1.05 : 1), stuff[surface])
   }
   for (const { paint, ring, holes = [] } of data.fills.rows) s.flat(ring.slice(0, -1).map(at), holes.map((h) => h.slice(0, -1).map(at)), paint === 'black' || paint === 'pad-white' || paint === 'gray-green' ? levels.black : paint === 'blue' ? levels.over : levels.paint, paints[paint])
   const lay = (line: XY[], { off, wide, paint, on, gap = 0 }: Strip) => {
@@ -699,10 +769,10 @@ function standThing(s: Sheet, k: Skin, dark: Sheet, { kind, at: place, turn = 0,
       }
   } else if (kind === 'sock') {
     k.rod([0, 0, 0], [0, high, 0], 0.09, 0.05, '#d9d5c9', 8)
-    k.rod([0, high - 0.12, 0], [0.24, high - 0.12, 0], 0.03, 0.03, steel, 5)
+    k.rod([0, high - 0.12, 0], [0.24 * size[0], high - 0.12, 0], 0.03, 0.03, steel, 5)
     // Little wind on the day of the photograph: it hangs in a bow, three parts of its length from the mast.
     const hang: [number, number, number][] = [[0.24, 0, 0.42], [0.7, -0.08, 0.39], [1.25, -0.34, 0.35], [1.7, -0.78, 0.31], [2.05, -1.34, 0.27], [2.3, -1.95, 0.22]]
-    k.loft(hang.map(([a, drop, radius], i) => { const lean = Math.min(1.1, i * 0.24); return Array.from({ length: 10 }, (_, n): Own => { const t = circle(n, 10); return [a + Math.cos(t) * radius * Math.sin(lean), high - 0.12 + drop + Math.cos(t) * radius * Math.cos(lean), Math.sin(t) * radius] }) }), (i) => (i % 2 ? toned(color, 0.93) : color))
+    k.loft(hang.map((all, i) => { const [a, drop, radius] = all.map((v) => v * size[0]); const lean = Math.min(1.1, i * 0.24); return Array.from({ length: 10 }, (_, n): Own => { const t = circle(n, 10); return [a + Math.cos(t) * radius * Math.sin(lean), high - 0.12 + drop + Math.cos(t) * radius * Math.cos(lean), Math.sin(t) * radius] }) }), (i) => (i % 2 ? toned(color, 0.93) : color))
   } else if (kind === 'platform') {
     // The low deck a helicopter lands on and is pulled into its hangar with: planks on a frame, a tow bar, four small wheels.
     for (let i = 0; i < 9; i++) crate(s, on, [-wide / 2 + (i * wide) / 9, -wide / 2 + ((i + 0.86) * wide) / 9], [-deep / 2, deep / 2], [high - 0.08, high], color)
@@ -855,19 +925,23 @@ export function grassOf(data: Airport) {
       along += long
     }
   }
-  for (const { ring, color, bare, bearing } of data.bare.rows) {
+  const laid: XY[][] = []
+  for (const { ring, color, bare, bearing, ease } of data.bare.rows) {
     c.set(color)
     const own = ring.map(at)
+    // One that lies on another, sand in the middle of dun grass, is laid a hair over it: at one height the two fought.
+    const y = levels.bare + 0.0015 * laid.filter((other) => inside(own[0], other) || inside(other[0], own)).length
+    laid.push(own)
     const turn = area(own) > 0 ? 1 : -1
     // It gives out over a few meters, and over less where it is narrow. One with no middle of its own is half gone all over.
     let within: XY[] = []
-    for (let wide = Math.min(4, Math.sqrt(Math.abs(area(own))) * 0.2); wide > 0.15 && !within.length; wide *= 0.6) {
+    for (let wide = ease ?? Math.min(4, Math.sqrt(Math.abs(area(own))) * 0.2); wide > 0.15 && !within.length; wide *= 0.6) {
       within = own.map((_, i) => aside([own[(i + own.length - 1) % own.length], own[i], own[(i + 1) % own.length]], 1, wide * turn))
       if (Math.sign(area(within)) !== turn || Math.abs(area(within)) < Math.abs(area(own)) * 0.3) within = []
     }
-    if (!within.length) { lay(own, [], levels.bare, bearing, () => bare * 0.75); continue }
-    lay(own, [within], levels.bare, bearing, (n) => (n < own.length ? 0 : bare))
-    lay(within, [], levels.bare, bearing, () => bare)
+    if (!within.length) { lay(own, [], y, bearing, () => bare * 0.75); continue }
+    lay(own, [within], y, bearing, (n) => (n < own.length ? 0 : bare))
+    lay(within, [], y, bearing, () => bare)
   }
   const g = new T.BufferGeometry()
   g.setAttribute('position', new T.Float32BufferAttribute(places, 3))
@@ -953,10 +1027,10 @@ if (vMownAt.z > 0.0) {
   float ragged = (wide.a - 0.5) * 0.6 + (near.a - 0.5) * 1.5 + (fine.a - 0.5) * 1.5 + (fine.r - 0.5) * 0.9;
   // From afar the scraps run together, and the place is only as pale as its share of them.
   float far = min(1.0, fwidth(vMownAt.x) * 1.2);
-  // What is greener than it is red is grass too, only another one: it keeps the tufts of the mown and passes softly into it.
-  float grown = step(vColor.r, vColor.g);
+  // What has little blue in it is grass too, green or dried to straw: it keeps the tufts of the mown and passes softly into it. Sand and shell are paler and grayer.
+  float grown = step(vColor.b, vColor.r * 0.53);
   float grain = mix(1.0 + (near.g - 0.5) * 0.2 + (fine.g - 0.5) * 0.16 + (fine.r - 0.5) * 0.4, field.g / max(0.02, tone.g), grown);
-  field = mix(field, vColor.rgb * mix(vec3(1.03, 0.98, 0.84), vec3(1.0), grown) * grain, smoothstep(0.3 - grown * 0.2 - far * 0.25, 0.6 + grown * 0.3 + far * 0.35, vMownAt.z + ragged * min(1.0, vMownAt.z * 3.0) * (1.3 - vMownAt.z * 0.85)));
+  field = mix(field, vColor.rgb * mix(vec3(1.03, 0.98, 0.84), vec3(1.0), grown) * grain, smoothstep(0.24 - grown * 0.16 - far * 0.2, 0.74 + grown * 0.2 + far * 0.2, vMownAt.z + ragged * min(1.0, vMownAt.z * 3.0) * (1.3 - vMownAt.z * 0.85)));
 }
 diffuseColor.rgb *= field * ${lift};`,
       )
@@ -1049,11 +1123,11 @@ export function airport(arrived: () => void, given?: Airport) {
     })), flood(data.things.rows), spill('red'), spill('yellow')]
     held = NaN
   }
-  if (given) make(given)
+  if (given) make(amend(given))
   else
     void import('../../data/scene/airport-2026.json').then((m) => {
       if (gone) return
-      make((m.default ?? m) as unknown as Airport)
+      make(amend((m.default ?? m) as unknown as Airport))
       arrived()
     })
   return {
