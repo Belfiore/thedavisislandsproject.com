@@ -841,7 +841,6 @@ const lamped = { apart: 58, high: 9 }
 /** How many trees are made into one group, which a view draws whole or not at all. */
 const grove = 1100
 
-export type FarCity = ReturnType<typeof farCity>
 /** The city on the far shores, its ground at `top`: `land` is the corners of the land that is there at once, and `prepare` makes the rest, a piece at a time. */
 export function farCity(data: FarData, top: number, land: number[]) {
   const group = new T.Group()

@@ -8,7 +8,8 @@ import { depthAt, present } from '../../content/village'
 import { surveyed } from '../../content/streetscape'
 import { canopy, surroundings as around, type SceneBuilding } from '../../content/scene'
 import { promenade } from './promenade'
-import { grade, island, selection, standing, surroundings, type Detail } from './surround'
+import { above, enclosure, nearest } from './roof'
+import { crownOf, grade, island, selection, standing, surroundings, type Detail } from './surround'
 import { footing } from './photographed-houses'
 import { chance, flora, framed, grove, type Air, type Frame, type Plant } from '../flora'
 import { scaleFigures } from './ground'
@@ -484,6 +485,38 @@ export function pushed(ring: [number, number][], reach: number) {
   })
 }
 /**
+ * The foot of a building whose outline takes in ground that no roof is over. Its walls come in to the roof's own edge
+ * there (`enclosure`, roof.ts), and the shade has to follow them, or it lies as a hard band across a terrace or a pool.
+ * Gives where each piece of wall begins and ends, pushed out by `reach`, or nothing if the walls stand on the outline.
+ */
+function walled(b: SceneBuilding, ring: [number, number][]) {
+  const faces = crownOf(b)?.faces ?? []
+  const roofed = ([x, y]: [number, number]) => above(faces, x, y) || nearest(faces, x, y).far < 0.8
+  const between = (a: [number, number], c: [number, number], k: number): [number, number] => [a[0] + (c[0] - a[0]) * k, a[1] + (c[1] - a[1]) * k]
+  if (!faces.length || ring.every((p, i) => [0.2, 0.5, 0.8].every((k) => roofed(between(p, ring[(i + 1) % ring.length], k))))) return undefined
+  const runs = enclosure(faces, standing(b), b.height.eave).filter(({ a, b: c }) => Math.hypot(c[0] - a[0], c[1] - a[1]) > 0.05)
+  if (!runs.length) return undefined
+  const out = runs.map(({ a, b: c }): [number, number] => {
+    const long = Math.hypot(c[0] - a[0], c[1] - a[1])
+    const [x, y] = [(c[1] - a[1]) / long, -(c[0] - a[0]) / long]
+    const mid = between(a, c, 0.5)
+    // A piece along the roof's edge can run either way round: the shade falls where the roof ends.
+    const under = (k: number) => above(faces, mid[0] + x * k, mid[1] + y * k)
+    return under(0.3) && !under(-0.3) ? [-x, -y] : [x, y]
+  })
+  // At a corner both pieces are pushed to one point, as in `pushed`.
+  const corner = (i: number, at: [number, number]): [number, number] => {
+    const j = runs.findIndex((r, k) => k !== i && [r.a, r.b].some((p) => Math.hypot(p[0] - at[0], p[1] - at[1]) < 0.08))
+    if (j < 0) return out[i]
+    const [mx, my] = [out[i][0] + out[j][0], out[i][1] + out[j][1]]
+    const k = Math.max(mx * mx + my * my, 0.8)
+    return [(mx * 2) / k, (my * 2) / k]
+  }
+  const ends = runs.map(({ a, b: c }, i) => [corner(i, [a[0], a[1]]), corner(i, [c[0], c[1]])])
+  const move = (p: readonly number[], v: [number, number], reach: number): [number, number] => [p[0] + v[0] * reach, p[1] + v[1] * reach]
+  return (reach: number): [[number, number][], [number, number][]] => [runs.map((r, i) => move(r.a, ends[i][0], reach)), runs.map((r, i) => move(r.b, ends[i][1], reach))]
+}
+/**
  * Soft shade on the ground against the foot of each building, so that it sits on its lot: bands
  * around the outline, darkest at the wall and fading to nothing. It stands in for the light
  * a wall keeps off the ground beside it, which the sun's own shadow does not show.
@@ -498,17 +531,21 @@ export function skirts(buildings: SceneBuilding[]) {
     if (n < 3) continue
     // Over the lawn and the paving on it, which lie lower than the walks of the street.
     const level = grade(b) < 0 ? -0.1 : 0.012
-    const rings = skirtFall.map(([reach]) => (reach ? pushed(ring, reach) : ring))
+    const astray = footing[b.id] ? undefined : walled(b, ring)
+    const feet: [from: [number, number][], to: [number, number][]][] = skirtFall.map(([reach]) => {
+      if (astray) return astray(reach)
+      const line = reach ? pushed(ring, reach) : ring
+      return [line, line.map((_, i) => line[(i + 1) % n])]
+    })
     for (let band = 1; band < skirtFall.length; band++) {
-      const inner = rings[band - 1],
-        outer = rings[band]
-      for (let i = 0; i < n; i++) {
-        const j = (i + 1) % n
+      const [inner, innerEnd] = feet[band - 1],
+        [outer, outerEnd] = feet[band]
+      for (let i = 0; i < inner.length; i++) {
         const quad: [[number, number], number][] = [
           [inner[i], skirtFall[band - 1][1]],
-          [inner[j], skirtFall[band - 1][1]],
+          [innerEnd[i], skirtFall[band - 1][1]],
           [outer[i], skirtFall[band][1]],
-          [outer[j], skirtFall[band][1]],
+          [outerEnd[i], skirtFall[band][1]],
         ]
         for (const k of [0, 1, 2, 2, 1, 3]) {
           positions.push(...world(quad[k][0][0], quad[k][0][1], level))
