@@ -811,7 +811,8 @@ console.log(`Island 2026 · ${island.length} buildings, ${extra?.buildings.lengt
 {
   const every = [...buildings, ...island]
   const real = (...fields) => every.filter((b) => fields.some((f) => b.look?.[f] != null && !b.look.guess?.includes(f))).length
-  console.log(`Garages with a drive found at the wall: ${every.filter((b) => b.look?.drive).length} of ${every.filter((b) => b.look?.garage?.attached || b.look?.use === 'garage').length}`)
+  const [garages, driven] = [every.filter((b) => b.look?.garage?.attached || b.look?.use === 'garage'), every.filter((b) => b.look?.drive)]
+  console.log(`Drives found at a wall: ${driven.length}, at ${garages.filter((b) => b.look.drive).length} of the ${garages.length} garages on record`)
   console.log(`Looks 2026 · of ${every.length} buildings: roof planes measured ${every.filter((b) => roofs?.buildings[b.id]?.faces?.length && b.shape).length}, roof colour read ${real('roof', 'roof2')}, wall colour read ${real('wall')}, wall material on record ${real('made')}, year built on record ${real('built')}`)
 }
 

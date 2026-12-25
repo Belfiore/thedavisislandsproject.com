@@ -389,6 +389,30 @@ test('the shore is drawn: rocks only where there is rock, near squares made when
   shore.dispose()
 })
 
+test('no stone is left from a closer look: not after a walk on the street, nor after a look from afar', () => {
+  // The south end, where the rock lies, at the scales of the map's own zooms.
+  const shore = shoreToday()!
+  const at = new T.Vector3(870, 0, 1622)
+  const see = (zoom: number) => {
+    const high = 2400 / zoom
+    const frame = { across: high * 0.75, deep: high / 2, bearing: 0, tilt: 0, sharp: 900 / high }
+    for (let i = 0; i < 400; i++) if (!shore.detail(zoom >= 5, frame.sharp, frame, at, 1e6) && !shore.waiting) break
+    let stones = 0
+    shore.group.traverse((o) => { if (o instanceof T.InstancedMesh && o.name === 'Rocks') stones += o.count })
+    return stones
+  }
+  const [wide, close] = [see(5.05), see(20)]
+  assert.ok(close > wide + 2000, `${wide} stones at zoom 5, ${close} at 20`)
+  assert.equal(see(5.05), wide)
+  // On the street every stone is drawn, whatever its size.
+  shore.detail(true)
+  assert.equal(see(5.05), wide)
+  // From afar the shore is a band, and no stone is counted there.
+  see(20)
+  see(4.9)
+  assert.equal(see(5.05), wide)
+  shore.dispose()
+})
 test('an exact field knows the wall to a hand’s width, and the field of the earlier years is the one it was', () => {
   const old = atlas.land.map((ring) => ring.map((p) => local(p) as XY))
   const [plain, again, exact] = [shoreField(old), shoreField(old, cell), shoreField(presentShore, cell, undefined, true)]

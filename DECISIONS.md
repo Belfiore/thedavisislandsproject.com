@@ -2020,7 +2020,7 @@ A window that changed size, a phone that was turned and a step to a plainer leve
 
 ## What fails to load is asked for again, and the rest is shown (2026-12-25)
 
-One square of ground that did not come was asked for on every frame, up to a hundred times a second, and the squares beside it waited for it. Now each square is laid when its own file has come. One that failed is asked for again after 2, 8 and 30 seconds, and the plainer sheet stays in its place until then. The late files of the map (trees, ground, port, bridges, far shores) are asked for twice, and one that never comes is left out: the map no longer calls itself broken for it.
+One square of ground that did not come was asked for on every frame, up to a hundred times a second, and the squares beside it waited for it. Now each square is laid when its own file has come. One that failed is asked for again after 2, 8 and 30 seconds, and the plainer sheet stays in its place until then. The late files of the map (trees, ground, port, bridges, far shores) are asked for again up to three times, and one that never comes is left out: the map no longer calls itself broken for it.
 
 ## A slope is laid in its own covering (2026-12-25)
 
