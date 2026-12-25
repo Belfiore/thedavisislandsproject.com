@@ -473,7 +473,7 @@ function boatRamp(s: Sheet, sunk: Sunk) {
   })
 }
 
-/** The wall in the water off the ramp: rough stone, its cap a hand up and down and speckled with shell, and the broken water along its foot. */
+/** The wall in the water off the ramp: its cap of small pale stones set close, with dark gaps between them, and the loose stones along its foot. */
 function breakwater(s: Sheet) {
   const { width, color } = record.breakwater,
     { line, top } = rampDocks.wall
@@ -481,44 +481,53 @@ function breakwater(s: Sheet) {
   for (let i = 0; i + 1 < line.length; i++) {
     const [a, b] = [line[i], line[i + 1]]
     const long = apart(a, b),
-      n = Math.round(long / 0.75)
+      n = Math.round(long / 0.34)
     const [ux, uz] = [(b[0] - a[0]) / long, (b[1] - a[1]) / long]
-    /** A corner of one of its rough sections, `off` from its middle: the ends of two that meet are the same. */
+    /** A corner of one of its stones, `off` from its middle: those of two that meet are the same. Its edges run straight. */
     const at = (k: number, off: number, y: number, rough: number): P => {
-      const r = (q: number) => chance(id + k * 5 + Math.round(off * 2), q) - 0.5
-      const d = (long * k) / n
-      return [a[0] + ux * d - uz * (off * width * 0.5 + r(1) * rough), y + r(2) * rough * 0.9, a[1] + uz * d + ux * (off * width * 0.5 + r(1) * rough)]
+      const r = (q: number) => chance(id + k * 5 + Math.round(off * 3), q) - 0.5
+      const [d, wide] = [(long * k) / n + (k > 0 && k < n ? r(3) * 0.16 : 0), off * width * 0.5 + r(1) * rough * (Math.abs(off) < 1 ? 1.4 : 0.4)]
+      return [a[0] + ux * d - uz * wide, y + r(2) * rough * 0.7, a[1] + uz * d + ux * wide]
     }
+    const across = [-1, -0.36, 0.32, 1]
     for (let k = 0; k < n; k++) {
-      const across = [-1, -0.1, 1]
-      for (let j = 0; j < 2; j++) {
-        const c = [at(k, across[j], top, 0.14), at(k, across[j + 1], top, 0.14), at(k + 1, across[j + 1], top, 0.14), at(k + 1, across[j], top, 0.14)]
-        // Shell and the white of birds on some of it, weed and wet on more.
-        const speck = chance(id + k * 3 + j, 3)
-        const tone = speck > 0.8 ? 1.24 : speck < 0.22 ? 0.74 : 0.88 + 0.24 * chance(id + k * 3 + j, 4)
+      for (let j = 0; j < 3; j++) {
+        const c = [at(k, across[j], top, 0.12), at(k, across[j + 1], top, 0.12), at(k + 1, across[j + 1], top, 0.12), at(k + 1, across[j], top, 0.12)]
+        const [speck, own] = [chance(id + k * 3 + j, 3), chance(id + k * 3 + j, 4)]
+        const tone = speck > 0.72 ? 1.08 : speck < 0.16 ? 0.7 : 0.9 + 0.12 * own
         s.tri(c[0], c[1], c[2], toned(color, tone), number('stone'))
-        s.tri(c[0], c[2], c[3], toned(color, tone * (0.88 + 0.24 * chance(id + k * 3 + j, 5))), number('stone'))
-      }
-      for (const off of [-1, 1]) {
-        const [p, q] = [at(k, off, top, 0.14), at(k + 1, off, top, 0.14)]
-        const [u, v] = [at(k, off * 1.25, waterLevel - 0.3, 0.2), at(k + 1, off * 1.25, waterLevel - 0.3, 0.2)]
-        s.quad(u, v, q, p, toned('#7b7663', 0.86 + 0.26 * chance(id + k * 3 + off, 6)), number('stone'))
+        s.tri(c[0], c[2], c[3], toned(color, tone * (0.9 + 0.16 * chance(id + k * 3 + j, 5))), number('stone'))
       }
       if (k % 2) continue
-      // Between the flecks a pale stone or a lump of shell stands on the cap.
-      const [x, y, z] = at(k, 0.2, top, 0.14)
-      s.block(x, z, 0.12 + 0.14 * chance(id + k, 8), y - 0.05, y + 0.05 + 0.08 * chance(id + k, 9), toned(color, 0.9 + 0.5 * chance(id + k, 10)), 90 * chance(id + k, 11), number('stone'))
+      const to = Math.min(k + 2, n)
+      for (const off of [-1, 1]) {
+        const [p, m, q] = [at(k, off, top, 0.12), at(Math.min(k + 1, n), off, top, 0.12), at(to, off, top, 0.12)]
+        const [u, v] = [at(k, off * 1.25, waterLevel - 0.3, 0.2), at(to, off * 1.25, waterLevel - 0.3, 0.2)]
+        const hex = toned('#8b8674', 0.86 + 0.26 * chance(id + k * 3 + off, 6))
+        s.quad(u, v, q, p, hex, number('stone'))
+        if (to > k + 1) s.tri(p, q, m, hex, number('stone'))
+      }
     }
     for (const [end, k, way] of [[a, 0, -1], [b, n, 1]] as [XY, number, number][]) if (end === line[0] || end === line[line.length - 1]) {
-      const [p, q] = [at(k, -1, top, 0.14), at(k, 1, top, 0.14)]
-      s.quad([p[0] + ux * way * 0.1, waterLevel - 0.3, p[2] + uz * way * 0.1], [q[0] + ux * way * 0.1, waterLevel - 0.3, q[2] + uz * way * 0.1], q, p, '#7b7663', number('stone'))
+      const [p, q] = [at(k, -1, top, 0.12), at(k, 1, top, 0.12)]
+      s.quad([p[0] + ux * way * 0.1, waterLevel - 0.3, p[2] + uz * way * 0.1], [q[0] + ux * way * 0.1, waterLevel - 0.3, q[2] + uz * way * 0.1], q, p, '#8b8674', number('stone'))
     }
     id += 700
   }
+  // Loose stones, their heads just out of the water. What the photograph shows as one broad fleck is several that lie together.
   south.foam.forEach(({ at: [x, z], size }, i) => {
-    const r = (q: number) => 0.7 + 0.6 * chance(i, q)
-    const corner = (k: number): P => { const t = (k * Math.PI) / 2 + chance(i, 20) * 3; return [x + Math.cos(t) * size * 0.5 * r(k + 21), waterLevel + 0.035, z + Math.sin(t) * size * 0.5 * r(k + 21)] }
-    s.quad(corner(3), corner(2), corner(1), corner(0), toned('#c9cdbb', 0.8 + 0.3 * chance(i, 30)))
+    const [wide, own] = [Math.min(size, 0.62), chance(i, 20) * 3]
+    const corner = (k: number, reach: number, y: number): P => {
+      const [t, r] = [(k * Math.PI) / 2.5 + own, wide * reach * (0.8 + 0.4 * chance(i, k + 21))]
+      return [x + Math.cos(t) * r, y, z + Math.sin(t) * r * (0.6 + 0.35 * chance(i, 31))]
+    }
+    const hex = toned('#dcd9ca', 0.88 + 0.16 * chance(i, 30))
+    const high = waterLevel + 0.05 + wide * (0.14 + 0.12 * chance(i, 32))
+    for (let k = 0; k < 5; k++) {
+      const m = (k + 1) % 5
+      s.quad(corner(m, 0.56, waterLevel - 0.06), corner(k, 0.56, waterLevel - 0.06), corner(k, 0.34, high), corner(m, 0.34, high), toned(hex, 0.8), number('stone'))
+      if (k > 0 && k < 4) s.tri(corner(0, 0.34, high), corner(m, 0.34, high), corner(k, 0.34, high), hex, number('stone'))
+    }
   })
 }
 
