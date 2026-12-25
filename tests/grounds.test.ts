@@ -1123,8 +1123,9 @@ test('a house with a garage door has paving that runs from its walls to a street
     return !parts.some((one) => laidOut.paving(one.b, 25).some((p) => drives.has(p.u) && meet(one, p, 25) && reaches(p)) || laidOut.roads(one.b, 25).some((o) => meet(one, o, 25)))
   })
   // There were 244 whose door stood on lawn. On four of these no door is drawn at all. Before the
-  // other two the photograph shows a terrace behind a gate and stepping slabs in a lawn, and no drive.
-  assert.deepEqual(cut.map((h) => h.id).sort(), ['city-119831', 'city-203264', 'city-361451', 'city-416311', 'city-695511', 'city-772014'])
+  // other one the photograph shows a terrace behind a gate and no drive. A sixth, city-695511, has stepping slabs in the
+  // lawn at its front: its garage is at the back, and the paving from the lane to it was traced by eye.
+  assert.deepEqual(cut.map((h) => h.id).sort(), ['city-119831', 'city-203264', 'city-361451', 'city-416311', 'city-772014'])
   // A drive that runs up to a wall from end to end was once not seen to meet it, and the door went to another wall.
   for (const id of ['city-328251', 'city-440709', 'city-742445', 'city-86909']) assert.ok(houses.find((h) => h.id === id)?.look?.drive, `${id}: no drive meets it`)
   assert.ok(houses.filter((h) => h.look?.garage?.attached && h.look.drive).length > 1000)
