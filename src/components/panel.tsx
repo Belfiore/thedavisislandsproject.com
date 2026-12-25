@@ -17,6 +17,7 @@ import type { View } from '@/atlas/scene'
 import { centre, heightOf, type Building } from '@/atlas/geo'
 import { facing } from '@/atlas/street/outline'
 import type { IslandBuilding } from '@/content/island'
+import { heightWords } from '@/content/heights'
 import { Invite } from '@/community/invite'
 import { entryBySlug, statusWords, type DirectoryEntry } from '@/content/directory'
 import { entriesFor } from '@/content/old-tampa-photos'
@@ -504,20 +505,14 @@ function PlaceSheet({
 
 /** How a measured building on the island map is drawn, and from what: height, outline, roof and what is weak. */
 function Measured({ b }: { b: IslandBuilding }) {
-  const lidar = b.height.method === 'lidar-median'
-  const roll = b.height.method === 'storeys-estimate'
+  const height = heightWords(b)
   return (
     <>
       <dl className="landmarkFacts" data-measured={b.id}>
         <div>
-          <dt>{lidar ? 'Roof height' : roll ? 'Estimated height' : 'Assumed height'}</dt>
+          <dt>{height.title}</dt>
           <dd>
-            {b.height.value.toFixed(1)} m.{' '}
-            {lidar
-              ? 'Median roof return in the 2025 lidar survey, above the ground beside the building.'
-              : roll
-                ? `${b.storeys} ${b.storeys === 1 ? 'storey' : 'storeys'} at 3.2 m, from the County roll. Not measured.`
-                : 'One storey assumed. No height is on record for this building yet.'}
+            {b.height.value.toFixed(1)} m. {height.note}
           </dd>
         </div>
         <div>
@@ -565,7 +560,7 @@ function FootprintSheet({
 }) {
   const elevation = facing(b.id)
   const kind = measured
-    ? measured.height.method === 'lidar-median'
+    ? heightWords(measured).state === 'measured'
       ? 'Measured building'
       : 'Surveyed outline'
     : 'Mapped footprint'
@@ -630,12 +625,7 @@ function FootprintSheet({
             {measured && !elevation && (
               <>
                 <p className="caution">
-                  Drawn on its surveyed outline at its{' '}
-                  {measured.height.method === 'lidar-median'
-                    ? 'measured'
-                    : measured.height.method === 'storeys-estimate'
-                      ? 'estimated'
-                      : 'assumed'}{' '}
+                  Drawn on its surveyed outline at its {heightWords(measured).state}{' '}
                   height. Its roof, walls and colours are drawn as the lidar, the aerial and
                   photographs show them where they could be read. What nothing shows, such as most
                   windows, is an ordinary estimate.

@@ -61,7 +61,9 @@ test('every building stands inside the covered area, and none is listed twice un
       d = ring.reduce((n, p) => n + p[1], 0) / ring.length
     assert.ok(s >= -250.5 && s <= 517.5 && Math.abs(d) <= 176.5, `${b.id} at ${s.toFixed(0)}, ${d.toFixed(0)}`)
   }
-  // A building from OpenStreetMap or traced from lidar fills a gap: its middle lies in no City outline.
+  // A building from OpenStreetMap or traced from lidar fills a gap: hardly any of it lies in a City outline. One is cut in two by the City's
+  // outline of the church it leans on: the low roof with the straight edge, half of which that outline has.
+  const halved = 'lid-+088-154'
   const city = sceneBuildings.filter((b) => b.outline.source === 'city-footprints' || b.outline.source === 'research-village-footprints').map((b) => outline(b.ring))
   const inside = ([x, y]: XY, ring: XY[]) => {
     let hit = false
@@ -74,8 +76,11 @@ test('every building stands inside the covered area, and none is listed twice un
   }
   for (const b of sceneBuildings.filter((x) => x.outline.source === 'osm' || x.outline.source === 'usgs-lidar-2025')) {
     const ring = outline(b.ring)
-    const mid: XY = [ring.reduce((n, p) => n + p[0], 0) / ring.length, ring.reduce((n, p) => n + p[1], 0) / ring.length]
-    assert.ok(!city.some((r) => inside(mid, r) && area(r) > area(ring) * 2), b.id + ' duplicates a City outline')
+    const [xs, ys] = [0, 1].map((k) => ring.map((p) => p[k]))
+    const own: XY[] = []
+    for (let x = Math.min(...xs) + 0.25; x < Math.max(...xs); x += 0.5) for (let y = Math.min(...ys) + 0.25; y < Math.max(...ys); y += 0.5) if (inside([x, y], ring)) own.push([x, y])
+    const taken = own.filter((p) => city.some((r) => inside(p, r))).length / own.length
+    assert.ok(taken < (b.id === halved ? 0.55 : 0.2), `${b.id}: ${(taken * 100).toFixed(0)} % of it lies in a City outline`)
     assert.ok(b.flags.length > 0, b.id + ' is flagged as a gap filler')
     assert.notEqual(b.confidence, 'measured', b.id)
   }

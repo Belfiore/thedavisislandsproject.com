@@ -15,6 +15,7 @@ import { islandMesh, selectedMesh, square } from '../src/atlas/street/mesh'
 import { byHand } from '../scripts/by-hand.mjs'
 import { framed, type Frame } from '../src/atlas/flora'
 import { surveyed } from '../src/content/streetscape'
+import { heightWords } from '../src/content/heights'
 import { present } from '../src/content/village'
 import { sceneBuilding, sceneBuildings } from '../src/content/scene'
 import { crest, datum, footing } from './support/crest'
@@ -178,8 +179,9 @@ test('outlines are the City’s; an OpenStreetMap outline only fills a gap, and 
   }
 })
 
-test('every island height is the lidar median, or a storey estimate that says so', () => {
+test('every island height is the lidar median, or says what else it is', () => {
   let estimates = 0
+  const survey = new Map(['island', 'outbuildings'].flatMap((name) => (JSON.parse(readFileSync(`data/scene/${name}-2026.json`, 'utf8')).buildings as { id: string; height: IslandBuilding['height'] }[]).map((b) => [b.id, b.height] as const)))
   for (const b of islandBuildings) {
     if (b.height.method === 'storeys-estimate') {
       estimates++
@@ -190,7 +192,16 @@ test('every island height is the lidar median, or a storey estimate that says so
       assert.notEqual(b.confidence, 'measured', b.id)
       assert.equal(b.roof.type, 'unknown', b.id + ' has no roof form: plain massing')
     } else if (b.height.method !== 'assumed' && b.id !== risen) {
-      assert.equal(b.height.method, 'lidar-median', b.id)
+      // What is called the median of the survey is the one on record. The middle of planes drawn by hand and the lowest returns under a tree have names of their own.
+      if (b.height.method === 'lidar-median') assert.deepEqual([survey.get(b.id)?.method, survey.get(b.id)?.value], ['lidar-median', b.height.value], b.id)
+      else if (b.height.method === 'lidar-lowest') assert.ok(b.flags.some((f) => f.startsWith('Under a tree')) && heightWords(b).state === 'estimated', b.id)
+      else {
+        assert.equal(b.height.method, 'lidar-planes', b.id)
+        assert.ok(hands.added.some((one) => one.id === b.id) || hands.buildings[b.id]?.walls, `${b.id} was not drawn by hand`)
+        // Neither a roof that is a default nor its height is passed off as seen.
+        assert.equal(b.roof.confidence, { measured: 'high', interpreted: 'medium', estimated: 'low' }[b.height.confidence], b.id)
+      }
+      assert.equal(heightWords(b).note.startsWith('Median roof return'), b.height.method === 'lidar-median', b.id)
       // Measured, or marked as less: a shed whose returns are mostly leaves, or a house added by hand whose record says it is
       // not measured (its walls stood without a roof, or the lidar has only parts of it). The mark and the reason are the record's.
       if (b.height.confidence !== 'measured') {
@@ -209,13 +220,18 @@ test('every island height is the lidar median, or a storey estimate that says so
   }
   // Once a tile is read, an estimate is the exception: a roof the lidar could not see.
   const waiting = new Set(islandWaiting)
-  const unseen = islandBuildings.filter((b) => b.height.method !== 'lidar-median' && !waiting.has(b.id) && b.id !== risen)
+  const unseen = islandBuildings.filter((b) => !b.height.method.startsWith('lidar') && !waiting.has(b.id) && b.id !== risen)
   assert.ok(unseen.length < (islandBuildings.length - waiting.size) * 0.03, `${unseen.length} estimates where the lidar was read`)
   assert.ok(estimates >= unseen.length)
   for (const b of unseen) assert.ok(b.flags.some((f) => f.startsWith('No roof returns')), b.id)
+  // Seen by eye against the survey: a new house whose highest wall was given for its middle, two low roofs, and two houses whose roof is a default.
+  const tall = (id: string) => { const b = islandBuildings.find((one) => one.id === id)!; return [b.height.value, b.height.method, heightWords(b).title] }
+  assert.deepEqual(tall('city-46835'), [5.55, 'lidar-median', 'Roof height'])
+  assert.deepEqual(tall('city-440625'), [3.21, 'lidar-planes', 'Roof height'])
+  for (const id of ['out--120-154', 'out--144-151']) assert.deepEqual(tall(id).slice(1), ['lidar-planes', 'Estimated height'], id)
   assert.equal(Object.values(islandCounts).reduce((a, b) => a + b, 0), islandBuildings.length)
   // They are counted as drawn: the tower on record is one of them.
-  for (const key of Object.keys(islandCounts)) assert.match(key, /^((city-footprints|osm|usgs-lidar-2025) \/ (lidar-median( \(last returns\))?|storeys-estimate|assumed)|tower-on-record-2026 \/ floors on record)$/)
+  for (const key of Object.keys(islandCounts)) assert.match(key, /^((city-footprints|osm|usgs-lidar-2025) \/ (lidar-median( \(last returns\))?|lidar-planes|lidar-lowest( \(last returns\))?|storeys-estimate|assumed)|tower-on-record-2026 \/ floors on record)$/)
 })
 
 test('a roof that no outline has is added once, clear of every mapped building, and an open one stands on posts', () => {
@@ -227,7 +243,7 @@ test('a roof that no outline has is added once, clear of every mapped building, 
     for (const v of mapped) assert.ok(!inside(at, v.ring), `${b.id} stands inside ${v.id}`)
     for (const v of added) assert.ok(v === b || !inside(at, outline(v.ring)), `${b.id} stands inside ${v.id}`)
     assert.equal(b.mapped, undefined, b.id)
-    assert.equal(b.height.method, 'lidar-median', b.id)
+    assert.match(b.height.method, /^lidar-/, b.id)
     assert.ok(b.shape?.f.length, b.id + ' has measured planes')
     // One drawn by hand in more than one color keeps them: a pale rim round a gray floor.
     const colors = hands.added.find((one) => one.id === b.id)?.faces?.flatMap((f) => (f.color && f.kind !== 'pergola' ? [f.color] : [])) ?? []
@@ -502,5 +518,5 @@ test('a small shed the lidar could not follow has a low gray gable, and no white
     assert.ok(Math.min(...all) > height.value - 0.4 && Math.max(...all) < height.value + 0.35, `${id} keeps to the height that was measured`)
   }
   // Any other building of this kind that has no roof either is larger, is not a rectangle, or has a color someone read.
-  for (const b of islandBuildings.filter((one) => one.height.method === 'lidar-median' && !one.shape && one.ring.length === 5)) assert.ok(b.look?.roof ?? b.look?.roof2, b.id)
+  for (const b of islandBuildings.filter((one) => one.height.method.startsWith('lidar') && !one.shape && one.ring.length === 5)) assert.ok(b.look?.roof ?? b.look?.roof2, b.id)
 })

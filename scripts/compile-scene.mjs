@@ -43,13 +43,21 @@ const looks = read('looks-2026.json')
 const byHand = drawnByHand('looks', folder)
 const grown = read('trees-2026.json')
 const landing = read('helipads-2026.json')
+/** How clearly the form of a roof drawn by hand is known, by what its record says of itself. */
+const clear = { measured: 'high', interpreted: 'medium', estimated: 'low' }
+/** The eave, the middle and the top of planes drawn by hand: the lowest corner, the mean height of the roof by its area, the highest corner. */
+function planed(faces) {
+  const heights = faces.flatMap((face) => face.h)
+  const sizes = faces.map((face) => spread(face.ring))
+  const middle = faces.reduce((n, { h }, i) => n + (sizes[i] * h.reduce((m, v) => m + v, 0)) / h.length, 0) / sizes.reduce((n, v) => n + v, 0)
+  return { eave: Math.min(...heights), value: Math.round(middle * 100) / 100, top: Math.max(...heights) }
+}
 /** A building no list has, traced by hand on the lidar or the photograph, written as the records of outbuildings-2026.json are. */
 function raised(row) {
   const { id, ring, faces, units, ground = 0, storeys = 1, open, over = 'land', look = {}, date, confidence, why } = row
   const source = [row.source].flat()[0]
   extra.sources[source] ??= redrawn.sources[source]
-  const heights = faces.flatMap((face) => face.h)
-  const [low, top] = [Math.min(...heights), Math.max(...heights)]
+  const { eave, value, top } = planed(faces)
   const area = areaOf(ring)
   const by = { source, date, confidence }
   return {
@@ -59,10 +67,10 @@ function raised(row) {
     over,
     ...(open ? { open: { value: true, ...by } } : {}),
     footprint: { ring: [...ring, ring[0]], area: Math.round(area * 10) / 10, ...by },
-    height: { value: (low + top) / 2, eave: low, top, ground, method: 'lidar-median', ...by, ...(source === 'usgs-lidar-2025' ? { date: '2025' } : {}) },
+    height: { value, eave, top, ground, method: 'lidar-planes', ...by, ...(source === 'usgs-lidar-2025' ? { date: '2025' } : {}) },
     storeys: { value: storeys, source, confidence: 'estimated' },
-    roof: { type: top - low > 0.5 ? 'hip' : 'flat', confidence: 'high', source, date, deck: top },
-    shape: { ground, eave: low, top, ...by, faces, ...(units ? { units } : {}) },
+    roof: { type: top - eave > 0.5 ? 'hip' : 'flat', confidence: clear[confidence], source, date, deck: top },
+    shape: { ground, eave, top, ...by, faces, ...(units ? { units } : {}) },
     look: Object.fromEntries(Object.entries(look).map(([name, value]) => [name, value?.source ? value : { value, ...by }])),
     lod: 3,
     source,
@@ -500,7 +508,7 @@ function shaded(b) {
   const high = Math.min(value, eave, 3.2)
   return {
     ...b,
-    height: { ...b.height, value: high, eave: high, top: high, confidence: 'estimated' },
+    height: { ...b.height, value: high, eave: high, top: high, method: 'lidar-lowest', confidence: 'estimated' },
     roof: { type: 'flat', confidence: 'low', deck: high },
     storeys: { ...b.storeys, value: 1 },
     confidence: 'estimated',
@@ -514,7 +522,7 @@ function shaded(b) {
 function shed(b, look) {
   const outline = b.footprint.ring.slice(0, -1)
   const seen = (part) => look?.[part] && !look.guess?.includes(part)
-  if (b.height.method !== 'lidar-median' || b.footprint.area > 60 || outline.length !== 4 || b.village || b.open?.value || seen('roof') || seen('roof2')) return
+  if (!b.height.method.startsWith('lidar') || b.footprint.area > 60 || outline.length !== 4 || b.village || b.open?.value || seen('roof') || seen('roof2')) return
   const place = from(b.footprint.ring[0])
   const flat = outline.map(place)
   const way = (i) => Math.hypot(flat[(i + 1) % 4][0] - flat[i][0], flat[(i + 1) % 4][1] - flat[i][1])
@@ -526,10 +534,14 @@ function shed(b, look) {
   const gray = ['#6b6a66', 'shingle']
   return { f: [[[...p, low, ...q, low, ...m, high, ...n, high]], [[...r, low, ...s, low, ...n, high, ...m, high]]], dyed: { 0: gray, 1: gray } }
 }
-/** What a ring drawn by hand takes up on the ground, in whole square meters. */
-function areaOf(ring) {
+/** What a ring drawn by hand takes up on the ground, in square meters. */
+function spread(ring) {
   const plan = ring.map(([lon, lat]) => [(lon - ring[0][0]) * 98432.57, (lat - ring[0][1]) * 110818.18])
-  return Math.round(Math.abs(plan.reduce((n, [x, y], i) => n + x * plan[(i + 1) % plan.length][1] - plan[(i + 1) % plan.length][0] * y, 0)) / 2)
+  return Math.abs(plan.reduce((n, [x, y], i) => n + x * plan[(i + 1) % plan.length][1] - plan[(i + 1) % plan.length][0] * y, 0)) / 2
+}
+/** The same in whole square meters. */
+function areaOf(ring) {
+  return Math.round(spread(ring))
 }
 /**
  * A building that has risen since the lidar flew stands on the outline and at the height drawn for it by hand, not on
@@ -551,19 +563,21 @@ function risen(found, sources) {
       flags: [hand.why],
     }
   }
+  // An outline that was only ever traced from the returns gives way to the one drawn for its roof by hand: that of the church's low roof ran round the shade sails beside it.
+  if (hand?.faces && hand.walls && b.id.startsWith('lid-')) return { ...b, footprint: { ...b.footprint, ring: [...hand.walls[0], hand.walls[0][0]], area: areaOf(hand.walls[0]), date: hand.date, confidence: hand.confidence } }
   if (!hand?.faces || !hand.walls || roofs?.buildings[b.id]?.faces?.length) return b
   const [ring] = hand.walls,
-    top = Math.max(...hand.faces.flatMap((face) => face.h)),
+    { eave, value, top } = planed(hand.faces),
     source = [hand.source].flat()[0]
   sources[source] ??= redrawn.sources[source]
   const from = { source, date: hand.date, confidence: hand.confidence }
-  // A new house that the lidar itself has seen is measured, as every other is.
+  // A new house that the lidar itself has seen is measured, as every other is. The survey's own median stays where it has one.
   const seen = source === 'usgs-lidar-2025'
   return {
     ...b,
     footprint: { ring: [...ring, ring[0]], area: areaOf(ring), ...from },
-    height: { ...b.height, value: top, eave: top, top, ...from, ...(seen ? { method: 'lidar-median', date: '2025' } : { method: 'floors on record' }) },
-    roof: { type: seen && hand.faces.some((face) => Math.max(...face.h) - Math.min(...face.h) > 0.5) ? 'hip' : 'flat', confidence: seen ? 'high' : 'low', deck: top },
+    height: !seen ? { ...b.height, value: top, eave: top, top, ...from, method: 'floors on record' } : b.height.method === 'lidar-median' ? { ...b.height, eave, top } : { ...b.height, eave, value, top, ...from, method: 'lidar-planes', date: '2025' },
+    roof: { type: seen && hand.faces.some((face) => Math.max(...face.h) - Math.min(...face.h) > 0.5) ? 'hip' : 'flat', confidence: seen ? clear[hand.confidence] : 'low', deck: top },
     storeys: { ...b.storeys, value: byHand?.buildings?.[b.id]?.storeys?.value ?? b.storeys.value },
     flags: [hand.why],
   }
