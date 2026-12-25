@@ -107,8 +107,7 @@
       {"id": "rel-la--401--13943", "in": "pav--401--13943", "color": "#cbc6ba", "why": "Read in the shade of a house or a crown: the photograph does not show its stone in the sun, so it is given the tone most have.", "source": "default", "confidence": "estimated"},
       {"id": "rel-la-210--5001", "in": "pav-210--5001", "color": "#c3beb2", "why": "Read in the shade of a house or a crown: the photograph does not show its stone in the sun, so it is given the tone most have.", "source": "default", "confidence": "estimated"},
       {"id": "rel-la-1318-633", "in": "pav-1318-633", "color": "#c3beb2", "why": "Read in the shade of a house or a crown: the photograph does not show its stone in the sun, so it is given the tone most have.", "source": "default", "confidence": "estimated"},
-      {"id": "rel-la-6325--5755", "in": "pav-6325--5755", "color": "#c3beb2", "why": "Read in the shade of a house or a crown: the photograph does not show its stone in the sun, so it is given the tone most have.", "source": "default", "confidence": "estimated"},
-      {"id": "rel-la-7271--821", "in": "pav-7271--821", "color": "#c3beb2", "why": "Read in the shade of a house or a crown: the photograph does not show its stone in the sun, so it is given the tone most have.", "source": "default", "confidence": "estimated"}
+      {"id": "rel-la-6325--5755", "in": "pav-6325--5755", "color": "#c3beb2", "why": "Read in the shade of a house or a crown: the photograph does not show its stone in the sun, so it is given the tone most have.", "source": "default", "confidence": "estimated"}
     ]
   }
 }
