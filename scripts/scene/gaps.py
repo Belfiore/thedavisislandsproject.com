@@ -11,8 +11,8 @@ a gap. One that lies against paving, a walk or a street along a fair part of its
 of what it lies against where the two are alike, else its own. One that lies by itself in a lawn is ground worn bare, which has no edge.
 And where grass stands in the sun on what was drawn as paving, the paving is cut back to it.
 
-What neither flight saw in the sun, under crowns and north of houses, is not judged here. To be run last, after mend.py, whose
-traces come first: it compiles the ground twice, once without its own rows to see where the gaps are.
+What neither flight saw in the sun, under crowns and north of houses, is not judged here. To be run after mend.py, whose
+traces come first, and before plain.py, which gives the paving its edges: it compiles the ground twice, once without its own rows to see where the gaps are.
 """
 import json
 import re
