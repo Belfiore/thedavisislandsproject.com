@@ -42,7 +42,7 @@ export type Plane = {
 export type Unit = { ring: XY[]; base: number; top: number; kind: string }
 /** A pergola: bars with the sky between them, on posts. The upper bars run along the first side of its ring. */
 export type Pergola = { ring: P[]; color: string }
-export const unitKinds = ['plant', 'chimney', 'vent', 'skylight', 'solar', 'hatch', 'other', 'dome'] as const
+export const unitKinds = ['plant', 'chimney', 'vent', 'skylight', 'solar', 'hatch', 'other', 'dome', 'stain'] as const
 
 const signed = (ring: P[]) => {
   let sum = 0
@@ -825,6 +825,8 @@ export function corners(faces: Plane[], outlines: XY[][], runs: readonly Run[]):
 type Curb = { face: Plane; beside: Plane; /** Whether the slope beside it runs down from the flat, and not up. */ falls: boolean; top: [P, P, P, P]; line: [P, P, P, P] }
 /** How wide the edge of a flat is drawn, how high it stands, and how wide the dark line beside it is, in metres. */
 const [curbWide, curbHigh, curbLine] = [0.16, 0.03, 0.13]
+/** What only slopes are laid in. */
+const laidAsSlope = new Set<string>(['barrel-tile', 'flat-tile', 'shingle', 'metal-seam', 'slate'])
 /**
  * The edge of every flat that slopes run up to or down from. A deck let into a pitched roof has a metal edge or a
  * flashing round it. Drawn without one, it looks like a patch in another paint on the slope.
@@ -832,7 +834,8 @@ const [curbWide, curbHigh, curbLine] = [0.16, 0.03, 0.13]
 export function curbs(faces: Plane[]): Curb[] {
   const out: Curb[] = []
   for (const f of faces) {
-    if (f.sloped || f.pitch >= pitchedFrom) continue
+    // One laid in the tile, the shingle or the sheet of the slopes beside it is a low slope of the same roof, and has no edge.
+    if (f.sloped || f.pitch >= pitchedFrom || laidAsSlope.has(f.own?.[1] ?? '')) continue
     for (const ring of f.rings)
       for (let i = 0; i < ring.length; i++) {
         const [a, b] = [ring[i], ring[(i + 1) % ring.length]]

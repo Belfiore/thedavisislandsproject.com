@@ -836,8 +836,31 @@ function center(model: Model, id: number, tint: Tint) {
   for (const ring of ['-181.2,-1740.4 -190.6,-1741.8 -189.9,-1744 -180.8,-1742.6', '-161.4,-1736.8 -170.2,-1738 -169.8,-1740 -161,-1738.8', '-151.8,-1736.2 -159.8,-1737.4 -159.5,-1739.6 -151.5,-1738.4']) block(t, ring, 16.8, 18.35, paint.pale, paint.pale)
   run(t, [[-176, 1748, 17.7], [-167, 1750.6, 17.7], [-166, 1757.4, 17.7]], 0.9, 0.6, paint.steel)
   run(t, [[-162, 1741.6, 17.7], [-163.2, 1752, 17.7]], 0.8, 0.6, paint.steel)
-  run(t, [[-143, 1763.6, 17.75], [-154, 1765.4, 17.75]], 1.1, 0.7, paint.steel)
-  run(t, [[-152, 1772.8, 18.2], [-168, 1775, 18.2], [-174, 1775.8, 18.2]], 1, 0.7, paint.steel)
+  // A rack of pipes on low frames, seven meters long, with valves and boxes among them and a branch to the south. No duct runs on
+  // from it (lidar and aerial).
+  if (!listing) {
+    const [from, to]: [XY, XY] = [[-162.1, 1775.8], [-154.4, 1773.9]]
+    const off = (p: XY, by: number): XY => [p[0] + by * 0.24, p[1] + by * 0.97]
+    for (const [by, z, r, a, b] of [[-0.55, 17.35, 0.1, 0, 0.94], [-0.2, 17.35, 0.08, 0.1, 1], [0.12, 17.6, 0.12, 0, 0.8], [0.5, 17.35, 0.08, 0.24, 1], [0.75, 17.8, 0.06, 0.3, 0.72]] as const) t.rod(by === 0.12 ? '#d3d4ce' : '#a7aaa5', [...off(between(from, to, a), by), z], [...off(between(from, to, b), by), z], r, r, 6)
+    for (const k of [0.04, 0.3, 0.56, 0.82]) {
+      const [a, b] = [off(between(from, to, k), -0.8), off(between(from, to, k), 0.95)]
+      t.rod('#7f8583', [...a, 17.2], [...b, 17.2], 0.05, 0.05, 4)
+      for (const p of [a, b]) t.rod('#7f8583', [...p, 16.7], [...p, 17.9], 0.05, 0.05, 4)
+    }
+    for (const [k, by, w, h] of [[0.02, 0.2, 0.36, 1.0], [0.19, -0.5, 0.3, 0.75], [0.42, 0.5, 0.42, 1.2], [0.6, -0.4, 0.34, 1.35], [0.75, 0.6, 0.3, 0.9], [0.97, 0.1, 0.4, 1.0]] as const) {
+      const c = off(between(from, to, k), by)
+      t.slab('#c3c5bf', [[c[0] - w, c[1] - w], [c[0] + w, c[1] - w], [c[0] + w, c[1] + w], [c[0] - w, c[1] + w]], 16.7, 16.7 + h, '#dcdcd6')
+    }
+    for (const by of [0, 0.34]) t.rod('#c3c5bf', [-157.2 + by, 1773.8, 17.4], [-157.9 + by, 1770.1, 17.4], 0.1, 0.1, 6)
+    // Four pipes side by side from the machines' own deck to the east edge, on low sleepers, a pale box beside them and a dish.
+    const [west, east]: [XY, XY] = [[-154, 1764.7], [-142.4, 1763.1]]
+    for (const by of [-0.54, -0.18, 0.18, 0.54]) t.rod('#c9cac3', [...off(west, by), 17.35], [...off(east, by), 17.35], 0.14, 0.14, 6)
+    for (const k of [0.06, 0.29, 0.52, 0.75, 0.97]) t.rod('#7f8583', [...off(between(west, east, k), -0.8), 17.1], [...off(between(west, east, k), 0.8), 17.1], 0.09, 0.09, 4)
+    t.slab('#cfd0ca', [[-153.6, 1760.1], [-150.3, 1759.6], [-150, 1762], [-153.2, 1762.5]], 16.7, 18.1, '#dcdcd6')
+    t.rod('#8d918d', [-148.2, 1773.2, 16.7], [-148.2, 1773.2, 17.6], 0.09, 0.09, 6)
+    t.rod('#dfdfd9', [-148.2, 1773.2, 17.6], [-147.9, 1772.7, 18.2], 0.25, 1.25, 16)
+    t.slab('#c3c5bf', [[-158.4, 1769.5], [-157.2, 1769.5], [-157.2, 1770.3], [-158.4, 1770.3]], 16.7, 17.75, '#dcdcd6')
+  }
   // West of the machines' own deck the low roof is crowded: a dozen exhausts of all sizes round a run of duct, a rack of
   // pipes on a steel frame, four cans in a row, and two rows of small square skylights before the long hoods (lidar, aerial).
   if (!listing) {

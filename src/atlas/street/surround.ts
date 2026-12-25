@@ -18,7 +18,7 @@ import { local, type Building } from '../geo'
 import { atPool } from '../pool'
 import { Tools, type Face, type Model, type Provenance } from './parts'
 import { asRead, edges, enclosure, overhangs, pitchedFrom, planes, profile, raise, type Pergola, type Plane, type Unit, above, heightAt } from './roof'
-import { pergola, unit } from './rooftop'
+import { pergola, stained, unit } from './rooftop'
 import { drawn } from './models'
 import { furnishBlock } from './blocks'
 import { caps, furnish, shaded, styleOf, type Stretch } from './house'
@@ -1189,7 +1189,14 @@ function fitOut(model: Model, b: SceneBuilding, id: number, against?: (p: XY) =>
   if (real.units.length) {
     const t = new Tools(model, 'Roof units • ' + b.id, id)
     t.part.from = { source: sourceTitle('usgs-lidar-2025'), date: '2025', confidence: 'measured', basis: 'Place, size and height read off the lidar. What each one is was judged from its size, its shape and the aerial photograph.' }
-    for (const u of real.units) unit(t, u, base, tones.wall, real.faces)
+    for (const u of real.units) if (u.kind !== 'stain') unit(t, u, base, tones.wall, real.faces)
+  }
+  const stains = real.units.filter((u) => u.kind === 'stain')
+  if (stains.length) {
+    const film = new Tools(model, 'Roof film • ' + b.id, id)
+    film.part.lay = 'paint'
+    film.part.from = { source: sourceTitle('county-aerial-2023'), date: '2023-01', confidence: 'interpreted', basis: 'The larger stains on this roof, each where the photograph has it.' }
+    for (const u of stains) stained(film, u, base, real.faces, (f) => toned(f, f.pitch >= pitchedFrom ? tones.slope : tones.deck))
   }
   for (const one of real.bars) {
     const t = new Tools(model, 'Pergola • ' + b.id, id)

@@ -25,7 +25,7 @@ const raw = JSON.parse(readFileSync('data/scene/island-2026.json', 'utf8'))
 const levels = ['measured', 'estimated', 'interpreted']
 // What was put right by hand (data/scene/places): houses that stand on a new plan since the City drew its outlines, and
 // outlines that nothing stands on: the lidar of January 2025 shows bare ground there, and the County roll has no newer building.
-const hands = byHand('roofs') as unknown as { buildings: Record<string, { walls?: unknown[]; source: string | string[] }>; gone: { id: string; why: string }[]; added: { id: string; why: string; confidence: string }[] }
+const hands = byHand('roofs') as unknown as { buildings: Record<string, { walls?: unknown[]; source: string | string[] }>; gone: { id: string; why: string }[]; added: { id: string; why: string; confidence: string; faces?: { kind?: string; color?: string }[] }[] }
 const pulledDown = new Map(hands.gone.map((row) => [row.id, row.why]))
 const earlier = [present - 1, 2022, 1985, 1952, 1926]
 // Roofs that no outline has (data/scene/outbuildings-2026.json): their edge is read from the lidar itself.
@@ -229,6 +229,9 @@ test('a roof that no outline has is added once, clear of every mapped building, 
     assert.equal(b.mapped, undefined, b.id)
     assert.equal(b.height.method, 'lidar-median', b.id)
     assert.ok(b.shape?.f.length, b.id + ' has measured planes')
+    // One drawn by hand in more than one color keeps them: a pale rim round a gray floor.
+    const colors = hands.added.find((one) => one.id === b.id)?.faces?.flatMap((f) => (f.color && f.kind !== 'pergola' ? [f.color] : [])) ?? []
+    assert.deepEqual(Object.values(b.shape.dyed ?? {}).map(([color]) => color).filter((c) => colors.includes(c)), colors, b.id + ' keeps the colors it was drawn in')
     assert.ok(!b.look?.wall, b.id + ' has no wall color: no picture shows one')
   }
   // On posts there is roof, soffit and post, and no wall under the edge: far fewer faces than a closed shed has.
@@ -486,4 +489,17 @@ test('the island’s measured buildings belong to the present day alone', () => 
     else assert.ok(Number(b.height.date!.slice(0, 4)) >= 2025, `${b.id} height dated ${b.height.date}`)
     assert.ok(Number(b.outline.date!.slice(0, 4)) >= 2000, `${b.id} outline dated ${b.outline.date}`)
   }
+})
+
+test('a small shed the lidar could not follow has a low gray gable, and no white flat top between the trunks', () => {
+  const find = (id: string) => islandBuildings.find((b) => b.id === id)!
+  for (const id of ['city-338460', 'city-771916']) {
+    const { shape, height } = find(id)
+    assert.equal(shape?.f.length, 2, id)
+    assert.deepEqual(shape.dyed?.[0], ['#6b6a66', 'shingle'], id)
+    const all = shape.f.flatMap(([ring]) => ring.filter((_, i) => i % 3 === 2)).map((z) => z / 100)
+    assert.ok(Math.min(...all) > height.value - 0.4 && Math.max(...all) < height.value + 0.35, `${id} keeps to the height that was measured`)
+  }
+  // Any other building of this kind that has no roof either is larger, is not a rectangle, or has a color someone read.
+  for (const b of islandBuildings.filter((one) => one.height.method === 'lidar-median' && !one.shape && one.ring.length === 5)) assert.ok(b.look?.roof ?? b.look?.roof2, b.id)
 })

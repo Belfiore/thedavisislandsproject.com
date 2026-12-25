@@ -101,7 +101,7 @@ const from = (corner) => {
   return ([lon, lat]) => [Math.round(((lon + 82.458) * 98432.57 - x0) * 100), Math.round(((27.922 - lat) * 110818.18 - z0) * 100)]
 }
 const cm = (metres) => Math.round(metres * 100)
-const kinds = ['plant', 'chimney', 'vent', 'skylight', 'solar', 'hatch', 'other', 'dome']
+const kinds = ['plant', 'chimney', 'vent', 'skylight', 'solar', 'hatch', 'other', 'dome', 'stain']
 const holdsPlace = (ring, [x, z]) => {
   let hit = false
   for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) if (ring[i][1] > z !== ring[j][1] > z && x < ((ring[j][0] - ring[i][0]) * (z - ring[i][1])) / (ring[j][1] - ring[i][1]) + ring[i][0]) hit = !hit
@@ -181,7 +181,8 @@ function corrected(id, roof) {
   // 'all' takes every measured plane away: the roof is drawn whole.
   if (hand.instead === 'all') return { ...roof, faces: hand.faces, units: hand.units ?? roof.units }
   const gone = new Set((hand.instead ?? []).flatMap((at) => {
-    const under = roof.faces.flatMap((face, i) => (holdsPlace(face.ring, lonLat(at, id)) ? [i] : []))
+    // On a row marked `exact` a place in the opening of a plane names what lies in the opening and not the plane round it.
+    const under = roof.faces.flatMap((face, i) => (holdsPlace(face.ring, lonLat(at, id)) && !(hand.exact && face.holes?.some((hole) => holdsPlace(hole.ring, at))) ? [i] : []))
     assert.ok(under.length, `${id}: no measured plane at ${at}`)
     return under
   }))
@@ -196,6 +197,8 @@ function unscreened(id, roof) {
   }))
   return over.size ? { ...roof, faces: roof.faces.flatMap((face) => over.get(face) ?? [face]) } : roof
 }
+/** What was drawn by hand on a building. A roof no outline has, drawn whole and in colors, is one of these too: its planes stay as they were traced. */
+const drawnBy = (id) => redrawn?.buildings[id] ?? redrawn?.added?.find((one) => one.id === id && one.faces.some((face) => face.color))
 /** The planes of a roof with their corners in centimetres from the first of the outline: as measured, with what was drawn by hand in its place. */
 function planesOf(id, ring) {
   // A building that rose after the lidar flew has no measured roof, and may have one drawn by hand.
@@ -208,7 +211,7 @@ function planesOf(id, ring) {
     return corners.flatMap((p, i) => [...place(lonLat(p, id)), cm(heights[i])])
   }
   // A screen over a pool is no roof, and is left to the drawing of the grounds.
-  const hand = redrawn?.buildings[id]?.faces ?? []
+  const hand = drawnBy(id)?.faces ?? []
   // Nor is what stands lower than a door beside a house of ordinary height: a raised terrace, a hedge or a row of machines
   // that the lidar saw against its wall, and that was drawn as a tiled slab on posts.
   const standing = Math.max(...roof.faces.filter((face) => face.kind !== 'pergola').flatMap((face) => face.h)) > 2.7
@@ -218,7 +221,7 @@ function planesOf(id, ring) {
 }
 /** The planes of a roof as the app reads them (RoofShape in src/content/scene.ts). */
 function shapeOf(id, ring) {
-  const [all, hand, row] = [planesOf(id, ring), redrawn?.buildings[id], rows.get(id)]
+  const [all, hand, row] = [planesOf(id, ring), drawnBy(id), rows.get(id)]
   if (!all) return
   const { roof, place, flat, drawn } = all
   const f = row?.f ?? all.f
@@ -469,6 +472,25 @@ function shaded(b) {
     flags: [...b.flags, 'Under a tree: its lowest returns are taken for its roof, for the rest are leaves.'],
   }
 }
+/**
+ * A shed whose roof the lidar could not follow, for the crowns over it, and which no photograph shows: a low gable along
+ * its longer way in an ordinary gray shingle. As a white box with a flat white top it shone out from between the trunks.
+ */
+function shed(b, look) {
+  const outline = b.footprint.ring.slice(0, -1)
+  const seen = (part) => look?.[part] && !look.guess?.includes(part)
+  if (b.height.method !== 'lidar-median' || b.footprint.area > 60 || outline.length !== 4 || b.village || b.open?.value || seen('roof') || seen('roof2')) return
+  const place = from(b.footprint.ring[0])
+  const flat = outline.map(place)
+  const way = (i) => Math.hypot(flat[(i + 1) % 4][0] - flat[i][0], flat[(i + 1) % 4][1] - flat[i][1])
+  const k = way(0) >= way(1) ? 0 : 1
+  const [p, q, r, s] = [0, 1, 2, 3].map((i) => flat[(i + k) % 4])
+  const half = (a, c) => a.map((v, i) => Math.round((v + c[i]) / 2))
+  const [low, high] = [cm(b.height.value - 0.35), cm(b.height.value + 0.3)]
+  const [m, n] = [half(q, r), half(s, p)]
+  const gray = ['#6b6a66', 'shingle']
+  return { f: [[[...p, low, ...q, low, ...m, high, ...n, high]], [[...r, low, ...s, low, ...n, high, ...m, high]]], dyed: { 0: gray, 1: gray } }
+}
 /** What a ring drawn by hand takes up on the ground, in whole square meters. */
 function areaOf(ring) {
   const plan = ring.map(([lon, lat]) => [(lon - ring[0][0]) * 98432.57, (lat - ring[0][1]) * 110818.18])
@@ -533,8 +555,8 @@ const compiled = (sources) => (found) => {
   assert.ok(forms.includes(b.roof.type), `${b.id}: unknown roof form ${b.roof.type}`)
   assert.ok(b.storeys.value >= 1, `${b.id}: no storey count`)
   const pads = (landing?.helipads ?? []).filter((p) => p.building === b.id).map((p) => ({ at: lonLat(p.at, p.id), height: p.height, wide: p.wide }))
-  const shape = b.lod === 0 ? undefined : shapeOf(b.id, b.footprint.ring),
-    look = looked.get(b.id)
+  const look = looked.get(b.id)
+  const shape = b.lod === 0 ? undefined : (shapeOf(b.id, b.footprint.ring) ?? shed(b, look))
   if (shape && look && !redrawn?.buildings[b.id]) for (const { at, as } of coverings?.buildings[b.id] ?? []) {
     const [color, cover] = as === 'flats' ? [look.roof2, look.cover2] : [look.roof, look.cover]
     const place = from(b.footprint.ring[0])(lonLat(at, b.id))
@@ -554,7 +576,7 @@ const compiled = (sources) => (found) => {
     ...(b.research ? { research: b.research } : {}),
     ...(b.landmark ? { landmark: b.landmark } : {}),
     ...(b.mapped ? { mapped: b.mapped } : {}),
-    ...(b.open?.value ? { open: true } : {}),
+    ...((redrawn?.buildings[b.id]?.open ?? b.open?.value) ? { open: true } : {}),
     ...(b.over === 'water' ? { over: 'water' } : {}),
     ring: b.footprint.ring,
     ...(b.footprint.holes ? { holes: b.footprint.holes } : {}),

@@ -10,6 +10,8 @@
 //
 // Each stands in a frame of its own: meters along its ridge, across it to the left, and up from the ground beside it.
 import { Tools, type Model, type Provenance } from './parts'
+import { blot, laid } from './rooftop'
+import type { V } from './route'
 import { turned } from './waterside'
 import type { Models } from './models'
 
@@ -297,6 +299,26 @@ function drawFolded(model: Model, id: number) {
   })
   waves([...line, [12.5, 6.35]], -15.5, 16.6, 0)
   waves([[-12.25, 4.3], [-11, 4.05], [-9.8, 4.34], [-8.65, 4.06]], -15.7, 16.4, 0)
+  // What the weather has left on the sheets: rust along the laps above the valleys, and pale blotches where the coat has worn (aerial).
+  const film = new Tools(model, 'Folded hangar, weathering • city-159443', id, at)
+  film.part.from = { ...seen, date: '2023-01', confidence: 'interpreted', basis: 'The larger streaks and blotches of the roof, each about where the aerial has it.' }
+  film.part.lay = 'paint'
+  const rise = (v: number) => {
+    const i = line.findIndex(([a], n) => n + 1 < line.length && v >= a && v <= line[n + 1][0])
+    const [[a, p], [b, q]] = i < 0 ? [line[line.length - 1], [12.5, 6.35]] : [line[i], line[i + 1]]
+    return p + ((q - p) * (v - a)) / (b - a)
+  }
+  for (const [v, runs] of [[-6.3, [[-1.5, 6.8], [-13.6, -11.2]]], [-1.45, [[-4, 1.5], [2.2, 13]]], [3, [[-1.2, 2.4]]], [7.5, [[-7.2, -1.4], [-0.9, 2.6], [-14.4, -12.6]]], [11.65, [[-3, 4.5], [5, 9.8], [-12.5, -8]]]] as [number, [number, number][]][])
+    for (const [a, b] of runs) {
+      const n = Math.max(2, Math.round((b - a) / 1.6))
+      // A streak wanders by a hand and is broader where water stands.
+      const edge = (k: number, up: number): V => {
+        const y = v + 0.05 * Math.sin(k * 2.3 + v) + up * (k === 0 || k === n ? 0.03 : 0.07 + 0.05 * Math.sin(k * 1.7 + a) ** 2)
+        return [a + ((b - a) * k) / n, y, rise(y) + 0.02]
+      }
+      for (let k = 0; k < n; k++) film.quad(laid(roof, '#5d4a3d', 0.55), edge(k, -1), edge(k + 1, -1), edge(k + 1, 1), edge(k, 1))
+    }
+  for (const [n, [u, v, along, across]] of [[-9, 8.6, 6, 0.9], [2, 8.9, 7, 0.8], [11, 4.1, 5, 0.8], [-3, 4.3, 6, 0.9], [8, -0.4, 8, 0.8], [-10, -0.2, 5, 0.9], [-2, -4.8, 7, 0.9], [10, -5, 5, 0.8], [4, -7.9, 9, 0.5], [-9, -7.8, 6, 0.5]].entries()) blot(film, roof, '#f1efe8', [u, v], along, across, (_, y) => rise(y) + 0.012, n + 1, 12)
   // The skylights: curbed boxes with a dark pane on the side to the north and a pale back.
   for (const [u, v] of [[-5.8, 9.4], [6.3, 9.3], [-5.8, 4.8], [6.3, 4.7], [-5.8, 0.3], [6.3, 0.2], [-5.8, -4.3], [6.3, -4.4]] as [number, number][]) {
     t.box('#e6e3da', u, v, 6.3, 1.35, 1.5, 0.3)

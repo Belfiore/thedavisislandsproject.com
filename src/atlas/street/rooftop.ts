@@ -4,7 +4,7 @@
 import { cap, grown, hoop, level, type XY } from './masonry'
 import { shaded } from './house'
 import { glass, type Tools } from './parts'
-import { heightAt, over, pitchedFrom, type Pergola, type Plane, type Unit } from './roof'
+import { above, heightAt, over, pitchedFrom, type Pergola, type Plane, type Unit } from './roof'
 import type { V } from './route'
 
 const steel = '#b9bcb7',
@@ -191,14 +191,15 @@ export function laid(under: string, over: string, share: number) {
   return '#' + [16, 8, 0].map((k) => Math.round(((a >> k) & 255) * (1 - share) + ((b >> k) & 255) * share).toString(16).padStart(2, '0')).join('')
 }
 /** A stain on a roof, where water has stood: a soft shape a hair above it that fades into the roof's own tone. `z` gives the roof under each place. */
-export function blot(t: Tools, deck: string, tone: string, [x, y]: XY, along: number, across: number, z: (x: number, y: number) => number, seed = 1, n = 18) {
+export function blot(t: Tools, deck: string, tone: string, [x, y]: XY, along: number, across: number, z: (x: number, y: number) => number, seed = 1, n = 18, [ax, ay]: XY = [1, 0]) {
   // Its heart lies to one side of it, where the roof is lowest.
-  const heart: XY = [x + along * 0.13 * Math.cos(seed * 2.1), y + across * 0.13 * Math.sin(seed * 2.1)]
+  const off = ([cx, cy]: XY, u: number, v: number): XY => [cx + ax * u - ay * v, cy + ay * u + ax * v]
+  const heart = off([x, y], along * 0.13 * Math.cos(seed * 2.1), across * 0.13 * Math.sin(seed * 2.1))
   const ring = (k: number, c: XY) =>
     Array.from({ length: n }, (_, i): V => {
       const a = (i * 2 * Math.PI) / n
       const r = k * (0.84 + 0.07 * Math.sin(2 * a + seed * 1.7) + 0.11 * Math.sin(3 * a + seed * 3.3) + 0.06 * Math.sin(5 * a + seed * 0.9))
-      const [u, v] = [c[0] + (along / 2) * r * Math.cos(a), c[1] + (across / 2) * r * Math.sin(a)]
+      const [u, v] = off(c, (along / 2) * r * Math.cos(a), (across / 2) * r * Math.sin(a))
       return [u, v, z(u, v) + 0.012]
     })
   const [outer, inner] = [ring(1, [x, y]), ring(0.55, heart)]
@@ -208,6 +209,15 @@ export function blot(t: Tools, deck: string, tone: string, [x, y]: XY, along: nu
     t.quad(pale, outer[i], outer[j], inner[j], inner[i])
     t.quad(full, inner[i], inner[j], [...heart, z(...heart) + 0.012])
   }
+}
+/** A stain traced on one roof: it lies on the plane under its middle, along its own way, and `top - base` is how dark it is. */
+export function stained(t: Tools, u: Unit, floor: number, faces: Plane[], deck: (f: Plane) => string) {
+  const { long, wide, mix } = plan(u.ring)
+  const [mid, a, b] = [mix(0.5, 0.5), mix(0, 0.5), mix(1, 0.5)]
+  const under = above(faces, ...mid)
+  if (!under) return
+  const tone = deck(under)
+  blot(t, tone, shaded(tone, -2.2 * (u.top - u.base)), mid, long, wide, (x, y) => floor + heightAt(under, x, y) + 0.01, 1 + Math.round(long * 7 + wide * 3) % 9, 22, [(b[0] - a[0]) / long, (b[1] - a[1]) / long])
 }
 /** A chimney: its stack in the wall's own colour, and a cap standing off it. */
 function chimney(t: Tools, ring: XY[], base: number, top: number, wall: string) {

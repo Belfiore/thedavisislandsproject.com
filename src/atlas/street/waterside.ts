@@ -1181,7 +1181,7 @@ function drawTipHut(model: Model, id: number, tint: Tint) {
 export const basinHouse = 'osm-522963222'
 function drawBasinHouse(model: Model, id: number, tint: Tint) {
   const at = turned(311.45, -871.2, -50.5)
-  const felt = '#8d8a83',
+  const felt = '#aeaba1',
     coping = '#f1f0ec',
     clayTile = '#c0a186'
   const t = open(model, id, at, 'Flat house by the basin', seen('Outline, deck, parapet, hatches and tiled hoods from the lidar and the aerial. Doors and wall tone estimated.'), { [tint.wall]: 'stucco', [felt]: 'membrane', [coping]: 'metal', [clayTile]: 'barrel-tile' })
@@ -1205,9 +1205,10 @@ function drawBasinHouse(model: Model, id: number, tint: Tint) {
     }
   })
   level(t, felt, ring, deck)
-  // Over its northwest end the deck is white, as wide as the building and 4 m long.
+  // Over its northwest end the deck is white, as wide as the building and 4 m long, and so is a square in its south corner.
+  t.slab(coping, [[w - 2, -d + 0.2], [w - 0.2, -d + 0.2], [w - 0.2, -0.5], [w - 2, -0.5]], deck, deck + 0.04)
   t.slab(coping, [[-w + 0.2, -d + 0.2], [-w + 3.9, -d + 0.2], [-w + 3.9, d - 0.2], [-w + 0.2, d - 0.2]], deck, deck + 0.04)
-  parapet(t, ring, deck, top, coping, coping, 0.34, false)
+  parapet(t, ring, deck, top, coping, coping, 0.46, false)
   for (const [u, v, a, b] of [[-3.9, 0.3, 1, 0.9], [-0.9, -0.3, 1.3, 0.9], [-1.4, 1.2, 0.7, 0.6], [2, -0.6, 1.4, 0.9], [4.9, 0.4, 1, 0.9]]) t.box('#d3d4cf', u, v, deck, a, b, 0.32)
 }
 

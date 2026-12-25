@@ -30,8 +30,10 @@ shops['bld-0018'] = {
   paint: soft('#D8CDB4'),
   walls: [17.7, 19.3],
   masses: [
-    { s: [10.3, 16.9], o: [17.7, 21.2], top: [3.55, 3.55], deck: roofs['201'], cap: soft('#4A3B30'), open: 'f' },
-    // One roof over both: no parapet stands between them.
+    // One roof in one plane over all of them: the edge runs round the outside, and nothing stands where they meet.
+    { s: [10.3, 12.3], o: [17.7, 21.2], top: [3.55, 3.55], deck: roofs['201'], cap: soft('#4A3B30'), open: 'fs' },
+    { s: [12.3, 16.9], o: [17.7, 19.3], top: [3.55, 3.55], deck: roofs['201'], cap: soft('#4A3B30'), open: 'fbn' },
+    { s: [12.3, 16.9], o: [19.3, 21.2], top: [3.55, 3.55], deck: roofs['201'], cap: soft('#4A3B30'), open: 'fbns' },
     { s: [12.3, 16.9], o: [21.2, 42.4], top: [3.55, 3.5], deck: roofs['201'], cap: soft('#4A3B30'), open: 'fs' },
     { s: [16.9, 23.2], o: [19.3, 42.4], top: [3.55, 3.5], deck: roofs['201'], cap: soft('#4A3B30'), open: 'fn' },
   ],

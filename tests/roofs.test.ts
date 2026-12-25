@@ -10,7 +10,7 @@ import { local, type Point } from '../src/atlas/geo'
 import { islandMesh } from '../src/atlas/street/mesh'
 import { Tools, type Face, type Model } from '../src/atlas/street/parts'
 import { above, heightAt, eaveDepth, enclosure, nearest, planes, raise } from '../src/atlas/street/roof'
-import { pergola } from '../src/atlas/street/rooftop'
+import { pergola, stained } from '../src/atlas/street/rooftop'
 import { street, world } from '../src/atlas/street/route'
 import { apart, guessed, contrast, crownOf, dress, island, standing, sunlit, tints, toned } from '../src/atlas/street/surround'
 import { islandBuildings } from '../src/content/island'
@@ -238,4 +238,24 @@ test('a plane under the covering of the other kind says so, and takes its color 
     if (b.shape?.dyed && Object.values(b.shape.dyed).some(([color]) => tones.includes(color))) laid++
   }
   assert.ok(laid >= 25, `${laid} roofs have one`)
+})
+
+test('a stain lies on the plane under it, turned its own way, and is a shade of that roof', () => {
+  const model: Model = []
+  const { faces } = planes(gable, corner)
+  // Its outline runs along x and y as a surveyed unit's does. It is 3 by 1 m, on the south slope.
+  const [a, b, c, d] = [at(3.5, 1.5), at(6.5, 1.5), at(6.5, 2.5), at(3.5, 2.5)]
+  stained(new Tools(model, 'test'), { ring: [a, b, c, d], base: 0, top: 0.1, kind: 'stain' }, 0, faces, () => '#c8c8c4')
+  const drawn = model.flatMap((p) => p.faces) as Face[]
+  assert.ok(drawn.length > 20)
+  for (const [color, ...corners] of drawn) {
+    assert.ok(parseInt(color.slice(1, 3), 16) < 0xc8 && parseInt(color.slice(1, 3), 16) > 0x80, `${color} is a little darker than the roof`)
+    for (const [x, y, z] of corners as unknown as [number, number, number][]) {
+      const p = street(x, z) as Place
+      const f = above(faces, ...p)
+      assert.ok(f, 'on the roof')
+      const lift = y - world(...p, heightAt(f, ...p))[1]
+      assert.ok(lift > 0.005 && lift < 0.06, `${lift.toFixed(3)} m over the roof`)
+    }
+  }
 })
