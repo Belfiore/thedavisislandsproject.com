@@ -30,5 +30,13 @@
   {"key": "tie-downs", "name": "The airport's tie-downs", "at": [800, 890], "side": 170, "near": [18, 340, 50]},
   {"key": "runway-36", "name": "The south end of runway 36", "at": [1060, 930], "side": 180, "near": [16, 350, 46]},
   {"key": "dog-runs", "name": "The dog runs and the bare lots", "at": [1130, 1340], "side": 180, "near": [17, 300, 50]},
-  {"key": "dry-storage", "name": "The yacht club's boats ashore", "at": [925, 1590], "side": 180, "near": [17, 0, 50]}
+  {"key": "dry-storage", "name": "The yacht club's boats ashore", "at": [925, 1590], "side": 180, "near": [17, 0, 50]},
+  {"key": "island-and-bay", "name": "The island and its bay", "at": [150, -150], "side": 3600, "near": [1, 303, 55]},
+  {"key": "harbour-island", "name": "Harbour Island", "at": [443, -2050], "side": 460, "near": [5.5, 10, 58]},
+  {"key": "downtown", "name": "Downtown Tampa and the river", "at": [-20, -2760], "side": 640, "near": [4.2, 0, 60]},
+  {"key": "hyde-park", "name": "Hyde Park behind Bayshore", "at": [-640, -2180], "side": 420, "near": [6, 330, 56]},
+  {"key": "port", "name": "The port across the channel", "at": [1560, 420], "side": 760, "near": [4.2, 80, 56]},
+  {"key": "back-yards-west", "name": "Back yards on the west seawall", "at": [-405, -250], "side": 100, "near": [34, 90, 46]},
+  {"key": "back-yards-canal", "name": "Back yards on a canal", "at": [-190, -625], "side": 110, "near": [32, 20, 48]},
+  {"key": "back-yards-south", "name": "Back yards at the south end", "at": [-200, 1385], "side": 110, "near": [32, 330, 48]}
 ]
