@@ -6,7 +6,7 @@ const offline = (page: Page) =>
   page.route(/digitalcollections\.hcplc\.org|wikimedia\.org|digitalcommons\.usf\.edu|archive\.org/, (r) => r.abort())
 
 const storyHrefs = ['/stories', '/stories/island', '/stories/residents']
-const exploreHrefs = ['/explore', '/village', '/places']
+const exploreHrefs = ['/explore', '/village', '/places', '/tour']
 
 test('on a wide screen Stories opens a list of three ordinary links, by mouse or keyboard', async ({ page }) => {
   await offline(page)
@@ -133,6 +133,7 @@ test('Explore gathers the 3D map, the Village and the list of every place, and m
   await expect(panel.getByRole('link', { name: /The 3D map/ })).toContainText('1879')
   await expect(panel.getByRole('link', { name: /The Village/ })).toContainText('building by building')
   await expect(panel.getByRole('link', { name: /Every place, as a list/ })).toContainText('without the map')
+  await expect(panel.getByRole('link', { name: /Self-guided tour/ })).toContainText('Eighteen historic stops')
 
   // One group open at a time: opening Stories closes Explore.
   await nav.getByRole('button', { name: 'Stories' }).click()
