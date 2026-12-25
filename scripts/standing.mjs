@@ -7,6 +7,8 @@
 const plant = 0,
   chimney = 1,
   other = 6
+/** The least a chimney is wide, in centimeters. The lidar sometimes caught only one side of one: such a sliver is drawn as a stack if it stands as tall as one, and is the top of a wall if it is low or long. */
+const stack = 60
 /** A parked car, in centimeters: on the open deck of a garage the lidar saw what was parked there that day. */
 const car = ([, , long, wide, , base, top]) => long >= 370 && long <= 540 && wide >= 150 && wide <= 220 && top - base > 100
 /** Whether a place lies inside a ring of corners [x, z, height, ...]. */
@@ -34,10 +36,10 @@ export function standing(units, planes, use) {
   }
   const deck = use === 'garage' || units.filter((u) => u[7] === plant && car(u)).length > 3
   return units.filter((u) => {
-    const [x, z, long, wide, , , , kind] = u
+    const [x, z, long, wide, , base, top, kind] = u
     if (kind === other) return slope([x, z]) < 0.12
-    if (kind === chimney) return long <= 300 && wide >= 35
+    if (kind === chimney) return long <= 300 && (wide >= 35 || (long <= 180 && top - base >= 85))
     if (kind !== plant) return true
     return !(long > 300 && wide < 70) && !(long > 300 && slope([x, z]) >= 0.12) && !(deck && (car(u) || wide < 70))
-  })
+  }).map((u) => (u[7] === chimney ? [u[0], u[1], Math.max(u[2], stack), Math.max(u[3], stack), ...u.slice(4)] : u))
 }

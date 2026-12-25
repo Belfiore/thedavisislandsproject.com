@@ -155,7 +155,7 @@ The two places are Villa de Leon with its court, corner and neighbors, `/explore
 | [x] | Walls meet at every corner, no wall under an eave, frames before their glass | `src/atlas/street/roof.ts`, `mesh.ts` | `tests/enclosure.test.ts` |
 | [x] | Roof planes meet where they cross: no horns, shards or wedges of bare wall; a flat among slopes has its edge | `settled`, `curbs` in `src/atlas/street/roof.ts` | `tests/roofs.test.ts`, `tests/island.test.ts` |
 | [x] | Porches, carports and flats have their own color and covering: 1,794 roofs read plane by plane, 407 planes on 286 of them | `scripts/scene/coverings.py`, `data/scene/roof-coverings-2026.json` | `tests/roofs.test.ts` |
-| [x] | Only real plant stands on the roofs, and 161 chimneys that were missing | `scripts/standing.mjs`, `data/scene/places/left-coverings.json` | `tests/standing.test.ts` |
+| [x] | Only real plant stands on the roofs, and 163 chimneys that were missing | `scripts/standing.mjs`, `data/scene/places/left-coverings.json` | `tests/standing.test.ts` |
 | [x] | Night: rooms of different warmth, roofs darker than walls, garage lamps, red lights on the cranes | `src/atlas/light.ts`, `surface.ts`, `street/hospital.ts` | `tests/light.test.ts`, `tests/hospital.test.ts` |
 | [x] | The lower picture levels keep the colors, the tiles and the trunks | `src/atlas/surface.ts`, `flora.ts` | `tests/surface.test.ts`, `tests/flora.test.ts` |
 | [x] | Windows whole, the last hour of sun warm, the Village lit after dark | `src/atlas/light.ts`, `street/mesh.ts`, `day-clock.ts` | `tests/light.test.ts`, `tests/lit-walls.test.ts` |

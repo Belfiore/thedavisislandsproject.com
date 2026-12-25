@@ -28,6 +28,8 @@ test('nothing without a name stands on a slope, and no machine longer than three
   assert.equal(kept([box(380, 280, other), box(380, 280, plant)], [flat]).length, 2)
   assert.equal(kept([box(90, 60, chimney), box(20, 20, vent)], [slope]).length, 2)
   assert.equal(kept([box(420, 60, chimney)], [slope]).length, 0)
+  // A sliver as tall as a chimney is one side of it, and a low one the top of a wall.
+  assert.deepEqual(kept([[1000, 1000, 90, 30, 0, 400, 540, chimney], [1000, 1000, 90, 30, 0, 400, 460, chimney]], [slope]).map((u) => [u[2], u[3]]), [[90, 60]])
 })
 
 test('the cars on the deck of a garage are not drawn on it for good', () => {
