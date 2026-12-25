@@ -854,6 +854,7 @@ test('a view of tiled ground draws what the whole record draws, once its squares
     })
     return [n, Math.round(sum)]
   }
+  let waited = 0
   for (const [close, sharp, across, deep, x, z, bearing] of [
     [false, 1.2, 280, 400, -260, 330, 40],
     [true, 11, 120, 170, -260, 330, 40],
@@ -864,13 +865,18 @@ test('a view of tiled ground draws what the whole record draws, once its squares
     tiled.detail(close, sharp, frame, at)
     await new Promise((r) => setTimeout(r, 0))
     let asked = 0
-    do tiled.detail(close, sharp, frame, at)
-    while (tiled.waiting && ++asked < 80)
+    do {
+      tiled.detail(close, sharp, frame, at)
+      // Until the last of them is laid the sheet from afar lies under the lawn's gaps, or the streets would be missing on the way in.
+      if (tiled.waiting) assert.ok(tiled.group.children.some((o) => o.name === 'ground from afar' && o.visible), 'bare lawn while the squares are being laid')
+    } while (tiled.waiting && ++asked < 80)
+    waited += asked
     assert.equal(tiled.waiting, false, 'the squares in view arrived')
     const [some, every] = [within(tiled, frame, at), within(all, frame, at)]
     assert.ok(every[0] > 2000, `${every[0]} triangles in view`)
     assert.deepEqual(some, every)
   }
+  assert.ok(waited > 2, 'the squares did not come one after another')
   tiled.dispose()
   all.dispose()
 })
