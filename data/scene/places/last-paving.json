@@ -261,6 +261,9 @@
    {"id": "rel-lp--302-13717", "in": "pav--302-13717", "color": "#dad4c0", "why": "most of it lies in shade, and its tone was lifted out of it to a cold white; what lies in the sun reads #bec0b5", "source": "county-aerial-2023", "date": "2022-12", "confidence": "estimated"},
    {"id": "rel-lp--2331-13761", "in": "pav--2331-13761", "color": "#dad4c0", "why": "most of it lies in shade, and its tone was lifted out of it to a cold white; what lies in the sun reads #c9cec4", "source": "county-aerial-2023", "date": "2022-12", "confidence": "estimated"}
   ],
+  "cleared": [
+   {"id": "cle-lp-1090-8333", "ring": [[-82.4569455, 27.9145716], [-82.456913, 27.9145806], [-82.4568398, 27.9143893], [-82.4568723, 27.9143803]], "of": ["sidewalks"], "why": "a strip read before the old house: the lidar of January 2025 has one even oval of lawn inside the drive", "source": "usgs-lidar-2025", "date": "2025-01", "confidence": "interpreted"}
+  ],
   "misread": [
    {"id": "pav--2237-13100", "why": "the photograph shows a building site or bare soil here, the lidar of January 2025 a finished house: this is what lay on the site", "source": "usgs-lidar-2025", "date": "2025-01", "confidence": "interpreted"},
    {"id": "gap--2261-13203", "why": "the photograph shows a building site or bare soil here, the lidar of January 2025 a finished house: this is what lay on the site", "source": "usgs-lidar-2025", "date": "2025-01", "confidence": "interpreted"},
@@ -327,7 +330,6 @@
    {"id": "pav-5909--1277", "why": "the photograph shows a building site or bare soil here, the lidar of January 2025 a finished house: this is what lay on the site", "source": "usgs-lidar-2025", "date": "2025-01", "confidence": "interpreted"},
    {"id": "pav-5859--1215", "why": "the photograph shows a building site or bare soil here, the lidar of January 2025 a finished house: this is what lay on the site", "source": "usgs-lidar-2025", "date": "2025-01", "confidence": "interpreted"},
    {"id": "pav-3047--584", "why": "the photograph shows a building site or bare soil here, the lidar of January 2025 a finished house: this is what lay on the site", "source": "usgs-lidar-2025", "date": "2025-01", "confidence": "interpreted"},
-   {"id": "pav-3094--6531", "why": "the photograph shows a building site or bare soil here, the lidar of January 2025 a finished house: this is what lay on the site", "source": "usgs-lidar-2025", "date": "2025-01", "confidence": "interpreted"},
    {"id": "pav-6059-443", "why": "the photograph shows a building site or bare soil here, the lidar of January 2025 a finished house: this is what lay on the site", "source": "usgs-lidar-2025", "date": "2025-01", "confidence": "interpreted"},
    {"id": "pav-667-389", "why": "traced again: the drive of the house to the north alone; the next lot has a drive of its own", "source": ["usgs-lidar-2025", "county-aerial-2023"], "date": "2025-01", "confidence": "interpreted"},
    {"id": "gap-739-441", "why": "the photograph shows a building site or bare soil here, the lidar of January 2025 a finished house: this is what lay on the site", "source": "usgs-lidar-2025", "date": "2025-01", "confidence": "interpreted"},
