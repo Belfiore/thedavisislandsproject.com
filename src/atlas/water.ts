@@ -337,7 +337,7 @@ void main() {
     vec2 q = p + vec2(sin(p.y * 0.031 + 0.7) * 11.0 + sin(p.y * 0.0117 + p.x * 0.007) * 23.0, sin(p.x * 0.027 + 2.1) * 12.0 + sin(p.x * 0.0131 - p.y * 0.006) * 19.0);
     a = mix(wave(mat2(0.921, 0.39, -0.39, 0.921) * q, 23.0, vec2(0.048, 0.026)), none, smoothstep(0.1, 0.42, pixel));
     b = mix(wave(mat2(0.454, -0.891, 0.891, 0.454) * q, 67.0, vec2(-0.02, 0.032)), none, smoothstep(0.35, 1.3, pixel));
-    speck = 0.45 * (1.0 - smoothstep(0.08, 0.3, pixel));
+    speck = 1.0 - smoothstep(0.08, 0.3, pixel);
     vec2 at = (p + (q - p) * 0.35 - bedFrame.xy) * bedFrame.zw;
     // The photographs end somewhere: the last tenth of the way the bay goes over into plain open water.
     vec2 edge = smoothstep(vec2(0.0), vec2(0.07), at) * smoothstep(vec2(0.0), vec2(0.07), 1.0 - at);
@@ -357,7 +357,7 @@ void main() {
   vec3 body = mix(shallow * stain[0], shore * stain[1], smoothstep(0.0, mix(0.2, 0.022, today), offshore));
   body = mix(body, deep * stain[2], smoothstep(mix(0.12, 0.03, today), mix(0.92, 0.5, today), offshore));
   // Today the bay is as the aerials have it: near black over the dredged channels and up the canals, sand and grass on the banks.
-  float gust = 0.0;
+  float gust = 0.0, breeze = 0.0;
   if (today > 0.5) {
     body = mix(shore * stain[1], deep * stain[2], smoothstep(0.0, 0.35, offshore));
     body = mix(body, deep * stain[3], bottom.y * 0.88);
@@ -368,7 +368,8 @@ void main() {
     body = mix(body, shallow * stain[0] * (0.78 + 0.4 * c.z), bank * 0.88);
     body = mix(body, shallow * stain[0] * vec3(0.3, 0.42, 0.5), grass * 0.4);
     // The wind comes down in patches: ruffled water is a little darker and sparkles, the slicks between are pale and smooth.
-    gust = smoothstep(0.3, 0.62, d.z * 0.55 + c.z * 0.45);
+    breeze = d.z * 0.55 + c.z * 0.45;
+    gust = smoothstep(0.3, 0.62, breeze);
     body *= mix(1.045, 0.96, gust);
   }
   // Broad patches of lighter and darker water, as wind and cloud leave them.
@@ -390,23 +391,26 @@ void main() {
   vec3 halfway = normalize(sun + eye);
   float facing = max(dot(n, halfway), 0.0);
   vec3 fine = normalize(vec3(-(a.x * 1.9 + b.x * 0.7) * calm, 1.0, -(a.y * 1.9 + b.y * 0.7) * calm));
-  float shine = 1.5 * pow(facing, 420.0) + 0.24 * pow(facing, 36.0);
-  float aloft = 1.0;
   // Today the light of the sun lies on the water as a soft sheen with sparkles in it, thickest where the wind ruffles it. The
-  // glint above burned out a whole reach of the channel to white.
+  // glint of the earlier years burned out a whole reach of the channel to white.
   if (today > 0.5) {
     float up = halfway.y * halfway.y;
     // The logarithm once, for both powers of it.
     float turned = log2(max(dot(fine, halfway), 0.0001));
-    shine = 0.035 * pow(facing, 30.0) + speck * up * up * up * up * up * (0.2 + 0.8 * gust) * (1.1 * exp2(700.0 * turned) + 0.1 * exp2(60.0 * turned));
-    // Straight down one looks into the water and not along it: the photographs from the air have no sparkle there.
-    aloft = 1.0 - smoothstep(0.9, 0.985, eye.y);
-    shine *= 0.12 + 0.88 * aloft;
+    // The faces that throw the sun back run on for meters over the ripples of the sheet, and drawn whole they lay on a canal like
+    // straw. A chop of half a meter breaks them into points, on the crests alone, and the wind lets them go little by little.
+    float chop = sin(p.x * 6.1 + p.y * 3.7 + a.x * 57.0 + b.y * 90.0 + time * 1.3) * sin(p.y * 7.9 - p.x * 4.3 + a.y * 49.0 - b.x * 80.0 - time * 1.1);
+    float points = smoothstep(0.2, 1.0, chop) * smoothstep(0.3, 0.6, a.z);
+    float shine = 0.035 * pow(facing, 30.0) + speck * up * up * up * up * up * smoothstep(0.3, 0.9, breeze) * (0.75 * points * exp2(420.0 * turned) + 0.05 * exp2(60.0 * turned));
+    // Straight down one looks into the water and not along it: the photographs from the air have no sparkle there. And the light
+    // is paler than on a wall, for the sky is in it.
+    colour += glint * vec3(0.88, 0.97, 1.16) * shine * (1.0 - 0.88 * smoothstep(0.9, 0.985, eye.y));
+  } else {
+    colour += glint * (1.5 * pow(facing, 420.0) + 0.24 * pow(facing, 36.0));
+    // Flecks of light on the finest ripples, wherever the camera stands: in drifts, as a breeze leaves them.
+    float drift = smoothstep(0.42, 0.78, c.z * 0.6 + d.z * 0.4 + 0.25 * b.z);
+    colour += glint * 0.34 * smoothstep(0.986, 1.0, dot(fine, normalize(sun + vec3(0.0, 1.0, 0.0)))) * drift;
   }
-  colour += glint * shine;
-  // Flecks of light on the finest ripples, wherever the camera stands: in drifts, as a breeze leaves them.
-  float drift = smoothstep(0.42, 0.78, c.z * 0.6 + d.z * 0.4 + 0.25 * b.z);
-  colour += glint * 0.34 * smoothstep(0.986, 1.0, dot(fine, normalize(sun + vec3(0.0, 1.0, 0.0)))) * drift * speck * aloft;
   // Against the seawall: a pale wash where the bottom shows, and a thin bright line at the wall.
   float near = 1.0 - smoothstep(0.0, 0.035, offshore);
   colour = mix(colour, shallow * stain[0] * mix(1.12, 0.92, today), near * mix(0.3, 0.16, today));

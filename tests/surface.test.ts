@@ -1,7 +1,9 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { shadowed, courseRun, grainBytes, groundLevel, loose, paneOf, shared, strength, worn } from '../src/atlas/surface'
+import * as T from 'three'
+import { waterLevel } from '../src/atlas/water'
+import { behind, laidUnder, setBack, shadowed, courseRun, grainBytes, groundLevel, loose, paneOf, shared, strength, worn } from '../src/atlas/surface'
 import { cut, difference } from '../src/atlas/tone'
 import { linear, scaled, type RGB } from '../src/atlas/sky'
 import { survey } from '../src/content/streetscape'
@@ -168,4 +170,32 @@ test('surfaces: without the grain a pane, a metal roof and a tiled one keep thei
   assert.ok(light.includes('atlasRows') && light.includes('atlasSheen') && !light.includes('texture2D'), 'and no picture is read for it')
   // Years before the present are drawn as they were.
   assert.ok(source.includes('atlasRows = vec4(0.0);\n    if (atlasToday > 0.5) {'))
+})
+
+test('level sheets a finger apart are set back in their order, so that no lower one shows through in combs of lines, and never as far as the water', () => {
+  const order = ['land', 'lawn', 'worn', 'field'] as const
+  for (const tilt of [10, 30, 50, 65, 77])
+    for (const zoom of [0.45, 1, 3, 5, 8, 12, 20, 60]) {
+      // A pixel's worth of the view in meters, and how fast a level place goes away from the eye over it.
+      const sharp = (800 * zoom) / 2400
+      const level = Math.cos((tilt * Math.PI) / 180), lean = Math.tan((tilt * Math.PI) / 180)
+      const back = order.map((name) => setBack(behind[name], sharp, level))
+      back.forEach((v, i) => assert.ok(v > (back[i + 1] ?? 0), `${order[i]} at ${tilt} degrees and zoom ${zoom}`))
+      // Where the lawns are told apart a sheet stands clear of the next by more than a corner is moved by a card that counts in sixteenths of a pixel: half of one.
+      if ((zoom >= 3 && tilt <= 50) || (zoom >= 8 && tilt <= 65)) back.forEach((v, i) => assert.ok(v - (back[i + 1] ?? 0) > 1 / 32, `${order[i]} at ${tilt} degrees and zoom ${zoom}: ${v}`))
+      assert.ok((back[0] * lean) / sharp <= 0.25 * (0.5 - waterLevel) * level + 1e-9, `the land goes under the water at ${tilt} degrees and zoom ${zoom}`)
+    }
+  assert.equal(setBack(behind.land, 10, 1), 0)
+  // The map sets them back by its own view, and a walker's eye does not.
+  const material = new T.MeshLambertMaterial()
+  laidUnder(material, behind.lawn)
+  const seen = (camera: T.Camera) => {
+    camera.position.set(0, 80, 60)
+    camera.lookAt(0, 0, 0)
+    camera.updateMatrixWorld()
+    ;(material.onBeforeRender as unknown as (...a: unknown[]) => void)({ domElement: { height: 800 } }, null, camera)
+    return material.polygonOffset
+  }
+  assert.ok(seen(new T.OrthographicCamera(-120, 120, 120, -120)) && Math.abs(material.polygonOffsetFactor - behind.lawn) < 1e-9)
+  assert.ok(!seen(new T.PerspectiveCamera()))
 })

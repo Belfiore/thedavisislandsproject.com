@@ -115,3 +115,13 @@ test('the look of the bay: the banks, the channel and the open water lie where t
   // The hand it was read by: rows of base 32, one character a cell.
   assert.ok([...bed.shoal, ...bed.dark, ...bed.green].every((row) => /^[0-9a-v]+$/.test(row) && row.length === bed.width))
 })
+
+test('the sun on today’s water is points and no strokes, and the earlier years keep their glint', () => {
+  const text = readFileSync('src/atlas/water.ts', 'utf8')
+  const [now, before] = text.slice(text.indexOf('  vec3 halfway = normalize(sun + eye);'), text.indexOf('  // Against the seawall: a pale wash')).split('  } else {')
+  // Whatever is sharp enough to be a stroke is broken into points, and let go of before a point is finer than a pixel.
+  const light = now.match(/float shine = (.*);/)![1]
+  assert.match(light, /speck \* .*\(0\.\d+ \* points \* exp2\(\d+\.0 \* turned\)/)
+  assert.equal(now.match(/exp2\((\d+)\.0 \* turned\)/g)!.filter((v) => parseInt(v.slice(5)) > 100).length, 1)
+  assert.ok(before.includes('1.5 * pow(facing, 420.0) + 0.24 * pow(facing, 36.0)') && before.includes('glint * 0.34 * smoothstep(0.986, 1.0,'))
+})

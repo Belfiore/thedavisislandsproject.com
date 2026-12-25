@@ -16,7 +16,7 @@ import { lampGlow, type Lamp } from './lamps'
 import { patched, thinned } from './patches'
 import { area, aside, Corners, distinct, number, Sheet, type P, type XY } from './sheet'
 import { circle } from './street/parts'
-import { grainTexture, graining, shadowed, surfaced } from './surface'
+import { behind, grainTexture, graining, laidUnder, shadowed, surfaced } from './surface'
 import { Film, filmed, marks } from './wear'
 import { laidAs } from './yards'
 
@@ -77,6 +77,12 @@ export const amended = {
   ] as { id: string; of: string; surface: 'asphalt' | 'concrete'; color: string; ring: XY[] }[],
   // Of the dark bars between the strokes of the crosswind runway's centerline one was missed.
   lines: [{ id: 'air-gap-10473-8355', mark: 'centerline-gap', line: [[1045.8, 823.5], [1048.8, 847.5]] }] as { id: string; mark: MarkKind; line: XY[] }[],
+  // The strip along the seawall was traced only as far as the fence that comes over the wall, and ended there in a hook that bent its
+  // passes into swirls and cut them off square. On the photograph the lawn runs on between the road and the sand until the road meets
+  // the beach. Each place is given across from one of the other side: under the sand, which lies over it, and under the road.
+  strips: [
+    { id: 'air-band-11665-5292', upto: 279, outer: [[1202.5, 963.9], [1198.7, 969.8], [1194.8, 976.6], [1190.6, 980.6], [1186.4, 984.1], [1182.8, 989.2], [1177, 997.2], [1167.2, 1014], [1161.6, 1024], [1156.8, 1035], [1152.1, 1046], [1147.8, 1057], [1144.1, 1067], [1142, 1077], [1140.3, 1086], [1138.6, 1095], [1136.6, 1104], [1134.4, 1113]], inner: [[1184.7, 952.4], [1180.3, 957.9], [1175.8, 963.8], [1171.4, 970], [1167.2, 976.2], [1163, 982], [1157.2, 990.6], [1150, 1003.6], [1145, 1015.5], [1140, 1028.2], [1135, 1040.5], [1130.6, 1052.5], [1127.7, 1063.5], [1125.6, 1075], [1123.9, 1084], [1122.9, 1092.8], [1121.8, 1101.6], [1120.4, 1110.8]] },
+  ] as { id: string; upto: number; outer: XY[]; inner: XY[] }[],
   things: [
     // A second windsock, a small one on a low mast by the main runway: the lidar has its top 2.3 m up.
     { id: 'air-slab-9955-5930', kind: 'slab', at: [995.5, 593], size: [0.8, 1.4], turn: 5, color: '#dcd8cc' },
@@ -116,6 +122,7 @@ export function amend(data: Airport): Airport {
     ...data,
     paving: more({ ...data.paving, rows: data.paving.rows.map((row) => (amended.toned[row.id] ? { ...row, color: amended.toned[row.id] } : row)) }, amended.paving.map((row) => ({ ...row, over: true, ring: closed(row.ring) }))),
     lines: more(data.lines, amended.lines.map((row) => ({ ...row, line: row.line.map(here) }))),
+    bands: { ...data.bands, rows: data.bands.rows.map((row) => { const on = amended.strips.find(({ id }) => id === row.id); return on ? { ...row, outer: [...row.outer.slice(0, on.upto), ...on.outer.map(here)], inner: [...row.inner.slice(0, on.upto), ...on.inner.map(here)] } : row }) },
     things: more(data.things, amended.things.map((row) => ({ ...row, at: here(row.at) }))),
     bare: more({ ...data.bare, rows: data.bare.rows.filter((row) => !amended.without.includes(row.id)) }, amended.bare.map((row) => ({ ...row, ring: row.ring.map(here) }))),
   }
@@ -931,6 +938,7 @@ export function grassOf(data: Airport) {
       along += long
     }
   }
+  const sheet = places.length / 3
   const laid: XY[][] = []
   for (const { ring, color, bare, bearing, ease, thin } of data.bare.rows) {
     c.set(color)
@@ -957,6 +965,9 @@ export function grassOf(data: Airport) {
   g.setAttribute('color', new T.Float32BufferAttribute(shades, 3))
   g.setAttribute('mown', new T.Float32BufferAttribute(mown, 2))
   g.setAttribute('gone', new T.BufferAttribute(new Int8Array(gone.map((v) => Math.round(v * 127))), 1, true))
+  // The bare places lie a finger over the grass, and each is set back by its own share (`laidUnder`).
+  g.addGroup(0, sheet, 0)
+  g.addGroup(sheet, places.length / 3 - sheet, 1)
   return g
 }
 /** The tones of the grass as a picture that is read smoothly. A square where none was read takes the mean of those beside it. */
@@ -983,24 +994,32 @@ export function tonesOf({ rows }: Airport['tones']) {
  * All are read from the one picture of grain, stretched along the pass, and each fades as it grows finer than a pixel.
  */
 const mowing = /* glsl */ `
+// What is left of rows that stand so many meters apart (wide) where a pixel holds so many meters across them: all of it while a row is three
+// pixels wide, and nothing once it is two, or the rows beat against the pixels and jump with every move of the map.
+float rowsOf(float wide, float pixel) { return 1.0 - smoothstep(0.333, 0.5, pixel / wide); }
 vec3 mownGrass(vec4 tone, vec2 pass, float clear) {
   vec2 side = pass.yx;
+  // How far a pixel reaches across the passes: more where the view leans over them than where it looks along them.
+  float over = length(vec2(dFdx(side.x), dFdy(side.x)));
   vec4 broad = texture2D(atlasGrain, side / vec2(107.0, 290.0) + 0.13);
-  float wheels = texture2D(atlasGrain, side / vec2(33.0, 117.0) + 0.37).b, passes = broad.b - 0.5;
+  float wheels = texture2D(atlasGrain, side / vec2(33.0, 117.0) + 0.37).b, passes = (broad.b - 0.5) * rowsOf(4.46, over);
   // Two pictures of the wheel lines, now one and now the other, so that no row of them comes back. Under the tufts of the finest level one is enough.
-  if (mownFine > 0.5 && mownFine < 1.5) wheels = mix(texture2D(atlasGrain, side / vec2(19.0, 71.0)).b, wheels, smoothstep(0.35, 0.65, broad.g));
-  wheels -= 0.5;
-  vec3 grass = tone.rgb * (1.0 + (wheels * 0.42 + passes * 0.18) * clear);
+  if (mownFine > 0.5 && mownFine < 1.5) wheels = mix(0.5 + (texture2D(atlasGrain, side / vec2(19.0, 71.0)).b - 0.5) * rowsOf(0.79, over), wheels, smoothstep(0.35, 0.65, broad.g));
+  float lined = rowsOf(1.375, over);
+  wheels = (wheels - 0.5) * lined;
+  // Where the lines of the wheels are too fine to be drawn, the passes they lie in show the more.
+  vec3 grass = tone.rgb * (1.0 + (wheels * 0.42 + passes * (0.36 - 0.18 * lined)) * clear);
   // Where the mower scalps the ground the grass is dun, and in its wheel lines it stands green.
   grass *= mix(vec3(1.04, 0.99, 1.0), vec3(0.965, 1.007, 0.97), smoothstep(-0.3, 0.3, passes * clear + (broad.a - 0.5) * 0.7));
   if (mownFine < 1.5) return grass;
   // Tufts are read askew, so that the edges of the picture of grain do not line up with the passes.
   vec2 askew = vec2(side.x + side.y * 0.23, side.y - side.x * 0.41);
-  vec4 tuft = texture2D(atlasGrain, askew / vec2(5.3, 8.9) + 0.29), blade = vec4(0.5);
-  // Single blades are read only where a pixel is no larger than two hands.
   float grit = max(fwidth(pass.x), fwidth(pass.y)), close = smoothstep(0.28, 0.18, grit);
+  // Where a pixel is as wide as a tuft, what is left of them is the grid their picture repeats in.
+  vec4 tuft = mix(vec4(0.5), texture2D(atlasGrain, askew / vec2(5.3, 8.9) + 0.29), smoothstep(0.8, 0.4, grit)), blade = vec4(0.5);
+  // Single blades are read only where a pixel is no larger than two hands.
   if (close > 0.0) blade = mix(blade, texture2D(atlasGrain, askew.yx / vec2(2.9, 2.3)), close);
-  float lines = texture2D(atlasGrain, side / vec2(11.0, 53.0) + 0.83).b - 0.5;
+  float lines = (texture2D(atlasGrain, side / vec2(11.0, 53.0) + 0.83).b - 0.5) * rowsOf(0.46, over);
   grass *= 1.0 + lines * mix(0.85, 0.5, smoothstep(0.04, 0.09, grit)) * clear * (0.5 + broad.g) + (tuft.r - 0.5) * 0.95 + (tuft.a - 0.5) * 0.35 + (blade.r - 0.5) * 1.3;
   // The clippings lie in rows between the wheels, thick here and thin there, in scraps with a little shade beside them.
   float row = 0.5 + wheels * 0.55 + lines * 0.75 + (broad.g - 0.5) * 0.5 + (broad.a - 0.5) * 0.4 + (tone.a - 0.2) * 0.7 - (1.0 - clear) * 0.3;
@@ -1011,12 +1030,16 @@ vec3 mownGrass(vec4 tone, vec2 pass, float clear) {
 }
 `
 function mownMaterial(data: Airport) {
-  const material = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide })
+  const both = [behind.field, behind.field / 2].map((parts) => {
+    const material = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide })
+    laidUnder(material, parts)
+    return material
+  })
   const { west, north, size, rows } = data.tones
   const tones = { value: tonesOf(data.tones) },
     frame = { value: new T.Vector4(west, north, 4 / (size * rows[0].length), 1 / (size * rows.length)) },
     fine = { value: 1 }
-  material.onBeforeCompile = (shader) => {
+  const grown = (shader: T.WebGLProgramParametersWithUniforms) => {
     shadowed(shader)
     Object.assign(shader.uniforms, { mownTones: tones, mownFrame: frame, mownFine: fine, atlasGrain: { value: grainTexture() } })
     shader.vertexShader = shader.vertexShader
@@ -1045,8 +1068,11 @@ if (vMownAt.z > 0.0) {
 diffuseColor.rgb *= field * ${lift};`,
       )
   }
-  material.customProgramCacheKey = () => 'atlas-mown'
-  return { material, fine, dispose: () => (material.dispose(), tones.value.dispose()) }
+  for (const material of both) {
+    material.onBeforeCompile = grown
+    material.customProgramCacheKey = () => 'atlas-mown'
+  }
+  return { both, fine, dispose: () => (both.forEach((material) => material.dispose()), tones.value.dispose()) }
 }
 /** What makes the grass, in the light of the scene, as light as it is on the photograph. */
 const lift = 'vec3(0.95, 1.05, 1.2)'
@@ -1102,7 +1128,7 @@ export function airport(arrived: () => void, given?: Airport) {
     both(square.geometry(), 'On the airfield', matt, plain, true)
     both(skin.geometry(), 'Aircraft', gloss, gloss, true)
     field = mownMaterial(data)
-    const grass = new T.Mesh(grassOf(data), field.material)
+    const grass = new T.Mesh(grassOf(data), field.both)
     grass.name = 'Grass of the airfield'
     grass.receiveShadow = true
     // Before the island's own lawns, which lie under it.

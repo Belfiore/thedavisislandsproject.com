@@ -500,6 +500,10 @@ const fragmentBody = /* glsl */ `
         }
       }
       if (pieced) tone += atlasCovering(made, lies, fwidth(lies));
+      // Only clay is fired: a white, gray or black tile is painted or concrete, and on it the same shift read as specks of blue and orange.
+      vec3 bare = diffuseColor.rgb;
+      float most = max(bare.r, max(bare.g, bare.b));
+      if (atlasToday > 0.5) atlasWarm *= smoothstep(0.1, 0.4, (most - min(bare.r, min(bare.g, bare.b))) / max(most, 0.001));
       diffuseColor.rgb *= tone * (1.0 + vec3(0.18, 0.0, -0.22) * atlasWarm);
     }
     #endif
@@ -668,6 +672,29 @@ export function surfaced<M extends Surfaced>(material: M, { grain = true, glass 
   material.addEventListener('dispose', () => patched.delete(material))
   dress(material)
   return material
+}
+/** The share of a pixel that each of the level sheets is set back by (`setBack`), the lowest of them the most. */
+export const behind = { land: 0.25, lawn: 0.19, worn: 0.13, field: 0.07 }
+/**
+ * How far back a level sheet is set that lies a finger under other level things: in parts of a pixel, counted along the slope the view
+ * sees it at. `sharp` is how many pixels a meter has across the view, and `level` the cosine of its tilt. A card moves the corners of a
+ * triangle onto a grid of parts of a pixel and not the depth with them, so a wide triangle seen aslant lies that much too near or too
+ * far, and the lower of two lawns a centimeter apart came through the upper one in combs of thin lines that jumped with every move of
+ * the map. The land, the lowest of them, is never set back by more than a quarter of what it stands above the water, which would come
+ * through in its turn, and the others by their share of that.
+ */
+export function setBack(parts: number, sharp: number, level: number) {
+  const lean = Math.sqrt(Math.max(0, 1 - level * level)) / Math.max(level, 0.01)
+  return lean > 0.001 ? parts * Math.min(1, (0.35 * level * sharp) / (lean * behind.land)) : 0
+}
+/** Sets a material back so in the view of the map. A walker on the street sees the ground from another height, and too close for it. */
+export function laidUnder(material: T.Material, parts: number) {
+  material.onBeforeRender = (renderer, _scene, camera) => {
+    const flat = camera as T.OrthographicCamera
+    material.polygonOffset = !!flat.isOrthographicCamera
+    material.polygonOffsetUnits = 0
+    if (material.polygonOffset) material.polygonOffsetFactor = setBack(parts, (renderer.domElement.height * flat.zoom) / (flat.top - flat.bottom), Math.abs(flat.matrixWorldInverse.elements[6]))
+  }
 }
 /** Whether the year drawn is the present one. */
 export function nowadays(on: boolean) {

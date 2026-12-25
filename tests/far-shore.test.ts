@@ -92,12 +92,14 @@ test('nothing stands on the island, on the ground of the landing or in the water
   assert.ok(wet <= 3, `${wet} buildings stand in the water`)
   assert.equal(on, 0, 'buildings on the ground that Bayshore draws')
   // A tree lies within its cell of two meters, by chance, and the river above the chart is read from a coarser photograph.
-  assert.equal(trees.length, record.trees[1].length)
+  // The few that would stand far out in a pond are left out (scripts/compile-far.mjs).
+  assert.ok(trees.length <= record.trees[1].length && trees.length >= record.trees[1].length - 10, `${trees.length} of ${record.trees[1].length} trees`)
   assert.ok(trees.every(({ x, z }) => offLand([x, z]) < 6), 'a tree in the water')
   assert.ok(trees.every(({ x, z }) => region.every((r) => r.off(x, z) > -3)), 'a tree on the ground that Bayshore plants itself')
   assert.ok(trees.every((t) => t.size > 2.5 && t.size < 13 && t.tall! > 2.5 && t.tall! < 28 && data.greens.includes(t.green!)))
-  // The small boats lie at Harbour Island and downtown, on the water, and off the port there are none.
-  assert.ok(data.boats.length > 60 && data.boats.every(([x, z, long, wide]) => offLand([x / 2, z / 2]) > 0 && x < 2300 && long > wide && long <= 40))
+  // The small boats lie at Harbour Island and downtown, on the water, and off the port there are none. The script takes none for longer
+  // than twenty meters; the yachts at the quay north of the island were measured by hand, the longest at 33.
+  assert.ok(data.boats.length > 60 && data.boats.every(([x, z, long, wide]) => offLand([x / 2, z / 2]) > 0 && x < 2300 && long > wide && long <= (x > 400 && x < 560 && z > -3722 && z < -3380 ? 66 : 40)))
 })
 
 test('the ground is pieces with one line between two of them: none lies on another, and none in the water', () => {
@@ -257,4 +259,32 @@ test('the city is made in pieces, one draw for all of it over the whole island, 
   assert.equal(seen().length, 2)
   assert.ok(casting < whole.high)
   far.dispose()
+})
+
+test('a boat lies beside its dock and not on it, and a tree on the bank and not in the pond', () => {
+  const docks = data.docks.map((flat) => plan(flat, 2))
+  for (const [x, z, long, wide, turn] of data.boats) {
+    const [c, s] = [Math.cos((turn * Math.PI) / 180), Math.sin((turn * Math.PI) / 180)]
+    for (const line of docks)
+      for (let i = 0; i + 1 < line.length; i++) {
+        const run = Math.hypot(line[i + 1][0] - line[i][0], line[i + 1][1] - line[i][1])
+        let on = 0
+        for (let k = 0; k < 100; k++) {
+          const [dx, dz] = [0, 1].map((n) => line[i][n] + ((line[i + 1][n] - line[i][n]) * k) / 100 - (n ? z : x) / 2)
+          if (Math.abs(dx * c + dz * s) < long / 4 - 0.3 && Math.abs(dz * c - dx * s) < wide / 4 - 0.3) on += run / 100
+        }
+        assert.ok(on < 0.5, `a dock runs ${on.toFixed(1)} m through the boat at ${x / 2}, ${z / 2}`)
+      }
+  }
+  const ponds = lots.filter((_, i) => data.ground[i][0] === 'w').map(({ rings: [out, ...isles] }) => ({ out: new Outline(out as XY[]), isles: isles.map((r) => new Outline(r as XY[])) }))
+  assert.ok(ponds.length > 40)
+  // By how much a tree may stand out over the edge: it lies by chance within a cell two meters wide, and the corners of the edge are rounded.
+  for (const { x, z } of trees) for (const { out, isles } of ponds) assert.ok(Math.max(out.off(x, z), ...isles.map((r) => -r.off(x, z))) > -1.6, `a tree in the pond at ${Math.round(x)}, ${Math.round(z)}`)
+  // What was traced by hand is there, each with where it is from, and nothing of the script's beside it.
+  const { far, sources } = JSON.parse(readFileSync('data/scene/places/last-south.json', 'utf8')) as { far: Record<'instead' | 'ponds' | 'docks' | 'boats', { id: string; source: string; date: string; confidence: string }[]>; sources: object }
+  const rows = [...far.instead, ...far.ponds, ...far.docks, ...far.boats]
+  assert.equal(new Set(rows.map((r) => r.id)).size, rows.length)
+  for (const row of rows) assert.ok(row.source in sources && row.date && ['measured', 'interpreted', 'estimated'].includes(row.confidence), row.id)
+  const quay = data.boats.filter(([x, z]) => x > 400 && x < 560 && z > -3722 && z < -3380)
+  assert.equal(quay.length, far.boats.length)
 })

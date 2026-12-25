@@ -607,26 +607,6 @@ function seaplaneRamp(s: Sheet, sunk: Sunk) {
 }
 
 /**
- * Off the corner where the dog beach meets the mangroves the film of the shallows folds over itself and lies twice as dark in a
- * fan of straight edges (shore.ts, whose readings there look out into a hollow corner). The bay is even there in the photograph:
- * a soft patch in the tones on either side of it, from the brown over the sand to the green of the deep, lies over the fold.
- */
-function smoothed(sunk: Sunk) {
-  const tones = record.shallows.tones as [number, string][]
-  const [a, b] = record.shallows.line.map(spot)
-  const long = apart(a, b),
-    { wide } = record.shallows
-  const [ux, uz] = [(b[0] - a[0]) / long, (b[1] - a[1]) / long]
-  const [rows, cols] = [10, 8]
-  const at = (i: number, k: number): XY => { const [d, off] = [(long * i) / rows, ((k / cols) - 0.5) * wide]; return [a[0] + ux * d - uz * off, a[1] + uz * d + ux * off] }
-  const west = tones[0][0]
-  sunk.net(rows, cols, at, (i, k) => {
-    const edge = Math.min(i, rows - i, k, cols - k) / 2.5
-    return [between(tones.map(([x, hex]) => [x - west, hex]), at(i, k)[0] - west), 0.9 * Math.min(1, edge) ** 0.7]
-  })
-}
-
-/**
  * The hollow corner south of the old boat ramp, between its wall and the mangroves. Sand has washed in there, and the photograph of
  * December 2022 shows it through the water, pale brown at the wall and gone in the olive of the basin some eighteen meters out.
  * The film of the shallows reads a corner from both of its walls and left this one as dark as the deep.
@@ -927,7 +907,6 @@ export function southOf() {
   rampFloats(s)
   breakwater(s)
   seaplaneRamp(s, sunk)
-  smoothed(sunk)
   washedIn(sunk)
   clubDocks(s)
   hoistQuay(s)
