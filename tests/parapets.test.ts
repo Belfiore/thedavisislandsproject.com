@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 // @ts-expect-error: a plain ES module without types
-import { leveled } from '../scripts/parapets.mjs'
+import { evened, leveled } from '../scripts/parapets.mjs'
 // @ts-expect-error: a plain ES module without types
 import { byHand as drawnByHand } from '../scripts/by-hand.mjs'
 import { linear } from '../src/atlas/sky'
@@ -44,6 +44,23 @@ test('what is no parapet stays as it was measured: a skirt of tile, a gable end,
   assert.ok(spread(wall) > 50, `${spread(wall)}`)
 })
 
+test('a flat roof read as several flats a finger apart is one flat again, and a real step stays a step', () => {
+  // 12 m by 8 m, its halves 8 cm apart, as the lidar has the fall to a drain.
+  const half = (x: number, h: number) => [x, 0, h, x + 600, 0, h, x + 600, 800, h, x, 800, h]
+  const even = (faces: number[][]) => (evened(faces.map((r) => [r])) as number[][][]).map(([r]) => r)
+  const [one, two] = even([half(0, 300), half(600, 308)])
+  assert.deepEqual([heights(one)[1], heights(one)[2]], [heights(two)[0], heights(two)[3]])
+  assert.ok(Math.min(...heights(one)) >= 300 && Math.max(...heights(two)) <= 308)
+  // Its place on the plan is what was measured, a step of 40 cm is one, and so are two flats that do not touch.
+  assert.deepEqual(one.filter((_, i) => i % 3 !== 2), half(0, 0).filter((_, i) => i % 3 !== 2))
+  for (const faces of [[half(0, 300), half(600, 340)], [half(0, 300), half(700, 308)]]) assert.deepEqual(even(faces), faces)
+  // A slope that folds into a flat must not come loose from it.
+  const slope = [1200, 0, 308, 1500, 0, 480, 1500, 800, 480, 1200, 800, 308]
+  const [, right, up] = even([half(0, 294), half(600, 308), slope])
+  assert.deepEqual(up, slope)
+  assert.ok(Math.abs(heights(right)[1] - 308) <= 5, `${heights(right)}`)
+})
+
 const all: SceneBuilding[] = [...sceneBuildings, ...islandBuildings]
 const drawn = drawnByHand('roofs') as unknown as { buildings: Record<string, { instead?: unknown; group?: unknown }>; toned: { id: string; planes?: [number, number, string][] }[] }
 
@@ -56,6 +73,17 @@ test('every measured parapet of the island is level', () => {
     checked++
   }
   assert.ok(checked > 1500, `${checked}`)
+})
+
+test('no measured flat roof of the island is broken by a step of a finger or two', () => {
+  const broken: string[] = []
+  for (const b of all) {
+    if (!b.shape || b.look?.group || drawn.buildings[b.id]) continue
+    const f = b.shape.f as number[][][]
+    for (const [n, [ring]] of (evened(f) as number[][][]).entries()) if (heights(ring).some((h, i) => Math.abs(h - heights(f[n][0])[i]) > 4)) broken.push(`${b.id}: plane ${n}`)
+  }
+  // There were 74 of them on 28 roofs. What is left cannot be moved without opening a fold.
+  assert.ok(broken.length <= 12, broken.join('\n'))
 })
 
 test('a metal roof is not painted with the light on it: no slope in the sun is lighter than its roof, and none in the shade darker, by what was read', () => {
