@@ -9,8 +9,8 @@ const quiet = 'life=0&at=fixed&atlaslevel=3'
 async function pin(page: Page) {
   const at = () =>
     page.evaluate(() => {
-      const el = document.querySelector<HTMLElement>('.stage [data-lon][data-always="1"], .stage [data-lm-pin]')!
-      const moved = /translate3d\((-?[\d.]+)px, (-?[\d.]+)px/.exec(el.style.transform)
+      const el = document.querySelector<HTMLElement>('.stage [data-lon][data-always="1"], .stage [data-lm-pin]')
+      const moved = /translate3d\((-?[\d.]+)px, (-?[\d.]+)px/.exec(el?.style.transform ?? '')
       return moved ? [Number(moved[1]), Number(moved[2])] : undefined
     })
   let last = ''
@@ -43,7 +43,11 @@ const alike = (page: Page, a: Buffer, b: Buffer) =>
     },
     [a.toString('base64'), b.toString('base64')],
   )
-const ready = (page: Page) => expect(page.locator('.mapState')).toHaveCount(0, { timeout: 30000 })
+/** The map stands on the page and says nothing more of loading. Before its script has come there is nothing that says so either, which is why the button is waited for first. */
+async function ready(page: Page) {
+  await expect(page.getByRole('button', { name: 'Reset view' })).toBeVisible({ timeout: 30000 })
+  await expect(page.locator('.mapState')).toHaveCount(0, { timeout: 30000 })
+}
 
 test('On a phone one finger moves the map and two enlarge the map, not the page', async ({ browser }) => {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, reducedMotion: 'reduce' })
@@ -105,7 +109,6 @@ test('A graphics card that is taken away and given back leaves the map as it was
   await page.route(/\/(far|port|bridges)\.json$/, (route) => route.abort())
   await page.goto('/explore?' + quiet)
   await ready(page)
-  await expect(page.getByRole('button', { name: 'Reset view' })).toBeVisible()
   await page.waitForTimeout(3000)
   const card = (what: 'loseContext' | 'restoreContext') =>
     page.locator('.stage canvas').first().evaluate((canvas: HTMLCanvasElement & { lose?: WEBGL_lose_context }, does) => {
@@ -127,7 +130,6 @@ test('A graphics card that is taken away and given back leaves the map as it was
   await expect(page.locator('.mapState')).toBeVisible({ timeout: 10000 })
   await card('restoreContext')
   await ready(page)
-  await expect(page.getByRole('button', { name: 'Reset view' })).toBeVisible()
 })
 
 test('What does not come of the map is left out of it, and what fails for a moment is asked for again', async ({ page }) => {
@@ -143,6 +145,8 @@ test('What does not come of the map is left out of it, and what fails for a mome
 })
 
 test('On the street a tap of an arrow key is a step, and a held key is a walk', async ({ page }) => {
+  // A frame of the street takes a second or more without a graphics card.
+  test.slow()
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/village?year=2026&walk=bank&m=60&' + quiet)
   await ready(page)
