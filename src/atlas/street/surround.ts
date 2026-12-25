@@ -655,7 +655,7 @@ export function mass(t: Tools, b: SceneBuilding, far = false, slack = 0.6, tones
       if (made && shown !== color) t.part.finish = { [shown]: made, ...t.part.finish }
       return shown
     }
-    raise(t, real, b.open ? [] : tones === plain ? [ring, ...holes] : standing(b), { wall, slope, deck, trim: tones === plain ? rim : fascia(b, tones), ...(b.look?.roof2 ? {} : { crown: slope }), ...(tones === plain ? {} : { tone, shade: shaded, edge: b.shape?.edge && b.shape.edge / 100 }) }, foot, grade(b), eave)
+    raise(t, real, b.open ? [] : tones === plain ? [ring, ...holes] : standing(b), { wall, slope, deck, trim: tones === plain ? rim : fascia(b, tones), ...(b.look?.roof2 ? {} : { crown: slope }), ...(tones === plain ? {} : { tone, shade: shaded, edge: b.shape?.edge && b.shape.edge / 100, row: !!b.look?.group }) }, foot, grade(b), eave)
     // Plain massing, which earlier years are drawn in, stays as it was.
     // From afar no such slit is as wide as a pixel, and the first picture of the whole island does not wait for them.
     if (!b.open && !far && tones !== plain) between(t, real.faces, standing(b), wall, foot, grade(b), eave)
