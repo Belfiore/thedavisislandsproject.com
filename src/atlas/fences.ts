@@ -284,7 +284,7 @@ function run(kit: Kit, f: Fence, line: XY[], ends: [boolean, boolean]) {
       const side = [line[i], line[i + 1]]
       const [a, b] = [foot(line[i]), foot(line[i + 1])]
       const top = Math.max(a, b) + f.high
-      const on = [meeting(line, i), meeting(line, i + 1)]
+      const on: XY = [meeting(line, i), meeting(line, i + 1)]
       s.wall(side, wide, Math.min(a, b) - 0.1, top - thick, hex, made, hex, on)
       s.wall(side, wide + over, top - thick, top, cap, brick && low ? made : 0, cap, on)
     }
