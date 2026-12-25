@@ -238,7 +238,10 @@ test('what was traced by hand says where it was read, and stands in place of wha
   for (const word of ['"folio', '"owner', '"address']) assert.ok(!JSON.stringify(byHand).toLowerCase().includes(word), word)
   // Inside the areas only the traced rows are drawn, and all of them are.
   assert.equal(grounds.paving.filter((p) => within(p.r)).length, byHand.paving.length)
-  assert.equal(grounds.pools.filter((p) => within(p.r)).length, byHand.pools.length)
+  // A tub at the edge of one of them came with the pool beside it, when the pools of the whole island were traced (audit-pools.json).
+  const since = (JSON.parse(readFileSync('data/scene/places/audit-pools.json', 'utf8')).grounds.pools as Traced[]).filter((row) => within(flat(row.ring))).length
+  assert.ok(since <= 2)
+  assert.equal(grounds.pools.filter((p) => within(p.r)).length, byHand.pools.length + since)
   const script = file('grounds')
   const gone = script.paving.filter((row: Traced) => within(flat(row.ring))).length
   assert.ok(gone > 60, `${gone} rows of the script replaced`)
