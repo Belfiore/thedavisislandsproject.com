@@ -24,14 +24,14 @@ if (existsSync(out) && !process.argv.includes('--again') && text(out).includes(`
   console.log('The plan of the streets is as it was')
 } else {
   const still = standing()
-  const { plan, asked, made, blocked, struck, home } = planStreets(JSON.parse(text('public/atlas.json')) as AtlasData, JSON.parse(text('public/bridges.json')) as Bridges, JSON.parse(text('src/content/ways.generated.json')) as Ways, built, (x, z, c, s, front, back, half) => still.near(x, z, c, s, front, back, half).room)
+  const { plan, asked, made, blocked, struck, spun, home } = planStreets(JSON.parse(text('public/atlas.json')) as AtlasData, JSON.parse(text('public/bridges.json')) as Bridges, JSON.parse(text('src/content/ways.generated.json')) as Ways, built, (x, z, c, s, front, back, half) => still.near(x, z, c, s, front, back, half).room)
   // A space is free where the longest car, a pickup, stands clear of everything in it.
   plan.spaces = stalls().flatMap((stall, i) => {
     const [x, z] = parked(stall, 2 * bodies.pickup.front)
     return still.near(x, z, Math.cos(stall.turn), -Math.sin(stall.turn), bodies.pickup.front, bodies.pickup.back, bodies.pickup.half).room > 0.05 ? [i] : []
   })
   writeFileSync(out, JSON.stringify(plan))
-  console.log(`Planned ${plan.trips.length} trips by ${plan.lines.length} ways, ${Math.round(JSON.stringify(plan).length / 1024)} KB; ${struck} ways left out that run into something, and ${home} trips that touched another. ${plan.spaces.length} of the Village's ${stalls().length} spaces are free`)
+  console.log(`Planned ${plan.trips.length} trips by ${plan.lines.length} ways, ${Math.round(JSON.stringify(plan).length / 1024)} KB; ${struck} ways left out that run into something and ${spun} that turn on the spot, and ${home} trips that touched another. ${plan.spaces.length} of the Village's ${stalls().length} spaces are free`)
   for (const name of Object.keys(asked) as (keyof typeof asked)[]) console.log(`  ${name}: ${made[name]} of ${asked[name]}`)
   if (process.argv.includes('--why')) for (const [who, { n, at }] of Object.entries(blocked).sort((a, b) => b[1].n - a[1].n).slice(0, 16)) console.log(`  ${who}: ${n} times, ${Object.entries(at).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([k, v]) => `${k} x${v}`).join('  ')}`)
 }

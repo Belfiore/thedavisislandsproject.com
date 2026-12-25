@@ -17,7 +17,7 @@
 // Pure: the same graph gives the same plan.
 import { threshold } from '../day-rhythm'
 import type { AtlasData } from '../geo'
-import type { Track } from '../paths'
+import { place, pose, type Track } from '../paths'
 import type { Bridges } from '@/content/bridges'
 import { party, riders, type Party } from './afoot'
 import { bayshore, type Slots } from './bayshore'
@@ -100,7 +100,20 @@ export function planStreets(data: AtlasData, bridges: Bridges, compiled: Ways, b
     }
     return false
   }
-  let struck = 0
+  /** Whether a car or a cart that takes a way would have to turn on the spot somewhere: by more than 60 degrees within two meters. It does where its berth is so near a corner that no bend fits between the two. */
+  const spins = (track: Track) => {
+    const turns: number[] = []
+    const here = pose()
+    for (let d = 0; d <= track.path.length; d += 0.25) {
+      const { turn } = place(track.path, d, here, 3)
+      turns.push(turn)
+      const by = Math.abs(turn - (turns[turns.length - 9] ?? turn)) % (Math.PI * 2)
+      if (Math.min(by, Math.PI * 2 - by) > Math.PI / 3) return true
+    }
+    return false
+  }
+  let struck = 0,
+    spun = 0
   /** Whether a party with a dog or a stroller, which takes more of the walk than one who goes alone, has room along a way. */
   const roomy = new Map<string, boolean>()
   const roomFor = (crowd: Party, way: Way) => {
@@ -149,6 +162,10 @@ export function planStreets(data: AtlasData, bridges: Bridges, compiled: Ways, b
       if (way && !['village', 'lane'].includes(line!.k) && strikes(line!.k, way.track)) {
         way = null
         struck++
+      }
+      if (way && ['in', 'out', 'car', 'cart'].includes(line!.k) && spins(way.track)) {
+        way = null
+        spun++
       }
       if (way) lines.push(line!)
       known.set(key, way)
@@ -601,5 +618,5 @@ export function planStreets(data: AtlasData, bridges: Bridges, compiled: Ways, b
     slots,
     trips: kept.map((t) => [...t.slice(0, 3), renamed.get(t[3])!, ...t.slice(4)]).sort((a, b) => a[4] - b[4]),
   }
-  return { plan, net, ground, asked, made, blocked, boats, struck, home: home.size }
+  return { plan, net, ground, asked, made, blocked, boats, struck, spun, home: home.size }
 }

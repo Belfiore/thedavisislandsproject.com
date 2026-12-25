@@ -7,16 +7,21 @@ import { standing } from '../scripts/standing'
 import type { AtlasData } from '../src/atlas/geo'
 import { round } from '../src/atlas/life/demand'
 import { gathering, type PeoplePlaces } from '../src/atlas/life/places'
+import { graph, type Plan } from '../src/atlas/life/planned'
 import { standingId } from '../src/atlas/life/rigs'
 import { flat } from '../src/atlas/life/roads'
 import { census, type Seen } from '../src/atlas/life/schedule'
+import { tracksOf } from '../src/atlas/life/tracks'
 import { streetLife } from '../src/atlas/life/traffic'
+import { keyOf, waysOf } from '../src/atlas/life/ways'
+import { going, ride } from '../src/atlas/paths'
 import { length as villageLength, street } from '../src/atlas/street/route'
 import { deckAt, type Bridges } from '../src/content/bridges'
 
 const read = <V>(file: string) => JSON.parse(readFileSync(file, 'utf8')) as V
 const bridges = read<Bridges>('public/bridges.json')
 const streets = streetLife(read<AtlasData>('public/atlas.json'), undefined, bridges)
+const plan = read<Plan>('src/content/traffic.generated.json')
 const still = standing()
 const list = census(2000)
 const about = (sim: number) => {
@@ -114,6 +119,30 @@ test('nobody walks or rides through those who sit, stand and play in their place
   }
   assert.ok(looks > 100 * (round / 3), `${looks} looked at`)
   assert.deepEqual(met.slice(0, 8), [])
+})
+
+test('no car or cart turns on the spot: at the most 65 degrees in any two meters of its way', () => {
+  const net = graph(read<AtlasData>('public/atlas.json'), undefined, bridges)
+  const tracks = tracksOf(net, waysOf(net.edges, plan.ways))
+  const edges = plan.edges.map((key) => net.edges.find((e) => keyOf(e) === key))
+  const at = going()
+  let ways = 0
+  for (const line of plan.lines) {
+    if (!['in', 'out', 'car', 'cart'].includes(line.k)) continue
+    const track = tracks.make(line, edges)!
+    ways++
+    // Ten times a second, as it is drawn.
+    const seen: [d: number, turn: number][] = []
+    for (let t = 0; t <= track.duration; t += 0.1) {
+      ride(track, t, at, 3)
+      seen.push([at.d, at.turn])
+      while (at.d - seen[0][0] > 2) seen.shift()
+      const by = Math.abs(at.turn - seen[0][1]) % (Math.PI * 2)
+      const degrees = (Math.min(by, Math.PI * 2 - by) * 180) / Math.PI
+      assert.ok(degrees < 65, `${line.k}: ${degrees.toFixed(0)} degrees at ${at.x.toFixed(0)}, ${at.z.toFixed(0)}`)
+    }
+  }
+  assert.ok(ways > 300, `${ways} ways`)
 })
 
 test('there are at least twice the people on foot and three times the cyclists there were before phase 7', () => {
