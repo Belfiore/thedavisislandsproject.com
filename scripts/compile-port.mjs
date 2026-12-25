@@ -49,5 +49,17 @@ for (const m of port.marks ?? []) {
 // Nothing personal and nothing from Google: the file is the chart's and the atlas's own.
 assert.ok(!/google|streetview/i.test(JSON.stringify(port)), 'No Google source may appear in the port file')
 
+// How the bay looks from the air (data/scene/water-2026.json, G19), for the water round today's island.
+const look = 'data/scene/water-2026.json'
+if (existsSync(look)) {
+  const { west, north, cell, width, height, shoal, dark, source, date, confidence } = JSON.parse(readFileSync(look, 'utf8'))
+  assert.ok(source && date && confidence, `${look}: needs its source, date and confidence`)
+  for (const [name, rows] of Object.entries({ shoal, dark })) {
+    assert.equal(rows.length, height, `${look}: ${name} has ${rows.length} rows`)
+    rows.forEach((row, i) => assert.ok(row.length === width && /^[0-9a-v]+$/.test(row), `${look}: ${name} row ${i}`))
+  }
+  port.water = { west, north, cell, width, height, shoal, dark }
+}
+
 writeFileSync('public/port.json', JSON.stringify(port) + '\n')
 console.log(`compile-port: ${port.shores.length} shores, ${port.channel.areas.length} dredged areas, ${port.berths.length} berths, ${(port.marks ?? []).length} lights`)

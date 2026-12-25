@@ -224,9 +224,11 @@ export const promenade = { west: 240, east: 440, north: -1020, south: -862 }
 /**
  * The waterfront's ground work as two meshes. `paint` is a film: the renderer draws it over the
  * surface under it, so the two never fight for one depth. Present day only: both belong in the
- * town group, which is shown for the survey year alone.
+ * town group, which is shown for the survey year alone. The map of today draws the tennis courts
+ * itself, with their clay, their fences and their lamps where the aerial shows them (fields.ts),
+ * half a meter beside the mapped outlines: it asks for no lines here. The storm replay does.
  */
-export function waterfront(data: AtlasData) {
+export function waterfront(data: AtlasData, lined = true) {
   const paint = new Surface(),
     laid = new Surface()
   const land = data.land.map((ring) => ring.map(local) as XY[])
@@ -248,7 +250,7 @@ export function waterfront(data: AtlasData) {
   // The tennis courts.
   let lines = 0
   for (const a of data.areas) {
-    if (!courts.has(a.id)) continue
+    if (!lined || !courts.has(a.id)) continue
     for (const l of courtLines(a.p.map(local) as XY[])) {
       quad(paint, l.quad, levels.court + 0.012, l.net ? tones.net : tones.court, a.id)
       lines++

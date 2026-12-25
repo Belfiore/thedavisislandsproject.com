@@ -5,6 +5,7 @@ over the canals, sheds, pool pavilions, garages, shade roofs and new houses.
                                                   does not account for, over land and over water
   python scripts/scene/outbuildings.py shape      the planes of each roof listed in SEEN below
   python scripts/scene/outbuildings.py look       the color of each, read off the photographs
+  python scripts/scene/outbuildings.py add x,z    one more roof of SEEN, beside those on file
   python scripts/scene/outbuildings.py sheet      contact sheets of the result beside the photograph
   python scripts/scene/outbuildings.py            write outbuildings-2026.json
 
@@ -54,6 +55,7 @@ LIDAR, AIR, NONE = 'usgs-lidar-2025', 'county-aerial-2023', 'default'
 SEEN = '''
 boathouse unseen hidden: 230,640
 boathouse unseen new: -280,-637 -193,-612 210,479 -379,481 378,606 362,637
+boathouse membrane: -175,-909 463,339 228,462
 boathouse barrel-tile: -336,-673 -300,-31 -408,16 430,219 235,488 -200,717 -166,720 -203,757 -199,808 -190,871 -254,1154
 boathouse metal-seam: -327,-1043 -58,-1011 54,-1009 -88,-987 -324,-898 -110,-859 -119,-841 -64,-818 -80,-778 -254,-625 -322,-624 -227,-617 -163,-558 -208,-550 -446,-238 -448,-215
   -212,-16 -274,12 346,189 356,190 228,213 215,220 246,227 187,232 21,244 153,244 93,253 468,259 424,274 69,282 473,321 455,351 350,401 371,408 327,412 -408,422 289,429 223,549
@@ -61,44 +63,72 @@ boathouse metal-seam: -327,-1043 -58,-1011 54,-1009 -88,-987 -324,-898 -110,-859
 boathouse shingle: -334,-5 261,202 391,224 222,237 -8,261 471,271 272,436 202,502 -182,611 330,640 290,671 -429,698
 house unseen new: 23,-704 773,-203 591,149 157,204
 garage barrel-tile: 62,-1160
+garage membrane: -60,-1122
 garage metal-seam: 148,-354 382,-101 388,-100 133,714
+garage shingle hidden: -215,-1057
 garage shingle: -1,-1280 43,-1158 -32,-1131 -196,-1067 -308,-177 -2,-32
 pavilion unseen hidden: 719,268 247,672
-pavilion unseen new: 17,-218 408,-91
+pavilion unseen new: 17,-218 408,-91 -20,-870 18,-910
 pavilion barrel-tile: -12,-1299 -85,-1236 -48,867 -263,1131
-pavilion membrane: -432,-209 358,-105 354,-98 419,16 -155,803 47,835 -196,975 -241,1279
+pavilion membrane: -2,-974 205,-1095 -432,-209 358,-105 354,-98 419,16 -155,803 47,835 -196,975 -241,1279
 pavilion metal-seam: -89,-971 -75,-758 452,-377 -305,-45 -187,1093
-pavilion shingle: -223,-908 254,-441 113,14 -442,116 490,137 614,162 203,466 319,535 -231,537 126,618 243,669 410,749 202,946 -287,1178 -282,1184 -166,1377
+pavilion shingle: -223,-908 254,-441 113,14 -442,116 490,137 614,162 203,466 319,535 -231,537 126,618 243,669 410,749 202,946 -287,1178 -282,1184 -166,1377 349,1050
 canopy unseen new: 467,-801
-canopy membrane: -160,-1428 395,-835 -238,-736 740,-244 162,284 -203,1008
-canopy metal-seam: -93,-1722 231,-1325 263,-1259 278,-1226 183,-1092 386,-810 506,-801 457,-797 451,-780 499,-777 498,-766 507,-764 486,-709 520,-693 508,-689 321,-646 560,-632
+canopy membrane: -95,-1436 -160,-1428 395,-835 -238,-736 740,-244 162,284 -203,1008
+canopy metal-seam: -93,-1722 -93,-1123 -6,-973 231,-1325 263,-1259 278,-1226 183,-1092 386,-810 506,-801 457,-797 451,-780 499,-777 498,-766 507,-764 486,-709 488,-697 520,-693 508,-689 321,-646 560,-632
   690,-345 91,-236 -1,-12 439,703
 shed unseen hidden: -192,-824 183,-370 79,-93 361,-10 -71,355 -62,735 134,1221
-shed unseen new: 453,-80 -40,1078
-shed membrane: -10,-1294 -86,-1238 264,-1068 279,-411 682,-339 626,-255 434,22 537,31 875,34 856,129 852,131 602,132 545,349 -57,684 126,701 -210,858 389,904 393,955 28,1031
+shed unseen new: 453,-80 -40,1078 115,-1290 117,-1286
+shed membrane: 53,-808 578,-591 497,-555 -10,-1294 -86,-1238 264,-1068 279,-411 682,-339 626,-255 434,22 537,31 875,34 856,129 852,131 602,132 545,349 -57,684 126,701 -210,858 389,904 393,955 28,1031
   -348,1124 -115,1373
 shed membrane hidden: -63,-562
-shed metal-seam: -159,-1391 439,-830 -52,-613 560,-588 587,-365 84,-340 352,-249 -209,-237 -16,-199 683,-161 804,-106 183,-81 471,-78 737,-44 -211,76 808,79 812,260 520,417 603,471
+shed metal-seam: 602,-481 74,393 -159,-1391 439,-830 -52,-613 560,-588 587,-365 84,-340 352,-249 -209,-237 -16,-199 683,-161 804,-106 183,-81 471,-78 737,-44 -211,76 808,79 812,260 520,417 603,471
   282,633 -76,1070
-shed shingle: -154,-1349 23,-1154 -180,-704 480,-585 -70,-510 -184,-445 453,-206 202,-163 207,-160 375,5 472,18 479,20 219,46 559,82 327,100 694,239 -296,298 442,383 202,449 84,475
-  426,568 400,750 154,842 18,1006 43,1099 126,1178
+shed shingle: 753,178 65,-231 -154,-1349 23,-1154 -180,-704 480,-585 -70,-510 -184,-445 453,-206 202,-163 207,-160 375,5 472,18 479,20 219,46 559,82 327,100 694,239 -296,298 442,383 202,449 84,475
+  425,203 426,568 400,750 154,842 18,1006 43,1099 126,1178
 other unseen new: 40,703
-other membrane: -20,-1857 77,-1010 -358,-274 727,383 990,1062
+other membrane: 3,-1289 -20,-1857 -59,-1133 77,-1010 -358,-274 727,383 990,1062
+other membrane hidden: -63,-1131
 other membrane new: 807,42 801,45 796,48 790,51
 other metal-seam: -109,-1892 503,-336 497,-332
 '''
 # Where the lidar alone does not give the outline: a rectangle (its middle, length, width and the turn of its
-# length from east toward south), a round roof of flat panels (`fan`: middle, reach, sides), or a ring. `plain`
+# length from east toward south), a round roof of flat panels (`fan`: middle, reach, sides), or a ring. `vault` is a cover bent over a frame (a rectangle, the
+# height of its edges and of its crown over the land), `rimmed` a level deck in a low parapet (a rectangle, the heights of deck and
+# rim, the width of the rim), both read off cross-sections of the returns. `plain`
 # asks for the simplest roof on the sheet's own rectangle, `part` for one of two roofs whose sheets touch.
 HAND = {
+    (3, -1289): ('box', 2.9, -1289.4, 8.2, 3.5, 59),
+    (115, -1290): ('box', 115.4, -1289.5, 4.1, 3.1, 58),
+    (117, -1286): ('box', 117.2, -1286.5, 5.0, 4.0, 58),
+    (205, -1095): ('box', 204.8, -1095.2, 6.0, 5.1, 83),
+    (-95, -1436): ('box', -95.2, -1435.9, 5.9, 5.8, -22),
+    (-215, -1057): ('box', -215.3, -1056.7, 9.5, 5.5, 71.6),
+    (-2, -974): ('box', -1.7, -973.9, 7.3, 4.8, 77),
+    (-6, -973): ('box', -5.5, -973.0, 7.5, 3.0, 77),
+    (18, -910): ('box', 17.8, -910.2, 5.6, 3.9, 97),
+    (-20, -870): ('box', -20.1, -870.5, 3.6, 3.6, 13),
+    (53, -808): ('box', 53.4, -808.2, 3.4, 2.8, 13),
+    (578, -591): ('box', 578.3, -591.1, 6.0, 2.8, -26),
+    (497, -555): ('box', 496.6, -555.5, 5.9, 2.5, -24),
+    (602, -481): ('box', 602.3, -480.7, 4.2, 2.6, -22.5),
+    (65, -231): ('box', 65.4, -231.0, 4.4, 2.9, 111),
+    (753, 178): ('box', 753.3, 177.7, 3.6, 2.8, 55),
+    (74, 393): ('box', 74.3, 392.6, 5.1, 2.5, -18),
+    (349, 1050): ('fan', 349, 1049.9, 2.35, 8),
     (-20, -1857): ('ring', [(-22.7, -1857.4), (-19.0, -1859.2), (-17.1, -1855.4), (-20.8, -1853.5)]),
     (-93, -1722): ('rays', -107.3, -1706.3, 14.6, 24.6, 2.7, -82.6, -11.3, 8),
     (-160, -1428): ('box', -160.1, -1428.2, 6.5, 3.5, 5),
+    (-59, -1133): ('box', -58.8, -1133.5, 6.75, 3.9, 71.5),
+    (-63, -1131): ('ring', [(-59.8, -1129.7), (-61.9, -1135.6), (-65.6, -1134.4), (-67.2, -1130.0), (-66.3, -1127.4)]),
+    (-93, -1123): ('box', -92.9, -1123.4, 6.3, 2.4, 75),
+    (-60, -1122): ('rimmed', -59.9, -1122.45, 6.4, 6.4, -15.5, 2.6, 2.98, 0.35),
     (-12, -1299): ('box', -11.8, -1299.7, 3.9, 3.7, -37),
     (-86, -1238): ('box', -84.9, -1241.0, 7.1, 3.8, 1),
     (-85, -1236): ('box', -84.5, -1236.7, 8.1, 4.3, 1),
     (-196, -1067): ('box', -196.1, -1067.0, 8.2, 5.4, 68),
     (-89, -971): ('fan', -88.5, -971.8, 3.6, 8),
+    (-175, -909): ('vault', -175.1, -908.6, 9.4, 4.6, 117, 2.7, 3.4),
     (-223, -908): ('fan', -222.8, -908.6, 2.45, 6),
     (439, -830): ('box', 438.8, -830.1, 3.9, 2.5, -20),
     (-192, -824): ('box', -191.5, -823.9, 7, 5.9, 108),
@@ -108,6 +138,7 @@ HAND = {
     (-63, -562): ('box', -62.2, -561.9, 5, 3.5, 15),
     (183, -370): ('box', 183.3, -370.3, 3.2, 2.9, -16),
     (690, -345): ('box', 691, -346, 7.1, 5.1, 61),
+    (488, -697): ('box', 488.3, -696.75, 11.7, 4.2, 73),
     (682, -339): ('box', 682.2, -338.9, 4.6, 3.8, 64),
     (503, -336): ('part',),
     (497, -332): ('part',),
@@ -142,12 +173,15 @@ HAND = {
     (153, 244): ('box', 153.1, 243.6, 7.4, 5.2, 74),
     (812, 260): ('box', 812.4, 259.9, 4.5, 2.7, -28),
     (719, 268): ('box', 719.2, 268, 4.0, 3.6, 60),
+    (463, 339): ('vault', 463.4, 339.4, 9.5, 6.0, 72, 2.85, 3.6),
     (455, 351): ('box', 455.4, 351.1, 6.9, 3.4, 131),
     (-71, 355): ('box', -70.1, 355.2, 3.4, 3.3, 8),
+    (228, 462): ('vault', 227.7, 462.1, 8.6, 4.2, 56.7, 2.45, 3.05),
     (203, 466): ('plain',),
     (603, 471): ('box', 603.2, 470.9, 5.5, 3.4, -47),
     (84, 475): ('box', 83.8, 474.6, 5, 2.8, 75),
     (319, 535): ('box', 318.9, 534.6, 5, 4.6, 65),
+    (425, 203): ('box', 425.5, 203.0, 4.0, 2.4, 125),
     (426, 568): ('box', 426.1, 568.4, 3.7, 2.6, 66),
     (362, 637): ('box', 362.5, 636.5, 5.9, 3.0, -42),
     (243, 669): ('box', 243.3, 668.2, 4.6, 2.6, -56),
@@ -551,6 +585,20 @@ def levels(rings, x, z, y):
     return max(off), out
 
 
+def vault(rect, edge, crown):
+    """A cover bent across the width of a rectangle: four strips, steeper toward its edges."""
+    p, q, r, s = np.asarray(rect, float)
+    across = [(p + (s - p) * t, q + (r - q) * t, crown - (crown - edge) * (2 * t - 1) ** 2) for t in (0, 0.25, 0.5, 0.75, 1)]
+    return [(np.array([a0, b0, b1, a1]), [h0, h0, h1, h1]) for (a0, b0, h0), (a1, b1, h1) in zip(across, across[1:])]
+
+
+def rimmed(rect, deck, rim, wide):
+    """A level deck, and the parapet round it in four pieces, mitered at the corners."""
+    outer = np.asarray(rect, float)
+    inner = np.array([o + ((outer[(i + 1) % 4] - o) / np.hypot(*(outer[(i + 1) % 4] - o)) + (outer[i - 1] - o) / np.hypot(*(outer[i - 1] - o))) * wide for i, o in enumerate(outer)])
+    return [(inner, [deck] * 4)] + [(np.array([outer[i], outer[(i + 1) % 4], inner[(i + 1) % 4], inner[i]]), [rim] * 4) for i in range(4)]
+
+
 def rays(cx, cz, near, far, wide, first, last, count):
     """Panels that stand out from one middle like the ribs of a fan, each a rectangle."""
     turns = np.linspace(first, last, count)
@@ -665,7 +713,7 @@ def shaped(r):
     hand = r['hand']
     kind = hand[0] if hand else None
     auto = kind in (None, 'plain', 'part')
-    boxes = [boxed(*q) for q in hand[1:]] if kind in ('boxes', 'hips') else [boxed(*q) for q in rays(*hand[1:])] if kind == 'rays' else list(hand[1:]) if kind == 'levels' else None
+    boxes = [boxed(*hand[1:6])] if kind in ('vault', 'rimmed') else [boxed(*q) for q in hand[1:]] if kind in ('boxes', 'hips') else [boxed(*q) for q in rays(*hand[1:])] if kind == 'rays' else list(hand[1:]) if kind == 'levels' else None
     sheet_ = nearest(*r['at'], kind == 'part') if auto else None
     ring = rectangle(sheet_, 0.15) if auto else boxed(*hand[1:]) if kind == 'box' else np.asarray(hand[1], float) if kind == 'ring' else None
     rough = Point(hand[1:3]).buffer(hand[3]) if kind == 'fan' else unary_union([Polygon(q) for q in boxes]) if boxes else sheet_ if auto else Polygon(ring)
@@ -674,6 +722,13 @@ def shaped(r):
     if kind == 'fan':
         some = returns(rough, ground)
         row, how = recorded(*fan(*hand[1:], *some), ground, *some), 'fan'
+    elif kind in ('vault', 'rimmed'):
+        some = returns(rough, ground)
+        row, how = recorded(0.05, (vault if kind == 'vault' else rimmed)(boxes[0], *hand[6:]), ground, *some), 'plain'
+        if kind == 'rimmed':
+            for f in row['faces']:
+                if f['h'][0] == hand[7]:
+                    f['kind'] = 'parapet'
     elif boxes:
         some = returns(rough, ground)
         if kind in ('hips', 'levels'):
@@ -773,7 +828,11 @@ TONES = {
     (-89, -971): '#b9bbba', (603, 471): '#c4c2b8', (215, 220): '#cfc8b8', (264, -1068): '#a3a19b', (231, -1325): '#90918b', (263, -1259): '#90918b',
     (278, -1226): '#90918b', (468, 259): '#4a739c', (246, 227): '#5f8394', (479, 20): '#55544f', (290, 671): '#80695a', (-180, -704): '#84685f',
     (202, 449): '#7c7869', (559, 82): '#85775f', (327, 100): '#99735f', (-48, 867): '#a47c70', (-263, 1131): '#b38a70', (694, 239): '#5f5049',
-    (254, -441): '#6a5c55', (-70, -510): '#736b62', (-184, -445): '#8a8578',
+    (-175, -909): '#c7a08e', (463, 339): '#f4f3ee', (228, 462): '#dfd1b4', (-60, -1122): '#9c988a',
+    (3, -1289): '#a5a08f', (205, -1095): '#b7b2a2', (-95, -1436): '#3b4763', (-215, -1057): '#8a867b', (-2, -974): '#98978d', (-6, -973): '#e3e4de',
+    (53, -808): '#c2c5c1', (578, -591): '#eceeed', (497, -555): '#878983', (602, -481): '#c9cdc9', (65, -231): '#9d9789', (753, 178): '#7f6d59', (74, 393): '#b7bbb4', (349, 1050): '#9b8068',
+    (-59, -1133): '#a7a496', (-63, -1131): '#8a7463', (-93, -1123): '#8c8e86', (425, 203): '#8d7b62',
+    (488, -697): '#c9cdd0', (254, -441): '#6a5c55', (-70, -510): '#736b62', (-184, -445): '#8a8578',
 }
 
 
@@ -836,6 +895,11 @@ def standing_open(g):
 
 
 NOTES = {
+    (-95, -1436): 'A blue shade sail on four poles, drawn as a low roof of cloth.',
+    (349, 1050): 'A round shade of eight panels, taken for a garden roof with its middle post.',
+    (-175, -909): 'The lidar of January 2025 went through its cover and shows the frame: the cover is that of the photograph.',
+    (463, 339): 'The lidar of January 2025 went through its cover and shows the frame: the cover is that of the photograph.',
+    (228, 462): 'The lidar of January 2025 went through its cover and shows the frame: the cover is that of the photograph.',
     (807, 42): 'Four boxes of one size at the fire station: most likely modular rooms, which may be temporary.',
     (801, 45): 'Four boxes of one size at the fire station: most likely modular rooms, which may be temporary.',
     (796, 48): 'Four boxes of one size at the fire station: most likely modular rooms, which may be temporary.',
@@ -929,6 +993,28 @@ def write():
     print(len(rows), 'roofs', round(sum(area.values())), 'square meters')
 
 
+def add(at):
+    """One more roof of SEEN put on file beside the others, which stay as they are: its color is the one in TONES."""
+    import looks as P
+
+    path = Path(__file__).resolve().parents[2] / 'data/scene/outbuildings-2026.json'
+    file = json.loads(path.read_text())
+    order = [r['id'] for r in listed()]
+    r = next(r for r in listed() if r['at'] == at)
+    row = record(shaped(r), {which: None for which in P.GAIN}, P)
+    file['buildings'] = sorted([b for b in file['buildings'] if b['id'] != row['id']] + [row], key=lambda b: order.index(b['id']))
+    n = file['counts']
+    n['buildings'] = len(file['buildings'])
+    for key, value in (('use', lambda b: b['use']['value']), ('over', lambda b: b['over']), ('open', lambda b: f"{'open' if b['open']['value'] else 'closed'} {b['open']['confidence']}"), ('roof', lambda b: b['roof']['type']), ('confidence', lambda b: b['confidence']), ('color', lambda b: f"{b['look']['roof']['source']} {b['look']['roof']['confidence']}")):
+        n[key] = dict(Counter(map(value, file['buildings'])).most_common())
+    area = Counter()
+    for b in file['buildings']:
+        area[b['use']['value']] += b['footprint']['area']
+    n['area'] = {k: round(v) for k, v in area.most_common()}
+    C.write('outbuildings-2026.json', file)
+    print(json.dumps({k: row[k] for k in ('id', 'use', 'over', 'open', 'height', 'roof', 'look')}))
+
+
 def sheet(asked=()):
     """Contact sheets: each roof on the photograph and on its relief, with its faces drawn."""
     from PIL import Image, ImageDraw
@@ -969,7 +1055,7 @@ def sheet(asked=()):
 def main():
     asked = sys.argv[1:]
     if asked:
-        {'find': find, 'shape': shape, 'look': look, 'sheet': lambda: sheet(asked[1:])}[asked[0]]()
+        {'find': find, 'shape': shape, 'look': look, 'add': lambda: add(tuple(int(v) for v in asked[1].split(','))), 'sheet': lambda: sheet(asked[1:])}[asked[0]]()
     else:
         write()
 

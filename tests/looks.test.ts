@@ -3,7 +3,7 @@
 // and how sure that is; the rest is a default and has to say so.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 // @ts-expect-error: a plain ES module without types
 import { byHand as drawnByHand } from '../scripts/by-hand.mjs'
 import { local, type Point } from '../src/atlas/geo'
@@ -109,7 +109,15 @@ test('the screen over a pool is measured and is not drawn as a roof', () => {
   const roofs = read<{ buildings: Record<string, { faces?: { kind?: string }[] }> }>('roofs-2026.json')!
   const marked = Object.entries(roofs.buildings).filter(([, r]) => r.faces?.some((f) => f.kind === 'screen'))
   assert.ok(marked.length >= 20, `${marked.length} buildings with a screen`)
-  for (const [id, r] of marked) assert.equal(all.find((b) => b.id === id)!.shape?.f.length ?? 0, r.faces!.filter((f) => f.kind !== 'screen').length, id)
+  // More of them were found under the planes of the roofs when the fences were read (cages-2026.json), with what is left of the roof beside each.
+  const under = read<{ roofs: Record<string, { left?: unknown[] }[]> }>('cages-2026.json')!.roofs
+  // A roof put right by hand has the planes it was given there, and they are checked with their place.
+  const redrawn = new Set(readdirSync('data/scene/places').flatMap((file) => Object.keys(read<{ roofs?: { buildings?: object } }>(`places/${file}`)!.roofs?.buildings ?? {})))
+  for (const [id, r] of marked) {
+    if (redrawn.has(id)) continue
+    const more = under[id] ?? []
+    assert.equal(all.find((b) => b.id === id)!.shape?.f.length ?? 0, r.faces!.filter((f) => f.kind !== 'screen').length - more.length + more.reduce((n, s) => n + (s.left?.length ?? 0), 0), id)
+  }
 })
 
 test('a roof is shown as bright as the ground it stands on, white as white and tile as tile', () => {
@@ -209,7 +217,8 @@ test('the trees stand on the island as the lidar found them, each of a known kin
   const trees = read<{ sources: object; trees: { id: string; height: number; radius: number; base: number; kind: string; source: string; confidence: string }[] }>('trees-2026.json')!
   assert.equal(new Set(trees.trees.map((t) => t.id)).size, trees.trees.length, 'tree ids repeat')
   for (const t of trees.trees) {
-    assert.ok(t.height > 0.5 && t.height < 45, `${t.id}: ${t.height} m tall`)
+    // A clipped bed is no higher than a foot.
+    assert.ok(t.height >= (t.kind === 'shrub' ? 0.3 : 0.5) && t.height < 45, `${t.id}: ${t.height} m tall`)
     assert.ok(t.radius > 0.2 && t.radius < 20 && t.base >= 0 && t.base < t.height, `${t.id}: not a tree`)
     assert.ok(t.source in trees.sources && levels.includes(t.confidence), `${t.id}: no provenance`)
   }

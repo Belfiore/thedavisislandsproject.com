@@ -33,6 +33,8 @@ const sources = { ...(built?.sources ?? {}), ...(street?.sources ?? {}), ...(cro
 const roofs = read('roofs-2026.json')
 // Roofs put right by eye, laid over the ones the lidar's planes gave.
 const redrawn = drawnByHand('roofs', folder)
+// The screens over pools that the lidar gave as planes of a roof, and what is left of the roof beside them (scripts/scene/cages.py).
+const screens = read('cages-2026.json')?.roofs ?? {}
 // The planes that lie under the covering of the other kind, as the photograph shows.
 const coverings = read('roof-coverings-2026.json')
 const looks = read('looks-2026.json')
@@ -113,12 +115,21 @@ function corrected(id, roof) {
   }))
   return { ...roof, faces: [...roof.faces.filter((_, i) => !gone.has(i)), ...(hand.faces ?? [])], units: hand.units ?? roof.units }
 }
+/** The planes of a roof without the screens over pools: a cage is drawn with its pool, as a frame one sees through. */
+function unscreened(id, roof) {
+  const measured = roofs.buildings[id].faces ?? []
+  const over = new Map((screens[id] ?? []).map(({ n, at, left = [] }) => {
+    assert.ok(measured[n] && holdsPlace(measured[n].ring, lonLat(at, id)), `${id}: no plane ${n} at ${at}: read the cages again (scripts/scene/cages.py)`)
+    return [measured[n], left.map((part) => ({ ...measured[n], holes: undefined, ...part }))]
+  }))
+  return over.size ? { ...roof, faces: roof.faces.flatMap((face) => over.get(face) ?? [face]) } : roof
+}
 /** The planes of a roof with their corners in centimetres from the first of the outline: as measured, with what was drawn by hand in its place. */
 function planesOf(id, ring) {
   // A building that rose after the lidar flew has no measured roof, and may have one drawn by hand.
   const seen = roofs?.buildings[id]
   if (!seen?.faces?.length && !(seen && redrawn?.buildings[id]?.faces)) return
-  const roof = corrected(id, { ...seen, faces: seen.faces ?? [] })
+  const roof = unscreened(id, corrected(id, { ...seen, faces: seen.faces ?? [] }))
   const place = from(ring[0])
   const flat = (corners, heights) => {
     assert.equal(corners.length, heights.length, `${id}: a roof corner has no height`)
@@ -504,16 +515,23 @@ if (grown) {
     })
     return ways.sort((a, b) => a.go - b.go).map((w) => w.to).find((to) => !spans.some((ring) => inside(to, ring))) ?? p
   }
-  for (const found of [...grown.trees, ...(hand?.grown ?? [])]) {
+  // What was set by hand after the first reading of the trees, and was found again when they were read a second time, stands once:
+  // as it was set, a shrub for a shrub and a palm for a palm of about its height.
+  const palms = new Set(['queen', 'royal', 'sabal', 'fan', 'date', 'coconut', 'areca', 'bismarck', 'foxtail'])
+  const set = (hand?.grown ?? []).map((row) => ({ ...row, at: metres(lonLat(row.at, row.id)) }))
+  const again = (t) => {
+    const [x, z] = metres(lonLat(t.at, t.id))
+    return set.some((row) => {
+      const off = Math.hypot(row.at[0] - x, row.at[1] - z)
+      return row.kind === 'shrub' ? t.kind === 'shrub' && off < 1 : palms.has(row.kind) ? palms.has(t.kind) && off < 1.8 && Math.abs(t.height - row.height) < 3 : t.kind !== 'shrub' && !palms.has(t.kind) && off < 2
+    })
+  }
+  for (const found of [...grown.trees.filter((t) => !again(t)), ...(hand?.grown ?? [])]) {
     const t = { ...found, ...seen.get(found.id) }
     if (roofed.has(t.id) || misread.has(t.id)) continue
     assert.ok(t.source && levels.includes(t.confidence), `${t.id}: no provenance`)
     const at = metres(lonLat(t.at, t.id))
     if (!land.some((ring) => inside(at, ring) || beside(at, ring, 6))) continue
-    // A crown over a clay court hides the lines. The lidar still holds the tree; it is left off the drawing.
-    if (at[0] > 205 && at[0] < 305 && at[1] > -1388 && at[1] < -1190 && t.radius > 1.6) continue
-    // Australian pine: a tall, narrow crown the classifier called broadleaf. Drawn as a conifer.
-    if ((t.kind === 'broadleaf' || t.kind === 'oak') && t.height >= 12 && t.radius <= 3.4 && t.height / t.radius >= 3.8) t.kind = 'conifer'
     // How far the foot of a leaning tree stands from the middle of its crown, where the lidar shows the trunk.
     const stood = t.trunk ? metres(lonLat(t.trunk, t.id)) : at
     const foot = beyond(stood).map((n, k) => Math.round((n - at[k]) * 10))

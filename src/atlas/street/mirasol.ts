@@ -1189,7 +1189,8 @@ function basin(tools: Make) {
   const flight = new Side(t, [-26.05, -4.55], [-24.95, -6.35])
   for (let k = 0; k < 4; k++) flight.block(k % 2 ? p.concrete : shaded(p.concrete, 0.08), 0, flight.long, pierTop - 0.05, pierTop + 0.19 * (k + 1), -0.3 * k - 0.1, -1.6)
   // The wall that holds the ground, set where the lidar has the edge of the land: the map's own shore cuts these curves short.
-  for (const line of seawall) {
+  // Behind the quay it goes on, and the terrace comes up to it there too: the lidar has no water between the two.
+  for (const line of [...seawall, [quay[3], quay[2]]]) {
     // From north to south the land is on the left, so the water is on the right of the line drawn the other way.
     const land = grown(line, -0.5, true),
       apron = grown(line, -2.4, true)

@@ -15,63 +15,7 @@ export function airportGround() {
     sock = '#e07a2f',
     mast = '#d8d4c8'
 
-  // Aprons the audit found missing: terminal concrete, hangar apron, tie-down pad.
-  k.slab(
-    [
-      [718, 965],
-      [800, 965],
-      [800, 1037],
-      [718, 1037],
-    ],
-    lawn + 0.12,
-    concrete,
-  )
-  k.slab(
-    [
-      [800, 1000],
-      [980, 1000],
-      [980, 1060],
-      [800, 1060],
-    ],
-    lawn + 0.12,
-    concrete,
-  )
-  k.slab(
-    [
-      [937, 1017],
-      [993, 1017],
-      [993, 1040],
-      [937, 1040],
-    ],
-    lawn + 0.13,
-    pave,
-  )
-  // Tie-down marks.
-  for (let x = 944; x < 990; x += 7.5)
-    for (const z of [1022, 1034]) {
-      k.box(x, z, lawn + 0.14, lawn + 0.15, 0.35, 0.35, white)
-      k.ribbon(
-        [
-          [x - 2.2, z],
-          [x + 2.2, z],
-        ],
-        0.06,
-        lawn + 0.145,
-        yellow,
-      )
-    }
-
   // Fuel pad, tanks, bollards.
-  k.slab(
-    [
-      [659, 1014],
-      [700, 1014],
-      [700, 1026],
-      [659, 1026],
-    ],
-    lawn + 0.12,
-    concrete,
-  )
   for (const x of [676, 684, 692]) {
     k.box(x, 1020, lawn + 0.4, lawn + 1.5, 3.4, 1.3, tank)
     k.post(x, 1020, lawn + 1.5, lawn + 1.7, 0.18, '#c5c2b8')
@@ -117,26 +61,6 @@ export function airportGround() {
     [964, 1034],
   ]
   planes.forEach(([x, z], i) => plane(k, x, z, i % 2 ? 0.4 : -0.3, i % 3 ? '#f4f2ec' : '#e8e4d8'))
-
-  // Taxiway dashes the audit found missing, and hold lines.
-  k.ribbon(
-    [
-      [1234, 640],
-      [1236, 900],
-    ],
-    0.12,
-    lawn + 0.22,
-    yellow,
-  )
-  k.ribbon(
-    [
-      [1088, 800],
-      [1110, 1000],
-    ],
-    0.12,
-    lawn + 0.22,
-    yellow,
-  )
 
   const group = new T.Group()
   group.name = 'Airport ground'

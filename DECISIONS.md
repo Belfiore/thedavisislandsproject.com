@@ -1878,3 +1878,56 @@ Two branches drew the Mirasol, the Palace of Florence, the Palmerin, the Adminis
 - **The cover before 220 East stands 90 to 93 m along the boulevard**, where the lidar has it. The other branch had it from 80 to 90 m, which is the right-hand side as one faces the building.
 - **Rows keep the shared walls of `scripts/rows.mjs`.** The rule that moved the corners of neighbors toward each other did the same for fewer rows.
 
+## The shore of today is measured, and earlier years keep the old outline (2026-12-24)
+
+The island ended at OpenStreetMap's coastline, a line that cut corners by up to several meters and ran through docks and yards. Today's edge now comes
+from the lidar of January 2025, read every meter, and what meets the water there from the aerial: 13,025 m of seawall, 3,678 m of rock, 1,103 m of
+mangroves, 541 m of beach, 152 m of bank and 32 m of ramp (`data/scene/shore-2026.json`). The edge itself was seen on 79% of its 18,487 m. The
+rest lies under docks, boats and leaves, and is `interpreted`.
+
+- **Earlier years are not touched.** They keep the outline they had, to the pixel. No measured shore is ever shown for a year before today.
+- **What shows through the water is what one winter photograph shows** (January 6, 2023): sand off the beaches, weed off the spit. It is no depth.
+- **Single stones and the joints of the wall are an ordinary make.** Where the rock lies, how wide it is and what color it has are read.
+
+## The parking lines that nobody saw are gone (2026-12-24)
+
+Another branch had filled lots without read lines with a pattern of bays: 754 of them, 22 drives to garages, and a pool. They are taken out again.
+The brief says that unknown things are to be ordinary and marked, but a painted line is a claim about one lot, and next to a photograph those were
+wrong. The bays drawn now were seen: 465 in lots, read off the aerial, beside those along the streets. A drive that no source shows is missing, and
+the list of what is unknown says so.
+
+## A parked car stands where one stood (2026-12-24)
+
+Today's parked cars were set out by rule. 1,576 of them now stand where the aerial shows a car, turned the way it was, in its own tone. They are the
+cars of one winter morning and no record of anybody: no plate, no make and no owner is read or kept. After dark and through the day the same ones stand.
+
+## Where the scripts misread the ground, a hand traced it (2026-12-24)
+
+1,265 pieces of ground were traced again on the photograph (`data/scene/places/ground.json`), each naming the readings it takes the place of. A reading
+that turned out to be something else is listed under `misread` with the reason, and is not deleted from the file it came from. The last four are three
+terraces and strips of grass behind the seawall that had been read as docks, and the concrete of one yard that had been read as a pool.
+
+## The ball fields and the courts are drawn from their own record (2026-12-24)
+
+`data/scene/fields-2026.json` holds what lies on the ground and what stands there, each with its source. It takes the place of a drawing by rule.
+The lamps of the fields burn from dusk to 22:00. No source gives the closing hour, so 22:00 is `estimated`.
+
+## A tree has the kind its shape says, and the record says how sure that is (2026-12-24)
+
+37,113 plants are on record, 38 more by hand. The City's inventory names 442. For the rest the kind is told from height, crown and color. Of 15,406
+trees named that way 4,951 are less than 40% sure, and 4,844 are drawn as an ordinary broad-leaved tree because nothing told more. Height, width and place are
+measured for all of them. Kinds that the brief named are forms of their own now: laurel oak, areca, Bismarck palm, elm, pine, magnolia, cypress.
+
+## Detail goes by the size a thing is seen at (2026-12-24)
+
+Phase 6 put 10,000 more plants, every fence, dock and car, and 18 km of shore into the picture, and at first that was 20 to 44% slower. It is under 15% in all
+six views at both sizes, by leaving out only what cannot be seen:
+
+- **A phone packs its pixels closer than the eye tells apart.** So how many leaves a crown has, whether a tree is drawn in full, whether a car is drawn and
+  how small a stone may be all go by the size on the glass, and not by the number of pixels.
+- **From the street, a car has its whole model within 45 m.** Farther off it has the plain one.
+- **The leaf sheet carries its own small copies.** What a frond loses when it is drawn small is given back there once, and not at every pixel.
+- **Today's bay and the old bay are two programs.** Asking at every pixel which one it is cost more than the answer.
+- **The wake lines of today's bay are gone.** They were regular stripes, which no photograph shows.
+- **Limits in tests that counted sheets and triangles follow.** The fields are one sheet a place, so that a view of one draws no other; a clump of arecas is
+  four triangles from afar and throws no shadow there.

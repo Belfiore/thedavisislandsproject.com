@@ -102,8 +102,9 @@ export const linesOf = ({ piece, row, side }: Laid): [row: number, side: number]
 /** The mottle of ground that has no pieces: how far the grain moves it, and the broad patches, plus or minus half of each. */
 export const loose: Partial<Record<Finish, { grain: number; patches: number; /** How much of the broad patches turns the colour drier. */ dry?: number; /** How far weather has stained it (`worn`). */ worn: number }>> = {
   grass: { grain: 0.2, patches: 0.22, dry: 0.16, worn: 0.14 },
-  asphalt: { grain: 0.1, patches: 0.12, worn: 0.24 },
-  concrete: { grain: 0.06, patches: 0.1, worn: 0.2 },
+  // By 270 lots, drives and streets on the photograph of 2023: over five meters even the quarter that is most even spreads by 3 to 4 parts in a hundred.
+  asphalt: { grain: 0.1, patches: 0.12, worn: 0.32 },
+  concrete: { grain: 0.06, patches: 0.1, worn: 0.36 },
   gravel: { grain: 0.34, patches: 0.06, worn: 0.1 },
   sand: { grain: 0.12, patches: 0.1, worn: 0.14 },
   pool: { grain: 0, patches: 0, worn: 0 },
@@ -192,7 +193,8 @@ export const shared = {
   /** 1 in the present day, when walls of a known make are drawn as they are now; 0 in every earlier year. */
   atlasToday: { value: 0 },
 }
-function grainTexture() {
+/** The one picture of grain, made when it is first wanted: fine in its red, soft spots in its green, streaks in its blue and stains in its alpha. */
+export function grainTexture() {
   if (shared.atlasGrain.value) return shared.atlasGrain.value
   const { data } = grainBytes()
   const map = new T.DataTexture(data, size, size, T.RGBAFormat, T.UnsignedByteType)
@@ -584,10 +586,24 @@ const shadeGLSL =
   T.ShaderChunk.shadowmap_pars_fragment
     .replaceAll('if ( frustumTest ) {', 'if ( frustumTest && atlasShade > 0 ) {')
     .replace('if ( frustumTest && atlasShade > 0 ) {', 'if ( frustumTest && atlasShade == 1 ) shadow = texture( shadowMap, shadowCoord.xyz );\n\t\t\telse if ( frustumTest && atlasShade > 1 ) {')
-/** Has a lit material's shader read its shadows so. */
-export function shadowed(shader: T.WebGLProgramParametersWithUniforms) {
+/**
+ * The same for what lies on today's ground, which is most of a picture: four looks at the corners of a square set askew, and not five
+ * in a ring that is turned by chance at each pixel. The edge of a shadow is as soft, has no grain in it, and costs half as much.
+ */
+const levelGLSL = shadeGLSL.replace(
+  /float phi = interleavedGradientNoise[\s\S]*?\) \* 0\.2;/,
+  `vec2 skew = radius * vec2( 0.68, 0.28 );
+\t\t\t\tshadow = (
+\t\t\t\t\ttexture( shadowMap, vec3( shadowCoord.xy + skew, shadowCoord.z ) ) +
+\t\t\t\t\ttexture( shadowMap, vec3( shadowCoord.xy - skew, shadowCoord.z ) ) +
+\t\t\t\t\ttexture( shadowMap, vec3( shadowCoord.xy + vec2( -skew.y, skew.x ), shadowCoord.z ) ) +
+\t\t\t\t\ttexture( shadowMap, vec3( shadowCoord.xy + vec2( skew.y, -skew.x ), shadowCoord.z ) )
+\t\t\t\t) * 0.25;`,
+)
+/** Has a lit material's shader read its shadows so: `level` for what lies on the ground and is drawn for no year but this one. */
+export function shadowed(shader: T.WebGLProgramParametersWithUniforms, level = false) {
   shader.uniforms.atlasShade = shared.atlasShade
-  shader.fragmentShader = shader.fragmentShader.replace('#include <shadowmap_pars_fragment>', shadeGLSL)
+  shader.fragmentShader = shader.fragmentShader.replace('#include <shadowmap_pars_fragment>', level ? levelGLSL : shadeGLSL)
 }
 type Surfaced = T.MeshLambertMaterial | T.MeshPhongMaterial
 const patched = new Set<Surfaced>()
@@ -618,7 +634,7 @@ function dress(material: Surfaced) {
       shader.uniforms.atlasHomes = shared.atlasHomes
       shader.uniforms.atlasGround = shared.atlasGround
       shader.uniforms.atlasToday = shared.atlasToday
-      shadowed(shader)
+      shadowed(shader, flat)
       if (grain) grainTexture()
       shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>' + vertexHead).replace('#include <project_vertex>', '#include <project_vertex>' + vertexBody)
       shader.fragmentShader = shader.fragmentShader
@@ -657,6 +673,8 @@ export function surfaced<M extends Surfaced>(material: M, { grain = true, glass 
 export function nowadays(on: boolean) {
   shared.atlasToday.value = on ? 1 : 0
 }
+/** Whether the ground and the walls are drawn with their grain. */
+export const graining = () => grainy
 /** Turns the grain on or off for every patched material: a level of the picture for a slow machine leaves it out. */
 export function grained(on: boolean) {
   if (on === grainy) return
