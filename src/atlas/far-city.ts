@@ -265,11 +265,13 @@ function toneMap(t: Tones, plain: T.Color) {
 
 /**
  * Where the pieces of ground lie, in meters, with four cells to spare all round, for what is read past the edge of a picture is its outermost
- * cells, in its smaller sizes too. And the cells of the picture of them that the view of the whole island is shaded by: 14 m, which is two pixels there.
+ * cells, in its smaller sizes too. And the cells of the picture of them that a view of the whole island is shaded by: 7 m, which is two pixels there.
  */
-export const sheet = { west: -2820, north: -4060, across: 7240, down: 7120, cells: 512 }
+export const sheet = { west: -2820, north: -4060, across: 7240, down: 7120, cells: 1024 }
 /** How much of a crown and of a small roof is seen in that picture. The tone a piece has from afar holds the trees on it already, so they only give it its grain. */
 const grain = { crown: 0.3, roof: 0.75 }
+/** How many numbers of the picture are gone over in one piece of the work. */
+const atATime = 1 << 19
 /**
  * The pieces of ground painted into that picture, each cell in the mean of what covers it and with how much of it is covered, and on them
  * the crowns and the roofs that are too small to be drawn there. As faces the pieces would cost the view of the whole island more than
@@ -320,7 +322,10 @@ export function* painted(lots: Iterable<Pick<Lot, 'rings' | 'far'>>, blocks: Blo
     })
     if (!(++done % atOnce)) yield
   }
-  for (let i = 0; i < sum.length; i += 4) for (let c = 0; c < 3; c++) sum[i + c] = sum[i + 3] ? sum[i + c] / sum[i + 3] : 128
+  for (let i = 0; i < sum.length; i += 4) {
+    for (let c = 0; c < 3; c++) sum[i + c] = sum[i + 3] ? sum[i + c] / sum[i + 3] : 128
+    if (i % atATime === 0) yield
+  }
   yield
   const over = (ink: number[], share: number) => (cell: number, much: number) => {
     for (let c = 0; c < 3; c++) sum[cell + c] += (ink[c] - sum[cell + c]) * much * share
@@ -344,7 +349,10 @@ export function* painted(lots: Iterable<Pick<Lot, 'rings' | 'far'>>, blocks: Blo
     if (!(++done % (atOnce * 6))) yield
   }
   const out = new Uint8Array(sum.length)
-  for (let i = 0; i < sum.length; i++) out[i] = Math.min(255, i % 4 === 3 ? sum[i] * 255 : sum[i])
+  for (let i = 0; i < sum.length; i++) {
+    out[i] = Math.min(255, i % 4 === 3 ? sum[i] * 255 : sum[i])
+    if (i % atATime === 0) yield
+  }
   return out
 }
 
@@ -459,10 +467,16 @@ export function dressed(b: Block, seed: number): Dress | undefined {
 }
 /** From what height a block throws a shadow that is worth drawing. */
 export const casting = 8.5
+/** And from what height one does in a view of the whole island. */
+const shadedFrom = 14
 /** What of the buildings is drawn over the whole island: those this high, and the roofs of those this large, in meters and square meters. */
 export const whole = { high: 24, large: 900 }
 /** From how many pixels to the meter the small houses and the trees are drawn. Under it a house is two or three pixels. */
 export const housesFrom = 0.24
+/** From how many a low house has walls, which stand a pixel or two high under that, and the ground is drawn piece by piece and is not the picture of it. */
+export const wallsFrom = 0.5
+/** From how many the grain of the walls and the ground is seen. */
+const grainFrom = 0.8
 /** And from how many the balustrade along the water, which is a meter high. */
 const railsFrom = 1.1
 /** The side of a square of buildings, in meters. */
@@ -484,9 +498,15 @@ class Heap {
   private panes = new Uint8Array(this.room * 2)
   private at = 0
   private readonly index: number[] = []
-  /** How many corners its faces have so far. */
+  /** The walls that go after all the rest, which a view from far off leaves out: those of the middling buildings, and then those of the low ones. */
+  private readonly walls: [number[], number[]] = [[], []]
+  /** How many corners its faces have so far, without the walls that go last. */
   get length() {
     return this.index.length
+  }
+  /** And how many the walls of the middling buildings have. */
+  get walled() {
+    return this.walls[0].length
   }
   /** Written straight into the arrays the card is given, which are made twice as long when they are full. */
   private put(x: number, y: number, z: number, n: readonly [number, number, number], rgb: readonly number[], u = 0, v = 0, seed = 0, across = 0, up = 0) {
@@ -519,8 +539,8 @@ class Heap {
     this.panes[i * 2 + 1] = up
     return i
   }
-  /** A building: `plain` with every wall in one piece, or no more than its roof. */
-  block(b: Block, base: number, roofs: number[][], stuccos: number[][], glazed: number[][], form: 'whole' | 'plain' | 'roof' = 'whole') {
+  /** A building: `plain` with every wall in one piece, or no more than its roof, or whole with its walls among those that go last, the middling (1) or the low ones (2). */
+  block(b: Block, base: number, roofs: number[][], stuccos: number[][], glazed: number[][], form: 'whole' | 'plain' | 'roof' = 'whole', walls: 0 | 1 | 2 = 0) {
     // Every ring goes one way round, so that each side is drawn from outside only.
     const ring = area(b.ring) > 0 ? b.ring : [...b.ring].reverse()
     const [k, l] = [Math.round(ring[0][0] * 2), Math.round(ring[0][1] * 2)]
@@ -560,7 +580,7 @@ class Heap {
         this.put(p[0], low + each, p[1], n, wall, a[0], c[1], seed + s, from[0], to[1])
         this.put(q[0], low + each, q[1], n, wall, c[0], c[1], seed + s, to[0], to[1])
         this.put(q[0], low, q[1], n, wall, c[0], a[1], seed + s, to[0], from[1])
-        this.index.push(first, first + 1, first + 2, first, first + 2, first + 3)
+        ;(walls ? this.walls[walls - 1] : this.index).push(first, first + 1, first + 2, first, first + 2, first + 3)
       }
     }
     if (rise) {
@@ -677,7 +697,8 @@ class Heap {
     g.setAttribute('color', new T.BufferAttribute(this.shades.slice(0, this.at * 4), 4, true))
     g.setAttribute('bay', new T.BufferAttribute(this.bays.slice(0, this.at * 4), 4))
     g.setAttribute('uv', new T.BufferAttribute(this.panes.slice(0, this.at * 2), 2))
-    g.setIndex(new T.BufferAttribute(this.at > 65535 ? new Uint32Array(this.index) : new Uint16Array(this.index), 1))
+    const index = this.index.concat(...this.walls)
+    g.setIndex(new T.BufferAttribute(this.at > 65535 ? new Uint32Array(index) : new Uint16Array(index), 1))
     g.computeBoundingSphere()
     return g
   }
@@ -838,6 +859,8 @@ export function farCity(data: FarData, top: number, land: number[]) {
   const paved = surfaced(new T.MeshLambertMaterial({ vertexColors: true }), { flat: true })
   // Over the whole island a plain material does by day: the grain and the panes are finer than a pixel, and cost as much as all the rest of the city.
   const simple = new T.MeshLambertMaterial({ vertexColors: true })
+  // From a little nearer the panes are seen, and the grain not yet.
+  const paned = new T.MeshLambertMaterial({ vertexColors: true, map: sheetOfPanes })
   type Square = { box: T.Box3; meshes: T.Mesh[] }
   const squaresDrawn: Square[] = []
   const patches = new T.Group()
@@ -850,48 +873,52 @@ export function farCity(data: FarData, top: number, land: number[]) {
   let outline: T.Mesh | undefined,
     rails: T.Mesh | undefined,
     triangles = 0,
-    houses = false
+    houses = false,
+    plainly = false
 
+  type Ends = { stand: number; high: number; few: number; shades: number }
   type Held = { blocks: Block[]; tanks: FarData['tanks']; basins: FarData['basins']; roads: Stretch[]; boats: number[][]; lots: (Lot & { corners: XZ[]; faces: Uint16Array })[] }
   const [roofs, stuccos, glazed, tones, ribbons] = [data.roofs, walls, towers, data.tones, data.ribbons].map((all) => all.map(bytesOf))
   const hulls = ['#e4e1d8', '#5d7280'].map(bytesOf)
   const base = top - 0.05
-  /** A piece of the city as one mesh, of which the faces before `thrown` throw a shadow. */
-  function piece(geometry: T.BufferGeometry, material: T.Material, into: T.Group, thrown = 0) {
+  /** A piece of the city as one mesh. `ends` are how many of its faces' corners come before what throws a shadow, before what throws none from far off, before what is not drawn from there, and before what never throws one. */
+  function piece(geometry: T.BufferGeometry, material: T.Material, into: T.Group, ends?: Ends) {
     const mesh = new T.Mesh(geometry, material)
     mesh.name = into.name
     mesh.receiveShadow = true
     mesh.matrixAutoUpdate = false
     mesh.visible = false
     mesh.raycast = () => {}
-    if (thrown) {
+    if (ends && ends.shades > ends.stand) {
       mesh.castShadow = mesh.userData.casts = true
-      mesh.onBeforeShadow = () => geometry.setDrawRange(0, thrown)
-      mesh.onAfterShadow = () => geometry.setDrawRange(0, Infinity)
+      mesh.onBeforeShadow = () => geometry.setDrawRange(ends.stand, (plainly ? ends.high : ends.shades) - ends.stand)
+      mesh.onAfterShadow = () => geometry.setDrawRange(0, plainly ? ends.few : Infinity)
     }
+    mesh.userData.few = ends?.few ?? Infinity
+    if (plainly) geometry.setDrawRange(0, mesh.userData.few)
     triangles += geometry.index!.count / 3
     into.add(mesh)
     return mesh
   }
   const tank = (heap: Heap, [x, z, r, high, tone]: FarData['tanks'][number]) => heap.tank(x / 2, z / 2, r / 2, high / 2, base, roofs[tone])
   const road = (heap: Heap, { corners, side, tone }: Stretch) => heap.quad(corners, side ?? up, ribbons[tone])
-  /** One square of the city, what throws a shadow before the rest. */
+  /**
+   * One square of the city. The faces of what stands on it lie in the order they are wanted: what throws no shadow, then the high
+   * buildings whole, the roofs of the middling ones, their walls, and the walls of the low ones. So from far off the walls are left out,
+   * and only the high ones throw a shadow, by drawing less of the one mesh.
+   */
   function* square({ blocks, tanks, basins, roads, lots, boats }: Held): Generator<undefined, void> {
     const heap = new Heap(),
       floor = new Floor()
     let n = 0
-    for (const b of blocks)
-      if (b.high >= casting) {
-        heap.block(b, base, roofs, stuccos, glazed)
-        if (!(++n % atOnce)) yield
-      }
-    for (const t of tanks) if (t[3] >= casting * 2) tank(heap, t)
-    const thrown = heap.length
-    for (const b of blocks)
-      if (b.high < casting) {
-        heap.block(b, base, roofs, stuccos, glazed)
-        if (!(++n % atOnce)) yield
-      }
+    const blocksIn = function* (from: number, to: number, walls: 0 | 1 | 2) {
+      for (const b of blocks)
+        if (b.high >= from && b.high < to) {
+          heap.block(b, base, roofs, stuccos, glazed, 'whole', walls)
+          if (!(++n % atOnce)) yield
+        }
+    }
+    yield* blocksIn(0, casting, 2)
     for (const t of tanks) if (t[3] < casting * 2) tank(heap, t)
     for (const b of basins) heap.basin(b, base, bytesOf('#b4aea1'))
     for (const b of boats) heap.boat(b, hulls)
@@ -900,14 +927,21 @@ export function farCity(data: FarData, top: number, land: number[]) {
       if (r.over) road(heap, r)
       else floor.lay(r.corners.map(([x, , z]): XZ => [x, z]), quad, r.corners[0][1], ribbons[r.tone], 'plain')
     }
+    const stand = heap.length
+    yield* blocksIn(shadedFrom, Infinity, 0)
+    for (const t of tanks) if (t[3] >= casting * 2) tank(heap, t)
+    const high = heap.length
+    yield* blocksIn(casting, shadedFrom, 1)
+    const ends = { stand, high, few: heap.length, shades: heap.length + heap.walled }
+    const few = floor.length
     yield
     for (const lot of lots) floor.lay(lot.corners, lot.faces, top + lies.lot, tones[lot.near], lot.made)
     yield
     const box = new T.Box3()
     const meshes: T.Mesh[] = []
-    if (heap.length) meshes.push(piece(heap.geometry(), built, patches, thrown))
+    if (heap.length) meshes.push(piece(heap.geometry(), built, patches, ends))
     if (floor.length) {
-      const mesh = piece(floor.geometry(), paved, floors)
+      const mesh = piece(floor.geometry(), paved, floors, { stand: 0, high: 0, few, shades: 0 })
       // After what stands on it.
       mesh.renderOrder = 0.4
       meshes.push(mesh)
@@ -965,7 +999,18 @@ export function farCity(data: FarData, top: number, land: number[]) {
         return
       }
       if (!some.length) return
-      const trees = flora(some, top, 0.0068)
+      const grown = flora(some, top, 0.0068)
+      const trees: typeof grown = {
+        ...grown,
+        // From far off the shadow of a crown is a pixel or two, which the picture of the ground has under each of them already.
+        detail: (...view) => {
+          const changed = grown.detail(...view)
+          for (const mesh of grown.group.children)
+            if (plainly && mesh.castShadow) mesh.castShadow = !(mesh.userData.shades = true)
+            else if (!plainly && mesh.userData.shades) mesh.castShadow = !(mesh.userData.shades = false)
+          return changed
+        },
+      }
       trees.group.name = 'far trees'
       trees.group.visible = false
       const box = new T.Box3()
@@ -1073,8 +1118,17 @@ export function farCity(data: FarData, top: number, land: number[]) {
       const near = !frame || sharp >= housesFrom
       let changed = near !== houses
       houses = near
+      const few = near && !!frame && sharp < wallsFrom
+      if (few !== plainly) {
+        plainly = few
+        changed = true
+        for (const { meshes } of squaresDrawn) for (const mesh of meshes) mesh.geometry.setDrawRange(0, plainly ? mesh.userData.few : Infinity)
+      }
+      // After dark its windows are lit, which the plain materials know nothing of.
+      const grained = !frame || sharp >= grainFrom || shared.atlasGlow.value > 0
+      for (const { meshes } of squaresDrawn) for (const mesh of meshes) mesh.material = mesh.parent === floors ? (grained ? paved : simple) : grained ? built : plainly ? simple : paned
       // Over the whole island nothing here throws a shadow or takes one, as the plain land did not.
-      laid.material = near ? ground.close : ground.afar
+      laid.material = near && !plainly ? ground.close : ground.afar
       laid.receiveShadow = near
       if (outline) {
         outline.visible = !near
@@ -1096,6 +1150,7 @@ export function farCity(data: FarData, top: number, land: number[]) {
       paved.dispose()
       sheetOfPanes.dispose()
       simple.dispose()
+      paned.dispose()
       for (const { trees } of groves) trees.dispose()
       for (const mesh of [laid, ...patches.children, ...floors.children] as T.Mesh[]) mesh.geometry.dispose()
     },

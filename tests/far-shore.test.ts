@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs'
 import { gzipSync } from 'node:zlib'
 import * as T from 'three'
 import { Outline } from '../src/atlas/bayshore'
-import { blocksOf, casting, dressed, eased, faced, facesOf, housesFrom, kinds, lettersOf, linesOf, painted, plan, sheet, stretches, summed, toneBytes, treesOf, whole, type FarData } from '../src/atlas/far-city'
+import { blocksOf, casting, dressed, eased, faced, facesOf, housesFrom, kinds, lettersOf, linesOf, painted, plan, sheet, stretches, summed, toneBytes, treesOf, wallsFrom, whole, type FarData } from '../src/atlas/far-city'
 import { farRings, farShore, farTone, farTop, windowOf } from '../src/atlas/far-shore'
 import type { Frame } from '../src/atlas/flora'
 import { portScene } from '../src/atlas/port'
@@ -61,7 +61,7 @@ test('every part says where it was read, when, and how sure it is, and no person
 test('the file is fetched in the weight it was given, and unpacks to what was written', () => {
   assert.ok(gzipSync(packed).length <= 200_000, `${gzipSync(packed).length} bytes gzipped`)
   const { wide } = data
-  assert.ok(wide.across <= 512 && wide.down <= 512 && sheet.cells <= 512)
+  assert.ok(wide.across <= 512 && wide.down <= 512 && sheet.cells <= 1024)
   const light = lettersOf(wide.light, wide.across * wide.down)
   assert.equal(light.length, wide.across * wide.down)
   assert.ok(Math.max(...lettersOf(wide.cast, light.length / 4)) <= wide.casts.length)
@@ -235,6 +235,20 @@ test('the city is made in pieces, one draw for all of it over the whole island, 
   assert.ok(wood.length > 1 && wood.length < 8, `${wood.length} groups of trees over Hyde Park`)
   assert.ok(leaves.length > 1 && leaves.length < 30, `${leaves.length} draws of trees over Hyde Park`)
   assert.equal(far.city!.greens(frame(3, 110, 30), new T.Vector3(-100, 0, 300)).length, 0)
+  // The opening view, a third of a pixel to the meter: every roof, and no wall of a low house, no piece of the ground but the streets and no shadow of a crown. Nearer, all of it again.
+  const drawn = (sharp: number) => {
+    const view = frame(sharp, 1400)
+    far.city!.detail(view, from)
+    for (const green of far.city!.greens(view, from)) green.detail(false, from, 1400, true, view)
+    const all = seen()
+    const crowns = all.filter((m) => m.parent?.name === 'far trees')
+    return { faces: all.filter((m) => m.parent?.name !== 'far trees').reduce((n, m) => n + Math.min(m.geometry.drawRange.count, m.geometry.index?.count ?? m.geometry.getAttribute('position').count) / 3, 0), shades: crowns.filter((m) => m.castShadow).length, crowns: crowns.length }
+  }
+  const [before, middle, after] = [drawn(wallsFrom * 1.2), drawn(wallsFrom * 0.7), drawn(wallsFrom * 1.2)]
+  assert.ok(middle.faces < before.faces * 0.6, `${middle.faces} of ${before.faces} triangles in the opening view`)
+  assert.ok(middle.crowns > 0 && middle.shades === 0 && after.shades > 0)
+  assert.equal(after.faces, before.faces)
+  far.city!.greens(frame(3, 110, 30), new T.Vector3(-100, 0, 300))
   // The middle of the island, close to.
   far.city!.detail(frame(3, 110, 30), new T.Vector3(-100, 0, 300))
   assert.equal(seen().length, 2)
