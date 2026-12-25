@@ -5,6 +5,7 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { strict as assert } from 'node:assert'
 import { csv, classes } from './compile-village.mjs'
+import { surveyed } from './by-hand.mjs'
 
 const root = process.env.RESEARCH_ROOT ?? 'research/'
 const out = process.env.STREETSCAPE_OUT ?? 'src/content/streetscape.generated.json'
@@ -80,13 +81,18 @@ const trees = table('village-trees-2026.csv').map((r) => ({
   sources: refs(r.source_refs),
 }))
 for (const t of trees) assert.ok(t.at && ((t.height && t.crown) || t.heightRange), 'Tree without a place or size: ' + t.id)
-// What a photograph shows a tree of the survey to be, where its shape in the lidar said something else.
-const seenAs = 'data/scene/places/village.json'
-for (const row of (existsSync(seenAs) && JSON.parse(readFileSync(seenAs, 'utf8')).surveyed) || []) {
+// What a photograph shows a tree of the survey to be, where its shape in the lidar said something else. Any place may say so.
+for (const row of trees.length ? surveyed() : []) {
   const t = trees.find((t) => t.id === row.id)
-  if (!t) continue
-  assert.ok(row.why && row.source && row.date && row.confidence, `${row.id}: no provenance`)
-  Object.assign(t, { kind: row.kind, species: row.species, speciesEvidence: 'interpretation', crown: row.crown ?? t.crown })
+  assert.ok(t && !t.seen, `${row.id} was put right by hand and is no tree of the survey, or was put right already`)
+  Object.assign(t, {
+    kind: row.kind,
+    species: row.species,
+    speciesEvidence: 'interpretation',
+    crown: row.crown ?? t.crown,
+    sources: [...new Set([...t.sources, row.research])],
+    seen: { source: row.source, date: row.date, confidence: row.confidence },
+  })
 }
 
 // ── Street lights ──────────────────────────────────────────────────────────

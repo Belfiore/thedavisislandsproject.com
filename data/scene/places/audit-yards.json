@@ -20,7 +20,8 @@
       "rights": "U.S. Government work, public domain.",
       "research": "src-3205",
       "method": "Heights of walls, hedges and shrubs read off the returns."
-    }
+    },
+    "default": {"title": "A believable default", "fetched": "2026-12-23", "date": "2026-12", "rights": "None", "method": "Nothing shows the real one. Chosen for the era, the material and what lies beside it."}
   },
   "roofs": {
     "buildings": {

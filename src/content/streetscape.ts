@@ -47,6 +47,8 @@ export type SurveyTree = {
   heightRange: string | null
   position: 'lidar' | 'inventory'
   sources: string[]
+  /** What it was seen on, where a picture put right what the survey made of its shape. */
+  seen?: { source: string; date: string; confidence: string }
 }
 export type SurveyLight = Seen & {
   id: string

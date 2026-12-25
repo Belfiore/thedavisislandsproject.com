@@ -5,7 +5,8 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
 // @ts-expect-error: a plain ES module without types
-import { byHand } from '../scripts/by-hand.mjs'
+import { byHand, surveyed } from '../scripts/by-hand.mjs'
+import { survey } from '../src/content/streetscape'
 
 const folder = (files: Record<string, unknown>) => {
   const at = mkdtempSync(join(tmpdir(), 'by-hand-')) + '/'
@@ -38,4 +39,26 @@ test('a place says what it is and how it was made, and holds nothing unknown', (
 })
 test('the files of the places that are there are in order', () => {
   for (const part of ['grounds', 'roofs', 'looks']) assert.ok(byHand(part))
+})
+test('a row names only sources that its file describes', () => {
+  const row = { id: 'pav-1', source: 'default', confidence: 'estimated' }
+  assert.throws(() => byHand('grounds', folder({ 'places/one.json': place({ grounds: { paving: [row] } }) })), /one\.json: pav-1 names the source default/)
+  assert.throws(() => byHand('grounds', folder({ 'grounds-by-hand-2026.json': { sources: {}, paving: [row] } })), /pav-1 names the source default/)
+  // One value of a look too, and each of two sources.
+  assert.throws(() => byHand('looks', folder({ 'places/one.json': place({ looks: { buildings: { x: { wall: { value: 'brick', source: ['seen', 'heard'] } } } } }) })), /wall names the source heard/)
+  assert.ok(byHand('grounds', folder({ 'places/one.json': place({ sources: { default: {} }, grounds: { paving: [row] } }) })))
+})
+test('what any place puts right about a tree of the street survey is on the street, with the picture that shows it', () => {
+  const rows = surveyed() as { id: string; kind: string; species: string; source: string; research: string }[]
+  assert.ok(rows.length > 0)
+  for (const row of rows) {
+    const tree = survey.trees.find((t) => t.id === row.id)
+    assert.deepEqual([tree?.kind, tree?.species, tree?.seen?.source], [row.kind, row.species, row.source], row.id)
+    assert.ok(tree!.sources.includes(row.research) && survey.sources.some((s) => s.id === row.research), `${row.id} does not cite ${row.source}`)
+  }
+  // Every file is read, not only that of the Village, and a row says all of it.
+  const row = { id: 'tre-1', kind: 'palm', why: 'seen', source: 'air', date: '2023-01', confidence: 'interpreted' }
+  const sources = { air: { research: 'src-1' } }
+  assert.deepEqual((surveyed(folder({ 'places/two.json': place({ sources, surveyed: [row] }) })) as object[]), [{ ...row, research: 'src-1' }])
+  assert.throws(() => surveyed(folder({ 'places/two.json': place({ sources, surveyed: [{ ...row, why: '' }] }) })), /tre-1 says from what/)
 })
