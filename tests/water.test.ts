@@ -120,8 +120,13 @@ test('the sun on today’s water is points and no strokes, and the earlier years
   const text = readFileSync('src/atlas/water.ts', 'utf8')
   const [now, before] = text.slice(text.indexOf('  vec3 halfway = normalize(sun + eye);'), text.indexOf('  // Against the seawall: a pale wash')).split('  } else {')
   // Whatever is sharp enough to be a stroke is broken into points, and let go of before a point is finer than a pixel.
-  const light = now.match(/float shine = (.*);/)![1]
-  assert.match(light, /speck \* .*\(0\.\d+ \* points \* exp2\(\d+\.0 \* turned\)/)
-  assert.equal(now.match(/exp2\((\d+)\.0 \* turned\)/g)!.filter((v) => parseInt(v.slice(5)) > 100).length, 1)
+  assert.match(now.match(/float shine = (.*);/)![1], /speck \* .*\(sparkle \+ /)
+  const sharp = now.split('\n').filter((line) => (line.match(/exp2\((\d+)\.0 \* turned\)/g) ?? []).some((v) => parseInt(v.slice(5)) > 100))
+  assert.equal(sharp.length, 2)
+  // From farther off a chop does it. From close by, where the chop itself is many pixels long, the points are measured in pixels.
+  assert.match(sharp[0], /distant \* smoothstep\(0\.2, 1\.0, chop\)/)
+  assert.match(sharp[1], /\(1\.0 - distant\) \* \(1\.0 - smoothstep\([\d.]+, 0\.\d+, off\)\)/)
+  assert.match(now, /float off = length\(at - own .*\) \/ \([\d.]+ \* span\);/)
+  assert.match(text, /span = pixel;/)
   assert.ok(before.includes('1.5 * pow(facing, 420.0) + 0.24 * pow(facing, 36.0)') && before.includes('glint * 0.34 * smoothstep(0.986, 1.0,'))
 })
