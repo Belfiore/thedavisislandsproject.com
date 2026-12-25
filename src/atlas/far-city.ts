@@ -1052,7 +1052,7 @@ export function farCity(data: FarData, top: number, land: number[]) {
           const long = Math.hypot(q[0] - p[0], q[1] - p[1])
           for (; left < long; left += lamped.apart) {
             const [x, z] = [p[0] + ((q[0] - p[0]) * left) / long, p[1] + ((q[1] - p[1]) * left) / long]
-            out.push({ id: `far-${out.length}`, form: 'cobra', head: [x, top + lamped.high, z], pool: [x, top + 0.2, z], reach: 15, size: 2.4 })
+            out.push({ id: `far-${out.length}`, form: 'cobra', head: [x, top + lamped.high, z], pool: [x, top + 0.2, z], reach: 13, size: 1.5 })
           }
           left -= long
         }
