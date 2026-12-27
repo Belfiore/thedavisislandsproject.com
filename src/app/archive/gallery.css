@@ -1,6 +1,34 @@
 .gallery h1 {
   margin: 18px 0 28px;
 }
+.gallery .deck {
+  max-width: 42em;
+  margin: -12px 0 28px;
+}
+.moreArchive,
+.brochureBlock {
+  margin-top: 56px;
+}
+.moreSubjects {
+  margin: 18px 0 28px;
+}
+.brochureList {
+  padding-left: 1.2em;
+}
+.brochureList li {
+  margin: 0 0 18px;
+}
+.brochureList p {
+  margin: 6px 0;
+}
+.morePrints img {
+  width: 100%;
+  height: auto;
+}
+.printGrid .credit {
+  font-size: 13px;
+  color: var(--muted);
+}
 .filterBar,
 .subjects,
 .sortPhotos,

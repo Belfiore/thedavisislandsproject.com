@@ -25,6 +25,7 @@ import { Share } from '@/components/share'
 import { EvidenceList } from '@/components/evidence'
 import { ViewSources, type SourceLink } from '@/components/reveal'
 import { OldTampaPhotos } from '@/components/old-tampa-photos'
+import { PlaceArchivePhotos } from '@/components/archive-more'
 import { LinkedVideos } from '@/components/linked-videos'
 import { ResidentMemoriesSection, aboutHref } from '@/components/resident-stories/memories'
 import { refsForEntry } from '@/resident-stories/entity-refs'
@@ -156,6 +157,7 @@ function GazetteerPlace({ e }: { e: DirectoryEntry }) {
         </p>
       )}
       <LinkedVideos slug={e.slug} landmark={e.landmark} embed={e.slug === 'c-17-wrong-airport-landing-2012'} />
+      <PlaceArchivePhotos landmark={e.landmark} place={e.slug} plain />
       <OldTampaPhotos
         heading={e.category === 'events' ? 'Photographs' : 'Old Tampa Photos'}
         gazetteerId={e.gazetteerId}
@@ -267,6 +269,7 @@ export default async function PlacePage(props: Props) {
             </p>
           )}
           <LinkedVideos slug={p.slug} landmark={e.landmark} />
+          <PlaceArchivePhotos landmark={e.landmark} place={p.slug} plain />
           <OldTampaPhotos gazetteerId={e.gazetteerId} placeSlug={p.slug} landmark={e.landmark} researchId={p.researchId} />
           {p.district && (
             <Link className="textlink" href="/village/records">

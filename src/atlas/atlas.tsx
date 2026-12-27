@@ -58,6 +58,7 @@ import { TimelineYear } from '@/components/timeline/year-link'
 import { usePhone } from './phone'
 import { PhoneBar, type PhoneSheet } from './phone-bar'
 import { PinClusters } from './pin-cluster'
+import { again } from './again'
 import './atlas.css'
 import './village-view.css'
 import './phone.css'
@@ -590,8 +591,24 @@ export default function Atlas({ memories }: { memories?: AtlasMemories }) {
     }
     // The island's measured buildings are a large file. It is fetched alongside the map and
     // added when it arrives, so the first view never waits for it.
-    const isle = import('@/content/island')
-    isle.catch(() => {})
+    // Each part is asked for again if it does not come, and the map goes without what never does.
+    const isle = Promise.all([
+      again(() => import('@/content/island'), () => live),
+      again(() => import('@/content/trees'), () => live),
+      again(() => import('@/content/grounds-view'), () => live).then((grounds) => {
+        if (!grounds) return
+
+        // A close address already knows where it will look: fetch those squares while the scene starts.
+        const params = new URLSearchParams(location.search)
+        const year = Number(params.get('year') || 2026)
+        const cam = params.get('cam')?.split(',').map(Number)
+        if (year >= 2026) {
+          if (cam && cam.length >= 3 && cam[2] >= 2) grounds.prefetchGroundTiles(cam[0], cam[1], cam[2] >= 8 ? 4 : 6)
+          else if (params.get('walk') || location.pathname.startsWith('/village')) grounds.prefetchGroundTiles(414, -498, 4)
+        }
+        return grounds
+      }),
+    ])
     Promise.all([
       import('./scene'),
       fetch('/atlas.json', { signal: abort.signal }).then((r) => {
@@ -621,12 +638,24 @@ export default function Atlas({ memories }: { memories?: AtlasMemories }) {
           // ?atlaslevel=0 to 3 holds the picture at one level of the ladder (quality.ts), for measuring it,
           // and ?atlasflow=1 keeps what moves moving on a machine that would still it, for checking the rules of motion.
           // The scene tells the minute when a live map is drawn in a new one: the time beside the slider.
-          { level: pinnedLevel(location.search), flow: pinnedFlow(location.search), minute: (at, live) => ticked.current(at, live) },
+          // `found`: the graphics card, once lost, is back, and with it the map.
+          {
+            level: pinnedLevel(location.search),
+            flow: pinnedFlow(location.search),
+            minute: (at, live) => ticked.current(at, live),
+            found: () => live && setStatus('ready'),
+          },
         )
         setStatus('ready')
-        return isle.then((m) => {
-          if (!live) return
-          engine.current?.island(m.islandBuildings, m.islandFor)
+        void isle.then(([m, trees, grounds]) => {
+          if (!live || !m) return
+          engine.current?.island(
+            m.islandBuildings,
+            m.islandFor,
+            trees?.islandTrees,
+            grounds?.groundsOverview,
+            grounds && { keys: grounds.groundsOverview.tiles, load: grounds.loadGroundTile },
+          )
           setMeasured(() => m.islandFor)
         })
       })
@@ -662,19 +691,26 @@ export default function Atlas({ memories }: { memories?: AtlasMemories }) {
       .then((data) => engine.current?.lots(data))
       .catch(() => (lotsFetched.current = false))
   }, [status, lotsAt])
-  // The port beyond the island is fetched once the map is up: Harbour Island, the far shores and the ships
-  // in the channel are today's, and the map waits for none of them. Without the file the island is as it was.
+  // What lies beyond the island is fetched once the map is up: Harbour Island, the far shores and the ships in the
+  // channel, and the bridges with Bayshore. All of it is today's, and the map waits for none of it. Without the files the island is as it was.
   useEffect(() => {
     if (status !== 'ready') return
     let live = true
-    fetch('/port.json')
-      .then((r) => (r.ok ? r.json() : Promise.reject(Error('No port'))))
-      .then((data) => {
-        if (live) engine.current?.port(data)
-      })
-      .catch(() => {
-        if (live) engine.current?.port()
-      })
+    const had = (file: string) =>
+      again(
+        () => fetch(file).then((r) => (r.ok ? r.json() : Promise.reject(Error(file + ' did not come')))),
+        () => live,
+      )
+    // The city on the far shores is the largest of the three and the least needed: past two seconds nothing waits for it.
+    const city = had('/far.json')
+    const soon = Promise.race([city, new Promise<undefined>((done) => setTimeout(done, 2000))])
+    Promise.all([had('/port.json'), had('/bridges.json'), soon]).then(async ([port, bridges, far]) => {
+      if (!live) return
+      engine.current?.port(port, bridges, far)
+      // Said again where it has come: a map that lost its graphics card before the city was there has the rest already.
+      const late = await city
+      if (live && late) engine.current?.shores(late)
+    })
     return () => {
       live = false
     }
@@ -1022,7 +1058,7 @@ export default function Atlas({ memories }: { memories?: AtlasMemories }) {
               type="button"
               className={'wainwrightPin' + (essay?.slug === swimSlug ? ' active' : '')}
               data-wainwright-pin={swimSlug}
-              aria-label="Island Story: The Olympian who swam around Davis Islands. Helen Wainwright, drawn swimming around the islands"
+              aria-label="Island Story: Olympian Helen Wainwright swims around Davis Islands. Helen Wainwright, drawn swimming around the islands"
               aria-pressed={essay?.slug === swimSlug}
               onClick={() => openStory(swimSlug)}
               style={{ visibility: 'hidden' }}
@@ -1037,6 +1073,8 @@ export default function Atlas({ memories }: { memories?: AtlasMemories }) {
           {phone && status === 'ready' && (
             <PinClusters
               stage={stageEl}
+              shut={!!sheet}
+              onList={() => setSheet(null)}
               onOpen={(kind, id) => {
                 if (kind === 'landmark') visit(id)
                 else if (kind === 'event') openEvent(id)
@@ -1186,11 +1224,13 @@ export default function Atlas({ memories }: { memories?: AtlasMemories }) {
                   )}
                 </p>
                 <p>
-                  Today’s buildings use the City of Tampa’s outlines, at heights measured or estimated
-                  from a 2025 survey. The rest is illustration: wall and roof colors, windows, trees,
-                  docks, boats, cars, people, aircraft and the lights at night. Earlier years stand on
-                  the maps of their time. “About {year === present ? 'today' : year}” in the list says
-                  which map, and how closely the shore is known.
+                  Today’s buildings use the City of Tampa’s outlines. Their heights and roofs, the shore
+                  and the trees come from a 2025 laser survey. Roof colors, streets, pools and pavement
+                  paint come from an aerial photograph of the winter of 2022 to 2023, and wall colors from
+                  photographs where we have them. The rest is illustration: most windows, the lights at
+                  night, and the cars, boats, people and aircraft that move. Earlier years stand on the
+                  maps of their time. “About {year === present ? 'today' : year}” in the list says which
+                  map, and how closely the shore is known.
                 </p>
                 {phone && !walk && (
                   <div className="phoneMapActs">

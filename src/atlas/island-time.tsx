@@ -257,7 +257,7 @@ function lead(state: IslandState): ReactNode {
   const nextYear = next ? (next.role === 'land' ? outlineYear(next) : +next.start!.slice(0, 4)) : null
   switch (land.status) {
     case 'today':
-      return 'Today’s shoreline is from OpenStreetMap, and the buildings are the City of Tampa’s outlines at their measured heights.'
+      return 'Today’s shoreline comes from a 2025 laser survey, and the buildings are the City of Tampa’s outlines at their measured heights.'
     case 'observed':
       return f.map_date
         ? `The land as it stood in ${outlineYear(f)}, from a map of ${f.map_date}.`

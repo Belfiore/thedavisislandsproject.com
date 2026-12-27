@@ -17,8 +17,78 @@ export type RoofUnit = { s: number; d: number; along: number; across: number; he
 /** The survey's verdict on the wall between two neighbours. `closed` walls are drawn on the lot line. */
 export type SceneWall = { with: string; status: string; research: string; city_gap: number | null; closed: boolean; confidence: Level | null }
 
+/**
+ * The real shape of a roof, read off the 2025 lidar (data/scene/roofs-2026.json). `f` holds its planes: each a list
+ * of rings, the outline first and then any holes, each ring a flat run of [east, south, height] for every corner.
+ * `u` holds what stands on it: [east, south, length, width, bearing of the length, foot, top, kind]. Centimetres,
+ * east and south of the outline's first corner and above the ground, and whole degrees; a kind is its place in
+ * `unitKinds` (src/atlas/street/roof.ts). A `sheet`, which lies flat on the roof in a color of its own, has that color as a last
+ * number: a white ridge cap, the white rim of a flat, canvas or plastic laid on a slope.
+ * `lean` is how far the outline has to be moved to lie under this roof, in whole centimetres east and south
+ * (scripts/leaning.mjs): the walls are drawn there.
+ *
+ * The rest was corrected by hand (data/scene/roofs-by-hand-2026.json). `dyed` holds the planes with a colour of their
+ * own, by their place in `f`, and `bars` the pergolas: the four corners of each, as in `f`, and its colour. `walls` is
+ * where the walls stand, rings of [east, south], in place of the outline, and `edge` how deep the edge of the roof is.
+ * The homes of an attached row have such `walls` too, laid under the roofs they share (scripts/rows.mjs). The first
+ * ring is the largest. One inside it is a court, and one outside it a part that stands by itself, as a garage does.
+ */
+export type RoofShape = { f: number[][][]; u?: number[][]; lean?: [east: number, south: number]; dyed?: Record<string, [color: string, cover?: RoofCover]>; bars?: [corners: number[], color: string][]; walls?: number[][]; edge?: number; /** The one tone of all its caps, where dark tile is capped in pale mortar. */ caps?: string }
+export type RoofCover = 'barrel-tile' | 'flat-tile' | 'shingle' | 'metal-seam' | 'membrane' | 'gravel' | 'slate' | 'concrete'
+export type WallMaterial = 'stucco' | 'block' | 'brick' | 'siding' | 'stone' | 'glass' | 'metal' | 'concrete'
+/**
+ * Where a home stands in a row of like homes, worked out in scripts/rows.mjs, so that all of them are drawn to one design.
+ * `n` counts from 0 at the left end as seen from the front, `of` is how many there are. `from` and `to` are the left and
+ * right ends of the home along its front, east and south in decimetres of the scene. `over` is true for a home that is the
+ * mirror of the first. `bay` and `door` say how far along the first home its drive and its walk come in, from 0 at the
+ * left to 1, and `back` that the drives come in from behind. `cars` is how many the door of its own garage lets in where the
+ * County's record calls that garage detached. `eave` is the height of the front walls of the row, in
+ * decimetres above the ground. `roofs` are the colors read for the roofs of the row, which its one paint has to stand out from.
+ */
+export type RowPlace = { n: number; of: number; from: [number, number]; to: [number, number]; over?: boolean; bay?: number; door?: number; back?: boolean; cars?: number; eave?: number; roofs?: string[] }
+/**
+ * What a building looks like (data/scene/looks-2026.json). A field is here only where a source or a measurement
+ * gives it; `guess` names the fields that are a believable default or worked out from something else. The renderer
+ * reads this first and falls back to its own default where a field is missing.
+ */
+export type Look = {
+  wall?: string
+  /** The wall's colour was measured on a photograph: it is what the wall reflects, as a roof's is. */
+  shot?: boolean
+  trim?: string
+  made?: WallMaterial
+  /** The colour and covering of the pitched part of the roof. */
+  roof?: string
+  cover?: RoofCover
+  /** The same for the flat part, or for the whole of a flat roof. */
+  roof2?: string
+  cover2?: RoofCover
+  era?: string
+  built?: number
+  use?: string
+  storeys?: number
+  /** Compass bearing of the side that faces its street. */
+  front?: number
+  garage?: { cars: number; attached: boolean }
+  /** Where its drive meets its wall, east and south in decimetres of the scene, read off the ground's record. */
+  drive?: [number, number]
+  /** Where a walk meets its wall, likewise: the front door stands there. */
+  path?: [number, number]
+  porch?: boolean
+  /** A roof on posts beside the house, for a car. */
+  carport?: boolean
+  balconies?: boolean
+  /** The attached row it belongs to. */
+  group?: string
+  /** Its place in a row that was built as one. */
+  row?: RowPlace
+  /** The neighbours this building shares a wall with. */
+  attached?: string[]
+  guess?: string[]
+}
+
 export interface SceneBuilding {
-  /** A research building (bld-), a City outline (city-), an OpenStreetMap way (osm-) or a roof traced from lidar (lid-). */
+  /** A research building (bld-), a City outline (city-), an OpenStreetMap way (osm-), a roof traced from lidar (lid-) or a small roof no outline has (out-). */
   id: string
   village: boolean
   /** 0: a Village building, drawn in full from the street record. 1: the blocks next to it. 2: a block away. 3: the rest of the island (src/content/island.ts). */
@@ -31,8 +101,11 @@ export interface SceneBuilding {
   holes?: Point[][]
   area: number
   outline: { source: SourceId; date: string | null; confidence: Level }
-  /** Metres above the ground beside the building. `value` is the median roof return. */
-  height: { value: number; eave: number; top: number; method: 'lidar-median' | 'storeys-estimate' | 'assumed'; source: SourceId; date: string | null; confidence: Level }
+  /**
+   * Metres above the ground beside the building. `value` is the median roof return, unless `method` says otherwise: the middle of planes drawn
+   * by hand on the lidar (`lidar-planes`), or the lowest returns of a shed under a tree (`lidar-lowest`).
+   */
+  height: { value: number; eave: number; top: number; method: 'lidar-median' | 'lidar-planes' | 'lidar-lowest' | 'storeys-estimate' | 'floors on record' | 'assumed'; source: SourceId; date: string | null; confidence: Level }
   /** How clearly the lidar shows the form: high, medium or low. */
   roof: { type: RoofForm; confidence: 'high' | 'medium' | 'low'; deck?: number; lip?: number; slope?: number; units?: RoofUnit[] }
   storeys: number
@@ -40,6 +113,14 @@ export interface SceneBuilding {
   /** Metres between the outline and the roof edges in the lidar, where walls on both sides could be read. */
   off?: number
   walls?: SceneWall[]
+  shape?: RoofShape
+  /** Helipads on its roof, as measured: the middle of each, its height above the ground and its width. */
+  pads?: { at: [number, number]; height: number; wide: number }[]
+  look?: Look
+  /** A roof on posts, with no walls: a boathouse, a shade roof, a pavilion (data/scene/outbuildings-2026.json). */
+  open?: boolean
+  /** It stands over the water, not on the land. */
+  over?: 'water'
   /** Plain statements of what is weak about this building's data. Empty when nothing is. */
   flags: string[]
 }
@@ -53,7 +134,14 @@ export type Kerb = { gutter: number; kerb: number | null; rise: number | null; s
 /** A straight paint line on the carriageway: both ends and its width in metres. */
 export type PaintLine = [longitude: number, latitude: number, longitude2: number, latitude2: number, width: number]
 export type SectionStation = { s: number; west: Kerb; east: Kerb }
-export type Crown = [longitude: number, latitude: number, height: number, radius: number]
+/**
+ * A tree the lidar found, in whole decimetres of the scene's own frame (src/atlas/geo.ts): east, south, height,
+ * radius of the crown and height of its lowest leaves, then its kind and its colour as places in the lists it
+ * comes with. A kind or a colour of -1 is not known.
+ */
+export type Crown = [east: number, south: number, height: number, radius: number, base: number, kind: number, green: number, footEast?: number, footSouth?: number]
+/** A list of trees, with what their kinds and colours stand for. */
+export type Grove = { kinds: string[]; greens: string[]; trees: Crown[] }
 
 const scene = data as unknown as {
   period: 'present'
@@ -67,7 +155,7 @@ const scene = data as unknown as {
   parking: ParkingSpace[]
   section: { date: string; confidence: Level; source: SourceId; method: string; stations: SectionStation[] } | null
   paint: { source: SourceId; date: string; confidence: Level; method: string; stallAngle: number | null; lines: PaintLine[] } | null
-  canopy: { source: SourceId; date: string; confidence: Level; trees: Crown[] } | null
+  canopy: (Grove & { source: SourceId; date: string; confidence: Level }) | null
 }
 
 export const sceneBuilt = scene.built

@@ -4,7 +4,7 @@
 //
 //   npm run build && npm run start -- --port 3131      (in another shell)
 //   SOFTWARE_GL=1 node scripts/profile-atlas.mjs --label after
-//   (CHROME_CHANNEL=chrome if Playwright's own Chromium build is not installed)
+//   (CHROME_CHANNEL=chrome, or CHROME_PATH=<the program>, if Playwright's own Chromium build is not installed)
 //
 // Options: --url (default http://127.0.0.1:3131), --out (default .local/atlas-profile), --label,
 // --bookmarks a,b and --sizes desktop,phone (default all), --query (more of the address, for
@@ -245,7 +245,7 @@ function probe() {
 
 const args = ['--enable-unsafe-swiftshader', '--enable-precise-memory-info']
 if (process.env.SOFTWARE_GL) args.push('--use-angle=swiftshader')
-const browser = await chromium.launch({ args, channel: process.env.CHROME_CHANNEL || undefined, headless: !flag('headed', false) })
+const browser = await chromium.launch({ args, channel: process.env.CHROME_CHANNEL || undefined, executablePath: process.env.CHROME_PATH || undefined, headless: !flag('headed', false) })
 
 const stats = (list) => {
   const v = list.filter((x) => Number.isFinite(x)).sort((a, b) => a - b)

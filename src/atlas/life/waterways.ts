@@ -14,11 +14,16 @@
 // offing, as all down Seddon Channel, the lane keeps to the middle of the water, and a way off
 // the map that would run ashore follows the water instead.
 //
+// The two bridges to Bayshore are low. Where they are measured (public/bridges.json), one span of each is
+// a way through for a boat that fits under it, and some of the small motor boats that pass the island take
+// it. A boat with a mast never does, nor one that would not clear the lowest beam on the way.
+//
 // Pure: no three.js and no clock of its own.
+import type { Bridges } from '@/content/bridges'
 import { wallOf } from '../clock'
 import { activity, boatTrip, presence, threshold } from '../day-rhythm'
 import { craft, type Boat, type Craft, type Harbour } from '../marina'
-import { along, dense, fillet, pathOf, place, pose, speedAt, trackOf, type Track, type XZ } from '../paths'
+import { along, dense, fillet, nearest, offset, pathOf, place, pose, speedAt, trackOf, when, type Track, type XZ } from '../paths'
 import { sunAt } from '../sky'
 import { waterLevel, type ShoreField } from '../water'
 import { ends, MINUTE, SECOND, timetable, weighted, type Census, type Model, type Seen, type Sort, type Stream, type Trip } from './schedule'
@@ -26,6 +31,16 @@ import { ends, MINUTE, SECOND, timetable, weighted, type Census, type Model, typ
 /** How fast each kind of boat goes in open water, in metres a second, and near the docks. Illustrative. */
 export const knots: Record<Craft, number> = { runabout: 7.5, skiff: 6.5, cruiser: 5.5, tender: 3.5, sloop: 3.1, racer: 3.4, dinghy: 2.6, catamaran: 3.6, kayak: 1.4 }
 export const idle = 2.1
+/**
+ * How high the small motor boats stand above the water they float on, in meters, to the top of a roof or a
+ * windscreen (models.ts draws them, and tests/atlas-life-bridges.test.ts measures the drawings against this).
+ * Only these pass under a bridge, and only at a size that leaves `headroom` below the lowest beam. The map
+ * draws no tide, so the room under the beams is always the same.
+ */
+export const tall: Partial<Record<Craft, number>> = { runabout: 2.75, skiff: 0.9 }
+export const headroom = 0.4
+/** How often a boat is offered the way under the bridges. Illustrative, like the rest that pass: no count was read. */
+export const underEvery = 150 * SECOND
 /** How far off the shore the lane round the island runs, in metres, and how far on the Seddon Channel side. */
 export const offing = { open: 170, channel: 100 }
 /**
@@ -48,7 +63,7 @@ export const race = { bearing: 245, long: 880 }
 const middle: XZ = [400, -170]
 /** Compass bearings from the middle: where boats leave the map, and the sector the bridges stand in, which the lane does not cross. */
 export const exits = { north: 8, south: 172, west: 245 }
-const bridges: [number, number] = [328, 342]
+const spanned: [number, number] = [328, 342]
 const cell = 6
 const fine = 144
 
@@ -113,11 +128,44 @@ export const keepOff = {
 }
 
 /**
+ * The way under the two bridges, from the open bay to the channel: down the middle of each span, and
+ * straight for a boat's length or more before it and after. With it the least room there is on that way
+ * between the water and a beam, as wide as a boat is, under every deck that crosses it: the ramp beside
+ * the north bridge is lower than the bridge.
+ */
+export function underBridges({ decks }: Pick<Bridges, 'decks'>, [south, north]: [Bridges['passages'][number], Bridges['passages'][number]]): { line: XZ[]; middle: XZ; room: number } {
+  const through = (s: Bridges['passages'][number], before: number, after: number): XZ[] => {
+    // The way through is given either way about: from the bay to the channel is north here, where z falls.
+    const way = s.through[1] < 0 ? 1 : -1
+    return [-before, after].map((d): XZ => [s.at[0] + s.through[0] * way * d, s.at[1] + s.through[1] * way * d])
+  }
+  const line = [...through(south, 45, 26), ...through(north, 24, 40)]
+  let room = Infinity
+  for (const s of [south, north])
+    for (let d = -24; d <= 24; d++)
+      for (const side of [-1.5, 0, 1.5]) {
+        const x = s.at[0] + s.through[0] * d - s.through[1] * side,
+          z = s.at[1] + s.through[1] * d + s.through[0] * side
+        for (const deck of decks) {
+          let near = deck.rows[0]
+          for (const r of deck.rows) if ((r[1] - x) ** 2 + (r[3] - z) ** 2 < (near[1] - x) ** 2 + (near[3] - z) ** 2) near = r
+          const [, cx, , cz, rx, rz, left, , , right, leftY, rightY, depth] = near
+          const across = (x - cx) * rx + (z - cz) * rz
+          if (!depth || across < left || across > right || Math.abs((x - cx) * rz - (z - cz) * rx) > 1.6) continue
+          room = Math.min(room, Math.min(leftY, rightY) - depth - waterLevel)
+        }
+      }
+  return { line, middle: [(line[1][0] + line[2][0]) / 2, (line[1][1] + line[2][1]) / 2], room }
+}
+
+/**
  * Everything that moves on the water, as streams. `land` is the shore's outline, `shore` the
  * distance field made from it, and `plan` the harbour the marina draws. `far` is the land beyond
  * the island, when it is drawn: without it the boats are laid out as they were before it was.
+ * `bridges` are the measured bridges, whose channel spans small boats go through. It asks for the
+ * far shores as well: without either, no boat goes under a bridge.
  */
-export function waterLife(land: XZ[][], shore: ShoreField, plan: Harbour, far?: FarWater) {
+export function waterLife(land: XZ[][], shore: ShoreField, plan: Harbour, far?: FarWater, bridges?: Pick<Bridges, 'passages' | 'decks'>) {
   /** Metres to the nearest land, the island's or the far shores'. */
   const toLand = far ? (x: number, z: number) => Math.min(shore.toLand(x, z), far.field.toLand(x, z)) : shore.toLand
   // ------------------------------------------------------------------------------------------
@@ -291,14 +339,14 @@ export function waterLife(land: XZ[][], shore: ShoreField, plan: Harbour, far?: 
   const indexOf = (degrees: number) => Math.round((degrees / 360) * fine) % fine
   const barred = (k: number) => {
     const b = bearing(((k % fine) + fine) % fine)
-    return b > bridges[0] && b < bridges[1]
+    return b > spanned[0] && b < spanned[1]
   }
   /** The lane from one of its points to another, the way that does not pass the bridges: the indices in order. */
   const arc = (from: number, to: number): number[] => {
     // A boat that begins beside the bridges leaves them behind her: she never passes under them.
     const beside = barred(from)
     const walk = (step: number) => {
-      if (beside && step > 0 !== bearing(((from % fine) + fine) % fine) >= (bridges[0] + bridges[1]) / 2) return undefined
+      if (beside && step > 0 !== bearing(((from % fine) + fine) % fine) >= (spanned[0] + spanned[1]) / 2) return undefined
       const out: number[] = []
       let clear = !beside
       for (let k = ((from % fine) + fine) % fine; ; k = (k + step + fine) % fine) {
@@ -497,10 +545,10 @@ export function waterLife(land: XZ[][], shore: ShoreField, plan: Harbour, far?: 
   // ------------------------------------------------------------------------------------------
   // Passages: a line of points as a track, slow near the land and at a boat's own speed beyond.
   // ------------------------------------------------------------------------------------------
-  const passage = (points: XZ[], speed: number, how: { from?: number; to?: number; round?: number } = {}) => {
+  const passage = (points: XZ[], speed: number, how: { from?: number; to?: number; round?: number; slow?: (x: number, z: number) => boolean } = {}) => {
     const line = dense(fillet(points, how.round ?? 14, 3), 12)
     const caps = new Float32Array(line.length)
-    for (let i = 0; i < line.length; i++) caps[i] = toLand(line[i][0], line[i][1]) < 45 ? Math.min(speed, idle) : speed
+    for (let i = 0; i < line.length; i++) caps[i] = toLand(line[i][0], line[i][1]) < 45 || how.slow?.(line[i][0], line[i][1]) ? Math.min(speed, idle) : speed
     return trackOf(pathOf(line, waterLevel), { cruise: speed, caps, from: how.from, to: how.to, gain: 0.45, brake: 0.6, grip: 0.9, least: 0.3 })
   }
   const gates = { north: indexOf(exits.north), south: indexOf(exits.south), west: indexOf(exits.west) }
@@ -666,7 +714,7 @@ export function waterLife(land: XZ[][], shore: ShoreField, plan: Harbour, far?: 
       } else {
         const bearingAt = bearing(way.lane)
         // East of the island, north or south by the channel; elsewhere south or west into the bay.
-        const eastward = bearingAt >= bridges[1] || bearingAt < 150
+        const eastward = bearingAt >= spanned[1] || bearingAt < 150
         const gate = eastward ? (threshold(index, 64) < 0.35 ? gates.north : gates.south) : threshold(index, 64) < 0.6 ? gates.south : gates.west
         const along2 = arc(way.lane, gate).map((k) => laneAt(k))
         const line = [...inner, ...along2, ...gateLine(gate)]
@@ -842,6 +890,59 @@ export function waterLife(land: XZ[][], shore: ShoreField, plan: Harbour, far?: 
   })
 
   // ------------------------------------------------------------------------------------------
+  // Small motor boats under the two bridges, between the open bay and the channel off the northern tip.
+  // ------------------------------------------------------------------------------------------
+  const spans = far && bridges ? (['bridge-south', 'bridge-north'].map((id) => bridges.passages.find((p) => p.id === id)).filter((p) => p) as Bridges['passages']) : []
+  const passes = spans.length === 2 ? underBridges(bridges!, spans as [Bridges['passages'][number], Bridges['passages'][number]]) : undefined
+  /** How near the bridges a boat is, for the far view: drawn larger than she is she would stand up through the deck. */
+  const clearOf = (x: number, z: number) => {
+    let least = Infinity
+    for (const p of passes!.line) least = Math.min(least, (p[0] - x) ** 2 + (p[1] - z) ** 2)
+    return smooth(50, 150, Math.sqrt(least))
+  }
+  if (passes) {
+    const [bay, channel] = [indexOf(327.5), indexOf(342.5)]
+    const fits = callers.filter((c) => tall[c.kind] !== undefined && tall[c.kind]! * 0.8 + headroom <= passes.room)
+    // Out in the channel the way divides: to where boats leave the map in the north, by the line the water taxi keeps, or round the island's tip and down its eastern side.
+    const north = far?.exits?.north && crossing.length > 2 ? crossing : undefined
+    const ways = new Map<string, { track: Track; middle: number }>()
+    const wayOf = (kind: Craft, gate: number, round: boolean, back: boolean) => {
+      const key = `${kind}:${gate}:${round}:${back}`
+      let way = ways.get(key)
+      if (way) return way
+      // Those who meet keep right, half way between the lines of the other boats that pass, which lie 26 m apart.
+      const side = back ? 13 : -13
+      const inward = [...offset(gateLine(gate).reverse(), -side), ...arc(gate, bay).map((k) => laneAt(k, side))]
+      const onward = round || !north ? [...arc(channel, gates.south).map((k) => laneAt(k, side)), ...offset(gateLine(gates.south), -side)] : [channel, channel + 1, channel + 2].map((k) => laneAt(k, side)).concat(offset(north, back ? -10 : 10).slice(1))
+      const line = [...inward, ...passes.line, ...onward]
+      const track = passage(back ? line.reverse() : line, knots[kind], { round: 40, slow: (x, z) => clearOf(x, z) <= 0 })
+      way = { track, middle: when(track, nearest(track.path, passes.middle[0], passes.middle[1]).d) * SECOND }
+      ways.set(key, way)
+      return way
+    }
+    // A place's time is when its boat is half way between the two bridges: at that pace a boat has left the
+    // spans long before the next one comes to them, whichever way it is bound, and no two are ever between the piers.
+    const boats = timetable<Pass>(underEvery, 30 * MINUTE, 30 * MINUTE, (n, at0) => {
+      if (!fits.length || threshold(n, 110) >= passingLevel(at0)) return undefined
+      const kind = fits[Math.max(0, weighted(fits.map((c) => c.weight), threshold(n, 111)))].kind
+      const { track, middle } = wayOf(kind, threshold(n, 112) < 0.6 ? gates.west : gates.south, threshold(n, 113) < 0.4, threshold(n, 114) < 0.5)
+      const most = Math.min(1.15, (passes.room - headroom) / tall[kind]!)
+      return { from: at0 - middle, to: at0 - middle + track.duration * 1000, track, kind, id: 17e6 + n, tone: tint(threshold(n, 115)), size: 0.8 + (most - 0.8) * threshold(n, 116) }
+    })
+    streams.push({
+      name: 'boats under the bridges',
+      each: (sim, out) =>
+        boats.each(sim, (trip) => {
+          const seen = put(out, modelOf(trip.kind, true)!, sortOf(trip.kind), trip.id, trip.track, (sim - trip.from) / 1000, trip.size, trip.tone)
+          if (!seen) return
+          seen.fade = ends(trip, sim, 14000, 14000)
+          seen.grow = clearOf(seen.x, seen.z)
+          heel(seen, trip.id)
+        }),
+    })
+  }
+
+  // ------------------------------------------------------------------------------------------
   // Boats at anchor off the beach toward sunset.
   // ------------------------------------------------------------------------------------------
   const anchorage = Array.from({ length: 9 }, (_, i) => {
@@ -931,6 +1032,8 @@ export function waterLife(land: XZ[][], shore: ShoreField, plan: Harbour, far?: 
     voyageOf,
     crossing,
     course: [markA, markB],
+    /** The way under the bridges and the room there, for tests: undefined where no boat takes it. */
+    under: passes,
     /** The lines the race fleet sails, for tests. */
     beats: course,
     anchorage,

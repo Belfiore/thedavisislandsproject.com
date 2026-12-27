@@ -83,28 +83,33 @@ test('the gallery steps through a landmark’s photographs and Escape closes onl
   await offline(page)
   await page.goto('/explore?landmark=davis-islands-coliseum')
   const drawer = page.locator('[data-landmark-drawer="davis-islands-coliseum"]')
-  await expect(drawer.locator('[data-photo-count]')).toHaveAttribute('data-photo-count', '5')
-  const opener = drawer.getByRole('button', { name: 'View all 5 photographs' })
+  await expect(drawer.locator('[data-photo-count]')).toHaveAttribute('data-photo-count', '28')
+  const opener = drawer.getByRole('button', { name: 'View all 28 photographs' })
   await opener.click()
   const box = page.locator('dialog.photoViewer')
   await expect(box).toBeVisible()
   await expect(box.getByRole('button', { name: 'Close viewer (Esc)' })).toBeFocused()
   // Every photograph is there, oldest first, and the arrows wrap round.
   const years: string[] = []
-  for (let i = 0; i < 5; i++) {
-    await expect(box.locator('.lightboxCount')).toHaveText(`${i + 1} of 5`)
-    years.push((await box.locator('.pvDate').textContent())!.match(/\b(1[89]\d\d|20\d\d)\b/)![1])
+  for (let n = 0; n < 28 && (await box.locator('.lightboxCount').textContent()) !== '1 of 28'; n++)
+    await page.keyboard.press('ArrowRight')
+  await expect(box.locator('.lightboxCount')).toHaveText('1 of 28')
+  for (let i = 0; i < 28; i++) {
+    await expect(box.locator('.lightboxCount')).toHaveText(`${i + 1} of 28`)
+    const date = (await box.locator('.pvDate').textContent())!
+    const year = date.match(/\b(1[89]\d\d|20\d\d)\b/)
+    if (year && !/catalog date|Date not given/.test(date)) years.push(year[1])
     await page.keyboard.press('ArrowRight')
   }
   expect(years).toEqual([...years].sort())
-  await expect(box).toContainText('Photograph 1 of 5')
+  await expect(box).toContainText('Photograph 1 of 28')
   await expect(box.getByRole('link', { name: /See the original/ })).toHaveAttribute('href', /^https:\/\//)
-  await expect(box).toContainText(/Burgert Brothers|Public Library/)
+  await expect(box).toContainText(/Burgert Brothers|Public Library|USF Libraries|South Florida|Wikimedia/)
   await page.keyboard.press('ArrowRight')
-  await expect(box).toContainText('Photograph 2 of 5')
+  await expect(box).toContainText('Photograph 2 of 28')
   await page.keyboard.press('ArrowLeft')
   await page.keyboard.press('ArrowLeft')
-  await expect(box).toContainText('Photograph 5 of 5')
+  await expect(box).toContainText('Photograph 28 of 28')
   await page.keyboard.press('Escape')
   await expect(box).toHaveCount(0)
   // Escape closed only the photographs: the story stays open, and focus is back where it was.

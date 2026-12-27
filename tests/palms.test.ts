@@ -11,7 +11,7 @@ const corners = (p: Part) => p.faces.flatMap((f) => f.slice(1) as number[][])
 test('the palm the City names as a Canary Island date palm has its own form, at its measured size', () => {
   const model: Model = []
   promenade(model, present)
-  const named = planted().filter((p) => p.drawn && isDatePalm(p))
+  const named = planted().filter((p) => p.drawn && isDatePalm(p) && /canariensis/.test(p.tree.species))
   // One row of the survey carries the name with a lidar height and crown.
   assert.deepEqual(named.map((p) => p.tree.id), ['tre-6240'])
   const row = survey.trees.find((t) => t.id === 'tre-6240')!
@@ -53,9 +53,11 @@ test('every other surveyed palm is still the cabbage palm, and no broadleaf tree
   promenade(model, present)
   const palms = model.filter((p) => p.instances && /^Palm/.test(p.name))
   const sources = new Map(palms.flatMap((p) => p.instances!.map((i) => [i.from.source, p.name] as const)))
+  // On the map each takes the form of the island's own palm of its kind, at its own height.
+  for (const { name, instances } of palms) for (const { plant } of instances!) assert.ok(plant && plant.height > 5 && plant.kind === (name === 'Palm' ? 'sabal' : 'date'), name)
   for (const p of planted()) {
     if (!p.drawn) continue
     if (p.tree.kind !== 'palm') assert.ok(!sources.has(p.tree.id), p.tree.id)
-    else assert.equal(sources.get(p.tree.id), isDatePalm(p) ? 'Palm • Canary Island date palm • ' + p.tree.id : 'Palm', p.tree.id)
+    else assert.match(sources.get(p.tree.id)!, isDatePalm(p) ? /^Palm • (Canary Island date|Date) palm • tre-/ : /^Palm$/, p.tree.id)
   }
 })

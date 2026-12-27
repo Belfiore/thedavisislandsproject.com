@@ -41,6 +41,9 @@ export const unpinned: Record<Exclude<StoryId, (typeof storySites)[number]['stor
   S010: 'A swim around the islands; the report of it gives no surveyed course (clm-8264)',
   S011: 'A park that was never built is not a place the map draws',
   S012: 'The bust touched the whole island; not pinned yet, at the owner’s choice',
+  S014: 'The first houses stood on several streets; one pin would hide the rest',
+  S015: 'Helene and Milton were island-wide storms, not one place the map draws',
+  S016: 'The Village and the old golf course cover more than one place on the map',
 }
 
 const bySlug = (slug: string) => stories.find((s) => s.slug === slug)

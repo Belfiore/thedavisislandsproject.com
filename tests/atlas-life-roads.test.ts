@@ -6,6 +6,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { local, type AtlasData } from '../src/atlas/geo'
 import { drive, driven, gates, lane, legs, network, reach, travelled, type Edge } from '../src/atlas/life/roads'
+import { along, going, place, pose, ride, speedAt, when } from '../src/atlas/paths'
 
 const atlas = JSON.parse(readFileSync('public/atlas.json', 'utf8')) as AtlasData
 const net = network(atlas, travelled)
@@ -120,4 +121,24 @@ test('a route that leaves out the bridges never touches a span', () => {
     assert.ok(run.every((leg) => !leg.edge.bridge))
   }
   assert.ok(routes > 30)
+})
+
+test('a mover looked up from where it was last seen is where a fresh look finds it', () => {
+  const tree = reach(net, gates(net).on[0], true, isDriven)
+  const end = tree.cost.reduce((best, cost, j) => (Number.isFinite(cost) && cost > 200 && cost < 260 && !net.edges[net.at[j][0]].bridge ? j : best), 0)
+  const track = drive(legs(net, tree, end)!)
+  assert.ok(track.duration > 60)
+  const kept = going(),
+    fresh = pose()
+  // On, back, over an end and in jumps: the look begins at the stretch the last one found, and it must not show.
+  for (const seconds of [0, 0.02, 0.04, 5, 5.5, 60, 12, 11.9, -3, track.duration - 0.01, track.duration, track.duration + 9, 30]) {
+    ride(track, seconds, kept)
+    place(track.path, along(track, seconds), fresh)
+    for (const key of ['x', 'y', 'z', 'turn', 'slope'] as const) assert.ok(Math.abs(kept[key] - fresh[key]) < 1e-9, `${key} at ${seconds}: ${kept[key]} and ${fresh[key]}`)
+    assert.ok(Math.abs(kept.d - along(track, seconds)) < 1e-9)
+    assert.ok(Math.abs(kept.v - speedAt(track, seconds)) < 1e-9, `${kept.v} and ${speedAt(track, seconds)} at ${seconds}`)
+    // And when() is along() the other way round.
+    const s = Math.min(track.duration, Math.max(0, seconds))
+    assert.ok(Math.abs(when(track, along(track, s)) - s) < 0.02, `${when(track, along(track, s))} for ${s}`)
+  }
 })

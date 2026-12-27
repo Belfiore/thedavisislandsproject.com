@@ -1,0 +1,58 @@
+[
+ {
+  "id": "clm-13201",
+  "subject": "src-13208",
+  "predicate": "printed_copyright_year",
+  "value": "The copyright page of the booklet titled on the cover 'Life on Davis Islands, Tampa in the Bay, Florida's $30,000,000 Development' prints 'COPYRIGHT 1925 D. P. DAVIS PROPERTIES TAMPA, FLORIDA.' The Old Tampa Photos page title calls it a 1924 sales brochure and the page text says it was 'most likely printed in late 1924'. The Old Tampa Photos index title says 'circa 1925'. The printed notice is the primary evidence, so the booklet is recorded here as a 1925 publication. Late 1924 printing is possible but not shown by the booklet itself.",
+  "precision": "year",
+  "evidence_class": "verified_primary_fact",
+  "confidence": "verified",
+  "source_refs": [
+   "src-13208"
+  ],
+  "citation": "Old Tampa Photos, Davis Islands Sales Brochure 1924, gallery image 3 (copyright page). https://www.oldtampaphotos.com/davis-islands-sales-brochure-1924",
+  "recorded_on": "2026-12-23",
+  "recorded_by": "Hattie the Historian (research bot)",
+  "conflict_refs": [
+   "cfl-1321"
+  ],
+  "asset_refs": [
+   "ast-13720",
+   "ast-11016"
+  ]
+ },
+ {
+  "id": "clm-13202",
+  "subject": "src-13208",
+  "predicate": "gallery_image_count_and_duplicates",
+  "value": "The gallery has 22 images. Two of them, gallery images 11 and 14, are photographs of the same 'Roman Pools' page. Gallery image 2 is the full panorama spread and images 7 to 10 are four overlapping sections of it. So the gallery shows fewer distinct booklet pages than 22.",
+  "precision": "unknown",
+  "evidence_class": "verified_primary_fact",
+  "confidence": "verified",
+  "source_refs": [
+   "src-13208"
+  ],
+  "citation": "Old Tampa Photos, Davis Islands Sales Brochure 1924, all 22 gallery images viewed on 23 December 2026. https://www.oldtampaphotos.com/davis-islands-sales-brochure-1924",
+  "recorded_on": "2026-12-23",
+  "recorded_by": "Hattie the Historian (research bot)",
+  "asset_refs": [
+   "ast-13728",
+   "ast-13731"
+  ]
+ },
+ {
+  "id": "clm-13203",
+  "subject": "src-13209",
+  "predicate": "index_entries_compared_with_existing_catalog",
+  "value": "The live Old Tampa Photos Davis Islands index lists 31 entries, the same set already cataloged as ast-11001 to ast-11031 (research/old-tampa-photos). No new index entry was found. The 31 pages hold 192 images in total, including the 22 brochure images.",
+  "precision": "unknown",
+  "evidence_class": "verified_primary_fact",
+  "confidence": "verified",
+  "source_refs": [
+   "src-13209"
+  ],
+  "citation": "Old Tampa Photos, Davis Islands index, read 23 December 2026. https://www.oldtampaphotos.com/old-tampa-photos-and-history-index/davis-islands",
+  "recorded_on": "2026-12-23",
+  "recorded_by": "Hattie the Historian (research bot)"
+ }
+]

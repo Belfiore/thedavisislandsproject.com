@@ -10,6 +10,7 @@ import { IntroSplash } from '@/components/intro-splash'
 import { HeroPins, IconicPlaces, LandmarkHost } from '@/components/landmarks/home'
 import { IslandVoices } from '@/components/resident-stories/home-voices'
 import { HomeAbout, HomeWays } from '@/components/home'
+import { LeadImage } from '@/components/lead-image'
 import './home.css'
 export const metadata = { alternates: { canonical: '/' } }
 // Static. Resident stories come from the shared story cache, refreshed on every publish.
@@ -23,7 +24,8 @@ export default function Home() {
       <IntroSplash />
       <section className="cover">
         <div className="art">
-          <img
+          {/* Preloaded by this page's HTML only, not by the pages that prefetch it (LeadImage). */}
+          <LeadImage
             src="/island.webp"
             alt="Illustrated view across Davis Islands toward Tampa, based on geography © OpenStreetMap contributors"
             fetchPriority="high"

@@ -93,6 +93,15 @@ export function walls(f: Front, year?: number): XY[] {
   })
 }
 export const isFront = (way: number) => !!frontOfWay(way)
+/** The flat roofs of the Village's shops as they are drawn, near and far. */
+export const deckTone = '#bcbab0'
+/** The one front of the present day that stands under a tile roof (today.ts), and its tiles. */
+const tiled: Record<string, string> = { 'bld-0033': '#a85a40' }
+/** The tones a front is drawn in from too far off for its model: its own roof and its own walls. */
+export function farTones(way: number) {
+  const f = frontOfWay(way)
+  return f && { roof: tiled[f.building] ?? deckTone, wall: f.looks.at(-1)!.paint }
+}
 /** Where a camera should look to face a building, and how tall it is. */
 export function facing(way: number) {
   const f = frontOfWay(way)

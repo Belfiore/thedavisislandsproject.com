@@ -30,7 +30,9 @@ export function CrashPhotos({ eventId = 'evt-11001' }: { eventId?: string }) {
         {photos.map((p) => (
           <figure key={p.asset_id} data-asset={p.asset_id}>
             <a href={p.page_url} target="_blank" rel="noreferrer">
-              <img src={p.image_url} alt={p.title} />
+              {/* Lazy at the foot of the story. Eager, every page that prefetched the story would
+                  fetch them from the repository too (see LeadImage). */}
+              <img src={p.image_url} alt={p.title} loading="lazy" />
             </a>
             <figcaption>
               <a href={p.page_url} target="_blank" rel="noreferrer">

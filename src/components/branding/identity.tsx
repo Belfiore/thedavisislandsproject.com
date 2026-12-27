@@ -149,6 +149,10 @@ export function Typography() {
   )
 }
 
+/**
+ * The icons, the favicon in a tab and the share images, far down the page and all lazy. Eager, they
+ * would also be downloaded by every page that prefetches this one (see LeadImage).
+ */
 export function DeviceIcons() {
   return (
     <>
@@ -156,7 +160,7 @@ export function DeviceIcons() {
         {deviceIcons.map((i) => (
           <li key={i.file}>
             <span className={'idIconFrame' + (i.round ? ' round' : '')}>
-              <img src={brandHref(i.file)} alt="" width={i.shown} height={i.shown} style={{ maxWidth: i.shown }} referrerPolicy="no-referrer" />
+              <img src={brandHref(i.file)} alt="" width={i.shown} height={i.shown} style={{ maxWidth: i.shown }} referrerPolicy="no-referrer" loading="lazy" />
             </span>
             <b>{i.name}</b>
             <small>{i.use}</small>
@@ -166,11 +170,11 @@ export function DeviceIcons() {
       </ul>
       <div className="idTab" aria-label="The favicon in a browser tab, at its real size" role="img">
         <span className="idTabItem">
-          <img src={brandHref('favicon.svg')} alt="" width={16} height={16} referrerPolicy="no-referrer" />
+          <img src={brandHref('favicon.svg')} alt="" width={16} height={16} referrerPolicy="no-referrer" loading="lazy" />
           The Davis Islands Project
         </span>
         <span className="idTabItem quiet">
-          <img src={brandHref('favicon.svg')} alt="" width={16} height={16} referrerPolicy="no-referrer" />
+          <img src={brandHref('favicon.svg')} alt="" width={16} height={16} referrerPolicy="no-referrer" loading="lazy" />
           Places · The Davis Islands Project
         </span>
       </div>

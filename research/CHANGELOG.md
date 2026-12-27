@@ -1,3 +1,10 @@
+## 2026-12-23 - Archival photo sweep (Batch 132xx)
+
+- Added research/archival-photo-sweep-132xx/ with src-13201..src-13209, ast-13201..ast-13773 (link only) and clm-13201..clm-13203.
+- Cataloged all 22 gallery images of the Old Tampa Photos 1924 sales brochure page (ast-13718..ast-13739) and inventoried 192 images on the 31 Davis Islands index pages.
+- Logged cfl-1321 (brochure date 1924 vs printed 1925).
+- Updated research log, gaps, acquisition queue and next assignment.
+
 ## 2026-12-22 - Fix catalog schema errors that failed CI
 
 - Batch 131xx records now match the research schemas: empty `date_published` is null, `src-13112` uses an allowed `access_status`, claims carry `precision`, and photograph assets cite item-page sources `src-13113`..`src-13139`.

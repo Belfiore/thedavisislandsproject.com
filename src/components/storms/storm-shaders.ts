@@ -443,7 +443,12 @@ export const soakFragment = /* glsl */ `
   outgoingLight *= 1.0 - 0.25 * stormPool;
   #endif
   outgoingLight *= (1.0 - 0.24 * min(stormWet, 1.0)) * (1.0 - cloudShade(vStormWorld.xz, uWind * uTime));
-  outgoingLight = mix(outgoingLight, uSheen, min(1.0, stormWet * stormFlat * (0.05 + 0.6 * stormGlance)));
+  float stormMirror = stormWet * stormFlat * (0.05 + 0.6 * stormGlance);
+  #ifdef STORM_PLANT
+  // Water lies in a sheet on a roof or a road. On a crown it is broken over the leaves, and mirrors little of the sky.
+  stormMirror *= 0.35;
+  #endif
+  outgoingLight = mix(outgoingLight, uSheen, min(1.0, stormMirror));
   float stormLamps = texture2D(uLights, (vStormWorld.xz - uLightFrame.xy) * uLightFrame.zw).r;
   // Lamps light the ground and the foot of a wall, not the roof above them.
   float stormLow = (1.0 - smoothstep(2.5, 8.0, vStormWorld.y)) * smoothstep(-1.2, 0.3, vStormWorld.y);

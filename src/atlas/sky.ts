@@ -20,6 +20,8 @@ export const smooth = (from: number, to: number, v: number) => {
   const t = clamp((v - from) / (to - from))
   return t * t * (3 - 2 * t)
 }
+/** How far the rooms of today's island are lit for a sun height in degrees, 0 by day to 1 at night: from a little before sunset, for a room is dark before the street is. */
+export const roomsOn = (elevation: number) => 1 - smooth(-4.2, 4.6, elevation)
 /** From `a` at 0 to `b` at 1, and exactly `a` and `b` at the ends. */
 export const mix = (a: number, b: number, t: number) => a * (1 - t) + b * t
 export const blend = (a: RGB, b: RGB, t: number): RGB => [mix(a[0], b[0], t), mix(a[1], b[1], t), mix(a[2], b[2], t)]

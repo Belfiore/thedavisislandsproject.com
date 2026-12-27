@@ -218,3 +218,8 @@ Draft for A9204 (not sent): "We're building a photo timeline for every shop on E
 - **A13102 (Browser check, $0):** Hillsborough Clerk plat search, https://publicaccess.hillsclerk.com/oripublicaccess/ . Look for Plat Book 10 pages 52-58 and Plat Book 17 page 13. Same goal as A2. Do not order copies.
 - **A13103 (Browser check, $0):** USF gandy_aerials item pages, which returned HTTP 403 to automated requests. Read the rights statement on each page.
 - **A13104 (Library, $0 on site):** Dated photographs or aerials of the Davis Islands Country Club, 1964-1975, to resolve cfl-1311.
+
+## Update 2026-12-23 (Archival photo sweep 132xx, no paid orders)
+
+- **A13201 (Browser check, $0):** Florida Memory and Library of Congress searches for Davis Islands, which returned HTTP 403 to automated fetches.
+- **A13202 (Library, $0 on site):** Hillsborough County Library Archives copy of the sales booklet, to confirm the printing date (cfl-1321) and the full page count. Do not contact the library without Seb's approval.

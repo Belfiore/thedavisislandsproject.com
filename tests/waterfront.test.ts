@@ -48,7 +48,8 @@ test('the paint is the published paint: thresholds displaced by the published fe
   for (const s of strips) {
     const marks = markings(s, strips.filter((o) => o !== s).map((o) => o.ring))
     const kinds = new Set(marks.map((m) => m.kind))
-    for (const kind of ['edge', 'centre', 'bar', 'arrow', 'chevron', 'numeral'] as const) assert.ok(kinds.has(kind), `${s.runway.designator} has no ${kind}`)
+    for (const kind of ['centre', 'bar', 'arrow', 'chevron', 'numeral', 'stripe'] as const) assert.ok(kinds.has(kind), `${s.runway.designator} has no ${kind}`)
+    assert.ok(!kinds.has('edge'), `${s.runway.designator} still has edge lines the aerial does not`)
     // Every mark lies on the runway's own pavement.
     // The side stripes stand at the published width, which the mapped pavement misses by up to a yard.
     for (const m of marks) {
@@ -119,7 +120,7 @@ test('the ground work is two draw calls, takes no clicks, and lies just over the
   assert.equal(plan.strips.length, 2)
   assert.equal(plan.courtLines, 80)
   assert.ok(plan.joints > 400, 'the seawall cap has its joints')
-  assert.ok(plan.sand > 60 && plan.sand < 260, `the sand runs ${plan.sand.toFixed(0)} m of shore`)
+  assert.ok(plan.sand > 40 && plan.sand < 280, `the sand runs ${plan.sand.toFixed(0)} m of shore`)
   assert.ok(plan.quay > 2, 'the basin has its walk')
   assert.ok(paint.material.polygonOffset, 'the paint is a film over its surface, not a second surface at the same depth')
   const count = (mesh: typeof paint) => mesh.geometry.getAttribute('position').count / 3

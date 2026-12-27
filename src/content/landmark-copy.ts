@@ -178,11 +178,10 @@ export const landmarkCopy: Record<string, Copy> = {
       ['D. P. Davis site deed and $1M bond', 'D. P. Davis deeds the hospital site to the City'],
       ['Opens as 186-bed Tampa Municipal Hospital', 'Opens as Tampa Municipal Hospital'],
       ['Over the ensuing century it grew into Tampa General Hospital,', 'It is now Tampa General Hospital,'],
-      [' Per-wing heights are still to be extracted.', ''],
-      [
-        'Research records two helipads on the Bayshore Pavilion roof but not where on it. Their place,',
-        'Two helipads stand on the Bayshore Pavilion roof, but the sources do not say where on it. Their place,',
-      ],
+      ['Close to, each wing stands at the height and in the shape the lidar of January 2025 gives it, between 5.3 and 42.3 m. Its windows follow the lidar and three photographs where those show them. The rest are estimated.', 'Each wing has the height and shape measured by a laser survey in January 2025, between 5.3 and 42.3 m. Its windows follow the survey and three photographs where those show them, and we drew the rest.'],
+      ['The mapped wings, the City outline and the lidar do not agree at the edges, by a few meters. The walls are drawn where the lidar has them.', 'The City’s outline and the laser survey differ by a few meters at the edges. The walls are drawn where the survey has them.'],
+      // The pads were measured after this line was written (helipads-2026.json, SceneBuilding.pads).
+      ['Research records two helipads on the Bayshore Pavilion roof but not where on it. Their place, their markings, the windows and the rooftop plant are scene dressing.', 'The two helipads on the roof are drawn where the laser survey shows them. Their markings are drawn for looks.'],
       ['famously protected during Hurricanes Helene and Milton by its deployable AquaFence barrier and expanding with', 'which its AquaFence flood barrier protected during Hurricanes Helene and Milton. It is adding'],
     ],
     notes: [

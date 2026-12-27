@@ -43,7 +43,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-The browser suite starts a temporary production server on 3131 with an isolated review database and a random editor key, and a second on 3132 started as a host starts it, which `tests/browser/production.spec.ts` checks is closed. `TEST_PORT` moves both, so two checkouts can run the suite at once. Use `CHROME_CHANNEL=chrome npm run test:e2e` with installed Chrome or supply `TEST_URL` for an existing local test instance. The latter skips review writes. Run `npm run start` to serve a production build manually. For disposable PostGIS setup and SQL tests see [DATA_MODEL.md](DATA_MODEL.md). CI uses an isolated service.
+The browser suite starts a temporary production server on 3131 with an isolated review database and a random editor key, and a second on 3132 started as a host starts it, which `tests/browser/production.spec.ts` checks is closed. Each serves its own copy of `.next`, made as it starts (`.next-fixture` and `.next-hosted`), so neither answers with a page the other regenerated. `TEST_PORT` moves both, so two checkouts can run the suite at once. Use `CHROME_CHANNEL=chrome npm run test:e2e` with installed Chrome or supply `TEST_URL` for an existing local test instance. The latter skips review writes. Run `npm run start` to serve a production build manually. For disposable PostGIS setup and SQL tests see [DATA_MODEL.md](DATA_MODEL.md). CI uses an isolated service.
 
 ## Find your way around
 

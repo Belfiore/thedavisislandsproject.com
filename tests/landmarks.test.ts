@@ -120,13 +120,15 @@ test('the facts on the cards are the measured and published figures, and nothing
   assert.equal(mainComplex.id, 'city-392785')
   assert.deepEqual([mainComplex.eave, mainComplex.top], [5.28, 42.31])
   assert.equal(garages.size, 3)
-  assert.equal(hangars.size, 11)
+  assert.equal(hangars.size, 10)
+  assert.ok(!hangars.has('city-318208'), 'the terminal is not a hangar')
   assert.match(text('tgh'), /13 storeys \(plaza \+ 12 floors\)/)
   assert.match(text('tgh'), /topped out April 2026, opening planned for 2028/)
   // The tower has no surveyed height, and the card gives none.
   const tower = landmark('tgh')!.facts.find(([label]) => label === 'Taneja Tower')![1]
   assert.doesNotMatch(tower, /\d\s?m\b|metres|feet tall|\bft tall/)
-  assert.match(landmark('tgh')!.cautions.join(' '), /not drawn/)
+  // The map draws it from its number of floors since December 2026, and the card says that its height is estimated.
+  assert.match(landmark('tgh')!.cautions.join(' '), /no finished height is published.*estimated height/)
   assert.match(text('marjorie-park'), /32 monthly slips/)
   assert.match(text('airport'), /3,583 × 100 ft/)
   assert.match(text('airport'), /2,687 × 75 ft/)

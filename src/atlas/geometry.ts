@@ -1,11 +1,11 @@
 import * as T from 'three'
 import { surfaced } from './surface'
-import { isFront, facing } from './street/outline'
+import { isFront, facing, farTones } from './street/outline'
 import { inside } from './street/promenade'
-import { inScope, replaced } from './street/surround'
+import { replaced } from './street/surround'
 import { appendPool, atPool } from './pool'
 import { local, heightOf, centre, type AtlasData, type Building } from './geo'
-import { flora, planting } from './flora'
+import { flora, planting, type Plant } from './flora'
 import { waterLevel, type ShoreField } from './water'
 import { courts, landmarkOfWay } from '../content/landmarks'
 
@@ -127,7 +127,7 @@ const palette = [
   '#e8d8b7',
   '#bc7959',
 ]
-const fills: Record<string, string> = {
+export const fills: Record<string, string> = {
   park: '#9cba7b',
   garden: '#95b278',
   pitch: '#7bae7f',
@@ -135,11 +135,13 @@ const fills: Record<string, string> = {
   swimming_pool: '#24b4be',
   water: '#6dbcb2',
   // Dark asphalt for the runways and pale concrete for the aprons, so the airfield reads at a glance.
-  runway: '#6e7373',
+  runway: '#c4bba8',
   apron: '#cbc6b6',
   // The eight courts of the tennis complex are clay.
   clay: '#c27a58',
 }
+/** What the ground survey has in its own shapes and colours: grass, the paths and beds in it, and the courts. */
+const lawnlike = new Set(['park', 'garden', 'pitch'])
 /** The tones of the ground: grass, the seawall's concrete, the stain at its waterline, and paving. */
 export const earth = {
   grass: '#b6c389',
@@ -222,17 +224,25 @@ function building(batch: Surface, b: Building) {
   // East Davis blocks take the surveyed height. Raw map tags there run to 18 m for one storey.
   const h = facing(b.id)?.height ?? heightOf(b)
   const p = b.p.map(local)
-  const roof = b.levels && b.levels >= 5 ? '#cbc5ae' : palette[b.id % palette.length]
-  batch.solid(p, 0.5, h + 0.5, roof, '#f8e9cb', b.id)
+  // A Village front keeps its own roof and walls from afar. It took a tile color by rule, and the shops' gray roofs turned red as the view drew back.
+  const own = farTones(b.id)
+  const roof = own?.roof ?? (b.levels && b.levels >= 5 ? '#cbc5ae' : palette[b.id % palette.length])
+  batch.solid(p, 0.5, h + 0.5, roof, own?.wall ?? '#f8e9cb', b.id)
 }
+/** The kinds of ground that belong to the airfield. */
+const airside = new Set(['runway', 'apron', 'helipad'])
 /**
  * The ground of the island and what stands on it at every distance: the land behind its
- * seawall, the mapped parks, pitches and paving, and the greenery. `shore` says how far any
- * point is from the water, so that nothing is planted in it.
+ * seawall, and the mapped parks, pitches and paving. The land is the old outline's, for the earlier years. What is mapped on
+ * it is shown today only, and `trim` cuts it back to today's shore (shore.ts).
  */
-export function geometry(data: AtlasData, shore?: ShoreField) {
+export function geometry(data: AtlasData, trim: (shape: XY[]) => XY[] = (shape) => shape) {
   const land = new Surface(),
-    modern = new Surface(),
+    paved = new Surface(),
+    strips = new Surface(),
+    greens = new Surface(),
+    ways = new Surface(),
+    crossings = new Surface(),
     coarse = new Surface(),
     streetBlocks = new Surface()
   for (const polygon of data.land) {
@@ -261,23 +271,35 @@ export function geometry(data: AtlasData, shore?: ShoreField) {
     land.ribbon(p, 0.95 * inland, 1.22 * inland, 0.53, earth.shade)
   }
   for (const a of data.areas) {
-    const points = a.p.map(local)
     // The piers are built by the marina, deck and piles together.
     if (a.kind === 'pier') continue
+    const points = trim(a.p.map(local))
+    if (points.length < 3) continue
     if (a.kind === 'swimming_pool') {
-      const water = atPool(a.id) ? coarse : modern
+      const water = atPool(a.id) ? coarse : paved
       water.solid(points, 0.5, 4.25, '#22bcc8', '#f4e8cf', a.id)
       water.strip(points, 3, 4.22, '#fff6df')
       water.strip(points, 0.38, 4.27, '#c3e4dc')
     } else if (courts.has(a.id)) {
       // A clay court inside a pale surround, and a click on it opens the landmark it belongs to.
-      modern.solid(points, 0.5, 0.64, fills.clay, undefined, a.id)
-    } else modern.solid(points, 0.5, a.kind === 'runway' ? 0.88 : 0.62, fills[a.kind] ?? '#c7c3ab', undefined, landmarkOfWay(a.id) ? a.id : 0)
+      greens.solid(points, 0.5, 0.64, fills.clay, undefined, a.id)
+    } else {
+      // The one piece of water inside the shore is a garden's pool, which the surveyed pools take the place of as the surveyed streets do of the mapped ones.
+      const sheet = lawnlike.has(a.kind) ? greens : airside.has(a.kind) ? strips : a.kind === 'water' ? ways : paved
+      sheet.solid(points, 0.5, a.kind === 'runway' ? 0.88 : 0.62, fills[a.kind] ?? '#c7c3ab', undefined, landmarkOfWay(a.id) ? a.id : 0)
+    }
   }
+  // Parks, gardens and pitches lie in a mesh of their own, for the same reason as the streets below.
+  // The streets as the map has them, one width to a kind. They are kept apart from the rest of the
+  // ground because the surveyed streets take their place where there are any (yards.ts). What
+  // leaves the shore, a bridge, is kept apart too: the measured bridges take its place (bridges.ts).
+  const shores = data.land.map((ring) => ring.map(local))
+  const ashore = ([x, z]: XY) => shores.some((ring) => inRing(x, z, ring))
   for (const { p, kind } of data.lines) {
     if (kind === 'pier') continue
     const points = p.map(local)
     const w = widths[kind] ?? 7
+    const modern = kind === 'taxiway' ? strips : points.every(ashore) ? ways : crossings
     if (kind === 'footway' || kind === 'path' || kind === 'cycleway') {
       modern.ribbon(points, -w / 2, w / 2, 0.66, earth.walk)
       continue
@@ -295,35 +317,51 @@ export function geometry(data: AtlasData, shore?: ShoreField) {
     if (!isFront(b.id) && replaced(b)) continue
     building(atPool(b.id) ? coarse : streetBlocks, b)
   }
-  // The greenery is scene dressing, placed by rule from the mapped streets, parks and buildings.
-  // Around the Village the tree crowns come from the lidar instead (street/mesh.ts).
-  const open = (ring: XY[]) => (ring.length > 1 && ring[0][0] === ring[ring.length - 1][0] && ring[0][1] === ring[ring.length - 1][1] ? ring.slice(0, -1) : ring)
-  const greenery = flora(
-    planting({
-      streets: data.lines.filter((l) => streets.includes(l.kind)).map((l) => ({ id: l.id, points: l.p.map(local), width: widths[l.kind] ?? 7, major: l.kind !== 'residential' })),
-      ways: data.lines.filter((l) => l.kind !== 'pier').map((l) => ({ points: l.p.map(local), width: (widths[l.kind] ?? 7) + 1.6 })),
-      parks: data.areas.filter((a) => a.kind === 'park' || a.kind === 'garden').map((a) => ({ id: a.id, ring: open(a.p.map(local)) })),
-      kept: data.areas.filter((a) => a.kind !== 'park' && a.kind !== 'garden').map((a) => open(a.p.map(local))),
-      buildings: data.buildings.map((b) => ({ id: b.id, ring: open(b.p.map(local)) })),
-      toWater: shore ? shore.toWater : () => Infinity,
-      surveyed: inScope,
-      modelled: inside,
-    }),
-  )
   const grain = mottle()
   const terrain = land.mesh({ map: grain, every: 190 }),
     town = new T.Group()
   terrain.receiveShadow = true
 
   // Today's paving, parks and far-off blocks take the present scene's surfaces. The land has a mottle of its own.
-  const ground = modern.mesh(undefined, true)
+  const ground = paved.mesh(undefined, true)
+  // The mapped runways and taxiways are apart for the same reason again: the measured airfield takes their place.
+  const airstrips = strips.mesh(undefined, true)
+  airstrips.receiveShadow = true
+  const meadows = greens.mesh(undefined, true)
+  meadows.receiveShadow = true
+  const mapped = ways.mesh(undefined, true)
+  mapped.receiveShadow = true
+  const over = crossings.mesh(undefined, true)
+  over.receiveShadow = true
   const poolOverview = coarse.mesh(undefined, true)
   poolOverview.castShadow = poolOverview.receiveShadow = true
   const streetOverview = streetBlocks.mesh(undefined, true)
   streetOverview.castShadow = streetOverview.receiveShadow = true
-  town.add(ground, greenery.group, poolOverview, streetOverview)
+  town.add(ground, airstrips, meadows, mapped, over, poolOverview, streetOverview)
   ground.receiveShadow = true
-  return { terrain, town, ground, poolOverview, streetOverview, greenery }
+  return { terrain, town, ground, strips: airstrips, greens: meadows, ways: mapped, crossings: over, poolOverview, streetOverview }
+}
+/**
+ * The shrubs and hedges against the walls. Every tree on the island comes from the lidar
+ * (src/content/trees.ts); what is too low for it to tell is scene dressing still, placed by rule.
+ * Nothing is planted on the outlines in `kept`: the surveyed paving and pools. `more` are the
+ * hedges the survey did find, planted with the rest.
+ */
+export function undergrowth(data: AtlasData, shore?: ShoreField, kept: XY[][] = [], more: Plant[] = []) {
+  // Where hedges and shrubs were surveyed, every one planted by rule gives way to them (`settled` in flora.ts): none is worked out.
+  if (more.some((p) => !p.ruled && (p.kind === 'shrub' || p.kind === 'hedge'))) return flora(more)
+  const open = (ring: XY[]) => (ring.length > 1 && ring[0][0] === ring[ring.length - 1][0] && ring[0][1] === ring[ring.length - 1][1] ? ring.slice(0, -1) : ring)
+  const placed = planting({
+    streets: data.lines.filter((l) => streets.includes(l.kind)).map((l) => ({ id: l.id, points: l.p.map(local), width: widths[l.kind] ?? 7, major: l.kind !== 'residential' })),
+    ways: data.lines.filter((l) => l.kind !== 'pier').map((l) => ({ points: l.p.map(local), width: (widths[l.kind] ?? 7) + 1.6 })),
+    parks: data.areas.filter((a) => a.kind === 'park' || a.kind === 'garden').map((a) => ({ id: a.id, ring: open(a.p.map(local)) })),
+    kept: [...data.areas.filter((a) => a.kind !== 'park' && a.kind !== 'garden').map((a) => open(a.p.map(local))), ...kept],
+    buildings: data.buildings.map((b) => ({ id: b.id, ring: open(b.p.map(local)) })),
+    toWater: shore ? shore.toWater : () => Infinity,
+    surveyed: () => true,
+    modelled: inside,
+  })
+  return flora([...placed, ...more])
 }
 export function dispose(obj: T.Object3D) {
   obj.traverse((mesh) => {

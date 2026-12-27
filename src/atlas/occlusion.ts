@@ -20,6 +20,12 @@ export function occlusion(renderer: T.WebGLRenderer, scene: T.Scene, camera: T.C
   composer.addPass(new OutputPass())
   return {
     render: () => composer.render(),
+    /** Calls `ready` with the renderer set to what the scene is drawn into here, which has shaders of its own. */
+    before(ready: () => void) {
+      renderer.setRenderTarget(composer.readBuffer)
+      ready()
+      renderer.setRenderTarget(null)
+    },
     resize(width: number, height: number, ratio: number) {
       composer.setPixelRatio(ratio)
       composer.setSize(width, height)

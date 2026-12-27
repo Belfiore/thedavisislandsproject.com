@@ -273,8 +273,8 @@ const treeSource = (p: Planted): Provenance => ({
   refs: p.tree.sources,
 })
 
-/** A palm the City's inventory names as a Canary Island date palm, with a height and a crown from the lidar. */
-export const isDatePalm = (p: Planted) => p.tree.kind === 'palm' && /Phoenix canariensis/i.test(p.tree.species) && p.tree.height != null && p.tree.crown != null
+/** A date palm, by the City's inventory or by the photograph, with a height and a crown. */
+export const isDatePalm = (p: Planted) => p.tree.kind === 'palm' && /Phoenix/i.test(p.tree.species) && p.tree.height != null && p.tree.crown != null
 /** Adds the surveyed trees as instances of their prototypes. Returns what was placed. */
 export function planting(model: Model) {
   const large = prototype(model, 'Broadleaf tree • large crown'),
@@ -288,8 +288,8 @@ export function planting(model: Model) {
   for (const p of trees) {
     if (!p.drawn) continue
     if (isDatePalm(p)) {
-      // The one palm with a name and a measured size has its own form, at that size.
-      const date = prototype(model, 'Palm • Canary Island date palm • ' + p.tree.id)
+      // A date palm has its own form, at its measured size.
+      const date = prototype(model, `Palm • ${/canariensis/i.test(p.tree.species) ? 'Canary Island date palm' : 'Date palm'} • ${p.tree.id}`)
       datePalm(date, p.height, p.crown / 2, dateTrunk.drawn / 2)
       // The lidar's crown is as wide as the leaves reach: the longest leaf ends at its edge.
       const { top } = extent(date.part, p.height * 0.5)
@@ -298,7 +298,7 @@ export function planting(model: Model) {
       date.part.faces.length = 0
       const k = p.crown / 2 / reach
       datePalm(date, p.height, p.crown / 2, dateTrunk.drawn / 2 / k)
-      date.part.instances!.push({ at: world(p.station, p.offset, 0.15), scale: [k, p.height / top, k], turn: ((hash(p.tree.id) % 360) * Math.PI) / 180, from: treeSource(p) })
+      date.part.instances!.push({ at: world(p.station, p.offset, 0.15), scale: [k, p.height / top, k], turn: ((hash(p.tree.id) % 360) * Math.PI) / 180, from: treeSource(p), plant: { radius: p.crown / 2, height: p.height, kind: 'date' } })
       continue
     }
     const kind = p.tree.kind === 'palm' ? 'palm' : p.crown >= 7 ? 'large' : 'small'
@@ -311,7 +311,7 @@ export function planting(model: Model) {
       scale: [k, p.height / size[kind].top, k],
       turn: ((hash(p.tree.id) % 360) * Math.PI) / 180,
       from: treeSource(p),
-      ...(kind === 'palm' ? {} : { plant: { radius: crown / 2, height: p.height } }),
+      plant: { radius: crown / 2, height: p.height, ...(kind === 'palm' ? { kind: 'sabal' as const } : {}) },
     }
     proto.part.instances!.push(instance)
   }

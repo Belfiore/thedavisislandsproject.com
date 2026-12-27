@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { approach, bearing, between, clampPose, glide, ground, keys, metresPerPixel, orbit, pan, settled, tiltRange, wrap, zoomAbout, type Limits, type Pose } from '../src/atlas/controls'
+import { approach, bearing, between, clampPose, glide, ground, keys, metresPerPixel, orbit, pan, settled, strayed, tiltRange, wrap, zoomAbout, type Limits, type Pose } from '../src/atlas/controls'
 import { pitchRange, zoomRange } from '../src/atlas/street/camera'
 
 const limits: Limits = { zoom: [0.45, 64], tilt: tiltRange, bounds: [-2000, 2000, -3000, 3000] }
@@ -132,4 +132,15 @@ test('the keys glide the map: W A S D and the arrows move it, Q E turn, R F tilt
   // A key with no meaning does nothing.
   assert.deepEqual(glide(north, ['x', 'tab'], 0.1), north)
   assert.ok(Object.keys(keys).length >= 16)
+})
+
+test('a view is only taken as moved when the reader moved it, not when the map changed its shape', () => {
+  const chosen: Pose = { x: 285.6, y: 0, z: -66.6, zoom: 0.754, turn: -1, tilt: 0.97 }
+  assert.ok(!strayed(chosen, { ...chosen }, limits))
+  // A smaller map has other limits: the opening view is held to them, and that is nobody's doing.
+  const small: Limits = { ...limits, zoom: [0.9, 64] }
+  assert.ok(!strayed(chosen, clampPose(chosen, small), small))
+  assert.ok(strayed(chosen, { ...chosen, zoom: 4.8 }, limits))
+  assert.ok(strayed(chosen, { ...chosen, turn: -0.9 }, limits))
+  assert.ok(strayed(chosen, { ...chosen, x: 330 }, limits))
 })

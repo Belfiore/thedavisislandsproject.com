@@ -48,6 +48,9 @@ type Shell = {
   /** True while zoomed, or during a pinch or a pan: a swipe then is not a slide change. */
   busy: React.RefObject<boolean>
   report: (state: { can: boolean; scale: number }) => void
+  /** Whether the footer keeps the zoom controls' place, and how a picture asks for it before it can be zoomed. */
+  held: boolean
+  hold: (on: boolean) => void
 }
 const ShellContext = createContext<Shell | null>(null)
 
@@ -92,6 +95,7 @@ export function Lightbox({
   const report = useCallback((state: { can: boolean; scale: number }) => {
     setZoom((z) => (z.can === state.can && z.scale === state.scale ? z : state))
   }, [])
+  const [held, hold] = useState(false)
 
   useEffect(() => {
     const d = dialog.current
@@ -156,7 +160,7 @@ export function Lightbox({
       }}
     >
       {open && (
-        <ShellContext.Provider value={{ zoomer, busy, report }}>
+        <ShellContext.Provider value={{ zoomer, busy, report, held, hold }}>
           <div className="lightboxBody">
             <div className="lightboxMain">
               <div className="lightboxTop">
@@ -177,12 +181,12 @@ export function Lightbox({
               <div className="lightboxFoot">
                 <div className="lightboxCaption">{caption}</div>
                 <div className="lightboxControls">
-                  {zoom.can && (
-                    <div className="zoomControls" role="group" aria-label="Zoom">
+                  {(zoom.can || held) && (
+                    <div className="zoomControls" role="group" aria-label="Zoom" data-waiting={!zoom.can}>
                       <button
                         type="button"
                         aria-label="Zoom out"
-                        disabled={zoom.scale <= 1}
+                        disabled={!zoom.can || zoom.scale <= 1}
                         onClick={() => zoomer.current?.step(-0.5)}
                       >
                         <Minus size={17} aria-hidden />
@@ -193,7 +197,7 @@ export function Lightbox({
                       <button
                         type="button"
                         aria-label="Zoom in"
-                        disabled={zoom.scale >= MAX_SCALE}
+                        disabled={!zoom.can || zoom.scale >= MAX_SCALE}
                         onClick={() => zoomer.current?.step(0.5)}
                       >
                         <Plus size={17} aria-hidden />
@@ -201,6 +205,7 @@ export function Lightbox({
                       <button
                         type="button"
                         className="zoomToggle"
+                        disabled={!zoom.can}
                         aria-pressed={zoom.scale > 1}
                         onClick={() => zoomer.current?.toggle()}
                       >
@@ -260,7 +265,7 @@ export function ZoomImage({
 }) {
   const shell = useContext(ShellContext)
   if (!shell) throw new Error('ZoomImage belongs inside a Lightbox')
-  const { zoomer, busy, report } = shell
+  const { zoomer, busy, report, held, hold } = shell
   const root = useRef<HTMLDivElement>(null)
   const img = useRef<HTMLImageElement>(null)
   const [shown, setShown] = useState(src)
@@ -366,10 +371,17 @@ export function ZoomImage({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [failed, !!base, toggle, zoomTo, reset, zoomer, busy, report])
 
+  // The controls take a line of the footer, and the stage has what is left. Their place is asked for before the
+  // picture is measured: a picture that was fitted first would shrink when they came.
+  useLayoutEffect(() => {
+    if (failed) return
+    hold(true)
+    return () => hold(false)
+  }, [failed, hold])
   // The stage's size. A new size starts again at 1x, so nothing is left off the stage.
   useLayoutEffect(() => {
     const el = root.current
-    if (!el) return
+    if (!el || !held) return
     const measure = () => {
       const r = el.getBoundingClientRect()
       setStage((s) => (s && Math.abs(s.w - r.width) < 0.5 && Math.abs(s.h - r.height) < 0.5 ? s : { w: r.width, h: r.height }))
@@ -378,7 +390,7 @@ export function ZoomImage({
     const observer = new ResizeObserver(measure)
     observer.observe(el)
     return () => observer.disconnect()
-  }, [])
+  }, [held])
   // When the stage or the picture changes size (a caption rewraps, the window turns, the larger file
   // arrives), keep the scale and the spot at the stage's centre, and clamp so no gap opens.
   const geometryKey = base && stage ? [stage.w, stage.h, base.w, base.h].map(Math.round).join('x') : ''

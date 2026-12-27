@@ -1,8 +1,11 @@
 import * as T from 'three'
 import { baySurface, shoreField, waterLevel, type XY } from './water'
-import { mapControls, between, bearing, half, tiltRange, type Limits, type Pose } from './controls'
+import { mapControls, between, bearing, clampPose, half, strayed, tiltRange, type Limits, type Pose } from './controls'
 import { marina } from './marina'
 import { waterfront } from './waterfront'
+import { fields, mown } from './fields'
+import { southEnd } from './south-end'
+import { airport } from './airport-ground'
 import { flightTime, poseOf } from './landmarks'
 import { slugOfWay } from './landmark-ways'
 import { catalog, placeOf, type LandmarkView } from '@/content/landmark-catalog'
@@ -11,24 +14,33 @@ import { pacer } from './pace'
 import { fixedSun, rig, type Rig } from './light'
 import { sunAt, sunVector, type Sun } from './sky'
 import { clock } from './clock'
+import { again } from './again'
 import { atlasLoop } from './loop'
 import { boatAway } from './day-rhythm'
+import { adrift } from './life/paddlers'
 import { nightOf } from './day-clock'
 import { lampGlow } from './lamps'
+import { shopLamps } from './street/fronts'
+import { alight } from './street/hospital'
+import { present } from '../content/village'
 import { islandLife, type IslandLife } from './life'
 import { simClock, stride as clockStride } from './life/schedule'
 import { waterLife, type FarWater } from './life/waterways'
 import { airLife } from './life/airways'
 import { shipLife } from './life/shipping'
 import { boatExits, portScene, type Port, type PortData } from './port'
-import { farShore, farTop, type FarShore } from './far-shore'
+import type { FarData } from './far-city'
+import { farRings, farShore, farTop, type FarShore } from './far-shore'
+import { bridgeMesh } from './bridges'
+import { bayshoreMesh } from './bayshore'
+import { basins } from './street/basins'
 import { helipads } from './street/surround'
 import { governor, levels, paceFor, startLevel } from './quality'
-import { covers, extentFor, type Cast } from './shadow-frame'
-import { bared, disposeSurfaces, grained, shared as surfaces } from './surface'
-import { breeze, leavesNight, leavesReady } from './flora'
+import { covers, extentFor, margin, type Cast } from './shadow-frame'
+import { bared, disposeSurfaces, grained, shared as surfaces, nowadays } from './surface'
+import { beside, breeze, clearOf, flora, grove, leavesNight, leavesReady } from './flora'
 import { shoulderGLSL } from './tone'
-import { figureMesh, islandMesh, selectedMesh, signLight, streetMesh, surroundMesh } from './street/mesh'
+import { figureMesh, islandMesh, poolMesh, selectedMesh, signLight, streetMesh, surroundMesh } from './street/mesh'
 import { streetCamera } from './street/camera'
 import { world } from './street/route'
 import { isFront, facing, lotBlock, walls } from './street/outline'
@@ -36,7 +48,13 @@ import { front, frontOfWay, record, type Front } from './street/record'
 import { appearance } from './street/looks'
 import { earlierHeight, nominal } from './street/fronts'
 import type { Walk } from './street/stops'
-import { geometry, dispose, details, poolModel } from './geometry'
+import { geometry, dispose, details, poolModel, undergrowth } from './geometry'
+import { unpaved } from './mainstreet'
+import { afar, bedding, hedgerows, lawned, yards, type GroundTiles } from './yards'
+import { amongRocks, landward, presentLand, presentShore, rooted, shoreToday, thicket, trimmer } from './shore'
+import { headsOf, poles } from './poles'
+import { castInto, inView, packed, patched } from './patches'
+import { courtPlants, kerbside } from './street/villa-de-leon'
 import { eras, type Geography } from './eras'
 import { lotLayer, type LotData } from './lots'
 import { swimAt, swimCircuit, swimLandIds, swimShown, figureLong, lap } from './wainwright'
@@ -49,7 +67,11 @@ import { places, pool, bay, inPeriod, release, recordAt, type Place } from '@/co
 import { first } from '@/content/village'
 import { surveyed } from '@/content/streetscape'
 import type { IslandBuilding } from '@/content/island'
+import type { Grounds, Lamps } from '@/content/grounds'
+import type { Grove } from '@/content/scene'
+import type { Bridges } from '@/content/bridges'
 import { bridgesAt, landAt } from '@/content/island-state'
+import villagePools from '@/content/village-pools.generated.json'
 
 /** The middle of the Village's two blocks of East Davis Boulevard, where the Village view centres. */
 const villagePoint: Point = [-82.45369, 27.92647]
@@ -120,8 +142,9 @@ export function start(
    * `flow` keeps what moves moving on a machine too slow for it (`?atlasflow=1`), for checking the rules of motion.
    * `minute` is told the instant whenever a frame drawn for a time of day shows another minute
    * from the last, and whether the clock is following the real time: the time beside the slider.
+   * `found` is called when the graphics card, once lost, is back and the map is drawn again.
    */
-  options: { level?: number; flow?: boolean; minute?: (at: number, live: boolean) => void } = {},
+  options: { level?: number; flow?: boolean; minute?: (at: number, live: boolean) => void; found?: () => void } = {},
 ) {
   const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: false })
   renderer.toneMapping = T.CustomToneMapping
@@ -132,7 +155,12 @@ export function start(
   const quality = governor(held ? options.level! : startLevel(String(gl.getParameter(card ? card.UNMASKED_RENDERER_WEBGL : gl.RENDERER) ?? ''), matchMedia('(pointer: coarse)').matches), held)
   let level = quality.settings
   /** True once the card has finished a frame. */
-  let landed = false
+  let landed = false,
+    readied = 0,
+    // Whether the island's houses and ground have been on the screen. The first picture of them is the one for a view from afar.
+    seenPlain = false
+  /** What is shown of the scene, for the renderer to make shaders ready for: it would do so for all that is hidden as well. */
+  const insight = { traverse: (each: (o: T.Object3D) => void) => scene.traverseVisible(each), traverseVisible() {} }
   // The first picture is drawn without the atlas's surfaces: their shader is compiled after that picture, not in front of it.
   bared(true)
   grained(level.grain)
@@ -146,7 +174,10 @@ export function start(
     // The first frame is drawn plain, and the next adds the surfaces, the leaves of the crowns and the shading of
     // the street's corners: their shaders are not compiled in front of the first picture.
     if (first) bared(false)
-    if (first && view) request()
+    // So do the roofs of the houses and the fine ground: they are made after the island has been seen, not in front of it.
+    const next = !seenPlain && !!isle
+    if (next) seenPlain = true
+    if ((first || next) && view) request()
     const cost = pace.recent().at(-1)
     const was = level
     if (cost !== undefined) quality.sample(cost)
@@ -160,23 +191,60 @@ export function start(
   }, undefined, undefined, held)
   const scene = new T.Scene()
   const shoreline = data.land.map((ring) => ring.map(local) as XY[])
-  const water = baySurface(shoreline, sunward)
-  const { terrain, town, ground, poolOverview, streetOverview, greenery } = geometry(data, water.shore)
+  // Today the island is drawn on its measured shore; earlier years, and the Village in them, keep the old outline (shore.ts).
+  const water = baySurface(shoreline, sunward, presentShore)
+  const shore = shoreToday()
+  const current = shore ? { ...data, land: presentLand } : data
+  const trim = shore && water.present ? trimmer(water.present) : undefined
+  const { terrain, town, ground, strips, greens, ways, crossings, poolOverview, streetOverview } = geometry(data, trim)
   // The waterfront, today only: the mapped piers, and docks and boats for atmosphere.
-  const docks = water.shore ? marina(data, water.shore) : undefined
+  const docks = water.present ? marina(current, water.present) : undefined
+  if (shore) town.add(shore.group)
   if (docks) town.add(docks.group)
+  /** The piles of every dock on the island, of which a close view draws only its own. */
+  const piles = docks?.group.getObjectByName('piles')
+  const moored = piles instanceof T.InstancedMesh ? inView([piles]) : undefined
+  /** The decks of all the docks, whole for a wide view and in patches for a close one. */
+  const decks = docks?.group.getObjectByName('decks')
+  const deck = decks instanceof T.Mesh ? { whole: decks, near: patched(decks) } : undefined
+  if (deck) docks!.group.add(deck.near)
   // What the marina may offer the clock: which docked boats are out, and the share that show a light after dark.
   type Harbour = { away?: (isAway: (index: number) => boolean) => boolean; lights?: (share: number) => void }
   const harbour = docks as (typeof docks & Harbour) | undefined
   let lamps: ReturnType<typeof lampGlow> | undefined
+  let shopGlow: ReturnType<typeof lampGlow> | undefined
   // And what is painted or laid on the ground there: runway markings, court lines, sand, the basin's walk.
-  const shoreside = waterfront(data)
+  // What it lays along the shore line goes by the old one: today's has its own.
+  const shoreside = waterfront(shore ? { ...data, land: [] } : data, false)
   town.add(shoreside.ground, shoreside.paint)
+  // What stands and lies about at the south end, from the boat ramp to the yard of the yacht club: today only, with the rest of the town.
+  const south = southEnd()
+  town.add(south.group)
+  // The airfield, whose ground and paint come a moment later with their own data.
+  const airfield = airport(request)
+  town.add(airfield.group)
   // Around the Village, today only: City outlines at their lidar heights, and the lidar's tree crowns.
-  const around = surroundMesh()
+  // Its houses are built once, before the pools of the island have arrived, so the few beside them come first.
+  basins(villagePools)
+  const around = surroundMesh(true)
   town.add(around.group)
   // The rest of the island, today only, drawn the same way. Its data arrives after the first view.
   let isle: ReturnType<typeof islandMesh> | undefined
+  // And its trees, every one where the lidar found it, which arrive with the buildings, with the
+  // shrubs and hedges against the walls and what lies on the ground between them.
+  let trees: ReturnType<typeof flora> | undefined
+  let greenery: ReturnType<typeof flora> | undefined
+  let yard: ReturnType<typeof yards> | undefined
+  let pitches: ReturnType<typeof fields> | undefined
+  let lines: ReturnType<typeof poles> | undefined
+  let shownLamps: Lamps[] = []
+  let lanterns: ReturnType<typeof lampGlow> | undefined
+  let beacons: ReturnType<typeof lampGlow> | undefined,
+    // Whether the lamps of Bayshore are among them: the boulevard is laid after the bridges.
+    beaconsAshore = false
+  let farLamps: ReturnType<typeof lampGlow> | undefined
+  let campusGlow: ReturnType<typeof lampGlow>[] = [],
+    campusLit = 0
   let measured: ((way: number) => IslandBuilding[]) | undefined
   let figures: ReturnType<typeof figureMesh> | undefined
   let shade: ReturnType<typeof occlusion> | undefined
@@ -222,11 +290,13 @@ export function start(
   }
   const walker = streetCamera(canvas, request, stride)
   const mid = new T.Vector3(...world(173, 0))
+  /** The middle of the water that the bridges to Bayshore cross. */
+  const overBay = { x: -420, z: -1780 }
   // The land of an earlier year, from dated maps, in place of today's ground.
   const past = geography ? eras(geography) : undefined
   if (past) scene.add(past.group)
-  // Helen Wainwright, drawn only in 1926. The circuit is made once from the land that year draws.
-  const swimPath = (() => {
+  // Helen Wainwright, drawn only in 1926. The circuit is made once from the land that year draws, when that year is first shown.
+  const swimCourse = () => {
     const land = landAt(1926)
     if (!geography || !land) return undefined
     const ids = new Set(swimLandIds(land))
@@ -234,11 +304,17 @@ export function start(
       .filter((o) => ids.has(o.id))
       .flatMap((o) => (o.polygons ?? []).flatMap((polygon) => polygon.map((ring) => ring.map(local) as XY[])))
     return swimCircuit(rings)
-  })()
-  const swimmer = swimPath ? swimFigure() : undefined
-  if (swimmer) {
-    swimmer.visible = false
-    scene.add(swimmer)
+  }
+  let swimPath: ReturnType<typeof swimCourse>, swimmer: ReturnType<typeof swimFigure> | undefined
+  let swimMade = false
+  /** Whether she can be shown: her course and her figure are made here the first time they are asked for. */
+  const swimReady = () => {
+    if (!swimMade) {
+      swimMade = true
+      swimPath = swimCourse()
+      if (swimPath) scene.add((swimmer = swimFigure()))
+    }
+    return !!swimmer
   }
   const swimPose = poseOfSwim()
   let swimRun = 0,
@@ -272,15 +348,15 @@ export function start(
     across = new T.Vector3(),
     upward = new T.Vector3(),
     sunTo = new T.Vector3()
-  // The light for the sun as it stands, on the map and on the walk (light.ts).
-  let light: { map: Rig; walk: Rig }
+  // The light for the sun as it stands, on the map, on the map of today and on the walk (light.ts).
+  let light: { map: Rig; today: Rig; walk: Rig }
   /**
    * Lights the scene for a sun. Colours and strengths follow it at once. The direction of the
    * light, and with it the shadows, moves only when the sun has moved `sunStep` degrees, so a
    * clock that ticks does not redraw the shadow map every time.
    */
   function illuminate(by: Sun) {
-    light = { map: rig(by, 'map'), walk: rig(by, 'walk') }
+    light = { map: rig(by, 'map'), today: rig(by, 'today'), walk: rig(by, 'walk') }
     sunTo.set(...light.map.toward)
     if (sunway.lengthSq() && sunway.angleTo(sunTo) < (sunStep * Math.PI) / 180) return
     sunway.copy(sunTo)
@@ -291,6 +367,8 @@ export function start(
   // The water is drawn after everything that stands in front of it, so the pixels the land covers
   // are not worked out twice: its surface is the most costly thing in the picture to fill.
   water.mesh.renderOrder = 1
+  // The land lies under everything that stands on it: drawn after that and before the water, the part of it nobody sees is not shaded.
+  terrain.renderOrder = 0.5
   scene.add(water.mesh, sun.target)
   let neighborhood: T.Mesh | undefined
   let landmark: T.Mesh | undefined
@@ -375,7 +453,11 @@ export function start(
   // The shadow map as last drawn, and whether the map is being moved (shadow-frame.ts).
   let shadowed: Cast | undefined,
     gliding = false
+  let lost = false,
+    missing: ReturnType<typeof setTimeout> | undefined
   let fresh = true,
+    unfitted = true,
+    shape = '',
     flow = 0,
     tide = 0,
     painted = 0,
@@ -386,6 +468,8 @@ export function start(
   // and no timer of its own: it is stood for each frame the one loop draws, and it keeps the loop
   // drawing through the water's own timer below, under the water's own rules.
   let life: IslandLife | undefined,
+    // The same, while its routes are being worked out.
+    waiting: IslandLife | undefined,
     lively = true,
     stirring = false,
     nearby = false,
@@ -398,12 +482,28 @@ export function start(
   // Life waits for the answer, found or not, so that the boats are laid out once, round what is there.
   let beyond: Port | undefined,
     far: FarShore | undefined,
+    // The measured bridges, and Bayshore where they land, with its trees.
+    spans: Bridges | undefined,
+    decksOver: ReturnType<typeof bridgeMesh> | undefined,
+    landing: ReturnType<typeof bayshoreMesh> | undefined,
+    avenue: ReturnType<typeof flora> | undefined,
+    founding = 0,
+    laying = 0,
     answered = false
+  /** The city on the far shores is made while the page has nothing else to do, a few milliseconds at a time. */
+  function buildFar() {
+    const from = performance.now()
+    let more = true
+    while (more && performance.now() - from < 6) more = !!far?.city?.prepare()
+    founding = more ? idle(buildFar) : 0
+    if (!more) request()
+  }
   const lifeWanted = () => lively && timed && answered && town.visible && !!view && !view.walk
   function enliven() {
     making = 0
     if (life || !lifeWanted()) return
-    const shore = water.shore
+    const shore = water.present,
+      round = current.land.map((ring) => ring.map(local) as XY[])
     // The far shores as the boats need them, on a grid kept to the water round the island: its
     // reach is the lane's offing, the ways off the map and the field's own reach of 520 m.
     let farWater: FarWater | undefined
@@ -411,7 +511,10 @@ export function start(
       const xs = shoreline.flatMap((ring) => ring.map((p) => p[0])),
         zs = shoreline.flatMap((ring) => ring.map((p) => p[1]))
       const around = 1150
-      const field = shoreField(beyond.shores.flatMap((s) => s.rings), undefined, {
+      // With the landing, its own shore in place of the chart's, which draws a tongue of land under the north bridge.
+      const flat = (ring: number[]) => Array.from({ length: ring.length / 2 }, (_, i): [number, number] => [ring[i * 2], ring[i * 2 + 1]])
+      const coasts = spans?.landing ? [...farRings(beyond, spans.landing).flat(), ...spans.landing.region.map(flat)] : beyond.shores.flatMap((s) => s.rings)
+      const field = shoreField(coasts, undefined, {
         west: Math.min(...xs) - around,
         north: Math.min(...zs) - around,
         east: Math.max(...xs) + around,
@@ -422,13 +525,33 @@ export function start(
     // A shadow from the air falls on the land where there is land under it, and on the water where there is not.
     const ground = (x: number, z: number) =>
       shore && shore.toLand(x, z) > 0 ? (farWater && farWater.field.toLand(x, z) <= 0 ? farTop + 0.05 : waterLevel + 0.05) : 0.72
-    life = islandLife(data, undefined, [
-      ...(shore && docks ? [waterLife(shoreline, shore, docks.plan, farWater)] : []),
-      airLife(data, ground, () => roofPads),
-      ...(beyond ? [shipLife(beyond)] : []),
-    ])
-    town.add(life.group)
-    request()
+    const made = islandLife(
+      current,
+      undefined,
+      [
+        ...(shore && docks ? [waterLife(round, shore, docks.plan, farWater, spans)] : []),
+        airLife(current, ground, () => roofPads),
+        ...(beyond ? [shipLife(beyond)] : []),
+        // Who stays at a place: on the courts and the fields, at the pool, at a table, on a dock.
+        { streams: [], crowd: { from: 4.5, make: () => again(() => import('./life/places')).then((m) => (m ? (setTimeout(request), m.peopleInPlaces()) : Promise.reject(Error('No people')))) } },
+      ],
+      spans,
+    )
+    // Who is about is worked out a stream at a time while nothing else is wanted, for the first picture asks for hundreds of routes at once.
+    const ready = () => {
+      making = 0
+      if (!lifeWanted()) {
+        waiting = undefined
+        return made.dispose()
+      }
+      if (made.warm(hours.time())) return void (making = idle(ready))
+      life = made
+      waiting = undefined
+      town.add(life.group)
+      request()
+    }
+    waiting = made
+    ready()
   }
   illuminate(fixedSun)
   const watcher = new IntersectionObserver(([entry]) => {
@@ -442,21 +565,23 @@ export function start(
     // Close in over the middle of the island there is no water in the view to move.
     const p = controls.pose
     const span = Math.hypot(half * (width / height), half / Math.max(0.2, Math.cos(p.tilt))) / p.zoom
-    return !water.shore || water.shore.toWater(p.x, p.z) < span
+    const coast = town.visible ? water.present : water.shore
+    return !coast || coast.toWater(p.x, p.z) < span
   }
   /** True when some water may be in the view: over the middle of the island, close in, there is none to draw. */
   function wet() {
-    if (!water.shore || !terrain.visible || view?.walk) return true
+    const coast = town.visible ? water.present : water.shore
+    if (!coast || !(terrain.visible || (shore && town.visible)) || view?.walk) return true
     const p = controls.pose
     const span = Math.hypot(half * (width / height), half / Math.max(0.2, Math.cos(p.tilt))) / p.zoom
     // The pool and the basins lie inside the shore: anything within the view's reach of water counts.
-    return water.shore.toWater(p.x, p.z) < span * 1.15 + 30
+    return coast.toWater(p.x, p.z) < span * 1.15 + 30
   }
   /** True when something on the map is moving and may be seen to: map life is on and about, the page is in sight, and motion is not reduced. */
   const astir = () => stirring && level.flow && !!view && !view.walk && !reduced.matches && !document.hidden && seen
   /** True when the 1926 swimmer is on the map. */
   const swimWanted = () =>
-    !!swimmer && !!swimPath && !!view && swimShown(view.year, view.stories !== false) && !view.village && !view.walk
+    !!view && swimShown(view.year, view.stories !== false) && !view.village && !view.walk && swimReady()
   /** True when she may be seen to swim: on the map, in sight, without reduced motion or `life=0`, and the machine keeping up. */
   const swimming = () => swimWanted() && lively && level.flow && !reduced.matches && !document.hidden && seen && !labouring()
   /** True when the last two frames each took too long for the water to be worth moving. */
@@ -480,6 +605,7 @@ export function start(
    * All of it is worked out from the instant alone, so the same time gives the same picture,
    * forward or back. With no time of day the sun is the fixed one and nothing is lit.
    */
+  let openShops = 0
   function shine(at: number) {
     const second = timed ? Math.floor(at / 1000) : -1
     if (second === litFor) return
@@ -488,6 +614,7 @@ export function start(
     leavesNight.value = timed ? light.map.lamps : 0
     const night = nightOf(timed ? at : undefined, light.map.lamps)
     surfaces.atlasLit.value = night.lit
+    openShops = night.shops
     surfaces.atlasGlow.value = night.glow
     surfaces.atlasHomes.value = night.homes
     harbour?.lights?.(night.boats)
@@ -502,7 +629,7 @@ export function start(
     const minute = when === undefined ? -1 : exact ? when : Math.floor(when / 60000)
     if (minute === boatsFor) return
     boatsFor = minute
-    if (harbour?.away?.(when === undefined ? () => false : (index) => boatAway(index, when) > 0.5)) fresh = true
+    if (harbour?.away?.(when === undefined ? () => false : (index) => boatAway(index, when) > 0.5 || (!!docks && adrift(docks.plan.boats[index])))) fresh = true
   }
   /** Stands everything that moves for a frame, or clears it away. Returns the instant the docked boats are away at. */
   function stir(time: number, at: number, pose: Pose) {
@@ -533,6 +660,7 @@ export function start(
         z: pose.z,
         // A little more than the view holds, so that what is about to come into it counts.
         reach: (Math.hypot(half * (width / height), half / Math.max(0.2, Math.cos(pose.tilt))) / pose.zoom) * 1.15 + 40,
+        pane: view?.walk ? undefined : { across: (half * (width / height)) / pose.zoom, deep: half / Math.max(0.2, Math.cos(pose.tilt)) / pose.zoom, bearing: bearing(pose), rise: Math.tan(pose.tilt) },
       }) > 0
     const c = life.census()
     nearby = c.near > 0
@@ -544,12 +672,11 @@ export function start(
    * under reduced motion. No timer of her own.
    */
   function swim(time: number) {
-    if (!swimmer || !swimPath) return
     const wanted = swimWanted()
-    swimmer.visible = wanted
-    if (!wanted) {
+    if (swimmer) swimmer.visible = wanted
+    if (!wanted || !swimmer || !swimPath) {
       swimThen = NaN
-      tellSwim('off')
+      if (geography) tellSwim('off')
       return
     }
     const moving = swimming()
@@ -591,10 +718,12 @@ export function start(
     canvas.dataset.life = what
   }
   function paint(time: number, at: number) {
-    if (!view) return
+    if (!view || lost) return
     // On a slow machine the newest state is drawn once the last frame is done and the page has had
-    // its turn, so sliders and keys are not queued behind the drawing.
-    if (pace.held()) return request()
+    // its turn, so sliders and keys are not queued behind the drawing. Waiting changes nothing in the picture, so
+    // the shadows it holds stay good.
+    if (pace.held()) return loop.request()
+    if (unfitted) size()
     const walk = view.walk
     if (flight) {
       const ratio = T.MathUtils.clamp((time - flight.start) / flight.duration, 0, 1)
@@ -629,7 +758,7 @@ export function start(
       }
       // Swap the simple forms for a single detailed mesh on closer modern views.
       if (!landmark && Math.hypot(poolX - detailCenter.x, poolZ - detailCenter.z) < 600) {
-        landmark = poolModel(data)
+        landmark = poolMesh(data) ?? poolModel(data)
         if (landmark) town.add(landmark)
       }
       neighborhood = details(data, detailCenter, !!landmark)
@@ -643,6 +772,11 @@ export function start(
     if (neighborhood) neighborhood.visible = camera.zoom >= 6
     // The ground in view: the frame's half-width, and its half-height stretched by the tilt.
     const span = Math.hypot(half * (width / height), half / Math.max(0.2, Math.cos(pose.tilt))) / camera.zoom
+    // The same as a frame on the ground, for what is drawn in detail inside it only, and the way its shadows run.
+    const long = 1 / Math.max(0.16, sunway.y)
+    const frame = walk ? undefined : { across: (half * (width / height)) / camera.zoom, deep: half / Math.max(0.2, Math.cos(pose.tilt)) / camera.zoom, bearing: bearing(pose), tilt: (pose.tilt * 180) / Math.PI, sharp: ((height * camera.zoom) / half / 2) * renderer.getPixelRatio(), fall: [-sunway.x * long, -sunway.z * long] as [number, number] }
+    // A slow machine's plants are drawn as if from a little farther off: fewer cards to a crown, and the smallest crowns whole.
+    const planted = frame && !level.leaves ? { ...frame, sharp: frame.sharp * 0.6 } : frame
     const aim = walk ? walker.pose(width, height, time, reduced.matches) : target
     if (walk && walker.moving) request()
     // A block from the boulevard, roofs are drawn only when the map is close enough to show them.
@@ -651,25 +785,118 @@ export function start(
     // Leaves wait for the first picture to be finished: it is drawn with plain crowns, and the leaves and their shader come in the frame after.
     // After dark the leaf cards' cut-out edges catch the sky and speckle, so night keeps the plain crowns.
     const fine = level.leaves && landed && light.map.lamps < 0.45 && (!!walk || camera.zoom >= leafy)
-    if (around.group.visible && around.detail(!walk && camera.zoom >= 3, fine, walk ? walker.camera.position : target, walk ? 240 : span)) fresh = true
-    // The island's roofs are built a square a frame: while some wait, another frame is asked for.
-    if (isle?.group.visible && isle.detail(!walk && camera.zoom >= 3, target, span)) {
+    if (around.group.visible && around.detail(!walk && camera.zoom >= 3, fine, walk ? walker.camera.position : target, walk ? 240 : span, walk ? 'street' : true, frame)) fresh = true
+    // The island's roofs are built a square a frame: while some wait, another frame is asked for. Where a frame takes longer
+    // to draw than a square to build, all of them are built for the next one.
+    const cost = pace.recent().at(-1) ?? 0
+    if (isle?.group.visible && isle.detail(seenPlain && !walk && camera.zoom >= 3, target, span, cost > 200, false, frame)) {
       fresh = true
       request()
     }
-    if (greenery.detail(fine, walk ? walker.camera.position : target, walk ? 240 : span)) fresh = true
+    // From the street, what is farther than the haze lets through is not drawn.
+    const about = walk ? { across: walker.reach + 20, deep: walker.reach + 20, bearing: 0, tilt: 0 } : camera.zoom >= 5 ? frame : undefined
+    const eye = walk ? walker.camera.position : target
+    // Squares of ground are fetched as soon as the view leaves the sheet drawn from afar, and made when the view first reaches them.
+    if (town.visible && yard && (!!walk || camera.zoom >= 5 || (frame?.sharp ?? 0) >= afar)) yard.prefetch(about ?? frame, eye)
+    // Fences and pool cages are drawn once they are wider than a hair, and each square of ground is made when the view first reaches it.
+    if (town.visible && yard?.detail(seenPlain && (!!walk || camera.zoom >= 5), seenPlain ? frame?.sharp : 0, about ?? frame, eye, cost)) fresh = true
+    // Only while today is shown: in an earlier year nothing would ever make the squares that wait.
+    if (town.visible && yard?.waiting) request()
+    if (town.visible && shore?.detail(!!walk || camera.zoom >= 5, frame?.sharp, about ?? frame, eye, cost)) fresh = true
+    if (town.visible && shore?.waiting) request()
+    if (town.visible && pitches?.detail(seenPlain ? frame?.sharp : 0)) fresh = true
+    if (town.visible && airfield.detail(seenPlain ? frame?.sharp : 0, seenPlain && (!!walk || camera.zoom >= 5))) fresh = true
+    if (town.visible && south.detail(seenPlain ? frame?.sharp : 0, seenPlain && (!!walk || camera.zoom >= 5))) fresh = true
+    if (lines?.detail(!!walk || camera.zoom >= 5, about, eye)) fresh = true
+    // The piles of a dock are hairs until the map is near enough for a dock to be more than a line.
+    if (piles) piles.visible = !!walk || camera.zoom >= 2.5
+    if (deck) deck.whole.visible = !(deck.near.visible = !!walk || camera.zoom >= 5)
+    if (moored?.(about, eye)) fresh = true
+    // The bridges and Bayshore. Their close detail is made when a view first comes near them, a piece or two a picture.
+    for (const part of town.visible ? [decksOver, landing] : []) {
+      if (!part) continue
+      // The canal bridges are two kilometers from the bay, so the bridges say for themselves what is near.
+      const nearby = part === decksOver ? decksOver.reaches(eye, walk ? 300 : span + 500) : !walk && Math.hypot(target.x - overBay.x, target.z - overBay.z) < span + 500
+      if (seenPlain && (walk || camera.zoom >= 3) && nearby) {
+        const from = performance.now()
+        let more = part.prepare()
+        while (more && performance.now() - from < Math.max(8, cost / 4)) more = part.prepare()
+        if (more) request()
+      }
+      if (part.detail(frame, eye)) fresh = true
+    }
+    if (town.visible && far?.city?.detail(frame, eye, walker.reach + 20)) fresh = true
+    for (const green of town.visible ? [greenery, trees, avenue, ...(far?.city?.greens(frame, eye, walker.reach + 20) ?? [])] : []) if (green?.detail(fine, walk ? walker.camera.position : target, walk ? 240 : span, walk ? 'street' : true, planted)) fresh = true
     // The water is not drawn at all where none can be seen.
     water.mesh.visible = wet()
     const close = view.village
       ? view.year >= first
       : town.visible && camera.zoom >= 4 && aim.distanceTo(mid) < 800
     if (close) lay(view.year)
+    // Today's street stands on the ground that the yards lay under it (mainstreet.ts).
+    if (close && view.year === present && yard?.street) unpaved(street!.group)
     if (street) street.group.visible = close
     if (street && close && street.leaves(level.leaves && landed && light.map.lamps < 0.45, walk ? walker.camera.position : target, walk ? 320 : span * 1.15 + 60)) fresh = true
     streetOverview.visible = !close
     // After dark the surveyed lamps of the street glow, where the street itself is drawn: one mesh, made the first night it is needed.
     const glowing = close && surveyed(view.year) && light.map.lamps > 0.01
     if (glowing && !lamps) scene.add((lamps = lampGlow()).mesh)
+    // Today's strings of lights and the lamps over the shops' names glow too.
+    const festive = glowing && view.year === present
+    if (festive && !shopGlow) scene.add((shopGlow = lampGlow(shopLamps.map(({ at, size, pool }, i) => ({ id: `shop-${i}`, form: 'lantern', head: at, pool: pool?.at ?? at, reach: pool?.reach ?? 0, size })))).mesh)
+    if (shopGlow) {
+      shopGlow.mesh.visible = festive
+      if (festive) shopGlow.glow(light.map.lamps * (0.35 + 0.65 * openShops))
+    }
+    // And the City's lamps along every other street, once those are known.
+    const beyond = !!lines && surveyed(view.year) && light.map.lamps > 0.01
+    if (beyond && !lanterns) scene.add((lanterns = lampGlow(headsOf(shownLamps))).mesh)
+    if (lanterns) {
+      lanterns.mesh.visible = beyond
+      if (beyond) lanterns.glow(light.map.lamps)
+    }
+    // The lamps of the bridges and of Bayshore.
+    const crossed = town.visible && !walk && !!decksOver && light.map.lamps > 0.01
+    if (crossed && (!beacons || beaconsAshore !== !!landing)) {
+      if (beacons) scene.remove(beacons.mesh)
+      beacons?.dispose()
+      beaconsAshore = !!landing
+      scene.add((beacons = lampGlow([...decksOver!.lamps, ...(landing?.lamps ?? [])])).mesh)
+    }
+    if (beacons) {
+      beacons.mesh.visible = crossed
+      if (crossed) beacons.glow(light.map.lamps)
+    }
+    // And along the main streets of the far shores, once they are made and where they are in view.
+    const faraway = town.visible && !walk && !founding && !!far?.city?.shown && light.map.lamps > 0.01
+    if (faraway && !farLamps) scene.add((farLamps = lampGlow(far!.city!.lamps())).mesh)
+    if (farLamps) {
+      farLamps.mesh.visible = faraway
+      if (faraway) farLamps.glow(light.map.lamps)
+    }
+    // And those of the courts and the ball fields, in the evening.
+    pitches?.glow(town.visible ? light.map.lamps : 0, timed ? at : undefined)
+    // And those of the airfield, all night.
+    airfield.glow(town.visible ? light.map.lamps : 0)
+    // And the masts at the boat ramp and the lamp in the yacht club's yard.
+    south.glow(town.visible ? light.map.lamps : 0)
+    // The lamps on the hospital's garages and the red lights on its cranes, once it has been drawn.
+    const nursing = beyond && view.year === present
+    // The blocks of the campus are drawn as a view reaches them, and each brings its own lamps.
+    if (nursing && campusLit !== alight.decks.size + alight.cranes.size) {
+      campusLit = alight.decks.size + alight.cranes.size
+      for (const glow of campusGlow) {
+        scene.remove(glow.mesh)
+        glow.dispose()
+      }
+      const [decks, cranes] = [alight.decks, alight.cranes].map((lit) => [...lit].map(([id, { at, size, pool }]) => ({ id, form: 'cobra' as const, head: at, pool: pool?.at ?? at, reach: pool?.reach ?? 0, size })))
+      campusGlow = [lampGlow(decks, [1, 0.84, 0.62]), lampGlow(cranes, [1, 0.16, 0.1])]
+      for (const { mesh } of campusGlow) scene.add(mesh)
+    }
+    for (const glow of campusGlow) {
+      glow.mesh.visible = nursing
+      if (nursing) glow.glow(light.map.lamps)
+    }
     if (lamps) {
       lamps.mesh.visible = glowing
       if (glowing) lamps.glow(light.map.lamps)
@@ -700,7 +927,7 @@ export function start(
     }
     const texel = (2 * shadow.right) / sun.shadow.mapSize.x
     // The light, from the rig: on the street a warmer sun, a cooler sky and light bounced up from pale paving.
-    const by = walk ? light.walk : light.map
+    const by = walk ? light.walk : town.visible ? light.today : light.map
     daylight.intensity = by.sky.strength
     daylight.color.setRGB(...by.sky.colour)
     daylight.groundColor.setRGB(...by.sky.ground)
@@ -708,7 +935,9 @@ export function start(
     sun.intensity = by.sun.strength
     // Shadow edges soften with distance from what casts them, and with a low sun.
     sun.shadow.radius = by.blur
-    sun.shadow.normalBias = walk ? 0.092 : Math.min(0.45, 0.06 + texel * 0.9)
+    // How far a surface is held off its own shadow: about a texel. Kept under that from far off, every flat roof shaded itself in stripes,
+    // which earlier years still show, as they are drawn as they were.
+    sun.shadow.normalBias = walk ? 0.092 : Math.min(town.visible ? 2.4 : 0.45, 0.06 + texel * 0.9)
     sun.shadow.bias = walk ? -0.000014 : -0.00004
     backdrop.setRGB(...by.backdrop)
     scene.background = backdrop
@@ -717,9 +946,10 @@ export function start(
     if (walk) fog.far = walker.reach * by.reach
     else mist.far = mist.near + (mist.far - mist.near) * by.reach
     scene.fog = fog
-    water.light(light.map.water, sunway)
+    water.light((town.visible ? light.today : light.map).water, sunway)
     // What glass mirrors is the sky behind the eye.
     surfaces.atlasSky.value.setRGB(...by.backdrop)
+    surfaces.atlasShade.value = !by.casts ? 0 : level.grain ? 5 : 1
     // Lettering takes no light of its own, so it is dimmed with the day: a sign does not shine after dark.
     signLight.setRGB(...by.unlit)
     renderer.toneMappingExposure = by.exposure
@@ -727,17 +957,25 @@ export function start(
     water.around(walk ? walker.camera.position : undefined)
     // The shadow map is drawn again when the view or the sun has moved, and not at all once the sun is down.
     renderer.shadowMap.needsUpdate = fresh && by.casts
+    // A map drawn wide for a move holds the shadows of the ground beside the view as well.
+    if (fresh) castInto(frame && gliding ? { ...frame, across: frame.across * margin, deep: frame.deep * margin } : frame, target, [...(isle?.patches ?? []), ...around.patches, ...(yard?.casting ?? []), ...(pitches?.casting ?? []), ...airfield.casting, ...south.casting, ...(decksOver?.patches ?? []), ...(landing?.patches ?? []), ...(far?.city ? [far.city.patches] : []), ...(deck ? [deck.near] : [])], walk ? 0 : texel)
     fresh = false
     // On the street, on a screen wide enough to carry it, corners and recesses are shaded,
     // at the level that draws them.
     const shaded = !!walk && view.shade !== false && width >= 750 && level.occlusion && landed
-    if (shaded) {
-      if (!shade) {
-        shade = occlusion(renderer, scene, walker.camera)
-        shade.resize(width, height, renderer.getPixelRatio())
-      }
-      shade.render()
-    } else renderer.render(scene, walk ? walker.camera : camera)
+    if (shaded && !shade) {
+      shade = occlusion(renderer, scene, walker.camera)
+      shade.resize(width, height, renderer.getPixelRatio())
+    }
+    // Asked for all together, the shaders of the first picture, and then of the second, are made ready side by side and not one after another.
+    if (readied < (landed ? 2 : 1)) {
+      readied = landed ? 2 : 1
+      const ready = () => void renderer.compile(insight as unknown as T.Object3D, walk ? walker.camera : camera, scene)
+      if (shaded) shade!.before(ready)
+      else ready()
+    }
+    if (shaded) shade!.render()
+    else renderer.render(scene, walk ? walker.camera : camera)
     pace.drawn()
     if (gliding && !easing && !flight) {
       // The map has come to rest: if its shadows were drawn wide for the move, they are drawn once more, tight.
@@ -1037,6 +1275,8 @@ export function start(
     } else flight = { from: controls.pose, to: goal, start: performance.now(), duration }
     request()
   }
+  /** Where the last view chosen for the reader put the camera. */
+  let framed: Pose | undefined
   /** The view being flown to, or the one the camera is settling on. */
   const heading = () => flight?.to ?? controls.goal
   /**
@@ -1058,6 +1298,11 @@ export function start(
     return { ...to, x: to.x + back * Math.sin(to.turn), z: to.z + back * Math.cos(to.turn) }
   }
   function focus(instant = false) {
+    choose(instant)
+    framed = heading()
+  }
+  /** Flies to what is selected, or to the whole island with nothing selected. */
+  function choose(instant: boolean) {
     const { place, building, village } = view
     if (view.camera?.length === 5 && view.camera.every(Number.isFinite)) {
       const [x, z, zoomed, degrees, tilt] = view.camera
@@ -1129,6 +1374,7 @@ export function start(
     width = host.clientWidth
     height = host.clientHeight
     if (!width || !height) return
+    const reshaped = shape !== (shape = `${width}x${height}`)
     const aspect = width / height
     camera.top = half
     camera.bottom = -half
@@ -1137,7 +1383,23 @@ export function start(
     zoom = width < 650 ? Math.min(0.53, aspect * 0.88) : Math.min(0.91, aspect * 0.584)
     limits.zoom[0] = Math.min(0.45, zoom * 0.75)
     camera.updateProjectionMatrix()
+    unfitted = true
+    if (!view) return
+    // A view chosen for the reader is framed again in a map of another shape. Where they have gone by themselves they
+    // stay.
+    // Opening a building narrows the map while the camera is on its way there: let it carry on.
+    if (reshaped && !(framed && strayed(framed, heading(), limits, height))) focus(!flight)
+    // Drawn before the browser shows the map in its new shape, unless the machine is still busy with the last frame.
+    loop.draw(performance.now())
+  }
+  /**
+   * Gives the canvas the size and the sharpness of the map. That clears it, so it is done only right before a frame is drawn:
+   * until then the last picture stays, stretched to the new shape.
+   */
+  function size() {
+    unfitted = false
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, level.pixelRatio))
+    packed.pixels = Math.max(1, renderer.getPixelRatio())
     renderer.setSize(width, height, false)
     if (sun.shadow.mapSize.x !== shadowSize()) {
       // A map of another size is made afresh the next time shadows are drawn.
@@ -1147,11 +1409,6 @@ export function start(
       fresh = true
     }
     shade?.resize(width, height, renderer.getPixelRatio())
-    if (!view) return
-    // Opening a building narrows the map while the camera is on its way there: let it carry on.
-    focus(!flight)
-    // Resizing clears the canvas, so it is drawn again before the browser shows it.
-    loop.draw(performance.now())
   }
   const observer = new ResizeObserver(resize)
   observer.observe(host)
@@ -1289,6 +1546,10 @@ export function start(
     terrain.visible = !land
     // The depth of the water is read from today's shore, so an earlier shore is given open water.
     water.coast(terrain.visible)
+    water.today(today)
+    // Today's land is part of what is shown today only (`town`).
+    if (today && shore) terrain.visible = false
+    nowadays(today)
     town.visible = today
     around.group.visible = surveyed(view.year)
     // Measured today, so shown today and in no earlier year.
@@ -1361,10 +1622,36 @@ export function start(
     const list = measured?.(b.id) ?? []
     if (list.length) scene.add((selected = selectedMesh(list)))
   }
-  /** The island's measured buildings, once fetched. */
-  function island(buildings: IslandBuilding[], find: (way: number) => IslandBuilding[]) {
+  /** The island's measured buildings and trees, once fetched. */
+  function island(buildings: IslandBuilding[], find: (way: number) => IslandBuilding[], grown?: Grove, grounds?: Grounds, tiles?: GroundTiles) {
     if (isle) return
-    isle = islandMesh(buildings)
+    if (grounds) basins(grounds.pools.map((p) => p.r))
+    isle = islandMesh(buildings, true)
+    // What lies on the ground, cut back to today's shore, for all that is made of it below.
+    // The squares of close ground come cut back already (scripts/compile-tiles.ts).
+    if (trim && grounds && !tiles) grounds = landward(grounds, trim)
+    if (grounds) {
+      yard = yards({ ...grounds, cars: [...(grounds.cars ?? []), ...kerbside] }, grown, tiles && { ...tiles, ready: () => request() })
+      town.add(yard.group)
+      // The ball fields, the courts and the playground, which come a moment later with their own data.
+      town.add((pitches = fields(request)).group)
+      shownLamps = grounds.lamps ?? []
+      town.add((lines = poles(grounds)).group)
+      // The surveyed streets take the place of the mapped ones, and the lawns, paths and courts that of a park's one sheet.
+      // The sheets still answer a click: a court opens the landmark it belongs to.
+      ways.visible = !grounds.roads.length
+      greens.visible = !grounds.lawns
+      strips.visible = false
+      if (grounds.lawns) for (const land of shore ? [terrain, shore.land] : [terrain]) lawned(land, grounds.lawns, land !== terrain)
+    }
+    greenery = undergrowth(data, water.present, yard?.covered, grounds && [...rooted(beside(hedgerows(grounds.barriers, undefined, (x, z) => !!water.present && (water.present.toLand(x, z) > 0 || amongRocks(x, z))), grounds.barriers)), ...thicket().filter(({ x, z }) => !mown(x, z)), ...bedding(grounds.planting ?? { strips: [], shrubs: [] }), ...courtPlants])
+    town.add(greenery.group)
+    if (grown) {
+      // Of the thousands of surveyed trees, those little over a pixel across are not drawn over the whole island.
+      trees = flora(rooted(grounds ? clearOf(grove(grown), grounds.pools.map((p) => p.r), [...(grounds.cars ?? []), ...kerbside]) : grove(grown)), 0.5, 0.0032)
+      trees.group.name = 'Trees'
+      town.add(trees.group)
+    }
     roofPads = helipads(buildings)
     measured = find
     town.add(isle.group)
@@ -1374,19 +1661,61 @@ export function start(
     request()
   }
   /**
-   * The port beyond the island, once fetched: Harbour Island and the mainland and port shores,
-   * and the ships that come and go in the channel between them. Today's, and added to what an
-   * earlier year hides. Called without it when it could not be had: life then goes on as it did
-   * before the port was drawn.
+   * What lies beyond the island, once fetched: Harbour Island and the mainland and port shores, the
+   * ships that come and go in the channel between them, and the bridges with Bayshore Boulevard where
+   * they land. Today's, and added to what an earlier year hides. Called without a part that could not
+   * be had: life then goes on without it, and without the bridges the map's own flat lines stand for them.
    */
-  function port(found?: PortData) {
+  function port(found?: PortData, across?: Bridges, city?: FarData) {
     if (answered) return
     answered = true
     if (found) {
       beyond = portScene(found)
-      far = farShore(beyond)
-      town.add(far.group)
+      if (found.water) water.bed(found.water)
     }
+    spans = across ?? undefined
+    if (across) {
+      // Each of them takes the page a good part of a second to make: one at a time, with the page's own turn between them.
+      const next = [
+        () => {
+          decksOver = bridgeMesh(across)
+          town.add(decksOver.group)
+          crossings.visible = false
+        },
+        () => void town.add((landing = bayshoreMesh(across)).group),
+        () => {
+          avenue = flora(landing!.trees, 0.5, 0.0032)
+          avenue.group.name = 'Bayshore trees'
+          town.add(avenue.group)
+        },
+      ]
+      const lay = () => {
+        next.shift()!()
+        laying = next.length ? idle(lay) : 0
+        request()
+      }
+      laying = idle(lay)
+    }
+    shores(city)
+    request()
+  }
+  /** The far shores, plain without `city` and with it as they stand. It may come after the rest, and they are then made anew. */
+  function shores(city?: FarData) {
+    // Without the city there is nothing to add to the shores that stand, and with it nothing to add to those that have it.
+    if (!beyond || (far && (!city || far.city))) return
+    if (far) {
+      town.remove(far.group)
+      far.dispose()
+    }
+    // The docks of the far shores were read from a map that has the finger piers of the island's own marina too, as slabs twice as wide as they are:
+    // they lay across the boats and over the piers that marina.ts draws there from the lidar.
+    if (city && water.present) {
+      const own = water.present
+      city = { ...city, docks: city.docks.filter(([, , x, z]) => own.toLand(x, z) >= 125) }
+    }
+    far = farShore(beyond, spans?.landing, city)
+    town.add(far.group)
+    if (far.city) founding = idle(buildFar)
     request()
   }
   let down: PointerEvent | undefined
@@ -1394,19 +1723,14 @@ export function start(
     down = e.isPrimary && e.button === 0 ? e : undefined
   }
   function onUp(e: PointerEvent) {
-    if (
-      !down ||
-      !view ||
-      !(town.visible || street?.group.visible) ||
-      Math.hypot(down.clientX - e.clientX, down.clientY - e.clientY) > 5
-    )
-      return
+    const from = down
     down = undefined
+    if (!from || !view || !(town.visible || street?.group.visible) || Math.hypot(from.clientX - e.clientX, from.clientY - e.clientY) > 5) return
     const ray = cast(e)
     // On the street only the street model can be picked. A drag to look around never selects.
     const hit = ray.intersectObjects<T.Mesh>(
       [
-        ...(town.visible && !view.walk ? [...(isle?.pick ?? []), ground, landmark?.visible ? landmark : poolOverview] : []),
+        ...(town.visible && !view.walk ? [...(isle?.pick ?? []), ground, strips, greens, landmark?.visible ? landmark : poolOverview] : []),
         ...(street?.group.visible ? street.pick : town.visible ? [streetOverview] : []),
       ],
       false,
@@ -1426,7 +1750,7 @@ export function start(
     if (!view || view.walk) return
     e.preventDefault()
     const hit = cast(e).intersectObjects<T.Mesh>(
-      [...(town.visible ? [...(isle?.pick ?? []), ground, streetOverview] : []), terrain, water.mesh],
+      [...(town.visible ? [...(isle?.pick ?? []), ground, strips, greens, streetOverview] : []), ...(shore && town.visible ? [shore.land] : [terrain]), water.mesh],
       false,
     )[0]
     if (!hit) return
@@ -1457,13 +1781,29 @@ export function start(
     flight = undefined
     controls.aim(change(from))
   }
+  // A phone takes the graphics card away from a page behind another, and a driver may start anew. Nothing is drawn until it
+  // is given back, which the renderer asks for, and then all of it is. Only when it stays away does the page say so.
+  function onLost() {
+    lost = true
+    clearTimeout(missing)
+    missing = setTimeout(fail, 4000)
+  }
+  function onFound() {
+    lost = false
+    clearTimeout(missing)
+    // Everything is sent to the card again of its own accord, but for the shadows, which were drawn there.
+    fresh = true
+    options.found?.()
+    request()
+  }
   canvas.addEventListener('pointerdown', onDown)
   canvas.addEventListener('pointerup', onUp)
   canvas.addEventListener('pointermove', onMove)
   canvas.addEventListener('pointerleave', onLeave)
   canvas.addEventListener('dblclick', onDouble)
   canvas.addEventListener('keydown', onKey)
-  canvas.addEventListener('webglcontextlost', fail)
+  canvas.addEventListener('webglcontextlost', onLost)
+  canvas.addEventListener('webglcontextrestored', onFound)
   document.addEventListener('visibilitychange', woken)
   reduced.addEventListener('change', request)
   return {
@@ -1494,6 +1834,7 @@ export function start(
     },
     island,
     port,
+    shores,
     /** The lot readings, once fetched. */
     lots(data: LotData) {
       if (lotView) return
@@ -1537,23 +1878,45 @@ export function start(
       canvas.removeEventListener('dblclick', onDouble)
       canvas.removeEventListener('keydown', onKey)
       cancelAnimationFrame(looking)
-      canvas.removeEventListener('webglcontextlost', fail)
+      canvas.removeEventListener('webglcontextlost', onLost)
+      canvas.removeEventListener('webglcontextrestored', onFound)
+      clearTimeout(missing)
       document.removeEventListener('visibilitychange', woken)
       reduced.removeEventListener('change', request)
       if (rings) disposeMarks(rings)
       dispose(scene)
       water.dispose()
-      greenery.dispose()
+      greenery?.dispose()
+      yard?.dispose()
+      shore?.dispose()
+      pitches?.dispose()
+      airfield.dispose()
+      south.dispose()
+      lines?.dispose()
+      lanterns?.dispose()
+      trees?.dispose()
       around.dispose()
       docks?.dispose()
       life?.dispose()
+      waiting?.dispose()
       if (swimmer) disposeSwim(swimmer)
       far?.dispose()
+      decksOver?.dispose()
+      landing?.dispose()
+      avenue?.dispose()
+      beacons?.dispose()
+      farLamps?.dispose()
+      shopGlow?.dispose()
+      for (const glow of campusGlow) glow.dispose()
       if (making) settle(making)
+      if (founding) settle(founding)
+      if (laying) settle(laying)
       lamps?.dispose()
       sun.shadow.dispose()
       shade?.dispose()
       disposeSurfaces()
+      leavesNight.value = 0
+      packed.pixels = 1
       if (warming) settle(warming)
       warmed = true
       pace.dispose()

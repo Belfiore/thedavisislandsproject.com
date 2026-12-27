@@ -14,7 +14,8 @@
 //   The AquaFence line is illustrative: a ring round the hospital's mapped wings, kept on land.
 //   Buildings are today's: City outlines at January 2025 lidar heights. Nothing is backdated.
 import * as T from 'three'
-import { geometry, dispose, Surface } from '@/atlas/geometry'
+import { geometry, dispose, Surface, undergrowth } from '@/atlas/geometry'
+import { inRing, onLots, torndown } from './lots'
 import { shoreField, ripples, tile, waterLevel, cell, type ShoreField } from '@/atlas/water'
 import { marina } from '@/atlas/marina'
 import { waterfront } from '@/atlas/waterfront'
@@ -22,7 +23,8 @@ import { islandMesh, surroundMesh } from '@/atlas/street/mesh'
 import { local, type AtlasData } from '@/atlas/geo'
 import { skyPalette } from '@/atlas/sky'
 import { wings } from '@/content/landmarks'
-import { sceneBuildings } from '@/content/scene'
+import { flora, grove, type Air } from '@/atlas/flora'
+import { sceneBuildings, type Grove } from '@/content/scene'
 import type { IslandBuilding } from '@/content/island'
 import { theatre } from '@/content/storm-theatre'
 import { clamp, smooth, type Snapshot, type ViewId } from './storm-sim'
@@ -35,6 +37,8 @@ type XY = [number, number]
 export type Assets = {
   atlas: AtlasData
   island: IslandBuilding[]
+  /** Every tree the lidar found away from the Village (src/content/trees.ts). */
+  trees: Grove
   /** The flood raster, a byte a cell: 0 water, 255 not modelled, else tenths of a foot NAVD88. */
   cells: Uint8Array | Uint8ClampedArray
   raster: { width: number; height: number }
@@ -63,27 +67,6 @@ export const datum = 0.86 + (groundLine - waterLevel) / 0.3048
 /** Scene metres for a level in the open bay. */
 export const bayHeight = (level: number) => groundLine + (level - datum) * 0.3048
 
-const inRing = (x: number, z: number, ring: XY[]) => {
-  let hit = false
-  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
-    const [ax, az] = ring[i],
-      [bx, bz] = ring[j]
-    if (az > z !== bz > z && x < ax + ((z - az) / (bz - az)) * (bx - ax)) hit = !hit
-  }
-  return hit
-}
-const nearRing = (x: number, z: number, ring: XY[]) => {
-  let best = Infinity
-  for (let i = 1; i < ring.length; i++) {
-    const [ax, az] = ring[i - 1],
-      [bx, bz] = ring[i]
-    const dx = bx - ax,
-      dz = bz - az
-    const t = clamp(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1))
-    best = Math.min(best, Math.hypot(x - ax - dx * t, z - az - dz * t))
-  }
-  return best
-}
 /** The convex hull of some points, anticlockwise. */
 function hull(points: XY[]) {
   const p = points.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1])
@@ -449,15 +432,44 @@ export function start(
   const camera = new T.PerspectiveCamera(32, 1, 2, 90000)
   const { atlas } = assets
 
+  // ── The lots with a demolition permit, and the building drawn on each today, if there is one ──
+  const outlined = (id: string, lonLat: [number, number][], height: number, area: number) => {
+    const ring = lonLat.map((p) => local(p) as XY)
+    const bx = ring.map((p) => p[0]),
+      bz = ring.map((p) => p[1])
+    return {
+      id,
+      ring,
+      west: Math.min(...bx),
+      east: Math.max(...bx),
+      north: Math.min(...bz),
+      south: Math.max(...bz),
+      height,
+      area,
+    }
+  }
+  const footprints = [...assets.island, ...sceneBuildings].map((b) =>
+    outlined(b.id, b.ring, b.height.eave || b.height.value, b.area),
+  )
+  // The hospital's wings are drawn by the atlas as a landmark, not as measured blocks: they are lit all the same.
+  const wingPrints = wings.map((w) => outlined('', w.ring as [number, number][], w.level, w.area))
+  const lots = onLots(theatre.demolitions.lots, footprints)
+  const gone = torndown(lots)
+
   // ── The island, as the atlas builds it ──
   const shoreline = atlas.land.map((ring) => ring.map(local) as XY[])
   const shore = shoreField(shoreline)
-  const { terrain, town, greenery } = geometry(atlas, shore)
+  const { terrain, town } = geometry(atlas)
+  const greenery = undergrowth(atlas, shore)
   const docks = marina(atlas, shore)
   const shoreside = waterfront(atlas)
-  const around = surroundMesh()
-  const isle = islandMesh(assets.island)
-  town.add(docks.group, shoreside.ground, shoreside.paint, around.group, isle.group)
+  const around = surroundMesh(false, gone)
+  // Patches of 100 m, as the map draws them: a close view sends the card only what it shows.
+  // A machine drawing on the processor keeps the measured roofs and leaves out the windows and doors,
+  // which a storm view cannot tell apart and which made a close chapter take a minute to settle.
+  const isle = islandMesh(assets.island, true, !software, gone)
+  const trees = flora(grove(assets.trees))
+  town.add(greenery.group, docks.group, shoreside.ground, shoreside.paint, around.group, isle.group, trees.group)
   scene.add(terrain, town)
 
   // ── The hospital's barrier, and the level at which the bay reaches every place ──
@@ -620,7 +632,9 @@ export function start(
     /** The bay bottom: wet wherever the bay has left it. */
     bed = false,
   ) {
-    if (soaked.has(material) || !(material instanceof T.MeshLambertMaterial)) return
+    if (soaked.has(material)) return
+    if (material instanceof T.MeshPhongMaterial && lots) return sunk(material)
+    if (!(material instanceof T.MeshLambertMaterial)) return
     soaked.add(material)
     material.onBeforeCompile = (shader) => {
       Object.assign(shader.uniforms, u)
@@ -655,7 +669,7 @@ export function start(
       shader.fragmentShader = shader.fragmentShader
         .replace(
           '#include <common>',
-          '#include <common>\n' + (bed ? '#define STORM_BED\n' : '') + glsl.soakPars,
+          '#include <common>\n' + (bed ? '#define STORM_BED\n' : '') + (sway ? '#define STORM_PLANT\n' : '') + glsl.soakPars,
         )
         .replace('#include <opaque_fragment>', glsl.soakFragment + '#include <opaque_fragment>')
     }
@@ -667,9 +681,18 @@ export function start(
       (bed ? ':bed' : '')
     material.needsUpdate = true
   }
-  /** A fallen house casts no shadow: the same fall, for the shadow pass. */
-  const fallen = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking })
-  fallen.onBeforeCompile = (shader) => {
+  /** The panes and the metal of a house keep the atlas's own finish, and go down with it. */
+  function sunk(material: T.MeshPhongMaterial) {
+    soaked.add(material)
+    const [own, key] = [material.onBeforeCompile, material.customProgramCacheKey()]
+    material.onBeforeCompile = (shader, renderer) => {
+      own.call(material, shader, renderer)
+      sinking(shader)
+    }
+    material.customProgramCacheKey = () => key + ':lots'
+    material.needsUpdate = true
+  }
+  const sinking = (shader: T.WebGLProgramParametersWithUniforms) => {
     shader.uniforms.uAfter = u.uAfter
     shader.vertexShader = shader.vertexShader
       .replace(
@@ -681,74 +704,15 @@ export function start(
         '#include <begin_vertex>\nfloat stormGone = aGone < 0.0 ? 0.0 : smoothstep(aGone - 6.0, aGone + 6.0, uAfter);\ntransformed.y = mix(transformed.y, min(transformed.y, 0.6), stormGone);',
       )
   }
+  /** A fallen house casts no shadow: the same fall, for the shadow pass. */
+  const fallen = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking })
+  fallen.onBeforeCompile = sinking
 
-  // ── The lots with a demolition permit, and the building drawn on each today, if there is one ──
-  const outlined = (lonLat: [number, number][], height: number, area: number) => {
-    const ring = lonLat.map((p) => local(p) as XY)
-    const bx = ring.map((p) => p[0]),
-      bz = ring.map((p) => p[1])
-    return {
-      ring,
-      west: Math.min(...bx),
-      east: Math.max(...bx),
-      north: Math.min(...bz),
-      south: Math.max(...bz),
-      height,
-      area,
-    }
-  }
-  const footprints = [...assets.island, ...sceneBuildings].map((b) =>
-    outlined(b.ring, b.height.eave || b.height.value, b.area),
-  )
-  // The hospital's wings are drawn by the atlas as a landmark, not as measured blocks: they are lit all the same.
-  const wingPrints = wings.map((w) => outlined(w.ring as [number, number][], w.level, w.area))
-  const lots = theatre.demolitions.lots.map(([x, z, issued, rebuild]) => {
-    let on = footprints.find(
-      (f) => x >= f.west && x <= f.east && z >= f.north && z <= f.south && inRing(x, z, f.ring),
-    )
-    if (!on) {
-      let best = 18
-      for (const f of footprints) {
-        if (x < f.west - 18 || x > f.east + 18 || z < f.north - 18 || z > f.south + 18) continue
-        const far = nearRing(x, z, f.ring)
-        if (far < best) {
-          best = far
-          on = f
-        }
-      }
-    }
-    return { x, z, issued, rebuild, on }
-  })
-  const marked = lots.filter((l) => l.on).map((l) => ({ ...l.on!, issued: l.issued }))
-  /** Marks the corners of any permitted lot's building in a mesh with the day its permit was issued. */
+  /** A house on a permitted lot throws no shadow once it is down. What the atlas draws beside the houses without a day of its own goes on no day. */
   function dateLots(mesh: T.Mesh) {
-    const position = mesh.geometry.getAttribute('position')
-    if (!position || mesh.geometry.getAttribute('aGone')) return
-    const gone = new Float32Array(position.count).fill(-1)
-    mesh.geometry.computeBoundingBox()
-    const box = mesh.geometry.boundingBox!
-    const reachable = marked.filter(
-      (f) =>
-        f.east > box.min.x - 3 &&
-        f.west < box.max.x + 3 &&
-        f.south > box.min.z - 3 &&
-        f.north < box.max.z + 3,
-    )
-    if (reachable.length)
-      for (let i = 0; i < position.count; i++) {
-        const x = position.getX(i),
-          z = position.getZ(i)
-        for (const f of reachable) {
-          if (x < f.west - 2.6 || x > f.east + 2.6 || z < f.north - 2.6 || z > f.south + 2.6)
-            continue
-          if (inRing(x, z, f.ring) || nearRing(x, z, f.ring) < 2.6) {
-            gone[i] = f.issued
-            break
-          }
-        }
-      }
-    mesh.geometry.setAttribute('aGone', new T.BufferAttribute(gone, 1))
-    mesh.customDepthMaterial = fallen
+    const { geometry } = mesh
+    if (geometry.getAttribute('aGone')) mesh.customDepthMaterial = fallen
+    else geometry.setAttribute('aGone', new T.BufferAttribute(new Float32Array(geometry.getAttribute('position').count).fill(-1), 1))
   }
   /** Readies whatever the atlas has built since the last look. */
   function adopt() {
@@ -760,10 +724,12 @@ export function start(
         changed = true
         o.raycast = () => {}
         const lit = [o.material].flat().some((m) => m instanceof T.MeshLambertMaterial)
-        if (lotted && lit) dateLots(o)
-        // The atlas's plants are instanced meshes in a group it names Greenery.
+        // The atlas's plants are instanced meshes in a group it names Greenery. Those round the Village stand among its
+        // houses, and are none of them: a house's shadow would take the place of their leaves'.
         const plant = o instanceof T.InstancedMesh && o.parent?.name === 'Greenery'
-        for (const m of [o.material].flat()) soak(m, lotted && lit, false, plant)
+        const house = lotted && lit && !plant
+        if (house) dateLots(o)
+        for (const m of [o.material].flat()) soak(m, house, false, plant)
       })
     each(isle.group, true)
     each(around.group, true)
@@ -800,8 +766,10 @@ export function start(
   }
   // What is held on the card stands still once every view has been seen: no form of plant waits for its first plant.
   greenery.steady()
+  trees.steady()
   around.steady()
   greenery.detail(false, new T.Vector3(), 0)
+  trees.detail(false, new T.Vector3(), 0)
   around.detail(false, false)
   adopt()
 
@@ -1394,7 +1362,7 @@ export function start(
     sheet: () => [sheet],
     lamps: () => [lampMesh],
     buildings: () => [isle.group, around.group],
-    greenery: () => [greenery.group],
+    greenery: () => [greenery.group, trees.group],
     town: () => [town],
     bed: () => scene.children.filter((o) => o.name === 'Bay bottom (illustrative)'),
   }
@@ -1427,6 +1395,12 @@ export function start(
     shadowNow = [0, 0, 0, 0, 0, 0]
   /** The view the roofs and leaves were last chosen for. */
   const detailWas = { x: NaN, z: NaN, distance: NaN }
+  /** The eye the plants are drawn for: far crowns are single masses, as they are on the map from afar. */
+  const air: Air = { eye: camera.position, sharp: 1, still: true }
+  /** When the plants were last chosen for it. */
+  let plantedAt = -Infinity
+  /** True where the houses round the Village have their roofs: near them, and once the island's squares are built. */
+  let housed = false
   /** True while a close view still has roof squares waiting to be built, one square a frame. */
   let roofsWaiting = false
   /** Frames still to draw with every built roof square shown, so the card uploads them. */
@@ -1654,14 +1628,26 @@ export function start(
       detailWas.x = target.x
       detailWas.z = target.z
       detailWas.distance = pose.distance
-      changed = greenery.detail(pose.distance < 900, target, span)
-      if (around.detail(pose.distance < 1500, pose.distance < 900, target, span)) changed = true
+      housed = pose.distance < 1500
       roofsWaiting = true
+    }
+    // The plants go by where the eye is, which a turn of the view moves too. They are chosen a few times a second while it
+    // moves, for each choice draws the shadows again, and once more where it comes to rest. The page's own pixels are
+    // counted, so a change of the picture's level moves none of them.
+    air.sharp = height / (2 * Math.tan((camera.fov * degrees) / 2))
+    air.still = !moving
+    const leafy = pose.distance < 900
+    if (!moving || now - plantedAt > 200) {
+      plantedAt = now
+      changed = greenery.detail(leafy, target, span, air)
+      if (trees.detail(leafy, target, span, air)) changed = true
+      if (around.detail(housed, leafy, target, span, air)) changed = true
     }
     if (roofsWaiting) {
       // Built squares are kept, so the leak check sees a count that stands still once every
       // square a tour shows has been drawn, rather than squares let go and built again.
-      roofsWaiting = isle.detail(close, target, span, false, true)
+      // On the processor a frame already costs more than a square, so every square the view wants is built at once.
+      roofsWaiting = isle.detail(close, target, span, software, true)
       if (adopt()) changed = true
       // A square built while the camera is already leaving is hidden again before it is drawn.
       // Two frames with every built square shown upload those geometries now, not on a later visit.
@@ -1669,9 +1655,13 @@ export function start(
     }
     if (!roofsWaiting && uploadFrames > 0) {
       isle.reveal()
-      if (around.detail(true, pose.distance < 900, target, span)) changed = true
+      housed = true
+      if (around.detail(housed, leafy, target, span, air)) changed = true
       uploadFrames--
     }
+    // Fine triangles that are less than a pixel wide are left out, as the map already does.
+    const sharp = u.uScale.value / Math.max(1, pose.distance)
+    for (const patch of isle.patches) if (patch.userData.thin?.(sharp)) changed = true
     if (changed) probe?.detail()
     probe?.end('detail')
     probe?.begin('shadow')
@@ -1821,7 +1811,7 @@ export function start(
         lamps: lamps.length,
         burning: state ? burningNow : lamps.length,
         lots: lots.length,
-        lotsOnBuildings: marked.length,
+        lotsOnBuildings: lots.filter((l) => l.on).length,
       }
     },
     destroy() {
@@ -1847,6 +1837,7 @@ export function start(
       for (const map of [lampMap, shoreMap, reachMap, rippleMap, noiseMap]) map.dispose()
       fallen.dispose()
       greenery.dispose()
+      trees.dispose()
       around.dispose()
       docks.dispose()
       sun.shadow.dispose()

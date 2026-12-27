@@ -11,6 +11,7 @@
 // Pure: no three.js. The mesh is far-shore.ts; what sails here is life/shipping.ts.
 import { local, type Point } from './geo'
 import type { XZ } from './paths'
+import type { Bed } from './water'
 
 /** The file as published: WGS84 [longitude, latitude] throughout. */
 export type PortData = {
@@ -41,6 +42,8 @@ export type PortData = {
   terminals?: { id: number; name?: string; ring: Point[]; height: number }[]
   /** Lit buoys and beacons along the channel. */
   marks?: { at: Point; colour: 'red' | 'green' | 'white'; height?: number }[]
+  /** How the bay looks from the air, on the scene's own frame (scripts/scene/water.py). Added by the compiler. */
+  water?: Bed
 }
 
 /** What lies at a berth: a cruise ship, a freighter, a tanker, or a barge with her tug. */

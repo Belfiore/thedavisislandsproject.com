@@ -207,3 +207,9 @@ S7. Bathymetry around the island for showing Milton's drained bay (not researche
 - **Narrowed:** B9 now has three contemporary 1925 newspaper reports of the sellout, but none is the Tampa Tribune and none gives 24 October 1925 or $18,138,000. B8 and B10 have contemporary February 1925 magazine statements, without the dates. B16 still has no USGS high-water mark on Davis Islands, but the City of Tampa states 8 feet NAVD88 for the island in Helene, attributed to the East Bay tide gauge.
 - **New conflict:** cfl-1311, country club clubhouse demolition in 1966 versus a USF photograph catalogued 1973.
 - **Still open:** Tampa Tribune primaries for B4, B5, B8, B9, B10, B12 and B13. Openly licensed photographs from the 1990s. Rights-cleared C-17 photograph (B17). Davis-era plat images.
+
+## Update 2026-12-23 (Archival photo sweep 132xx)
+
+- **Narrowed:** Coliseum, Country Club, Village, Mirasol, Palace of Florence, Venetian Apartments, airport and tennis now have many cleared photographs (see research/archival-photo-sweep-132xx/photo-gap-audit.md). Records with no cleared photograph fell from 139 to 118 of 168.
+- **Still open:** Seaplane Basin park (plc-10006), the individual bridge buildings, the airport hangar (bld-9307), the marina dock master building (bld-9305), many individual house records, and post-1960 openly licensed photographs. USF gandy_commercial, Dunn and Robertson and Fresh sets not yet screened.
+- **New conflict:** cfl-1321, brochure dated 1924 by the site title, 1925 by its printed copyright notice.

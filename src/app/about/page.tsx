@@ -2,6 +2,7 @@ import Link from 'next/link'
 import type { ReactNode } from 'react'
 import { ArrowRight, Compass } from 'lucide-react'
 import { Photo } from '@/components/archive'
+import { archivePhotos } from '@/content/photo-archive'
 import { collection } from '@/content/photographs'
 import { directory } from '@/content/directory'
 import { Evidence, Observation } from '@/components/evidence'
@@ -463,6 +464,9 @@ const css = `
 }
 `
 
+// One photograph can be on record twice, so they are counted by the library page they come from.
+const pictures = new Set([...collection.map((p) => p.url), ...archivePhotos.map((p) => p.source_url)]).size
+
 export default function About() {
   return (
     <>
@@ -576,7 +580,7 @@ export default function About() {
         <div>
           <h2>We’re still adding to it</h2>
           <p>
-            So far there are {collection.length} photographs, {directory.length} places and{' '}
+            So far there are more than {Math.floor(pictures / 100) * 100} photographs, {directory.length} places and{' '}
             {stories.length} stories.
           </p>
           <p>
@@ -602,35 +606,52 @@ export default function About() {
             The picture on the home page was made with AI help from the outline of the island. Its
             buildings, boats and labels are an artist’s view. So are the drawings on this page.
           </p>
-          <h3>Buildings on the 3D map</h3>
+          <h3>The 3D map today</h3>
           <p>
-            Today’s buildings follow outlines from the City of Tampa, or from OpenStreetMap where the
-            City has none. Their heights come from a 2025 laser survey by the U.S. Geological Survey.
-            Where the survey has no height, we estimate one and say so. Colors, windows, trees, docks,
-            boats and pavement markings are added to make the scene look right. They are not a record
-            of what is there. The sources for the hospital, the airport and the rest of the waterfront
-            are on each <Link href="/explore?landmark=tgh">landmark’s card</Link>.
+            Buildings follow outlines from the City of Tampa. Where the City has none, the outline comes
+            from a 2025 laser survey by the U.S. Geological Survey or from OpenStreetMap. The same survey
+            gives the shore, the shape and height of the roofs, the docks, most fences and hedges, and
+            where the trees stand.
           </p>
           <p>
-            For earlier years, the shoreline is traced roughly from old charts, and the{' '}
-            <Link href="/explore?year=1927">1927 plan</Link> from a small copy of the original. Later
-            years use today’s shoreline. The swimming pool is drawn from its outline, with the details
-            filled in.
+            Roof colors, streets, driveways, pools and the paint on courts and runways come from
+            Hillsborough County’s aerial photograph of the winter of 2022 to 2023, so anything finished
+            since then may be missing. Wall colors and windows come from photographs where a wall could be
+            seen. Where nothing shows a detail, we draw an ordinary one. That goes for most windows, many
+            wall colors and the kinds of most trees. The sources for the hospital, the airport and the
+            rest of the waterfront are on each{' '}
+            <Link href="/explore?landmark=tgh">landmark’s card</Link>.
+          </p>
+          <h3>Earlier years</h3>
+          <p>
+            The first shorelines are traced roughly from old charts, and the{' '}
+            <Link href="/explore?year=1927">1927 plan</Link> from a small copy of the original. The years
+            from 1928 to 1941 use the 1942 map, without the pieces missing from the 1927 plan. Later years
+            use the last government map before them, from 1942, 1954, 1969, 1981 or 1995. The Village
+            always stands on today’s shoreline. The swimming pool is drawn from its outline, with the
+            details filled in.
           </p>
           <h3>Light and movement</h3>
           <p>
             The light follows the time of day in Tampa, or a time you pick, and sunrise and sunset are
-            worked out for the date. The cars, boats, planes and people are made up. None of them is a
-            real vehicle or person, and none follows a real schedule. Planes, helicopters and ships
-            pass far more often than they do in life, and everything that moves is drawn larger than
-            life from far away so you can see it. The helipads and the airport apron the tours leave
-            from are placed by eye.
+            worked out for the date. The cars, boats, planes and people that move are made up. None of
+            them is a real vehicle or person, and none follows a real schedule. Planes and helicopters
+            pass far more often than they do in life, and everything that moves is drawn larger than life
+            from far away so you can see it.
+          </p>
+          <p>
+            The boats at the private docks and the City’s marina lie where the survey found boats in
+            January 2025, and those at the yacht club where the aerial photograph shows them. None of them
+            stands for a named boat. The hospital’s two rooftop helipads are where the survey shows them.
+            It was our choice to have the helicopter tours leave from the pad painted by the airport’s
+            ramp.
           </p>
           <p>
             Nothing modern moves in an earlier year. In 1926 you can see Helen Wainwright swimming
             around the islands; her path is our drawing, since her exact course is not known. After
-            dark, the lanterns and cobra-head lamps in the Village are where the real ones stand. Lit
-            windows and boat lights are made up.
+            dark, the street lamps stand where the City’s list, the Village survey or the aerial
+            photograph has one, and how bright they are is our choice. Lit windows and boat lights are
+            made up.
           </p>
           <p>
             The far shores and the ship channel come from NOAA’s charts and are not for navigation. If

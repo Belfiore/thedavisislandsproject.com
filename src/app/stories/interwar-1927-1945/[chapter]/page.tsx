@@ -8,6 +8,7 @@ import { MasterTimeline } from '@/components/interwar/timeline'
 import { cardsForChapter } from '@/content/timeline'
 import { timelineHref } from '@/content/timeline-index'
 import { ResidentMemoriesSection, aboutHref } from '@/components/resident-stories/memories'
+import { PlaceArchivePhotos } from '@/components/archive-more'
 
 type Props = { params: Promise<{ chapter: string }> }
 async function get({ params }: Props) {
@@ -56,6 +57,14 @@ export default async function ChapterPage(props: Props) {
       <SeriesViewer photos={photos} title={chapter.title}>
         <ChapterBody chapter={chapter} />
       </SeriesViewer>
+      {chapter.slug === 'bridge-golf-and-the-pool' && (
+        <>
+          <PlaceArchivePhotos landmark="davis-islands-country-club" />
+          <PlaceArchivePhotos landmark="roy-jenkins-pool" />
+        </>
+      )}
+      {chapter.slug === 'a-hospital-on-the-park' && <PlaceArchivePhotos landmark="tampa-general-hospital" />}
+      {chapter.slug === 'the-downtown-airport' && <PlaceArchivePhotos landmark="peter-o-knight-airport" />}
       <div className="seriesBody seriesDrawers">
         <SourcesDrawer chapter={chapter} />
         <details className="sourcesDrawer timelineDrawer">

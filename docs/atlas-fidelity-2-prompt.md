@@ -169,6 +169,19 @@ Known cases to get right first:
 
 After the first finished block, look at which shortcuts you used instead and add them to this list.
 
+Added after the first finished block, December 2026:
+
+- An eave that wanders in small steps because the lidar was copied corner by corner. A straight eave is drawn straight.
+- A garage door in the middle of the front, or a front door the front walk does not lead to.
+- A tall blank wall between two levels of a roof.
+- A shadow under a tree that is one solid dark disc, with no light coming through the leaves.
+- Every crown of a kind as the same closed ball. Old live oaks are wide, open and uneven.
+- Shrubs as a row of dots at even spacing.
+- A street whose gray changes in a hard line at every junction.
+- An arrow or a word painted on a street that has come out as loose white scraps.
+- A drive or a deck with a ragged edge where a tree hid it in the aerial.
+- White that has turned cream or pink, and gray that has turned brown, from the warmth of the light.
+
 **Materials.** Barrel tile, flat tile, shingle, metal and flat membrane roofs must differ in shape and sheen, not only in color. So must stucco, siding, brick, glass, water, sand and asphalt. The map's lit surfaces are almost all plain matt today.
 
 **Trees.** Give each species its own outline, several greens, lighter tops, soft edges and a visible trunk and limbs.

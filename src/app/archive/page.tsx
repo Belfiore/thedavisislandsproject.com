@@ -3,6 +3,8 @@ import { ArrowUpRight, ArrowDownWideNarrow } from 'lucide-react'
 import { Photo } from '@/components/archive'
 import { collection, photoDate } from '@/content/photographs'
 import { photos } from '@/content/records'
+import { archivePhotoSubjects, photosForSubject } from '@/content/photo-archive'
+import { BrochurePages, MorePhotoGrid } from '@/components/archive-more'
 import './gallery.css'
 export const metadata = {
   title: 'Photo archive',
@@ -12,7 +14,7 @@ export const metadata = {
 export default async function Archive({
   searchParams,
 }: {
-  searchParams: Promise<{ subject?: string; order?: string }>
+  searchParams: Promise<{ subject?: string; order?: string; more?: string }>
 }) {
   const query = await searchParams
   const subjects = ['All photographs', ...new Set(collection.map((p) => p.collection))]
@@ -32,6 +34,10 @@ export default async function Archive({
         Burgert Brothers · {collection[0].year}–{collection.at(-1)?.year}
       </p>
       <h1>Photo archive</h1>
+      <p className="deck">
+        Old photographs of Davis Islands, starting with the Burgert Brothers of Tampa. Select one to
+        see it larger.
+      </p>
       <div className="filterBar">
         <div className="subjects">
           {subjects.map((s) => (
@@ -50,7 +56,7 @@ export default async function Archive({
           {newest ? 'Newest first' : 'Oldest first'}
         </Link>
       </div>
-      <div className="printGrid">
+      <div className="printGrid reviewedPrints">
         {matching.map(({ id, print }) => (
           <article key={id}>
             <Photo id={id} compact />
@@ -66,6 +72,25 @@ export default async function Archive({
           </article>
         ))}
       </div>
+      <section className="moreArchive" aria-labelledby="more-archive">
+        <h2 id="more-archive">More photographs</h2>
+        <p>
+          From the county library, the University of South Florida and Wikimedia Commons.
+        </p>
+        <div className="subjects moreSubjects">
+          {archivePhotoSubjects.map((s) => (
+            <Link
+              scroll={false}
+              key={s}
+              href={s === 'All photographs' ? '/archive#more-archive' : '/archive?more=' + encodeURIComponent(s) + '#more-archive'}
+            >
+              {s}
+            </Link>
+          ))}
+        </div>
+        <MorePhotoGrid photos={photosForSubject(query.more && archivePhotoSubjects.includes(query.more) ? query.more : 'All photographs')} plain />
+      </section>
+      <BrochurePages plain />
     </section>
   )
 }

@@ -31,7 +31,7 @@ for (const size of [
     await page.setViewportSize({ width: size.width, height: size.height })
     await repositories(page)
     await page.goto('/stories/island')
-    await expect(page.locator('.stories h2 a')).toHaveCount(13)
+    await expect(page.locator('.stories h2 a')).toHaveCount(16)
     const card = page.locator('.seriesCard').filter({ hasText: 'After 1945' })
     await expect(card.getByRole('heading', { name: 'After 1945' })).toBeVisible()
     await noSideScroll(page, size.width)

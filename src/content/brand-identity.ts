@@ -32,7 +32,7 @@ export const typefaces = [
   {
     key: 'serif',
     name: 'Newsreader',
-    specimen: 'The last crowd at the Davis Islands Coliseum',
+    specimen: 'The Davis Islands Coliseum, from opening to fire',
     use: 'Headings, story text, introductions and quotations.',
     facts: 'Serif · variable weight 200 to 800 · optical sizes 6 to 72 · italic',
   },

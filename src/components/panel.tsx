@@ -17,6 +17,7 @@ import type { View } from '@/atlas/scene'
 import { centre, heightOf, type Building } from '@/atlas/geo'
 import { facing } from '@/atlas/street/outline'
 import type { IslandBuilding } from '@/content/island'
+import { heightWords } from '@/content/heights'
 import { Invite } from '@/community/invite'
 import { entryBySlug, precisionWords, statusWords, type DirectoryEntry } from '@/content/directory'
 import { placeHistory, placeInYear, type HistoryLine } from '@/content/place-copy'
@@ -490,20 +491,14 @@ function PlaceSheet({
 
 /** How a measured building on the island map is drawn, and from what: height, outline and roof. */
 function Measured({ b }: { b: IslandBuilding }) {
-  const lidar = b.height.method === 'lidar-median'
-  const roll = b.height.method === 'storeys-estimate'
+  const height = heightWords(b)
   return (
     <>
       <dl className="landmarkFacts" data-measured={b.id}>
         <div>
-          <dt>{lidar ? 'Roof height' : 'Estimated height'}</dt>
+          <dt>{height.title}</dt>
           <dd>
-            {b.height.value.toFixed(1)} m.{' '}
-            {lidar
-              ? 'The middle height of the roof above the ground beside it, from a 2025 laser survey.'
-              : roll
-                ? `County records give ${b.storeys} ${b.storeys === 1 ? 'story' : 'stories'}, drawn at 3.2 m each.`
-                : 'Drawn as one story.'}
+            {b.height.value.toFixed(1)} m. {height.note}
           </dd>
         </div>
         <div>
@@ -547,7 +542,7 @@ function FootprintSheet({
   children?: ReactNode
 }) {
   const elevation = facing(b.id)
-  const lidar = measured?.height.method === 'lidar-median'
+  const surveyed = !!measured && heightWords(measured).state === 'measured'
   const sources: RecordSource[] = [
     {
       id: 'osm-' + b.id,
@@ -577,9 +572,9 @@ function FootprintSheet({
           {elevation
             ? 'The street front you see is an illustration.'
             : measured &&
-              (lidar
-                ? 'Its outline is mapped and its height is measured. The colors, windows and roof details are drawn for looks.'
-                : 'Its outline is mapped and its height is estimated. The colors, windows and roof details are drawn for looks.')}
+              (surveyed
+                ? 'Its outline and height come from surveys. Its colors come from photographs where we have them, and most of the windows are drawn for looks.'
+                : 'Its outline comes from a survey and its height is estimated. Its colors come from photographs where we have them, and most of the windows are drawn for looks.')}
         </p>
         <RecordFoot>
           <Disclosure summary="Measurements and map notes" technical>

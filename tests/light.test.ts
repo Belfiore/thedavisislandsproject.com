@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import { daylight, fixedSun, lowestLight, rig, waterTones, type Rig, type Stage } from '../src/atlas/light'
+import { daylight, fixedSun, lowestLight, nightlight, rig, waterTones, type Rig, type Stage } from '../src/atlas/light'
 import { clearSky, linear, sunAt, sunOf, sunVector, type RGB } from '../src/atlas/sky'
 import { skyOf } from '../src/components/storms/storm-scene'
 import { sunAt as stormSun } from '../src/components/storms/storm-sim'
@@ -29,13 +29,14 @@ test('the fixed sun is the one the scene has always had', () => {
 })
 
 test('under the fixed sun the rig gives exactly the light the atlas had', () => {
-  for (const stage of ['map', 'walk'] as Stage[]) {
+  for (const stage of ['map', 'today', 'walk'] as Stage[]) {
     const r = rig(fixedSun, stage),
       was = daylight[stage]
     assert.deepEqual(r.sun.colour, linear(was.sun))
     assert.equal(r.sun.strength, was.direct)
     assert.deepEqual(r.sky.colour, linear(was.sky))
-    assert.deepEqual(r.sky.ground, linear(was.ground))
+    const bounce = 'bounce' in was ? was.bounce : 1
+    assert.deepEqual(r.sky.ground, linear(was.ground).map((c) => c * bounce))
     assert.equal(r.sky.strength, was.ambient)
     assert.deepEqual(r.haze, linear(was.haze))
     assert.deepEqual(r.backdrop, linear(was.backdrop))
@@ -145,4 +146,33 @@ test('the clear sky is the storm replay’s sky under no cloud, and its sun is t
   }
   const t = Date.parse('2024-09-26T23:21:00Z')
   assert.deepEqual(stormSun(t), sunAt(t))
+})
+
+test('today is as light as the map in the open, and its shade is deeper, cooler and no darker than a photograph has it', () => {
+  const [map, today] = [rig(fixedSun, 'map'), rig(fixedSun, 'today')]
+  const up = today.toward[1]
+  const open = (r: Rig) => r.sun.colour.map((c, i) => c * r.sun.strength * up + r.sky.colour[i] * r.sky.strength)
+  const shade = (r: Rig) => r.sky.colour.map((c) => c * r.sky.strength)
+  // As the eye reads it on a screen.
+  const seen = (c: number[]) => ((c[0] * 0.21 + c[1] * 0.72 + c[2] * 0.07) / Math.PI) ** (1 / 2.2)
+  assert.ok(Math.abs(seen(open(today)) / seen(open(map)) - 1) < 0.03, `${seen(open(today))} ${seen(open(map))}`)
+  const [then, now] = [map, today].map((r) => seen(shade(r)) / seen(open(r)))
+  assert.ok(then > 0.68 && now > 0.5 && now < 0.62, `${then} ${now}`)
+  assert.ok(shade(today)[2] / shade(today)[0] > shade(map)[2] / shade(map)[0])
+  // A wall the sun does not reach takes half its light from the ground.
+  const wall = (r: Rig) => r.sky.colour.map((c, i) => ((c + r.sky.ground[i]) / 2) * r.sky.strength)
+  assert.ok(seen(wall(today)) > seen(shade(today)) * 1.1 && seen(wall(today)) < seen(shade(today)) * 1.3)
+  // Only sunlit ground throws the day's light back: by night none of it is left, and what comes from below is the lit streets' own.
+  const [dark, plain] = (['today', 'map'] as const).map((stage) => rig({ elevation: -20, azimuth: 0 }, stage))
+  assert.deepEqual(dark.sky.ground, linear(nightlight.today.ground))
+  assert.deepEqual(plain.sky.ground, linear(nightlight.map.ground))
+  // Then a roof is no lighter than on the map, a wall is not darker, and the bay is not a black hole.
+  assert.ok(seen(shade(dark)) < seen(shade(plain)) && seen(wall(dark)) > seen(wall(plain)) * 0.98, `${seen(wall(dark))} ${seen(wall(plain))}`)
+  assert.ok(seen(dark.water.deep) > seen(plain.water.deep) * 1.2)
+  // As the sun sinks the sky's light comes back, so the land does not go gray while it is still day; and at dusk the bay mirrors the sky overhead, not the red at its edge.
+  const at = (elevation: number, stage: Stage) => rig({ elevation, azimuth: 235 }, stage)
+  assert.ok(Math.abs(at(4, 'today').sky.strength - at(4, 'map').sky.strength) < 1e-9)
+  for (let e = -8; e < 60; e += 0.5) assert.ok(Math.abs(at(e + 0.5, 'today').sky.strength - at(e, 'today').sky.strength) < 0.05, `a step at ${e}`)
+  const dusk = at(-5, 'today').water.sky
+  assert.ok(dusk[2] > dusk[0] * 1.15, `${dusk}`)
 })

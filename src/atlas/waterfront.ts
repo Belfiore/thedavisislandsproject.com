@@ -23,8 +23,8 @@ export const tones = {
   taxi: '#e2bd45',
   court: '#f6f2e6',
   net: '#4b5257',
-  sand: '#ecdcae',
-  wet: '#d8c796',
+  sand: '#f3efe4',
+  wet: '#e4dcc8',
   walk: '#e6dfcd',
   joint: '#b9b19c',
 }
@@ -84,7 +84,7 @@ const strokes: Record<string, [number, number, number, number][]> = {
   '8': [[0, 0, 2, 0], [2, 0, 2, 4], [2, 4, 0, 4], [0, 4, 0, 0], [0, 2, 2, 2]],
 }
 /** Every mark painted on one runway, as flat quads in scene metres. */
-export type Mark = { kind: 'edge' | 'centre' | 'bar' | 'arrow' | 'chevron' | 'numeral'; of: string; quad: [XY, XY, XY, XY] }
+export type Mark = { kind: 'edge' | 'centre' | 'bar' | 'arrow' | 'chevron' | 'numeral' | 'stripe'; of: string; quad: [XY, XY, XY, XY] }
 /**
  * The paint of one runway at the published figures: side stripes, a dashed centre line, and at
  * each end the displaced threshold (arrows up to a bar across the runway, chevrons before it) and
@@ -155,13 +155,19 @@ export function markings(s: Strip, others: XY[][] = []): Mark[] {
     if (crossed(at(d + dash / 2, 0)) && runway.width_ft < 100) continue
     out.push({ kind: 'centre', of: runway.designator, quad: [at(d, -0.45), at(d + dash, -0.45), at(d + dash, 0.45), at(d, 0.45)] })
   }
-  // A stripe down each side, a yard wide, broken where another runway crosses.
-  for (const side of [-1, 1])
-    for (let d = 0; d < s.long - 0.01; d += 8) {
-      const to = Math.min(s.long, d + 8)
-      if (crossed(at((d + to) / 2, side * (half - 0.45)))) continue
-      out.push({ kind: 'edge', of: runway.designator, quad: [at(d, side * (half - 0.9)), at(to, side * (half - 0.9)), at(to, side * half), at(d, side * half)] })
+  // Threshold stripes: eight long bars between the runway end and the number, as the aerial shows.
+  for (const end of [0, 1] as const) {
+    const o = s.ends[end]
+    const dir: XY = end ? [-u[0], -u[1]] : u,
+      right: XY = end ? [-r[0], -r[1]] : r
+    const at = (d: number, w: number): XY => [o[0] + dir[0] * d + right[0] * w, o[1] + dir[1] * d + right[1] * w]
+    const displaced = runway.displaced_ft[end] * foot
+    for (let i = 0; i < 8; i++) {
+      const w0 = -half * 0.72 + (half * 1.44 * i) / 8 + 0.35
+      const w1 = w0 + half * 0.12
+      out.push({ kind: 'stripe', of: runway.ends[end], quad: [at(displaced - 18, w0), at(displaced - 2, w0), at(displaced - 2, w1), at(displaced - 18, w1)] })
     }
+  }
   return out
 }
 
@@ -186,13 +192,14 @@ export function courtLines(ring: XY[]): { quad: [XY, XY, XY, XY]; net: boolean }
     if (!best.l || l * w < best.l * best.w) best = l >= w ? { l, w, c, u } : { l: w, w: l, c, u: [-u[1], u[0]] }
   }
   if (!best.l) return []
-  // A court is 78 by 36 ft. Where the mapped outline is smaller, the lines shrink to fit in it.
-  const k = Math.min(1, (best.l * 0.9) / 23.77, (best.w * 0.86) / 10.97)
+  // A court is 78 by 36 ft, and what is mapped is that court and not the clay round it. Where the outline is smaller, the
+  // lines shrink to fit in it with their own breadth.
+  const t = 0.09
+  const k = Math.min(1, (best.l - 2 * t - 0.04) / 23.77, (best.w - 2 * t - 0.04) / 10.97)
   const [L, W, S, B] = [23.77 * k, 10.97 * k, 8.23 * k, 6.4 * k]
   const { c, u } = best
   const v: XY = [-u[1], u[0]]
   const at = (m: number, n: number): XY => [c[0] + u[0] * m + v[0] * n, c[1] + u[1] * m + v[1] * n]
-  const t = 0.09
   const bar = (m0: number, n0: number, m1: number, n1: number, net = false) => {
     const along = Math.abs(m1 - m0) > Math.abs(n1 - n0)
     return { net, quad: (along ? [at(m0, n0 - t), at(m1, n1 - t), at(m1, n1 + t), at(m0, n0 + t)] : [at(m0 - t, n0), at(m1 - t, n1), at(m1 + t, n1), at(m0 + t, n0)]) as [XY, XY, XY, XY] }
@@ -217,9 +224,12 @@ export const promenade = { west: 240, east: 440, north: -1020, south: -862 }
 /**
  * The waterfront's ground work as two meshes. `paint` is a film: the renderer draws it over the
  * surface under it, so the two never fight for one depth. Present day only: both belong in the
- * town group, which is shown for the survey year alone.
+ * town group, which is shown for the survey year alone. The map of today draws the tennis courts
+ * itself, with their clay, their fences and their lamps where the aerial shows them (fields.ts),
+ * half a meter beside the mapped outlines, and the paint of the runways and the taxiways as it was
+ * traced (airport-ground.ts): it asks for no lines here. The storm replay does.
  */
-export function waterfront(data: AtlasData) {
+export function waterfront(data: AtlasData, lined = true) {
   const paint = new Surface(),
     laid = new Surface()
   const land = data.land.map((ring) => ring.map(local) as XY[])
@@ -235,13 +245,14 @@ export function waterfront(data: AtlasData) {
     return area ? (strip(runway, area.p.map(local) as XY[]) ?? []) : []
   })
   const marks = strips.flatMap((s) => markings(s, strips.filter((o) => o !== s).map((o) => o.ring)))
-  for (const m of marks) quad(paint, m.quad, levels.runway + 0.012, tones.marking, strips.find((s) => s.runway.designator === m.of || s.runway.ends.includes(m.of))?.runway.way)
+  // The map of today draws the paint that lies there, line by line as it was traced (airport-ground.ts). This rule is the storm replay's.
+  for (const m of lined ? marks : []) quad(paint, m.quad, levels.runway + 0.012, tones.marking, strips.find((s) => s.runway.designator === m.of || s.runway.ends.includes(m.of))?.runway.way)
   // A yellow line down the middle of every taxiway.
-  for (const line of data.lines) if (line.kind === 'taxiway') paint.ribbon(line.p.map(local) as XY[], -0.22, 0.22, levels.taxiway + 0.012, tones.taxi)
+  for (const line of data.lines) if (lined && line.kind === 'taxiway') paint.ribbon(line.p.map(local) as XY[], -0.22, 0.22, levels.taxiway + 0.012, tones.taxi)
   // The tennis courts.
   let lines = 0
   for (const a of data.areas) {
-    if (!courts.has(a.id)) continue
+    if (!lined || !courts.has(a.id)) continue
     for (const l of courtLines(a.p.map(local) as XY[])) {
       quad(paint, l.quad, levels.court + 0.012, l.net ? tones.net : tones.court, a.id)
       lines++

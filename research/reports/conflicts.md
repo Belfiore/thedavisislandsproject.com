@@ -910,3 +910,10 @@ These use the cfl-22xx block so they cannot collide with conflict numbers added 
 - **Status:** Open. Do not change the 1966 date in timeline copy until the building is identified.
 - **Claims:** clm-13109
 - **To resolve:** Compare dated photographs or aerials from 1964-1975, and check Tampa Tribune 1966 and 1973 coverage of the country club or "The Islands" restaurant.
+
+## cfl-1321 Date of the Davis Islands sales booklet "Life on Davis Islands" (1924 vs 1925)
+
+- **Claim A (1924):** The Old Tampa Photos page title is "Davis Islands Sales Brochure 1924", and the page text says the booklet was "most likely printed in late 1924" (src-13208).
+- **Claim B (1925):** The copyright page prints "COPYRIGHT 1925 D. P. DAVIS PROPERTIES TAMPA, FLORIDA." (clm-13201, ast-13720). The Old Tampa Photos index title says "Davis Islands sales brochure circa 1925".
+- **Assessment:** The printed notice is primary evidence of a 1925 publication. Printing in late 1924 is possible but not shown. For rights, both years are before 1931, so the booklet is public domain in the US either way.
+- **Status:** Open. Recorded as a 1925 publication, with the 1924 label kept as the site's title.

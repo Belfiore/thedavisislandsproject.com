@@ -108,6 +108,17 @@ export type LocationKey = {
 
 const extraById = new Map(extraPlaces.map((p) => [p.id, p]))
 
+/** Site-side places for index entries whose research mapping left the landmark empty. */
+const extraPlaceSlugs: Record<string, string[]> = {
+  'otp-02': ['berkeley-preparatory-school-davis-islands-campus', 'biscayne-hotel'],
+  'otp-03': ['biscayne-hotel'],
+  'otp-11': ['davis-islands-garage'],
+  'otp-12': ['davis-island-hardware', 'the-village-east-davis-blvd'],
+  'otp-20': ['flora-dora-apartments'],
+  'otp-25': ['seddon-channel'],
+  'otp-26': ['boulevard-apartments'],
+}
+
 /** Index entries associated with a landmark, place, building or event. */
 export function entriesFor(key: LocationKey): OtpEntry[] {
   const extra = key.extraPlaceId ? extraById.get(key.extraPlaceId) : undefined
@@ -115,6 +126,7 @@ export function entriesFor(key: LocationKey): OtpEntry[] {
     if (key.landmark && e.landmark_slugs.includes(key.landmark)) return true
     if (key.gazetteerId && e.gazetteer_ids.includes(key.gazetteerId)) return true
     if (key.placeSlug && e.place_slugs.includes(key.placeSlug)) return true
+    if (key.placeSlug && extraPlaceSlugs[e.id]?.includes(key.placeSlug)) return true
     if (key.buildingId && e.building_ids.includes(key.buildingId)) return true
     if (key.researchId && e.building_ids.includes(key.researchId)) return true
     if (key.eventId && e.event_ids.includes(key.eventId)) return true
