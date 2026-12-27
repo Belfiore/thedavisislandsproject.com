@@ -1,0 +1,325 @@
+// What the map and the storm replay cost in our own code, with the graphics card taken out of the
+// sum. Not a test, and not a frame rate anyone will see: a way to find the lag that is ours.
+//
+// This machine has no graphics card, so every earlier figure for the scene was the processor
+// drawing triangles. Here the page is told its card is an Apple M2 (so the scene chooses what it
+// would on a good laptop) and every WebGL draw call is made a no-op that only counts. Whatever
+// lag is left comes from script: building geometry, choosing plants, uploads, timers, page layout.
+// A view that cannot hold 60 frames a second here cannot hold it anywhere.
+//
+//   npm run build && npm run start -- --port 3131      (in another shell)
+//   node scripts/perf-free-graphics.mjs --label after
+//
+// Options: --url (default http://127.0.0.1:3131), --out (default .local/perf-free), --label,
+// --views overview,village,walk,marina,residential,past,storm (default all), --sizes desktop,phone
+// (default desktop), --query (more of the address), --real (draw for real: the processor's
+// timings, for ordering the parts of a frame by cost), --slow <ms> (a card that takes that long
+// over each frame: the page is held that long after every drawn frame, as a slow card holds it),
+// --card "<name>" (another renderer name), --at <time> (default 2026-12-19T15:00, Tampa time:
+// a fixed afternoon, so the light and what moves are the same every run), --seconds <n> for each
+// stage (default 5), --perf (adds perf=1, to exercise the overlay as well).
+//
+// The probe is outside the page (an init script), so the same script measures any commit.
+// A stage's figures are of the frames in which something was drawn:
+//
+//   fps      drawn frames a second          p95, worst   the gap between two drawn frames, ms
+//   script   the page's script inside the display's frame callbacks, ms (mean and worst)
+//   draws, triangles   to a drawn frame     upload   the most sent to the card in one frame, MB
+//   task     the longest stretch of script on the main thread, ms
+import { chromium } from 'playwright'
+import { mkdirSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { address, bookmarks, sizes } from './atlas-bookmarks.mjs'
+
+const argv = process.argv.slice(2)
+const flag = (name, fallback) => {
+  const i = argv.indexOf('--' + name)
+  if (i < 0) return fallback
+  const v = argv[i + 1]
+  return v === undefined || v.startsWith('--') ? true : v
+}
+const base = flag('url', process.env.TEST_URL ?? 'http://127.0.0.1:3131')
+const label = String(flag('label', 'run-' + Date.now()))
+const out = join(String(flag('out', '.local/perf-free')), label)
+const onlyViews = String(flag('views', ''))
+const onlySizes = String(flag('sizes', 'desktop'))
+const more = String(flag('query', '') === true ? '' : flag('query', ''))
+const real = !!flag('real', false)
+const slow = Number(flag('slow', 0)) || 0
+const card = String(flag('card', 'ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)'))
+const at = String(flag('at', '2026-12-19T15:00'))
+const seconds = Number(flag('seconds', 5))
+const perf = !!flag('perf', false)
+mkdirSync(out, { recursive: true })
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
+const log = (...a) => console.log(new Date().toISOString().slice(11, 19), ...a)
+
+/** Runs in the page before any of its scripts. */
+function probe(o) {
+  const P = (window.__free = { frames: [], tasks: [], marks: [], o })
+  const proto = WebGL2RenderingContext.prototype
+  let cur
+  const frame = (t) => {
+    if (cur && cur.t === t) return cur
+    cur = { t, at: performance.now(), script: 0, draws: 0, tris: 0, off: 0, upload: 0, uploads: 0 }
+    P.frames.push(cur)
+    if (P.frames.length > 40000) P.frames.splice(0, 10000)
+    return cur
+  }
+  /** Work outside a display frame's callbacks (a resize, a timer) is counted to a frame of its own. */
+  const loose = () => cur ?? frame(-1)
+  const trisOf = (mode, count) => (mode === 4 ? count / 3 : mode === 5 || mode === 6 ? Math.max(0, count - 2) : 0)
+  const real = {}
+  for (const name of ['drawArrays', 'drawElements', 'drawArraysInstanced', 'drawElementsInstanced', 'drawRangeElements', 'getParameter', 'bindFramebuffer']) real[name] = proto[name]
+  const bound = new WeakMap()
+  proto.bindFramebuffer = function (target, fb) {
+    if (target !== 0x8ca8) bound.set(this, fb)
+    return real.bindFramebuffer.call(this, target, fb)
+  }
+  const count = (gl, mode, n, instances) => {
+    const f = loose()
+    f.draws++
+    f.tris += trisOf(mode, n) * instances
+    if (bound.get(gl)) f.off++
+  }
+  proto.drawArrays = function (mode, first, n) {
+    count(this, mode, n, 1)
+    if (!o.free) real.drawArrays.call(this, mode, first, n)
+  }
+  proto.drawElements = function (mode, n, type, offset) {
+    count(this, mode, n, 1)
+    if (!o.free) real.drawElements.call(this, mode, n, type, offset)
+  }
+  proto.drawRangeElements = function (mode, a, b, n, type, offset) {
+    count(this, mode, n, 1)
+    if (!o.free) real.drawRangeElements.call(this, mode, a, b, n, type, offset)
+  }
+  proto.drawArraysInstanced = function (mode, first, n, instances) {
+    count(this, mode, n, instances)
+    if (!o.free) real.drawArraysInstanced.call(this, mode, first, n, instances)
+  }
+  proto.drawElementsInstanced = function (mode, n, type, offset, instances) {
+    count(this, mode, n, instances)
+    if (!o.free) real.drawElementsInstanced.call(this, mode, n, type, offset, instances)
+  }
+  if (o.free) {
+    // Clearing and copying whole buffers is the card's work too.
+    proto.clear = function () {}
+    proto.blitFramebuffer = function () {}
+  }
+  if (o.card)
+    proto.getParameter = function (name) {
+      if (name === 0x9246) return o.card
+      if (name === 0x9245) return 'Google Inc. (Apple)'
+      return real.getParameter.call(this, name)
+    }
+  const bytesOf = (a) => {
+    for (const v of a) if (v && typeof v === 'object' && 'byteLength' in v) return v.byteLength
+    for (const v of a) if (v && typeof v === 'object' && 'width' in v) return v.width * v.height * 4
+    return typeof a[1] === 'number' && a.length <= 3 ? a[1] : 0
+  }
+  for (const name of ['bufferData', 'bufferSubData', 'texImage2D', 'texSubImage2D', 'texImage3D', 'texSubImage3D', 'compressedTexImage2D']) {
+    const was = proto[name]
+    proto[name] = function (...a) {
+      const f = loose()
+      f.upload += bytesOf(a)
+      f.uploads++
+      return was.apply(this, a)
+    }
+  }
+  const raf = window.requestAnimationFrame.bind(window)
+  window.requestAnimationFrame = (step) =>
+    raf((t) => {
+      const f = frame(t)
+      const from = performance.now(),
+        drawn = f.draws
+      try {
+        step(t)
+      } finally {
+        f.script += performance.now() - from
+        // A slow card: the page waits on it after each frame it draws.
+        if (o.slow && f.draws > drawn) {
+          const until = performance.now() + o.slow
+          while (performance.now() < until);
+        }
+      }
+    })
+  try {
+    new PerformanceObserver((list) => {
+      for (const e of list.getEntries()) P.tasks.push([e.startTime, e.duration])
+    }).observe({ entryTypes: ['longtask'] })
+  } catch {}
+}
+
+/** The figures of the drawn frames between two instants of the page's clock. */
+function figures({ frames, tasks }, from, to) {
+  const drawn = frames.filter((f) => f.at >= from && f.at <= to && f.draws > 0 && f.t >= 0)
+  const gaps = drawn.slice(1).map((f, i) => f.t - drawn[i].t).sort((a, b) => a - b)
+  const span = drawn.length > 1 ? drawn.at(-1).t - drawn[0].t : 0
+  const mean = (list) => (list.length ? list.reduce((n, v) => n + v, 0) / list.length : 0)
+  const r = (v, d = 1) => Math.round(v * 10 ** d) / 10 ** d
+  const all = frames.filter((f) => f.at >= from && f.at <= to)
+  return {
+    frames: drawn.length,
+    fps: span ? r(((drawn.length - 1) * 1000) / span) : 0,
+    p95: gaps.length ? r(gaps[Math.min(gaps.length - 1, Math.floor(gaps.length * 0.95))]) : 0,
+    worst: gaps.length ? r(gaps.at(-1)) : 0,
+    within20: gaps.length ? r((100 * gaps.filter((g) => g <= 20).length) / gaps.length) : 0,
+    over33: gaps.filter((g) => g > 33.5).length,
+    script: r(mean(drawn.map((f) => f.script)), 2),
+    scriptWorst: r(Math.max(0, ...all.map((f) => f.script))),
+    draws: Math.round(mean(drawn.map((f) => f.draws))),
+    offscreen: Math.round(mean(drawn.map((f) => f.off))),
+    triangles: Math.round(mean(drawn.map((f) => f.tris))),
+    uploadMB: r(Math.max(0, ...all.map((f) => f.upload)) / 1e6, 2),
+    task: r(Math.max(0, ...tasks.filter(([s]) => s >= from && s <= to).map(([, d]) => d))),
+  }
+}
+
+const args = ['--enable-unsafe-swiftshader']
+if (process.env.SOFTWARE_GL) args.push('--use-angle=swiftshader')
+const browser = await chromium.launch({ args, channel: process.env.CHROME_CHANNEL || undefined, executablePath: process.env.CHROME_PATH || undefined })
+const results = []
+const clockOf = (page) => page.evaluate(() => performance.now())
+const snapshot = (page) => page.evaluate(() => ({ frames: window.__free.frames, tasks: window.__free.tasks }))
+
+/** Runs one stage: `act` moves the page for a while, and the frames drawn meanwhile are summed up. */
+async function stage(page, row, name, act) {
+  const from = await clockOf(page)
+  await act()
+  const to = await clockOf(page)
+  const f = figures(await snapshot(page), from, to)
+  const extra = await page.evaluate(() => {
+    const c = document.querySelector('canvas[data-life], .theatre canvas, canvas')
+    return { level: c?.dataset.level ?? c?.dataset.quality ?? null, pixels: c ? c.width * c.height : 0 }
+  })
+  results.push({ ...row, stage: name, ...f, ...extra })
+  log(`${row.view} ${row.size} ${name}: ${f.fps} fps, p95 ${f.p95}, worst ${f.worst}, script ${f.script}/${f.scriptWorst}, ${f.draws} draws, ${f.triangles} tris, upload ${f.uploadMB} MB, task ${f.task}`)
+}
+/** Waits for the page to have gone quiet: no long task for two seconds, or `most` ms at the longest. */
+async function quiet(page, least = 6000, most = 45000) {
+  const began = Date.now()
+  await sleep(least)
+  while (Date.now() - began < most) {
+    const idle = await page.evaluate(() => {
+      const last = window.__free.tasks.at(-1)
+      return !last || performance.now() - (last[0] + last[1]) > 2000
+    })
+    if (idle) return
+    await sleep(500)
+  }
+}
+const steps = (ms) => Math.max(2, Math.round(ms / 16))
+async function drag(page, x, y, dx, dy, ms, button = 'left') {
+  await page.mouse.move(x, y)
+  await page.mouse.down({ button })
+  const n = steps(ms)
+  const began = Date.now()
+  for (let i = 1; i <= n; i++) {
+    await page.mouse.move(x + (dx * i) / n, y + (dy * i) / n)
+    const due = began + (ms * i) / n
+    if (Date.now() < due) await sleep(due - Date.now())
+  }
+  await page.mouse.up({ button })
+}
+
+const views = [...bookmarks, { key: 'storm', name: 'The storm replay', path: '/storms' }].filter((b) => !onlyViews || onlyViews.split(',').includes(b.key))
+for (const size of sizes.filter((s) => onlySizes.split(',').includes(s.key))) {
+  for (const view of views) {
+    const context = await browser.newContext({ viewport: { width: size.width, height: size.height }, deviceScaleFactor: size.scale, hasTouch: !!size.touch, isMobile: !!size.touch })
+    context.setDefaultTimeout(120000)
+    await context.addInitScript(probe, { free: !real, card, slow })
+    const page = await context.newPage()
+    const query = [more, perf ? 'perf=1' : '', view.key === 'storm' || view.key === 'past' ? '' : 'at=' + at].filter(Boolean).join('&')
+    const url = view.key === 'storm' ? base + view.path + (query ? '?' + query : '') : address(base, view, query)
+    const row = { view: view.key, size: size.key, url }
+    log('opening', url)
+    await page.goto(url, { waitUntil: 'load' })
+    const cx = size.width * (size.key === 'desktop' ? 0.36 : 0.5),
+      cy = size.height * 0.45
+    try {
+      if (view.key === 'storm') {
+        const theatre = page.locator('.theatre')
+        await theatre.locator('.theatreView').scrollIntoViewIfNeeded()
+        await page.waitForFunction(() => document.querySelector('.theatre')?.dataset.state === 'ready')
+        await quiet(page, 3000)
+        await stage(page, row, 'held', () => sleep(seconds * 1000))
+        const box = await theatre.locator('canvas').boundingBox()
+        await stage(page, row, 'held, turning', () => drag(page, box.x + box.width / 2, box.y + box.height / 2, 260, 30, seconds * 1000))
+        await theatre.locator('.theatrePlay').click()
+        await sleep(500)
+        await stage(page, row, 'playing 1x', () => sleep(seconds * 1000))
+        const speed = theatre.getByRole('button', { name: /Change speed/ })
+        await speed.click()
+        await speed.click()
+        await sleep(500)
+        await stage(page, row, 'playing 4x', () => sleep(seconds * 1000))
+        await stage(page, row, 'playing 4x, turning', () => drag(page, box.x + box.width / 2, box.y + box.height / 2, -260, -30, seconds * 1000))
+      } else {
+        await page.waitForSelector('canvas')
+        await quiet(page)
+        row.life = await page.evaluate(() => document.querySelector('canvas[data-life]')?.dataset.life?.slice(0, 40) ?? null)
+        await stage(page, row, 'rest', () => sleep(seconds * 1000))
+        if (view.key === 'walk') {
+          await page.locator('canvas').first().focus()
+          await stage(page, row, 'walk', async () => {
+            await page.keyboard.down('ArrowUp')
+            await sleep(seconds * 600)
+            await page.keyboard.up('ArrowUp')
+            await page.keyboard.down('ArrowLeft')
+            await sleep(seconds * 400)
+            await page.keyboard.up('ArrowLeft')
+          })
+          await stage(page, row, 'look', async () => {
+            await drag(page, cx, cy, 240, 0, seconds * 500)
+            await drag(page, cx, cy, -240, 0, seconds * 500)
+          })
+        } else if (size.touch) {
+          // A finger: the same drag as touch points.
+          const client = await context.newCDPSession(page)
+          const touch = (type, x, y) => client.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] })
+          await stage(page, row, 'drag', async () => {
+            await touch('touchStart', cx, cy)
+            const n = steps(seconds * 1000)
+            for (let i = 1; i <= n; i++) {
+              await touch('touchMove', cx + 120 * Math.sin((i / n) * Math.PI * 2), cy + (160 * i) / n)
+              await sleep(12)
+            }
+            await touch('touchEnd', cx, cy)
+          })
+        } else {
+          await stage(page, row, 'drag', async () => {
+            await drag(page, cx, cy, -320, 140, seconds * 500)
+            await drag(page, cx - 320, cy + 140, 320, -140, seconds * 500)
+          })
+          await sleep(1200)
+          await stage(page, row, 'zoom', async () => {
+            await page.mouse.move(cx, cy)
+            const n = Math.round(seconds * 6)
+            for (let i = 0; i < n; i++) {
+              await page.mouse.wheel(0, i < n / 2 ? -90 : 90)
+              await sleep(1000 / 6)
+            }
+          })
+          await sleep(1200)
+          await stage(page, row, 'turn', async () => {
+            await drag(page, cx, cy, 300, 0, seconds * 500, 'right')
+            await drag(page, cx + 300, cy, -300, 0, seconds * 500, 'right')
+          })
+        }
+      }
+    } catch (error) {
+      log('failed:', view.key, String(error).slice(0, 300))
+      results.push({ ...row, stage: 'failed', error: String(error).slice(0, 300) })
+    }
+    await context.close()
+  }
+}
+await browser.close()
+
+const head = ['view', 'size', 'stage', 'fps', 'p95', 'worst', 'within20', 'over33', 'script', 'scriptWorst', 'draws', 'triangles', 'uploadMB', 'task', 'level', 'pixels']
+const table = ['| ' + head.join(' | ') + ' |', '|' + head.map(() => '---').join('|') + '|', ...results.filter((r) => r.stage !== 'failed').map((r) => '| ' + head.map((k) => r[k] ?? '').join(' | ') + ' |')].join('\n')
+writeFileSync(join(out, 'results.json'), JSON.stringify({ label, base, free: !real, card, slow, at, seconds, results }, null, 2))
+writeFileSync(join(out, 'results.md'), `# ${label}\n\n${real ? 'Drawn for real (software rendering here).' : 'Free graphics: draw calls are no-ops.'} Card reported: ${card}.${slow ? ` A card held to ${slow} ms a frame.` : ''}\n\n${table}\n`)
+console.log('\n' + table)
+log('written to', out)

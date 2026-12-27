@@ -39,6 +39,7 @@ import {
 import type { Engine } from './storm-scene'
 import { stormAudio, type StormAudio } from './storm-audio'
 import { debugWanted, probe as makeProbe, overlay, type Probe } from './storm-debug'
+import { overlay as perfOverlay, perfWanted, type Stage } from '@/atlas/perf'
 import { cardName } from './storm-quality'
 import './storm-theatre.css'
 
@@ -383,11 +384,39 @@ export function StormTheatre() {
               },
               probe: debug.current ?? undefined,
             },
-            { card: card.current || undefined, ...(debug.current ? debugOptions() : {}) },
+            { card: card.current || undefined, ...(debug.current ? debugOptions() : {}), perf: perfWanted() },
           )
+          const counted = engine.current.perf
+          const stage = canvas.current.parentElement
+          if (counted && stage) {
+            // ?perf=1: the panel of measurements, and its thirty second test of the replay held, then playing at 1x and 4x.
+            let turned = 0
+            const turn = (to: number) => {
+              engine.current?.nudge(to - turned)
+              turned = to
+            }
+            const sway = (t: number) => turn(0.5 * Math.sin(t * 0.9))
+            const play = (speed: number) => () => {
+              if (live.current.position >= 0.9) show(0)
+              setSpeed(speed)
+              setPlaying(true)
+            }
+            const stages: Stage[] = [
+              { name: 'held', seconds: 4, moves: true, begin: () => setPlaying(false), step: sway },
+              { name: 'play 1x', seconds: 13, moves: true, begin: play(1), step: sway },
+              { name: 'play 4x', seconds: 13, moves: true, begin: play(4), step: sway, end: () => (setPlaying(false), setSpeed(1), turn(0)) },
+            ]
+            const away = perfOverlay(stage, counted, () => stages)
+            const before = unhook.current
+            unhook.current = () => (away(), before?.())
+          }
           if (debug.current) {
             const host = canvas.current.parentElement
-            if (host) unhook.current = overlay(host, debug.current)
+            if (host) {
+              const figures = overlay(host, debug.current)
+              const before = unhook.current
+              unhook.current = () => (figures(), before?.())
+            }
           }
           setStatus('ready')
         })

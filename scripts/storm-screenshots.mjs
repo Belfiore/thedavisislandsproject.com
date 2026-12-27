@@ -33,7 +33,7 @@ const sizes = [
 ]
 const args = ['--enable-unsafe-swiftshader']
 if (process.env.SOFTWARE_GL) args.push('--use-angle=swiftshader')
-const browser = await chromium.launch({ args, channel: process.env.CHROME_CHANNEL || undefined })
+const browser = await chromium.launch({ args, channel: process.env.CHROME_CHANNEL || undefined, executablePath: process.env.CHROME_PATH || undefined })
 for (const [size, width, height] of sizes) {
   const context = await browser.newContext({
     viewport: { width, height },

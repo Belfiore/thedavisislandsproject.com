@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { baySurface, shoreField, waterLevel, type XY } from './water'
-import { mapControls, between, bearing, half, tiltRange, type Limits, type Pose } from './controls'
+import { mapControls, between, bearing, half, orbit, pan, tiltRange, type Limits, type Pose } from './controls'
 import { marina } from './marina'
 import { waterfront } from './waterfront'
 import { fields, mown } from './fields'
@@ -11,6 +11,7 @@ import { slugOfWay } from './landmark-ways'
 import { catalog, placeOf, type LandmarkView } from '@/content/landmark-catalog'
 import { occlusion } from './occlusion'
 import { pacer } from './pace'
+import { meter, overlay, type Stage } from './perf'
 import { fixedSun, rig, type Rig } from './light'
 import { sunAt, sunVector, type Sun } from './sky'
 import { clock } from './clock'
@@ -138,8 +139,9 @@ export function start(
    * `flow` keeps what moves moving on a machine too slow for it (`?atlasflow=1`), for checking the rules of motion.
    * `minute` is told the instant whenever a frame drawn for a time of day shows another minute
    * from the last, and whether the clock is following the real time: the time beside the slider.
+   * `perf` shows the measurements over the map (`?perf=1`, perf.ts).
    */
-  options: { level?: number; flow?: boolean; minute?: (at: number, live: boolean) => void } = {},
+  options: { level?: number; flow?: boolean; minute?: (at: number, live: boolean) => void; perf?: boolean } = {},
 ) {
   const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: false })
   renderer.toneMapping = T.CustomToneMapping
@@ -149,6 +151,8 @@ export function start(
   const held = options.level !== undefined
   const quality = governor(held ? options.level! : startLevel(String(gl.getParameter(card ? card.UNMASKED_RENDERER_WEBGL : gl.RENDERER) ?? ''), matchMedia('(pointer: coarse)').matches), held)
   let level = quality.settings
+  // The measurements, only when the address asks for them (perf.ts).
+  const perf = options.perf ? meter(renderer, () => ({ level: quality.level, pixelRatio: renderer.getPixelRatio(), antialias: renderer.getContextAttributes()?.antialias ?? null })) : undefined
   /** True once the card has finished a frame. */
   let landed = false,
     readied = 0,
@@ -692,6 +696,12 @@ export function start(
     // On a slow machine the newest state is drawn once the last frame is done and the page has had
     // its turn, so sliders and keys are not queued behind the drawing.
     if (pace.held()) return request()
+    perf?.frameStart(time)
+    picture(time, at)
+    perf?.frameEnd()
+  }
+  /** Draws the frame for the display's time `time` and the atlas's instant `at`. */
+  function picture(time: number, at: number) {
     const walk = view.walk
     if (flight) {
       const ratio = T.MathUtils.clamp((time - flight.start) / flight.duration, 0, 1)
@@ -906,6 +916,7 @@ export function start(
     water.around(walk ? walker.camera.position : undefined)
     // The shadow map is drawn again when the view or the sun has moved, and not at all once the sun is down.
     renderer.shadowMap.needsUpdate = fresh && by.casts
+    if (renderer.shadowMap.needsUpdate) perf?.shadow()
     // A map drawn wide for a move holds the shadows of the ground beside the view as well.
     if (fresh) castInto(frame && gliding ? { ...frame, across: frame.across * margin, deep: frame.deep * margin } : frame, target, [...(isle?.patches ?? []), ...around.patches, ...(yard?.casting ?? []), ...(pitches?.casting ?? []), ...airfield.casting, ...south.casting, ...(decksOver?.patches ?? []), ...(landing?.patches ?? []), ...(deck ? [deck.near] : [])], walk ? 0 : texel)
     fresh = false
@@ -1684,6 +1695,36 @@ export function start(
     flight = undefined
     controls.aim(change(from))
   }
+  /** The thirty second test of the measurements: the map at rest, dragged, zoomed and turned, or the street walked and looked along. */
+  function trial(): Stage[] {
+    if (view?.walk) {
+      const key = (type: 'keydown' | 'keyup') => canvas.dispatchEvent(new KeyboardEvent(type, { key: 'ArrowUp', bubbles: true }))
+      let turned = 0
+      const look = (to: number) => {
+        walker.rotate(to - turned)
+        turned = to
+      }
+      return [
+        { name: 'rest', seconds: 6 },
+        { name: 'walk', seconds: 12, moves: true, begin: () => key('keydown'), end: () => key('keyup') },
+        { name: 'look', seconds: 12, moves: true, step: (t) => look(0.9 * Math.sin(t * 1.2)), end: () => look(0) },
+      ]
+    }
+    let from = controls.goal
+    const hold = () => {
+      flight = undefined
+      from = controls.goal
+    }
+    const back = () => controls.aim(from)
+    // The same calls a pointer makes (controls.ts), so the map moves as it does under a hand.
+    return [
+      { name: 'rest', seconds: 6 },
+      { name: 'drag', seconds: 8, moves: true, begin: hold, step: (t) => controls.aim(pan(from, 320 * Math.sin(t * 1.6), 140 * Math.sin(t * 0.8), height), true), end: back },
+      { name: 'zoom', seconds: 8, moves: true, begin: hold, step: (t) => controls.aim({ ...from, zoom: from.zoom * Math.exp(0.9 * Math.sin(t * 1.3)) }, true), end: back },
+      { name: 'turn', seconds: 8, moves: true, begin: hold, step: (t) => controls.aim(orbit(from, 420 * Math.sin(t * 1.1), 60 * Math.sin(t * 0.7), height), true), end: back },
+    ]
+  }
+  const panel = perf ? overlay(host, perf, trial) : undefined
   canvas.addEventListener('pointerdown', onDown)
   canvas.addEventListener('pointerup', onUp)
   canvas.addEventListener('pointermove', onMove)
@@ -1751,6 +1792,8 @@ export function start(
       ease((p) => ({ ...p, turn: Math.round(p.turn / (2 * Math.PI)) * 2 * Math.PI }))
     },
     destroy() {
+      panel?.()
+      perf?.dispose()
       walker.dispose()
       controls.dispose()
       observer.disconnect()

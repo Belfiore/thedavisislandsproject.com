@@ -30,6 +30,7 @@ import { clamp, smooth, type Snapshot, type ViewId } from './storm-sim'
 import * as glsl from './storm-shaders'
 import type { Probe } from './storm-debug'
 import { frameLoop } from './storm-loop'
+import { meter } from '@/atlas/perf'
 import { levels, tierOf, startFor, cardName, governor as makeGovernor } from './storm-quality'
 
 type XY = [number, number]
@@ -418,7 +419,8 @@ export function start(
   canvas: HTMLCanvasElement,
   assets: Assets,
   hooks: Hooks,
-  options: { card?: string; antialias?: boolean; level?: number } = {},
+  /** `perf` counts what the frames cost, for the panel that `?perf=1` shows (src/atlas/perf.ts). */
+  options: { card?: string; antialias?: boolean; level?: number; perf?: boolean } = {},
 ) {
   const host = canvas.parentElement!
   // The card decides the level to start at, and whether to ask for antialiasing, which cannot be
@@ -448,6 +450,7 @@ export function start(
   if (options.level !== undefined && options.level >= 0 && options.level < levels.length)
     quality = forced = Math.round(options.level)
   const probe = hooks.probe
+  const perf = options.perf ? meter(renderer, () => ({ level: quality, pixelRatio: renderer.getPixelRatio(), antialias: renderer.getContextAttributes()?.antialias ?? null, playing: running })) : undefined
   const scene = new T.Scene()
   const camera = new T.PerspectiveCamera(32, 1, 2, 90000)
   const { atlas } = assets
@@ -1480,6 +1483,8 @@ export function start(
       return false
     }
     canvas.dataset.drawing = '1'
+    // A frame drawn after the loop had come to rest follows nothing: the time since the last is not its cost.
+    perf?.frameStart(now, last > 0)
     probe?.frameStart(now, running && last ? now - last : 0)
     const seconds = last ? Math.min(0.1, (now - last) / 1000) : 0
     // A card that cannot keep up draws less, and one with room to spare draws more.
@@ -1751,6 +1756,7 @@ export function start(
         shadowAt = now
         renderer.shadowMap.needsUpdate = true
         probe?.shadow()
+        perf?.shadow()
       }
     } else {
       sun.position.copy(target).addScaledVector(sunward, 4600)
@@ -1770,6 +1776,7 @@ export function start(
       canvas.dataset.quality = String(quality)
     }
     probe?.frameEnd()
+    perf?.frameEnd()
     return running || moving || roofsWaiting || uploadFrames > 0 || flash > 0.002
   }
   apply(quality)
@@ -1807,6 +1814,14 @@ export function start(
       flight = undefined
       goal = limit({ ...goal, distance: goal.distance * factor })
       canvas.dataset.moving = '1'
+      poke()
+    },
+    /** The counters of `?perf=1`, when the address asked for them. */
+    perf,
+    /** Turns and tilts the view by so much, as a drag does. For the thirty second test. */
+    nudge(turn: number, tilt = 0) {
+      flight = undefined
+      goal = limit({ ...goal, turn: goal.turn + turn, tilt: goal.tilt + tilt })
       poke()
     },
     /** Holds a level (for the measurements page), or with null hands it back to the governor. */
@@ -1871,6 +1886,7 @@ export function start(
       canvas.removeEventListener('webglcontextlost', lost)
       canvas.removeEventListener('webglcontextrestored', restored)
       probe?.detach()
+      perf?.dispose()
       dispose(scene)
       scene.traverse((o) => {
         if (o instanceof T.Points || o instanceof T.LineSegments || o instanceof T.Mesh) {
