@@ -1,3 +1,17 @@
+# Search and the phone menu stay open when tapped at once · December 27, 2026
+
+Branch `claude/stoic-lovelace-23yeu7`, from main. Not merged and not deployed. `/timeline` is untouched. Nothing under `research/` was edited.
+
+**The fault.** The header closed its search and its phone menu when the route changed, and also once as the page loaded. A reader who tapped Search just as the page became interactive saw it open and shut again some 50 ms later, and the phone menu went the same way. It also made the archive's phone test fail now and then.
+
+**The repair.** The header keeps the last route and closes them only when the route differs from it. `/explore?view=village` is known to be the Village only once its query is read, just after loading, and learning that no longer counts as a change. Following a result or a menu link, Back and Forward still close both.
+
+**Tests.** `navigation.spec.ts` taps Search and the menu straight after React's first commit, on `/archive` and `/explore?view=village`, with the library's pictures still loading. A picture that has already failed hides the fault, because React then runs its effects early. On the old build these four fail every time, 20 of 20.
+
+**Checks (2026-12-27).** `npm run typecheck` clean. `npm test` 1,203 of 1,203. `npm run build` passes. The archive's phone test 25 of 25 with `--repeat-each 25`. The browser specs that use the header's search or menu (`archive`, `breakpoints`, `journeys`, `navigation`, `resident-voices`, `timeline`) 143 of 143. The rest of the browser suite was not run.
+
+**Still wrong.** The account menu in the header (`resident-stories/account.tsx`) has the same fault: 6 of 6 taps at that moment were lost.
+
 # The second audit, every pool, and the far shores · December 27, 2026
 
 Branch `claude/atlas-fidelity-2-phase-8`, from main with phases 5, 6 and 7 in it. Not merged and not deployed. `/timeline` is untouched. Nothing under `research/` was edited. Phase 8 of [docs/atlas-fidelity-2-prompt.md](docs/atlas-fidelity-2-prompt.md), section 6: the second audit pass, its repairs, and speed. Item by item in [the checklist](docs/pull-requests/atlas-fidelity-2/checklist.md), finding by finding in [the audit](docs/pull-requests/atlas-fidelity-2/audit.md).

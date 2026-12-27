@@ -214,3 +214,119 @@ for (const width of [390, 320]) {
     await expect(nav.locator('a[href="/stories/residents"]')).toHaveAttribute('aria-current', 'page')
   })
 }
+
+/**
+ * Taps one of the header's buttons once, as the page becomes interactive: straight after React's
+ * first commit, when the buttons answer, and before the effects that follow it. React names that
+ * moment only to its developer tools, so this stands in for them. If it ever stops being named,
+ * nothing is tapped and the tests below fail.
+ *
+ * Library pictures are left loading, as on a slow connection. One that has already failed makes
+ * React run the effects within the commit, and then no tap can come before them.
+ */
+async function tapAsInteractive(page: Page, button: string) {
+  await page.route(/digitalcollections\.hcplc\.org|wikimedia\.org|digitalcommons\.usf\.edu|archive\.org/, () => {})
+  await page.addInitScript((button) => {
+    let tapped = false
+    const tap = () => document.querySelector<HTMLElement>(button)!.click()
+    Object.assign(window, {
+      __REACT_DEVTOOLS_GLOBAL_HOOK__: {
+        supportsFiber: true,
+        inject: () => 1,
+        onCommitFiberUnmount() {},
+        onCommitFiberRoot() {
+          if (tapped) return
+          tapped = true
+          queueMicrotask(tap)
+        },
+      },
+    })
+  }, button)
+}
+
+// The archive is where this was found. The Village by its older address is the one page whose
+// route the header corrects just after it has loaded.
+for (const [path, here] of [
+  ['/archive', '/archive'],
+  ['/explore?view=village', '/village'],
+]) {
+  test(`Search opened as the page becomes interactive stays open · ${path}`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await tapAsInteractive(page, '.searchTrigger')
+    await page.goto(path, { waitUntil: 'domcontentloaded' })
+    // The group's button and the mark on the page's own link show that the first effects have run.
+    await expect(page.locator('header button.navGroupButton')).toHaveCount(2)
+    await expect(page.locator(`#navigation a[href="${here}"]`)).toHaveAttribute('aria-current', 'page')
+    const dialog = page.getByRole('dialog', { name: 'Search the project' })
+    expect(await dialog.isVisible(), 'the dialog is still open').toBe(true)
+    await dialog.getByRole('searchbox').fill('PA 6926')
+    await expect(dialog.getByRole('link', { name: /Bay Isle Building/ })).toBeVisible()
+  })
+
+  test(`the phone menu opened as the page becomes interactive stays open · ${path}`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await tapAsInteractive(page, 'button.menu')
+    await page.goto(path, { waitUntil: 'domcontentloaded' })
+    await expect(page.locator('header button.navGroupButton')).toHaveCount(2)
+    await expect(page.locator(`#navigation a[href="${here}"]`)).toHaveAttribute('aria-current', 'page')
+    expect(await page.getByRole('navigation', { name: 'Main' }).isVisible(), 'the menu is still open').toBe(true)
+    await expect(page.getByRole('button', { name: 'Close navigation' })).toHaveAttribute('aria-expanded', 'true')
+  })
+}
+
+test('a change of page closes Search and the phone menu: a result, a menu link, Back and Forward', async ({ page }) => {
+  await offline(page)
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/archive')
+  const dialog = page.getByRole('dialog', { name: 'Search the project' })
+  const nav = page.getByRole('navigation', { name: 'Main' })
+  const search = async () => {
+    await page.getByRole('button', { name: 'Search', exact: true }).click()
+    await expect(dialog).toBeVisible()
+  }
+  const menu = async () => {
+    await page.getByRole('button', { name: 'Open navigation' }).click()
+    await expect(nav).toBeVisible()
+  }
+
+  await search()
+  await dialog.getByRole('searchbox').fill('PA 6926')
+  await dialog.getByRole('link', { name: /Bay Isle Building/ }).click()
+  await expect(page).toHaveURL(/\/archive\/\d+$/)
+  await expect(dialog).toBeHidden()
+  await menu()
+  await nav.getByRole('link', { name: 'About' }).click()
+  await expect(page).toHaveURL(/\/about$/)
+  await expect(nav).toBeHidden()
+
+  // No link is followed here, so only the change of page can close them.
+  await search()
+  await page.goBack()
+  await expect(page).toHaveURL(/\/archive\/\d+$/)
+  await expect(dialog).toBeHidden()
+  await menu()
+  await page.goBack()
+  await expect(page).toHaveURL(/\/archive$/)
+  await expect(nav).toBeHidden()
+  await search()
+  await page.goForward()
+  await expect(page).toHaveURL(/\/archive\/\d+$/)
+  await expect(dialog).toBeHidden()
+})
+
+test('going between the map and its Village view closes Search', async ({ page }) => {
+  await offline(page)
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/explore')
+  // Interactive, so the router sees the new address.
+  await expect(page.locator('header button.navGroupButton')).toHaveCount(2)
+  await expect(page.locator('#nav-explore a[href="/explore"]')).toHaveAttribute('aria-current', 'page')
+  await page.evaluate(() => history.pushState(null, '', '/explore?view=village'))
+  await expect(page.locator('#nav-explore a[href="/village"]')).toHaveAttribute('aria-current', 'page')
+  const dialog = page.getByRole('dialog', { name: 'Search the project' })
+  await page.getByRole('button', { name: 'Search', exact: true }).click()
+  await expect(dialog).toBeVisible()
+  await page.goBack()
+  await expect(page.locator('#nav-explore a[href="/explore"]')).toHaveAttribute('aria-current', 'page')
+  await expect(dialog).toBeHidden()
+})
