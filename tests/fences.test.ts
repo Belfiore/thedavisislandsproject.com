@@ -372,6 +372,7 @@ test('a round wall of short stretches is round, and a square corner of a thick w
 
 test('a wall seen to stand in the water of a basin is there, and no other is let into a pool', () => {
   assert.ok(steeped.length >= 3 && steeped.length < 10)
-  for (const at of steeped) assert.ok(grounds.barriers.some((b) => begins(b, at)), `${at.id} was cut away`)
+  // One is drawn on by the breadth of a hand, to the round wall it leans on.
+  for (const at of steeped) assert.ok(grounds.barriers.some((b) => Math.hypot(b.p[0] / 10 - at.x, b.p[1] / 10 - at.z) < 0.5), `${at.id} was cut away`)
   assert.ok(!grounds.barriers.some((b) => 'wet' in b))
 })

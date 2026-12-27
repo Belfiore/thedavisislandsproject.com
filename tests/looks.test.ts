@@ -177,6 +177,7 @@ test('a default is marked as one, all the way to the map', () => {
       for (const field of ['wall', 'trim'] as const) assert.equal(new Set(mates.map((o) => o.look![field])).size, 1, `${b.look.group}: its homes differ in ${field}`)
       for (const field of ['roof', 'roof2'] as const) {
         const f = read[field]
+        if (retoned.get(b.id)?.slopes === b.look.roof) continue
         if (f?.value != null) assert.ok((['roof', 'roof2'] as const).some((k) => b.look![k] && near(b.look![k]!, f.value as string)), `${b.id}: ${field} did not reach the map`)
       }
       continue

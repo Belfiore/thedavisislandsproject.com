@@ -20,7 +20,6 @@
       {"id": "pav--1024-7748", "why": "the foot of a garden wall, read as a strip of paving", "source": ["usgs-lidar-2025", "county-aerial-2023"], "date": "2025-01", "confidence": "interpreted"},
       {"id": "gap--2326-5498", "why": "a piece of the bent walk that is drawn whole", "source": ["usgs-lidar-2025", "county-aerial-2023"], "date": "2025-01", "confidence": "interpreted"},
       {"id": "pav--1878--11770", "why": "a play yard laid with dark mulch, drawn as paving with a wedge at its corner", "source": ["usgs-lidar-2025", "county-aerial-2023"], "date": "2025-01", "confidence": "interpreted"},
-      {"id": "spa-tr--1983-9856", "why": "a palm among the loungers, read as a small basin", "source": ["usgs-lidar-2025", "county-aerial-2023"], "date": "2025-01", "confidence": "interpreted"},
       {"id": "pav--2196--6312", "why": "a sliver of a terrace under the edge of the roof, that lay on the lawn", "source": ["usgs-lidar-2025", "county-aerial-2023"], "date": "2025-01", "confidence": "interpreted"},
       {"id": "pav-432--14521", "why": "a square across the sidewalk where the lidar and the photograph have the sidewalk between two strips of grass", "source": ["usgs-lidar-2025", "county-aerial-2023"], "date": "2025-01", "confidence": "interpreted"},
       {"id": "pav-129-640", "why": "a square of the lawn beside the sidewalk, read as paving", "source": ["usgs-lidar-2025", "county-aerial-2023"], "date": "2025-01", "confidence": "interpreted"},

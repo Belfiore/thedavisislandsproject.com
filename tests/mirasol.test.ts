@@ -251,11 +251,11 @@ test('the ground beside it is put right: a pool with a bay at each end, walks, b
   assert.ok(Math.max(...e) < -16)
   // Every row says where it was seen and how surely.
   const sources = Object.keys(here.sources)
-  for (const [name, rows] of Object.entries(here.grounds) as [string, { source?: string; confidence?: string; why?: string }[]][])
+  for (const [name, rows] of Object.entries(here.grounds) as [string, { source?: string | string[]; confidence?: string; why?: string }[]][])
     for (const row of rows) {
       if (name === 'areas') continue
       assert.ok(row.why || row.source, `${name}: a row without a reason`)
-      if (row.source) assert.ok(sources.includes(row.source), `${name}: ${row.source}`)
+      for (const source of [row.source ?? []].flat()) assert.ok(sources.includes(source), `${name}: ${source}`)
     }
   // No car stands in a wall or in another car.
   const cars = here.grounds.cars.map((c) => at(c.at))

@@ -7,6 +7,7 @@ import { dispose, geometry } from '../src/atlas/geometry'
 import { atPool } from '../src/atlas/pool'
 import { isFront } from '../src/atlas/street/outline'
 import { frontOfWay } from '../src/atlas/street/record'
+import { above } from '../src/atlas/street/roof'
 import { street } from '../src/atlas/street/route'
 import type { Face, Model } from '../src/atlas/street/parts'
 import { chosen, crownOf, grade, inScope, island, levels as steps, outline, replaced, selection, type XY } from '../src/atlas/street/surround'
@@ -239,10 +240,11 @@ test('every island height is the lidar median, or says what else it is', () => {
 test('a roof that no outline has is added once, clear of every mapped building, and an open one stands on posts', () => {
   const added = islandBuildings.filter(unmapped)
   assert.ok(added.length > 200, `${added.length} roofs added`)
-  const mapped = [...sceneBuildings, ...islandBuildings.filter((b) => !unmapped(b))].map((b) => ({ id: b.id, ring: outline(b.ring) }))
+  const mapped = [...sceneBuildings, ...islandBuildings.filter((b) => !unmapped(b))].map((b) => ({ id: b.id, ring: outline(b.ring), building: b }))
   for (const b of added) {
     const at = middle(b.ring)
-    for (const v of mapped) assert.ok(!inside(at, v.ring), `${b.id} stands inside ${v.id}`)
+    // The City's outline of a house may go round the canopy before its door as well. There the canopy stands, since no roof of the house lies over it.
+    for (const v of mapped) assert.ok(!inside(at, v.ring) || (b.open && !above(crownOf(v.building)?.faces ?? [], ...at)), `${b.id} stands inside ${v.id}`)
     for (const v of added) assert.ok(v === b || !inside(at, outline(v.ring)), `${b.id} stands inside ${v.id}`)
     assert.equal(b.mapped, undefined, b.id)
     assert.match(b.height.method, /^lidar-/, b.id)

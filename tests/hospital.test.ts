@@ -365,8 +365,8 @@ test('the ground of the campus says where each piece was read, when and how sure
   const ids: string[] = []
   for (const [kind, list] of Object.entries(grounds)) {
     if (kind === 'areas') continue
-    for (const row of list as { id: string; source: string; date: string; confidence: string }[]) {
-      assert.ok(row.source in sources, `${row.id}: ${row.source}`)
+    for (const row of list as { id: string; source: string | string[]; date: string; confidence: string }[]) {
+      for (const source of [row.source].flat()) assert.ok(source in sources, `${row.id}: ${source}`)
       assert.match(row.date, /^\d{4}/)
       assert.ok(['measured', 'estimated', 'interpreted'].includes(row.confidence), row.id)
       if (kind !== 'misread') ids.push(row.id)
