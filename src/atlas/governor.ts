@@ -292,15 +292,28 @@ export function ratioFor(width: number, height: number, device: number, limit: {
  * Finds the display's own frame time from a couple of dozen of its frames with nothing drawn in
  * them, and hands it to `done`: the quickest fifth, so that a busy page does not make the display
  * look slow. The governor cannot learn a fast display from frames that are themselves late.
+ *
+ * It asks for a second and no more. A page that has not been given two dozen frames in that time is
+ * too busy for its frames to say anything of the display: the measuring stops there, `done` is not
+ * called, and the governor keeps the rate it assumed. On software rendering, where a frame is a
+ * quarter of a second, this would otherwise ask for frames of its own for seven seconds beside the
+ * loop's.
  */
-export function measureDisplay(done: (ms: number) => void, raf: (step: (now: number) => void) => unknown = (step) => requestAnimationFrame(step), frames = 24) {
+export function measureDisplay(
+  done: (ms: number) => void,
+  raf: (step: (now: number) => void) => unknown = (step) => requestAnimationFrame(step),
+  frames = 24,
+  most = 1000,
+) {
   const gaps: number[] = []
+  let first = 0
   let last = 0
   const step = (now: number) => {
+    first ||= now
     if (last && now > last) gaps.push(now - last)
     last = now
-    if (gaps.length < frames) return void raf(step)
-    done(gaps.sort((a, b) => a - b)[Math.floor(gaps.length * 0.2)])
+    if (gaps.length >= frames) return done(gaps.sort((a, b) => a - b)[Math.floor(gaps.length * 0.2)])
+    if (now - first < most) raf(step)
   }
   raf(step)
 }

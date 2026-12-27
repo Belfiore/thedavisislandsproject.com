@@ -1312,17 +1312,34 @@ const eyeful = 900
 const shrubShade = 9
 /** Whether the crown of a tree at a step (dx, dz) from the middle of a view can be seen in it, with `spare` metres to pan before that is asked again. */
 export function framed({ across, deep, bearing, tilt }: Frame, dx: number, dz: number, spare = 24) {
-  const turn = (bearing * Math.PI) / 180
-  const side = dx * Math.cos(turn) + dz * Math.sin(turn),
-    away = dx * Math.sin(turn) - dz * Math.cos(turn)
-  // The crown of a tall tree that stands below the frame is still in it, the more so the lower the view.
-  const lean = Math.min(120, 24 * Math.tan((Math.min(85, tilt) * Math.PI) / 180))
-  return Math.abs(side) < across * 1.05 + spare && away < deep * 1.05 + spare && away > -deep * 1.05 - spare - lean
+  // Asked of every plant on the way of a drag: the turn of the view is worked out once for as long as it stays the same.
+  if (bearing !== turnOf.bearing || tilt !== turnOf.tilt) {
+    const turn = (bearing * Math.PI) / 180
+    turnOf.bearing = bearing
+    turnOf.tilt = tilt
+    turnOf.cos = Math.cos(turn)
+    turnOf.sin = Math.sin(turn)
+    // The crown of a tall tree that stands below the frame is still in it, the more so the lower the view.
+    turnOf.lean = Math.min(120, 24 * Math.tan((Math.min(85, tilt) * Math.PI) / 180))
+  }
+  const side = dx * turnOf.cos + dz * turnOf.sin,
+    away = dx * turnOf.sin - dz * turnOf.cos
+  return Math.abs(side) < across * 1.05 + spare && away < deep * 1.05 + spare && away > -deep * 1.05 - spare - turnOf.lean
 }
+const turnOf = { bearing: NaN, tilt: NaN, cos: 1, sin: 0, lean: 0 }
 /** Whether the shadow of a thing `tall` metres high, standing at a step from the middle of a view, can fall in it. */
 export function shades(frame: Frame, dx: number, dz: number, tall: number, spare = 24) {
-  const [east, south] = frame.fall ?? [0, 0]
-  return [0, 0.5, 1].some((k) => framed(frame, dx + east * tall * k, dz + south * tall * k, spare))
+  const east = frame.fall?.[0] ?? 0,
+    south = frame.fall?.[1] ?? 0
+  return framed(frame, dx, dz, spare) || framed(frame, dx + east * tall * 0.5, dz + south * tall * 0.5, spare) || framed(frame, dx + east * tall, dz + south * tall, spare)
+}
+/**
+ * How far from the middle of a view a thing `tall` metres high can stand and still be in it, or throw its shadow into it
+ * (`framed`, `shades`): no plant farther off than this needs to be asked.
+ */
+export function reachOf(frame: Frame, tall: number, spare = 24) {
+  const fall = Math.hypot(frame.fall?.[0] ?? 0, frame.fall?.[1] ?? 0)
+  return Math.hypot(frame.across * 1.05 + spare, frame.deep * 1.05 + spare + 120) + fall * tall
 }
 /** Whether the sun has moved, or the view turned, so far that what is drawn for the one no longer does for the other. */
 export const turnedFrom = (a: Frame, b: Frame) =>
@@ -2277,6 +2294,8 @@ export function beside(hedges: Plant[], barriers: Line[]): Plant[] {
  * moved between them as the view moves. A form with no plants has no mesh. From high up, a crown
  * narrower than `least` of the view's half width is left out.
  */
+/** For the checks: with `false`, every plant is asked for every view, as before plants were kept by chunk. What is drawn must be the same. */
+export const chunks = { on: true }
 export function flora(given: Plant[], ground = 0.5, least = 0) {
   const plants = settled(given)
   const group = new T.Group()
@@ -2288,10 +2307,45 @@ export function flora(given: Plant[], ground = 0.5, least = 0) {
   const grows = [1, 1, 1].map((value) => ({ value }))
   const [leafy, leafyPlain, leafyShrub] = grows.map((grow) => foliage(leaves, grow))
   const shadow = foliageShadow(leaves)
-  type Set = { kind: Kind; of: Plant[]; matrices: Float32Array; tints: Float32Array; stands: Float32Array; near?: T.InstancedMesh; far?: T.InstancedMesh; dot?: T.InstancedMesh }
+  type Set = { kind: Kind; of: Plant[]; matrices: Float32Array; tints: Float32Array; stands: Float32Array; near?: T.InstancedMesh; far?: T.InstancedMesh; dot?: T.InstancedMesh; work?: Work }
+  /**
+   * What choosing a set's plants for a view works in, made once: the plants by chunk of ground, so that a close view asks
+   * only those of the chunks it can reach, and the lists a choice is made in, so that a drag makes no new ones.
+   */
+  type Work = { cells: { x: number; z: number; list: Int32Array }[]; tallest: number; tall: Float64Array; across: Float64Array; wide: Float64Array; picks: Int32Array; other: Int32Array; rank: Float64Array; place: Int32Array; is: Uint8Array }
+  /** The side of a chunk of plants, in metres. */
+  const chunk = 128
+  // How wide and how tall each plant is, is worked out once and kept beside it in a list of numbers: a view asks it of
+  // every plant it weighs, many times a second on the way of a drag, and working it out afresh was the most of a zoom's time.
+  const workOf = (set: Set): Work => {
+    if (set.work) return set.work
+    const n = set.of.length
+    const lists = new Map<string, number[]>()
+    // How tall each is, how far across its crown, and the width `fineFrom` judges (of a hedge, its height).
+    const tall = new Float64Array(n),
+      across = new Float64Array(n),
+      wide = new Float64Array(n)
+    let tallest = 0
+    set.of.forEach((p, i) => {
+      const key = Math.floor(p.x / chunk) + ':' + Math.floor(p.z / chunk)
+      const list = lists.get(key)
+      if (list) list.push(i)
+      else lists.set(key, [i])
+      const size = extent(p)
+      tall[i] = size.height
+      across[i] = size.radius * 2
+      wide[i] = breadth(p)
+      if (tall[i] > tallest) tallest = tall[i]
+    })
+    const cells = [...lists].map(([key, list]) => {
+      const [i, j] = key.split(':').map(Number)
+      return { x: (i + 0.5) * chunk, z: (j + 0.5) * chunk, list: Int32Array.from(list) }
+    })
+    return (set.work = { cells, tallest, tall, across, wide, picks: new Int32Array(n), other: new Int32Array(n), rank: new Float64Array(n), place: new Int32Array(n), is: new Uint8Array(n) })
+  }
   const sets: Set[] = []
   /** Which of a kind's single masses are drawn: every one, none, or those a rule picks. */
-  type Which = 'all' | 'none' | ((p: Plant) => boolean)
+  type Which = 'all' | 'none' | ((p: Plant, across: number, tall: number) => boolean)
   const masses: ((which: Which, trunks?: boolean) => void)[] = []
   // True when every form is sent to the card whether or not it has a plant to draw (`steady`, below).
   let steady = false
@@ -2391,7 +2445,7 @@ export function flora(given: Plant[], ground = 0.5, least = 0) {
     if (!dot || !first) continue
     const all = sets.filter((s) => s.kind === kind)
     const each = all.flatMap(({ of, matrices, tints }) =>
-      of.map((p, i) => ({ p, matrix: matrices.subarray(i * 16, i * 16 + 16), tint: kind === 'flowering' ? inFlower(p, new T.Color().fromArray(tints, i * 3)).toArray() : tints.subarray(i * 3, i * 3 + 3) })),
+      of.map((p, i) => ({ p, across: extent(p).radius * 2, tall: extent(p).height, matrix: matrices.subarray(i * 16, i * 16 + 16), tint: kind === 'flowering' ? inFlower(p, new T.Color().fromArray(tints, i * 3)).toArray() : tints.subarray(i * 3, i * 3 + 3) })),
     )
     const m = (first.dot = mesh(kind, `${kind} dot`, dot, each.length, palms.has(kind) ? plain : clumps))
     // The view of the whole island shows them all and nothing moves in it, so they are set down once for it.
@@ -2400,12 +2454,15 @@ export function flora(given: Plant[], ground = 0.5, least = 0) {
       // Counted in corners as they are drawn, not as they are kept: like ones are kept once (weld.ts).
       m.geometry.setDrawRange(0, trunks ? Infinity : m.geometry.index!.count - trunkCorners)
       if (typeof which === 'function' || (which === 'all' && held !== 'all')) {
-        const shown = typeof which === 'function' ? each.filter(({ p }) => which(p)) : each
-        shown.forEach(({ matrix, tint }, n) => {
+        let n = 0
+        for (let k = 0; k < each.length; k++) {
+          const { p, matrix, tint } = each[k]
+          if (typeof which === 'function' && !which(p, each[k].across, each[k].tall)) continue
           m.instanceMatrix.array.set(matrix, n * 16)
           m.instanceColor!.array.set(tint, n * 3)
-        })
-        m.count = shown.length
+          n++
+        }
+        m.count = n
         m.instanceMatrix.needsUpdate = m.instanceColor!.needsUpdate = true
       } else if (which === 'all') m.count = each.length
       if (which !== 'none') held = which
@@ -2426,30 +2483,80 @@ export function flora(given: Plant[], ground = 0.5, least = 0) {
    * Gives a mesh the plants to `keep`, nearest first where their `depth` is told. Those that are not `seen` come last, and
    * only cast. Where told which `cast`, those come first, and the rest are only seen.
    */
-  function fill(mesh: T.InstancedMesh | undefined, set: Set, keep: (i: number) => boolean, { depth, seen, cast }: { depth?: (i: number) => number; seen?: (i: number) => boolean; cast?: (i: number) => boolean } = {}) {
+  function fill(
+    mesh: T.InstancedMesh | undefined,
+    set: Set,
+    keep: (i: number) => boolean,
+    { depth, seen, cast, within }: { depth?: (i: number) => number; seen?: (i: number) => boolean; cast?: (i: number) => boolean; within?: { x: number; z: number; reach: number } } = {},
+  ) {
     if (!mesh) return
+    // Chosen in lists that are kept from one view to the next (`workOf`): on the way of a drag this is asked many times a second.
+    const work = workOf(set)
+    const { picks, other, rank, place, is } = work
+    // Those to ask: every plant, or with `within` only those of the chunks of ground that reach it, in the order they are kept in.
+    let asked = 0
+    if (within && chunks.on && Number.isFinite(within.reach)) {
+      const far = within.reach + chunk * 0.71
+      let from = 0
+      for (const cell of work.cells) {
+        if (Math.hypot(cell.x - within.x, cell.z - within.z) > far) continue
+        picks.set(cell.list, asked)
+        asked += cell.list.length
+        from++
+      }
+      if (from > 1) picks.subarray(0, asked).sort()
+    } else {
+      asked = set.of.length
+      for (let i = 0; i < asked; i++) picks[i] = i
+    }
     let n = 0
-    let kept = set.of.map((_, i) => i).filter(keep)
-    const shown = seen ? kept.filter(seen) : kept
-    if (shown.length < kept.length) kept = [...shown, ...kept.filter((i) => !seen!(i))]
-    const casting = cast && kept.filter(cast)
-    if (casting) kept = [...casting, ...kept.filter((i) => !cast(i))]
+    for (let k = 0; k < asked; k++) if (keep(picks[k])) picks[n++] = picks[k]
+    // Those that are seen first, in their order, and after them those that only cast.
+    let shown = n
+    if (seen) {
+      shown = 0
+      let rest = 0
+      for (let k = 0; k < n; k++) {
+        const i = picks[k]
+        if ((is[i] = seen(i) ? 1 : 0)) picks[shown++] = i
+        else other[rest++] = i
+      }
+      picks.set(other.subarray(0, rest), shown)
+    }
+    // Where told which cast, those first, and the rest are only seen.
+    let casting = -1
+    if (cast) {
+      casting = 0
+      let rest = 0
+      for (let k = 0; k < n; k++) {
+        const i = picks[k]
+        if (cast(i)) other[casting++] = i
+        else place[rest++] = i
+      }
+      picks.set(other.subarray(0, casting), 0)
+      picks.set(place.subarray(0, rest), casting)
+    }
     if (depth) {
-      const far = new Map(kept.map((i) => [i, depth(i)]))
-      kept.sort((a, b) => far.get(a)! - far.get(b)!)
+      // The nearest first; of two as near as each other, the one that came first stays first.
+      for (let k = 0; k < n; k++) {
+        const i = picks[k]
+        rank[i] = depth(i)
+        place[i] = k
+      }
+      picks.subarray(0, n).sort((a, b) => rank[a] - rank[b] || place[a] - place[b])
     }
     const stand = mesh.geometry.getAttribute('stand') as T.InstancedBufferAttribute
     const to = mesh.instanceMatrix.array as Float32Array,
       colours = mesh.instanceColor!.array as Float32Array,
       stands = stand.array as Float32Array
-    for (const i of kept) {
-      to.set(set.matrices.subarray(i * 16, i * 16 + 16), n * 16)
-      colours.set(set.tints.subarray(i * 3, i * 3 + 3), n * 3)
-      stands.set(set.stands.subarray(i * 4, i * 4 + 4), n * 4)
-      n++
+    for (let k = 0; k < n; k++) {
+      const i = picks[k]
+      to.set(set.matrices.subarray(i * 16, i * 16 + 16), k * 16)
+      colours.set(set.tints.subarray(i * 3, i * 3 + 3), k * 3)
+      stands.set(set.stands.subarray(i * 4, i * 4 + 4), k * 4)
     }
-    mesh.count = shown.length
-    mesh.userData.casts = casting?.length ?? n
+    mesh.count = shown
+    mesh.userData.casts = casting < 0 ? n : casting
     // An empty mesh is not sent at all: its shader is then not compiled until there is something to draw with it.
     mesh.visible = steady || n > 0
     if (!n) return
@@ -2567,17 +2674,20 @@ export function flora(given: Plant[], ground = 0.5, least = 0) {
       const street = only === 'street'
       const room = Math.max(24, step + 10 + (whole ? radius * 0.05 : 0))
       const inFrame = (f: Frame, p: Plant) => framed(f, p.x - centre.x, p.z - centre.z, room)
-      const castsIn = (f: Frame, p: Plant) => shades(f, p.x - centre.x, p.z - centre.z, extent(p).height, room)
+      const castsIn = (f: Frame, p: Plant, tall: number) => shades(f, p.x - centre.x, p.z - centre.z, tall, room)
       /** Where no plant is detailed (a wider view, night, a slow machine), a tree too narrow on the screen for its plain form to tell is one mass. */
-      const massed = (p: Plant) => !on && !!fitted && !street && p.kind !== 'shrub' && p.kind !== 'hedge' && breadth(p) * (fitted.sharp ?? Infinity) < boulder
+      const massed = (p: Plant, across: number) => !on && !!fitted && !street && p.kind !== 'shrub' && p.kind !== 'hedge' && across * (fitted.sharp ?? Infinity) < boulder
       for (const set of sets) {
         const away = (i: number) => Math.hypot(set.of[i].x - centre.x, set.of[i].z - centre.z)
         // In a close view a plain plant is drawn where the frame reaches, and one whose shade falls into it from outside is there for its shadow alone.
         const seen = (i: number) => (fitted ? inFrame(fitted, set.of[i]) : drawn === Infinity || away(i) < drawn)
-        const kept = (i: number) => seen(i) || (!!fitted && castsIn(fitted, set.of[i]))
+        // No plant beyond the reach of the view, or of the tallest shadow into it, is asked at all (`workOf`).
+        const { tall, tallest, across, wide } = workOf(set)
+        const within = { x: centre.x, z: centre.z, reach: fitted ? reachOf(fitted, tallest, room) : drawn }
+        const kept = (i: number) => seen(i) || (!!fitted && shades(fitted, set.of[i].x - centre.x, set.of[i].z - centre.z, tall[i], room))
         const worth = (i: number) => {
           const sharp = street ? eyeful / Math.max(4, away(i)) : told
-          return !measured(set.of[i]) || !set.far || breadth(set.of[i]) * sharp >= fineFrom(set.of[i])
+          return !measured(set.of[i]) || !set.far || wide[i] * sharp >= fineFrom(set.of[i])
         }
         const close = (i: number) => on && away(i) < wanted && worth(i) && (!frame || framed(frame, set.of[i].x - centre.x, set.of[i].z - centre.z))
         const turn = ((frame?.bearing ?? 0) * Math.PI) / 180
@@ -2587,10 +2697,10 @@ export function flora(given: Plant[], ground = 0.5, least = 0) {
         // The shade of a clump that small is under a pixel wide.
         if (set.dot) set.dot.castShadow = !street && set.kind !== 'areca'
         const depth = frame && ((i: number) => set.of[i].x * Math.sin(turn) - set.of[i].z * Math.cos(turn))
-        fill(set.near, set, close, { depth, cast: about })
-        fill(set.far, set, (i) => next !== 'dot' && !(next === 'trees' && set.kind === 'shrub') && measured(set.of[i]) && !massed(set.of[i]) && kept(i) && !close(i) && !(street && away(i) > massOff), { depth: fitted ? (i) => (seen(i) ? 0 : 1e6) + depth!(i) : undefined, seen, cast: about })
+        fill(set.near, set, close, { depth, cast: about, within })
+        fill(set.far, set, (i) => next !== 'dot' && !(next === 'trees' && set.kind === 'shrub') && measured(set.of[i]) && !massed(set.of[i], across[i]) && kept(i) && !close(i) && !(street && away(i) > massOff), { depth: fitted ? (i) => (seen(i) ? 0 : 1e6) + depth!(i) : undefined, seen, cast: about, within })
       }
-      for (const show of masses) show(whole ? (fitted || least ? (p) => (!least || extent(p).radius * 2 >= least * radius) && (!fitted || inFrame(fitted, p) || castsIn(fitted, p)) : 'all') : street ? (p) => Math.hypot(p.x - centre.x, p.z - centre.z) > Math.max(massOff, wanted) && Math.hypot(p.x - centre.x, p.z - centre.z) < lostOff : fitted ? (p) => massed(p) && (inFrame(fitted, p) || castsIn(fitted, p)) : 'none', !whole)
+      for (const show of masses) show(whole ? (fitted || least ? (p, across, tall) => (!least || across >= least * radius) && (!fitted || inFrame(fitted, p) || castsIn(fitted, p, tall)) : 'all') : street ? (p) => Math.hypot(p.x - centre.x, p.z - centre.z) > Math.max(massOff, wanted) && Math.hypot(p.x - centre.x, p.z - centre.z) < lostOff : fitted ? (p, across, tall) => massed(p, across) && (inFrame(fitted, p) || castsIn(fitted, p, tall)) : 'none', !whole)
       return true
     },
     /**

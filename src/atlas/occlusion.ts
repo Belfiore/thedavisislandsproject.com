@@ -19,7 +19,14 @@ export function occlusion(renderer: T.WebGLRenderer, scene: T.Scene, camera: T.C
   composer.addPass(shade)
   composer.addPass(new OutputPass())
   return {
-    render: () => composer.render(),
+    /**
+     * Draws the street. Without `corners` the shading is left out and the picture is otherwise the same: it goes through
+     * the same passes into the same target, so no shader is made for it and nothing else about it changes.
+     */
+    render(corners = true) {
+      shade.enabled = corners
+      composer.render()
+    },
     /** Calls `ready` with the renderer set to what the scene is drawn into here, which has shaders of its own. */
     before(ready: () => void) {
       renderer.setRenderTarget(composer.readBuffer)

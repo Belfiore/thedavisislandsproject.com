@@ -27,3 +27,24 @@ export function covers(drawn: Cast | undefined, across: number, upward: number, 
   if (Math.abs(across - drawn.across) + reach > drawn.extent || Math.abs(upward - drawn.upward) + reach > drawn.extent) return false
   return drawn.extent <= stepped(reach) * coarsest
 }
+
+// On the street the map is drawn round a point a few steps ahead of the eye, and it was drawn
+// again in every frame of a walk: the whole street a second time from the sun, for a point that
+// had moved a hand's breadth. Now it is kept as the map's is. While the eye walks or turns it is
+// drawn a little wider and kept until the point it was drawn round has gone as far as that
+// allows; where the eye comes to rest it is drawn once more, as tight as it always was.
+
+/** The half-width of the street's map at rest, in metres. */
+export const afoot = 43
+/** How much wider it is drawn while the eye moves: the point it is drawn round may go this far before it is drawn again. */
+export const stride = 10
+/** A street's map as drawn: the point it was drawn round, on the ground, and its half-width. */
+export type Trodden = { x: number; z: number; extent: number }
+/** The half-width to draw for an eye on the street. */
+export const extentAfoot = (moving: boolean) => afoot + (moving ? stride : 0)
+/** Whether the street's map as drawn still serves a frame drawn round another point. One drawn wide for a walk does not serve the eye at rest. */
+export function serves(drawn: Trodden | undefined, x: number, z: number, moving: boolean) {
+  if (!drawn) return false
+  if (!moving && drawn.extent > afoot) return false
+  return Math.hypot(x - drawn.x, z - drawn.z) <= drawn.extent - afoot
+}

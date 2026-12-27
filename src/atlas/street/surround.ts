@@ -1375,9 +1375,20 @@ export const distant = 2
  * nothing is drawn.
  */
 export function island(model: Model, buildings: (SceneBuilding & { mapped?: number })[], year: number, far: boolean, dressed = false): Around[] {
-  if (!surveyed(year)) return []
+  const each = islander(model, buildings, year, far, dressed)
+  while (each.next()) {}
+  return each.made
+}
+/**
+ * The same, a building at a call: `next` adds one to the model and says whether more are left. The map builds the roofs
+ * of a square of the island this way, a few buildings to a frame, so that no frame waits for a whole square (budget.ts).
+ * What is made is the same as `island` makes, in the same order.
+ */
+export function islander(model: Model, buildings: (SceneBuilding & { mapped?: number })[], year: number, far: boolean, dressed = false): { made: Around[]; next: () => boolean } {
+  const made: Around[] = []
+  if (!surveyed(year)) return { made, next: () => false }
   const others = dressed && !far ? crowd(buildings) : undefined
-  return buildings.map((b) => {
+  const one = (b: SceneBuilding & { mapped?: number }): Around => {
     const t = new Tools(model, 'Building • ' + b.id, b.mapped ?? 0)
     t.part.from = sourceOf(b)
     // The few drawn by hand stand in place of their mass, wherever the map is near enough to show it.
@@ -1392,7 +1403,15 @@ export function island(model: Model, buildings: (SceneBuilding & { mapped?: numb
     if (dressed) windows(t, b, far)
     if (dressed && !far) adorn(model, b, massing, b.mapped ?? 0, others!(b))
     return { building: b, massing }
-  })
+  }
+  let i = 0
+  return {
+    made,
+    next() {
+      if (i < buildings.length) made.push(one(buildings[i++]))
+      return i < buildings.length
+    },
+  }
 }
 /** The tones of a selected building: walls, then roof. */
 export const chosen = ['#f6ac5c', '#ff8649']
@@ -1411,9 +1430,15 @@ export type Around = { building: SceneBuilding; massing: Massing }
 export type Detail = 'near' | 'far, full' | 'far, plain' | 'all'
 /** Buildings around the Village and, with them, the tree crowns. */
 export function surroundings(model: Model, detail: Detail = 'all', dressed = false): Around[] {
+  const each = surrounder(model, detail, dressed)
+  while (each.next()) {}
+  return each.made
+}
+/** The same, a building at a call, as `islander` is to `island`: `next` says whether more is left. What is made is the same, in the same order. */
+export function surrounder(model: Model, detail: Detail = 'all', dressed = false): { made: Around[]; next: () => boolean } {
   const mine = around.filter((b) => detail === 'all' || (detail === 'near') === (b.lod === 1))
   const others = dressed && detail !== 'far, plain' ? crowd(around) : undefined
-  const shown = mine.map((b): Around => {
+  const one = (b: (typeof around)[number]): Around => {
     const t = new Tools(model, 'Building • ' + b.id)
     t.part.from = sourceOf(b)
     const far = detail === 'far, plain'
@@ -1428,8 +1453,19 @@ export function surroundings(model: Model, detail: Detail = 'all', dressed = fal
     if (dressed) windows(t, b, far)
     if (dressed && !far) adorn(model, b, massing, 0, others!(b))
     return { building: b, massing }
-  })
-  // The map draws the lidar's crowns as trees of its own (flora.ts), so the dressed scene leaves these out.
-  if (!dressed && (detail === 'all' || detail === 'near')) crowns(model)
-  return shown
+  }
+  const made: Around[] = []
+  let i = 0,
+    crowned = false
+  return {
+    made,
+    next() {
+      if (i < mine.length) made.push(one(mine[i++]))
+      if (i < mine.length) return true
+      // The map draws the lidar's crowns as trees of its own (flora.ts), so the dressed scene leaves these out.
+      if (!crowned && !dressed && (detail === 'all' || detail === 'near')) crowns(model)
+      crowned = true
+      return false
+    },
+  }
 }

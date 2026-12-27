@@ -196,3 +196,24 @@ test('the display is timed from its own empty frames, by the quickest of them', 
   )
   assert.ok(Math.abs(found - 1000 / 120) < 0.01, `found ${found}`)
 })
+
+test('the display is asked for a second of frames and no more: a page too busy to give them is left alone', () => {
+  // Software rendering: a frame every 280 ms. Two dozen of those would be seven seconds of frames
+  // asked for beside the loop's own.
+  let asked = 0
+  let found = 0
+  let now = 1000
+  const waiting: ((now: number) => void)[] = []
+  measureDisplay(
+    (ms) => (found = ms),
+    (step) => {
+      asked++
+      waiting.push(step)
+    },
+  )
+  for (let i = 0; i < 60 && waiting.length; i++) waiting.shift()!((now += 280))
+  assert.equal(found, 0, 'nothing is learned of the display from late frames')
+  assert.ok(asked <= 5, `it asked for ${asked} frames`)
+  assert.equal(waiting.length, 0, 'and it has stopped asking')
+})
+

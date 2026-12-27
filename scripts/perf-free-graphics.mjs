@@ -17,7 +17,9 @@
 // over each frame: the page is held that long after every drawn frame, as a slow card holds it),
 // --card "<name>" (another renderer name), --at <time> (default 2026-12-19T15:00, Tampa time:
 // a fixed afternoon, so the light and what moves are the same every run), --seconds <n> for each
-// stage (default 5), --perf (adds perf=1, to exercise the overlay as well).
+// stage (default 5), --perf (adds perf=1, to exercise the overlay as well, and prints the parts of
+// a frame that took longest), --profile (samples the processor through each stage and prints the
+// functions the time went to, with the text of each from the built script: for finding a hitch).
 //
 // The probe is outside the page (an init script), so the same script measures any commit.
 // A stage's figures are of the frames in which something was drawn:
@@ -50,6 +52,7 @@ const card = String(flag('card', 'ANGLE (Apple, ANGLE Metal Renderer: Apple M2, 
 const at = String(flag('at', '2026-12-19T15:00'))
 const seconds = Number(flag('seconds', 5))
 const perf = !!flag('perf', false)
+const profile = !!flag('profile', false)
 mkdirSync(out, { recursive: true })
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 const log = (...a) => console.log(new Date().toISOString().slice(11, 19), ...a)
@@ -187,8 +190,16 @@ const snapshot = (page) => page.evaluate(() => ({ frames: window.__free.frames, 
 async function stage(page, row, name, act) {
   const from = await clockOf(page)
   if (perf) await page.evaluate(() => window.__perf?.reset())
+  const cdp = profile ? await page.context().newCDPSession(page) : undefined
+  if (cdp) {
+    await cdp.send('Debugger.enable')
+    await cdp.send('Profiler.enable')
+    await cdp.send('Profiler.setSamplingInterval', { interval: 400 })
+    await cdp.send('Profiler.start')
+  }
   await act()
   const to = await clockOf(page)
+  if (cdp) await hot(cdp, `${row.view} ${name}`)
   const f = figures(await snapshot(page), from, to)
   // With --perf, the page's own account of where the script's time went: the parts with the worst single frame.
   const parts = perf ? await page.evaluate(() => window.__perf?.stats().parts ?? {}) : {}
@@ -200,6 +211,48 @@ async function stage(page, row, name, act) {
   })
   results.push({ ...row, stage: name, ...f, ...extra })
   log(`${row.view} ${row.size} ${name}: ${f.fps} fps, p95 ${f.p95}, worst ${f.worst}, script ${f.script}/${f.scriptWorst}, ${f.draws} draws, ${f.triangles} tris, upload ${f.uploadMB} MB, task ${f.task}${f.parts ? `\n         parts, worst ms (mean): ${f.parts}` : ''}`)
+}
+/** Where the processor's time went in a stage: the functions with the most time of their own, and the text each begins with. */
+async function hot(cdp, title) {
+  const { profile: p } = await cdp.send('Profiler.stop')
+  const own = new Map()
+  const step = p.timeDeltas ?? []
+  const byId = new Map(p.nodes.map((n) => [n.id, n]))
+  p.samples.forEach((id, i) => {
+    const f = byId.get(id).callFrame
+    const key = `${f.scriptId}:${f.lineNumber}:${f.columnNumber}`
+    const had = own.get(key) ?? { ms: 0, f }
+    had.ms += (step[i] ?? 0) / 1000
+    own.set(key, had)
+  })
+  // And with the time of all they call: the functions a hitch is inside of stand at the top of this list.
+  const parent = new Map()
+  for (const n of p.nodes) for (const c of n.children ?? []) parent.set(c, n.id)
+  const whole = new Map()
+  p.samples.forEach((id, i) => {
+    const seen = new Set()
+    for (let at = id; at !== undefined; at = parent.get(at)) {
+      const f = byId.get(at).callFrame
+      const key = `${f.scriptId}:${f.lineNumber}:${f.columnNumber}`
+      if (seen.has(key)) continue
+      seen.add(key)
+      const had = whole.get(key) ?? { ms: 0, f }
+      had.ms += (step[i] ?? 0) / 1000
+      whole.set(key, had)
+    }
+  })
+  const named = ({ f }) => f.url && !/^\(/.test(f.functionName)
+  const top = [...[...whole.values()].filter(named).sort((a, b) => b.ms - a.ms).slice(0, 16).map((e) => ({ ...e, all: true })), ...[...own.values()].filter(named).sort((a, b) => b.ms - a.ms).slice(0, 12)]
+  const sources = new Map()
+  const lines = [`  processor, ${title} (first with what they call, then their own time):`]
+  for (const { ms, f, all } of top) {
+    if (ms < (all ? 60 : 20)) continue
+    if (!sources.has(f.scriptId)) sources.set(f.scriptId, await cdp.send('Debugger.getScriptSource', { scriptId: f.scriptId }).then((r) => r.scriptSource.split('\n'), () => []))
+    const text = (sources.get(f.scriptId)[f.lineNumber] ?? '').slice(f.columnNumber, f.columnNumber + 150).replace(/\s+/g, ' ')
+    lines.push(`    ${ms.toFixed(0).padStart(5)} ms  ${f.functionName || '(anonymous)'}  ${f.url.split('/').pop().slice(0, 28)}:${f.lineNumber}:${f.columnNumber}  ${text}`)
+  }
+  log(lines.join('\n'))
+  await cdp.detach().catch(() => {})
 }
 /** Waits for the page to have gone quiet: no long task for two seconds, or `most` ms at the longest. */
 async function quiet(page, least = 6000, most = 45000) {

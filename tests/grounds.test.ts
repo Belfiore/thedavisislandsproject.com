@@ -17,6 +17,7 @@ import { underfoot } from '../src/atlas/surface'
 import { landward, presentShore, trimmer } from '../src/atlas/shore'
 import { baySurface, cell, seen, shoreField, tones } from '../src/atlas/water'
 import { framed, type Frame } from '../src/atlas/flora'
+import { budget } from '../src/atlas/budget'
 import { street } from '../src/atlas/street/route'
 import { hedgerows, inward, jointTone, laidAs, lawnTones, poolTone, posts, yards } from '../src/atlas/yards'
 
@@ -710,4 +711,39 @@ test('the ground tiles hold every close record, once, and the overview is what a
   assert.ok(overview.tiles.length > 20 && overview.tiles.length < 120, `${overview.tiles.length} tiles`)
   const raw = readFileSync('src/content/grounds-overview.generated.json').length
   assert.ok(raw < readFileSync('src/content/grounds.generated.json').length, 'the overview is smaller than the whole record')
+})
+
+test('ground made a few milliseconds to a frame is the ground made all at once: the same sheets, patches and uprights, corner for corner', () => {
+  /** Every mesh of a ground with what it holds: its name, how it is drawn and a sum over its numbers. */
+  const told = (yard: ReturnType<typeof yards>) => {
+    const all: string[] = []
+    yard.group.traverse((o) => {
+      const m = o as T.Mesh
+      if (!m.isMesh) return
+      const g = m.geometry
+      all.push(JSON.stringify([m.name, m.renderOrder, m.castShadow, m.receiveShadow, g.drawRange.start, g.drawRange.count === Infinity ? -1 : g.drawRange.count, g.index?.count ?? 0, Object.entries(g.attributes).map(([name, a]) => [name, a.count, Math.round(Array.from(a.array as Float32Array).reduce((n, v, i) => (n + v * ((i % 101) + 1)) % 1e7, 0))])]))
+    })
+    return all.sort()
+  }
+  const [frame, at] = [{ across: 150, deep: 200, bearing: 30, tilt: 50, sharp: 11 }, new T.Vector3(-260, 0, 330)]
+  const whole = yards(grounds)
+  whole.detail(true, 11, frame, at)
+  assert.equal(whole.waiting, false)
+  // The same view, with a clock that says every thing took a millisecond: a frame of four makes a few things and stops.
+  const stepped = yards(grounds)
+  let clock = 0
+  const building = budget(4, () => (clock += 0.5))
+  let frames = 0,
+    finished = 0
+  do {
+    building.begin()
+    if (stepped.detail(true, 11, frame, at, building)) finished++
+    assert.ok(building.told.pieces > 0)
+  } while (stepped.waiting && ++frames < 200000)
+  assert.equal(stepped.waiting, false)
+  assert.ok(frames > 20, `the squares took ${frames} frames, and not one`)
+  assert.ok(finished < frames, 'a frame in which nothing was finished does not say that the shadows changed')
+  assert.deepEqual(told(stepped), told(whole))
+  whole.dispose()
+  stepped.dispose()
 })

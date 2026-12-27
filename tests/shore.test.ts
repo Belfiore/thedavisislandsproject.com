@@ -1,3 +1,4 @@
+import { unbounded } from '../src/atlas/budget'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync, statSync } from 'node:fs'
@@ -347,7 +348,7 @@ test('the shore is drawn: rocks only where there is rock, near squares made when
   const see = (x: number, z: number, zoom: number) => {
     const high = 2400 / zoom
     const frame = { across: high * 0.75, deep: high / 2, bearing: 0, tilt: 0, sharp: 900 / high }
-    for (let i = 0; i < 400; i++) if (!shore.detail(zoom >= 5, frame.sharp, frame, new T.Vector3(x, 0, z), 1e6) && !shore.waiting) break
+    for (let i = 0; i < 400; i++) if (!shore.detail(zoom >= 5, frame.sharp, frame, new T.Vector3(x, 0, z), unbounded) && !shore.waiting) break
     return count(shore.group)
   }
   // The whole island is a band of a few thousand triangles, in a handful of draws.

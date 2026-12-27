@@ -1957,3 +1957,55 @@ The owner asked for at least twice the walkers and three times the cyclists. Dro
 ## The south end's fences are where they were seen, not where one would expect them (2026-12-24)
 
 Two sources disagree there. Some fences of the dog runs stand in the aerial of 2022 and give no echo in the lidar of 2025. They are drawn, because a wire fence often gives none, and marked `interpreted`. The gate of the yacht club was open in the one and closed in the other; it is drawn open. No sign carries words that no source shows.
+
+## Motion is drawn on the display's frames, and a slow machine is never paused (2026-12-27)
+
+Every earlier speed report of the map and the storm replay was taken on software rendering, where the pixels cost so much that nothing else showed. With the cost of the pixels taken away (`scripts/perf-free-graphics.mjs`: the card is reported as an Apple M2 and every draw call does nothing) the map still ran at 20 to 40 frames a second and stopped for up to a second and a half. The page's own script was holding it back.
+
+- **No timer between frames.** What moves asks for the display's next frame from the frame it is drawn in. The 30 ms wait is gone. One timer is left: the look every 200 ms when map life is on and all of it is out of sight.
+- **No freeze and no rest.** Two frames over 50 ms used to stop everything that moved, with a wait that doubled up to a minute. A slow frame used to be followed by a rest of up to a second and a half. Both are gone. A machine that cannot hold the rate is given a plainer picture.
+- **Software rendering has one frame in flight** and no added wait.
+- **Tests hold this.** `tests/pace.test.ts` and `tests/browser/map-life.spec.ts` fail if a frame is asked for from a timer again, or if a slow card stops the movers.
+
+## One governor for the map and the storm replay (2026-12-27)
+
+`src/atlas/governor.ts` serves both scenes. It reads the real time between frames while something moves and aims at the display's own rate, never below 60 a second.
+
+- **Half a second.** A quarter of a second of frames a fifth over the aim is enough to give something up.
+- **Pixels first, and only while moving.** The share of pixels drawn falls in steps to a half while the view moves and comes back at rest. A level of detail is given up only after that.
+- **Total pixels are capped**, not only the ratio: a large window on a dense screen is held to a count.
+- **A level below the old lowest** in both ladders.
+- **A step up is a trial.** It is undone at once if it is slow, and the wait before the next trial doubles.
+- **Where the floor buys nothing** (a display capped at 30, a processor) the picture is given back.
+- **Shaders are compiled ahead** for the levels beside the one in use, so a change of level does not hitch.
+- A steady 25 ms frame does not stay at top quality: `tests/governor.test.ts` and `tests/browser/storm-theatre.spec.ts` fail if it does. The storm replay used to accept 40 frames a second.
+
+## What a frame may build: four milliseconds, and the rest elsewhere (2026-12-27)
+
+The ground, the shore, the roofs and the bridges are made the first time a view reaches them. Each builder had a time of its own inside the frame (40 ms for the ground, 24 for the shore, a whole square of roofs) and was given more after a slow frame. A zoom into ground not yet seen was a row of frames of a tenth of a second and one of more than a second.
+
+- **One allowance of 4 ms** for everything a frame builds (`src/atlas/budget.ts`). It never grows.
+- **Roofs are worked out in a worker** (`src/atlas/street/roofs.worker.ts`). A square of the island is some seventy buildings and a third of a second of work, and one building alone can take a tenth. The map hands the buildings over, goes on drawing their level tops, and makes only the meshes when the lists of numbers come back. Without a worker, or if it fails, the map makes them itself within the allowance. `tests/roofs-remote.test.ts` holds the two to the same triangles.
+- **A square of ground is made in steps**: its things a millisecond and a half at a time, then each sheet, then each sheet's patches. `tests/grounds.test.ts` holds the result to the ground made at once.
+- **Between frames** the map goes on building in the moments the browser says it has to spare, for no longer than the browser says.
+- **What cannot be cut finer is made ahead of need**: the roofs round the Village, the streets given to their squares, the sheet of lawns and the standing cars are made after the first picture, in idle moments, and never while a hand is on the view. They were made in the frame of the first close view.
+- **Plants are chosen by chunk of ground** in lists that are kept, and their sizes are worked out once. Choosing them afresh was the most of a zoom's time.
+- **The cost.** Roofs and ground now appear over a second or two after a zoom where they used to appear at once after a stop. The owner asked for a picture that never freezes.
+- **Software rendering is the exception.** There a frame is a quarter of a second of drawing and the browser reports no idle moments, so 4 ms a frame would leave a close view unfinished for a minute. While nothing has been idle for 0.4 s such a machine builds inside the frame for half as long as its last frame took, at least 24 ms and at most 400. A machine with a card is never given that share.
+- **The display is timed for one second and no longer** (`measureDisplay`). On software rendering it asked for frames of its own for seven seconds beside the loop's, and the browser test that allows one loop caught it.
+
+## Shadows and corner shading while walking (2026-12-27)
+
+- **A frame that only waits for something to be built does not redraw the shadow map.** Each builder says when it has finished a piece.
+- **On the street walk the shadow map is kept while walking** and drawn again every ten metres, with room for that in its extent.
+- **Corner shading is off while the walker moves** and back the moment they stop. It drew the whole scene a second time: 1,027 draw calls and 2.8 million triangles a frame before, 474 and 1.3 million while walking now. The picture at rest is the same.
+
+## The page is measured when it changes, not in every frame (2026-12-27)
+
+Each frame used to ask the page for every pin, measure the controls and build a text of the map life's figures. `src/atlas/page.ts` now keeps the lists and the boxes and reads them again only when the page changes (a watcher on the map's own elements, the end of a transition, a resize, a new font). Labels are measured once for a state of the page and placed by arithmetic. The figures of map life are written only when one of them changes. The time dock no longer blurs the map behind it: it is 94% opaque, and the blur was redone for every frame of the canvas under it.
+
+## Not done, because it would change the picture at rest (2026-12-27)
+
+- The storm replay's chips keep their blur over the canvas. They are 62% opaque and the blur shows.
+- The map keeps antialiasing at every level. It belongs to the WebGL context and cannot be turned off without making a new one.
+- Cheaper water and sky shaders, a sky at half resolution, corner shading at half resolution and merged draw calls on the walk were not tried. In the free-graphics test the storm replay already holds 60 frames a second, so what its shaders cost can only be seen on a real card.

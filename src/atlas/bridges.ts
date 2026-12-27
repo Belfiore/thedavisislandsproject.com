@@ -1538,6 +1538,10 @@ export function bridgeMesh(data: Bridges) {
     get triangles() {
       return triangles
     },
+    /** Whether pieces of the close form are still to be made. */
+    get waiting() {
+      return tasks.length > 0
+    },
     /** Makes the next piece of the close form. True while more wait. */
     prepare() {
       tasks.shift()?.()
