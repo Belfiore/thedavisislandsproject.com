@@ -106,7 +106,8 @@ test('a bay is as large as a car and lies in its lot, and its bar and its sign s
   assert.ok(lots.filter((b) => b.long > 4.5).length > lots.length * 0.7)
   for (const { wide, long, kind } of lots) assert.ok(wide > 2 && wide < 5 && long >= 2.6 && long < 8 && kind >= 0 && kind < 4, `${wide} by ${long}`)
   // Eight for the disabled until then: seven were the joints of those slabs, and one lay where the sailing club's dinghies stand.
-  assert.ok(lots.filter((b) => b.kind & 1).length > 200 && lots.filter((b) => b.kind & 2).length >= 4)
+  // 201 with a bar at the head until the last sample: four of those were the joints of a sidewalk before a shop.
+  assert.ok(lots.filter((b) => b.kind & 1).length > 195 && lots.filter((b) => b.kind & 2).length >= 4)
   const on = lots.filter((b) => paved(b.x, b.z).length || under(b.x, b.z)).length
   assert.ok(on > lots.length * 0.97, `${on} of ${lots.length} bays lie on paving`)
   // Head to the north: the bar crosses the bay near its north end, the sign stands beyond it.

@@ -290,7 +290,7 @@
   ],
   "relaid": [
    {"id": "rel-lg-tr--499--7586", "in": "pav-tr--499--7586", "color": "#d3cfc3", "why": "pale concrete, among the brightest ground of the lidar here: the photograph has it in the shade", "surface": "concrete", "source": ["usgs-lidar-2025", "county-aerial-2023"], "date": "2025-01", "confidence": "interpreted"},
-   {"id": "rel-lg-2246-10321", "in": "pav-2246-10321", "color": "#7f4d47", "why": "dark red brick, plain in the sun between the crowns", "surface": "brick", "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"},
+   {"id": "rel-lg-2246-10321", "in": "pav-2246-10321", "color": "#85604f", "why": "dull red brown brick, plain in the sun between the crowns", "surface": "brick", "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"},
    {"id": "rel-lg-tr-3869--15", "in": "pav-tr-3869--15", "color": "#c2ad90", "why": "tan pavers in the sun beside the pool; the first reading was of their shade", "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"},
    {"id": "rel-lg--2480--11668", "in": "pav--2480--11668", "color": "#a5654a", "why": "red brick; the first reading took the color of the boat that stands on it", "surface": "brick", "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"},
    {"id": "rel-lg--618-13254", "in": "pav--618-13254", "color": "#b99d83", "why": "red brick, plain in the sun in the photograph", "surface": "brick", "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"},

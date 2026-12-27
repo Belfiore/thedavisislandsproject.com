@@ -1043,7 +1043,7 @@ test('two pieces of paving that meet leave hardly a crack of lawn between them',
   assert.ok(sides > 9000 && cracks < 60, `${cracks} cracks along ${sides} sides`)
 })
 
-const houses = ['scene', 'island'].flatMap((name) => (JSON.parse(readFileSync(`src/content/${name}.generated.json`, 'utf8')).buildings as { id: string; ring: [number, number][]; look?: { use?: string; garage?: { cars: number; attached: boolean }; drive?: [number, number] }; shape?: { f?: [number[], ...unknown[]][] } }[]).map((b) => ({ ...b, r: flat(b.ring) })))
+const houses = ['scene', 'island'].flatMap((name) => (JSON.parse(readFileSync(`src/content/${name}.generated.json`, 'utf8')).buildings as { id: string; ring: [number, number][]; look?: { use?: string; front?: number; garage?: { cars: number; attached: boolean }; drive?: [number, number] }; shape?: { f?: [number[], ...unknown[]][] } }[]).map((b) => ({ ...b, r: flat(b.ring) })))
 const bounds = (r: number[]) => {
   const [xs, zs] = [0, 1].map((k) => r.filter((_, i) => i % 2 === k))
   return [Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs)]
@@ -1159,6 +1159,49 @@ test('a home has paving that runs from its walls to a street, and those that hav
   const homes = houses.filter((h) => ['house', 'duplex', 'townhouse'].includes(h.look?.use ?? ''))
   const alone = homes.map((h) => ({ r: h.r, b: bounds(h.r) })).filter((one) => !laidOut.paving(one.b, 16).some((p) => p.s !== 'turf' && meet(one, p, 16) && joined(p)))
   assert.ok(homes.length > 1500 && alone.length <= 135, `${alone.length} of ${homes.length} homes have no paving to a street`)
+})
+
+test('the walks, terraces and drives of the east that one sees from the air are laid, and lawn between them is lawn', () => {
+  // Places in meters, read off the photograph and the strength of the lidar. Every one was the other way round until the last sample of sixty houses was gone through.
+  const paved = (x: number, z: number) => laidOut.paving([x * 10, z * 10, x * 10, z * 10], 0).some((p) => p.s !== 'turf' && holds(p.r, x * 10, z * 10) && !(p.h ?? []).some((h) => holds(h, x * 10, z * 10)))
+  const hard = {
+    'front walks': [[545.4, -102.2], [694.3, 26], [373.2, -233], [513.6, 105.7], [472.8, 76.5], [147, -124.9], [313.6, -834.7], [383.8, -683.9], [634.8, -330.2], [312.3, 247.6], [568, -37], [602.7, 93.9], [836.4, 77.8]],
+    drives: [[300, 748.7], [164.6, 411], [563.8, -43.1], [582.3, -47.8], [501.4, 534.7], [235.6, 1043.5], [574, -60.9]],
+    'terraces and decks': [[133, 1193.2], [506.9, 425.6], [185.7, 16.6], [315.1, 537.3], [682.8, 1588.5], [425.8, -306.8], [414.3, 718.3]],
+  }
+  for (const [what, list] of Object.entries(hard)) assert.deepEqual(list.filter(([x, z]) => !paved(x, z)), [], `${what} that lie as lawn`)
+  // Half round lawns, a grass strip between two houses, the grass on both sides of the club's road, planting along a garden wall, strips beside the tennis courts.
+  const lawn = [[481, 416], [366, 950], [831.5, 1585], [300, -514], [280, -1204], [431.4, -17.6], [130.5, -1222.5]]
+  assert.deepEqual(lawn.filter(([x, z]) => paved(x, z)), [], 'lawn that lies as paving')
+  // Two paver drives run out to the street in one piece: the City's sidewalk stops at them.
+  assert.ok(!onWalk(6650, -3010, 0), 'the sidewalk runs over the pavers')
+})
+
+test('a home shows a walk or a drive before its front', () => {
+  // Two and four steps out from the walls that look to the street. By this count 168 homes of the island had nothing but lawn there. Of the 97 in the
+  // eastern half each was looked at, and what the photograph or the lidar shows was laid. The rest stand under crowns, where neither shows one, or are entered from the side.
+  const homes = houses.filter((h) => h.look?.front !== undefined && ['house', 'duplex', 'townhouse'].includes(h.look.use ?? ''))
+  const bare = homes.filter(({ r, look }) => {
+    const [fx, fz] = [Math.sin((look!.front! * Math.PI) / 180), -Math.cos((look!.front! * Math.PI) / 180)]
+    const turn = Math.sign(r.reduce((n, v, i) => n + (i % 2 ? 0 : v * r[(i + 3) % r.length] - r[(i + 2) % r.length] * r[i + 1]), 0))
+    let seen = 0
+    for (let i = 0; i < r.length; i += 2) {
+      const [ax, az, dx, dz] = [r[i], r[i + 1], r[(i + 2) % r.length] - r[i], r[(i + 3) % r.length] - r[i + 1]]
+      const long = Math.hypot(dx, dz)
+      const [ox, oz] = [(dz / long) * turn, (-dx / long) * turn]
+      if (long < 5 || ox * fx + oz * fz < 0.3) continue
+      for (let d = 2.5; d < long; d += 5) {
+        for (const out of [15, 30]) {
+          const [x, z] = [ax + (dx * d) / long + ox * out, az + (dz * d) / long + oz * out]
+          if (holds(r, x, z)) continue
+          seen++
+          if (laidOut.paving([x, z, x, z], 0).some((p) => p.s !== 'turf' && holds(p.r, x, z)) || laidOut.roads([x, z, x, z], 0).some((o) => holds(o.r, x, z)) || onWalk(x, z, 0)) return false
+        }
+      }
+    }
+    return seen > 0
+  })
+  assert.ok(homes.length > 1500 && bare.length <= 156, `${bare.length} of ${homes.length} homes have nothing but lawn before them`)
 })
 
 test('a sidewalk ends at a street, a drive or another walk, and not in the lawn', () => {
