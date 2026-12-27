@@ -2,6 +2,8 @@
 
   python scripts/scene/carpentry.py                     remake the roofs of data/scene/roofs-2026.json that it can better (two workers)
   python scripts/scene/carpentry.py x0 z0 x1 z1 out     only those with their middle in that box, into the file `out`, to look at
+  python scripts/scene/carpentry.py again               look at the remade ones again, and remake those that lost something roofs.py had read right
+                                                        (with x0 z0 x1 z1 after it only in that box, with a file at the end into that file)
   python scripts/scene/carpentry.py measure [file]      the faults it is there to cure, counted over the whole island
 
 roofs.py cuts the returns into planes and draws a side wherever they change over. Where a branch hangs over the eave, at a porch
@@ -19,6 +21,10 @@ many, and the plainest that agrees with the returns as well as the old shape win
 least price wins, and where none does the old shape stays. So it does where a new one would leave a hole that the returns fill, take in the trunk of a tree,
 or spread a tone that a hand read for one plane over a far larger one.
 What slits are left between two faces go to the one they lie along.
+
+A plain shape is only worth having where it keeps the roof. So one that loses a patch of returns of four square meters, which the
+old shape had right, is refused, and of those that lose nothing the one with the fewest fins, the tongues and wedges narrower than half
+a meter, is taken. `again` holds the remade roofs against that rule once more.
 
 A roof that hands have drawn or that is modeled by itself is left alone. A row that was remade says `edges` `plain`, one that was
 looked at and left says `edges` `read`, and neither is looked at again: roofs.py writes them anew without the word. A remade
@@ -204,6 +210,21 @@ def labels(s, planes, reach, u, v, y, j, i, roof):
     miss = np.take_along_axis(cost, best[None], 0)[0] / np.maximum(count, 1e-6)
     lab = np.where(roof & (count > 0), best + 1, 0)
     return lab, np.where(roof & (count > 0), miss, 0)
+
+
+def whole(lab, clear):
+    """The planes of the cells with the cells that no return fell in, and the crumbs of another plane, given to the plane
+    around them. Each of these would cut the side between two planes into pieces too short to be taken for a line."""
+    crumb = np.zeros(lab.shape, bool)
+    for n in np.unique(lab[lab > 0]):
+        part, m = nd.label(lab == n)
+        crumb |= (np.bincount(part.ravel(), minlength=m + 1) < 8)[part] & (lab == n)
+    empty = (nd.binary_closing(lab > 0, np.ones((3, 3))) & (lab == 0) & ~clear) | crumb
+    known = (lab > 0) & ~crumb
+    if not empty.any() or not known.any():
+        return lab
+    j, i = nd.distance_transform_edt(~known, return_distances=False, return_indices=True)
+    return np.where(empty, lab[j, i], lab)
 
 
 def straight(q, ax, slack=1.0):
@@ -647,6 +668,61 @@ def trunks():
     return STEMS
 
 
+def missed(faces, s):
+    """How far each return of a roof lies from some faces, 9 where none is over it, and the fall of the face it lies nearest."""
+    u, v, y = s.kept
+    o = [s.grid.x0, s.grid.z0]
+    tree = shapely.STRtree(shapely.points(u, v))
+    gap, fall = np.full(len(y), 9.0), np.zeros((len(y), 2))
+    for f in faces:
+        shape, q, h = solid(f)
+        if shape.is_empty:
+            continue
+        q = q - o
+        p = plane_of(q, h)
+        k = tree.query(shapely.transform(shape, lambda c: c - o), 'intersects')
+        r = np.abs(y[k] - off(p, u[k], v[k]))
+        near = r < gap[k]
+        gap[k[near]], fall[k[near]] = r[near], p[:2]
+    return gap, fall
+
+
+def lost(old, new, s, least=2.0):
+    """The patches of roof that some faces had right and others have not, in square meters, the largest first: where the returns lie
+    on the old plane and miss the new one by a foot or more, where a flat became a slope or a slope a flat, or where no roof is
+    left over them. What the old faces took for roof and is a hedge, returns through and through, is no loss."""
+    grid = s.grid
+    (a, one), (b, two) = missed(old, s), missed(new, s)
+    j, i = s.cell
+    free = ~s.boxed
+    every = grid.sums(j, i, free * 1.0)
+    other = (b > 0.3) | (b - a > 0.1) & (np.hypot(*(one - two).T) > 0.14)
+    bad = grid.sums(j, i, free & (a < 0.15) & other) > 0.6 * np.maximum(every, 1)
+    # a cell is a quarter of a meter: what is left of a strip narrower than three of them is where a line was drawn
+    lab, n = nd.label(nd.binary_opening(bad, np.ones((3, 3))))
+    if not n:
+        return []
+    size = np.bincount(lab.ravel(), minlength=n + 1) * CELL**2
+    gone = np.bincount(lab[j, i], b > 8, n + 1) / np.maximum(np.bincount(lab[j, i], minlength=n + 1), 1)
+    k = np.flatnonzero(s.y > R.LOW)
+    leaf = np.bincount(lab[s.j[k], s.i[k]], s.c[k] != 6, n + 1) / np.maximum(np.bincount(lab[s.j, s.i], minlength=n + 1), 1)
+    return sorted((float(size[k]) for k in range(1, n + 1) if size[k] > least and not (gone[k] > 0.5 and leaf[k] > 0.35)), reverse=True)
+
+
+def fins(faces):
+    """The parts of some faces that are longer than a meter and nowhere wider than a hand and a half: fins, spikes and the ends of wedges."""
+    out = []
+    for f in faces:
+        if f.get('kind') in ('parapet', 'screen'):
+            continue
+        shape = solid(f)[0]
+        for p in C_parts(shape.difference(shape.buffer(-0.22, join_style='mitre').buffer(0.24, join_style='mitre'))):
+            box = p.minimum_rotated_rectangle
+            if p.area > 0.12 and box.geom_type == 'Polygon' and np.hypot(*np.diff(np.asarray(box.exterior.coords), axis=0).T).max() > 1:
+                out.append(p)
+    return out
+
+
 STEMS = None
 BUSHES = {'shrub', 'areca', 'paradise', 'bougainvillea', 'sago'}  # what has no trunk of its own, as in scripts/trunks.mjs
 
@@ -817,8 +893,9 @@ def leaves(s):
     return nd.binary_dilation(nd.uniform_filter((s.grid.sums(s.j[leaf], s.i[leaf], np.ones(leaf.sum())) > 0) * ~s.roof * 1.0, 3) > 0.3, iterations=2)
 
 
-def plans(s, group):
-    """The plainer plans of a roof, the plainest first, each made only when the one before would not do: a net of corners as roofs.py makes them."""
+def plans(s, group, filled=False):
+    """The plainer plans of a roof, the plainest first, each made only when the one before would not do: a net of corners as roofs.py makes them.
+    When `filled`, the sides are read off planes without gaps or crumbs, which finds more of them, and little ones among them."""
     grid = s.grid
     u, v, y = (q[~s.boxed] for q in s.kept)
     j, i = (q[~s.boxed] for q in s.cell)
@@ -870,7 +947,6 @@ def plans(s, group):
     reach = [grid.inside(q) for q in spots]
     roof = s.roof & (count > 0)
     lab, _ = labels(s, planes, reach, u, v, y, j, i, roof)
-    lab = nd.grey_closing(lab, 3) * 0 + lab
     vague = ~s.roof & ~s.bare & ~s.shut
     lip = R.overhang(s.roof, s.bare, s.away, s.inner)
     under = vague & (s.away - s.inner <= lip) & (s.who > 0)
@@ -884,7 +960,7 @@ def plans(s, group):
                 if math.hypot(*(b - a)) > 0.5:
                     m, way, n, kind = straight(np.array([a, b]), ax)
                     lines.append((m, way, n, kind, 1.0))
-    for (a, b), path in R.chains(np.where(nd.binary_closing(lab > 0) & (lab == 0), 0, lab)):
+    for (a, b), path in R.chains(whole(lab, s.clear) if filled else lab):
         if len(path) < 3:
             continue
         q = path.copy()
@@ -995,9 +1071,10 @@ def remade(job):
         old = [f for i in ids for k, f in enumerate(rows[i]['faces']) if (i, k) not in hold and f.get('kind') != 'screen']
         was = judged(old, s)
         before = {i: faults(rows[i]['faces']) for i in ids}
+        needles = fins(old)
         found = []
-        for price, last in plans(s, group):
-            if last and any(not notched for notched, *_ in found):
+        for price, last in (plan for filled in (False, True) for plan in plans(s, group, filled)):
+            if last and any(not any(marks[:3]) for marks in found):
                 break
             made = drawn(group, s, rows, hold)
             if made is None:
@@ -1008,18 +1085,20 @@ def remade(job):
             gained = sum(b[i]['more'] * k + 3 * (b[i]['tiny'] + b[i]['spikes']) * k for b, k in ((before, 1), (after, -1)) for i in ids)
             slack = WORSE + (0.015 if gained >= 8 else 0)
             hole = torn(old, now, [rows[i]['faces'][k] for i, k in hold if i in ids], s)
-            if felled(old, now) or spilled(ids, old, now):
+            gone = lost(old, now, s)
+            thin = sum(all(p.distance(q) > 0.3 for q in needles) for p in fins(now))
+            if felled(old, now) or spilled(ids, old, now) or gone and gone[0] > 4:
                 continue
             alike = is_['cover'] >= was['cover'] - WORSE / 3 and is_['rms'] <= was['rms'] + WORSE / 2
             if is_['cover'] >= was['cover'] - slack and is_['rms'] <= was['rms'] + slack and is_['bare'] <= was['bare'] + 2 + 0.01 * was['n'] * CELL**2 and is_['lap'] <= was['lap'] + 0.15 and hole < (1.0 if alike else 0.8):
                 # one with a notch in it stands only where every other one failed
-                if hole <= 0.6 and alike:
+                if hole <= 0.6 and alike and not gone and not thin:
                     return ids, made, was, is_
-                found.append((hole > 0.6, price, len(found), made, is_))
+                found.append((hole > 0.6, bool(gone), thin, price, len(found), made, is_))
             was['tried'] = is_, made
         if found:
             best = min(found)
-            return ids, best[3], was, best[4]
+            return ids, best[5], was, best[6]
         return ids, None, was, None
     except Exception as error:  # one odd roof must not stop the island
         return ids, None, {'error': f'{error!r} ' + traceback.format_exc(limit=-3)}, None
@@ -1093,7 +1172,27 @@ def jobs(rows, area=None):
     return out
 
 
-def main(area=None, out_=None):
+def read():
+    """The roofs as roofs.py read them, before any was remade."""
+    first = {k: r[k] for r in map(json.loads, (R.WORK / 'roofs.jsonl').read_text().splitlines()) for k in r['ids'] if k in r}
+    R.screened(first)
+    return {i: {k: q for k, q in r.items() if k not in ('roofed', 'stray')} for i, r in first.items()}
+
+
+def harmed(job):
+    """Whether the shape that a roof was given has lost something that roofs.py had read right, or has a fin that was not there."""
+    group, others, rows, hold, made = job
+    ids = [b['id'] for b in group]
+    try:
+        s = seen(group, others, rows, hold)
+        old, now = ([f for i in ids for k, f in enumerate(some[i]['faces']) if (i, k) not in hold and f.get('kind') != 'screen'] for some in (rows, made))
+        needles = fins(old)
+        return ids, bool(lost(old, now, s)) or any(all(p.distance(q) > 0.3 for q in needles) for p in fins(now))
+    except Exception as error:
+        return ids, f'{error!r} ' + traceback.format_exc(limit=-3)
+
+
+def main(area=None, out_=None, again=False):
     path = C.DATA / 'roofs-2026.json'
     data = json.loads(path.read_text())
     rows = data['buildings']
@@ -1101,11 +1200,19 @@ def main(area=None, out_=None):
     # a hand has since corrected the planes that roofs.py read
     drawn_, _ = hands()
     back = [i for i in drawn_ if rows.get(i, {}).get('edges') == 'plain']
-    if back:
-        first = {k: r[k] for r in map(json.loads, (R.WORK / 'roofs.jsonl').read_text().splitlines()) for k in r['ids'] if k in r}
-        R.screened(first)
-        for i in back:
-            rows[i] = {k: q for k, q in first[i].items() if k not in ('roofed', 'stray')}
+    first = read() if back or again else {}
+    for i in back:
+        rows[i] = first[i]
+    if again:
+        old = {i: first[i] if r.get('edges') == 'plain' and i in first else r for i, r in rows.items()}
+        some = [(*job, {b['id']: rows[b['id']] for b in job[0]}) for job in jobs(old, area) if all(rows[b['id']].get('edges') == 'plain' for b in job[0])]
+        with Pool(int(os.environ.get('WORKERS', 2)), maxtasksperchild=80) as pool:
+            for ids, how in pool.imap(harmed, some, chunksize=4):
+                if isinstance(how, str):
+                    print(ids, how, flush=True)
+                elif how:
+                    rows.update({i: first[i] for i in ids})
+        print(len(some), 'remade roofs or rows looked at again,', round(time.time() - began), 's', flush=True)
     todo = jobs(rows, area)
     print(len(todo), 'roofs or rows to look at,', len(back), 'given back to the hands that drew them,', round(time.time() - began), 's', flush=True)
     done = kept = 0
@@ -1155,6 +1262,8 @@ if __name__ == '__main__':
     words = sys.argv[1:]
     if words[:1] == ['measure']:
         measure(*words[1:2])
+    elif words[:1] == ['again']:
+        main(shapely.box(*map(float, words[1:5])) if len(words) > 4 else None, words[-1] if len(words) in (2, 6) else None, True)
     elif len(words) > 4:
         main(shapely.box(*map(float, words[:4])), words[4])
     else:

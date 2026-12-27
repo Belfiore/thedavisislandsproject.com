@@ -12,7 +12,7 @@ import { strict as assert } from 'node:assert'
 import { leaning } from './leaning.mjs'
 import { painted } from './outbuildings.mjs'
 import { alike, eaves, framed, joined, middle, most, oneTone } from './rows.mjs'
-import { leveled } from './parapets.mjs'
+import { evened, leveled } from './parapets.mjs'
 import { standing } from './standing.mjs'
 import { filed, straightened } from './straighten.mjs'
 
@@ -265,7 +265,7 @@ function shapeOf(id, ring) {
   const added = hand?.faces ? drawn.filter((face) => hand.faces.includes(face)).length : 0
   const own = f.slice(f.length - added)
   const seen = f.slice(0, f.length - added)
-  const tidy = kept || hand?.instead ? [] : leveled(roof.edges === 'plain' ? seen : filed(straightened(seen, ring.map((p) => place(lonLat(p, id))))))
+  const tidy = kept || hand?.instead ? [] : leveled(evened(roof.edges === 'plain' ? seen : filed(straightened(seen, ring.map((p) => place(lonLat(p, id)))))))
   const straight = tidy.length && (!hand?.faces || tidy.length + added === f.length) ? [...tidy, ...own] : f
   const extras = besides.get(id)
   const traced = new Set([hand?.units, hand?.more, extras?.units, extras?.more].flat())

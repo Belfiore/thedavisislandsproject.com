@@ -64,6 +64,68 @@ function slender(points) {
   return true
 }
 
+/** The plane nearest to the corners of some rings, each ring counting by its area: as [height at 0, 0, rise to the east, rise to the south]. */
+function common(rings, sizes) {
+  const total = sizes.reduce((n, { area }) => n + area, 0)
+  const all = rings.flatMap((points, n) => points.map(([x, z, h]) => [x, z, h, sizes[n].area / points.length / total]))
+  const [mx, mz, mh] = [0, 1, 2].map((k) => all.reduce((n, p) => n + p[k] * p[3], 0))
+  let [xx, xz, zz, xh, zh] = [0, 0, 0, 0, 0]
+  for (const [x, z, h, w] of all) {
+    const [dx, dz, dh] = [x - mx, z - mz, h - mh]
+    ;[xx, xz, zz, xh, zh] = [xx + w * dx * dx, xz + w * dx * dz, zz + w * dz * dz, xh + w * dx * dh, zh + w * dz * dh]
+  }
+  const det = xx * zz - xz * xz || 1
+  const [east, south] = [(xh * zz - zh * xz) / det, (zh * xx - xh * xz) / det]
+  return { east, south, at: (x, z) => mh + east * (x - mx) + south * (z - mz) }
+}
+/** How far two flats that touch may lie apart and still be one roof that sags to its drains (centimeters), and how far a corner of it may be moved. */
+const sag = 15, corner = 14
+/**
+ * The planes of one roof with a flat that was read as several, each a finger higher or lower than the next, made one flat again. No flat
+ * roof is quite level: it falls to its drains and sags between its beams, and a plane fitted to every part of it left edges a few
+ * centimeters high that ran across the white roof like scratches. Real steps are higher.
+ */
+export function evened(faces) {
+  const all = faces.map(([ring]) => corners(ring)), sizes = all.map(measure)
+  const flat = all.flatMap((_, n) => (sizes[n].fall < flatFall && sizes[n].area > 5_000 && (2 * sizes[n].area) / sizes[n].girth > 30 ? [n] : [])).sort((a, b) => sizes[b].area - sizes[a].area)
+  if (flat.length < 2) return faces
+  const touch = (a, b) => {
+    let along = 0, apart = 0
+    for (const [i, p] of all[a].entries()) {
+      const q = all[a][(i + 1) % all[a].length], long = Math.hypot(q[0] - p[0], q[1] - p[1]), steps = Math.max(1, Math.round(long / stride))
+      for (let k = 0; k < steps; k++) {
+        const t = (k + 0.5) / steps, [x, z] = [p[0] + t * (q[0] - p[0]), p[1] + t * (q[1] - p[1])]
+        if (away(all[b], x, z) > 4) continue
+        along += long / steps
+        apart = Math.max(apart, Math.abs(sizes[a].at(x, z) - sizes[b].at(x, z)))
+      }
+    }
+    return along > 50 && apart <= sag
+  }
+  // Where a slope meets the flat in a fold, the fold must not come open.
+  const slopes = all.filter((_, n) => !flat.includes(n)).flat()
+  const bound = new Map(flat.map((n) => [n, all[n].filter(([x, z, h]) => slopes.some((p) => Math.abs(p[0] - x) < 3 && Math.abs(p[1] - z) < 3 && Math.abs(p[2] - h) < 6))]))
+  const holds = (some, plane) => some.every((n) => all[n].every(([x, z, h]) => Math.abs(plane.at(x, z) - h) <= corner) && bound.get(n).every(([x, z, h]) => Math.abs(plane.at(x, z) - h) <= 5))
+  const out = [...faces], left = new Set(flat)
+  for (const first of flat) {
+    if (!left.delete(first)) continue
+    const group = [first]
+    let plane
+    for (let k = 0; k < group.length; k++) {
+      for (const m of flat) {
+        if (!left.has(m) || !touch(m, group[k])) continue
+        const more = [...group, m], next = common(more.map((n) => all[n]), more.map((n) => sizes[n]))
+        if (Math.hypot(next.east, next.south) >= flatFall || !holds(more, next)) continue
+        left.delete(m)
+        group.push(m)
+        plane = next
+      }
+    }
+    if (plane) for (const n of group) out[n] = faces[n].map((ring) => corners(ring).flatMap(([x, z]) => [x, z, Math.round(plane.at(x, z))]))
+  }
+  return out
+}
+
 /** The planes of one roof, each a list of rings of [x, z, height] in centimeters, with the tops of its parapets level. */
 export function leveled(faces) {
   const all = faces.map(([ring]) => corners(ring)), sizes = all.map(measure)
