@@ -268,7 +268,8 @@ export function start(
   //
   // A step marked `heavy` is one that cannot be cut finer and takes a tenth of a second (what `readyAhead` makes): it is
   // never given a frame's time on a graphics card, and waits for as long as the reader's hand is on the view.
-  const steps = new Map<number, { run: () => void; began: number; handle: number; heavy: boolean }>()
+  // A step that `waits` does the same for the hand, and is given a frame's time like any other: the making of map life.
+  const steps = new Map<number, { run: () => void; began: number; handle: number; heavy: boolean; waits: boolean }>()
   let stepped = 0
   /** When the browser last gave a step an idle moment, or a step began to wait after none had for a while; and when a step last ran at all. */
   let idled = 0,
@@ -278,8 +279,37 @@ export function start(
   /** How long the step now running may take, in milliseconds: what the browser says is left of its idle moment, or a little where a frame gives the step its time. */
   let room = 2
   const never: (handle: number) => void = typeof cancelIdleCallback === 'function' ? cancelIdleCallback : clearTimeout
-  const handsOff = (step: { began: number; heavy: boolean }, now = performance.now()) => now - movedAt < linger && (step.heavy || now - step.began < 3000)
-  function idle(run: () => void, heavy = false) {
+  // A machine that draws on the processor draws in another process, a quarter of a second to a frame, and this thread
+  // has nothing to do meanwhile: but the browser, whose frames are all late, reports no idle moment. There the steps
+  // are also run as tasks between the frames, ten milliseconds at a time, so that a press or a key is never behind
+  // more than one of them. (At the browser's background priority they were held back for as long as the page loaded.)
+  const tasks = (globalThis as { scheduler?: { postTask?: (run: () => void, options: { priority: 'user-visible' }) => Promise<unknown> } }).scheduler
+  const post =
+    software && tasks && typeof tasks.postTask === 'function' ? (run: () => void) => void tasks.postTask!(run, { priority: 'user-visible' }).catch(() => undefined) : undefined
+  let pumping = false
+  function pump() {
+    pumping = false
+    if (!steps.size) return
+    const before = ranAt
+    // A step that asks for the next one does not ask for a second task.
+    pumping = true
+    try {
+      spare(10)
+    } finally {
+      pumping = false
+    }
+    // Nothing ran while the reader's hand was on the view: the next frame asks again.
+    if (ranAt === before) return
+    idled = performance.now()
+    prod()
+  }
+  function prod() {
+    if (!post || pumping || !steps.size) return
+    pumping = true
+    post(pump)
+  }
+  const handsOff = (step: { began: number; waits: boolean }, now = performance.now()) => now - movedAt < linger && (step.waits || now - step.began < 3000)
+  function idle(run: () => void, heavy = false, waits = heavy) {
     const token = ++stepped
     const turn = (moment?: IdleDeadline) => {
       const step = steps.get(token)
@@ -293,7 +323,8 @@ export function start(
     }
     // One step asks for the next as it ends: only the first of a row is given the time to wait for an idle moment.
     if (!steps.size && performance.now() - ranAt > 400) idled = performance.now()
-    steps.set(token, { run, began: performance.now(), handle: later(turn), heavy })
+    steps.set(token, { run, began: performance.now(), handle: later(turn), heavy, waits })
+    prod()
     return token
   }
   function settle(token: number) {
@@ -306,7 +337,7 @@ export function start(
     const from = performance.now()
     for (;;) {
       // The oldest that may be given a frame's time: on a graphics card a heavy step may not.
-      let next: [number, { run: () => void; began: number; handle: number; heavy: boolean }] | undefined
+      let next: [number, { run: () => void; began: number; handle: number; heavy: boolean; waits: boolean }] | undefined
       for (const entry of steps) {
         if (entry[1].heavy && !software) continue
         next = entry
@@ -341,6 +372,24 @@ export function start(
   // the browser has a moment to spare between two frames they are gone on with in it, for as long as it says the moment
   // lasts: a view that has come to rest is then whole sooner, and no frame is the longer for it.
   const spared = budget()
+  /** True when a builder has said, since the frame began, that something still waits. */
+  let unbuilt = false
+  /** True when a picture that something asked for was put off for the building (a processor only). */
+  let owed = false
+  /** True when the next frame must be drawn whatever waits: the canvas was cleared by a resize. */
+  let urgent = false
+  /** How long, in milliseconds, a processor is left to build between two pictures while something in view waits to be built. */
+  const spell = 1000
+  /** The display's time at which the processor was done with its last picture, and whether the last frame was one. */
+  let free = 0,
+    drew = false
+  /** How long, in milliseconds, a frame that is not drawn may build. */
+  const unshown = 12
+  /** Something still waits to be built: another frame is asked for, which need not be drawn if nothing else asks for one (loop.ts). */
+  function pending() {
+    unbuilt = true
+    loop.build()
+  }
   const sought: { on: boolean; near: boolean; sharp?: number; shoreNear: boolean; shoreSharp?: number; frame?: Parameters<NonNullable<typeof yard>['detail']>[2]; eye: T.Vector3 } = { on: false, near: false, shoreNear: false, eye: new T.Vector3() }
   let buildingOn = 0
   function buildOn() {
@@ -351,7 +400,10 @@ export function start(
     if (yard?.waiting && yard.detail(sought.near, sought.sharp, sought.frame, sought.eye, spared)) made = true
     if (shore?.waiting && shore.detail(sought.shoreNear, sought.shoreSharp, sought.frame, sought.eye, spared)) made = true
     // What was finished is to be seen, and throws a shadow.
-    if (made) request()
+    if (made) {
+      fresh = true
+      pending()
+    }
     if (yard?.waiting || shore?.waiting) buildingOn = idle(buildOn)
   }
   let warming = 0,
@@ -651,7 +703,9 @@ export function start(
         waiting = undefined
         return made.dispose()
       }
-      if (made.warm(hours.time())) return void (making = idle(ready))
+      // A stream's first routes take a tenth of a second and more, and so does the first frame that draws them all:
+      // neither is to land while the reader's hand moves the view.
+      if (made.warm(hours.time())) return void (making = idle(ready, false, true))
       life = made
       waiting = undefined
       town.add(life.group)
@@ -836,12 +890,36 @@ export function start(
     fit()
     fresh = true
   }
-  function paint(time: number, at: number) {
+  function paint(time: number, at: number, wanted: boolean) {
     if (!view) return
+    // A frame asked for only because something still waits to be built has nothing new to show. With a card it is
+    // drawn all the same, and costs little. On a processor a drawn frame is half a second in which this thread can
+    // do nothing, the building included: drawn back to back, the frames left the building a hundredth of the time.
+    // So there, a frame with nothing to show builds and is not drawn; and while something
+    // in view still waits, what there is to show (a piece finished, the water moving, a square of ground arrived) is
+    // drawn a second after the last picture was finished, and at once when the last of it is done. The map is whole
+    // in seconds, and the page answers meanwhile. The reader's own move is drawn in the next frame, and a resize in
+    // its own.
+    const hand = time - movedAt < linger
+    // The first frame after a picture is the moment the processor was done with it.
+    if (drew) free = time
+    drew = false
+    if (software && landed && (!wanted || (unbuilt && !urgent && !hand && time - free < spell))) {
+      // The gap this leaves is not a frame's time for the governor.
+      if (wanted) {
+        owed = true
+        following = ''
+      }
+      return void picture(time, at, true)
+    }
+    urgent = false
+    owed = false
+    drew = true
     // A machine that draws on the processor is sent one frame at a time: while one is on its way this one waits
     // for the display's next frame, and is drawn with the newest state as soon as the last has landed. No rest is added.
     if (!mayDraw(software, pace.inFlight)) {
       // The processor is still drawing the last frame, and this thread has nothing to do till it lands.
+      prod()
       if (performance.now() - idled > 400) spare(8)
       return loop.request()
     }
@@ -853,9 +931,10 @@ export function start(
     picture(time, at)
     perf?.frameEnd()
   }
-  /** Draws the frame for the display's time `time` and the atlas's instant `at`. */
-  function picture(time: number, at: number) {
+  /** Draws the frame for the display's time `time` and the atlas's instant `at`. One that is `undrawn` only goes on building. */
+  function picture(time: number, at: number, undrawn = false) {
     const walk = view.walk
+    unbuilt = false
     perf?.part('camera and life')
     if (flight) {
       const ratio = T.MathUtils.clamp((time - flight.start) / flight.duration, 0, 1)
@@ -869,8 +948,11 @@ export function start(
     const pose = controls.pose
     stand(pose)
     shine(at)
-    stir(time, at, pose)
-    swim(time)
+    // In a frame that is not drawn nothing that moves is stood anew.
+    if (!undrawn) {
+      stir(time, at, pose)
+      swim(time)
+    }
     if (flowing()) tide += Math.min(0.1, Math.max(0, time - painted) / 1000)
     painted = time
     water.tick(tide)
@@ -922,15 +1004,18 @@ export function start(
     // After dark the leaf cards' cut-out edges catch the sky and speckle, so night keeps the plain crowns.
     const fine = level.leaves && landed && light.map.lamps < 0.45 && (!!walk || camera.zoom >= leafy)
     perf?.part('roofs')
-    building.begin()
+    // A frame that is drawn builds for four milliseconds. One that is not (a processor's, above) has no picture to
+    // be late with, and builds for twelve: still short enough for a press or a key to be answered in the next frame.
+    if (undrawn) building.begin(unshown)
+    else building.begin()
     if (around.group.visible && around.detail(!walk && camera.zoom >= 3, fine, walk ? walker.camera.position : target, walk ? 240 : span, walk ? 'street' : true, frame, building)) fresh = true
-    if (around.group.visible && around.waiting) loop.request()
+    if (around.group.visible && around.waiting) pending()
     // Whatever this frame builds, it builds within one allowance (budget.ts): the island's roofs a building at a time, then the
     // ground, the shore and the bridges. While something waits, another frame is asked for.
     // A frame asked for because something still waits to be built is not one whose shadows must be drawn again: they are
     // when a piece is finished, and each builder says so.
     const roofed = isle?.finished
-    if (isle?.group.visible && isle.detail(seenPlain && !walk && camera.zoom >= 3, target, span, false, false, frame, building)) loop.request()
+    if (isle?.group.visible && isle.detail(seenPlain && !walk && camera.zoom >= 3, target, span, false, false, frame, building)) pending()
     if (isle && isle.finished !== roofed) fresh = true
     // From the street, what is farther than the haze lets through is not drawn.
     const about = walk ? { across: walker.reach + 20, deep: walker.reach + 20, bearing: 0, tilt: 0 } : camera.zoom >= 5 ? frame : undefined
@@ -948,10 +1033,10 @@ export function start(
     sought.eye.copy(eye)
     if (town.visible && yard?.detail(sought.near, sought.sharp, sought.frame, eye, building)) fresh = true
     // Only while today is shown: in an earlier year nothing would ever make the squares that wait.
-    if (town.visible && yard?.waiting) loop.request()
+    if (town.visible && yard?.waiting) pending()
     perf?.part('shore')
     if (town.visible && shore?.detail(sought.shoreNear, sought.shoreSharp, sought.frame, eye, building)) fresh = true
-    if (town.visible && shore?.waiting) loop.request()
+    if (town.visible && shore?.waiting) pending()
     if (town.visible && (yard?.waiting || shore?.waiting) && !buildingOn) buildingOn = idle(buildOn)
     perf?.part('fields and docks')
     if (town.visible && pitches?.detail(seenPlain ? frame?.sharp : 0)) fresh = true
@@ -971,7 +1056,7 @@ export function start(
       if (seenPlain && (walk || camera.zoom >= 3) && nearby) {
         let more = part.waiting
         while (more && building.take(() => (more = part.prepare()))) {}
-        if (more) loop.request()
+        if (more) pending()
       }
       if (part.detail(frame, eye)) fresh = true
     }
@@ -1033,6 +1118,15 @@ export function start(
     if (lamps) {
       lamps.mesh.visible = glowing
       if (glowing) lamps.glow(light.map.lamps)
+    }
+    // For the tests and the measuring: whether something in view still waits to be built.
+    if (canvas.dataset.unbuilt !== (unbuilt ? 'yes' : 'no')) canvas.dataset.unbuilt = unbuilt ? 'yes' : 'no'
+    if (undrawn) {
+      // What was finished, or was put off, is drawn at once when nothing more waits, and otherwise a second after the
+      // last picture was done, so that the pictures do not take the time the building needs.
+      if ((fresh || owed) && (!unbuilt || time - free >= spell)) loop.request()
+      prod()
+      return
     }
     perf?.part('light and shadow')
     const shadow = sun.shadow.camera
@@ -1140,10 +1234,10 @@ export function start(
     // from this one: no timer paces it and no slow frame holds it back. With map life on and all of it out of sight, the
     // view is looked at again a few times a second.
     // A card whose frames fill their time leaves the browser no idle moment: what waits for one is then given a step a
-    // frame. On a processor, whose frames are long whatever is added to them, it is given half as long again as the
-    // frame took, while the view is at rest: measured, that makes the walkers and the cars ready sooner than any timer
-    // between the frames does, and the ground of a close view whole in the time it took before.
-    if (steps.size && !lingering && performance.now() - idled > 400) spare(software ? Math.min(400, Math.max(24, frameGap * 0.5)) : 0)
+    // frame. On a processor the steps are run between the frames (`pump`); where the browser cannot do that, or has
+    // not for 0.4 s, the frame gives them a third as long again as it took, 60 ms at most, while the view is at rest.
+    prod()
+    if (steps.size && !lingering && performance.now() - idled > 400) spare(software ? Math.min(60, Math.max(24, frameGap * 0.3)) : 0)
     following = motion === 'still' ? '' : motion
     const next = nextFrame({ moving: motion !== 'still', about: astir() })
     if (next === 'display') loop.request()
@@ -1577,6 +1671,7 @@ export function start(
     // Opening a building narrows the map while the camera is on its way there: let it carry on.
     focus(!flight)
     // Resizing clears the canvas, so it is drawn again before the browser shows it.
+    urgent = true
     loop.draw(performance.now())
   }
   const observer = new ResizeObserver(resize)
@@ -1794,7 +1889,7 @@ export function start(
   /** The island's measured buildings and trees, once fetched. */
   function island(buildings: IslandBuilding[], find: (way: number) => IslandBuilding[], grown?: Grove, grounds?: Grounds, tiles?: GroundTiles) {
     if (isle) return
-    isle = islandMesh(buildings, true, true, (roofing = roofsRemote(() => loop.request())))
+    isle = islandMesh(buildings, true, true, (roofing = roofsRemote(() => pending())))
     // The ground arrives with it: what is made ahead of need now has that to make.
     readiedAhead = false
     // What lies on the ground, cut back to today's shore, for all that is made of it below.

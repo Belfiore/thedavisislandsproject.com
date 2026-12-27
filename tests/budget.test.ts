@@ -68,7 +68,12 @@ test('no builder keeps a time of its own, or is given more after a slow frame', 
   assert.equal(scene.match(/const building = budget\(\)/g)?.length, 1)
   const frame = scene.slice(scene.indexOf('function paint('), scene.indexOf('function resize()'))
   assert.equal(frame.match(/building\.begin\(\)/g)?.length, 1)
-  assert.doesNotMatch(frame, /\.begin\([^)]/, 'a frame says how long its allowance is')
+  // The one frame that says how long its allowance is, is one that is not drawn: a machine with no graphics card
+  // builds in the frames it does not draw (scene.ts), twelve milliseconds to each, and a drawn frame never does.
+  assert.deepEqual(frame.match(/\.begin\([^)][^\n]*/g), ['.begin(unshown)'])
+  assert.match(frame, /if \(undrawn\) building\.begin\(unshown\)\n\s*else building\.begin\(\)/)
+  assert.match(scene, /const unshown = 12\n/)
+  assert.match(scene, /if \(software && landed && \(!wanted \|\| /, 'only a machine that draws on the processor leaves a frame undrawn')
   for (const builder of ['around.detail(', 'isle.detail(', 'yard?.detail(', 'shore?.detail(']) {
     const call = frame.slice(frame.indexOf(builder))
     assert.match(call.slice(0, call.indexOf('\n')), /building\)/, builder + " is not given the frame's allowance")

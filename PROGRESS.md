@@ -4,7 +4,7 @@ Branch `claude/exciting-ride-l64ypx` (also `claude/stoic-cray-f7brhj`), from mai
 
 **Not measured on a real graphics card.** This was built where WebGL is drawn on the processor. The figures come from `scripts/perf-free-graphics.mjs`, which reports the card as an Apple M2 and makes every draw call do nothing: what is left is the page's own script. It says the script no longer holds the frame rate back. It does not say a card draws the pixels in time. `?perf=1` on `/explore`, `/village` and `/storms` shows the real figures on any machine and runs a 30 second test.
 
-**What was wrong.** With the pixels free the map ran at 18 to 46 frames a second at rest and in a drag, and stopped for up to 1.6 seconds in a zoom. Motion waited on a 30 ms timer, froze after two slow frames, rested after one, and built ground and roofs for 40 ms and more inside a frame.
+**What was wrong.** With the pixels free the map ran at 20 to 30 frames a second at rest and 22 to 44 in a drag, and stopped for up to 1.9 seconds in a zoom. Motion waited on a 30 ms timer, froze after two slow frames, rested after one, and built ground and roofs for 40 ms and more inside a frame.
 
 **What changed.**
 1. A measuring panel (`?perf=1`) and the free-graphics test script.
@@ -13,14 +13,17 @@ Branch `claude/exciting-ride-l64ypx` (also `claude/stoic-cray-f7brhj`), from mai
 4. A frame builds for 4 ms and no more. Roofs are worked out in a worker. Ground is made in steps and in the browser's idle moments. What cannot be cut finer is made ahead of need. Plants are chosen by chunk.
 5. Shadows are redrawn when they change. On the walk the shadow map is kept and corner shading is off while moving, which halves the draw calls and triangles.
 6. The page is measured when it changes, not in every frame. The time dock's blur is gone.
+7. On software rendering, where a drawn frame holds the page for a quarter of a second and more, a frame that only goes on building is not drawn, and the making of map life waits until the reader's hand is off the map.
 
-**After, in the same test.** Desktop: rest and drag 58 to 60 frames a second in every map view, zoom 49 to 60, the longest frame 117 ms where it was 1,583. Phone: 60 where it was 18 to 32. The storm replay held 60 before and after. 16 of 26 desktop stages meet the aim of 95% of frames within 20 ms and none over 33, where 8 did; on the phone 14 of 16, where 6 did. The zooms are the worst misses: 6 to 15 frames over 33 ms in five seconds.
+**After, in the same test.** Desktop: 60 frames a second at rest in every map view, 54 to 59 in a drag, 44 to 59 in a zoom, the longest frame 200 ms where it was 1,900. Phone: 60 at rest and 57 to 60 in a drag, where it was 21 to 31. The storm replay held 60 before and after. 11 of 26 desktop stages meet the aim of 95% of frames within 20 ms and none over 33, where 5 did; on the phone 9 of 16, where 4 did. The zooms are the worst misses: 5 to 21 frames over 33 ms in five seconds. Opening a view is no smoother than it was: stalls of two to three seconds while the map is first made, before and after.
 
-**The picture at rest is the same.** Twenty before and after pairs, six map views and four storm moments at two sizes. Seventeen match to within 0.1% of their pixels. Three differ by under 1%, and what differs is boats, cars and walkers: map life is ready sooner than it was. The island in 1952 is unchanged.
+**The picture at rest is the same.** Twenty before and after pairs, six map views and four storm moments at two sizes, each taken once the view had filled in. None differs in more than 0.02% of its pixels and fourteen are identical. The island in 1952 is unchanged.
+
+**On software rendering the map now keeps moving**, about twice a second in this container, where main stopped it. A press there is answered up to a frame later than on main.
 
 **Not done.** Cheaper water and sky shaders, a half-resolution sky, half-resolution corner shading, merged draws on the walk, removing the storm chips' blur and dropping antialiasing on weak cards. Each changes the picture or cannot be weighed without a card.
 
-**Checks (2026-12-27).** `npm run typecheck` clean. `npm test`: 1,114 of 1,114. `npm run build` passes. Browser tests of the map's motion and the storm replay (`map-life`, `storm-theatre`): 19 of 19, two of them after a fix (the display was being timed for seven seconds on software rendering, which the test of one loop caught). The whole browser suite: RESULT_E2E
+**Checks (2026-12-27).** `npm run typecheck` clean. `npm test`: 1,117 of 1,117. `npm run build` passes. Browser tests of the map's motion and the storm replay (`map-life`, `storm-theatre`): 20 of 20, with one place-layer test whose box reading was rewritten (it read forty boxes one call at a time, and each call now waits a frame while the water moves). The whole browser suite: not yet run on this commit. Its result follows in the next commit.
 
 # The south end, the airport, and people where people are · December 25, 2026
 

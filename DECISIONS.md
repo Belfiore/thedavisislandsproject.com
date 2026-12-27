@@ -1991,8 +1991,19 @@ The ground, the shore, the roofs and the bridges are made the first time a view 
 - **What cannot be cut finer is made ahead of need**: the roofs round the Village, the streets given to their squares, the sheet of lawns and the standing cars are made after the first picture, in idle moments, and never while a hand is on the view. They were made in the frame of the first close view.
 - **Plants are chosen by chunk of ground** in lists that are kept, and their sizes are worked out once. Choosing them afresh was the most of a zoom's time.
 - **The cost.** Roofs and ground now appear over a second or two after a zoom where they used to appear at once after a stop. The owner asked for a picture that never freezes.
-- **Software rendering is the exception.** There a frame is a quarter of a second of drawing and the browser reports no idle moments, so 4 ms a frame would leave a close view unfinished for a minute. While nothing has been idle for 0.4 s such a machine builds inside the frame for half as long as its last frame took, at least 24 ms and at most 400. A machine with a card is never given that share.
 - **The display is timed for one second and no longer** (`measureDisplay`). On software rendering it asked for frames of its own for seven seconds beside the loop's, and the browser test that allows one loop caught it.
+
+## A machine with no graphics card builds in the frames it does not draw (2026-12-27)
+
+On software rendering a drawn frame is a quarter to a full second during which the page's own thread can do nothing: the browser waits there for the picture. Main hid this by pausing. With the pauses gone, every frame asked for only because a builder still waited was drawn, back to back, and each gave the building its 4 ms: a close view took over forty seconds to fill in, and the page answered nothing meanwhile.
+
+- **A frame says why it was asked for** (`src/atlas/loop.ts`): `request()` to draw, `build()` only to go on building. With a card both are drawn, as before.
+- **On software rendering a frame that only goes on building is not drawn.** It builds for 12 ms and returns, so the display's frames come many to the second and the page answers between them.
+- **While something in view still waits to be built, a picture is drawn a second after the last one was finished**, and at once when the last piece is done. What is put off this way is whatever asked for a picture: a finished piece, a square of ground arriving, the water moving. The reader's own move is drawn in the next frame, and a resize in its own.
+- **The steps that wait for an idle moment are run as tasks between the frames**, ten milliseconds at a time, where the browser has the means (`scheduler.postTask`). A frame still gives them a third as long again as it took, 60 ms at most, when nothing else has for 0.4 s.
+- **Measured here**: a close view at the top level was whole 23 seconds after it was opened, where main took 26; the Merry Makers Club's view 21 seconds, where the first attempt took over 40. Once it is whole the pictures at rest match main's.
+- **Map life is made when the hand is off the map**, on any machine. Its first routes and the first frame that draws them are over a second of work in two pieces, which could land three seconds into a drag. They are not made shorter: a view still stalls once, at rest, some seconds after it opens.
+- **What it costs.** For the few seconds a view fills in, the water and the boats on such a machine move once a second and not twice. And once the map is whole, what moves is drawn frame after frame, as the owner asked, so a script or a press is answered a frame later than on main, which had stopped moving by then. Three browser tests that read forty boxes one at a time, or allow a second for a press, do not finish in their time in this container on this branch or on main.
 
 ## Shadows and corner shading while walking (2026-12-27)
 

@@ -315,8 +315,17 @@ for (const size of sizes.filter((s) => onlySizes.split(',').includes(s.key))) {
         await stage(page, row, 'playing 4x, turning', () => drag(page, box.x + box.width / 2, box.y + box.height / 2, -260, -30, seconds * 1000))
       } else {
         await page.waitForSelector('canvas')
+        const opened = Date.now()
         await quiet(page)
+        // Map life is made some seconds after the first picture, in one long step. Left to chance it fell before the
+        // "rest" stage in one run and inside it in the next: the stages begin once it is made, and what the opening
+        // of the view cost is kept apart (`opening`).
+        const unmade = () => page.evaluate(() => document.querySelector('canvas[data-life]')?.dataset.life === 'unmade')
+        while ((await unmade()) && Date.now() - opened < 60000) await sleep(500)
+        await quiet(page, 3000)
         row.life = await page.evaluate(() => document.querySelector('canvas[data-life]')?.dataset.life?.slice(0, 40) ?? null)
+        row.opening = await page.evaluate(() => ({ seconds: Math.round(performance.now() / 100) / 10, longestTask: Math.round(Math.max(0, ...window.__free.tasks.map(([, d]) => d))), tasksOver200: window.__free.tasks.filter(([, d]) => d > 200).length }))
+        log(`${view.key} ${size.key} opening: settled after ${row.opening.seconds} s, longest task ${row.opening.longestTask} ms, ${row.opening.tasksOver200} over 200 ms`)
         await stage(page, row, 'rest', () => sleep(seconds * 1000))
         if (view.key === 'walk') {
           await page.locator('canvas').first().focus()

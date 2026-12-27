@@ -136,7 +136,7 @@ test('where there is no worker, or it fails, the map makes the roofs itself with
 
 test('the scene gives the island its worker, and the worker makes what the map would', () => {
   const scene = readFileSync('src/atlas/scene.ts', 'utf8')
-  assert.match(scene, /islandMesh\(buildings, true, true, \(roofing = roofsRemote\(\(\) => loop\.request\(\)\)\)\)/)
+  assert.match(scene, /islandMesh\(buildings, true, true, \(roofing = roofsRemote\(\(\) => pending\(\)\)\)\)/)
   assert.match(scene, /roofing\?\.dispose\(\)/)
   const worker = readFileSync('src/atlas/street/roofs.worker.ts', 'utf8')
   assert.match(worker, /roofsOf\(data\.list, data\.dressed, data\.pieces\)/)

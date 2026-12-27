@@ -71,10 +71,12 @@ test('shadow map: on the street it is kept for a walk and a look round, and draw
 
 test('shadow map: a frame that only waits for something to be built, or follows the walker, does not ask for the shadows again', () => {
   const scene = readFileSync(new URL('../src/atlas/scene.ts', import.meta.url), 'utf8')
-  // What waits to be built asks for a frame, and each builder says when what casts has changed.
-  assert.match(scene, /if \(town\.visible && yard\?\.waiting\) loop\.request\(\)/)
-  assert.match(scene, /if \(town\.visible && shore\?\.waiting\) loop\.request\(\)/)
-  assert.match(scene, /if \(more\) loop\.request\(\)/)
+  // What waits to be built asks for a frame to go on in (`pending`, which marks nothing as changed), and each builder
+  // says when what casts has changed.
+  assert.match(scene, /if \(town\.visible && yard\?\.waiting\) pending\(\)/)
+  assert.match(scene, /if \(town\.visible && shore\?\.waiting\) pending\(\)/)
+  assert.match(scene, /if \(more\) pending\(\)/)
+  assert.match(scene, /function pending\(\) \{\n\s*unbuilt = true\n\s*loop\.build\(\)\n\s*\}/)
   assert.match(scene, /if \(walk && walker\.moving\) loop\.request\(\)/)
   assert.doesNotMatch(scene, /streetCamera\(canvas, request,/)
   // The street's map is no longer drawn in every frame of a walk.
