@@ -95,7 +95,7 @@ const here = (row) => !across(...(row.ring ? middle(ring(row.ring)) : along(flat
  * `facets` has each as it was read.
  */
 const facets = new Map()
-const rounded = (r, closed = true) => {
+const rounded = (r, closed = true, only) => {
   const n = r.length / 2
   if (n < 4) return r
   const at = (i) => [r[((i + n) % n) * 2], r[((i + n) % n) * 2 + 1]]
@@ -111,6 +111,7 @@ const rounded = (r, closed = true) => {
     const [a, b] = [at(i), at(i + 1)]
     out.push(...a)
     if (!closed && i === n - 1) break
+    if (only && !only.has(i)) continue
     const [p, q] = [bends[i], bends[(i + 1) % n]]
     const long = Math.hypot(b[0] - a[0], b[1] - a[1])
     if (p * q <= 0 || Math.min(Math.abs(p), Math.abs(q)) < 0.14 || Math.max(Math.abs(p), Math.abs(q)) > 0.96 || long > 110) continue
@@ -122,6 +123,37 @@ const rounded = (r, closed = true) => {
   facets.set(out, r)
   return out
 }
+/**
+ * An outline that a hand traced keeps its corners, for a corner cut off at a slant is one that somebody saw. Only where four or more
+ * corners follow one another that turn the same way by 8 to 55 degrees, a hundred in all, with sides of much the same length, did the
+ * hand go round a curve with too few points, and there the points of the arc are set in between.
+ */
+const curved = (r) => {
+  const n = r.length / 2
+  const at = (i) => [r[((i + n) % n) * 2], r[((i + n) % n) * 2 + 1]]
+  const side = (i) => Math.hypot(at(i + 1)[0] - at(i)[0], at(i + 1)[1] - at(i)[1])
+  const bend = (i) => {
+    const [a, b, c] = [at(i - 1), at(i), at(i + 1)]
+    const v = Math.atan2(c[1] - b[1], c[0] - b[0]) - Math.atan2(b[1] - a[1], b[0] - a[0])
+    return Math.atan2(Math.sin(v), Math.cos(v))
+  }
+  const bends = Array.from({ length: n }, (_, i) => bend(i))
+  const only = new Set()
+  for (let i = 0; i < n; i++) {
+    const run = [i]
+    for (let k = i + 1; k < i + n; k++) {
+      const [v, w, long] = [bends[(k - 1) % n], bends[k % n], side(k - 1)]
+      if (v * w <= 0 || Math.min(Math.abs(v), Math.abs(w)) < 0.14 || Math.max(Math.abs(v), Math.abs(w)) > 0.96 || long < 4 || long > 70) break
+      if (run.length > 1 && Math.max(long / side(k - 2), side(k - 2) / long) > 2.2) break
+      run.push(k)
+    }
+    if (run.length < 4 || Math.abs(run.reduce((sum, k) => sum + bends[k % n], 0)) < 1.75) continue
+    for (const k of run.slice(0, -1)) only.add(k % n)
+  }
+  return only.size ? rounded(r, true, only) : r
+}
+/** The uses whose edges are laid in curves. The terraces round pools have their corners cut at a slant on purpose. */
+const swept = new Set(['driveway', 'walk', 'sidewalk', 'service', 'parking', 'plaza', 'road'])
 /** The place half way along a line of [x, z] pairs run together. */
 const along = (p) => {
   const steps = []
@@ -157,6 +189,13 @@ const fieldDrawn = read('airport-2026.json') !== undefined
 const field = airfield && ring(airfield.outline)
 /** The heights its pieces lie at in meters: over the strips that the map has of the taxiways and the runways, under their paint. */
 const aloft = { field: 0.706, runway: 0.885, paint: 0.7135 }
+/** No concrete here is green but the paint of the bicycle lanes: under a tree or a screen it was read with the light that comes through. It keeps its lightness, or that of plain concrete in the shade, in the gray that the rest has. */
+const unleafed = (c, row) => {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16))
+  if (row.over || row.surface === 'turf' || row.use === 'court' || g < r - 1 || g - b <= 22) return c
+  const light = Math.max(150, 0.3 * r + 0.59 * g + 0.11 * b) / 176
+  return '#' + [184, 175, 159].map((v) => Math.min(255, Math.round(v * light)).toString(16).padStart(2, '0')).join('')
+}
 /** The names of the pieces that a script read, and of those that a hand traced. */
 const [named, byEye] = [new Map(), new Map()]
 const paving = both('paving').flatMap(([row, fine]) => {
@@ -165,14 +204,14 @@ const paving = both('paving').flatMap(([row, fine]) => {
   const r = ring(row.ring, fine)
   if (fine === 1 && field && r.length >= 6 && inside(field, ...middle(r))) return []
   if (r.length < 6) return []
-  const shape = fine === 1 ? rounded(r) : r
+  const shape = fine === 1 ? rounded(r) : swept.has(row.use) && !waves.has(row.id) ? curved(r) : r
   // A bed that was traced takes the place of the gaps the script left where it lies.
   const isle = (isles[row.id] ?? []).map((one) => ring(one.ring, 10))
-  const holes = [...(row.holes ?? []).map((h) => (fine === 1 ? rounded(ring(h, fine)) : ring(h, fine))).filter((h) => h.length >= 6 && !isle.some((one) => inside(one, ...middle(h)))), ...isle]
+  const holes = [...(row.holes ?? []).map((h) => (fine === 1 ? rounded(ring(h, fine)) : swept.has(row.use) ? curved(ring(h, fine)) : ring(h, fine))).filter((h) => h.length >= 6 && !isle.some((one) => inside(one, ...middle(h)))), ...isle]
   // The strips between its slabs, and the bands laid across it: the width in whole centimetres.
   const joints = [row.joints ?? []].flat().map((j) => ({ c: hex(j.color, row.id), w: Math.round(j.width * 100), l: j.lines.map((l) => flat(l, 10)).filter((l) => l.length >= 4) })).filter(({ w, l }) => w > 0 && l.length)
   const again = relaid.get(row.id)
-  const piece = { u: row.use, s: again?.surface ?? row.surface, c: hex(again?.color ?? row.color, row.id), r: shape, ...(row.over ? { o: 1 } : {}), ...(raised.has(row.id) ? { up: raised.get(row.id) } : {}), ...(waves.has(row.id) ? { wave: waves.get(row.id) } : {}), ...(holes.length ? { h: holes } : {}), ...(joints.length ? { j: joints } : {}) }
+  const piece = { u: row.use, s: again?.surface ?? row.surface, c: unleafed(hex(again?.color ?? row.color, row.id), { ...row, surface: again?.surface ?? row.surface }), r: shape, ...(row.over ? { o: 1 } : {}), ...(raised.has(row.id) ? { up: raised.get(row.id) } : {}), ...(waves.has(row.id) ? { wave: waves.get(row.id) } : {}), ...(holes.length ? { h: holes } : {}), ...(joints.length ? { j: joints } : {}) }
   ;(fine === 1 ? named : byEye).set(piece, row.id)
   return [piece]
 })
@@ -246,7 +285,9 @@ const decks = (byHand?.decks ?? []).map((row) => {
 /** The planted and mulched places round the houses, where they were traced. */
 const beds = (byHand?.beds ?? []).flatMap((row) => {
   vouched(row, 'bed')
-  const r = ring(row.ring, 10)
+  // A bed is let swing out where that leaves it clear of the paving beside it.
+  const [traced, swung] = [ring(row.ring, 10), curved(ring(row.ring, 10))]
+  const r = swung.length > traced.length && paving.some((p) => swung.some((v, i) => i % 2 === 0 && inside(p.r, v, swung[i + 1]) && !(p.h ?? []).some((h) => inside(h, v, swung[i + 1])))) ? traced : swung
   const holes = (row.holes ?? []).map((h) => ring(h, 10)).filter((h) => h.length >= 6)
   if (r.length < 6) return []
   const bed = { k: row.cover, c: hex(row.color, row.id), r, ...(holes.length ? { h: holes } : {}), plants: row.plants }

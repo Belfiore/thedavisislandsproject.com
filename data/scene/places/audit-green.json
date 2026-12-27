@@ -973,7 +973,6 @@
     "relaid": [
       {"id": "rel-gr--2724--13294", "in": "pav--2724--13294", "color": "#c9a48f", "why": "Pink brick by the photograph, which the reading took for pale.", "surface": "brick", "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"},
       {"id": "rel-gr--1658--16840", "in": "pav--1658--16840", "color": "#d3cdbf", "why": "Pale stone with an uneven edge.", "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"},
-      {"id": "rel-gr--3219-6278", "in": "pav--3219-6278", "color": "#bcbaa9", "why": "The floor of a screen cage, read darker and greener through the screen than it is.", "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"},
       {"id": "rel-gr--3234-5985", "in": "pav--3234-5985", "color": "#bebaa7", "why": "The floor of a screen cage, read darker and greener through the screen than it is.", "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"},
       {"id": "rel-gr--3164-7278", "in": "pav--3164-7278", "color": "#b3b28b", "why": "The floor of a screen cage, read darker and greener through the screen than it is.", "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"},
       {"id": "rel-gr--3050--3111", "in": "pav--3050--3111", "color": "#bdbd9a", "why": "The floor of a screen cage, read darker and greener through the screen than it is.", "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"},
