@@ -14,8 +14,8 @@ concurrency:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    # 10.5 minutes on 27 December 2026, against 3.4 to 4.5 on 22 and 23 December, as the checks
-    # grow. Cut off before the build, it would leave the browser tests nothing to run.
+    # 10.5 and 13.0 minutes on 27 December 2026, against 3.4 to 4.5 on 22 and 23 December, as the
+    # checks grow. Cut off before the build, it would leave the browser tests nothing to run.
     timeout-minutes: 25
     outputs:
       # "success" once the build is uploaded for the browser tests.
@@ -107,9 +107,9 @@ jobs:
       - run: tar -xzf "$RUNNER_TEMP/build.tgz"
       - run: npx playwright install --with-deps chromium
       # Playwright stops itself after 25 minutes, so a slow shard still reports what failed and
-      # what did not run instead of being cut off. With six shards the slowest took 18.6 minutes on
-      # 27 December 2026. The steps before it usually take 1 to 3 minutes (once 8, when the apt
-      # mirror was slow), which the job's 40 leave room for.
+      # what did not run instead of being cut off. On 27 December 2026 the slowest of six shards took
+      # 18.6 minutes, and of eight 11.4. The steps before it usually take 1 to 3 minutes (once 8,
+      # when the apt mirror was slow), which the job's 40 leave room for.
       - run: npm run test:e2e -- --shard=${{ matrix.shard }}/${{ strategy.job-total }} --reporter=dot,blob --global-timeout=1500000
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
