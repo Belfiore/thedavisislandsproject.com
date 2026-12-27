@@ -119,7 +119,7 @@ def drawn(b):
 def panels(b):
     """The solar panels on a building: a plane that carries some is not read."""
     ox, oz = metres(b['ring'][0])
-    for x, z, long, wide, turn, _, _, kind in b['shape'].get('u', []):
+    for x, z, long, wide, turn, _, _, kind, *_ in b['shape'].get('u', []):
         if kind == 4:
             yield translate(rotate(box(-long / 200, -wide / 200, long / 200, wide / 200), turn - 90), ox + x / 100, oz + z / 100).buffer(0.6)
 

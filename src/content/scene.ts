@@ -22,7 +22,8 @@ export type SceneWall = { with: string; status: string; research: string; city_g
  * of rings, the outline first and then any holes, each ring a flat run of [east, south, height] for every corner.
  * `u` holds what stands on it: [east, south, length, width, bearing of the length, foot, top, kind]. Centimetres,
  * east and south of the outline's first corner and above the ground, and whole degrees; a kind is its place in
- * `unitKinds` (src/atlas/street/roof.ts).
+ * `unitKinds` (src/atlas/street/roof.ts). A `sheet`, which lies flat on the roof in a color of its own, has that color as a last
+ * number: a white ridge cap, the white rim of a flat, canvas or plastic laid on a slope.
  * `lean` is how far the outline has to be moved to lie under this roof, in whole centimetres east and south
  * (scripts/leaning.mjs): the walls are drawn there.
  *
@@ -32,7 +33,7 @@ export type SceneWall = { with: string; status: string; research: string; city_g
  * The homes of an attached row have such `walls` too, laid under the roofs they share (scripts/rows.mjs). The first
  * ring is the largest. One inside it is a court, and one outside it a part that stands by itself, as a garage does.
  */
-export type RoofShape = { f: number[][][]; u?: number[][]; lean?: [east: number, south: number]; dyed?: Record<string, [color: string, cover?: RoofCover]>; bars?: [corners: number[], color: string][]; walls?: number[][]; edge?: number }
+export type RoofShape = { f: number[][][]; u?: number[][]; lean?: [east: number, south: number]; dyed?: Record<string, [color: string, cover?: RoofCover]>; bars?: [corners: number[], color: string][]; walls?: number[][]; edge?: number; /** The one tone of all its caps, where dark tile is capped in pale mortar. */ caps?: string }
 export type RoofCover = 'barrel-tile' | 'flat-tile' | 'shingle' | 'metal-seam' | 'membrane' | 'gravel' | 'slate' | 'concrete'
 export type WallMaterial = 'stucco' | 'block' | 'brick' | 'siding' | 'stone' | 'glass' | 'metal' | 'concrete'
 /**

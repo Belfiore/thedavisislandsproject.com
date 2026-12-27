@@ -12,11 +12,12 @@ import { Tools, type Face, type Model } from '../src/atlas/street/parts'
 import { above, heightAt, eaveDepth, enclosure, nearest, pitchedFrom, planes, raise } from '../src/atlas/street/roof'
 import { pergola, stained } from '../src/atlas/street/rooftop'
 import { street, world } from '../src/atlas/street/route'
-import { apart, guessed, contrast, crownOf, dress, island, mass, standing, sunlit, tints, toned } from '../src/atlas/street/surround'
+import { apart, guessed, contrast, crownOf, dress, island, mass, sheet, standing, sunlit, tints, toned } from '../src/atlas/street/surround'
 import { islandBuildings } from '../src/content/island'
 import { sceneBuildings, type RoofShape, type SceneBuilding } from '../src/content/scene'
 
 type Place = [number, number]
+type Place3 = [number, number, number]
 type Hand = { source: string | string[]; date: string; confidence: string; why: string; instead?: Place[]; faces?: { ring: Place[]; h: number[]; kind?: string; color?: string }[]; units?: { at: Place; base: number; top: number; kind: string }[]; tones?: { at: Place; color: string }[]; walls?: Place[][]; edge?: number }
 type Measured = { faces: { ring: Place[]; h: number[]; kind?: string }[]; units?: unknown[]; edges?: string }
 const read = <T>(name: string) => JSON.parse(readFileSync('data/scene/' + name, 'utf8')) as T
@@ -291,7 +292,7 @@ test('no wall that is only a guess has the tone of the roof over it', () => {
     if (!guessed(b)) continue
     count++
     // A row has one paint under roofs of several colors. Where none of the defaults stands out from them all it keeps its own.
-    const over = b.look?.row?.roofs?.map(sunlit)
+    const over = b.look?.row?.roofs?.map((color) => sunlit(color))
     if (over && ![...tints.stucco, ...tints.block, ...tints.quiet].some((color) => over.every((roof) => contrast(color, roof) >= apart))) {
       held.add(b.look!.group!)
       continue
@@ -309,12 +310,67 @@ test('no wall that is only a guess has the tone of the roof over it', () => {
   assert.ok(contrast('#000000', '#ffffff') > 0.99 && contrast(tints.stucco[0], tints.stucco[0]) === 0)
 })
 
-test('a slope to the north is darker than one to the south, and a plane with a tone of its own keeps it', () => {
-  const { faces } = planes(gable, corner)
+test('a slope to the north is darker than one to the south, by the tone of the roof and by one of its own', () => {
   const light = (color: string) => [1, 3, 5].reduce((n, i) => n + parseInt(color.slice(i, i + 2), 16), 0)
-  const [north, south] = faces.map((f) => light(toned(f, '#a0a0a0')))
+  const [north, south] = planes(gable, corner).faces.map((f) => light(toned(f, '#a0a0a0')))
   assert.ok(north < light('#a0a0a0') && south > light('#a0a0a0'), `north ${north}, south ${south}`)
-  assert.equal(toned(planes({ ...gable, dyed: { 0: ['#74716a'] } }, corner).faces[0], '#a0a0a0'), sunlit('#74716a'))
+  // A tone that was read for one plane is what it reflects, as that of the roof is. Until December 25, 2026, it went without the light of its slope, and 245 slopes stood eight steps too dark.
+  const own = planes({ ...gable, dyed: { 0: ['#74716a'], 1: ['#74716a'] } }, corner).faces.map((f) => light(toned(f, '#a0a0a0')))
+  assert.ok(own[0] < own[1] && own[1] > light(sunlit('#74716a')), `north ${own[0]}, south ${own[1]}`)
+  // So does a flat, which lies in the sun of the photograph. Sheet metal mirrors the sky and keeps the tone it was read in.
+  const level: RoofShape = { f: [[[0, 0, 300, 1000, 0, 300, 1000, 800, 300, 0, 800, 300]]] }
+  const flat = (shape: RoofShape) => toned(planes(shape, corner).faces[0], sunlit('#74716a'))
+  assert.ok(light(flat(level)) > light(sunlit('#74716a')) + 30, flat(level))
+  assert.equal(flat({ ...level, dyed: { 0: ['#74716a', 'membrane'] } }), flat(level))
+  assert.equal(flat({ ...level, dyed: { 0: ['#74716a', 'metal-seam'] } }), sunlit('#74716a', 'other'))
+})
+
+test('no sunny slope of shingle or tile is painted paler than its roof because the photograph ran into its white there', () => {
+  const places = readdirSync('data/scene/places').flatMap((name) => { const r = read<{ roofs?: { buildings?: Record<string, unknown>; also?: { id: string }[] } }>('places/' + name).roofs; return [...Object.keys(r?.buildings ?? {}), ...(r?.also ?? []).map((row) => row.id)] })
+  const drawn = new Set([...Object.keys(byHand.buildings), ...places])
+  const light = (color: string) => [1, 3, 5].reduce((n, i, k) => n + parseInt(color.slice(i, i + 2), 16) * [0.3, 0.59, 0.11][k], 0)
+  let own = 0
+  for (const b of all) {
+    const { cover, roof } = b.look ?? {}
+    if (!b.shape?.dyed || !roof || !cover || !['shingle', 'barrel-tile', 'flat-tile'].includes(cover) || drawn.has(b.id)) continue
+    for (const f of planes(b.shape, b.ring[0] as Point).faces) {
+      if (!f.own || (f.own[1] && f.own[1] !== cover) || f.pitch < 0.22) continue
+      own++
+      const more = light(f.own[0]) - light(roof)
+      // How far down it points to the south, where the sun stood.
+      const south = (world(-f.b, -f.c)[2] - world(0, 0)[2]) / f.pitch
+      assert.ok(!(more > 0 && more < 65 && south > 0.4), `${b.id}: ${f.own[0]} on a roof of ${roof}`)
+    }
+  }
+  assert.ok(own > 50, `${own} slopes with a tone of their own`)
+})
+
+test('a sheet lies on the roof in its own color, over a ridge in two folds, and nothing of it shows in an earlier year', () => {
+  const lay = (u: number[]) => {
+    const { faces, units } = planes({ ...gable, u: [u] }, corner)
+    const t = new Tools([], 'test', 0, (x, y, z) => [x, y, z])
+    sheet(t, units[0], 0, faces)
+    return { faces, laid: t.part.faces }
+  }
+  const color = parseInt('dcdcd6', 16)
+  // Along the ridge, which runs east at 4 m: 6 m long, 26 cm wide.
+  const ridge = lay([500, 400, 600, 26, 90, 0, 0, 10, color])
+  assert.equal(ridge.laid.length, 2)
+  // And beside it, on one slope.
+  const slope = lay([500, 200, 300, 100, 90, 0, 0, 10, color])
+  assert.equal(slope.laid.length, 1)
+  for (const { faces, laid } of [ridge, slope])
+    for (const f of laid) {
+      assert.equal(f[0], sunlit('#dcdcd6'))
+      for (const [x, y, z] of f.slice(1) as Place3[]) assert.ok(Math.abs(z - heightAt(above(faces, x, y)!, x, y) - 0.06) < 0.02, `${z}`)
+    }
+  const read = all.filter((b) => b.shape?.u?.some((u) => u[7] === 10))
+  assert.ok(read.length >= 40, `${read.length} roofs with a white vent or a sheet`)
+  for (const b of read) for (const u of b.shape!.u!) assert.equal(u.length, u[7] === 10 ? 9 : 8, b.id)
+  // Earlier years stand as plain masses, without what lies on their roofs.
+  const plain: Model = []
+  mass(new Tools(plain, 'test'), read[0], false)
+  assert.ok(!plain.some((part) => part.name.startsWith('Roof units')))
 })
 
 test('a porch, a carport or a flat laid in something else than its roof wears what the photograph shows on it', () => {

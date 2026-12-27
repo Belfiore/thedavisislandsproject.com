@@ -1,0 +1,1648 @@
+{
+ "period": "present",
+ "built": "2026-12-25",
+ "name": "Tones and colored details from the last audit",
+ "note": "Roofs whose color stood furthest from the County photograph once the light had been put right, and the small colored parts that mark a house: a white vent along a ridge, the white rim of a flat, blue sheets on a slope, orange tile along a wall, green canopies at the doors. Colors are what a surface reflects, not what the photograph shows. A sheet lies flat on the roof: long, wide and turn say how, base and top are not used.",
+ "sources": {
+  "county-aerial-2023": {
+   "title": "Hillsborough County aerial photograph of 2023, about 7.5 cm a pixel (research src-3207)",
+   "url": "https://maps.hillsboroughcounty.org/arcgis/rest/services/Aerials/HC_Aerials_2023_WGS/ImageServer",
+   "fetched": "2026-12-23",
+   "date": "2022-11 to 2023-01",
+   "rights": "For looking and measuring only. No picture of it is kept or shown.",
+   "method": "Looked at by eye beside the map at the same place. Tones are the middle of what each plane reflects in the sun, by the rule in scripts/scene/looks.py."
+  },
+  "usgs-lidar-2025": {
+   "title": "USGS 3DEP lidar, FL_HillsboroughPinellas_B24 (2025)",
+   "url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/FL_HillsboroughPinellas_B24/FL_HillsboroughPinellas_1_B24/LAZ/",
+   "fetched": "2026-12-23",
+   "date": "2025-01",
+   "rights": "U.S. Government work, public domain.",
+   "research": "src-3205",
+   "method": "Heights above the ground beside the building, read off the returns seen from above, 20 cm to a cell."
+  }
+ },
+ "roofs": {
+  "buildings": {},
+  "also": [
+   {
+    "id": "city-106865",
+    "source": [
+     "usgs-lidar-2025",
+     "county-aerial-2023"
+    ],
+    "date": "2025-01",
+    "confidence": "interpreted",
+    "why": "The flat round the small court and the patio cover beside it are white.",
+    "tones": [
+     {
+      "at": [
+       -82.456595,
+       27.9122859
+      ],
+      "color": "#dcdbd2",
+      "cover": "membrane"
+     }
+    ]
+   },
+   {
+    "id": "city-111633",
+    "source": [
+     "usgs-lidar-2025",
+     "county-aerial-2023"
+    ],
+    "date": "2025-01",
+    "confidence": "interpreted",
+    "why": "These wings are a speckled gray without ribs: shingle, where the map had sheet metal.",
+    "tones": [
+     {
+      "at": [
+       -82.4603278,
+       27.9122949
+      ],
+      "color": "#9d9d9b",
+      "cover": "shingle"
+     },
+     {
+      "at": [
+       -82.4604387,
+       27.9123712
+      ],
+      "color": "#929493",
+      "cover": "shingle"
+     },
+     {
+      "at": [
+       -82.4605185,
+       27.9123828
+      ],
+      "color": "#909492",
+      "cover": "shingle"
+     }
+    ]
+   },
+   {
+    "id": "city-122236",
+    "source": [
+     "usgs-lidar-2025",
+     "county-aerial-2023"
+    ],
+    "date": "2025-01",
+    "confidence": "interpreted",
+    "why": "A white vent runs along the whole ridge.",
+    "more": [
+     {
+      "at": [
+       -82.4496765,
+       27.9229644
+      ],
+      "long": 11.28,
+      "wide": 0.26,
+      "turn": 65,
+      "base": 0,
+      "top": 0,
+      "kind": "sheet",
+      "color": "#dcdcd6"
+     }
+    ]
+   },
+   {
+    "id": "city-146489",
+    "source": [
+     "usgs-lidar-2025",
+     "county-aerial-2023"
+    ],
+    "date": "2025-01",
+    "confidence": "interpreted",
+    "why": "The large flat is the same white as the one beside it.",
+    "tones": [
+     {
+      "at": [
+       -82.4546759,
+       27.9222247
+      ],
+      "color": "#e3e8de",
+      "cover": "membrane"
+     }
+    ]
+   },
+   {
+    "id": "city-175047",
+    "source": [
+     "usgs-lidar-2025",
+     "county-aerial-2023"
+    ],
+    "date": "2025-01",
+    "confidence": "interpreted",
+    "why": "The patio cover is white ribbed sheet.",
+    "tones": [
+     {
+      "at": [
+       -82.45602,
+       27.9139697
+      ],
+      "color": "#bdbdb8",
+      "cover": "metal-seam"
+     }
+    ]
+   },
+   {
+    "id": "city-17765",
+    "source": [
+     "usgs-lidar-2025",
+     "county-aerial-2023"
+    ],
+    "date": "2025-01",
+    "confidence": "interpreted",
+    "why": "The low roof on the north side is a cool gray with three square skylights in dark curbs.",
+    "tones": [
+     {
+      "at": [
+       -82.4573478,
+       27.9308704
+      ],
+      "color": "#62615e",
+      "cover": "membrane"
+     }
+    ],
+    "more": [
+     {
+      "at": [
+       -82.4573518,
+       27.930865
+      ],
+      "long": 1.5,
+      "wide": 0.95,
+      "turn": 148,
+      "base": 3.2,
+      "top": 3.5,
+      "kind": "skylight"
+     },
+     {
+      "at": [
+       -82.4573264,
+       27.9308812
+      ],
+      "long": 1.5,
+      "wide": 0.95,
+      "turn": 148,
+      "base": 3.2,
+      "top": 3.5,
+      "kind": "skylight"
+     },
+     {
+      "at": [
+       -82.4573864,
+       27.9308496
+      ],
+      "long": 1.5,
+      "wide": 0.95,
+      "turn": 148,
+      "base": 3.2,
+      "top": 3.5,
+      "kind": "skylight"
+     }
+    ]
+   },
+   {
+    "id": "city-186518",
+    "source": [
+     "usgs-lidar-2025",
+     "county-aerial-2023"
+    ],
+    "date": "2025-01",
+    "confidence": "interpreted",
+    "why": "Orange tile lies on both long walls, along the white flat. The porch along the front is laid in the same orange tile.",
+    "tones": [
+     {
+      "at": [
+       -82.4579421,
+       27.9321337
+      ],
+      "color": "#9a7461",
+      "cover": "barrel-tile"
+     },
+     {
+      "at": [
+       -82.4580579,
+       27.9321427
+      ],
+      "color": "#9a7461",
+      "cover": "barrel-tile"
+     },
+     {
+      "at": [
+       -82.4579462,
+       27.9320913
+      ],
+      "color": "#9a7461",
+      "cover": "barrel-tile"
+     },
+     {
+      "at": [
+       -82.4580041,
+       27.9320705
+      ],
+      "color": "#977359",
+      "cover": "barrel-tile"
+     }
+    ]
+   },
+   {
+    "id": "city-190632",
+    "source": [
+     "usgs-lidar-2025",
+     "county-aerial-2023"
+    ],
+    "date": "2025-01",
+    "confidence": "interpreted",
+    "why": "A cool gray flat.",
+    "tones": [
+     {
+      "at": [
+       -82.4536955,
+       27.9234763
+      ],
+      "color": "#8e9190",
+      "cover": "membrane"
+     }
+    ]
+   },
+   {
+    "id": "city-211161",
+    "source": [
+     "usgs-lidar-2025",
+     "county-aerial-2023"
+    ],
+    "date": "2025-01",
+    "confidence": "interpreted",
+    "why": "The patio cover is pale ribbed sheet.",
+    "tones": [
+     {
+      "at": [
+       -82.4517348,
+       27.9195329
+      ],
+      "color": "#a9aeac",
+      "cover": "metal-seam"
+     }
+    ]
+   },
+   {
+    "id": "city-232969",
+    "source": [
+     "usgs-lidar-2025",
+     "county-aerial-2023"
+    ],
+    "date": "2025-01",
+    "confidence": "interpreted",
+    "why": "The flat is a plain gray.",
+    "tones": [
+     {
+      "at": [
+       -82.455702,
+       27.9256781
+      ],
+      "color": "#888786",
+      "cover": "membrane"
+     }
+    ]
+   },
+   {
+    "id": "city-238131",
+    "source": [
+     "usgs-lidar-2025",
+     "county-aerial-2023"
+    ],
+    "date": "2025-01",
+    "confidence": "interpreted",
+    "why": "The low roof at the front is a pale gray band.",
+    "tones": [
+     {
+      "at": [
+       -82.4552997,
+       27.9249499
+      ],
+      "color": "#8b8c8d",
+      "cover": "membrane"
+     }
+    ]
+   },
+   {
+    "id": "city-249639",
+    "source": [
+     "usgs-lidar-2025",
+     "county-aerial-2023"
+    ],
+    "date": "2025-01",
+    "confidence": "interpreted",
+    "why": "The low rear roof is a plain gray.",
+    "tones": [
+     {
+      "at": [
+       -82.4509353,
+       27.9229971
+      ],
+      "color": "#6d6c67",
+      "cover": "membrane"
+     }
+    ]
+   },
+   {
+    "id": "city-26892",
+    "source": [
+     "usgs-lidar-2025",
+     "county-aerial-2023"
+    ],
+    "date": "2025-01",
+    "confidence": "interpreted",
+    "why": "A ledge of salmon pink along the foot of the wall: the lidar has it half a meter wide, and the photograph shows its color.",
+    "more": [
+     {
+      "at": [
+       -82.4611158,
+       27.9266892
+      ],
+      "long": 14.0,
+      "wide": 0.46,
+      "turn": 112,
+      "base": 0,
+      "top": 0,
+      "kind": "sheet",
+      "color": "#aa9288"
+     }
+    ]
+   },
+   {
+    "id": "city-315526",
+    "source": [
+     "usgs-lidar-2025",
+     "county-aerial-2023"
+    ],
+    "date": "2025-01",
+    "confidence": "interpreted",
+    "why": "The deck on top of the metal roof is dark gray.",
+    "tones": [
+     {
+      "at": [
+       -82.4580955,
+       27.9114521
+      ],
+      "color": "#5f605e",
+      "cover": "membrane"
+     }
+    ]
+   },
+   {
+    "id": "city-370071",
+    "source": [
+     "usgs-lidar-2025",
+     "county-aerial-2023"
+    ],
+    "date": "2025-01",
+    "confidence": "interpreted",
+    "why": "The deck on the roof is a green gray, with a white rim round it.",
+    "tones": [
+     {
+      "at": [
+       -82.4575093,
+       27.9354752
+      ],
+      "color": "#7f7e70",
+      "cover": "membrane"
+     }
+    ]
+   },
+   {
+    "id": "city-392785",
+    "source": [
+     "usgs-lidar-2025",
+     "county-aerial-2023"
+    ],
+    "date": "2025-01",
+    "confidence": "interpreted",
+    "why": "The square roof beside the round towers is white.",
+    "tones": [
+     {
+      "at": [
+       -82.4581199,
+       27.93838
+      ],
+      "color": "#cfcfc4",
+      "cover": "membrane"
+     }
+    ]
+   },
+   {
+    "id": "city-43088",
+    "source": [
+     "usgs-lidar-2025",
+     "county-aerial-2023"
+    ],
+    "date": "2025-01",
+    "confidence": "interpreted",
+    "why": "The strip along the white roof is the gray of the west wing.",
+    "tones": [
+     {
+      "at": [
+       -82.4550315,
+       27.9321536
+      ],
+      "color": "#6f706c",
+      "cover": "membrane"
+     }
+    ]
+   },
+   {
+    "id": "city-440601",
+    "source": [
+     "usgs-lidar-2025",
+     "county-aerial-2023"
+    ],
+    "date": "2025-01",
+    "confidence": "interpreted",
+    "why": "The lean-to on the west side is a smooth green sheet.",
+    "tones": [
+     {
+      "at": [
+       -82.4502556,
+       27.922111
+      ],
+      "color": "#6e7c68",
+      "cover": "metal-seam"
+     }
+    ]
+   },
+   {
+    "id": "city-440616",
+    "source": [
+     "usgs-lidar-2025",
+     "county-aerial-2023"
+    ],
+    "date": "2025-01",
+    "confidence": "interpreted",
+    "why": "The small flat is pale gray and not brown.",
+    "tones": [
+     {
+      "at": [
+       -82.4534558,
+       27.9239491
+      ],
+      "color": "#9c9e9d",
+      "cover": "membrane"
+     }
+    ]
+   },
+   {
+    "id": "city-440725",
+    "source": [
+     "usgs-lidar-2025",
+     "county-aerial-2023"
+    ],
+    "date": "2025-01",
+    "confidence": "interpreted",
+    "why": "A white rim runs round the gray flat.",
+    "more": [
+     {
+      "at": [
+       -82.4589512,
+       27.9255619
+      ],
+      "long": 5.41,
+      "wide": 0.32,
+      "turn": 98,
+      "base": 0,
+      "top": 0,
+      "kind": "sheet",
+      "color": "#dad9d0"
+     },
+     {
+      "at": [
+       -82.4589293,
+       27.9255326
+      ],
+      "long": 6.1,
+      "wide": 0.32,
+      "turn": 187,
+      "base": 0,
+      "top": 0,
+      "kind": "sheet",
+      "color": "#dad9d0"
+     },
+     {
+      "at": [
+       -82.4589593,
+       27.9255103
+      ],
+      "long": 5.51,
+      "wide": 0.32,
+      "turn": 279,
+      "base": 0,
+      "top": 0,
+      "kind": "sheet",
+      "color": "#dad9d0"
+     },
+     {
+      "at": [
+       -82.4589811,
+       27.9255396
+      ],
+      "long": 6.06,
+      "wide": 0.32,
+      "turn": 8,
+      "base": 0,
+      "top": 0,
+      "kind": "sheet",
+      "color": "#dad9d0"
+     }
+    ]
+   },
+   {
+    "id": "city-58037",
+    "source": [
+     "usgs-lidar-2025",
+     "county-aerial-2023"
+    ],
+    "date": "2025-01",
+    "confidence": "interpreted",
+    "why": "The middle flat is dark felt.",
+    "tones": [
+     {
+      "at": [
+       -82.4561906,
+       27.9234682
+      ],
+      "color": "#4b4845",
+      "cover": "membrane"
+     }
+    ]
+   },
+   {
+    "id": "city-58430",
+    "source": [
+     "usgs-lidar-2025",
+     "county-aerial-2023"
+    ],
+    "date": "2025-01",
+    "confidence": "interpreted",
+    "why": "A white canopy at the side of the house. The flat at the back is gray felt.",
+    "tones": [
+     {
+      "at": [
+       -82.4594639,
+       27.919865
+      ],
+      "color": "#dedfda",
+      "cover": "metal-seam"
+     },
+     {
+      "at": [
+       -82.4593898,
+       27.9197928
+      ],
+      "color": "#8d8b86",
+      "cover": "membrane"
+     }
+    ]
+   },
+   {
+    "id": "city-64804",
+    "source": [
+     "usgs-lidar-2025",
+     "county-aerial-2023"
+    ],
+    "date": "2025-01",
+    "confidence": "interpreted",
+    "why": "One gray shingle on every slope. The tones read slope by slope held the light of the day as well.",
+    "tones": [
+     {
+      "at": [
+       -82.4594558,
+       27.9354779
+      ],
+      "color": "#5a5b5a",
+      "cover": "shingle"
+     },
+     {
+      "at": [
+       -82.4594751,
+       27.9353507
+      ],
+      "color": "#5a5b5a",
+      "cover": "shingle"
+     },
+     {
+      "at": [
+       -82.459531,
+       27.9352442
+      ],
+      "color": "#5a5b5a",
+      "cover": "shingle"
+     },
+     {
+      "at": [
+       -82.4594264,
+       27.935246
+      ],
+      "color": "#5a5b5a",
+      "cover": "shingle"
+     },
+     {
+      "at": [
+       -82.4595676,
+       27.9352713
+      ],
+      "color": "#5a5b5a",
+      "cover": "shingle"
+     }
+    ]
+   },
+   {
+    "id": "city-665943",
+    "source": [
+     "usgs-lidar-2025",
+     "county-aerial-2023"
+    ],
+    "date": "2025-01",
+    "confidence": "interpreted",
+    "why": "A blue awning reaches from the edge of the slope over the court.",
+    "more": [
+     {
+      "at": [
+       -82.4558391,
+       27.930897
+      ],
+      "long": 3.35,
+      "wide": 1.5,
+      "turn": 162,
+      "base": 0,
+      "top": 0,
+      "kind": "sheet",
+      "color": "#627495"
+     }
+    ]
+   },
+   {
+    "id": "city-665944",
+    "source": [
+     "usgs-lidar-2025",
+     "county-aerial-2023"
+    ],
+    "date": "2025-01",
+    "confidence": "interpreted",
+    "why": "A blue awning reaches from the edge of the slope over the court.",
+    "more": [
+     {
+      "at": [
+       -82.4558269,
+       27.9308623
+      ],
+      "long": 3.4,
+      "wide": 1.2,
+      "turn": 162,
+      "base": 0,
+      "top": 0,
+      "kind": "sheet",
+      "color": "#6a7d94"
+     }
+    ]
+   },
+   {
+    "id": "city-695385",
+    "source": [
+     "usgs-lidar-2025",
+     "county-aerial-2023"
+    ],
+    "date": "2025-01",
+    "confidence": "interpreted",
+    "why": "The patio roof is gray, beside a white roof.",
+    "tones": [
+     {
+      "at": [
+       -82.4557568,
+       27.9187316
+      ],
+      "color": "#676666",
+      "cover": "membrane"
+     }
+    ]
+   },
+   {
+    "id": "city-695394",
+    "source": [
+     "usgs-lidar-2025",
+     "county-aerial-2023"
+    ],
+    "date": "2025-01",
+    "confidence": "interpreted",
+    "why": "The porch turns the corner in one covering, pale ribbed sheet.",
+    "tones": [
+     {
+      "at": [
+       -82.4548029,
+       27.9194806
+      ],
+      "color": "#acb0b2",
+      "cover": "metal-seam"
+     }
+    ]
+   },
+   {
+    "id": "city-695469",
+    "source": [
+     "usgs-lidar-2025",
+     "county-aerial-2023"
+    ],
+    "date": "2025-01",
+    "confidence": "interpreted",
+    "why": "The porch is laid in the gray of the roof.",
+    "tones": [
+     {
+      "at": [
+       -82.452005,
+       27.9223519
+      ],
+      "color": "#8d8a86",
+      "cover": "shingle"
+     }
+    ]
+   },
+   {
+    "id": "city-695537",
+    "source": [
+     "usgs-lidar-2025",
+     "county-aerial-2023"
+    ],
+    "date": "2025-01",
+    "confidence": "interpreted",
+    "why": "The entry roof is pale: in the shade of the house it still stands out in the photograph, and it sends the laser back as white sheet does.",
+    "tones": [
+     {
+      "at": [
+       -82.4585262,
+       27.9288157
+      ],
+      "color": "#c9c9c4",
+      "cover": "metal-seam"
+     }
+    ]
+   },
+   {
+    "id": "city-695572",
+    "source": [
+     "usgs-lidar-2025",
+     "county-aerial-2023"
+    ],
+    "date": "2025-01",
+    "confidence": "interpreted",
+    "why": "A deck of red brown boards between the white flats.",
+    "tones": [
+     {
+      "at": [
+       -82.4597433,
+       27.934756
+      ],
+      "color": "#9a7b70",
+      "cover": "membrane"
+     }
+    ]
+   },
+   {
+    "id": "city-737731",
+    "source": [
+     "usgs-lidar-2025",
+     "county-aerial-2023"
+    ],
+    "date": "2025-01",
+    "confidence": "interpreted",
+    "why": "The deck between the lawns on the roof is a dark brown.",
+    "tones": [
+     {
+      "at": [
+       -82.462212,
+       27.9235115
+      ],
+      "color": "#3e3937",
+      "cover": "membrane"
+     }
+    ]
+   },
+   {
+    "id": "city-771945",
+    "source": [
+     "usgs-lidar-2025",
+     "county-aerial-2023"
+    ],
+    "date": "2025-01",
+    "confidence": "interpreted",
+    "why": "The flat is a stained white.",
+    "tones": [
+     {
+      "at": [
+       -82.4596285,
+       27.9196917
+      ],
+      "color": "#c3c1ba",
+      "cover": "membrane"
+     }
+    ]
+   },
+   {
+    "id": "city-771947",
+    "source": [
+     "usgs-lidar-2025",
+     "county-aerial-2023"
+    ],
+    "date": "2025-01",
+    "confidence": "interpreted",
+    "why": "Artificial turf on the terrace.",
+    "tones": [
+     {
+      "at": [
+       -82.4540968,
+       27.9197874
+      ],
+      "color": "#34402a",
+      "cover": "membrane"
+     }
+    ]
+   },
+   {
+    "id": "city-772029",
+    "source": [
+     "usgs-lidar-2025",
+     "county-aerial-2023"
+    ],
+    "date": "2025-01",
+    "confidence": "interpreted",
+    "why": "The low roofs round the white one are gray.",
+    "tones": [
+     {
+      "at": [
+       -82.459975,
+       27.9265985
+      ],
+      "color": "#8f8d8b",
+      "cover": "membrane"
+     },
+     {
+      "at": [
+       -82.4597474,
+       27.9266346
+      ],
+      "color": "#8f8d8b",
+      "cover": "membrane"
+     },
+     {
+      "at": [
+       -82.4599435,
+       27.9265769
+      ],
+      "color": "#8f8d8b",
+      "cover": "membrane"
+     },
+     {
+      "at": [
+       -82.459785,
+       27.9266139
+      ],
+      "color": "#8f8d8b",
+      "cover": "membrane"
+     }
+    ]
+   },
+   {
+    "id": "city-772063",
+    "source": [
+     "usgs-lidar-2025",
+     "county-aerial-2023"
+    ],
+    "date": "2025-01",
+    "confidence": "interpreted",
+    "why": "Two white vents stand on the ridges.",
+    "more": [
+     {
+      "at": [
+       -82.4597494,
+       27.9325876
+      ],
+      "long": 8.29,
+      "wide": 0.28,
+      "turn": 172,
+      "base": 0,
+      "top": 0,
+      "kind": "sheet",
+      "color": "#dcdcd6"
+     },
+     {
+      "at": [
+       -82.4597525,
+       27.9326652
+      ],
+      "long": 3.06,
+      "wide": 0.28,
+      "turn": 169,
+      "base": 0,
+      "top": 0,
+      "kind": "sheet",
+      "color": "#dcdcd6"
+     }
+    ]
+   },
+   {
+    "id": "city-772078",
+    "source": [
+     "usgs-lidar-2025",
+     "county-aerial-2023"
+    ],
+    "date": "2025-01",
+    "confidence": "interpreted",
+    "why": "One gray shingle on every slope. The tones read slope by slope held the light of the day as well.",
+    "tones": [
+     {
+      "at": [
+       -82.4597758,
+       27.9350628
+      ],
+      "color": "#5d5f60",
+      "cover": "shingle"
+     },
+     {
+      "at": [
+       -82.459725,
+       27.9351152
+      ],
+      "color": "#5d5f60",
+      "cover": "shingle"
+     },
+     {
+      "at": [
+       -82.4598246,
+       27.9350989
+      ],
+      "color": "#5d5f60",
+      "cover": "shingle"
+     },
+     {
+      "at": [
+       -82.459658,
+       27.9350773
+      ],
+      "color": "#5d5f60",
+      "cover": "shingle"
+     }
+    ]
+   },
+   {
+    "id": "city-82143",
+    "source": [
+     "usgs-lidar-2025",
+     "county-aerial-2023"
+    ],
+    "date": "2025-01",
+    "confidence": "interpreted",
+    "why": "A small white flat in the corner of the gray roof.",
+    "tones": [
+     {
+      "at": [
+       -82.4557203,
+       27.9209379
+      ],
+      "color": "#e2dfd2",
+      "cover": "membrane"
+     }
+    ]
+   },
+   {
+    "id": "osm-522962934",
+    "source": [
+     "usgs-lidar-2025",
+     "county-aerial-2023"
+    ],
+    "date": "2025-01",
+    "confidence": "interpreted",
+    "why": "The south wing is gray and not white.",
+    "tones": [
+     {
+      "at": [
+       -82.455447,
+       27.9172526
+      ],
+      "color": "#717170",
+      "cover": "membrane"
+     }
+    ]
+   }
+  ],
+  "toned": [
+   {
+    "id": "city-128486",
+    "source": "county-aerial-2023",
+    "date": "2023-01",
+    "confidence": "interpreted",
+    "why": "The flat is olive gray and lighter than the slopes.",
+    "flats": "#6f6d63"
+   },
+   {
+    "id": "city-134510",
+    "source": "county-aerial-2023",
+    "date": "2023-01",
+    "confidence": "interpreted",
+    "why": "Charcoal with a warm cast.",
+    "slopes": "#5f5a56"
+   },
+   {
+    "id": "city-172986",
+    "source": "county-aerial-2023",
+    "date": "2023-01",
+    "confidence": "interpreted",
+    "why": "Light cool gray.",
+    "slopes": "#8a8d8c"
+   },
+   {
+    "id": "city-242801",
+    "source": "county-aerial-2023",
+    "date": "2023-01",
+    "confidence": "interpreted",
+    "why": "A cool gray roof that had been read warm.",
+    "slopes": "#6f726d"
+   },
+   {
+    "id": "city-440597",
+    "source": "county-aerial-2023",
+    "date": "2023-01",
+    "confidence": "interpreted",
+    "why": "The flat beside the hip roof is the lighter gray of the two.",
+    "flats": "#777978"
+   },
+   {
+    "id": "city-50431",
+    "source": "county-aerial-2023",
+    "date": "2023-01",
+    "confidence": "interpreted",
+    "why": "The flat at the back is lighter than the slopes.",
+    "flats": "#777169"
+   },
+   {
+    "id": "city-54257",
+    "source": "county-aerial-2023",
+    "date": "2023-01",
+    "confidence": "interpreted",
+    "why": "A neutral gray roof, lighter than it had been read.",
+    "slopes": "#7b7b7a"
+   },
+   {
+    "id": "city-73596",
+    "source": "county-aerial-2023",
+    "date": "2023-01",
+    "confidence": "interpreted",
+    "why": "Dark gray shingle.",
+    "slopes": "#4c4c4b"
+   },
+   {
+    "id": "city-77783",
+    "source": "county-aerial-2023",
+    "date": "2023-01",
+    "confidence": "interpreted",
+    "why": "Dark brown flat tile. The orange of its ridge and hip caps had been mixed into it.",
+    "slopes": "#544a43"
+   },
+   {
+    "id": "city-82147",
+    "source": "county-aerial-2023",
+    "date": "2023-01",
+    "confidence": "interpreted",
+    "why": "Dark brown flat tile.",
+    "slopes": "#5b564c"
+   },
+   {
+    "id": "city-83791",
+    "source": "county-aerial-2023",
+    "date": "2023-01",
+    "confidence": "interpreted",
+    "why": "A neutral gray roof, darker than it had been read.",
+    "slopes": "#5f6160"
+   },
+   {
+    "id": "osm-522962514",
+    "source": "county-aerial-2023",
+    "date": "2023-01",
+    "confidence": "interpreted",
+    "why": "The roof is a clear light gray. It had been read darker, from its shaded half.",
+    "slopes": "#838783"
+   }
+  ],
+  "arrays": [],
+  "added": [
+   {
+    "id": "out-760--113",
+    "source": [
+     "usgs-lidar-2025",
+     "county-aerial-2023"
+    ],
+    "date": "2025-01",
+    "confidence": "measured",
+    "why": "A canopy of dark cloth on a frame, from the walk to the front door. Its height is that of the lidar, its color that of the photograph.",
+    "over": "land",
+    "ring": [
+     [
+      -82.4503008,
+      27.9230218
+     ],
+     [
+      -82.4502591,
+      27.9230371
+     ],
+     [
+      -82.4502521,
+      27.9230221
+     ],
+     [
+      -82.4502938,
+      27.9230068
+     ]
+    ],
+    "ground": 0,
+    "storeys": 1,
+    "open": true,
+    "faces": [
+     {
+      "ring": [
+       [
+        -82.4503008,
+        27.9230218
+       ],
+       [
+        -82.4502591,
+        27.9230371
+       ],
+       [
+        -82.4502574,
+        27.9230334
+       ],
+       [
+        -82.450299,
+        27.923018
+       ]
+      ],
+      "h": [
+       2.6,
+       2.6,
+       2.99,
+       2.99
+      ],
+      "color": "#5b6c6a",
+      "cover": "membrane"
+     },
+     {
+      "ring": [
+       [
+        -82.450299,
+        27.923018
+       ],
+       [
+        -82.4502574,
+        27.9230334
+       ],
+       [
+        -82.4502556,
+        27.9230296
+       ],
+       [
+        -82.4502973,
+        27.9230143
+       ]
+      ],
+      "h": [
+       2.99,
+       2.99,
+       3.08,
+       3.08
+      ],
+      "color": "#5b6c6a",
+      "cover": "membrane"
+     },
+     {
+      "ring": [
+       [
+        -82.4502973,
+        27.9230143
+       ],
+       [
+        -82.4502556,
+        27.9230296
+       ],
+       [
+        -82.4502539,
+        27.9230259
+       ],
+       [
+        -82.4502955,
+        27.9230105
+       ]
+      ],
+      "h": [
+       3.08,
+       3.08,
+       2.99,
+       2.99
+      ],
+      "color": "#5b6c6a",
+      "cover": "membrane"
+     },
+     {
+      "ring": [
+       [
+        -82.4502955,
+        27.9230105
+       ],
+       [
+        -82.4502539,
+        27.9230259
+       ],
+       [
+        -82.4502521,
+        27.9230221
+       ],
+       [
+        -82.4502938,
+        27.9230068
+       ]
+      ],
+      "h": [
+       2.99,
+       2.99,
+       2.6,
+       2.6
+      ],
+      "color": "#5b6c6a",
+      "cover": "membrane"
+     }
+    ],
+    "look": {
+     "use": "outbuilding",
+     "roof": "#5b6c6a",
+     "roofMaterial": "membrane"
+    }
+   },
+   {
+    "id": "out-768--99",
+    "source": [
+     "usgs-lidar-2025",
+     "county-aerial-2023"
+    ],
+    "date": "2025-01",
+    "confidence": "measured",
+    "why": "A canopy of dark cloth on a frame, from the walk to the front door. Its height is that of the lidar, its color that of the photograph.",
+    "over": "land",
+    "ring": [
+     [
+      -82.4502276,
+      27.9228918
+     ],
+     [
+      -82.4501829,
+      27.9229081
+     ],
+     [
+      -82.450176,
+      27.9228931
+     ],
+     [
+      -82.4502207,
+      27.9228768
+     ]
+    ],
+    "ground": 0,
+    "storeys": 1,
+    "open": true,
+    "faces": [
+     {
+      "ring": [
+       [
+        -82.4502276,
+        27.9228918
+       ],
+       [
+        -82.4501829,
+        27.9229081
+       ],
+       [
+        -82.4501811,
+        27.9229043
+       ],
+       [
+        -82.4502258,
+        27.9228881
+       ]
+      ],
+      "h": [
+       2.6,
+       2.6,
+       2.99,
+       2.99
+      ],
+      "color": "#5b6c6a",
+      "cover": "membrane"
+     },
+     {
+      "ring": [
+       [
+        -82.4502258,
+        27.9228881
+       ],
+       [
+        -82.4501811,
+        27.9229043
+       ],
+       [
+        -82.4501794,
+        27.9229006
+       ],
+       [
+        -82.4502241,
+        27.9228843
+       ]
+      ],
+      "h": [
+       2.99,
+       2.99,
+       3.08,
+       3.08
+      ],
+      "color": "#5b6c6a",
+      "cover": "membrane"
+     },
+     {
+      "ring": [
+       [
+        -82.4502241,
+        27.9228843
+       ],
+       [
+        -82.4501794,
+        27.9229006
+       ],
+       [
+        -82.4501777,
+        27.9228968
+       ],
+       [
+        -82.4502224,
+        27.9228806
+       ]
+      ],
+      "h": [
+       3.08,
+       3.08,
+       2.99,
+       2.99
+      ],
+      "color": "#5b6c6a",
+      "cover": "membrane"
+     },
+     {
+      "ring": [
+       [
+        -82.4502224,
+        27.9228806
+       ],
+       [
+        -82.4501777,
+        27.9228968
+       ],
+       [
+        -82.450176,
+        27.9228931
+       ],
+       [
+        -82.4502207,
+        27.9228768
+       ]
+      ],
+      "h": [
+       2.99,
+       2.99,
+       2.6,
+       2.6
+      ],
+      "color": "#5b6c6a",
+      "cover": "membrane"
+     }
+    ],
+    "look": {
+     "use": "outbuilding",
+     "roof": "#5b6c6a",
+     "roofMaterial": "membrane"
+    }
+   },
+   {
+    "id": "out-774--86",
+    "source": [
+     "usgs-lidar-2025",
+     "county-aerial-2023"
+    ],
+    "date": "2025-01",
+    "confidence": "measured",
+    "why": "A canopy of dark cloth on a frame, from the walk to the front door. Its height is that of the lidar, its color that of the photograph.",
+    "over": "land",
+    "ring": [
+     [
+      -82.4501619,
+      27.9227699
+     ],
+     [
+      -82.4501172,
+      27.922788
+     ],
+     [
+      -82.4501096,
+      27.9227732
+     ],
+     [
+      -82.4501543,
+      27.9227551
+     ]
+    ],
+    "ground": 0,
+    "storeys": 1,
+    "open": true,
+    "faces": [
+     {
+      "ring": [
+       [
+        -82.4501619,
+        27.9227699
+       ],
+       [
+        -82.4501172,
+        27.922788
+       ],
+       [
+        -82.4501153,
+        27.9227843
+       ],
+       [
+        -82.45016,
+        27.9227662
+       ]
+      ],
+      "h": [
+       2.6,
+       2.6,
+       3.01,
+       3.01
+      ],
+      "color": "#474947",
+      "cover": "membrane"
+     },
+     {
+      "ring": [
+       [
+        -82.45016,
+        27.9227662
+       ],
+       [
+        -82.4501153,
+        27.9227843
+       ],
+       [
+        -82.4501134,
+        27.9227806
+       ],
+       [
+        -82.4501581,
+        27.9227625
+       ]
+      ],
+      "h": [
+       3.01,
+       3.01,
+       3.11,
+       3.11
+      ],
+      "color": "#474947",
+      "cover": "membrane"
+     },
+     {
+      "ring": [
+       [
+        -82.4501581,
+        27.9227625
+       ],
+       [
+        -82.4501134,
+        27.9227806
+       ],
+       [
+        -82.4501115,
+        27.9227769
+       ],
+       [
+        -82.4501562,
+        27.9227588
+       ]
+      ],
+      "h": [
+       3.11,
+       3.11,
+       3.01,
+       3.01
+      ],
+      "color": "#474947",
+      "cover": "membrane"
+     },
+     {
+      "ring": [
+       [
+        -82.4501562,
+        27.9227588
+       ],
+       [
+        -82.4501115,
+        27.9227769
+       ],
+       [
+        -82.4501096,
+        27.9227732
+       ],
+       [
+        -82.4501543,
+        27.9227551
+       ]
+      ],
+      "h": [
+       3.01,
+       3.01,
+       2.6,
+       2.6
+      ],
+      "color": "#474947",
+      "cover": "membrane"
+     }
+    ],
+    "look": {
+     "use": "outbuilding",
+     "roof": "#474947",
+     "roofMaterial": "membrane"
+    }
+   }
+  ],
+  "gone": []
+ },
+ "looks": {
+  "buildings": {
+   "city-440597": {
+    "roof": {
+     "value": "#757776",
+     "source": "county-aerial-2023",
+     "date": "2023-01",
+     "confidence": "interpreted",
+     "basis": "Gray shingle with a plain grain, where ribbed sheet would show its ribs."
+    },
+    "roofMaterial": {
+     "value": "shingle",
+     "source": "county-aerial-2023",
+     "date": "2023-01",
+     "confidence": "interpreted",
+     "basis": "Gray shingle with a plain grain, where ribbed sheet would show its ribs."
+    }
+   },
+   "city-272047": {
+    "roof": {
+     "value": "#6a6257",
+     "source": "county-aerial-2023",
+     "date": "2023-01",
+     "confidence": "interpreted",
+     "basis": "Gray brown shingle, read in the sun on its west side. It had been taken from under the trees and was too dark and olive."
+    }
+   },
+   "osm-1099432606": {
+    "roof": {
+     "value": "#777269",
+     "source": "county-aerial-2023",
+     "date": "2023-01",
+     "confidence": "interpreted",
+     "basis": "The shed has one gray covering, lit on its south slope."
+    }
+   },
+   "city-772061": {
+    "roof": {
+     "value": "#7e7363",
+     "source": "county-aerial-2023",
+     "date": "2023-01",
+     "confidence": "interpreted",
+     "basis": "Brown shingle."
+    },
+    "roofMaterial": {
+     "value": "shingle",
+     "source": "county-aerial-2023",
+     "date": "2023-01",
+     "confidence": "interpreted",
+     "basis": "A plain grain without ribs, where the tile roof next door shows every row."
+    }
+   }
+  }
+ },
+ "grounds": {}
+}

@@ -97,11 +97,16 @@ export const laid: Partial<Record<Finish, Laid>> = {
   wood: { piece: [0.14, 400], stagger: 0, side: [0.4, 0.012], vary: 0.16 },
 }
 /** What the present day lays another way. On the photograph of 2023 a roof of barrel tile is ribs of light and dark down its slope, and its tiles are all but
-    one color. Ours was a patchwork: on the open slopes of three roofs the color spread half as far again as it does there and the light a third less far,
-    which read as pale spots on orange. The mean of 245 tile roofs was right within one part in a hundred and stays. Earlier years keep `laid`. */
+    one color. Ours was a patchwork: on the open slopes of three roofs the color spread half as far again as it does there, which read as pale spots on orange.
+    Then its ribs were laid too strong, and from above a roof looked like corduroy. The rolls of 577 slopes were measured on the photograph: one every 30 cm, light
+    and dark by 8 parts in a hundred to either side on half of them and by 13 on one in four. Its pixels are a quarter of a roll wide and blur them, so ours
+    swing by 13. The mean of 245 tile roofs was right within one part in a hundred and stays. Earlier years keep `laid`. */
 export const laidToday: Partial<Record<Finish, Partial<Laid>>> = {
-  'barrel-tile': { round: 1, lap: 0.12, row: [0.2, 0.05], vary: 0.15 },
+  'barrel-tile': { round: 0.56, lap: 0.1, row: [0.16, 0.05], vary: 0.11 },
 }
+/** The share of a piece that a pixel covers when the piece is gone from the picture. The rolls of a tile roof are all it has to show, and close to two pixels
+    wide they beat with the pixels: broad stripes across the roof, and teeth along its eave. Today they are gone a little sooner. */
+export const rollsGone = { then: 0.7, today: 0.55 }
 /** How much warmer the crown of a rounded tile is than the gutter beside it, and one tile than the next: in earlier years, and today. */
 export const fired: Record<'then' | 'today', [crown: number, tile: number]> = { then: [0.5, 1], today: [0.22, 0.24] }
 /** What the dark lines take from a covering on average: given back, so that its colour stays the one it was given. */
@@ -371,7 +376,7 @@ float atlasWarm = 0.0;
 float atlasLaid(vec2 at, vec2 foot, vec2 piece, float stagger, float round, float lap, vec4 lines, float vary, vec2 lost) {
   vec2 cell = at / piece;
   vec2 soft = foot / piece;
-  vec2 seen = 1.0 - smoothstep(0.25, 0.7, soft);
+  vec2 seen = 1.0 - smoothstep(0.25, round > 0.0 && atlasToday > 0.5 ? ${fixed(rollsGone.today)} : ${fixed(rollsGone.then)}, soft);
   float wave = round > 0.0 ? -cos(cell.x * 6.2831853) : 0.0;
   // The foot of a row of rounded tile is scalloped.
   cell.y += wave * 0.07;

@@ -40,6 +40,8 @@ const redrawn = drawnByHand('roofs', folder)
 const screens = read('cages-2026.json')?.roofs ?? {}
 // The planes that are not laid like the rest of their roof, with their tone and their covering, as the photograph shows.
 const coverings = read('roof-coverings-2026.json')
+// White vents along the ridges of shingle, and tile capped in pale mortar (scripts/scene/ridges.py).
+const ridged = read('roof-ridges-2026.json')?.buildings ?? {}
 const looks = read('looks-2026.json')
 const byHand = drawnByHand('looks', folder)
 const grown = read('trees-2026.json')
@@ -112,7 +114,7 @@ const from = (corner) => {
   return ([lon, lat]) => [Math.round(((lon + 82.458) * 98432.57 - x0) * 100), Math.round(((27.922 - lat) * 110818.18 - z0) * 100)]
 }
 const cm = (metres) => Math.round(metres * 100)
-const kinds = ['plant', 'chimney', 'vent', 'skylight', 'solar', 'hatch', 'other', 'dome', 'stain', 'brick']
+const kinds = ['plant', 'chimney', 'vent', 'skylight', 'solar', 'hatch', 'other', 'dome', 'stain', 'brick', 'sheet']
 const holdsPlace = (ring, [x, z]) => {
   let hit = false
   for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) if (ring[i][1] > z !== ring[j][1] > z && x < ((ring[j][0] - ring[i][0]) * (z - ring[i][1])) / (ring[j][1] - ring[i][1]) + ring[i][0]) hit = !hit
@@ -234,9 +236,14 @@ function planesOf(id, ring) {
  * Whether the tone of one plane of a metal roof is the light on it and no paint. Metal throws the sun back: in the photograph of
  * 2023, taken with the sun in the south, nearly every plane of a metal roof read lighter than its roof faces the south, and those
  * read darker face away from it. Painted as they were read, one roof looked like two, a white metal and a gray one.
+ *
+ * On shingle and tile it is the sunny side alone. There the picture runs into its white, and what is reckoned back out of it is
+ * lighter than the roof and yellow: a cream strip on a gray house. A slope that lies in something else than its roof is not meant,
+ * nor one that is lighter by more than a quarter of the way from black to white: that much no light makes.
  */
-function glare(ring, color, look) {
-  if (look?.cover !== 'metal-seam' || !look.roof) return false
+function glare(ring, color, look, cover) {
+  if (!look?.roof || (cover && cover !== look.cover)) return false
+  const metal = look.cover === 'metal-seam'
   const light = (tone) => [1, 3, 5].reduce((n, i, k) => n + parseInt(tone.slice(i, i + 2), 16) * [0.3, 0.59, 0.11][k], 0)
   // How the plane falls to the east and to the south, by its normal (Newell).
   let [east, south, up] = [0, 0, 0]
@@ -247,9 +254,10 @@ function glare(ring, color, look) {
     up += (x - u) * (z + w)
   }
   const steep = Math.hypot(east, south) / Math.abs(up || 1)
-  if (steep < 0.05) return false
+  if (steep < (metal ? 0.05 : 0.2)) return false
   const toSun = south / up / steep
-  return light(color) > light(look.roof) ? toSun > 0.35 : toSun < 0.35
+  const more = light(color) - light(look.roof)
+  return more > 0 ? toSun > 0.35 && (metal || more < 66) : metal && toSun < 0.35
 }
 /** The planes of a roof as the app reads them (RoofShape in src/content/scene.ts). */
 function shapeOf(id, ring) {
@@ -272,7 +280,14 @@ function shapeOf(id, ring) {
   const [stood, u] = [[], []]
   for (const one of [...(extras?.units ?? roof.units ?? []), ...(extras?.more ?? [])]) {
     assert.ok(kinds.includes(one.kind), `${id}: unknown thing on the roof ${one.kind}`)
-    ;(traced.has(one) ? u : stood).push([...place(lonLat(one.at, id)), cm(one.long), cm(one.wide), Math.round(one.turn), cm(one.base), cm(one.top), kinds.indexOf(one.kind)])
+    assert.ok((one.kind === 'sheet') === /^#[0-9a-f]{6}$/.test(one.color ?? ''), `${id}: a sheet on a roof has a color, and nothing else that stands there`)
+    ;(traced.has(one) ? u : stood).push([...place(lonLat(one.at, id)), cm(one.long), cm(one.wide), Math.round(one.turn), cm(one.base), cm(one.top), kinds.indexOf(one.kind), ...(one.color ? [parseInt(one.color.slice(1), 16)] : [])])
+  }
+  const crest = ridged[id] ?? []
+  for (const [lon, lat, east, north, color] of typeof crest === 'string' ? [] : crest) {
+    const [a, b] = [place(lonLat([lon, lat], id)), place(lonLat([east, north], id))]
+    const [x, z] = [b[0] - a[0], b[1] - a[1]]
+    u.push([Math.round((a[0] + b[0]) / 2), Math.round((a[1] + b[1]) / 2), Math.round(Math.hypot(x, z)), 26, Math.round((Math.atan2(x, -z) * 180) / Math.PI + 360) % 360, 0, 0, kinds.indexOf('sheet'), parseInt(color.slice(1), 16)])
   }
   u.unshift(...standing(stood, straight.map(([r]) => r), looked.get(id)?.use))
   for (const panel of solarOf(id, ring, roof)) u.push(panel)
@@ -296,7 +311,7 @@ function shapeOf(id, ring) {
     const n = over.sort((a, b) => b[0] - a[0])[0][1]
     const r = straight[n][0]
     const size = Math.abs(r.reduce((s, x, i) => (i % 3 ? s : s + x * r[(i + 4) % r.length] - r[(i + 3) % r.length] * r[i + 1]), 0)) / 20000
-    if (size < area * 1.7 + 2) dyed[n] ??= [color, cover]
+    if (size < area * 1.7 + 2 && !(pitchedKinds.includes(cover) && cover !== 'metal-seam' && glare(r, color, looked.get(id), cover))) dyed[n] ??= [color, cover]
   }
   // The tone each plane has in the photograph, where it is not that of its kind and nobody has painted it by hand. The planes
   // have been straightened since they were read, and one that is gone is passed over.
@@ -313,7 +328,7 @@ function shapeOf(id, ring) {
     return [flat(face.ring, face.h), face.color]
   })
   const walls = hand?.walls?.map((r) => r.flatMap((p) => place(lonLat(p, id)))) ?? row?.walls
-  return { f: straight, ...(u.length ? { u } : {}), ...(lean ? { lean } : {}), ...(Object.keys(dyed).length ? { dyed } : {}), ...(bars.length ? { bars } : {}), ...(walls ? { walls } : {}), ...(hand?.edge ? { edge: cm(hand.edge) } : {}) }
+  return { f: straight, ...(u.length ? { u } : {}), ...(lean ? { lean } : {}), ...(Object.keys(dyed).length ? { dyed } : {}), ...(bars.length ? { bars } : {}), ...(walls ? { walls } : {}), ...(hand?.edge ? { edge: cm(hand.edge) } : {}), ...(typeof crest === 'string' ? { caps: crest } : {}) }
 }
 // The name of each look in the app, by its name in the data.
 const named = { wall: 'wall', trim: 'trim', wallMaterial: 'made', roof: 'roof', roofMaterial: 'cover', roof2: 'roof2', era: 'era', built: 'built', use: 'use', storeys: 'storeys', front: 'front', garage: 'garage', porch: 'porch', carport: 'carport', balconies: 'balconies', group: 'group', attached: 'attached' }
