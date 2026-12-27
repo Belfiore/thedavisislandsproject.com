@@ -230,4 +230,10 @@ The first drawing of this phase came to main with pull request #95. This one tak
 | [x] | The bay in the colors of two winters | `data/scene/water-2026.json`, `src/atlas/water.ts` | `tests/water.test.ts` |
 | [x] | Harbour Island, downtown, Hyde Park and the port as they are | `data/scene/far-2026.json`, `scripts/compile-far.mjs`, `src/atlas/far-city.ts` | `tests/far-shore.test.ts` |
 | [x] | Lamplight on the ground's own color, lamps that stand close sharing one light | `src/atlas/street/` | a walk by night at two levels |
-@SPEEDROWS@
+| [x] | 2,951 pieces of paving with straight edges and curves; 1,625 torn roofs made plain, 327 drawn by hand | `data/scene/grounds-2026.json`, `roofs-2026.json`, `data/scene/places/` | `tests/grounds.test.ts`, `tests/roofs.test.ts`, `tests/by-hand.test.ts` |
+| [x] | 399 porches, carports and flats in their own covering, and one light on a whole roof, near and far | `data/scene/roof-coverings-2026.json`, `src/atlas/street/surround.ts` | `tests/roofs.test.ts` |
+| [x] | All work of phases 5 to 8 reviewed for bugs: 52, then 16 in the repairs and 9 in the last round, all repaired | [review.md](review.md) | the test named in each row |
+| [x] | 60 houses drawn by lot at the end and judged by reviewers who knew nothing of the work: 20 right, 39 small faults, 1 wrong | [audit.md](audit.md) | their marks stand there |
+| [x] | No bookmark more than 15% slower | | measured, software rendering: 10% at most |
+| [ ] | No view at all more than 15% slower | | not so where the far shores fill the picture: +24% at zoom 1.5, +75% over Harbour Island, which was bare land |
+| [x] | Before, after and the aerial side by side for 40 places | [phase-8](phase-8) | |

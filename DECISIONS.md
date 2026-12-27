@@ -1990,7 +1990,7 @@ The map had modelled everything before its first picture: the detailed form of e
 
 ## The far shores are drawn as real ground, and quieter than the island (2026-12-25)
 
-Across the channel lay one beige plate with a few gray blocks, and it was the emptiest thing in every wide view. Harbour Island, downtown, Hyde Park and the port are now drawn from the same aerials and the same lidar as the island (`data/scene/far-2026.json`, `src/atlas/far-city.ts`), today only.
+Across the channel lay one bare plate of land, and it was the emptiest thing in every wide view. Harbour Island, downtown, Hyde Park and the port are now drawn from the same aerials and the same lidar as the island (`data/scene/far-2026.json`, `src/atlas/far-city.ts`), today only.
 
 - **It is a setting.** Colors are muted, walls have an ordinary pattern of windows, and nothing there can be clicked. The island stays the brightest thing in the picture.
 - **It costs the visitor little.** The file is 195 KB, comes after the island, and is made in short pieces while the page is idle. Over the whole island the ground there is one small picture painted in the browser. In the middle distances a view with the city in it takes longer than one with bare land did, and no longer than a residential street close to.
