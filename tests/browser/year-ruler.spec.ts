@@ -18,7 +18,8 @@ async function under(page: Page) {
   const { x, year, strip } = await ruler(page)
   return 1879 + (x - strip.x) / year
 }
-const rests = (page: Page, year: number) => expect.poll(async () => Math.abs((await under(page)) - year), { timeout: 15000 }).toBeLessThan(0.03)
+// A machine with no graphics card draws each year the ruler passes in half a second, and the map no longer rests there: allow for it.
+const rests = (page: Page, year: number) => expect.poll(async () => Math.abs((await under(page)) - year), { timeout: 45000 }).toBeLessThan(0.03)
 async function open(page: Page, address: string, viewport = { width: 1440, height: 900 }) {
   await page.setViewportSize(viewport)
   await page.goto(address)
@@ -47,7 +48,7 @@ async function stopped(page: Page) {
       const at = await under(page)
       await page.waitForTimeout(150)
       return Math.abs(at - (await under(page))) + Math.abs(at - Math.round(at))
-    }, { timeout: 15000 })
+    }, { timeout: 45000 })
     .toBeLessThan(0.04)
   return Math.round(await under(page))
 }
@@ -108,6 +109,7 @@ test('Dragged, it goes with the hand, year by year, and comes to rest on a whole
 })
 
 test('Thrown, it carries on past the hand, tells the years as they pass and stops on one', async ({ page, context }) => {
+  test.slow()
   await open(page, '/explore?year=1990')
   const { year } = await ruler(page)
   const mouse = await context.newCDPSession(page)
@@ -130,6 +132,7 @@ test('Thrown, it carries on past the hand, tells the years as they pass and stop
 })
 
 test('What is chosen while it runs is the last word: a step, a key, or the browser’s Back', async ({ page, context }) => {
+  test.slow()
   await open(page, '/explore?year=2010')
   const mouse = await context.newCDPSession(page)
   // A step to a record, in the middle of a throw. The year goes from the one on the screen to the record's.

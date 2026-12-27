@@ -19,11 +19,11 @@ Branch `claude/exciting-ride-l64ypx` (also `claude/stoic-cray-f7brhj`), from mai
 
 **The picture at rest is the same.** Twenty before and after pairs, six map views and four storm moments at two sizes, each taken once the view had filled in. None differs in more than 0.02% of its pixels and fourteen are identical. The island in 1952 is unchanged.
 
-**On software rendering the map now keeps moving**, about twice a second in this container, where main stopped it. A press there is answered up to a frame later than on main.
+**On software rendering the map now keeps moving**, about twice a second in this container, where main stopped it. A press there is answered up to a frame later than on main, and the year ruler runs slower. This is what the brief asked for and it is the one result here that is worse than main: see the account's "Software rendering".
 
 **Not done.** Cheaper water and sky shaders, a half-resolution sky, half-resolution corner shading, merged draws on the walk, removing the storm chips' blur and dropping antialiasing on weak cards. Each changes the picture or cannot be weighed without a card.
 
-**Checks (2026-12-27).** `npm run typecheck` clean. `npm test`: 1,117 of 1,117. `npm run build` passes. Browser tests of the map's motion and the storm replay (`map-life`, `storm-theatre`): 20 of 20, with one place-layer test whose box reading was rewritten (it read forty boxes one call at a time, and each call now waits a frame while the water moves). The whole browser suite: not yet run on this commit. Its result follows in the next commit.
+**Checks (2026-12-27).** `npm run typecheck` clean. `npm test`: 1,117 of 1,117. `npm run build` passes. `npm run test:e2e`: 402 of 411 on the first whole run. Three of the nine failures fail on main too in this container (`identity.spec.ts:61`, `journeys.spec.ts:27`, `village.spec.ts:45`). The other six passed on main: with no graphics card the map no longer stops moving, and the page answers each step a frame later. Those six were rewritten for that and pass, each run by itself; the whole suite was not run again after them. The map's browser tests take about a third longer than on main where there is no graphics card, which is where GitHub runs them.
 
 # The south end, the airport, and people where people are · December 25, 2026
 

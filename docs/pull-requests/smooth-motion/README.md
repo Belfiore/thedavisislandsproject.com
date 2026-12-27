@@ -173,7 +173,7 @@ The aim while something moves is 95% of frames within 20 ms and none over 33 ms.
 A machine with no graphics card, and the test machines on GitHub, draw WebGL on the processor. There a drawn frame is a quarter to a full second in which the page's own thread can do nothing. Main hid that by pausing. This branch does not pause, so:
 
 - **While a view fills in, the frames that only wait for a builder are not drawn.** They build for 12 ms each and the page answers between them. A picture is drawn a second after the last, and at once when the view is whole. A close view at the top level was whole 23 seconds after opening in this container, where main took 26 (each measured once).
-- **Once the view is whole, what moves is drawn frame after frame**, about twice a second here. Main had stopped moving by then. A press or a script is therefore answered up to one frame later than on main. That is the price of "never a pause" on such a machine. If it is the wrong trade for those readers, the remedy is a short breath between frames on software rendering only, which the brief ruled out.
+- **Once the view is whole, what moves is drawn frame after frame**, about twice a second here, and less than once a second on the walk. Main had stopped moving by then. A press or a script is therefore answered up to one frame later than on main, and the year ruler, which shares the page's thread, runs slower. Six browser tests had to be rewritten for it and the map's tests take about a third longer (see "Checks"). That is the price of "never a pause" on such a machine. If it is the wrong trade, the remedy is to hold what moves by itself still on software rendering, as reduced motion does, and draw only what the reader moves. That is a pause by another name, which the brief ruled out, so it was not done.
 - **The governor does not simplify the picture on software rendering beyond its starting level.** It treats a gap of more than a quarter of a second as rest, and every software frame is longer than that. Drawing moving pictures with fewer pixels there would roughly halve a frame's time. Not done: it needs a decision on how soft a moving picture may be on such machines.
 
 ## Pictures at rest
@@ -192,5 +192,12 @@ On the final code, 2026-12-27, in this container (software rendering, four proce
 - `npm run typecheck`: clean.
 - `npm test`: 1,117 of 1,117.
 - `npm run build`: passes.
-- Browser tests of the map's motion and the storm replay (`map-life`, `storm-theatre`): 20 of 20, with one place-layer test whose box reading was rewritten (it read forty boxes one call at a time, and each call now waits a frame while the water moves).
-- The whole browser suite (`npm run test:e2e`): not yet run on this commit. Its result follows in the next commit.
+- `npm run test:e2e`, the whole browser suite, on commit 3f7bec9: 402 of 411 passed, in 1.4 hours. Nine failed.
+  - **Three fail on main too in this container** and were left alone: `identity.spec.ts:61`, `journeys.spec.ts:27` and `village.spec.ts:45`. Each runs out of its 45 seconds.
+  - **Six passed on main and failed on this branch**, all for one reason: with no graphics card the map no longer stops moving, so the page answers each step of a test a frame later. They were rewritten for that rule, not skipped, and all six pass:
+    - `street.spec.ts:43` made 241 pointer moves, each answered in a frame: 5.7 minutes. It now makes nine with the pointer and gives the slider the other 241 positions in one go, which is a harder test of the limit on address updates than the drag was. 21 seconds.
+    - `wainwright.spec.ts:9` and `:50` waited for her pin to stand still before pressing it. She swims: the pin is pressed where it is.
+    - `village-view.spec.ts:47`, `year-ruler.spec.ts:111` and `:134` are given three times their 45 seconds, and the year ruler 45 seconds to come to rest where it had 15.
+  - `place-layer.spec.ts:49` was rewritten before that run for the same reason (forty boxes read one call at a time).
+  - The whole suite was not run again after those six test files changed. Each changed test was run by itself.
+- **The browser tests take longer on this branch where there is no graphics card**, which is where GitHub runs them. Two files of map tests, 19 tests: 4.7 minutes here, 3.5 on main, measured once each. The shards of the checks workflow have 25 minutes each.
