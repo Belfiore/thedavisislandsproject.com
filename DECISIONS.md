@@ -1881,7 +1881,7 @@ tile of `city-410653` is now (211, 170, 130) on the map and (207, 172, 133) in t
 ## Each plane of a roof is read for its own color and covering (2026-12-24, done again 2026-12-25)
 
 A building had one covering for its slopes and one for its flats, and a plane took the one that goes with its steepness. So a porch, a carport or a patio cover of white ribbed sheet was drawn as brown as the house it leans on. `scripts/scene/coverings.py` now reads every plane the map draws from the pixels well inside it that lie in the sun, corrected for light and for haze, and compares it with the rest of its roof. A plane that differs by more than the sun on its slope explains takes the tone it was read in and the covering its pattern shows: ribs are sheet. In the shade the strength of the laser's return decides, for white sheet and membrane send back twice what shingle does.
-1,794 roofs were read: 407 planes on 286 of them are laid in something else than their roof (`data/scene/roof-coverings-2026.json`). Before it was 76 planes on 44 roofs, and 48 of them showed. What the script proposed was looked over by eye, and 44 planes were taken out again: stains, crowns and shadows. A row names a place on its plane and the size of the plane, and the map passes it over where another plane lies there now.
+1,794 roofs were read: 399 planes on 276 of them, 12,349 square meters, are laid in something else than their roof (`data/scene/roof-coverings-2026.json`). Before it was 76 planes on 44 roofs, and 48 of them showed. What the script proposed was looked over by eye, and 44 planes were taken out again: stains, crowns and shadows. A row names a place on its plane and the size of the plane, and the map passes it over where another plane lies there now.
 
 ## Two drawings of the same landmarks became one (2026-12-24)
 
@@ -2118,3 +2118,15 @@ Every plane of roof that lies in the sun of the County's photograph was measured
 A plane with a tone of its own was drawn without the light on its slope, and 245 of them stood eight steps too dark. They now take the light as their neighbors do. A sunny slope of shingle or tile that was read paler than its roof keeps the tone of the roof, unless it is laid in something else: the photograph runs into its white there, and what is reckoned back out of white is too light and too yellow.
 
 White vents along a ridge, blue sheets on a slope and canopies at a door are laid on the roof as sheets of 26 cm and more (`sheet` in the units of a roof). Earlier years are drawn without them and in the light they had.
+
+## The storm replay shows today's houses in today's light (2026-12-27)
+
+The replay stands on the buildings of the present, so a roof that is put right on the map is put right there too, its tone and the light it lies in with it. It has no light of its own to keep. What must stay as it was are the years before the present: they are drawn as plain masses in the tones they had, and twelve views of 1926, 1952 and 1987 were compared with phase 7 and are the same to the pixel.
+
+## One roof, one light (2026-12-27)
+
+A roof was painted in the light of the photograph where the lidar has its planes, and from afar. A tall block kept its bare tone on the steps above its roof, and a building without planes had it close to and lost it from afar. The light is now put on the tone of the whole roof before anything is drawn with it (`inLight` in `src/atlas/street/surround.ts`), and what the roof is laid in goes with the tone, for the shader knows a covering by its color. The buildings modeled by hand are painted by their models and take none of it, near or far.
+
+Paving that was read green under a tree lost the green and became as pale as concrete, asphalt too. Now only concrete is lifted to the tone of concrete in the shade. Six pieces that this touched were no asphalt at all but scraps of lawn, and are gone.
+
+An arc that the compiler draws round a traced outline reaches for no wall. Each of its points had looked for one by itself, one came to lie past the next, and a brick walk folded over itself.

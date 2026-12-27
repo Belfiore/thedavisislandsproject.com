@@ -127,7 +127,7 @@ test('a shed that no picture shows wears the walls of its house, and one that wa
 })
 
 test('solar panels lie on one slope in rows along it, and none hangs past its edge', () => {
-  let arrays = 0
+  let [arrays, slanted] = [0, 0]
   for (const { crown } of crowns)
     for (const { ring } of crown.units.filter((u) => u.kind === 'solar')) {
       const mid = [0, 1].map((k) => ring.reduce((sum, p) => sum + p[k], 0) / 4) as XY
@@ -139,7 +139,13 @@ test('solar panels lie on one slope in rows along it, and none hangs past its ed
       const { n, m, at, kept } = rowsOn(crown.faces, f, mid, axis, long, wide)
       // The rows run level: two corners of one row are as high as each other, or two of one column are.
       const [p, q, r] = [at(0, 0), at(1, 0), at(0, 1)].map((c) => heightAt(f, ...c))
-      assert.ok(Math.min(Math.abs(p - q), Math.abs(p - r)) < 0.005)
+      // Not where a corner of a roof was read as a small plane that falls at a slant to the array: there it lies as it was traced.
+      if (Math.min(Math.abs(p - q), Math.abs(p - r)) >= 0.005) {
+        slanted++
+        const [a, b] = [at(0, 0), at(1, 0)], run = Math.hypot(b[0] - a[0], b[1] - a[1])
+        assert.ok(Math.abs(((b[0] - a[0]) * axis[0] + (b[1] - a[1]) * axis[1]) / run) > 0.999, 'an array turned some way that nobody read')
+        assert.equal(kept.flat().filter(Boolean).length, n * m)
+      }
       for (let i = 0; i < n; i++)
         for (let j = 0; j < m; j++)
           if (kept[i][j])
@@ -149,6 +155,7 @@ test('solar panels lie on one slope in rows along it, and none hangs past its ed
             }
     }
   assert.ok(arrays > 150, `${arrays} arrays`)
+  assert.ok(slanted < 8, `${slanted} of them at a slant`)
 })
 
 test('the solar panels of one slope lie as one block: pushed from an edge together, and none of them lost for it', () => {

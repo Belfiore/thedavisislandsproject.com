@@ -475,8 +475,8 @@ export const whole = { high: 24, large: 900 }
 export const housesFrom = 0.24
 /** From how many a low house has walls, which stand a pixel or two high under that, and the ground is drawn piece by piece and is not the picture of it. */
 export const wallsFrom = 0.5
-/** From how many the blocks take shadows, and those under `whole.high` throw one. */
-const shadedIn = 0.4
+/** From how many the blocks take shadows and those under `whole.high` throw one, and the trees and the rails are drawn: a crown is two pixels there and in the picture of the ground already, and a rail is one. */
+export const shadedIn = 0.4
 /** From how many the grain of the walls and the ground is seen. */
 const grainFrom = 0.8
 /** And from how many the balustrade along the water, which is a meter high. */
@@ -669,7 +669,7 @@ class Heap {
       ring.forEach((p, i) => {
         const q = ring[(i + 1) % ring.length]
         const run = Math.hypot(q[0] - p[0], q[1] - p[1])
-        this.quad([[p[0], low, p[1]], [p[0], high, p[1]], [q[0], high, q[1]], [q[0], low, q[1]]], [Math.round((127 * (q[1] - p[1])) / run), 0, Math.round((-127 * (q[0] - p[0])) / run)], side)
+        this.quad([[p[0], low, p[1]], [p[0], high, p[1]], [q[0], high, q[1]], [q[0], low, q[1]]], [Math.round((127 * (q[1] - p[1])) / run), 0, Math.round((-127 * (q[0] - p[0])) / run)], side, true)
       })
       const first = this.at
       for (const p of ring) this.put(p[0], high, p[1], up, deck)
@@ -680,11 +680,11 @@ class Heap {
     solid([at(-0.5, -0.46), at(0.14, -0.5), at(0.5, 0), at(0.14, 0.5), at(-0.5, 0.46)], waterLevel - 0.2, waterLevel + deep, chance(x, z, 81) < 0.24 ? blue : white, white)
     solid([at(-0.3, -0.33), at(0.1, -0.3), at(0.1, 0.3), at(-0.3, 0.33)], waterLevel + deep, waterLevel + deep + 1.2, blue, white)
   }
-  /** A piece of a street, or of the side of a bridge: its corners in order round it, counterclockwise from where it is seen. */
-  quad(corners: [number, number, number][], n: readonly [number, number, number], rgb: number[]) {
+  /** A piece of a street, or of the side of a bridge: its corners in order round it, counterclockwise from where it is seen. A `low` one goes last, with the walls of the low buildings. */
+  quad(corners: [number, number, number][], n: readonly [number, number, number], rgb: number[], low = false) {
     const first = this.at
     for (const [x, y, z] of corners) this.put(x, y, z, n, rgb)
-    this.index.push(first, first + 1, first + 2, first, first + 2, first + 3)
+    ;(low ? this.walls[1] : this.index).push(first, first + 1, first + 2, first, first + 2, first + 3)
   }
   /** Level ground: its corners and the faces between them. */
   level(corners: readonly XZ[], faces: ArrayLike<number>, y: number, rgb: number[]) {
@@ -716,7 +716,7 @@ const bytesOf = (hex: string) => {
 }
 
 /** One stretch of a street: its two edges at either end, in the order they are drawn, which way its face looks where it is the upright side of a bridge or a dock, its tone, and whether it stands over the ground. */
-type Stretch = { corners: [number, number, number][]; side?: readonly [number, number, number]; tone: number; over: boolean; main: boolean }
+type Stretch = { corners: [number, number, number][]; side?: readonly [number, number, number]; tone: number; over: boolean; main: boolean; rail?: boolean }
 /** Every street and rail as stretches with their corners mitred, the bridges with a gentle rise and a side to either hand, the docks over the water, and the courts and pools. */
 export function* stretches(data: Pick<FarData, 'streets' | 'bridges' | 'rails' | 'docks' | 'courts'>, top: number): Generator<Stretch, void> {
   for (const [lines, what] of [[data.streets, 'street'], [data.bridges, 'bridge'], [data.rails, 'rail'], [data.docks, 'dock'], [data.courts, 'court']] as const)
@@ -759,7 +759,7 @@ export function* stretches(data: Pick<FarData, 'streets' | 'bridges' | 'rails' |
       })
       for (let i = 0; i + 1 < edges.length; i++) {
         const [[a, b], [c, d]] = [edges[i], edges[i + 1]]
-        yield { corners: [a, c, d, b], tone, over: over || what === 'dock', main }
+        yield { corners: [a, c, d, b], tone, over: over || what === 'dock', main, rail: what === 'rail' }
         if (!over && what !== 'dock') continue
         const [u, v] = way(i)
         const deep = over ? 1.1 : 0.7
@@ -878,12 +878,14 @@ export function farCity(data: FarData, top: number, land: number[]) {
     plainly = false,
     widely = false
 
-  type Ends = { stand: number; tall: number; high: number; few: number; shades: number }
+  type Ends = { stand: number; tall: number; high: number; few: number; shades: number; least?: number }
   type Held = { blocks: Block[]; tanks: FarData['tanks']; basins: FarData['basins']; roads: Stretch[]; boats: number[][]; lots: (Lot & { corners: XZ[]; faces: Uint16Array })[] }
   const [roofs, stuccos, glazed, tones, ribbons] = [data.roofs, walls, towers, data.tones, data.ribbons].map((all) => all.map(bytesOf))
   const hulls = ['#e4e1d8', '#5d7280'].map(bytesOf)
   const base = top - 0.05
-  /** A piece of the city as one mesh. `ends` are how many of its faces' corners come before what throws a shadow, before what throws none from far off, before what is not drawn from there, and before what never throws one. */
+  /** How much of a piece is drawn from so far off. */
+  const cut = ({ geometry, userData }: T.Mesh) => geometry.setDrawRange(0, plainly ? (widely ? userData.least : userData.few) : Infinity)
+  /** A piece of the city as one mesh. `ends` are how many of its faces' corners come before what throws a shadow, before what throws none from far off, before what is not drawn from there, and before what never throws one, and `least` before what is not drawn in a view of the whole island. */
   function piece(geometry: T.BufferGeometry, material: T.Material, into: T.Group, ends?: Ends) {
     const mesh = new T.Mesh(geometry, material)
     mesh.name = into.name
@@ -894,16 +896,16 @@ export function farCity(data: FarData, top: number, land: number[]) {
     if (ends && ends.shades > ends.stand) {
       mesh.castShadow = mesh.userData.casts = true
       mesh.onBeforeShadow = () => geometry.setDrawRange(ends.stand, (widely ? ends.tall : plainly ? ends.high : ends.shades) - ends.stand)
-      mesh.onAfterShadow = () => geometry.setDrawRange(0, plainly ? ends.few : Infinity)
+      mesh.onAfterShadow = () => cut(mesh)
     }
-    mesh.userData.few = ends?.few ?? Infinity
-    if (plainly) geometry.setDrawRange(0, mesh.userData.few)
+    Object.assign(mesh.userData, { few: ends?.few ?? Infinity, least: ends?.least ?? ends?.few ?? Infinity })
+    cut(mesh)
     triangles += geometry.index!.count / 3
     into.add(mesh)
     return mesh
   }
   const tank = (heap: Heap, [x, z, r, high, tone]: FarData['tanks'][number]) => heap.tank(x / 2, z / 2, r / 2, high / 2, base, roofs[tone])
-  const road = (heap: Heap, { corners, side, tone }: Stretch) => heap.quad(corners, side ?? up, ribbons[tone])
+  const road = (heap: Heap, { corners, side, tone }: Stretch) => heap.quad(corners, side ?? up, ribbons[tone], !!side)
   /**
    * One square of the city. The faces of what stands on it lie in the order they are wanted: what throws no shadow, then the high
    * buildings whole, the roofs of the middling ones, their walls, and the walls of the low ones. So from far off the walls are left out,
@@ -912,6 +914,7 @@ export function farCity(data: FarData, top: number, land: number[]) {
   function* square({ blocks, tanks, basins, roads, lots, boats }: Held): Generator<undefined, void> {
     const heap = new Heap(),
       floor = new Floor()
+    const lay = (r: Stretch) => floor.lay(r.corners.map(([x, , z]): XZ => [x, z]), quad, r.corners[0][1], ribbons[r.tone], 'plain')
     let n = 0
     const blocksIn = function* (from: number, to: number, walls: 0 | 1 | 2) {
       for (const b of blocks)
@@ -927,8 +930,10 @@ export function farCity(data: FarData, top: number, land: number[]) {
     for (const r of roads) {
       // What lies flat on the ground goes with the ground, and a bridge and a dock with what stands.
       if (r.over) road(heap, r)
-      else floor.lay(r.corners.map(([x, , z]): XZ => [x, z]), quad, r.corners[0][1], ribbons[r.tone], 'plain')
+      else if (!r.rail) lay(r)
     }
+    const least = floor.length
+    for (const r of roads) if (r.rail) lay(r)
     const stand = heap.length
     yield* blocksIn(whole.high, Infinity, 0)
     const tall = heap.length
@@ -945,7 +950,7 @@ export function farCity(data: FarData, top: number, land: number[]) {
     const meshes: T.Mesh[] = []
     if (heap.length) meshes.push(piece(heap.geometry(), built, patches, ends))
     if (floor.length) {
-      const mesh = piece(floor.geometry(), paved, floors, { stand: 0, tall: 0, high: 0, few, shades: 0 })
+      const mesh = piece(floor.geometry(), paved, floors, { stand: 0, tall: 0, high: 0, few, shades: 0, least })
       // After what stands on it.
       mesh.renderOrder = 0.4
       meshes.push(mesh)
@@ -1110,7 +1115,7 @@ export function farCity(data: FarData, top: number, land: number[]) {
     },
     /** The trees a view shows, in the groups that lie in it, to be told what of each is drawn (`flora`). */
     greens(frame: Frame | undefined, center: T.Vector3, reach = 500) {
-      const near = !frame || (frame.sharp ?? 9) / packed.pixels >= housesFrom
+      const near = !frame || (frame.sharp ?? 9) / packed.pixels >= shadedIn
       return groves.filter(({ box, trees }) => (trees.group.visible = near && (frame ? within(frame, box, center) : box.distanceToPoint(center) < reach))).map(({ trees }) => trees)
     },
     /**
@@ -1123,17 +1128,13 @@ export function farCity(data: FarData, top: number, land: number[]) {
       let changed = near !== houses
       houses = near
       const few = near && !!frame && sharp < wallsFrom
-      if (few !== plainly) {
-        plainly = few
-        changed = true
-        for (const { meshes } of squaresDrawn) for (const mesh of meshes) mesh.geometry.setDrawRange(0, plainly ? mesh.userData.few : Infinity)
-      }
       // In a view that takes in the whole island only the towers throw a shadow on the ground, and the blocks take none:
       // it is a pixel or two there, and costs as much to look up as the blocks to draw.
       const wide = near && !!frame && sharp < shadedIn
-      if (wide !== widely) {
-        widely = wide
+      if (few !== plainly || wide !== widely) {
+        ;[plainly, widely] = [few, wide]
         changed = true
+        for (const { meshes } of squaresDrawn) meshes.forEach(cut)
       }
       // After dark its windows are lit, which the plain materials know nothing of.
       const grained = !frame || sharp >= grainFrom || shared.atlasGlow.value > 0

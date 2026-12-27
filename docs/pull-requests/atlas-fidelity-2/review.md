@@ -2,7 +2,7 @@
 
 On December 25, 2026 the owner asked for a review of all the work of these phases, and for the bugs in it to be fixed. Eight reviewers each took one part of the code and the records and showed for each bug how it goes wrong. Five others, who had not written it, then tried to disprove each report, by running it wherever it could be run.
 
-58 bugs were reported. 5 were the same as another, seen from another side. 1 was no bug. That leaves **52 bugs**: 4 serious, 16 moderate and 32 minor. 22 of them are older than phase 5, all of the serious ones among them. The others came in with phase 5 (4), phase 6 (9), phase 7 (9) and phase 8 (8). Phases 5 and 6 were merged into `main` on December 25, so 35 of the bugs were there when this was written. All repairs are in phase 8.
+58 bugs were reported. 5 were the same as another, seen from another side. 1 was no bug. That leaves **52 bugs**: 4 serious, 16 moderate and 32 minor. 22 of them are older than phase 5, all of the serious ones among them. The others came in with phase 5 (4), phase 6 (9), phase 7 (9) and phase 8 (8). Phases 5, 6 and 7 are merged into `main`, so 44 of the bugs are there until this phase is merged too, the four serious ones among them. All repairs are in phase 8.
 
 | Weight | What went wrong | Since | What was done | What holds it |
 |---|---|---|---|---|
@@ -82,3 +82,19 @@ Three more reviewers then read the code that had been written for these repairs,
 | minor | The bend given to a wall under a dipping roof opens slits under the eave where the roof does not dip, and leaves some walls standing through the roof | the repairs | A wall bends only where the roof 8 cm inside it dips too, and follows a longer dip in several steps. Slits: 1.74 to 1.01 square meters on the whole island. | tests/walls.test.ts |
 | minor | Real garden walks vanished: pulled back a step from the house or drive they led to, then thrown away as loose blots | the repairs | A walk that met a door or a drive with its own width must still meet it. Two of the three walks came back, and the third is traced by hand. | tests/grounds.test.ts |
 | minor | Remade drives are drawn out across the neighbor's drive, terrace or planting strip | the repairs | A drive is not drawn out over more than a square meter of other paving. Only the corners that nearly meet their own wall are then drawn out. | looked at beside the aerial |
+
+## The review of the last round
+
+After those repairs came one more round on roofs, tones and paving. On December 27 one more reviewer read its code and another tried to disprove each report by running it. 11 bugs were reported, 9 held: 3 moderate and 6 minor. One was no bug: the storm replay shows today's houses, so it has their new light too (see [DECISIONS.md](../../../DECISIONS.md)). The other could only happen to a row that nobody has written, and got a check in the compiler all the same.
+
+| Weight | What went wrong | Since | What was done | What holds it |
+|---|---|---|---|---|
+| moderate | From afar a roof forgot what it is laid in: metal took no sky and looked much too dark, tile and slate lost their gloss | the last round | The far roof is painted in the same light as before, and its covering goes with the new tone. | tests/roofs.test.ts |
+| moderate | The next reading of the roofs from the lidar would have given 21 remade roofs their torn planes back, because a row that only paints a plane counted as a roof drawn by hand | the last round | A tone, like a chimney, leaves the planes to the reading. No remade roof is given back. | counted with the script |
+| moderate | The new light lay on some parts of a roof and not on others: the steps of four tall blocks, and 19 buildings without measured planes, changed tone between near and far | the last round | One light on the whole roof before anything is drawn with it. | tests/roofs.test.ts, tests/dressing.test.ts |
+| minor | Flats of seamed metal on some 20 roofs were painted lighter, though metal was meant to stay as it is | the last round | A flat takes the light by what it is laid in and not only by a covering of its own. | tests/roofs.test.ts |
+| minor | Where flats a finger apart were made one, a step of 9 to 12 cm opened beside them on three roofs | the last round | A flat that would leave a step beside it stays as it was measured. | tests/parapets.test.ts |
+| minor | A white rim hung 40 cm over its roof and a vent stood with one corner in the air | the last round | Each long side of such a sheet follows the roof under it, and a rim lies on its curb. | tests/roofs.test.ts |
+| minor | Six scraps of ground under trees became pale slabs. The aerial shows grass at all of them | the last round | They are gone. Asphalt that was read green keeps its darkness. | looked at beside the aerial |
+| minor | A brick walk round two beds folded over itself where its arc meets the house | the last round | The points of an arc reach for no wall. | tests/grounds.test.ts |
+| minor | On a slower machine tiled roofs still had the old, strong ribs | before it | The plain picture draws the rows of today's tile, and lets them go as soon as the full one does. | tests/surface.test.ts |

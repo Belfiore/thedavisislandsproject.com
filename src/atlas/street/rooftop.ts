@@ -307,7 +307,10 @@ export function rowsOn(faces: Plane[], f: Plane, mid: XY, axis: XY, long: number
   // The array's first side is turned to the nearer of the two directions of the slope.
   const eave = eaveOf(f)
   const level = Math.abs(axis[0] * eave[0] + axis[1] * eave[1]) >= Math.SQRT1_2
-  const u: XY = level !== turned ? eave : [-eave[1], eave[0]]
+  // Where a corner of the roof was read as a small plane of its own that falls at a slant, the array lies as it was traced: turned
+  // to that slope it stood across it as two crooked pairs.
+  const slant = Math.min(Math.abs(axis[0] * eave[0] + axis[1] * eave[1]), Math.abs(axis[1] * eave[0] - axis[0] * eave[1])) > 0.4
+  const u: XY = slant && !turned ? axis : level !== turned ? eave : [-eave[1], eave[0]]
   const [n, m] = cut(long, wide)
   const rows: Rows = { f, mid, u, v: [-u[1], u[0]], long, wide, n, m }
   const best = shifted(faces, [rows])

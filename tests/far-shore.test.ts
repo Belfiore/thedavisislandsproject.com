@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs'
 import { gzipSync } from 'node:zlib'
 import * as T from 'three'
 import { Outline } from '../src/atlas/bayshore'
-import { blocksOf, casting, dressed, eased, faced, facesOf, housesFrom, kinds, lettersOf, linesOf, painted, plan, sheet, stretches, summed, toneBytes, treesOf, wallsFrom, whole, type FarData } from '../src/atlas/far-city'
+import { blocksOf, casting, dressed, eased, faced, facesOf, housesFrom, kinds, lettersOf, linesOf, painted, plan, shadedIn, sheet, stretches, summed, toneBytes, treesOf, wallsFrom, whole, type FarData } from '../src/atlas/far-city'
 import { farRings, farShore, farTone, farTop, windowOf } from '../src/atlas/far-shore'
 import type { Frame } from '../src/atlas/flora'
 import { portScene } from '../src/atlas/port'
@@ -246,9 +246,13 @@ test('the city is made in pieces, one draw for all of it over the whole island, 
     const crowns = all.filter((m) => m.parent?.name === 'far trees')
     return { faces: all.filter((m) => m.parent?.name !== 'far trees').reduce((n, m) => n + Math.min(m.geometry.drawRange.count, m.geometry.index?.count ?? m.geometry.getAttribute('position').count) / 3, 0), shades: crowns.filter((m) => m.castShadow).length, crowns: crowns.length }
   }
-  const [before, middle, after] = [drawn(wallsFrom * 1.2), drawn(wallsFrom * 0.7), drawn(wallsFrom * 1.2)]
-  assert.ok(middle.faces < before.faces * 0.6, `${middle.faces} of ${before.faces} triangles in the opening view`)
+  const [before, middle, opening, after] = [wallsFrom * 1.2, wallsFrom * 0.9, shadedIn * 0.85, wallsFrom * 1.2].map(drawn)
+  assert.ok(middle.faces < before.faces * 0.6, `${middle.faces} of ${before.faces} triangles a little nearer than the opening view`)
   assert.ok(middle.crowns > 0 && middle.shades === 0 && after.shades > 0)
+  // And there no rail and no crown, which is in the picture of the ground.
+  const rails = [...stretches(data, farTop)].filter((r) => r.rail).length
+  assert.ok(opening.faces < middle.faces && opening.faces >= middle.faces - rails * 2, `${opening.faces} of ${middle.faces} triangles in the opening view`)
+  assert.equal(opening.crowns, 0)
   assert.equal(after.faces, before.faces)
   far.city!.greens(frame(3, 110, 30), new T.Vector3(-100, 0, 300))
   // The middle of the island, close to.
