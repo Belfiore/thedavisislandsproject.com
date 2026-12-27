@@ -10,7 +10,7 @@ import { flightTime, poseOf } from './landmarks'
 import { slugOfWay } from './landmark-ways'
 import { catalog, placeOf, type LandmarkView } from '@/content/landmark-catalog'
 import { occlusion } from './occlusion'
-import { pacer } from './pace'
+import { mayDraw, pacer } from './pace'
 import { meter, overlay, type Stage } from './perf'
 import { fixedSun, rig, type Rig } from './light'
 import { sunAt, sunVector, type Sun } from './sky'
@@ -33,7 +33,8 @@ import { farRings, farShore, farTop, type FarShore } from './far-shore'
 import { bridgeMesh } from './bridges'
 import { bayshoreMesh } from './bayshore'
 import { helipads } from './street/surround'
-import { governor, levels, paceFor, startLevel } from './quality'
+import { levels, lookEvery, nextFrame, startFor, tierOf } from './quality'
+import { governor, measureDisplay, ratioFor, type Motion } from './governor'
 import { covers, extentFor, margin, type Cast } from './shadow-frame'
 import { bared, disposeSurfaces, grained, shared as surfaces, nowadays } from './surface'
 import { beside, breeze, flora, grove, leavesNight, leavesReady } from './flora'
@@ -135,8 +136,8 @@ export function start(
   /** The dated land of every year (public/geography.json). Without it, earlier years keep the modern ground. */
   geography?: Geography,
   /**
-   * Debug: `level` holds one level of the quality ladder (`?atlaslevel=N`), for measuring it, and
-   * `flow` keeps what moves moving on a machine too slow for it (`?atlasflow=1`), for checking the rules of motion.
+   * Debug: `level` holds one level of the quality ladder (`?atlaslevel=N`), for measuring it.
+   * `flow` (`?atlasflow=1`) once kept what moves moving on a slow machine; nothing is stilled for slowness now, and it changes nothing.
    * `minute` is told the instant whenever a frame drawn for a time of day shows another minute
    * from the last, and whether the clock is following the real time: the time beside the slider.
    * `perf` shows the measurements over the map (`?perf=1`, perf.ts).
@@ -149,10 +150,15 @@ export function start(
   // How much is drawn: a level chosen from the card's name, then moved by what its frames cost (quality.ts).
   const card = gl.getExtension('WEBGL_debug_renderer_info')
   const held = options.level !== undefined
-  const quality = governor(held ? options.level! : startLevel(String(gl.getParameter(card ? card.UNMASKED_RENDERER_WEBGL : gl.RENDERER) ?? ''), matchMedia('(pointer: coarse)').matches), held)
-  let level = quality.settings
+  const tier = tierOf(String(gl.getParameter(card ? card.UNMASKED_RENDERER_WEBGL : gl.RENDERER) ?? ''), matchMedia('(pointer: coarse)').matches)
+  /** True where WebGL is drawn on the processor: such a machine is sent one frame at a time (pace.ts). */
+  const software = tier === 'software'
+  const quality = governor({ levels: levels.length, start: held ? options.level! : startFor(tier), pinned: held })
+  let level = levels[quality.level]
   // The measurements, only when the address asks for them (perf.ts).
-  const perf = options.perf ? meter(renderer, () => ({ level: quality.level, pixelRatio: renderer.getPixelRatio(), antialias: renderer.getContextAttributes()?.antialias ?? null })) : undefined
+  const perf = options.perf ? meter(renderer, () => ({ level: quality.level, scale: renderer.getPixelRatio() / restRatio, pixelRatio: Math.round(renderer.getPixelRatio() * 100) / 100, antialias: renderer.getContextAttributes()?.antialias ?? null, aim: Math.round(quality.aim('camera') * 10) / 10 })) : undefined
+  /** The device pixels to a CSS pixel that a picture at rest is drawn with: what the level allows, by ratio and by count. What is drawn in detail goes by this, so a picture drawn smaller while it moves keeps every plant and every line. */
+  let restRatio = 1
   /** True once the card has finished a frame. */
   let landed = false,
     readied = 0,
@@ -163,7 +169,8 @@ export function start(
   // The first picture is drawn without the atlas's surfaces: their shader is compiled after that picture, not in front of it.
   bared(true)
   grained(level.grain)
-  // Times each frame. A machine that draws slowly is sent one frame at a time, with a rest after it.
+  canvas.dataset.level = String(quality.level)
+  // Tells when the card has finished a frame: the first picture, and on a machine with no card every one (pace.ts).
   const pace = pacer(gl, () => {
     const first = !landed
     landed = true
@@ -173,21 +180,13 @@ export function start(
     // The first frame is drawn plain, and the next adds the surfaces, the leaves of the crowns and the shading of
     // the street's corners: their shaders are not compiled in front of the first picture.
     if (first) bared(false)
+    // The display's own rate, timed once the first picture is out: what the governor aims the moving map at.
+    if (first) measureDisplay((ms) => quality.display(ms))
     // So do the roofs of the houses and the fine ground: they are made after the island has been seen, not in front of it.
     const next = !seenPlain && !!isle
     if (next) seenPlain = true
     if ((first || next) && view) request()
-    const cost = pace.recent().at(-1)
-    const was = level
-    if (cost !== undefined) quality.sample(cost)
-    level = quality.settings
-    if (level !== was) {
-      // A change of level is a change of picture: sized and drawn again.
-      grained(level.grain)
-      resize()
-      request()
-    } else if (quality.rising && !loop.pending && view && !document.hidden && seen) request()
-  }, undefined, undefined, held)
+  })
   const scene = new T.Scene()
   const shoreline = data.land.map((ring) => ring.map(local) as XY[])
   // Today the island is drawn on its measured shore; earlier years, and the Village in them, keep the old outline (shore.ts).
@@ -252,9 +251,54 @@ export function start(
   // now made ready ahead of that, a step at a time while the page has nothing else to do, with
   // its lettering sent to the card and its shaders compiled. A view that gets there first still
   // makes what is missing on the spot.
-  const idle: (run: () => void) => number =
+  // What moves is drawn on every display frame, and a page whose frames fill their time is given no idle
+  // moment by the browser: on a slow card the walkers and the street were minutes in the making. So a
+  // step waits for an idle moment, and where none comes the frame loop gives it one (`spare`): the
+  // time a processor-drawn frame spends on its way to the screen, or what is left of a frame's own
+  // allowance for building (budget.ts). While the reader's own hand moves the view a step waits its
+  // turn, three seconds at most, so that a drag is not the frame in which a step lands.
+  const steps = new Map<number, { run: () => void; began: number; handle: number }>()
+  let stepped = 0
+  /** When the browser last gave a step an idle moment, or a step began to wait after none had for a while; and when a step last ran at all. */
+  let idled = 0,
+    ranAt = -Infinity
+  const later: (run: () => void) => number =
     typeof requestIdleCallback === 'function' ? (run) => requestIdleCallback(run, { timeout: 3000 }) : (run) => window.setTimeout(run, 180)
-  const settle: (handle: number) => void = typeof cancelIdleCallback === 'function' ? cancelIdleCallback : clearTimeout
+  const never: (handle: number) => void = typeof cancelIdleCallback === 'function' ? cancelIdleCallback : clearTimeout
+  const handsOff = (began: number, now = performance.now()) => now - movedAt < linger && now - began < 3000
+  function idle(run: () => void) {
+    const token = ++stepped
+    const turn = () => {
+      const step = steps.get(token)
+      if (!step) return
+      if (handsOff(step.began)) return void (step.handle = later(turn))
+      steps.delete(token)
+      idled = ranAt = performance.now()
+      run()
+    }
+    // One step asks for the next as it ends: only the first of a row is given the time to wait for an idle moment.
+    if (!steps.size && performance.now() - ranAt > 400) idled = performance.now()
+    steps.set(token, { run, began: performance.now(), handle: later(turn) })
+    return token
+  }
+  function settle(token: number) {
+    const step = steps.get(token)
+    if (step) never(step.handle)
+    steps.delete(token)
+  }
+  /** Gives the steps that wait for an idle moment up to `most` milliseconds of this one, the oldest first. A step may ask for another. */
+  function spare(most: number) {
+    const from = performance.now()
+    while (steps.size) {
+      const [token, step] = steps.entries().next().value as [number, { run: () => void; began: number; handle: number }]
+      if (handsOff(step.began, from)) return
+      never(step.handle)
+      steps.delete(token)
+      ranAt = performance.now()
+      step.run()
+      if (performance.now() - from >= most) return
+    }
+  }
   let warming = 0,
     warmed = false
   function warm() {
@@ -277,9 +321,27 @@ export function start(
       void renderer.compileAsync(street.group, camera, scene).catch(() => {})
       // And the town's own shaders that no frame has needed yet: the leaf crowns, which are drawn only close to.
       void renderer.compileAsync(town, camera, scene).catch(() => {})
+      prime()
       return
     }
     warming = idle(warm)
+  }
+  /**
+   * Makes ready the shaders of the level beside this one. A change of level dresses every surface
+   * again, with its grain or without, and a surface dressed for the first time has a shader to
+   * compile: in the frame that changed level, a hitch. Compiled here, while the page is idle, the
+   * change finds them made. Each is kept by the renderer under its own key, so dressing the
+   * surfaces back afterwards costs nothing.
+   */
+  let primed = false
+  function prime() {
+    if (primed || quality.pinned) return
+    primed = true
+    const now = level.grain
+    grained(!now)
+    for (const what of [insight as unknown as T.Object3D, town, ...(street ? [street.group] : [])]) void renderer.compileAsync(what, camera, scene).catch(() => {})
+    grained(now)
+    loop.request()
   }
   const walker = streetCamera(canvas, request, stride)
   const mid = new T.Vector3(...world(173, 0))
@@ -441,11 +503,18 @@ export function start(
   let shadowed: Cast | undefined,
     gliding = false
   let fresh = true,
-    flow = 0,
+    // The timer of the look taken a few times a second while everything that moves is out of sight. Motion itself has no timer.
+    glance = 0,
     tide = 0,
     painted = 0,
     seen = true,
-    lull = 2000
+    // The display's time of the last frame drawn, what was moving in it if it asked for the next, and when the camera last moved.
+    lastFrame = 0,
+    frameGap = 0,
+    following: Motion | '' = '',
+    movedAt = -Infinity
+  /** How long after the camera's last move the picture is still drawn as for a moving one, in milliseconds: a hand that stops for a moment does not change the picture's size twice. */
+  const linger = 150
   // Map life (life/index.ts): everything that moves on today's island. It is made once, after the
   // first picture, and drawn only for today's island at a time of day, on the map. It has no loop
   // and no timer of its own: it is stood for each frame the one loop draws, and it keeps the loop
@@ -551,22 +620,16 @@ export function start(
     return coast.toWater(p.x, p.z) < span * 1.15 + 30
   }
   /** True when something on the map is moving and may be seen to: map life is on and about, the page is in sight, and motion is not reduced. */
-  const astir = () => stirring && level.flow && !!view && !view.walk && !reduced.matches && !document.hidden && seen
+  const astir = () => stirring && !!view && !view.walk && !reduced.matches && !document.hidden && seen
   /** True when the 1926 swimmer is on the map. */
   const swimWanted = () =>
     !!swimmer && !!swimPath && !!view && swimShown(view.year, view.stories !== false) && !view.village && !view.walk
-  /** True when she may be seen to swim: on the map, in sight, without reduced motion or `life=0`, and the machine keeping up. */
-  const swimming = () => swimWanted() && lively && level.flow && !reduced.matches && !document.hidden && seen && !labouring()
-  /** True when the last two frames each took too long for the water to be worth moving. */
-  const labouring = () => {
-    if (options.flow) return false
-    const costs = pace.recent()
-    return costs.length >= 2 && Math.min(...costs) > 50
-  }
-  /** True when the water should be drawn moving: there is some to move, the level draws it moving, and the machine keeps up. */
-  const flowing = () => level.flow && afloat() && !labouring()
+  /** True when she may be seen to swim: on the map, in sight, without reduced motion or `life=0`. */
+  const swimming = () => swimWanted() && lively && !reduced.matches && !document.hidden && seen
+  /** True when the water should be drawn moving: there is some in the view to move. However slowly the machine draws, it is never stilled. */
+  const flowing = () => afloat()
   function drift() {
-    flow = 0
+    glance = 0
     loop.request()
   }
   // What was last lit: the second of the clock, or -1 for the fixed sun.
@@ -613,8 +676,8 @@ export function start(
       tell(life && lively ? 'idle' : lively ? 'unmade' : 'off')
       return dock(timed ? at : undefined, false)
     }
-    // Things move in a frame the same way the water does: where the level draws motion, the page is in sight and the machine keeps up.
-    const moving = level.flow && !reduced.matches && !document.hidden && seen && !labouring()
+    // Things move in a frame the same way the water does: where the page is in sight and motion is not reduced.
+    const moving = !reduced.matches && !document.hidden && seen
     // Nothing in or near the view on the last look: a slow frame must not leave a held hour behind,
     // or what comes into the view is met late. The stride still holds while anything is in sight.
     const sim = motion.step(at, hours.live, moving, time, nearby ? clockStride : Infinity)
@@ -627,7 +690,7 @@ export function start(
         sun: sunway,
         // A shadow takes the sun's own light from the ground and leaves the sky's: so much of what lit it is lost.
         shade: rigged.casts ? (rigged.sun.strength * sunway.y) / (rigged.sun.strength * sunway.y + rigged.sky.strength) : 0,
-        share: [1, 0.85, 0.65, 0.5][quality.level] ?? 1,
+        share: level.life,
         arrive: motion.arrive(moving, time),
         x: pose.x,
         z: pose.z,
@@ -691,18 +754,35 @@ export function start(
     told = what
     canvas.dataset.life = what
   }
+  /** Takes up the governor's level: the surfaces' grain, the shadow map's size, and the pixels a picture at rest is drawn with. */
+  function relevel() {
+    level = levels[quality.level]
+    canvas.dataset.level = String(quality.level)
+    grained(level.grain)
+    fit()
+    fresh = true
+  }
   function paint(time: number, at: number) {
     if (!view) return
-    // On a slow machine the newest state is drawn once the last frame is done and the page has had
-    // its turn, so sliders and keys are not queued behind the drawing.
-    if (pace.held()) return request()
-    perf?.frameStart(time)
+    // A machine that draws on the processor is sent one frame at a time: while one is on its way this one waits
+    // for the display's next frame, and is drawn with the newest state as soon as the last has landed. No rest is added.
+    if (!mayDraw(software, pace.inFlight)) {
+      // The processor is still drawing the last frame, and this thread has nothing to do till it lands.
+      if (performance.now() - idled > 400) spare(8)
+      return loop.request()
+    }
+    // The time since the last frame is a frame's time only when that frame asked for this one because something moved.
+    if (following && lastFrame && quality.sample(time - lastFrame, following)) relevel()
+    perf?.frameStart(time, !!following)
+    frameGap = lastFrame ? time - lastFrame : 0
+    lastFrame = time
     picture(time, at)
     perf?.frameEnd()
   }
   /** Draws the frame for the display's time `time` and the atlas's instant `at`. */
   function picture(time: number, at: number) {
     const walk = view.walk
+    perf?.part('camera and life')
     if (flight) {
       const ratio = T.MathUtils.clamp((time - flight.start) / flight.duration, 0, 1)
       const u = reduced.matches ? 1 : ratio * ratio * (3 - 2 * ratio)
@@ -722,7 +802,8 @@ export function start(
     water.tick(tide)
     // The leaves stir on the water's clock, so they move only in frames the water has already asked for, and not at all with reduced motion.
     breeze.leafTime.value = tide
-    breeze.leafWind.value = reduced.matches || !level.flow ? 0 : 1
+    breeze.leafWind.value = reduced.matches ? 0 : 1
+    perf?.part('neighbourhood')
     if (
       town.visible &&
       camera.zoom >= 6 &&
@@ -752,21 +833,25 @@ export function start(
     const span = Math.hypot(half * (width / height), half / Math.max(0.2, Math.cos(pose.tilt))) / camera.zoom
     // The same as a frame on the ground, for what is drawn in detail inside it only, and the way its shadows run.
     const long = 1 / Math.max(0.16, sunway.y)
-    const frame = walk ? undefined : { across: (half * (width / height)) / camera.zoom, deep: half / Math.max(0.2, Math.cos(pose.tilt)) / camera.zoom, bearing: bearing(pose), tilt: (pose.tilt * 180) / Math.PI, sharp: ((height * camera.zoom) / half / 2) * renderer.getPixelRatio(), fall: [-sunway.x * long, -sunway.z * long] as [number, number] }
+    const frame = walk ? undefined : { across: (half * (width / height)) / camera.zoom, deep: half / Math.max(0.2, Math.cos(pose.tilt)) / camera.zoom, bearing: bearing(pose), tilt: (pose.tilt * 180) / Math.PI, sharp: ((height * camera.zoom) / half / 2) * restRatio, fall: [-sunway.x * long, -sunway.z * long] as [number, number] }
     // A slow machine's plants are drawn as if from a little farther off: fewer cards to a crown, and the smallest crowns whole.
     const planted = frame && !level.leaves ? { ...frame, sharp: frame.sharp * 0.6 } : frame
     const aim = walk ? walker.pose(width, height, time, reduced.matches) : target
     if (walk && walker.moving) request()
+    // What moves in this frame: the reader's camera, or only the scene, or nothing. A hand that has just stopped still counts for a moment.
+    if (!!flight || easing || (!!walk && walker.moving)) movedAt = time
+    const lingering = time - movedAt < linger
     // A block from the boulevard, roofs are drawn only when the map is close enough to show them.
     // Trees are drawn in full where they can be told apart: on a close map, and near the eye on the street.
     // A level for a slow machine keeps the plain trees (quality.ts).
     // Leaves wait for the first picture to be finished: it is drawn with plain crowns, and the leaves and their shader come in the frame after.
     // After dark the leaf cards' cut-out edges catch the sky and speckle, so night keeps the plain crowns.
     const fine = level.leaves && landed && light.map.lamps < 0.45 && (!!walk || camera.zoom >= leafy)
+    perf?.part('roofs')
     if (around.group.visible && around.detail(!walk && camera.zoom >= 3, fine, walk ? walker.camera.position : target, walk ? 240 : span, walk ? 'street' : true, frame)) fresh = true
     // The island's roofs are built a square a frame: while some wait, another frame is asked for. Where a frame takes longer
     // to draw than a square to build, all of them are built for the next one.
-    const cost = pace.recent().at(-1) ?? 0
+    const cost = 0
     if (isle?.group.visible && isle.detail(seenPlain && !walk && camera.zoom >= 3, target, span, cost > 200, false, frame)) {
       fresh = true
       request()
@@ -774,14 +859,17 @@ export function start(
     // From the street, what is farther than the haze lets through is not drawn.
     const about = walk ? { across: walker.reach + 20, deep: walker.reach + 20, bearing: 0, tilt: 0 } : camera.zoom >= 5 ? frame : undefined
     const eye = walk ? walker.camera.position : target
+    perf?.part('ground')
     // Squares of ground are fetched as soon as the view leaves the sheet drawn from afar, and made when the view first reaches them.
     if (town.visible && yard && (!!walk || camera.zoom >= 5 || (frame?.sharp ?? 0) >= afar)) yard.prefetch(about ?? frame, eye)
     // Fences and pool cages are drawn once they are wider than a hair, and each square of ground is made when the view first reaches it.
     if (town.visible && yard?.detail(seenPlain && (!!walk || camera.zoom >= 5), seenPlain ? frame?.sharp : 0, about ?? frame, eye, cost)) fresh = true
     // Only while today is shown: in an earlier year nothing would ever make the squares that wait.
     if (town.visible && yard?.waiting) request()
+    perf?.part('shore')
     if (town.visible && shore?.detail(!!walk || camera.zoom >= 5, frame?.sharp, about ?? frame, eye, cost)) fresh = true
     if (town.visible && shore?.waiting) request()
+    perf?.part('fields and docks')
     if (town.visible && pitches?.detail(seenPlain ? frame?.sharp : 0)) fresh = true
     if (town.visible && airfield.detail(seenPlain ? frame?.sharp : 0, seenPlain && (!!walk || camera.zoom >= 5))) fresh = true
     if (town.visible && south.detail(seenPlain ? frame?.sharp : 0, seenPlain && (!!walk || camera.zoom >= 5))) fresh = true
@@ -790,6 +878,7 @@ export function start(
     if (piles) piles.visible = !!walk || camera.zoom >= 2.5
     if (deck) deck.whole.visible = !(deck.near.visible = !!walk || camera.zoom >= 5)
     if (moored?.(about, eye)) fresh = true
+    perf?.part('bridges')
     // The bridges and Bayshore. Their close detail is made when a view first comes near them, a piece or two a picture.
     for (const part of town.visible ? [decksOver, landing] : []) {
       if (!part) continue
@@ -803,7 +892,9 @@ export function start(
       }
       if (part.detail(frame, eye)) fresh = true
     }
+    perf?.part('plants')
     for (const green of town.visible ? [greenery, trees, avenue] : []) if (green?.detail(fine, walk ? walker.camera.position : target, walk ? 240 : span, walk ? 'street' : true, planted)) fresh = true
+    perf?.part('street and lamps')
     // The water is not drawn at all where none can be seen.
     water.mesh.visible = wet()
     const close = view.village
@@ -860,10 +951,13 @@ export function start(
       lamps.mesh.visible = glowing
       if (glowing) lamps.glow(light.map.lamps)
     }
+    perf?.part('light and shadow')
     const shadow = sun.shadow.camera
     // The shadow map covers the ground in view, in steps, so that zooming does not make its edges swim.
     // While the map is moving, the one last drawn is kept for as long as the view stays inside it (shadow-frame.ts).
-    const kept = !walk && !fresh && covers(shadowed, aim.dot(across), aim.dot(upward), span)
+    // At the least levels the shadows stand while the map is moved, and are drawn again where it comes to rest.
+    const holding = !level.movingShadows && lingering && !walk && !!shadowed
+    const kept = !walk && (holding || (!fresh && covers(shadowed, aim.dot(across), aim.dot(upward), span)))
     if (!kept) {
       const extent = walk ? 43 : extentFor(span, gliding)
       const texel = (2 * extent) / sun.shadow.mapSize.x
@@ -915,11 +1009,12 @@ export function start(
     if (walk) water.eye(walker.camera.position)
     water.around(walk ? walker.camera.position : undefined)
     // The shadow map is drawn again when the view or the sun has moved, and not at all once the sun is down.
-    renderer.shadowMap.needsUpdate = fresh && by.casts
+    renderer.shadowMap.needsUpdate = fresh && by.casts && !holding
     if (renderer.shadowMap.needsUpdate) perf?.shadow()
     // A map drawn wide for a move holds the shadows of the ground beside the view as well.
-    if (fresh) castInto(frame && gliding ? { ...frame, across: frame.across * margin, deep: frame.deep * margin } : frame, target, [...(isle?.patches ?? []), ...around.patches, ...(yard?.casting ?? []), ...(pitches?.casting ?? []), ...airfield.casting, ...south.casting, ...(decksOver?.patches ?? []), ...(landing?.patches ?? []), ...(deck ? [deck.near] : [])], walk ? 0 : texel)
-    fresh = false
+    if (fresh && !holding) castInto(frame && gliding ? { ...frame, across: frame.across * margin, deep: frame.deep * margin } : frame, target, [...(isle?.patches ?? []), ...around.patches, ...(yard?.casting ?? []), ...(pitches?.casting ?? []), ...airfield.casting, ...south.casting, ...(decksOver?.patches ?? []), ...(landing?.patches ?? []), ...(deck ? [deck.near] : [])], walk ? 0 : texel)
+    // Shadows held for a move are still owed: they are drawn in the first frame after it.
+    if (!holding) fresh = false
     // On the street, on a screen wide enough to carry it, corners and recesses are shaded,
     // at the level that draws them.
     const shaded = !!walk && view.shade !== false && width >= 750 && level.occlusion && landed
@@ -934,24 +1029,36 @@ export function start(
       if (shaded) shade!.before(ready)
       else ready()
     }
+    perf?.part('render')
+    // The water or a mover in the view keeps the picture moving. While it moves, or the camera does, it may be drawn with
+    // fewer pixels, as many as this machine draws in time (governor.ts). A picture in which nothing moves is drawn whole.
+    const ambient = flowing() || (astir() && nearby) || swimming()
+    const motion: Motion | 'still' = lingering ? 'camera' : ambient ? 'ambient' : 'still'
+    const ratio = ratioFor(width, height, window.devicePixelRatio, level, quality.scale(motion))
+    if (Math.abs(ratio - renderer.getPixelRatio()) > 0.001) {
+      renderer.setPixelRatio(ratio)
+      shade?.resize(width, height, ratio)
+    }
     if (shaded) shade!.render()
     else renderer.render(scene, walk ? walker.camera : camera)
     pace.drawn()
+    perf?.part('page')
     if (gliding && !easing && !flight) {
       // The map has come to rest: if its shadows were drawn wide for the move, they are drawn once more, tight.
       gliding = false
       if (shadowed && shadowed.extent > extentFor(span, false)) request()
     }
-    if (!flow && (afloat() || astir() || swimming())) {
-      // Two slow frames in a row still the water, and with it everything else that moves. They may have been a hitch and not the machine,
-      // so one frame is tried again after a pause, and the pause doubles each time up to a minute.
-      if (labouring()) flow = window.setTimeout(drift, (lull = Math.min(60000, lull * 2)))
-      else {
-        lull = 2000
-        // Moving water or a mover in the view is drawn at once; with everything that moves out of sight the view is only looked at again.
-        flow = window.setTimeout(drift, paceFor(afloat() || nearby || swimming()))
-      }
-    }
+    // What this frame asks for (quality.ts). Something moving in the picture asks for the display's next frame, straight
+    // from this one: no timer paces it and no slow frame holds it back. With map life on and all of it out of sight, the
+    // view is looked at again a few times a second.
+    // A card whose frames fill their time leaves the browser no idle moment: what waits for one is then given a step a
+    // frame. On a processor, whose frames are long whatever is added to them, it is given a third as long again as the
+    // frame took: measured, that makes the walkers and the cars ready sooner than any timer between the frames does.
+    if (steps.size && !lingering && performance.now() - idled > 400) spare(software ? Math.min(60, Math.max(24, frameGap * 0.3)) : 0)
+    following = motion === 'still' ? '' : motion
+    const next = nextFrame({ moving: motion !== 'still', about: astir() })
+    if (next === 'display') loop.request()
+    else if (next === 'look' && !glance) glance = window.setTimeout(drift, lookEvery)
     if (walk) {
       for (const { el } of markers) el.hidden = true
       for (const el of host.querySelectorAll<HTMLElement>('[data-tag]')) el.hidden = true
@@ -1323,6 +1430,19 @@ export function start(
     const opened = historical ? place?.point : undefined
     fly(inSight({ x, y: poolView ? 3.1 : 0, z: z + (lift * 2400) / height / fit / tilted, zoom: fit, ...toward(direction) }, opened), instant)
   }
+  /** Sizes what goes by the level: the pixels a picture at rest is drawn with, and the shadow map. The picture's own pixels are set as it is drawn. */
+  function fit() {
+    if (!width || !height) return
+    restRatio = ratioFor(width, height, window.devicePixelRatio, level)
+    packed.pixels = Math.max(1, restRatio)
+    if (sun.shadow.mapSize.x !== shadowSize()) {
+      // A map of another size is made afresh the next time shadows are drawn.
+      sun.shadow.mapSize.setScalar(shadowSize())
+      sun.shadow.map?.dispose()
+      sun.shadow.map = null
+      fresh = true
+    }
+  }
   function resize() {
     width = host.clientWidth
     height = host.clientHeight
@@ -1335,16 +1455,8 @@ export function start(
     zoom = width < 650 ? Math.min(0.53, aspect * 0.88) : Math.min(0.91, aspect * 0.584)
     limits.zoom[0] = Math.min(0.45, zoom * 0.75)
     camera.updateProjectionMatrix()
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, level.pixelRatio))
-    packed.pixels = Math.max(1, renderer.getPixelRatio())
     renderer.setSize(width, height, false)
-    if (sun.shadow.mapSize.x !== shadowSize()) {
-      // A map of another size is made afresh the next time shadows are drawn.
-      sun.shadow.mapSize.setScalar(shadowSize())
-      sun.shadow.map?.dispose()
-      sun.shadow.map = null
-      fresh = true
-    }
+    fit()
     shade?.resize(width, height, renderer.getPixelRatio())
     if (!view) return
     // Opening a building narrows the map while the camera is on its way there: let it carry on.
@@ -1799,7 +1911,7 @@ export function start(
       observer.disconnect()
       watcher.disconnect()
       loop.dispose()
-      clearTimeout(flow)
+      clearTimeout(glance)
       canvas.removeEventListener('pointerdown', onDown)
       canvas.removeEventListener('pointerup', onUp)
       canvas.removeEventListener('pointermove', onMove)

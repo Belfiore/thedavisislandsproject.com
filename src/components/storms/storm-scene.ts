@@ -31,7 +31,8 @@ import * as glsl from './storm-shaders'
 import type { Probe } from './storm-debug'
 import { frameLoop } from './storm-loop'
 import { meter } from '@/atlas/perf'
-import { levels, tierOf, startFor, cardName, governor as makeGovernor } from './storm-quality'
+import { levels, tierOf, startFor, cardName } from './storm-quality'
+import { governor as makeGovernor, measureDisplay, ratioFor, type Motion } from '@/atlas/governor'
 
 type XY = [number, number]
 export type Assets = {
@@ -444,7 +445,7 @@ export function start(
   const software = tier === 'software'
   // 0 draws everything; each level after draws less (storm-quality.ts). The governor moves it.
   let quality = begin.level
-  const governor = makeGovernor(quality)
+  const governor = makeGovernor({ levels: levels.length, start: quality })
   /** A level held by the measurements page, or null to let the governor choose. */
   let forced: number | null = null
   if (options.level !== undefined && options.level >= 0 && options.level < levels.length)
@@ -1392,11 +1393,19 @@ export function start(
     if (!width || !height) return
     camera.aspect = rainCamera.aspect = width / height
     rainCamera.updateProjectionMatrix()
-    const most = Math.min(levels[quality].pixelRatio, width < 700 ? 1.5 : 1.6)
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, most))
     renderer.setSize(width, height, false)
+    rescale(1)
     renderer.getDrawingBufferSize(u.uViewport.value)
     poke()
+  }
+  /** The device pixels to a CSS pixel of a picture at rest: what the level allows, by ratio and by count. */
+  const restRatio = () => ratioFor(width, height, window.devicePixelRatio, { pixelRatio: Math.min(levels[quality].pixelRatio, width < 700 ? 1.5 : 1.6), megapixels: levels[quality].megapixels })
+  /** Draws with a share of the picture's pixels: fewer while it moves on a machine that needs it, all of them at rest (governor.ts). */
+  function rescale(share: number) {
+    const ratio = Math.max(0.35, restRatio() * share)
+    if (Math.abs(ratio - renderer.getPixelRatio()) < 0.001) return
+    renderer.setPixelRatio(ratio)
+    renderer.getDrawingBufferSize(u.uViewport.value)
   }
   const sized = new ResizeObserver(resize)
   sized.observe(host)
@@ -1416,6 +1425,8 @@ export function start(
 
   // ── A frame ──
   let last = 0,
+    // What was moving in the last frame, if it asked for this one: the time between the two is then a frame's time.
+    following: Motion | '' = '',
     running = false,
     clock = 0,
     flashAt = 0,
@@ -1488,11 +1499,10 @@ export function start(
     probe?.frameStart(now, running && last ? now - last : 0)
     const seconds = last ? Math.min(0.1, (now - last) / 1000) : 0
     // A card that cannot keep up draws less, and one with room to spare draws more.
-    // Only frames of a running replay are a measure of the card: a still picture draws
-    // when it is poked, and the gap then is idle time, not the cost of a frame.
-    if (last && running && forced === null) {
-      const next = governor.sample(now - last)
-      if (next !== quality) apply(next)
+    // Only frames of a playing replay or a moving view are a measure of the card: a still picture
+    // draws when it is poked, and the gap then is idle time, not the cost of a frame.
+    if (last && following && forced === null && governor.sample(now - last, following)) {
+      if (governor.level !== quality) apply(governor.level)
     }
     last = now
     probe?.begin('tick')
@@ -1641,6 +1651,11 @@ export function start(
       pose = moving ? next : { ...goal }
     }
     stand(pose)
+    // A view that is turning may be drawn with fewer pixels, a replay that is only playing with a few fewer, and a still
+    // picture is drawn whole (governor.ts). The frame in which the view comes to rest is already whole again.
+    const motion: Motion | 'still' = moving || flight ? 'camera' : running ? 'ambient' : 'still'
+    rescale(forced === null ? governor.scale(motion) : 1)
+    following = motion === 'still' ? '' : motion
     dome.position.copy(camera.position)
     rainCamera.position.copy(camera.position)
     rainCamera.quaternion.copy(camera.quaternion)
@@ -1709,7 +1724,8 @@ export function start(
       uploadFrames--
     }
     // Fine triangles that are less than a pixel wide are left out, as the map already does.
-    const sharp = u.uScale.value / Math.max(1, pose.distance)
+    // Counted in the pixels of a picture at rest, so a view drawn smaller while it turns keeps every roof it had.
+    const sharp = (height * restRatio()) / (2 * Math.tan((camera.fov * degrees) / 2)) / Math.max(1, pose.distance)
     for (const patch of isle.patches) if (patch.userData.thin?.(sharp)) changed = true
     if (changed) probe?.detail()
     probe?.end('detail')
@@ -1777,8 +1793,31 @@ export function start(
     }
     probe?.frameEnd()
     perf?.frameEnd()
+    if (!primed && frames >= 3 && !roofsWaiting && uploadFrames <= 0) prime()
     return running || moving || roofsWaiting || uploadFrames > 0 || flash > 0.002
   }
+  /**
+   * Makes ready the shaders of the levels on the other side of the shadows. The levels with a shadow map and those
+   * without draw every lit surface with a different shader, and a change from one to the other compiled them all in
+   * the frame that changed: a hitch, in a replay that was already running slow. Compiled once the first frames are
+   * out, in the browser's own time, the change finds them made.
+   */
+  let primed = false
+  function prime() {
+    primed = true
+    // The display's own rate, timed once the first frames are out: what the governor aims a turning view at.
+    measureDisplay((ms) => governor.display(ms))
+    const idle = typeof requestIdleCallback === 'function' ? (run: () => void) => requestIdleCallback(run, { timeout: 2000 }) : (run: () => void) => window.setTimeout(run, 300)
+    idle(() => {
+      if (gone) return
+      const on = sun.castShadow
+      sun.castShadow = !on
+      void renderer.compileAsync(scene, camera).catch(() => {})
+      sun.castShadow = on
+      poke()
+    })
+  }
+  let gone = false
   apply(quality)
   view('overview', true)
   probe?.attach(renderer, () => ({
@@ -1786,7 +1825,8 @@ export function start(
     forced,
     tier,
     card,
-    governorMs: Math.round(governor.average * 10) / 10,
+    governorMs: Math.round(governor.mean * 10) / 10,
+    scale: Math.round((renderer.getPixelRatio() / restRatio()) * 100) / 100,
     levelChanges: governor.changes.slice(-6),
     running,
     software,
@@ -1838,8 +1878,8 @@ export function start(
      */
     feed(ms: number | number[], count: number) {
       for (let i = 0; i < count; i++) {
-        const next = governor.sample(typeof ms === 'number' ? ms : ms[quality])
-        if (forced === null && next !== quality) apply(next)
+        governor.sample(typeof ms === 'number' ? ms : (ms[quality] ?? ms[ms.length - 1]), 'ambient')
+        if (forced === null && governor.level !== quality) apply(governor.level)
       }
       poke()
       return quality
@@ -1874,6 +1914,7 @@ export function start(
       }
     },
     destroy() {
+      gone = true
       loop.stop()
       sized.disconnect()
       canvas.removeEventListener('pointerdown', onDown)

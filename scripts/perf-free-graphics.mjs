@@ -186,15 +186,20 @@ const snapshot = (page) => page.evaluate(() => ({ frames: window.__free.frames, 
 /** Runs one stage: `act` moves the page for a while, and the frames drawn meanwhile are summed up. */
 async function stage(page, row, name, act) {
   const from = await clockOf(page)
+  if (perf) await page.evaluate(() => window.__perf?.reset())
   await act()
   const to = await clockOf(page)
   const f = figures(await snapshot(page), from, to)
+  // With --perf, the page's own account of where the script's time went: the parts with the worst single frame.
+  const parts = perf ? await page.evaluate(() => window.__perf?.stats().parts ?? {}) : {}
+  const worst = Object.entries(parts).sort((a, b) => b[1][1] - a[1][1]).slice(0, 4)
+  if (worst.length) f.parts = worst.map(([name, [mean, most]]) => `${name} ${most} (${mean})`).join(', ')
   const extra = await page.evaluate(() => {
     const c = document.querySelector('canvas[data-life], .theatre canvas, canvas')
     return { level: c?.dataset.level ?? c?.dataset.quality ?? null, pixels: c ? c.width * c.height : 0 }
   })
   results.push({ ...row, stage: name, ...f, ...extra })
-  log(`${row.view} ${row.size} ${name}: ${f.fps} fps, p95 ${f.p95}, worst ${f.worst}, script ${f.script}/${f.scriptWorst}, ${f.draws} draws, ${f.triangles} tris, upload ${f.uploadMB} MB, task ${f.task}`)
+  log(`${row.view} ${row.size} ${name}: ${f.fps} fps, p95 ${f.p95}, worst ${f.worst}, script ${f.script}/${f.scriptWorst}, ${f.draws} draws, ${f.triangles} tris, upload ${f.uploadMB} MB, task ${f.task}${f.parts ? `\n         parts, worst ms (mean): ${f.parts}` : ''}`)
 }
 /** Waits for the page to have gone quiet: no long task for two seconds, or `most` ms at the longest. */
 async function quiet(page, least = 6000, most = 45000) {

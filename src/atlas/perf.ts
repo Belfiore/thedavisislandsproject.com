@@ -127,8 +127,24 @@ export function meter(renderer: T.WebGLRenderer, more: () => Record<string, unkn
       gl.deleteQuery(q)
     }
   }
+  // The script's time in a frame, by the part of the frame it went on.
+  const parts = new Map<string, { sum: number; worst: number }>()
+  let part = '',
+    partAt = 0
+  function mark(name: string) {
+    const now = performance.now()
+    if (part) {
+      const p = parts.get(part) ?? { sum: 0, worst: 0 }
+      p.sum += now - partAt
+      p.worst = Math.max(p.worst, now - partAt)
+      parts.set(part, p)
+    }
+    part = name
+    partAt = now
+  }
   function reset() {
     for (const ring of [gaps, script, card_, draws, triangles]) ring.clear()
+    parts.clear()
     frames = shadows = 0
     mostSent = 0
     since = performance.now()
@@ -152,8 +168,11 @@ export function meter(renderer: T.WebGLRenderer, more: () => Record<string, unkn
         if (open) gl.beginQuery(ext.TIME_ELAPSED_EXT, open)
       }
     },
+    /** A part of the frame begins: the script's time until the next is counted to it. */
+    part: mark,
     /** The end of a frame: everything it was to send has been sent. */
     frameEnd() {
+      mark('')
       if (ext && open) {
         gl.endQuery(ext.TIME_ELAPSED_EXT)
         pending.push(open)
@@ -195,6 +214,8 @@ export function meter(renderer: T.WebGLRenderer, more: () => Record<string, unkn
         shadowRedraws: shadows,
         shadowsPerSecond: round(shadows / seconds),
         uploadWorstMB: round(mostSent / 1e6, 2),
+        /** Each part of a frame: the script's mean time in it and its worst, in milliseconds. */
+        parts: Object.fromEntries([...parts].map(([name, p]) => [name, [round(p.sum / Math.max(1, frames), 2), round(p.worst)]])),
         ...more(),
       }
     },
@@ -293,6 +314,8 @@ export function overlay(host: HTMLElement, m: Meter, stages: () => Stage[]) {
       `pixels ${s.buffer} (${round(s.pixels / 1e6, 2)} MP)`,
       `level ${String((s as Record<string, unknown>).level ?? '?')}   shadow redraws ${s.shadowsPerSecond}/s   upload ${s.uploadWorstMB} MB`,
     ]
+    const slowest = Object.entries(s.parts).sort((a, b) => b[1][1] - a[1][1])[0]
+    if (slowest) lines.push(`slowest part: ${slowest[0]} ${slowest[1][1]} ms (mean ${slowest[1][0]})`)
     if (running) lines.push(`testing: ${running}`)
     else if (results.length) lines.push('', ...results.map((r) => `${String(r.stage).padEnd(10)} ${String(r.fps).padStart(5)} fps  p95 ${r.p95}  worst ${r.worst}  ${r.met ? 'ok' : 'MISSED'}`))
     text.textContent = lines.join('\n')
@@ -355,7 +378,7 @@ export function overlay(host: HTMLElement, m: Meter, stages: () => Stage[]) {
     if (navigator.clipboard?.writeText) navigator.clipboard.writeText(words).then(done, () => window.prompt('Copy the results:', words))
     else window.prompt('Copy the results:', words)
   })
-  const api = { run: test, stats: () => m.stats(), results: () => results, report: () => report(results, where()) }
+  const api = { run: test, stats: () => m.stats(), reset: () => m.reset(), results: () => results, report: () => report(results, where()) }
   ;(window as unknown as { __perf?: typeof api }).__perf = api
   show()
   return () => {

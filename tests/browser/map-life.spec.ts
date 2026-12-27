@@ -7,18 +7,21 @@ import { toRecord } from './timeline'
 // frame is asked for when nothing may move, and that the address (`life=0`), the year and the fixed sun
 // are obeyed. There is no switch for it on the page: on today's island it is always on.
 //
-// The suite draws with no graphics card, and on such a machine the atlas stills whatever moves after
-// two slow frames. `atlasflow=1` keeps it moving and `atlaslevel=2` holds a level that draws motion,
-// so the rules can be seen at work here. Nothing in the atlas links to either.
+// The suite draws with no graphics card. The atlas once stilled whatever moved on such a machine
+// after two slow frames, and waited on a timer between frames; it does neither now. What moves is
+// drawn on the display's own frames at every level and on every card, and a slow card is given a
+// plainer picture, never a pause (the last tests here hold it to that). `atlaslevel=2` holds one
+// level so that the rest of these tests do not depend on how fast this machine is. Nothing in the
+// atlas links to it.
 
 /** Over the middle of the island, close in: no water is in sight, so with nothing astir no frame is asked for. */
 const inland = 'cam=240,-290,12,0,35'
 /** A Monday at five in the afternoon, in Tampa: the evening's traffic. */
 const monday = '2026-12-21T17:00'
-const flow = 'atlaslevel=2&atlasflow=1&pins=0&events=0'
+const flow = 'atlaslevel=2&pins=0&events=0'
 const moving = `/explore?${flow}&${inland}&at=${monday}`
 
-type Frames = { tally: { run: number; twice: number }; recurring: (least: number) => number; counts: () => number[]; reset: () => void; hide: (on: boolean) => void }
+type Frames = { tally: { run: number; twice: number; timed: number; longest: number }; recurring: (least: number) => number; counts: () => number[]; reset: () => void; hide: (on: boolean) => void }
 const frames = () => (window as unknown as { __frames: Frames }).__frames
 
 /**
@@ -28,6 +31,9 @@ const frames = () => (window as unknown as { __frames: Frames }).__frames
  * different callbacks ran at least so many times since the last reset: a loop is one, and the
  * pacer's poll of the graphics card (pace.ts) is the only other the atlas has.
  * The page can also be told it is hidden, as a tab behind another is.
+ * `timed` counts the frames that were asked for from inside a timer, and `longest` is the longest
+ * the page went between two frames since the last reset: motion that waits on a timer shows in the
+ * first, and a pause in the second.
  */
 async function watch(page: Page) {
   await page.addInitScript(() => {
@@ -35,12 +41,33 @@ async function watch(page: Page) {
     const drop = window.cancelAnimationFrame.bind(window)
     const waiting = new Map<number, FrameRequestCallback>()
     const ran = new Map<FrameRequestCallback, number>()
-    const tally = { run: 0, twice: 0 }
+    const tally = { run: 0, twice: 0, timed: 0, longest: 0 }
+    let inTimer = 0
+    let last = 0
+    const wait = window.setTimeout.bind(window)
+    const timer = (fn: TimerHandler, ms?: number, ...rest: unknown[]) =>
+      wait(
+        (...given: unknown[]) => {
+          inTimer++
+          try {
+            if (typeof fn === 'function') fn(...given)
+          } finally {
+            inTimer--
+          }
+        },
+        ms,
+        ...rest,
+      )
+    window.setTimeout = timer as typeof window.setTimeout
     window.requestAnimationFrame = (fn) => {
       for (const other of waiting.values()) if (other === fn) tally.twice++
+      if (inTimer) tally.timed++
       const id = ask((time) => {
         waiting.delete(id)
         tally.run++
+        const now = performance.now()
+        if (last) tally.longest = Math.max(tally.longest, now - last)
+        last = now
         ran.set(fn, (ran.get(fn) ?? 0) + 1)
         fn(time)
       })
@@ -58,7 +85,12 @@ async function watch(page: Page) {
       tally,
       recurring: (least: number) => [...ran.values()].filter((n) => n >= least).length,
       counts: () => [...ran.values()],
-      reset: () => ran.clear(),
+      reset: () => {
+        ran.clear()
+        tally.timed = 0
+        tally.longest = 0
+        last = 0
+      },
       hide: (on: boolean) => {
         hidden = on
         document.dispatchEvent(new Event('visibilitychange'))
@@ -379,4 +411,54 @@ test('On a phone what moves is always on, on the island and in the Village, and 
     await expect(canvas(page)).toHaveAttribute('data-life', 'off')
   }
   await context.close()
+})
+
+test('What moves is drawn on the display\'s own frames: no timer stands between one frame and the next', async ({ page }) => {
+  test.setTimeout(120000)
+  await page.setViewportSize({ width: 520, height: 400 })
+  await watch(page)
+  // No level is held here: this is the address a reader has, on a machine with no graphics card.
+  await page.goto(`/explore?pins=0&events=0&${inland}&at=${monday}`)
+  await moves(page)
+  await page.evaluate(() => (window as unknown as { __frames: Frames }).__frames.reset())
+  const from = await run(page)
+  await page.waitForTimeout(4000)
+  const tally = await page.evaluate(() => (window as unknown as { __frames: Frames }).__frames.tally)
+  // Frames kept coming, and none of them was asked for by a timer. The atlas has one timer that asks
+  // for a frame, the slow look when nothing that moves is in sight, and here the traffic is in sight.
+  expect(tally.run - from).toBeGreaterThan(8)
+  expect(tally.timed).toBeLessThanOrEqual(1)
+  expect(await state(page)).toBe('moving')
+  expect(await twice(page)).toBe(0)
+})
+
+test('A slow card is given a plainer picture and never a pause: the movers go on for as long as they are watched', async ({ page }) => {
+  test.setTimeout(180000)
+  await page.setViewportSize({ width: 520, height: 400 })
+  await watch(page)
+  await page.goto(`/explore?pins=0&events=0&${inland}&at=${monday}`)
+  await moves(page)
+  // This machine has no card, so every frame is a slow one. Twenty seconds is long past the two slow
+  // frames after which the atlas used to stop for four seconds and more, and past the rest it took
+  // after each frame. In every stretch of it the movers' clock runs on and frames are drawn.
+  await page.evaluate(() => (window as unknown as { __frames: Frames }).__frames.reset())
+  let before = await life(page)
+  let frames = await run(page)
+  for (let stretch = 0; stretch < 5; stretch++) {
+    await page.waitForTimeout(4000)
+    const after = await life(page)
+    const drawn = await run(page)
+    expect(after.state).toBe('moving')
+    expect(after.run - before.run, `the movers' clock in stretch ${stretch}`).toBeGreaterThanOrEqual(2)
+    expect(drawn - frames, `frames in stretch ${stretch}`).toBeGreaterThan(4)
+    before = after
+    frames = drawn
+  }
+  const tally = await page.evaluate(() => (window as unknown as { __frames: Frames }).__frames.tally)
+  expect(tally.longest).toBeLessThan(2500)
+  // The level it settled on is one of the ladder's, and the picture is still there to see.
+  const level = Number(await canvas(page).getAttribute('data-level'))
+  expect(level).toBeGreaterThanOrEqual(0)
+  expect(level).toBeLessThanOrEqual(5)
+  expect(await twice(page)).toBe(0)
 })

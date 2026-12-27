@@ -1,26 +1,35 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { defaults, governor, levels, lowest, startFor, startLevel, tierOf, paceFor, pinnedFlow, pinnedLevel } from '../src/atlas/quality'
+import { levels, lookEvery, lowest, nextFrame, plainest, startFor, startLevel, tierOf, pinnedFlow, pinnedLevel } from '../src/atlas/quality'
+import { governor } from '../src/atlas/governor'
 import { stride } from '../src/atlas/life/schedule'
-
-const feed = (g: ReturnType<typeof governor>, costs: number[]) => costs.map((ms) => g.sample(ms))
 
 test('the ladder only ever takes away as it goes down', () => {
   for (let i = 1; i < levels.length; i++) {
     const a = levels[i - 1],
       b = levels[i]
-    assert.ok(b.pixelRatio <= a.pixelRatio && b.shadow <= a.shadow)
-    for (const key of ['leaves', 'grain', 'occlusion', 'flow'] as const) assert.ok(a[key] || !b[key], `${key} comes back at level ${i}`)
+    assert.ok(b.pixelRatio <= a.pixelRatio && b.megapixels <= a.megapixels && b.shadow <= a.shadow && b.life <= a.life)
+    for (const key of ['leaves', 'grain', 'occlusion', 'movingShadows'] as const) assert.ok(a[key] || !b[key], `${key} comes back at level ${i}`)
   }
-  // The least level is what a slow machine was given before: plain trees, still water, no shading of the street.
-  assert.deepEqual({ ...levels[lowest], pixelRatio: 0, shadow: 0, leave: 0 }, { pixelRatio: 0, shadow: 0, leaves: false, grain: false, occlusion: false, flow: false, leave: 0 })
-  // And the best is everything, at the pixel ratio the atlas has always capped at.
+  // The best is everything, at the pixel ratio the atlas has always capped at.
   assert.equal(levels[0].pixelRatio, 1.65)
-  assert.ok(levels[0].leaves && levels[0].grain && levels[0].occlusion && levels[0].flow)
+  assert.ok(levels[0].leaves && levels[0].grain && levels[0].occlusion && levels[0].movingShadows)
+  // The first four are the ladder the atlas had; the fourth was its least: plain trees, no grain, no shading of the street.
+  assert.deepEqual(levels.slice(0, 4).map((l) => [l.pixelRatio, l.shadow, l.leaves, l.grain, l.occlusion]), [
+    [1.65, 2048, true, true, true],
+    [1.65, 2048, true, true, false],
+    [1.3, 1024, true, false, false],
+    [1, 1024, false, false, false],
+  ])
+  // There are levels under it now, for a machine that cannot hold it at sixty frames a second.
+  assert.ok(lowest > plainest)
+  assert.ok(levels[lowest].megapixels < levels[plainest].megapixels && !levels[lowest].movingShadows)
+  // No level stills the water or what moves on the map: a slow machine gets a plainer picture, not a still one.
+  for (const level of levels) assert.equal('flow' in level, false)
 })
 
-test('a card with no graphics hardware starts at the least, a discrete card at the best', () => {
-  assert.equal(startLevel('ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero)), SwiftShader driver)'), lowest)
+test('a card with no graphics hardware starts at the plainest of the old levels, a discrete card at the best', () => {
+  assert.equal(startLevel('ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero)), SwiftShader driver)'), plainest)
   assert.equal(startLevel('ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 Direct3D11 vs_5_0 ps_5_0)'), 0)
   assert.equal(startLevel('ANGLE (Intel, Intel(R) UHD Graphics 620 Direct3D11)'), 1)
   assert.equal(startLevel('Apple GPU', true), 1)
@@ -28,65 +37,28 @@ test('a card with no graphics hardware starts at the least, a discrete card at t
   assert.equal(startFor(tierOf('')), 1)
 })
 
-test('one slow frame changes nothing; two in a row step down; the first frames are not counted', () => {
-  const g = governor(1)
-  // The first frames of a view prepare shaders and buffers.
-  assert.deepEqual(feed(g, [900, 600]), [1, 1])
-  assert.deepEqual(feed(g, [20, 90, 20, 90, 40, 90, 40]), [1, 1, 1, 1, 1, 1, 1])
-  assert.deepEqual(feed(g, [90, 90]), [1, 2])
-  // After a step the next frames are the new level settling.
-  assert.deepEqual(feed(g, [300, 300]), [2, 2])
-  assert.deepEqual(feed(g, [80, 80]), [2, 3])
-  // At the least there is nowhere to go.
-  assert.deepEqual(feed(g, [500, 500, 500, 500, 500, 500]), [3, 3, 3, 3, 3, 3])
-  assert.equal(g.changes.length, 2)
-})
-
-test('frames far too slow step down two levels at once', () => {
-  const g = governor(0)
-  feed(g, [0, 0])
-  assert.deepEqual(feed(g, [400, 400]), [0, 2])
-})
-
-test('quick frames try the level above, and a step up that is too slow is undone and left alone for longer each time', () => {
-  const g = governor(2)
-  feed(g, [0, 0])
-  const quick = Array.from({ length: defaults.calm }, () => 12)
-  assert.equal(feed(g, quick).at(-1), 1)
-  // The level above cannot be kept up: two settling frames, two slow ones, and back.
-  assert.deepEqual(feed(g, [200, 200, 95, 95]), [1, 1, 1, 2])
-  assert.equal(g.changes.at(-1)!.why, 'a step up was too slow')
-  // It is not tried again at once, however quick the frames.
-  feed(g, [12, 12])
-  assert.equal(feed(g, quick).at(-1), 2)
-  /** How many quick frames until the level above is tried again. */
-  const until = () => {
-    for (let n = 1; n < 5000; n++) if (g.sample(12) === 1) return n
-    return Infinity
+test('the atlas is governed by the frame time of what moves: a steady 25 ms does not keep the best picture, and 95 ms does not either', () => {
+  // The old ladder stepped down only past 70 to 100 ms a frame: at a steady 95 ms it kept the best level for good.
+  for (const ms of [25, 95]) {
+    const g = governor({ levels: levels.length, start: 0 })
+    let spent = 0
+    while (g.changes.length === 0 && spent < 3000) {
+      g.sample(ms, 'camera')
+      spent += ms
+    }
+    assert.ok(spent <= 500, `${ms} ms frames: the first step came after ${spent} ms`)
+    // And on to the least, if nothing helps sooner.
+    for (let i = 0; i < 200 && g.level < lowest; i++) g.sample(ms, 'camera')
+    assert.ok(g.level > 0, `${ms} ms frames left the level at 0`)
   }
-  const first = until()
-  assert.ok(first < 200, `tried again after ${first} frames`)
-  // And a second failure bars it for twice as long as the first.
-  feed(g, [200, 200, 95, 95])
-  assert.equal(g.level, 2)
-  const second = until()
-  assert.ok(second > first * 1.5 && second < 5000, `first wait ${first} frames, second ${second}`)
-})
-
-test('a step up that holds is kept, and the next is tried', () => {
-  const g = governor(2)
-  feed(g, [0, 0])
-  const out = feed(g, Array.from({ length: 60 }, () => 10))
-  assert.equal(out.at(-1), 0)
-  // Middling frames at the best level: it stays.
-  assert.equal(feed(g, Array.from({ length: 40 }, () => 60)).at(-1), 0)
 })
 
 test('a pinned level never moves', () => {
-  const g = governor(0, true)
-  assert.deepEqual(new Set(feed(g, Array.from({ length: 50 }, () => 2000))), new Set([0]))
+  const g = governor({ levels: levels.length, start: 0, pinned: true })
+  for (let i = 0; i < 50; i++) g.sample(200, 'camera')
+  assert.equal(g.level, 0)
   assert.equal(g.changes.length, 0)
-  assert.equal(governor(9, true).level, lowest)
+  assert.equal(governor({ levels: levels.length, start: 9, pinned: true }).level, lowest)
 })
 
 test('quality: a page address can hold one level, and nothing else in it can', () => {
@@ -102,7 +74,7 @@ test('quality: a page address can hold one level, and nothing else in it can', (
   assert.equal(pinnedLevel('?atlaslevel=high'), undefined)
 })
 
-test('quality: a page address can keep things moving on a slow machine, only by asking in so many words', () => {
+test('quality: the address that once kept things moving on a slow machine is still read, and nothing is stilled without it', () => {
   assert.equal(pinnedFlow(''), false)
   assert.equal(pinnedFlow('?atlaslevel=0'), false)
   assert.equal(pinnedFlow('?atlasflow=0'), false)
@@ -110,12 +82,16 @@ test('quality: a page address can keep things moving on a slow machine, only by 
   assert.equal(pinnedFlow('?atlaslevel=2&atlasflow=1'), true)
 })
 
-test('quality: with nothing that moves in sight the view is looked at a few times a second, and a held hour keeps its pace', () => {
-  // Water or a mover in the view: the next frame follows at once, as the water's always did.
-  assert.equal(paceFor(true), 30)
-  // Everything that moves is out of sight: at most five looks a second.
-  assert.ok(paceFor(false) >= 200)
+test('quality: what moves is drawn on the display\'s next frame, never on a timer; out of sight the view is looked at a few times a second', () => {
+  // Water or a mover in the view: the display's next frame, whatever else is true. Not a number of milliseconds.
+  assert.equal(nextFrame({ moving: true, about: true }), 'display')
+  assert.equal(nextFrame({ moving: true, about: false }), 'display')
+  // Everything that moves is out of sight: a look, at most five times a second.
+  assert.equal(nextFrame({ moving: false, about: true }), 'look')
+  assert.ok(lookEvery >= 200)
+  // Nothing moves at all: the picture stands.
+  assert.equal(nextFrame({ moving: false, about: false }), 'rest')
   // While anything is in sight the clock still takes at most a stride a frame. Out of sight a look
   // follows the time it took, so a slow frame does not leave a held hour behind.
-  assert.ok(paceFor(false) + 2 * (1000 / 60) < stride)
+  assert.ok(lookEvery + 2 * (1000 / 60) < stride)
 })
