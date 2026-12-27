@@ -20,7 +20,7 @@ import type { Face, Model } from '../src/atlas/street/parts'
 import { finishOf } from '../src/atlas/street/parts'
 import { shaded } from '../src/atlas/street/house'
 import { plans } from '../src/atlas/street/blocks'
-import { campus, dress, glazed, island, levels, outline, pads, plain, ridgeTone, rollTone, tiers, tints, toEdge, crownOf, helipads, aired, sunlit, toned, fascia, contrast } from '../src/atlas/street/surround'
+import { campus, capTone, dress, glazed, island, levels, outline, pads, plain, ridgeTone, rollTone, tiers, tints, toEdge, crownOf, helipads, aired, sunlit, toned, fascia, contrast } from '../src/atlas/street/surround'
 import { garages, hangars, wings } from '../src/content/landmarks'
 import { planted } from '../src/atlas/street/props'
 import { promenade } from '../src/atlas/street/promenade'
@@ -81,6 +81,8 @@ test('the dressing never moves a measured height, and says that it is illustrati
     // Walls and roofs take the colours read for this building, and the dressing's own tones where none was read.
     const own = new Set(Object.values(dress(b)))
     own.add(ridgeTone(dress(b).slope, b.look?.cover))
+    // Dark tile capped in pale mortar has the tone of its caps by itself.
+    if (b.shape?.caps) own.add(capTone(b.shape.caps))
     // A slope is a shade darker or lighter than its roof by the way it faces, and a few planes were read by themselves.
     for (const f of crownOf(b)?.faces ?? []) for (const paint of [dress(b).slope, dress(b).deck]) own.add(toned(f, paint))
     // The roll on a ridge between two of those has their tone, as the others have the roof's.
@@ -132,7 +134,7 @@ test('the dressing is the same on every visit, and varied across the island', ()
   for (const b of islandBuildings) {
     const { wall } = dress(b)
     if (b.look?.wall && (b.look.shot || !b.look.guess?.includes('wall'))) {
-      assert.equal(wall, b.look.made === 'brick' ? sunlit(b.look.wall) : b.look.shot ? aired(b.look.wall) : b.look.wall, b.id)
+      assert.equal(wall, b.look.made === 'brick' ? sunlit(b.look.wall, 'other') : b.look.shot ? aired(b.look.wall) : b.look.wall, b.id)
       continue
     }
     const c = new T.Color(wall).getHSL({ h: 0, s: 0, l: 0 }, T.SRGBColorSpace)

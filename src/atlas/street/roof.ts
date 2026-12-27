@@ -39,10 +39,10 @@ export type Plane = {
   own?: [color: string, cover?: RoofCover]
 }
 /** A thing standing on the roof. */
-export type Unit = { ring: XY[]; base: number; top: number; kind: string }
+export type Unit = { ring: XY[]; base: number; top: number; kind: string; /** Of a sheet that lies on the roof: what it reflects. */ color?: string }
 /** A pergola: bars with the sky between them, on posts. The upper bars run along the first side of its ring. */
 export type Pergola = { ring: P[]; color: string }
-export const unitKinds = ['plant', 'chimney', 'vent', 'skylight', 'solar', 'hatch', 'other', 'dome', 'stain', 'brick'] as const
+export const unitKinds = ['plant', 'chimney', 'vent', 'skylight', 'solar', 'hatch', 'other', 'dome', 'stain', 'brick', 'sheet'] as const
 
 const signed = (ring: P[]) => {
   let sum = 0
@@ -329,13 +329,13 @@ export function planes(shape: RoofShape, corner: Point): { faces: Plane[]; units
   const place = placed(corner)
   const laid = settled(asRead(shape, corner))
   for (const f of laid) if (!f.sloped) laps(f, laid)
-  const units = (shape.u ?? []).map(([x, z, long, wide, turn, base, top, kind]): Unit => {
+  const units = (shape.u ?? []).map(([x, z, long, wide, turn, base, top, kind, color]): Unit => {
     const [ux, uz] = [Math.sin((turn * Math.PI) / 180), -Math.cos((turn * Math.PI) / 180)]
     const at = (u: number, v: number) => place(x + ux * u - uz * v, z + uz * u + ux * v)
     const [l, w] = [long / 2, wide / 2]
     const ring = [at(-l, -w), at(l, -w), at(l, w), at(-l, w)]
     const twice = ring.reduce((n, [a, b], i) => n + a * ring[(i + 1) % 4][1] - ring[(i + 1) % 4][0] * b, 0)
-    return { ring: twice < 0 ? ring.reverse() : ring, base: base / 100, top: top / 100, kind: unitKinds[kind] ?? 'other' }
+    return { ring: twice < 0 ? ring.reverse() : ring, base: base / 100, top: top / 100, kind: unitKinds[kind] ?? 'other', ...(color === undefined ? {} : { color: '#' + color.toString(16).padStart(6, '0') }) }
   })
   const bars = (shape.bars ?? []).map(([ring, color]): Pergola => ({ color, ring: [0, 3, 6, 9].map((i): P => [...place(ring[i], ring[i + 1]), ring[i + 2] / 100]) }))
   return { faces: laid, units, bars }

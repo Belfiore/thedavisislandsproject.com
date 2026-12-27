@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import * as T from 'three'
 import { waterLevel } from '../src/atlas/water'
-import { bared, behind, disposeSurfaces, grained, graining, laidUnder, setBack, shadowed, courseRun, fired, grainBytes, groundLevel, laid, laidToday, loose, paneOf, shared, strength, worn } from '../src/atlas/surface'
+import { bared, behind, disposeSurfaces, grained, graining, laidUnder, setBack, shadowed, courseRun, fired, grainBytes, groundLevel, laid, laidToday, rollsGone, loose, paneOf, shared, strength, worn } from '../src/atlas/surface'
 import { cut, difference } from '../src/atlas/tone'
 import { linear, scaled, type RGB } from '../src/atlas/sky'
 import { survey } from '../src/content/streetscape'
@@ -215,8 +215,16 @@ test('a map that is closed leaves nothing of its hour or its year to the next on
 test('surfaces: a tile roof of today is ribs down its slope and not a patchwork of tiles', () => {
   // Until December 25, 2026, two tiles beside each other lay up to 42 parts in a hundred apart in tone and as far again in warmth: pale spots on orange.
   const today = { ...laid['barrel-tile']!, ...laidToday['barrel-tile'] }
-  assert.ok(today.vary + fired.today[1] * 0.2 <= today.round! / 4, 'one tile differs from the next by far less than its crown from its gutter')
+  assert.ok(today.vary + fired.today[1] * 0.2 <= today.round! / 3, 'one tile differs from the next by far less than its crown from its gutter')
   assert.ok(fired.today[1] < fired.then[1] / 3 && fired.today[0] < fired.then[0])
-  assert.ok(today.lap! < laid['barrel-tile']!.lap! && today.round! > laid['barrel-tile']!.round!)
+  assert.ok(today.lap! < laid['barrel-tile']!.lap!)
+  // How far the rolls swing to either side of the roof's tone in the picture. On the photograph, whose pixels are a quarter of a roll wide,
+  // it is 8 parts in a hundred on half of 577 slopes, 13 on one in four and 19 on one in ten. For some hours of that day ours swung by 25: stripes as of corduroy.
+  const screen = (v: number) => 1.055 * v ** (1 / 2.4) - 0.055
+  const [crown, gutter] = [1, -1].map((side) => screen(0.3 * (1 + (side * today.round!) / 2)))
+  const swing = (crown - gutter) / (crown + gutter)
+  assert.ok(swing > 0.08 && swing < 0.19, `the rolls swing by ${swing.toFixed(3)}`)
+  // Finer than about two pixels they are gone: drawn on, they beat with the pixels and stand as broad stripes and as teeth at the eave.
+  assert.ok(1 / rollsGone.today > 1.8 && rollsGone.then === 0.7)
   assert.deepEqual(today.piece, laid['barrel-tile']!.piece, 'the landmarks set their gutters and ridges by it')
 })

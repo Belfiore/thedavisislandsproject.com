@@ -668,7 +668,7 @@ export function mass(t: Tools, b: SceneBuilding, far = false, slack = 0.6, tones
       const main = b.look?.cover === 'metal-seam' ? undefined : { color: ridgeTone(slope, b.look?.cover), ...size(b.look?.cover) }
       // Where both slopes have a tone of their own the roll between them has it too: no roll of orange tile on a white hip.
       caps(t, real.faces.filter((f) => f.pitch >= pitchedFrom), grade(b), ([f, g]) => {
-        if (!f.own || !g.own) return main
+        if (!f.own || !g.own) return main && b.shape?.caps ? { ...main, color: capTone(b.shape.caps) } : main
         const cover = f.own[1] ?? b.look?.cover
         return cover === 'metal-seam' ? undefined : { color: rollTone(f.own[0], cover), ...size(cover) }
       })
@@ -680,7 +680,7 @@ export function mass(t: Tools, b: SceneBuilding, far = false, slack = 0.6, tones
     // The same height as the full drawing reaches at its walls: the deck, or the eave under a pitched roof.
     const level = floor + (pitched ? (eave + value) / 2 : (b.roof.deck ?? value))
     sides(t, wall, ring, b.open ? level - 0.3 : foot, level)
-    cap(t, pitched ? slope : deck, ring, level)
+    cap(t, tones === plain ? (pitched ? slope : deck) : pitched ? exposed(slope, 1 + slopes.all) : exposed(deck, flats), ring, level)
     // A tall block keeps its steps from far off: it is a landmark on the skyline.
     if (!pitched && landmark(b) && step(t, b, ring, [], tones, 22)) return 'stepped, schematic'
     return pitched ? 'flat at the median height' : 'flat'
@@ -793,8 +793,18 @@ function bluer(color: string, steps = 1) {
   const blue = parseInt(color.slice(5), 16)
   return color.slice(0, 5) + (blue + (blue < 128 ? steps : -steps)).toString(16).padStart(2, '0')
 }
+/**
+ * The light a flat is painted in. The map's sun stands lower than the light of the photograph: gravel, membrane and concrete
+ * came out six steps of lightness too dark (1,250 flats), where the streets and the slopes beside them agree with it. Metal mirrors the sky and is right as it is.
+ */
+const flats = 1.28
 /** The colour one plane is drawn in: its own where one was read for it, else that of its roof, by the way it faces. */
-export const toned = (f: Plane, color: string) => (f.own ? sunlit(f.own[0]) : f.pitch >= pitchedFrom ? exposed(color, facing(f)) : color)
+export function toned(f: Plane, color: string) {
+  const metal = f.own?.[1] === 'metal-seam'
+  const own = f.own ? sunlit(f.own[0], metal ? 'other' : 'roof') : color
+  if (f.pitch >= pitchedFrom) return exposed(metal ? unmirrored(own) : own, facing(f))
+  return metal ? own : exposed(own, flats)
+}
 const hashOf = (id: string, salt = 0) => {
   let h = (2166136261 ^ Math.imul(salt + 1, 40503)) | 0
   for (let i = 0; i < id.length; i++) h = Math.imul(h ^ id.charCodeAt(i), 16777619)
@@ -822,8 +832,11 @@ export const tints = {
 const pane = '#537075',
   plant = '#b4b7b6'
 // What a camera makes of a surface under this sun: 1 - exp(-gain x reflectance), a gain a channel.
-// It is the curve measured on the aerial photograph, at three quarters of its exposure.
-const gain = [2.45, 2.31, 2.0]
+// It is the curve measured on the aerial photograph, at three quarters of its exposure, with less in its red than that would
+// give: the map's sun is warm. On 9,100 planes of roof seen from above, in every covering but metal, the picture stood one
+// step redder than the photograph (CIE Lab), which is all there is between a gray roof and one of taupe. Metal mirrors a blue
+// sky and stood right, so it keeps the curve as it was measured, and so do walls of brick.
+const film = { roof: [2.36, 2.34, 2.0], other: [2.45, 2.31, 2.0] }
 const lit = new Map<string, string>()
 /**
  * A roof's recorded colour as the map shows it. The record holds what the covering reflects, where
@@ -831,14 +844,15 @@ const lit = new Map<string, string>()
  * in the sun, so a roof drawn as recorded looks a third too dark beside them, and its tile brown.
  * Through this curve asphalt comes out as the map's own streets are, and tile as tile.
  */
-export function sunlit(color: string) {
-  let out = lit.get(color)
+export function sunlit(color: string, on: keyof typeof film = 'roof') {
+  const key = on === 'roof' ? color : color + on
+  let out = lit.get(key)
   if (out) return out
   const shown = [1, 3, 5].map((at, i) => {
     const v = parseInt(color.slice(at, at + 2), 16) / 255
     const back = v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4
-    const film = 1 - Math.exp(-gain[i] * back)
-    return film <= 0.0031308 ? film * 12.92 : 1.055 * film ** (1 / 2.4) - 0.055
+    const seen = 1 - Math.exp(-film[on][i] * back)
+    return seen <= 0.0031308 ? seen * 12.92 : 1.055 * seen ** (1 / 2.4) - 0.055
   })
   // Gray stays gray and white stays white: the light they are drawn under is warm already, and would turn them to khaki and cream.
   const gray = Math.max(0, 1 - (Math.max(...shown) - Math.min(...shown)) / 0.12)
@@ -846,9 +860,9 @@ export function sunlit(color: string) {
   shown[2] *= 1 + 0.045 * gray
   const white = Math.max(0, Math.min(1, (Math.min(...shown) - 0.76) / 0.12))
   shown[0] *= 1 - 0.006 * white
-  shown[2] = Math.min(1, shown[2] * (1 - 0.006 * white))
+  shown[2] = Math.min(1, shown[2] * (1 + 0.015 * white))
   out = '#' + shown.map((v) => Math.round(v * 255).toString(16).padStart(2, '0')).join('')
-  lit.set(color, out)
+  lit.set(key, out)
   return out
 }
 /**
@@ -867,7 +881,7 @@ export function aired(color: string) {
 }
 /** Brick whose color no one has read, in the sun: the film's curve, held back in color, since the joints between the bricks are gray. */
 const brick = (color: string) => {
-  const c = [1, 3, 5].map((at) => parseInt(sunlit(color).slice(at, at + 2), 16))
+  const c = [1, 3, 5].map((at) => parseInt(sunlit(color, 'other').slice(at, at + 2), 16))
   const gray = c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11
   return '#' + c.map((v) => Math.round((v + (gray - v) * 0.34) * 0.94).toString(16).padStart(2, '0')).join('')
 }
@@ -879,12 +893,12 @@ export function dress(b: SceneBuilding): Tones {
   const own = b.look,
     rest = likely(b)
   if (!own) return clear(b, rest)
-  const [roof, roof2] = [own.roof, own.roof2].map((color, i) => color && (([own.cover, own.cover2][i] === 'metal-seam') ? unmirrored(sunlit(color)) : sunlit(color)))
+  const [roof, roof2] = [own.roof, own.roof2].map((color, i) => color && (([own.cover, own.cover2][i] === 'metal-seam') ? unmirrored(sunlit(color, 'other')) : sunlit(color)))
   // A roof read as pitched that turns out to have no slope is one thing, and has that one colour.
   const pitched = pitchedRoof(b)
   return clear(b, {
     // Brick is laid in a darker pattern of courses, which takes back what the curve gives it.
-    wall: (own.wall && own.made === 'brick' ? (own.guess?.includes('wall') && !own.shot ? brick(own.wall) : sunlit(own.wall)) : own.wall && own.shot ? aired(own.wall) : own.wall) ?? rest.wall,
+    wall: (own.wall && own.made === 'brick' ? (own.guess?.includes('wall') && !own.shot ? brick(own.wall) : sunlit(own.wall, 'other')) : own.wall && own.shot ? aired(own.wall) : own.wall) ?? rest.wall,
     slope: roof ?? roof2 ?? rest.slope,
     deck: roof2 ?? (pitched ? level(roof ?? rest.slope, own.cover) : (roof ?? rest.deck)),
     rim: own.trim ?? rest.rim,
@@ -970,7 +984,7 @@ function clear(b: SceneBuilding, tones: Tones): Tones {
   if (!guessed(b)) return tones
   const pitched = pitchedRoof(b)
   // The homes of a row have one paint, so it is held against the roofs of them all.
-  const row = b.look?.row?.roofs?.length ? b.look.row.roofs.map(sunlit) : undefined
+  const row = b.look?.row?.roofs?.length ? b.look.row.roofs.map((color) => sunlit(color)) : undefined
   const roofs = row ?? [pitched ? tones.slope : tones.deck]
   const nearest = (color: string) => Math.min(...roofs.map((roof) => contrast(color, roof)))
   if (nearest(tones.wall) >= apart) return tones
@@ -1004,7 +1018,9 @@ export function likely(b: SceneBuilding): Tones {
 /** The caps along a roof's ridges and hips: the roof's own color, a shade deeper. */
 export const ridgeTone = (slope: string, cover?: string) => shaded(exposed(slope, 1 + slopes.all), cover === 'barrel-tile' ? -0.1 : -0.06)
 /** The same between two slopes that were read by themselves, from their own tone. */
-export const rollTone = (own: string, cover?: string) => shaded(sunlit(own), cover === 'barrel-tile' ? -0.1 : -0.06)
+export const rollTone = (own: string, cover?: string) => shaded(exposed(sunlit(own), 1 + slopes.all), cover === 'barrel-tile' ? -0.1 : -0.06)
+/** The caps of dark tile laid in pale mortar, in the tone they were read in (scripts/scene/ridges.py). */
+export const capTone = (read: string) => exposed(sunlit(read), 1 + slopes.all)
 /** Whether a building is large enough for its storeys to read: three or more, or tall and broad. */
 export const glazed = (b: SceneBuilding) => b.storeys >= 3 || (b.height.value >= 9 && b.area >= 300)
 /** The Taneja Tower, whose frame was up and whose floors were still open in 2026: nobody lights a room in it yet. */
@@ -1242,6 +1258,36 @@ function upper(faces: Plane[], outlines: XY[][], base: number, least = storeyed)
  */
 /** Doors, windows and what goes with them: those of a row built as one from rows.ts, a larger building's from blocks.ts, any other's from house.ts. */
 const fitted: typeof furnish = (t, b, stretches, f) => furnishRow(t, b, stretches, f) ?? furnishBlock(t, b, stretches, f) ?? furnish(t, b, stretches, f)
+/**
+ * What lies on a roof in a color of its own and marks the house: a white vent along a dark ridge, the white rim of a flat, blue
+ * plastic over a skylight. Its corners lie on the roof under them, and over a ridge it is folded along its middle.
+ */
+export function sheet(t: Tools, u: Unit, floor: number, faces: Plane[]) {
+  const half = (p: XY, q: XY): XY => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]
+  const [a, b, c, d] = u.ring
+  // The ring begins with a long side or a short one, by the way it was turned round.
+  const across = Math.hypot(b[0] - a[0], b[1] - a[1]) < Math.hypot(c[0] - b[0], c[1] - b[1])
+  const [p, q, r, s] = across ? [b, c, d, a] : [a, b, c, d]
+  const [from, to] = [half(p, s), half(q, r)]
+  // The two slopes of a ridge may leave a hair between them, and an awning lies on the roof with one side only.
+  const under = above(faces, ...half(from, to)) ?? above(faces, ...half(p, q)) ?? above(faces, ...half(r, s))
+  if (!under || !u.color) return
+  const at = ([x, y]: XY): V => {
+    const [own, on] = [heightAt(under, x, y), above(faces, x, y)]
+    const z = on ? heightAt(on, x, y) : own
+    // Past the edge of the roof, or over a lower one, it goes on as it lies.
+    return [x, y, floor + (Math.abs(z - own) < 0.4 ? z : own) + 0.06]
+  }
+  const first = t.part.faces.length
+  const [P, Q, R, S, A, B] = [p, q, r, s, from, to].map(at)
+  const color = sunlit(u.color)
+  if (Math.abs(A[2] + B[2] - (P[2] + Q[2] + R[2] + S[2]) / 2) < 0.01) t.quad(color, P, Q, R, S)
+  else {
+    t.quad(color, P, Q, B, A)
+    t.quad(color, A, B, R, S)
+  }
+  t.look(first, P, [0, 0, 1])
+}
 function fitOut(model: Model, b: SceneBuilding, id: number, against?: (p: XY) => boolean) {
   const real = crownOf(b)!
   const base = grade(b)
@@ -1249,7 +1295,8 @@ function fitOut(model: Model, b: SceneBuilding, id: number, against?: (p: XY) =>
   if (real.units.length) {
     const t = new Tools(model, 'Roof units • ' + b.id, id)
     t.part.from = { source: sourceTitle('usgs-lidar-2025'), date: '2025', confidence: 'measured', basis: 'Place, size and height read off the lidar. What each one is was judged from its size, its shape and the aerial photograph.' }
-    fixtures(t, real.units.filter((u) => u.kind !== 'stain'), base, tones.wall, real.faces)
+    fixtures(t, real.units.filter((u) => u.kind !== 'stain' && u.kind !== 'sheet'), base, tones.wall, real.faces)
+    for (const u of real.units) if (u.kind === 'sheet') sheet(t, u, base, real.faces)
   }
   const stains = real.units.filter((u) => u.kind === 'stain')
   if (stains.length) {
