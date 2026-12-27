@@ -242,11 +242,13 @@ test('what was traced by hand says where it was read, and stands in place of wha
     }
   for (const word of ['"folio', '"owner', '"address']) assert.ok(!JSON.stringify(byHand).toLowerCase().includes(word), word)
   // Inside the areas only the traced rows are drawn, and all of them are.
-  assert.equal(grounds.paving.filter((p) => within(p.r)).length, byHand.paving.length)
-  // A tub at the edge of one of them came with the pool beside it, when the pools of the whole island were traced (audit-pools.json).
-  const since = (JSON.parse(readFileSync('data/scene/places/audit-pools.json', 'utf8')).grounds.pools as Traced[]).filter((row) => within(flat(row.ring))).length
-  assert.ok(since <= 2)
-  assert.equal(grounds.pools.filter((p) => within(p.r)).length, byHand.pools.length + since)
+  // A tub at the edge of one of them came with the pool beside it, when the pools of the whole island were traced (audit-pools.json), and the
+  // walks and the fountains of two courts with the last look at the ground (end-ground-west.json).
+  const later = (kind: 'paving' | 'pools', ...names: string[]) => names.flatMap((name) => JSON.parse(readFileSync(`data/scene/places/${name}.json`, 'utf8')).grounds[kind] as Traced[]).filter((row) => within(flat(row.ring))).length
+  const [laid, dug] = [later('paving', 'end-ground-west'), later('pools', 'audit-pools', 'end-ground-west')]
+  assert.ok(laid <= 3 && dug <= 3, `${laid} and ${dug}`)
+  assert.equal(grounds.paving.filter((p) => within(p.r)).length, byHand.paving.length + laid)
+  assert.equal(grounds.pools.filter((p) => within(p.r)).length, byHand.pools.length + dug)
   const script = file('grounds')
   const gone = script.paving.filter((row: Traced) => within(flat(row.ring))).length
   assert.ok(gone > 60, `${gone} rows of the script replaced`)
@@ -1133,9 +1135,10 @@ test('a house with a garage door has paving that runs from its walls to a street
   // There were 244 whose door stood on lawn. On four of these no door is drawn at all. Before the
   // other one the photograph shows a terrace behind a gate and no drive. A sixth, city-695511, has stepping slabs in the
   // lawn at its front: its garage is at the back, and the paving from the lane to it was traced by eye. City-119831 stood here too,
-  // until its drive of tan pavers was found between the palms. At city-175761 a brick walk goes from the drive to the door, and the
+  // until its drive of tan pavers was found between the palms. City-118760 has lawn on both sides of the walk to its door, in the photograph and in the lidar: what
+  // was laid there as a drive was grass, and where its cars go in lies under trees. At city-175761 a brick walk goes from the drive to the door, and the
   // roof once reached far enough over the lawn to meet the drive: the photograph shows no garage door there.
-  assert.deepEqual(cut.map((h) => h.id).sort(), ['city-175761', 'city-203264', 'city-361451', 'city-416311', 'city-772014'])
+  assert.deepEqual(cut.map((h) => h.id).sort(), ['city-118760', 'city-175761', 'city-203264', 'city-361451', 'city-416311', 'city-772014'])
   // A drive that runs up to a wall from end to end was once not seen to meet it, and the door went to another wall.
   for (const id of ['city-328251', 'city-440709', 'city-742445', 'city-86909']) assert.ok(houses.find((h) => h.id === id)?.look?.drive, `${id}: no drive meets it`)
   assert.ok(houses.filter((h) => h.look?.garage?.attached && h.look.drive).length > 1000)
@@ -1159,6 +1162,90 @@ test('a home has paving that runs from its walls to a street, and those that hav
   const homes = houses.filter((h) => ['house', 'duplex', 'townhouse'].includes(h.look?.use ?? ''))
   const alone = homes.map((h) => ({ r: h.r, b: bounds(h.r) })).filter((one) => !laidOut.paving(one.b, 16).some((p) => p.s !== 'turf' && meet(one, p, 16) && joined(p)))
   assert.ok(homes.length > 1500 && alone.length <= 135, `${alone.length} of ${homes.length} homes have no paving to a street`)
+})
+
+test('west of x = 100 m the front of a home has a walk, a drive or steps before it, and those that have none were looked at', () => {
+  // The walls that look to the nearest street, and what is paved within 2.6 m of them.
+  const lines = squared(grounds.walks.filter((w) => w.p.length >= 4).map((w) => ({ w, b: bounds(w.p) })))
+  const nearest = (ax: number, az: number, bx: number, bz: number, x: number, z: number) => {
+    const [ux, uz] = [bx - ax, bz - az]
+    const t = Math.max(0, Math.min(1, ((x - ax) * ux + (z - az) * uz) / (ux * ux + uz * uz || 1)))
+    return [ax + ux * t, az + uz * t]
+  }
+  const homes = houses.filter((h) => ['house', 'duplex', 'townhouse'].includes(h.look?.use ?? '') && middleOf(h.r)[0] < 1000)
+  const bare = homes.filter(({ r }) => {
+    const [cx, cz] = middleOf(r)
+    const near = laidOut.roads(bounds(r), 600).flatMap((o) => o.r.flatMap((_, i) => (i % 2 ? [] : [nearest(o.r[i], o.r[i + 1], o.r[(i + 2) % o.r.length], o.r[(i + 3) % o.r.length], cx, cz)]))).sort((a, b) => Math.hypot(a[0] - cx, a[1] - cz) - Math.hypot(b[0] - cx, b[1] - cz))[0]
+    if (!near) return false
+    const far = Math.hypot(near[0] - cx, near[1] - cz)
+    const [ux, uz] = [(near[0] - cx) / far, (near[1] - cz) / far]
+    let walls = 0
+    for (let i = 0; i < r.length; i += 2) {
+      const [ax, az, bx, bz] = [r[i], r[i + 1], r[(i + 2) % r.length], r[(i + 3) % r.length]]
+      const long = Math.hypot(bx - ax, bz - az)
+      if (long < 8) continue
+      const n = [(bz - az) / long, (ax - bx) / long]
+      const out = holds(r, (ax + bx) / 2 + n[0], (az + bz) / 2 + n[1]) ? -1 : 1
+      if ((n[0] * ux + n[1] * uz) * out < 0.64) continue
+      walls++
+      for (let t = 2.5; t < long; t += 5) for (const d of [8, 17, 26]) {
+        const [x, z] = [ax + ((bx - ax) * t) / long + n[0] * out * d, az + ((bz - az) * t) / long + n[1] * out * d]
+        if (lines([x, z, x, z], 15).some(({ w }) => w.p.some((_, i) => i % 2 === 0 && i + 3 < w.p.length && offEdge(w.p.slice(i, i + 4), x, z) <= w.w / 2)) || laidOut.paving([x, z, x, z], 0).some((o) => o.s !== 'turf' && holds(o.r, x, z) && !(o.h ?? []).some((h) => holds(h, x, z)))) return false
+      }
+    }
+    return walls > 0
+  })
+  // There were 60. Each was looked at in the photograph and in the lidar: the rest have their door under crowns where nothing shows, at the side, or behind a wall.
+  assert.ok(homes.length > 800 && bare.length <= 48, `${bare.length} of ${homes.length}: ${bare.map((h) => h.id).join(' ')}`)
+})
+
+test('west of x = 100 m a pool has a terrace or an edge round it and does not lie bare in the lawn', () => {
+  const area = (r: number[]) => Math.abs(r.reduce((n, v, i) => n + (i % 2 ? 0 : v * r[(i + 3) % r.length] - r[(i + 2) % r.length] * r[i + 1]), 0)) / 200
+  const pools = grounds.pools.filter((p) => middleOf(p.r)[0] < 1000 && area(p.r) > 4)
+  const bare = pools.filter(({ r }) => {
+    const [cx, cz] = middleOf(r)
+    let [on, all] = [0, 0]
+    for (let i = 0; i < r.length; i += 2) {
+      const [ax, az, bx, bz] = [r[i], r[i + 1], r[(i + 2) % r.length], r[(i + 3) % r.length]]
+      const long = Math.hypot(bx - ax, bz - az)
+      for (let t = 1; t < long; t += 3) {
+        const [px, pz] = [ax + ((bx - ax) * t) / long, az + ((bz - az) * t) / long]
+        const n = [(bz - az) / long, (ax - bx) / long]
+        const out = holds(r, px + n[0], pz + n[1]) ? -1 : 1
+        const [x, z] = [px + n[0] * out * 3, pz + n[1] * out * 3]
+        all++
+        if (laidOut.paving([x, z, x, z], 0).some((o) => o.s !== 'turf' && holds(o.r, x, z)) || houses.some((h) => Math.abs(h.r[0] - cx) < 600 && Math.abs(h.r[1] - cz) < 600 && holds(h.r, x, z))) on++
+      }
+    }
+    return on < all * 0.3
+  })
+  // Sixteen lay in the grass with a scrap of a terrace or with none. The lidar shows the hard edge round each of them.
+  assert.deepEqual(bare.map((p) => middleOf(p.r).map((v) => Math.round(v / 10)).join()), [])
+})
+
+test('no concrete is green: what was read through leaves or a screen has the gray of the rest', () => {
+  // The green paint of the bicycle lanes lies over the street, and stays. There were 90 others, most of them lawn in the shade.
+  const green = grounds.paving.filter((p) => !p.o && p.s !== 'turf' && p.u !== 'court').filter((p) => {
+    const [r, g, b] = [1, 3, 5].map((i) => parseInt(p.c.slice(i, i + 2), 16))
+    return g >= r - 1 && g - b > 22
+  })
+  assert.deepEqual(green.map((p) => `${p.c} ${p.r.slice(0, 2).join()}`), [])
+})
+
+test('the drives and walks that a hand traced go round a curve and not round its corners', () => {
+  // Four corners or more, one after another, that turn the same way by more than 26 degrees each with sides of much the same length.
+  const sharp = grounds.paving.filter((p) => ['driveway', 'walk', 'sidewalk', 'service', 'parking', 'plaza'].includes(p.u) && p.s !== 'turf' && p.y === undefined).filter((p) => [p.r, ...(p.h ?? [])].some((r) => {
+    const n = r.length / 2
+    const at = (i: number) => [r[((i + n) % n) * 2], r[((i + n) % n) * 2 + 1]]
+    const bend = Array.from({ length: n }, (_, i) => {
+      const [a, b, c] = [at(i - 1), at(i), at(i + 1)]
+      const v = Math.atan2(c[1] - b[1], c[0] - b[0]) - Math.atan2(b[1] - a[1], b[0] - a[0])
+      return Math.atan2(Math.sin(v), Math.cos(v))
+    })
+    const long = Array.from({ length: n }, (_, i) => Math.hypot(at(i + 1)[0] - at(i)[0], at(i + 1)[1] - at(i)[1]))
+    return bend.some((_, i) => [0, 1, 2, 3].every((k) => Math.sign(bend[(i + k) % n]) === Math.sign(bend[i]) && Math.abs(bend[(i + k) % n]) > 0.45 && Math.abs(bend[(i + k) % n]) < 0.96) && [0, 1, 2].every((k) => long[(i + k) % n] > 12 && long[(i + k) % n] < 70) && Math.max(...[0, 1, 2].map((k) => long[(i + k) % n])) < 2.2 * Math.min(...[0, 1, 2].map((k) => long[(i + k) % n])))
+  }))
+  assert.ok(sharp.length <= 0, `${sharp.length}: ${sharp.map((p) => middleOf(p.r).map((v) => Math.round(v / 10)).join()).join(' ')}`)
 })
 
 test('a sidewalk ends at a street, a drive or another walk, and not in the lawn', () => {
@@ -1215,7 +1302,8 @@ test('the drives, walks and terraces that a script read have the edges of a slab
   // What a place finished by hand names is that place's, and a piece with joints of its own was looked at one by one.
   const hands = JSON.stringify([file('grounds-by-hand'), laidOver('grounds')])
   const slabs = rows.filter((row) => row.id.startsWith('pav-') && ['driveway', 'walk', 'patio', 'pool-deck'].includes(row.use) && !hands.includes(`"${row.id}"`))
-  assert.ok(slabs.length > 3000)
+  // Fewer than 3,000 since December 25, 2026: more of them are traced by hand, or left out as lawn.
+  assert.ok(slabs.length > 2900, `${slabs.length}`)
   // How often an outline turns to and fro beyond the once round that every plain slab turns, in right angles: a tooth adds two or more.
   const turns = (ring: [number, number][]) => {
     const p = flat(ring)
