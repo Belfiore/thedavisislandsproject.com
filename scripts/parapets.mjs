@@ -121,7 +121,14 @@ export function evened(faces) {
         plane = next
       }
     }
-    if (plane) for (const n of group) out[n] = faces[n].map((ring) => corners(ring).flatMap(([x, z]) => [x, z, Math.round(plane.at(x, z))]))
+    // Nor may a step open where one of them met another flat, which stands where it was or was made even before.
+    const meets = (n, m) => all[n].some(([x, z, h]) => all[m].some((p, k) => Math.abs(p[0] - x) < 5 && Math.abs(p[1] - z) < 5 && Math.abs(p[2] - h) < 6 && Math.abs(plane.at(x, z) - corners(out[m][0])[k][2]) > 6))
+    const opens = () => group.some((n) => flat.some((m) => !group.includes(m) && meets(n, m)))
+    while (group.length > 1 && opens()) {
+      left.add(group.pop())
+      plane = common(group.map((n) => all[n]), group.map((n) => sizes[n]))
+    }
+    if (group.length > 1) for (const n of group) out[n] = faces[n].map((ring) => corners(ring).flatMap(([x, z]) => [x, z, Math.round(plane.at(x, z))]))
   }
   return out
 }

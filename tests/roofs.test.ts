@@ -9,7 +9,7 @@ import { leaning } from '../scripts/leaning.mjs'
 import { local, type Point } from '../src/atlas/geo'
 import { islandMesh } from '../src/atlas/street/mesh'
 import { Tools, type Face, type Model } from '../src/atlas/street/parts'
-import { above, heightAt, eaveDepth, enclosure, nearest, pitchedFrom, planes, raise } from '../src/atlas/street/roof'
+import { above, heightAt, eaveDepth, enclosure, nearest, pitchedFrom, planes, raise, type Plane } from '../src/atlas/street/roof'
 import { pergola, stained } from '../src/atlas/street/rooftop'
 import { street, world } from '../src/atlas/street/route'
 import { apart, guessed, contrast, crownOf, dress, island, mass, sheet, standing, sunlit, tints, toned } from '../src/atlas/street/surround'
@@ -375,6 +375,64 @@ test('no sunny slope of shingle or tile is painted paler than its roof because t
     }
   }
   assert.ok(own > 50, `${own} slopes with a tone of their own`)
+})
+
+test('from afar a roof is laid in what it is laid in close to, one light lies on all of it, and metal takes none of it', () => {
+  let [near, tall] = [0, 0]
+  for (const b of all) {
+    const tones = dress(b), { cover, cover2 } = b.look ?? {}
+    const model: Model = [], t = new Tools(model, 'test', 0, (x, y, z) => [x, y, z])
+    if (mass(t, b, true, 0.6, tones) === 'stepped by mapped wing') continue
+    const { faces, finish = {} } = model[0]
+    const roof = faces.at(-1)![0]
+    if (b.roof.type === 'hip' || b.roof.type === 'gable') {
+      if (cover) assert.ok(finish[roof], `${b.id}: ${roof} is laid in nothing, its roof in ${cover}`)
+      near++
+    }
+    if (cover2 && b.roof.type === 'flat' && !b.shape) assert.equal(finish[roof], cover2, b.id)
+    // The blocks a tall roof steps up in are of the tone of the roof they stand on.
+    const caps = new Set(faces.filter((f) => (f.slice(1) as Place3[]).every((p) => Math.abs(p[2] - (f[1] as Place3)[2]) < 1e-6)).map((f) => f[0]))
+    if (caps.size && faces.length > 60) assert.equal(caps.size, 1, `${b.id}: ${[...caps]}`), tall++
+  }
+  assert.ok(near > 1000 && tall > 0, `${near} ${tall}`)
+  // A flat of seamed metal keeps its color, by its own covering and by that of its roof. One of membrane is painted in the light.
+  const flat = { pitch: 0.01, b: 0, c: 0 } as Plane
+  assert.equal(toned(flat, '#b4b1a0', 'metal-seam'), '#b4b1a0')
+  assert.notEqual(toned(flat, '#b4b1a0', 'membrane'), '#b4b1a0')
+})
+
+test('a sheet that was read lies on its roof along at least one long side, and hangs over nothing but the edge it runs along', () => {
+  const hung: string[] = [], half: string[] = []
+  let seen = 0
+  for (const b of all) {
+    if (!b.shape?.u?.some((u) => u[7] === 10)) continue
+    const { faces, units } = crownOf(b)!
+    for (const u of units) {
+      if (u.kind !== 'sheet') continue
+      const t = new Tools([], 'test', 0, (x, y, z) => [x, y, z])
+      sheet(t, u, 0, faces)
+      if (!t.part.faces.length) continue
+      seen++
+      let [off, met] = [0, 0]
+      for (const f of t.part.faces) {
+        const at = f.slice(1) as Place3[]
+        for (const [p, q] of [[at[0], at[1]], [at[2], at[3]]])
+          for (let k = 0.05; k < 1; k += 0.05) {
+            const [x, y, z] = [0, 1, 2].map((n) => p[n] + (q[n] - p[n]) * k)
+            const under = above(faces, x, y)
+            if (!under) continue
+            met++
+            if (Math.abs(z - 0.06 - heightAt(under, x, y)) > 0.12) off++
+          }
+      }
+      // A rim of two hands lies half on the flat beside it. One with its tips on a higher edge hung in the air along both sides.
+      if (off > met * 0.52) hung.push(`${b.id}: ${off} of ${met}`)
+      else if (off > met * 0.05) half.push(b.id)
+    }
+  }
+  assert.ok(seen > 60, `${seen}`)
+  assert.deepEqual(hung, [])
+  assert.ok(half.length <= 9, half.join())
 })
 
 test('a sheet lies on the roof in its own color, over a ridge in two folds, and nothing of it shows in an earlier year', () => {

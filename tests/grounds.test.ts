@@ -1276,6 +1276,18 @@ test('no concrete is green: what was read through leaves or a screen has the gra
   assert.deepEqual(green.map((p) => `${p.c} ${p.r.slice(0, 2).join()}`), [])
 })
 
+test('an outline that a hand traced does not fold over itself where its curve meets a wall', () => {
+  // A walk of brick round two beds, whose arc runs along a house: its corners were drawn out under the wall one past the other, and it ran backward three times.
+  const round = grounds.paving.find((p) => p.s === 'brick' && p.u === 'walk' && Math.hypot(middleOf(p.r)[0] - 623, middleOf(p.r)[1] - 6666) < 40)!
+  assert.ok(round)
+  const n = round.r.length / 2, at = (k: number) => [round.r[(k % n) * 2], round.r[(k % n) * 2 + 1]]
+  for (let i = 0; i < n; i++) {
+    const [a, b, c] = [at(i), at(i + 1), at(i + 2)]
+    const v = Math.atan2(c[1] - b[1], c[0] - b[0]) - Math.atan2(b[1] - a[1], b[0] - a[0])
+    assert.ok(Math.abs(Math.atan2(Math.sin(v), Math.cos(v))) < 2.4, `it turns back at ${b}`)
+  }
+})
+
 test('the drives and walks that a hand traced go round a curve and not round its corners', () => {
   // Four corners or more, one after another, that turn the same way by more than 26 degrees each with sides of much the same length.
   const sharp = grounds.paving.filter((p) => ['driveway', 'walk', 'sidewalk', 'service', 'parking', 'plaza'].includes(p.u) && p.s !== 'turf' && p.y === undefined).filter((p) => [p.r, ...(p.h ?? [])].some((r) => {

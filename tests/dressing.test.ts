@@ -27,7 +27,7 @@ import { promenade } from '../src/atlas/street/promenade'
 import { present } from '../src/content/village'
 import { islandBuildings } from '../src/content/island'
 import { islandTrees } from '../src/content/trees'
-import { above } from '../src/atlas/street/roof'
+import { above, type Plane } from '../src/atlas/street/roof'
 import { street } from '../src/atlas/street/route'
 import { villaDeLeon } from '../src/atlas/street/villa-de-leon'
 import { crest, datum, footing } from './support/crest'
@@ -84,7 +84,9 @@ test('the dressing never moves a measured height, and says that it is illustrati
     // Dark tile capped in pale mortar has the tone of its caps by itself.
     if (b.shape?.caps) own.add(capTone(b.shape.caps))
     // A slope is a shade darker or lighter than its roof by the way it faces, and a few planes were read by themselves.
-    for (const f of crownOf(b)?.faces ?? []) for (const paint of [dress(b).slope, dress(b).deck]) own.add(toned(f, paint))
+    for (const f of crownOf(b)?.faces ?? []) for (const paint of [dress(b).slope, dress(b).deck]) for (const made of [undefined, 'metal-seam'] as const) own.add(toned(f, paint, made))
+    // A roof with no planes is painted as one flat or one slope, in the same light.
+    for (const paint of [dress(b).slope, dress(b).deck]) if (!b.shape) own.add(toned({ pitch: 0, b: 0, c: 0 } as Plane, paint))
     // The roll on a ridge between two of those has their tone, as the others have the roof's.
     for (const f of crownOf(b)?.faces ?? []) if (f.own) own.add(rollTone(f.own[0], f.own[1] ?? b.look?.cover))
     // The metal edge round a flat among slopes, the dark line beside it and the line of shade at the foot of a step (`curbs` and `raise` in street/roof.ts).

@@ -280,7 +280,7 @@ function shapeOf(id, ring) {
   const [stood, u] = [[], []]
   for (const one of [...(extras?.units ?? roof.units ?? []), ...(extras?.more ?? [])]) {
     assert.ok(kinds.includes(one.kind), `${id}: unknown thing on the roof ${one.kind}`)
-    assert.ok((one.kind === 'sheet') === /^#[0-9a-f]{6}$/.test(one.color ?? ''), `${id}: a sheet on a roof has a color, and nothing else that stands there`)
+    assert.ok(one.kind === 'sheet' ? /^#[0-9a-f]{6}$/.test(one.color ?? '') : one.color === undefined, `${id}: a sheet on a roof has a color, and nothing else that stands there`)
     ;(traced.has(one) ? u : stood).push([...place(lonLat(one.at, id)), cm(one.long), cm(one.wide), Math.round(one.turn), cm(one.base), cm(one.top), kinds.indexOf(one.kind), ...(one.color ? [parseInt(one.color.slice(1), 16)] : [])])
   }
   const crest = ridged[id] ?? []

@@ -189,11 +189,11 @@ const fieldDrawn = read('airport-2026.json') !== undefined
 const field = airfield && ring(airfield.outline)
 /** The heights its pieces lie at in meters: over the strips that the map has of the taxiways and the runways, under their paint. */
 const aloft = { field: 0.706, runway: 0.885, paint: 0.7135 }
-/** No concrete here is green but the paint of the bicycle lanes: under a tree or a screen it was read with the light that comes through. It keeps its lightness, or that of plain concrete in the shade, in the gray that the rest has. */
+/** No paving here is green but the paint of the bicycle lanes: under a tree or a screen it was read with the light that comes through. It keeps its lightness, and concrete at least that of plain concrete in the shade, in the gray that the rest has. */
 const unleafed = (c, row) => {
   const [r, g, b] = [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16))
   if (row.over || row.surface === 'turf' || row.use === 'court' || g < r - 1 || g - b <= 22) return c
-  const light = Math.max(150, 0.3 * r + 0.59 * g + 0.11 * b) / 176
+  const light = Math.max(row.surface === 'concrete' ? 150 : 0, 0.3 * r + 0.59 * g + 0.11 * b) / 176
   return '#' + [184, 175, 159].map((v) => Math.min(255, Math.round(v * light)).toString(16).padStart(2, '0')).join('')
 }
 /** The names of the pieces that a script read, and of those that a hand traced. */
@@ -809,7 +809,11 @@ let drawnOut = 0
 for (const one of paving) {
   if (!['driveway', 'walk', 'patio', 'pool-deck', 'service'].includes(one.u) || one.o) continue
   const { r } = one
-  const found = Array.from({ length: r.length / 2 }, (_, i) => wallAt(r[i * 2], r[i * 2 + 1], one.u === 'driveway' ? 20 : 8))
+  // The points of an arc that was drawn round (`curved`), and the corners it begins and ends at, reach for no wall: each found it by itself, one came to lie past the next, and the outline folded over.
+  const own = byEye.has(one) && facets.get(r)
+  const hand = own && new Set(own.flatMap((v, i) => (i % 2 ? [] : [`${v},${own[i + 1]}`])))
+  const added = (i) => hand && !hand.has(`${r.at((i * 2) % r.length)},${r.at((i * 2 + 1) % r.length)}`)
+  const found = Array.from({ length: r.length / 2 }, (_, i) => (added(i - 1) || added(i) || added(i + 1) ? undefined : wallAt(r[i * 2], r[i * 2 + 1], one.u === 'driveway' ? 20 : 8)))
   if (!found.some(Boolean)) continue
   // Where a corner reached for a wall across what lies between, the neighbor's drive or a bed, only those that nearly meet theirs are drawn out.
   const under = drawnUnder(one, found) ?? drawnUnder(one, found.map((wall) => (wall?.d <= 6 ? wall : undefined)))

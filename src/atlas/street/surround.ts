@@ -630,8 +630,8 @@ function complex(t: Tools, b: SceneBuilding, far: boolean, slack: number, tones:
  */
 export function mass(t: Tools, b: SceneBuilding, far = false, slack = 0.6, tones: Tones = plain): Massing {
   if (far) b = below(b)
-  const { wall, slope, rim } = tones
-  let { deck } = tones
+  const { wall, rim } = tones
+  let { deck, slope } = tones
   const ring = far ? loose(outline(b.ring), slack) : outline(b.ring)
   const holes = far ? [] : (b.holes ?? []).map((h) => outline(h).reverse())
   const { eave, top, value } = b.height
@@ -653,7 +653,7 @@ export function mass(t: Tools, b: SceneBuilding, far = false, slack = 0.6, tones
     // Each plane in its own tone, and laid in what the rest of its roof is laid in unless it has a covering of its own.
     const tone = (f: Plane, color: string) => {
       const made = f.own?.[1] ?? t.part.finish?.[color]
-      const shown = apartFrom(toned(f, color), made, t.part.finish)
+      const shown = apartFrom(toned(f, color, made), made, t.part.finish)
       if (made && shown !== color) t.part.finish = { [shown]: made, ...t.part.finish }
       return shown
     }
@@ -676,11 +676,17 @@ export function mass(t: Tools, b: SceneBuilding, far = false, slack = 0.6, tones
     return 'measured planes'
   }
   if (b.id === mainComplex.id && !pitched) return complex(t, b, far, slack, tones)
+  // One light on the whole roof, near and far, and on the steps of a tall one. A building modeled by hand is painted by its model as it is, so its far mass is too.
+  if (tones !== plain && !drawn[b.id]) {
+    slope = inLight(t, slope, 1 + slopes.all)
+    deck = inLight(t, deck, flats)
+    tones = { ...tones, deck }
+  }
   if (far) {
     // The same height as the full drawing reaches at its walls: the deck, or the eave under a pitched roof.
     const level = floor + (pitched ? (eave + value) / 2 : (b.roof.deck ?? value))
     sides(t, wall, ring, b.open ? level - 0.3 : foot, level)
-    cap(t, tones === plain ? (pitched ? slope : deck) : pitched ? exposed(slope, 1 + slopes.all) : exposed(deck, flats), ring, level)
+    cap(t, pitched ? slope : deck, ring, level)
     // A tall block keeps its steps from far off: it is a landmark on the skyline.
     if (!pitched && landmark(b) && step(t, b, ring, [], tones, 22)) return 'stepped, schematic'
     return pitched ? 'flat at the median height' : 'flat'
@@ -799,11 +805,19 @@ function bluer(color: string, steps = 1) {
  */
 const flats = 1.28
 /** The colour one plane is drawn in: its own where one was read for it, else that of its roof, by the way it faces. */
-export function toned(f: Plane, color: string) {
+export function toned(f: Plane, color: string, made?: Finish) {
   const metal = f.own?.[1] === 'metal-seam'
   const own = f.own ? sunlit(f.own[0], metal ? 'other' : 'roof') : color
   if (f.pitch >= pitchedFrom) return exposed(metal ? unmirrored(own) : own, facing(f))
-  return metal ? own : exposed(own, flats)
+  return metal || made === 'metal-seam' ? own : exposed(own, flats)
+}
+/** The tone of a whole roof in the light it is painted in. The shader knows a covering by its color, so what it is laid in goes with it to the new one. */
+function inLight(t: Tools, color: string, light: number) {
+  const made = t.part.finish?.[color]
+  if (made === 'metal-seam' && light === flats) return color
+  const shown = apartFrom(exposed(color, light), made, t.part.finish)
+  if (made && shown !== color) t.part.finish = { [shown]: made, ...t.part.finish }
+  return shown
 }
 const hashOf = (id: string, salt = 0) => {
   let h = (2166136261 ^ Math.imul(salt + 1, 40503)) | 0
@@ -1270,16 +1284,38 @@ export function sheet(t: Tools, u: Unit, floor: number, faces: Plane[]) {
   const [p, q, r, s] = across ? [b, c, d, a] : [a, b, c, d]
   const [from, to] = [half(p, s), half(q, r)]
   // The two slopes of a ridge may leave a hair between them, and an awning lies on the roof with one side only.
-  const under = above(faces, ...half(from, to)) ?? above(faces, ...half(p, q)) ?? above(faces, ...half(r, s))
+  const [mid, ...sides] = [half(from, to), half(p, q), half(r, s)].map((x) => above(faces, ...x))
+  const low = mid ?? sides[0] ?? sides[1]
+  // The white rim of a flat lies half on the flat and half on the curb round it: it is the curb that is white.
+  const curb = low && Math.hypot(r[0] - q[0], r[1] - q[1]) < 0.5 ? sides.find((f, i) => f && f !== low && f.pitch < 0.06 && heightAt(f, ...half(...([[p, q], [r, s]] as const)[i])) - heightAt(low, ...half(from, to)) > 0.2 && heightAt(f, ...half(from, to)) - heightAt(low, ...half(from, to)) < 0.6) : undefined
+  const under = curb ?? low
   if (!under || !u.color) return
-  const at = ([x, y]: XY): V => {
-    const [own, on] = [heightAt(under, x, y), above(faces, x, y)]
-    const z = on ? heightAt(on, x, y) : own
-    // Past the edge of the roof, or over a lower one, it goes on as it lies.
-    return [x, y, floor + (Math.abs(z - own) < 0.4 ? z : own) + 0.06]
+  const over = floor + 0.06
+  /** The plane under a place of it. Past the edge of the roof, or over a lower one, it goes on as it lies. */
+  const on = (x: XY) => {
+    const met = above(faces, ...x)
+    return met && Math.abs(heightAt(met, ...x) - heightAt(under, ...x)) < 0.4 ? met : under
+  }
+  const mix = (a: XY, b: XY, k: number): XY => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k]
+  /**
+   * The heights of one long side at its two ends. A tip may reach over the raised edge of a flat or touch a higher roof, and a rim
+   * may run from one plane onto the next: of what lies under its ends and of the plane under its middle, that which the roof follows closer.
+   */
+  const side = (a: XY, b: XY): [number, number] => {
+    const lie = on(half(a, b))
+    const ways: [number, number][] = [[heightAt(on(a), ...a), heightAt(on(b), ...b)], [heightAt(lie, ...a), heightAt(lie, ...b)]]
+    const off = ([h, k]: [number, number]) => [0.05, 0.2, 0.35, 0.5, 0.65, 0.8, 0.95].reduce((sum, t) => {
+      const x = mix(a, b, t), met = above(faces, ...x)
+      return sum + (met ? Math.min(0.6, Math.abs(h + (k - h) * t - heightAt(met, ...x))) : 0)
+    }, 0)
+    return off(ways[1]) < off(ways[0]) ? ways[1] : ways[0]
+  }
+  const laid = (a: XY, b: XY): [V, V] => {
+    const [h, k] = side(a, b)
+    return [[...a, over + h], [...b, over + k]]
   }
   const first = t.part.faces.length
-  const [P, Q, R, S, A, B] = [p, q, r, s, from, to].map(at)
+  const [[P, Q], [R, S], [A, B]] = [laid(p, q), laid(r, s), laid(from, to)]
   const color = sunlit(u.color)
   if (Math.abs(A[2] + B[2] - (P[2] + Q[2] + R[2] + S[2]) / 2) < 0.01) t.quad(color, P, Q, R, S)
   else {

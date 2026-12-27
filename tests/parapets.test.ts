@@ -86,6 +86,24 @@ test('no measured flat roof of the island is broken by a step of a finger or two
   assert.ok(broken.length <= 12, broken.join('\n'))
 })
 
+test('no flat of a roof is made even in such a way that a step opens where it met another one', () => {
+  const measured = JSON.parse(readFileSync('data/scene/roofs-2026.json', 'utf8')).buildings as Record<string, { faces?: { ring: [number, number][]; h: number[]; kind?: string }[] }>
+  const opened: string[] = []
+  for (const [id, b] of Object.entries(measured)) {
+    // In centimeters, as the compiler has them.
+    const was = (b.faces ?? []).filter((f) => f.kind !== 'screen').map((f) => f.ring.map(([lon, lat], i) => [Math.round((lon + 82.458) * 9843257), Math.round((27.922 - lat) * 11081818), Math.round(f.h[i] * 100)]))
+    if (was.length < 2) continue
+    const now = (evened(was.map((ring) => [ring.flat()])) as number[][][]).map(([ring]) => ring)
+    // Every corner that two planes shared, to a few centimeters, they share still.
+    const shared = new Map<string, [plane: number, corner: number][]>()
+    was.forEach((ring, n) => ring.forEach(([x, z], i) => shared.set(`${Math.round(x / 4)},${Math.round(z / 4)}`, [...(shared.get(`${Math.round(x / 4)},${Math.round(z / 4)}`) ?? []), [n, i]])))
+    for (const met of shared.values())
+      for (const [n, i] of met)
+        for (const [m, k] of met) if (n < m && Math.abs(was[n][i][2] - was[m][k][2]) < 4 && Math.abs(now[n][i * 3 + 2] - now[m][k * 3 + 2]) > 8) opened.push(`${id}: planes ${n} and ${m} at ${was[n][i]}`)
+  }
+  assert.deepEqual(opened, [])
+})
+
 test('a metal roof is not painted with the light on it: no slope in the sun is lighter than its roof, and none in the shade darker, by what was read', () => {
   const light = (tone: string) => [1, 3, 5].reduce((n, i, k) => n + parseInt(tone.slice(i, i + 2), 16) * [0.3, 0.59, 0.11][k], 0)
   const read = new Set(drawn.toned.flatMap((row) => (row.planes ?? []).map(([, , color]) => row.id + color)))

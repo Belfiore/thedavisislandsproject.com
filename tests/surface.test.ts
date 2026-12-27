@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import * as T from 'three'
 import { waterLevel } from '../src/atlas/water'
-import { bared, behind, disposeSurfaces, grained, graining, laidUnder, setBack, shadowed, courseRun, fired, grainBytes, groundLevel, laid, laidToday, rollsGone, loose, paneOf, shared, strength, worn } from '../src/atlas/surface'
+import { bared, behind, disposeSurfaces, grained, graining, laidUnder, setBack, shadowed, courseRun, fired, grainBytes, groundLevel, laid, laidToday, rollsGone, loose, paneOf, shared, strength, surfaced, worn } from '../src/atlas/surface'
 import { cut, difference } from '../src/atlas/tone'
 import { linear, scaled, type RGB } from '../src/atlas/sky'
 import { survey } from '../src/content/streetscape'
@@ -170,6 +170,15 @@ test('surfaces: without the grain a pane, a metal roof and a tiled one keep thei
   assert.ok(light.includes('atlasRows') && light.includes('atlasSheen') && !light.includes('texture2D'), 'and no picture is read for it')
   // Years before the present are drawn as they were.
   assert.ok(source.includes('atlasRows = vec4(0.0);\n    if (atlasToday > 0.5) {'))
+  // And as only the present day has them, the rows are those of the tile as it is laid today, gone from the picture as soon.
+  grained(false)
+  const wall = surfaced(new T.MeshLambertMaterial())
+  const shader = { uniforms: {}, vertexShader: T.ShaderLib.lambert.vertexShader, fragmentShader: T.ShaderLib.lambert.fragmentShader } as T.WebGLProgramParametersWithUniforms
+  wall.onBeforeCompile(shader, undefined as unknown as T.WebGLRenderer)
+  grained(true)
+  const today = { ...laid['barrel-tile']!, ...laidToday['barrel-tile'] }
+  assert.ok(shader.vertexShader.includes(`), ${+(today.lap! + today.row![0] * 0.5).toFixed(5)}, ${+(today.round! * 0.5).toFixed(5)});`), 'the rows of a tiled roof')
+  assert.ok(light.includes('atlasRows.w > 0.0 ? ${fixed(rollsGone.today)}'))
 })
 
 test('level sheets a finger apart are set back in their order, so that no lower one shows through in combs of lines, and never as far as the water', () => {

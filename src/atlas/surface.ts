@@ -264,7 +264,7 @@ const sheenGLSL = (made: string) =>
 /** The rows of a roof laid in pieces, for a machine too slow for the pieces: how dark a row is at its foot, and how round its tiles are. */
 const rowsGLSL = (['barrel-tile', 'flat-tile', 'shingle', 'slate'] as const)
   .map((made) => {
-    const { piece, round = 0, lap = 0, row = [0, 0] } = laid[made]!
+    const { piece, round = 0, lap = 0, row = [0, 0] }: Laid = { ...laid[made]!, ...laidToday[made] }
     // The line under a row and the shade up to it, as one slope of the same depth.
     return `if (made == ${numberOf(made)}) atlasRows = vec4(lies / vec2(${piece.map(fixed).join(', ')}), ${fixed(lap + row[0] * 0.5)}, ${fixed(round * 0.5)});`
   })
@@ -530,7 +530,7 @@ const fragmentBody = /* glsl */ `
     #if defined(ATLAS_LIT) && !defined(ATLAS_GRAIN)
     {
       if (atlasRows.z > 0.0) {
-        vec2 seen = 1.0 - smoothstep(0.25, 0.7, fwidth(atlasRows.xy));
+        vec2 seen = 1.0 - smoothstep(0.25, atlasRows.w > 0.0 ? ${fixed(rollsGone.today)} : ${fixed(rollsGone.then)}, fwidth(atlasRows.xy));
         diffuseColor.rgb *= 1.0 + (fract(atlasRows.y) - 0.5) * atlasRows.z * seen.y - cos(atlasRows.x * 6.2831853) * atlasRows.w * seen.x;
       }
       if (atlasSheen > 0.5) {
