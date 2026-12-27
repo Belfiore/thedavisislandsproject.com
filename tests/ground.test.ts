@@ -7,7 +7,7 @@ import type { Face, Model, Part } from '../src/atlas/street/parts'
 import { promenade, crossings } from '../src/atlas/street/promenade'
 import { figures, kerbRuns, markings, onStreet, paintLimit, paintLines, paved, scaleFigures, step, widths } from '../src/atlas/street/ground'
 import { furniture, stationShift, walkEdge } from '../src/atlas/street/furniture'
-import { buildings } from '../src/atlas/street/fronts'
+import { buildings, shops } from '../src/atlas/street/fronts'
 import { exchange } from '../src/atlas/street/exchange'
 import { record } from '../src/atlas/street/record'
 import { walls } from '../src/atlas/street/outline'
@@ -281,7 +281,8 @@ test('every furniture row of the survey is drawn, or left out for a stated reaso
     }
   }
   // Repeated things are drawn once and copied.
-  for (const name of ['Fence picket', 'Traffic post', 'Bollard', 'Festoon bulb']) {
+  // (The pickets of the Bay Isle court are part of that building's model since December 2026.)
+  for (const name of ['Traffic post', 'Bollard', 'Festoon bulb']) {
     const proto = model.find((p) => p.instances && p.name.startsWith(name))!
     assert.ok(proto.instances!.length >= 5 && proto.faces.length <= 60, `${name}: ${proto.instances!.length} copies of ${proto.faces.length} faces`)
   }
@@ -308,13 +309,17 @@ test('rooftop units stand on the Village roofs where the lidar shows them, today
   const model: Model = []
   buildings(model, present, atlas.buildings)
   const roofs = model.filter((p) => p.name === 'Rooftop units')
-  assert.ok(roofs.length >= 12)
+  assert.equal(roofs.length, record.length)
+  let found = 0
   for (const p of roofs) {
     const b = sceneBuilding(p.ref!)!
-    assert.ok(p.from && /lidar/i.test(p.from.source) && p.from.confidence === 'estimated')
-    assert.ok(p.faces.length <= b.roof.units!.length * 80 + 24)
+    assert.ok(p.from && /lidar/i.test(p.from.source) && /aerial/i.test(p.from.source) && p.from.confidence === 'estimated')
     assert.ok(span(p).top <= 0.16 + b.height.top + 1.6, `${p.ref} plant stands ${span(p).top.toFixed(1)} m`)
+    // What the lidar found on the roof of its own accord is in the shop's table, within a unit's own width of the place.
+    for (const u of b.roof.units ?? []) if (shops[p.ref!].things.some(([, s, o]) => Math.hypot(s - u.s, o - Math.abs(u.d)) < 0.75)) found++
   }
+  // The rest of what it found are parapets, towers and a chimney, and lie along the edges.
+  assert.ok(found >= 34, `${found} of the units the lidar found are drawn`)
   const past: Model = []
   buildings(past, 2024, atlas.buildings)
   assert.ok(!past.some((p) => p.name === 'Rooftop units'))

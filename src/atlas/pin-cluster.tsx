@@ -66,13 +66,20 @@ function group(pins: Pin[]): Cluster[] {
  */
 export function PinClusters({
   stage,
+  shut,
+  onList,
   onOpen,
 }: {
   stage: HTMLElement | null
+  /** A sheet of the phone's bar is open, which stands where the list would. */
+  shut: boolean
+  /** The list is opening, so a sheet has to go. */
+  onList: () => void
   onOpen: (kind: Pin['kind'], id: string) => void
 }) {
   const [clusters, setClusters] = useState<Cluster[]>([])
   const [open, setOpen] = useState<Cluster | null>(null)
+  if (shut && open) setOpen(null)
 
   useEffect(() => {
     if (!stage) return
@@ -163,7 +170,10 @@ export function PinClusters({
           className="pinCluster"
           style={{ transform: `translate3d(${cluster.x}px, ${cluster.y}px, 0)` }}
           aria-label={`${cluster.pins.length} nearby pins`}
-          onClick={() => setOpen(cluster)}
+          onClick={() => {
+            setOpen(cluster)
+            onList()
+          }}
         >
           {cluster.pins.length}
         </button>

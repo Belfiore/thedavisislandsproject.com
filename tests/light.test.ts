@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import { daylight, fixedSun, lowestLight, rig, waterTones, type Rig, type Stage } from '../src/atlas/light'
+import { daylight, fixedSun, lowestLight, nightlight, rig, waterTones, type Rig, type Stage } from '../src/atlas/light'
 import { clearSky, linear, sunAt, sunOf, sunVector, type RGB } from '../src/atlas/sky'
 import { skyOf } from '../src/components/storms/storm-scene'
 import { sunAt as stormSun } from '../src/components/storms/storm-sim'
@@ -162,8 +162,13 @@ test('today is as light as the map in the open, and its shade is deeper, cooler 
   // A wall the sun does not reach takes half its light from the ground.
   const wall = (r: Rig) => r.sky.colour.map((c, i) => ((c + r.sky.ground[i]) / 2) * r.sky.strength)
   assert.ok(seen(wall(today)) > seen(shade(today)) * 1.1 && seen(wall(today)) < seen(shade(today)) * 1.3)
-  // Only sunlit ground throws light back: none of it is left by night.
-  assert.deepEqual(rig({ elevation: -20, azimuth: 0 }, 'today').sky.ground, rig({ elevation: -20, azimuth: 0 }, 'map').sky.ground)
+  // Only sunlit ground throws the day's light back: by night none of it is left, and what comes from below is the lit streets' own.
+  const [dark, plain] = (['today', 'map'] as const).map((stage) => rig({ elevation: -20, azimuth: 0 }, stage))
+  assert.deepEqual(dark.sky.ground, linear(nightlight.today.ground))
+  assert.deepEqual(plain.sky.ground, linear(nightlight.map.ground))
+  // Then a roof is no lighter than on the map, a wall is not darker, and the bay is not a black hole.
+  assert.ok(seen(shade(dark)) < seen(shade(plain)) && seen(wall(dark)) > seen(wall(plain)) * 0.98, `${seen(wall(dark))} ${seen(wall(plain))}`)
+  assert.ok(seen(dark.water.deep) > seen(plain.water.deep) * 1.2)
   // As the sun sinks the sky's light comes back, so the land does not go gray while it is still day; and at dusk the bay mirrors the sky overhead, not the red at its edge.
   const at = (elevation: number, stage: Stage) => rig({ elevation, azimuth: 235 }, stage)
   assert.ok(Math.abs(at(4, 'today').sky.strength - at(4, 'map').sky.strength) < 1e-9)

@@ -7,7 +7,8 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import * as T from 'three'
 import { local, type AtlasData } from '../src/atlas/geo'
-import { across, closeTo, craft, curve, drawnFine, fair, lampGain, lengths, marina, thin, type Craft, type Station } from '../src/atlas/marina'
+import { across, berthed, cityBoats, cityDocks, closeTo, club, craft, curve, drawnFine, fair, gangways, lampGain, lengths, marina, plansOf, shapes, thin, type Craft, type Station } from '../src/atlas/marina'
+import { ashore, berths } from '../src/atlas/docks'
 import { shoreField } from '../src/atlas/water'
 
 const atlas = JSON.parse(readFileSync('public/atlas.json', 'utf8')) as AtlasData
@@ -60,27 +61,30 @@ test('boats: a hull keeps its stations, has more sections between them close to 
   assert.deepEqual(thin(sloopStations.slice(0, 4)), sloopStations.slice(0, 4))
 })
 
-// The paint each kind already had: the hull and the stripe at its boot top.
-const paints: Record<Craft, [side: string, stripe: string]> = {
-  sloop: ['#f4f2ec', '#274a68'],
-  cruiser: ['#f5f3ee', '#7f3327'],
-  runabout: ['#f6f5f0', '#27506a'],
-  skiff: ['#e9e6da', '#55606a'],
+// The paint of each kind: the hull and the stripe at its boot top. Those that have several deck plans have one for each: the photograph
+// shows white hulls at the docks, where they were drawn cream, and none with the red band that every cruiser had.
+const paints: Record<Craft, [side: string, stripe: string] | [side: string, stripe: string][]> = {
+  sloop: ['#fbfaf8', '#274a68'],
+  cruiser: [['#fbfaf8', '#2c4a63'], ['#fbfaf8', '#4b565d'], ['#fbfaf8', '#8f979a']],
+  runabout: [['#fbfaf7', '#27506a'], ['#fbfaf7', '#7c868a'], ['#fbfaf7', '#3b4148'], ['#fbfaf7', '#5b7d92']],
+  skiff: [['#e9e6da', '#55606a'], ['#f4f3ee', '#55606a']],
   racer: ['#f5f3ed', '#1f2a33'],
   dinghy: ['#f6f4ee', '#6b7780'],
   catamaran: ['#f5f4ef', '#3a5c74'],
   tender: ['#8d969a', '#3b4348'],
   kayak: ['#ffffff', '#ffffff'],
 }
+/** The deck plans of a kind, and the paint of one of them. */
+const plans = (kind: Craft) => Array.from({ length: plansOf[kind] ?? 1 }, (_, i) => i)
+const paintOf = (kind: Craft, plan: number) => (Array.isArray(paints[kind][0]) ? paints[kind][plan] : paints[kind]) as [side: string, stripe: string]
 
 test('boats: every kind is its recorded length and beam, stands clear of the water, and faces the way it is lit', () => {
   for (const kind of kinds) {
     const { long, beam, form } = craft[kind]
     assert.ok(long >= lengths[kind][0] - 1e-9 && long <= lengths[kind][1] + 1e-9, `${kind} is modelled outside the lengths it is drawn at`)
-    for (const afloat of [true, false])
-      for (const fine of [true, false]) {
-        const f = form({ fine, afloat })
-        const name = `${kind}, ${fine ? 'close to' : 'far off'}, ${afloat ? 'afloat' : 'ashore'}`
+    for (const [plan, afloat, fine] of plans(kind).flatMap((p) => [true, false].flatMap((a) => [true, false].map((n) => [p, a, n] as const)))) {
+        const f = form({ fine, afloat, plan })
+        const name = `${kind} ${plan}, ${fine ? 'close to' : 'far off'}, ${afloat ? 'afloat' : 'ashore'}`
         assert.ok(f.normals && f.normals.length === f.positions.length && f.colours.length === f.positions.length, name)
         // The bow is at half the length forward and the stern at half aft, and the hull is exactly its beam.
         assert.ok(Math.abs(most(f, (p) => p[0]) - long / 2) < 1e-9, `${name}: bow at ${most(f, (p) => p[0])}`)
@@ -110,7 +114,7 @@ test('boats: every kind is its recorded length and beam, stands clear of the wat
         if (!afloat) assert.ok(lowest <= -0.3 + 1e-9, `${name}: no bottom`)
         if (afloat && !fine) assert.ok(lowest >= 0, `${name}: a bottom drawn under the water`)
         // The paint is the paint it had.
-        const [side, stripe] = paints[kind].map((hex) => new T.Color(hex))
+        const [side, stripe] = paintOf(kind, plan).map((hex) => new T.Color(hex))
         const has = (c: T.Color) => {
           for (let i = 0; i < corners(f); i++) if (Math.abs(f.colours[i * 3] - c.r) < 1e-9 && Math.abs(f.colours[i * 3 + 1] - c.g) < 1e-9 && Math.abs(f.colours[i * 3 + 2] - c.b) < 1e-9) return true
           return false
@@ -122,9 +126,9 @@ test('boats: every kind is its recorded length and beam, stands clear of the wat
 })
 
 test('boats: a hull is shaded as a curve, darker toward the water, and creased where it should be', () => {
-  for (const kind of kinds) {
-    const f = craft[kind].form()
-    const low = new T.Color(paints[kind][0]).multiplyScalar(0.84)
+  for (const [kind, plan] of kinds.flatMap((k) => plans(k).map((p) => [k, p] as const))) {
+    const f = craft[kind].form({ plan })
+    const low = new T.Color(paintOf(kind, plan)[0]).multiplyScalar(0.84)
     // The lower edge of the topsides: the hull colour, darkened where it meets the water.
     const at = new Map<string, [number, number, number][]>()
     for (let i = 0; i < corners(f); i++) {
@@ -148,10 +152,10 @@ test('boats: a hull is shaded as a curve, darker toward the water, and creased w
 })
 
 test('boats: a few hundred triangles close to, a few dozen from far off, and the same outline', () => {
-  for (const kind of kinds)
+  for (const [kind, plan] of kinds.flatMap((k) => plans(k).map((p) => [k, p] as const)))
     for (const afloat of [true, false]) {
-      const near = craft[kind].form({ fine: true, afloat }),
-        far = craft[kind].form({ fine: false, afloat })
+      const near = craft[kind].form({ fine: true, afloat, plan }),
+        far = craft[kind].form({ fine: false, afloat, plan })
       assert.ok(near.triangles >= 120 && near.triangles <= 300, `${kind} close to: ${near.triangles}`)
       assert.ok(far.triangles >= 20 && far.triangles <= 90, `${kind} far off: ${far.triangles}`)
       assert.ok(far.triangles * 3 <= near.triangles, `${kind}: ${far.triangles} far off against ${near.triangles}`)
@@ -172,6 +176,20 @@ test('boats: a few hundred triangles close to, a few dozen from far off, and the
     }
   // The cabins that can show a light have their windows marked, close to and far off.
   for (const kind of ['sloop', 'cruiser'] as const) for (const fine of [true, false]) assert.ok(craft[kind].form({ fine }).lamps.some((l) => l.of === 'cabin' && l.count >= 12), kind)
+})
+
+test('boats: a cruising catamaran and a hull under its cover keep to the same limits, and the cover hides the well', () => {
+  for (const [name, { form, long, beam }] of Object.entries(shapes))
+    for (const afloat of [true, false]) {
+      const [near, far] = [true, false].map((fine) => form({ fine, afloat }))
+      assert.ok(near.triangles >= 100 && near.triangles <= 380, `${name} close to: ${near.triangles}`)
+      assert.ok(far.triangles >= 20 && far.triangles <= 90 && far.triangles * 3 <= near.triangles, `${name} far off: ${far.triangles} against ${near.triangles}`)
+      const reach = most(near, (p) => p[0]) + most(near, (p) => -p[0])
+      assert.ok(reach >= long * 0.96 && reach < long * 1.35, `${name} is ${reach.toFixed(1)} m long`)
+      assert.ok(Math.abs(most(near, (p) => Math.abs(p[2])) - beam / 2) < 0.35, `${name} is ${(most(near, (p) => Math.abs(p[2])) * 2).toFixed(1)} m wide`)
+    }
+  // The one with her mast up under the cover is a keelboat ashore; the other is an open boat with none.
+  assert.ok(most(shapes.tented.form(), (p) => p[1]) > 7 && most(shapes.covered.form(), (p) => p[1]) < 2.4)
 })
 
 test('boats: close to or far off is decided by how large a boat stands on the screen, with a margin', () => {
@@ -201,12 +219,45 @@ test('boats: close to or far off is decided by how large a boat stands on the sc
 test('boats: the harbour is the harbour it was, in one draw, within its budget', () => {
   const docks = marina(atlas, shore)
   const boats = docks.plan.boats
-  // The same boats in the same places: their number by kind, and the sums of where and how they lie.
+  // Behind the houses lie the boats that the lidar of January 2025 saw there, each at her place, her heading and her length
+  // (data/scene/docks-2026.json), and none of the seventy or so that were once made up for them.
+  const at = (b: { x: number; z: number }) => `${b.x},${b.z}`
+  const seen = new Map(berths.map((b) => [b.at.join(), b]))
+  const pier = new Set(berthed.map(([, x, z]) => `${x},${z}`))
+  const home = boats.filter((b) => seen.has(at(b)))
+  assert.equal(home.length, berths.length)
+  for (const b of home) assert.ok(Math.abs(b.length - seen.get(at(b))!.long) < 1e-9 && b.turn === seen.get(at(b))!.turn && (b.ashore === 'lift') === seen.get(at(b))!.raised, at(b))
+  // The eight at the pier of the Mirasol lie as the same lidar has them, clear of each other: no hull runs into the next.
+  const eight = boats.filter((b) => pier.has(at(b)))
+  assert.equal(eight.length, 8)
+  const along = (b: (typeof boats)[number], k: number) => [b.x + Math.cos(b.turn) * b.length * k, b.z - Math.sin(b.turn) * b.length * k]
+  for (const [i, a] of eight.entries()) for (const b of eight.slice(i + 1)) for (const k of [-0.4, 0, 0.4]) for (const l of [-0.4, 0, 0.4]) assert.ok(Math.hypot(along(a, k)[0] - along(b, l)[0], along(a, k)[1] - along(b, l)[1]) > 2.6, `${at(a)} runs into ${at(b)}`)
+  // Others stand beside a house, at the ramp's lot or along the road at the south end, each on her trailer where the photograph has her (kind `boatsAshore` of the places set right by hand).
+  // Eight until the second audit of December 2026: the row of trailers by the road, drawn empty until then, bears keelboats in the photograph.
+  const parked = new Set(ashore.map((b) => b.at.join()))
+  assert.equal(parked.size, 35)
+  const keelboats = ashore.filter((b) => b.racer)
+  assert.ok(keelboats.length === 26 && boats.filter((b) => parked.has(at(b)) && b.kind === 'racer').length === 26, `${keelboats.length} keelboats on trailers by the road`)
+  for (const b of boats.filter((o) => parked.has(at(o)))) assert.ok(b.ashore === 'trailer' && !b.sailing && shore.toLand(b.x, b.z) === 0, at(b))
+  const rest = boats.filter((b) => !seen.has(at(b)) && !pier.has(at(b)) && !parked.has(at(b)))
+  // At the yacht club and in the basin before it lie the boats that the photograph shows there, each of them once, and no other
+  // (data/scene/south-end-2026.json). Until phase 7 a rule filled its slips: 42 sailboats, two rows of racing boats and none ashore along the road.
+  const recorded = [...club.berths, ...club.moorings, ...club.yard, ...club.hulls]
+  assert.ok(recorded.length > 240, `${recorded.length} boats read at the club and in the basin`)
+  for (const b of recorded) assert.equal(boats.filter((o) => o.x === b.x && o.z === b.z && o.kind === b.kind && o.length === b.length && o.turn === b.turn).length, 1, `${b.kind} at ${at(b)}`)
+  const read = new Set(recorded.map(at))
+  const others = rest.filter((b) => !read.has(at(b)) && b.x > 560 && b.z > 1180)
+  assert.ok(others.every((b) => b.sailing || b.ashore), `${others.length} boats at the south end that no source shows`)
+  // Nor does a kayak lie on the dog beach or drift off it with nobody in her: until phase 7 a rule laid nine of them there, and the photograph has none.
+  assert.ok(!others.some((b) => b.kind === 'kayak'))
+  // All of them are the same boats in the same places on every visit: their number by kind, and the sums of where and how they lie.
   const count: Record<string, number> = {}
-  for (const b of boats) count[b.kind] = (count[b.kind] ?? 0) + 1
-  assert.deepEqual(count, { sloop: 70, racer: 33, tender: 4, cruiser: 14, runabout: 79, skiff: 16, kayak: 9, catamaran: 6, dinghy: 27 })
-  const sum = (pick: (b: (typeof boats)[number]) => number) => boats.reduce((n, b) => n + pick(b), 0)
-  for (const [got, was] of [[sum((b) => b.x), 130143.433], [sum((b) => b.z), 229887.376], [sum((b) => b.length), 1875.837], [sum((b) => b.tone), 121.3876], [sum((b) => b.turn), 244.3048]])
+  for (const b of rest) count[b.kind] = (count[b.kind] ?? 0) + 1
+  // Six of them stood on the grass by the road in 2022 and were gone by the lidar of January 2025: four racing boats, a catamaran and a kayak.
+  assert.deepEqual(count, { sloop: 138, racer: 45, tender: 7, cruiser: 24, runabout: 21, kayak: 3, dinghy: 37, skiff: 20, catamaran: 4 })
+  const sum = (pick: (b: (typeof boats)[number]) => number) => rest.reduce((n, b) => n + pick(b), 0)
+  // Three cruisers in the City's slips are as long as the photograph has them, 15 to 17.4 m, where every one was held to 12.5: that moved the sums a little.
+  for (const [got, was] of [[sum((b) => b.x), 228265.0442], [sum((b) => b.z), 366992.9379], [sum((b) => b.length), 2567.053], [sum((b) => b.tone), 150.8067], [sum((b) => b.turn), -302.1731]])
     assert.ok(Math.abs(got - was) < 1e-3, `${got} was ${was}`)
   // The boats at moorings are the ones with a buoy, and none of them is ashore or in a slip.
   const moored = boats.filter((b) => b.moored)
@@ -218,8 +269,11 @@ test('boats: the harbour is the harbour it was, in one draw, within its budget',
   assert.equal(docks.cost.draws, 4)
   assert.equal(position.count, (docks.cost.fleet + docks.cost.far) * 3)
   assert.deepEqual(fleet.geometry.drawRange, { start: 0, count: docks.cost.fleet * 3 })
-  assert.ok(docks.cost.fleet < 75000, `${docks.cost.fleet} triangles of boats close to`)
-  assert.ok(docks.cost.far < 20000, `${docks.cost.far} triangles of boats far off, where 30,270 were drawn at every distance`)
+  // There are 436 boats where there were 262, for that many were seen, and each costs what it did: some 260 triangles close to, some 53 from far off.
+  // From far off all of them together still cost less than the 30,270 that were drawn at every distance before there were two forms.
+  assert.ok(docks.cost.fleet < boats.length * 262, `${docks.cost.fleet} triangles of boats close to`)
+  // The second audit put 26 keelboats and a covered boat ashore where the trailers had been read as empty, and took six away: 24,216 was the bound before.
+  assert.ok(docks.cost.far < boats.length * 56 && docks.cost.far < 30270 * 0.85, `${docks.cost.far} of ${boats.length} triangles of boats far off, where 30,270 were drawn at every distance`)
   for (const name of ['normal', 'color']) assert.equal(fleet.geometry.getAttribute(name).count, position.count)
   // A camera is sent the boats in its view and few others: all of them over the whole island, and none over the houses inland.
   const sent = (x: number, z: number, high: number) => {
@@ -241,6 +295,59 @@ test('boats: the harbour is the harbour it was, in one draw, within its budget',
   assert.equal(fleet.material, (docks.group.getObjectByName('decks') as T.Mesh).material)
   docks.dispose()
 })
+
+test('the City’s docks at Marjorie Park: each float, way down and boat where the aerial and the lidar have it', () => {
+  const plan = marina(atlas, shore).plan
+  const land = atlas.land.map((ring) => ring.map((p) => local(p) as [number, number]))
+  const within = (x: number, z: number, ring: [number, number][]) => ring.reduce((hit, [ax, az], i) => {
+    const [bx, bz] = ring[(i + 1) % ring.length]
+    return az > z !== bz > z && x < ax + ((z - az) / (bz - az)) * (bx - ax) ? !hit : hit
+  }, false)
+  // Those at the public ramp, on the island's other side, have a test of their own (shore.test.ts).
+  const floats = plan.decks.filter((d) => d.of === 'concrete' && d.top < 0 && d.ring[0][0] < 600)
+  assert.equal(floats.length, cityDocks.runs.length + cityDocks.rests.length + cityDocks.fingers.length)
+  // Both of the map's lines are drawn as floats, and no pier of planks is left beside them.
+  for (const id of [281708591, 281708601]) assert.deepEqual(plan.decks.filter((d) => d.mapped === id).map((d) => d.of), ['concrete'])
+  // Every finger grows out of a long float, and nothing that floats lies on the land.
+  const on = (x: number, z: number) => floats.some((d) => within(x, z, d.ring))
+  for (const { root, tip } of cityDocks.fingers) {
+    const along = (k: number): [number, number] => [root[0] + (tip[0] - root[0]) * k, root[1] + (tip[1] - root[1]) * k]
+    assert.ok(floats.filter((d) => within(...along(0.06), d.ring) || within(...along(-0.02), d.ring)).length >= 2, `the finger at ${root} touches no float`)
+  }
+  for (const d of floats) for (const [x, z] of d.ring) assert.ok(!land.some((ring) => within(x, z, ring)), `a float ashore at ${x}, ${z}`)
+  // The two docks of the east side, which the map lacks, are there: 74 m and 48 m of them.
+  for (const [x, z] of [[436, -1009], [460, -943], [457, -981.5]]) assert.ok(on(x, z), `no dock at ${x}, ${z}`)
+  // Each way down starts at the seawall or on a landing over a float, and ends on a float.
+  assert.equal(gangways.length, 6)
+  for (const { head, foot, from, to } of gangways) {
+    assert.ok(shore.toLand(...head) <= 3 || on(...head), `the way down at ${head} starts over water`)
+    assert.ok(on(...foot), `the way down to ${foot} ends in the water`)
+    assert.ok(from >= to - 1e-9 || Math.abs(from - to) < 0.1)
+  }
+  // The piles are of concrete, stand in the water and at the floats, and the pumps stand on the long dock.
+  const posts = plan.piles.filter((p) => p.of === 'concrete' && p.x < 600)
+  assert.equal(posts.length, cityDocks.piles.length + cityDocks.fingers.length)
+  for (const p of posts) assert.ok(on(p.x, p.z) || floats.some((d) => d.ring.some((_, i) => i > 0 && toLine([p.x, p.z], d.ring[i - 1], d.ring[i]) < 1.3)), `a pile adrift at ${p.x}, ${p.z}`)
+  for (const g of plan.gear.filter((g) => g.kind !== 'hoist')) assert.ok(on(g.x, g.z), `a ${g.kind} in the water`)
+  // Every boat lies beside a float, with its middle over open water, and no two hulls cross.
+  const hulls = cityBoats.map(([kind, x, z, turn, length]) => ({ kind, x, z, length, ux: Math.cos(turn), uz: -Math.sin(turn), wide: (craft[kind].beam * length) / craft[kind].long }))
+  for (const b of hulls) {
+    assert.ok(plan.boats.some((o) => o.kind === b.kind && o.x === b.x && o.z === b.z && o.length === b.length))
+    assert.ok(!on(b.x, b.z), `a ${b.kind} on a dock at ${b.x}, ${b.z}`)
+    assert.ok(floats.some((d) => d.ring.some((_, i) => i > 0 && toLine([b.x, b.z], d.ring[i - 1], d.ring[i]) < 5)), `a ${b.kind} adrift at ${b.x}, ${b.z}`)
+    for (const o of hulls)
+      if (o !== b)
+        for (const k of [-0.45, -0.2, 0, 0.2, 0.4]) {
+          const [px, pz] = [b.x + b.ux * b.length * k - o.x, b.z + b.uz * b.length * k - o.z]
+          assert.ok(Math.abs(px * o.ux + pz * o.uz) > o.length * 0.47 || Math.abs(px * o.uz - pz * o.ux) > o.wide / 2, `the ${b.kind} at ${b.x}, ${b.z} lies over the ${o.kind} at ${o.x}, ${o.z}`)
+        }
+  }
+})
+const toLine = (p: [number, number], a: [number, number], b: [number, number]) => {
+  const [u, v] = [b[0] - a[0], b[1] - a[1]]
+  const k = Math.min(1, Math.max(0, ((p[0] - a[0]) * u + (p[1] - a[1]) * v) / (u * u + v * v || 1)))
+  return Math.hypot(p[0] - a[0] - u * k, p[1] - a[1] - v * k)
+}
 
 /** How many triangles of a mesh have any area. */
 const drawn = (position: T.BufferAttribute | T.InterleavedBufferAttribute) => {
@@ -268,12 +375,14 @@ test('boats: a boat that is away leaves her berth empty, and comes back exactly 
   assert.equal(position.version, version)
   // A cruiser in a slip goes out: both her forms are gone, and nothing else moves.
   const out = boats.findIndex((b) => b.kind === 'cruiser' && !b.ashore)
-  const hers = craft.cruiser.form({ fine: true }).triangles + craft.cruiser.form({ fine: false }).triangles
+  // With her go the lines she lay to, at most four of two triangles each.
+  const model = craft.cruiser.form({ fine: true }).triangles + craft.cruiser.form({ fine: false }).triangles
+  const hers = model + 8
   assert.equal(docks.away((i) => i === out), true)
   assert.ok(position.version > version)
   // A model has a few slivers of no area of its own, so the count falls by all of her that drew.
   const left = drawn(position)
-  assert.ok(all - left > hers - 12 && all - left <= hers, `${all - left} triangles gone of ${hers}`)
+  assert.ok(all - left > model - 12 && all - left <= hers, `${all - left} triangles gone of ${hers}`)
   let moved = 0
   const now = position.array as Float32Array
   for (let i = 0; i < now.length; i++) if (now[i] !== before[i]) moved++

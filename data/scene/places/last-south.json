@@ -1,0 +1,61 @@
+{
+ "period": "present",
+ "built": "2026-12-25",
+ "name": "What the last look at the south of the island and the shores round it put right",
+ "note": "The quay across the channel north of the island, where the script read each dock through the yacht that lay at it (scripts/scene/far.py): its finger docks and its long float as the photograph of December 2022 has them, and the boats that lay there when the lidar was flown in January 2025, all checked in the lidar, which shows the same docks. Inside `instead` none of the script's own docks and boats are drawn. And one pond there (`ponds`), whose edge the lidar shows, in the place of the one with the corner `was`. Present day only (research ADR-3202). Positions are GeoJSON WGS84 [longitude, latitude]; `toward` is which way the bow lies, in degrees from east round by south.",
+ "sources": {
+  "county-aerial-2023": {
+   "title": "Hillsborough County aerial photograph, 2023 service (flown November 2022 to January 2023)",
+   "url": "https://maps.hillsboroughcounty.org/arcgis/rest/services/Aerials/HC_Aerials_2023_WGS/ImageServer",
+   "date": "2022-12",
+   "research": "src-3207",
+   "rights": "Terms of reuse not stated: only positions and colors measured from it are kept.",
+   "method": "The middle line and the width of each dock, by eye over a raster of 8 cm."
+  },
+  "usgs-lidar-2025": {
+   "title": "USGS 3DEP lidar, FL_HillsboroughPinellas_B24 (2025)",
+   "date": "2025",
+   "research": "src-3205",
+   "rights": "U.S. Government work, public domain.",
+   "method": "The outline of each hull from above, by eye over a raster of 8 cm of the highest returns."
+  }
+ },
+"far": {
+  "instead": [
+   {"id": "far-quay-2400-17600", "ring": [[-82.4559275, 27.9387933], [-82.455318, 27.9387933], [-82.4552367, 27.9382067], [-82.4551351, 27.9372502], [-82.4555618, 27.9372502], [-82.4559275, 27.9380623], [-82.4559275, 27.9387933]], "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"}
+  ],
+  "ponds": [
+   {"id": "far-pond-6880-10340", "was": [-82.4512543, 27.9312765], "ring": [[-82.4512644, 27.9312945], [-82.4512035, 27.9313486], [-82.4511222, 27.9313757], [-82.4510104, 27.9314028], [-82.450919, 27.931466], [-82.4508479, 27.931484], [-82.4507768, 27.931475], [-82.4507565, 27.9313577], [-82.4508479, 27.9313126], [-82.4509393, 27.9312765], [-82.4510511, 27.9312223], [-82.4511425, 27.9311952], [-82.4512035, 27.9311591], [-82.4512441, 27.9311591], [-82.4512746, 27.9312404]], "source": "usgs-lidar-2025", "date": "2025-01", "confidence": "measured", "why": "The pond lay five to eight meters too far south, over the path and the two trees on its south bank: still water sends nothing back, and its edge shows as the rim of that gap. The end east of x 706 is past the lidar at hand and stays as it was."}
+  ],
+  "docks": [
+   {"id": "far-dock-2604-18576", "line": [[-82.4553545, 27.9387626], [-82.4554277, 27.9386092]], "width": 3, "source": "county-aerial-2023", "date": "2022-12", "confidence": "measured"},
+   {"id": "far-dock-2512-18394", "line": [[-82.455448, 27.9385984], [-82.4556187, 27.938232]], "width": 2.6, "source": "county-aerial-2023", "date": "2022-12", "confidence": "measured"},
+   {"id": "far-dock-2386-17967", "line": [[-82.455576, 27.938213], [-82.4557203, 27.9381661]], "width": 1.6, "source": "county-aerial-2023", "date": "2022-12", "confidence": "measured"},
+   {"id": "far-dock-2424-17875", "line": [[-82.4555374, 27.93813], [-82.4556827, 27.9380759]], "width": 1.6, "source": "county-aerial-2023", "date": "2022-12", "confidence": "measured"},
+   {"id": "far-dock-2464-17786", "line": [[-82.4554968, 27.9380497], [-82.455638, 27.9379956]], "width": 1.6, "source": "county-aerial-2023", "date": "2022-12", "confidence": "measured"},
+   {"id": "far-dock-2504-17688", "line": [[-82.4554561, 27.9379613], [-82.4556024, 27.9379089]], "width": 1.6, "source": "usgs-lidar-2025", "date": "2025-01", "confidence": "measured"},
+   {"id": "far-dock-2514-17588", "line": [[-82.455446, 27.937871], [-82.4555679, 27.9378259]], "width": 1.6, "source": "county-aerial-2023", "date": "2022-12", "confidence": "measured"},
+   {"id": "far-dock-2564-17506", "line": [[-82.4553952, 27.937797], [-82.4555323, 27.937751]], "width": 1.6, "source": "county-aerial-2023", "date": "2022-12", "confidence": "measured"},
+   {"id": "far-dock-2586-17422", "line": [[-82.4553728, 27.9377212], [-82.4554856, 27.937677]], "width": 1.6, "source": "county-aerial-2023", "date": "2022-12", "confidence": "measured"},
+   {"id": "far-dock-2620-17341", "line": [[-82.4553383, 27.9376482], [-82.45545, 27.9376021]], "width": 1.6, "source": "county-aerial-2023", "date": "2022-12", "confidence": "measured"},
+   {"id": "far-dock-2656-17258", "line": [[-82.4553017, 27.9375733], [-82.4554135, 27.9375299]], "width": 1.6, "source": "county-aerial-2023", "date": "2022-12", "confidence": "measured"},
+   {"id": "far-dock-2625-17080", "line": [[-82.4553332, 27.9374126], [-82.4552712, 27.9372818]], "width": 2, "source": "county-aerial-2023", "date": "2022-12", "confidence": "measured"}
+  ],
+  "boats": [
+   {"id": "far-boat-2451-18351", "at": [-82.45551, 27.9385596], "long": 33, "wide": 6.2, "toward": 113, "source": "usgs-lidar-2025", "date": "2025-01", "confidence": "measured"},
+   {"id": "far-boat-2442-18516", "at": [-82.4555191, 27.9387084], "long": 9.5, "wide": 3.2, "toward": 113, "source": "usgs-lidar-2025", "date": "2025-01", "confidence": "measured"},
+   {"id": "far-boat-2286-18087", "at": [-82.4556776, 27.9383213], "long": 12, "wide": 3.8, "toward": 113, "source": "usgs-lidar-2025", "date": "2025-01", "confidence": "measured"},
+   {"id": "far-boat-2343-18091", "at": [-82.4556197, 27.9383249], "long": 13.5, "wide": 4.2, "toward": 113, "source": "usgs-lidar-2025", "date": "2025-01", "confidence": "measured"},
+   {"id": "far-boat-2292-17886", "at": [-82.4556715, 27.93814], "long": 19.2, "wide": 5, "toward": 155, "source": "usgs-lidar-2025", "date": "2025-01", "confidence": "measured"},
+   {"id": "far-boat-2310-17780", "at": [-82.4556532, 27.9380443], "long": 19.5, "wide": 5.2, "toward": 155, "source": "usgs-lidar-2025", "date": "2025-01", "confidence": "measured"},
+   {"id": "far-boat-2350-17676", "at": [-82.4556126, 27.9379505], "long": 23.6, "wide": 6, "toward": 152, "source": "usgs-lidar-2025", "date": "2025-01", "confidence": "measured"},
+   {"id": "far-boat-2405-17591", "at": [-82.4555567, 27.9378737], "long": 16.4, "wide": 5.2, "toward": 160, "source": "usgs-lidar-2025", "date": "2025-01", "confidence": "measured"},
+   {"id": "far-boat-2420-17504", "at": [-82.4555415, 27.9377952], "long": 20, "wide": 5.6, "toward": 156, "source": "usgs-lidar-2025", "date": "2025-01", "confidence": "measured"},
+   {"id": "far-boat-2470-17417", "at": [-82.4554907, 27.9377167], "long": 19.5, "wide": 5.2, "toward": 158, "source": "usgs-lidar-2025", "date": "2025-01", "confidence": "measured"},
+   {"id": "far-boat-2530-17346", "at": [-82.4554297, 27.9376527], "long": 15.2, "wide": 4.8, "toward": 153, "source": "usgs-lidar-2025", "date": "2025-01", "confidence": "measured"},
+   {"id": "far-boat-2566-17258", "at": [-82.4553931, 27.9375733], "long": 15.2, "wide": 4.8, "toward": 155, "source": "usgs-lidar-2025", "date": "2025-01", "confidence": "measured"},
+   {"id": "far-boat-2585-17170", "at": [-82.4553738, 27.9374938], "long": 16, "wide": 4.8, "toward": 156, "source": "usgs-lidar-2025", "date": "2025-01", "confidence": "measured"},
+   {"id": "far-boat-2622-17116", "at": [-82.4553362, 27.9374451], "long": 8, "wide": 3, "toward": 155, "source": "usgs-lidar-2025", "date": "2025-01", "confidence": "measured"}
+  ]
+ }
+}

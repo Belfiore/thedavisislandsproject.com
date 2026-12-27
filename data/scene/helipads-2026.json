@@ -10,11 +10,11 @@
    "date": "2025-01",
    "rights": "U.S. Government work, public domain.",
    "research": "src-3205",
-   "method": "Decks read by eye off the shaded heights: two level squares 2.3 m above the roof of the bay-side pavilion, joined by a walkway to a lift tower, with corner fixtures and a helicopter standing on the northern one. The aerial of January 2023 shows the same roof bare, which agrees with the record of pads added in 2024."
+   "method": "Decks read by eye off the shaded heights: two level squares 2.3 m above the roof of the bay-side pavilion, joined by a walkway to a lift tower, with corner fixtures and a helicopter standing on the northern one. The aerial of January 2023 shows the same roof bare, which agrees with the record of pads added in 2024. The sizes were read again on December 24, 2026, against the deck alone: a safety net reaches 1.7 m past it on every side, and was counted in at first."
   }
  },
  "helipads": [
-  {"id":"pad-north","building":"city-392785","at":[-82.4603646,27.9382789],"height":30.47,"long":20.2,"wide":19.4,"turn":59,"source":"usgs-lidar-2025","date":"2025-01","confidence":"measured","note":"A helicopter with four rotor blades stands on it in the lidar."},
-  {"id":"pad-south","building":"city-392785","at":[-82.4603955,27.9377844],"height":30.47,"long":24.1,"wide":23.4,"turn":176,"source":"usgs-lidar-2025","date":"2025-01","confidence":"measured","note":"Bare in the lidar."}
+  {"id":"pad-north","building":"city-392785","at":[-82.4603646,27.9382789],"height":30.47,"long":15.1,"wide":14.8,"turn":123,"source":"usgs-lidar-2025","date":"2025-01","confidence":"measured","note":"A helicopter with four rotor blades stands on it in the lidar."},
+  {"id":"pad-south","building":"city-392785","at":[-82.4603955,27.9377844],"height":30.47,"long":19.7,"wide":19.6,"turn":175,"source":"usgs-lidar-2025","date":"2025-01","confidence":"measured","note":"Bare in the lidar."}
  ]
 }

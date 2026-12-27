@@ -1380,7 +1380,8 @@ def surface_at(point, ways=[]):
     if not ways:
         ways += [(LineString(C.metres(f['at'])), f['tags'].get('surface')) for f in mapped('road') if f['shape'] == 'line' and f['tags'].get('surface') and f['tags'].get('highway') in PUBLIC]
     line, kind = min(ways, key=lambda w: w[0].distance(point))
-    return {'brick': 'brick', 'bricks': 'brick', 'paving_stones': 'paver', 'concrete': 'concrete'}.get(kind, 'asphalt') if line.distance(point) < 8 else 'asphalt'
+    # The shared map calls two stretches of the Village street paving stones. The photograph shows smooth blacktop with painted bays there, and pavers only at the crossings.
+    return {'brick': 'brick', 'bricks': 'brick', 'concrete': 'concrete'}.get(kind, 'asphalt') if line.distance(point) < 8 else 'asphalt'
 
 
 def dissolved(faces, owner):
@@ -2150,7 +2151,11 @@ def write_out(parts):
         'counts': {}}
     out.update(parts)
     out['counts'] = {k: len(v['rows']) for k, v in parts.items()}
+    save(out)
 
+
+def save(out):
+    """One row a line, and what holds for a list at its head."""
     def row(v):
         return json.dumps(v, ensure_ascii=False, separators=(',', ':'))
 

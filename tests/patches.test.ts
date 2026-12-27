@@ -2,7 +2,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import { castInto, inView, patched, slight, sorted, stepFor, steps, thinned, widthOf } from '../src/atlas/patches'
+import { castInto, inView, packed, patched, shadeFrom, slight, sorted, stepFor, steps, thinned, widthOf } from '../src/atlas/patches'
 import { welded } from '../src/atlas/weld'
 
 /** Strips of ground, each `wide` across, scattered over a kilometre, with a number on every corner to know it by. */
@@ -62,7 +62,7 @@ test('a mesh of few triangles is one patch, and a patch with nothing wide enough
   assert.ok(parts(thin).every((m) => m.visible && m.geometry.drawRange.count > 0))
 })
 
-test('triangles go widest first, and a view draws those worth a third of a pixel', () => {
+test('triangles go widest first, and a view draws those worth two fifths of a pixel', () => {
   const g = strips(widths)
   const at = g.getAttribute('position').array
   assert.ok(Math.abs(widthOf(at, 6) - 0.62) < 0.05)
@@ -75,8 +75,8 @@ test('triangles go widest first, and a view draws those worth a third of a pixel
     for (const sharp of [0.375, 1, 4, 30]) {
       mesh.userData.thin(sharp)
       const kept = seen()
-      // Nothing as wide as a third of a pixel is left out.
-      widths.forEach((wide, i) => wide * sharp > 0.34 && assert.ok(kept.has(i), `${wide} m at ${sharp} px/m`))
+      // Nothing as wide as two fifths of a pixel is left out.
+      widths.forEach((wide, i) => wide * sharp > 0.44 && assert.ok(kept.has(i), `${wide} m at ${sharp} px/m`))
     }
     assert.equal(seen().size, widths.length)
     mesh.userData.thin(0.375)
@@ -151,4 +151,24 @@ test('welding joins like corners only, and draws the same triangles in the same 
   assert.equal(welded(plain).getAttribute('position').count, 8, 'a square has four corners and not six')
   for (const name of ['position', 'mark'])
     for (let i = 0; i < joined.index!.count; i++) assert.equal(joined.getAttribute(name).getX(joined.index!.getX(i)), loose.getAttribute(name).getX(i))
+})
+
+test('a screen that packs its pixels closer draws no more of the hairs than an ordinary one', () => {
+  const at = (sharp: number, pixels: number) => {
+    packed.pixels = pixels
+    const step = steps[stepFor(sharp * pixels)]
+    packed.pixels = 1
+    return step
+  }
+  for (const sharp of [0.4, 2, 6.4, 9, 30]) assert.equal(at(sharp, 1.65), at(sharp, 1))
+  assert.ok(steps[stepFor(6.4)] > 0, 'close to the houses the finest hairs are still left out')
+})
+
+test('a shadow is thrown by what fills most of a cell of the shadow map, and never by less than before', () => {
+  const upto = [10, 20, 30, 40, 50, 60, 90, 95, 97, 98, 99, 99, 99],
+    broad = 70
+  assert.equal(shadeFrom(upto, broad, 0), broad)
+  assert.equal(shadeFrom(upto, broad, 0.2), broad)
+  assert.equal(shadeFrom(upto, broad, 0.5), upto[steps.indexOf(0.4)])
+  assert.equal(shadeFrom(upto, broad, 9), upto[0])
 })

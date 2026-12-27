@@ -61,5 +61,6 @@ public/data/property/
 # Compiled dated land (scripts/compile-geography.mjs from data/geography/land-states.geojson).
 public/geography.json
 public/port.json
+public/far.json
 public/bridges.json
 public/buildout.json

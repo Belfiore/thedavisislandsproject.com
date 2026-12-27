@@ -196,3 +196,278 @@ export function roundel(t: Tools, x: number, z: number, r: number, paint: string
   t.rod(paint, [x, y - 0.14, z], [x, y, z], r, r, 32)
 }
 export { circle }
+
+// The present day's fronts are built finer than the rest: a wall is a real wall with real holes in it, and what stands in a
+// hole stands back from the wall's face. Nothing below is used for an earlier year.
+
+/**
+ * Tools whose faces look the way they are seen from. The corners of a face say which side of it is its front, and the
+ * renderer moves the shadow it looks up off that side: a roof whose corners go round the wrong way is combed with its own
+ * shadow from afar. Half of the frames of a street are mirrored, so the corners are put in order here, once for all:
+ * whatever lies more flat than upright looks up, the face of a wall looks out of it, and a box stays a box.
+ */
+export class Seen extends Tools {
+  /** Where a wall looks, in this frame. A frame laid on a wall looks along its own y; the ground plan of a building is told, wall by wall. */
+  way?: [x: number, y: number]
+  hand = 0
+  group(name: string) {
+    const t = new Seen(this.model, name, this.id, this.point)
+    t.mirror = this.mirror
+    t.part.ref = this.part.ref
+    t.way = this.way
+    return t
+  }
+  quad(color: string, a: V, b: V, c: V, d?: V) {
+    const [p, q, r] = [this.point(...a), this.point(...b), this.point(...c)]
+    const [u, v] = [q.map((k, i) => k - p[i]), r.map((k, i) => k - p[i])]
+    const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]
+    const long = Math.hypot(...n)
+    let right = n[1]
+    if (Math.abs(n[1]) < long * 0.3) {
+      const o = this.point(0, 0, 0)
+      const axis = (x: number, y: number, z: number) => this.point(x, y, z).map((k, i) => k - o[i])
+      const out = this.way ? axis(...this.way, 0) : undefined
+      right = out ? n[0] * out[0] + n[2] * out[2] : 0
+      if (Math.abs(right) < long * 0.3) {
+        if (!this.hand) {
+          const [x, y] = [axis(1, 0, 0), axis(0, 1, 0)]
+          this.hand = x[2] * y[0] - x[0] * y[2] > 0 ? 1 : -1
+        }
+        right = this.hand
+      }
+    }
+    if (right >= 0) super.quad(color, a, b, c, d)
+    else if (d) super.quad(color, b, a, d, c)
+    else super.quad(color, b, a, c)
+  }
+}
+
+/** A hole in a wall, along it and up it. `arch` is how much of its height is the rise of an arch over it. */
+export type Hole = { from: number; to: number; base: number; head: number; arch?: number }
+/** The height of an arched head at a place across the hole: half an ellipse of the given rise, standing on its spring. */
+const headAt = (h: Hole, x: number) => {
+  if (!h.arch) return h.head
+  const half = (h.to - h.from) / 2
+  return h.head - h.arch + h.arch * Math.sqrt(Math.max(0, 1 - ((x - h.from - half) / half) ** 2))
+}
+const across = (h: Hole) => (h.arch ? Array.from({ length: 13 }, (_, i) => h.from + ((h.to - h.from) * (1 - Math.cos((Math.PI * i) / 12))) / 2) : [h.from, h.to])
+/** A wall between two heights with holes through it. The sides of each hole run back `deep` from the face. Holes stand side by side, never one over another. */
+export function pierced(t: Tools, paint: string, from: number, to: number, base: number, top: number, holes: Hole[], y = 0, deep = 0.2, reveal = paint) {
+  let at = from
+  const flat = (a: number, b: number, lo: number, hi: number) => {
+    if (b - a > 0.005 && hi - lo > 0.005) t.quad(paint, [a, y, lo], [b, y, lo], [b, y, hi], [a, y, hi])
+  }
+  for (const h of [...holes].sort((a, b) => a.from - b.from)) {
+    flat(at, h.from, base, top)
+    flat(h.from, h.to, base, h.base)
+    if (h.arch) {
+      const xs = across(h)
+      for (let i = 1; i < xs.length; i++) {
+        const [a, b] = [xs[i - 1], xs[i]]
+        t.quad(paint, [a, y, headAt(h, a)], [b, y, headAt(h, b)], [b, y, top], [a, y, top])
+        t.quad(reveal, [a, y, headAt(h, a)], [b, y, headAt(h, b)], [b, y - deep, headAt(h, b)], [a, y - deep, headAt(h, a)])
+      }
+    } else {
+      flat(h.from, h.to, h.head, top)
+      t.quad(reveal, [h.from, y, h.head], [h.to, y, h.head], [h.to, y - deep, h.head], [h.from, y - deep, h.head])
+    }
+    const spring = h.head - (h.arch ?? 0)
+    for (const x of [h.from, h.to]) t.quad(reveal, [x, y, h.base], [x, y, spring], [x, y - deep, spring], [x, y - deep, h.base])
+    if (h.base > base + 0.02) t.quad(reveal, [h.from, y, h.base], [h.to, y, h.base], [h.to, y - deep, h.base], [h.from, y - deep, h.base])
+    at = h.to
+  }
+  flat(at, to, base, top)
+}
+/** A bar of a frame, seen from the front and from both sides: what a box shows, without the faces nobody sees. */
+export function bar(t: Tools, paint: string, from: number, to: number, base: number, top: number, y: number, proud = 0.05) {
+  t.quad(paint, [from, y + proud, base], [to, y + proud, base], [to, y + proud, top], [from, y + proud, top])
+  if (to - from > top - base) {
+    t.quad(paint, [from, y, top], [to, y, top], [to, y + proud, top], [from, y + proud, top])
+    t.quad(paint, [from, y, base], [to, y, base], [to, y + proud, base], [from, y + proud, base])
+  } else for (const x of [from, to]) t.quad(paint, [x, y, base], [x, y + proud, base], [x, y + proud, top], [x, y, top])
+}
+export type Glazing = { trim?: string; /** Lights side by side. */ panes?: number; /** The height of a transom bar over the lights. */ transom?: number; /** Rows of small panes within each light. */ rows?: number; wide?: number }
+const paneTone = ['#294047', '#354d53', '#2e3a40']
+/** Glass in a hole of a wall, in a frame with mullions, standing `y` out from the wall's face (so mostly behind it). */
+export function glazed(t: Tools, h: Hole, y: number, { trim = dark, panes = 1, transom, rows = 1, wide = 0.055 }: Glazing = {}) {
+  const spring = h.head - (h.arch ?? 0)
+  const step = (h.to - h.from) / panes
+  const split = transom && transom < spring + 0.01 ? transom : undefined
+  for (let i = 0; i < panes; i++) {
+    const [a, b] = [h.from + i * step, h.from + (i + 1) * step]
+    const lights: [number, number][] = split ? [[h.base, split], [split, spring]] : [[h.base, spring]]
+    lights.forEach(([lo, hi], k) => {
+      if (hi - lo > 0.02) t.quad(k ? '#537075' : paneTone[(i * 2 + Math.round(h.from * 3)) % 3], [a, y, lo], [b, y, lo], [b, y, hi], [a, y, hi])
+    })
+    if (i) bar(t, trim, a - wide / 2, a + wide / 2, h.base, h.arch ? headAt(h, a) : h.head, y)
+    for (let k = 1; k < rows; k++) bar(t, trim, a, b, h.base + ((spring - h.base) * k) / rows - 0.014, h.base + ((spring - h.base) * k) / rows + 0.014, y, 0.025)
+  }
+  if (h.arch) {
+    const xs = across(h)
+    for (let i = 1; i < xs.length; i++) {
+      const [a, b] = [xs[i - 1], xs[i]]
+      t.quad('#537075', [a, y, spring], [b, y, spring], [b, y, headAt(h, b)], [a, y, headAt(h, a)])
+      t.quad(trim, [a, y + 0.05, headAt(h, a)], [b, y + 0.05, headAt(h, b)], [b, y + 0.05, headAt(h, b) - wide * 1.3], [a, y + 0.05, headAt(h, a) - wide * 1.3])
+    }
+    bar(t, trim, h.from, h.to, spring - wide / 2, spring + wide / 2, y)
+  } else bar(t, trim, h.from, h.to, h.head - wide, h.head, y)
+  bar(t, trim, h.from, h.to, h.base, h.base + wide * 1.4, y)
+  if (split) bar(t, trim, h.from, h.to, split - wide / 2, split + wide / 2, y)
+  bar(t, trim, h.from, h.from + wide, h.base, spring, y)
+  bar(t, trim, h.to - wide, h.to, h.base, spring, y)
+}
+export type Leaf = { trim?: string; /** Paint of a solid door, or of the stiles round the glass. */ paint?: string; /** How the leaf is made. */ made?: 'glass' | 'panel' | 'half' | 'steel' | 'french'; double?: boolean; /** The side the handle is on. */ pull?: 'from' | 'to'; /** The height of the leaf; what is above it is a light. */ high?: number }
+const steelPull = '#aeb2b0'
+/** A door in a hole of a wall: its frame, its leaf or leaves, the glass or the panels in them, a pull and a threshold. */
+export function entry(t: Tools, h: Hole, y: number, { trim = dark, paint = trim, made = 'glass', double, pull = 'from', high = 2.13 }: Leaf = {}) {
+  const top = Math.min(h.head, h.base + high)
+  if (h.head - top > 0.12) glazed(t, { ...h, base: top + 0.02 }, y, { trim })
+  const frame = 0.06
+  bar(t, trim, h.from, h.from + frame, h.base, top, y)
+  bar(t, trim, h.to - frame, h.to, h.base, top, y)
+  bar(t, trim, h.from, h.to, top - frame, top + 0.02, y)
+  t.quad('#8f8b82', [h.from, y + 0.12, h.base + 0.012], [h.to, y + 0.12, h.base + 0.012], [h.to, y, h.base + 0.012], [h.from, y, h.base + 0.012])
+  const leaves = double ? 2 : 1
+  const wide = (h.to - h.from - frame * 2) / leaves
+  for (let i = 0; i < leaves; i++) {
+    const [a, b] = [h.from + frame + i * wide, h.from + frame + (i + 1) * wide]
+    const back = y - 0.02
+    t.quad(paint, [a, back, h.base + 0.02], [b, back, h.base + 0.02], [b, back, top - frame], [a, back, top - frame])
+    const [stile, foot] = made === 'glass' ? [0.075, 0.2] : made === 'half' ? [0.16, 1] : [0.13, 0.3]
+    if (made === 'glass' || made === 'half' || made === 'french') {
+      const [lo, hi] = [h.base + foot, top - frame - (made === 'glass' ? 0.09 : 0.14)]
+      t.quad(paneTone[(i + 1) % 3], [a + stile, back + 0.012, lo], [b - stile, back + 0.012, lo], [b - stile, back + 0.012, hi], [a + stile, back + 0.012, hi])
+      if (made === 'french') {
+        for (let k = 1; k < 4; k++) bar(t, paint, a + stile, b - stile, lo + ((hi - lo) * k) / 4 - 0.012, lo + ((hi - lo) * k) / 4 + 0.012, back + 0.012, 0.018)
+        bar(t, paint, (a + b) / 2 - 0.012, (a + b) / 2 + 0.012, lo, hi, back + 0.012, 0.018)
+      }
+    } else if (made === 'panel')
+      // Six raised panels, two wide.
+      for (const [lo, hi] of [[0.18, 0.82], [0.98, 1.5], [1.62, 1.92]])
+        for (const k of [0, 1]) {
+          const [u, v] = [a + 0.12 + k * ((b - a) / 2 - 0.06), a + (b - a) / 2 - 0.06 + k * ((b - a) / 2 - 0.06)]
+          bar(t, shadeOf(paint, -0.16), u, v, h.base + lo, h.base + hi, back, 0.012)
+        }
+    // The pull: an upright bar on a glass door, a lever on any other.
+    const side = double ? (i ? a + 0.07 : b - 0.07) : pull === 'from' ? a + 0.075 : b - 0.075
+    if (made === 'glass') t.box(steelPull, side, back + 0.06, h.base + 0.85, 0.028, 0.035, 0.42)
+    else t.box(steelPull, side, back + 0.045, h.base + 0.98, 0.1, 0.05, 0.03)
+    if (double && !i) bar(t, trim, b - 0.012, b + 0.012, h.base + 0.02, top - frame, back + 0.005, 0.01)
+  }
+}
+/** A tone a little lighter or darker than another. */
+export function shadeOf(hex: string, by: number) {
+  const n = parseInt(hex.slice(1), 16)
+  return '#' + [n >> 16, (n >> 8) & 255, n & 255].map((v) => Math.round(by > 0 ? v + (255 - v) * by : v * (1 + by)).toString(16).padStart(2, '0')).join('')
+}
+/**
+ * A fabric awning on a frame: the cloth in strips where it is striped, its two ends, the valance hanging from its front bar
+ * and the bar itself. `top` is where it leaves the wall and `foot` the height of the front bar.
+ */
+export function awning(t: Tools, from: number, to: number, top: number, foot: number, depth: number, { cloths, wide, valance = 0.22, y = 0.02, ends = true, bars = 0 }: { cloths: string[]; wide?: number; valance?: number; y?: number; ends?: boolean; bars?: number }) {
+  const n = cloths.length > 1 ? Math.max(2, Math.round((to - from) / (wide ?? 0.25))) : 1
+  const out = y + depth
+  for (let i = 0; i < n; i++) {
+    const [a, b] = [from + ((to - from) * i) / n, from + ((to - from) * (i + 1)) / n]
+    const cloth = cloths[i % cloths.length]
+    t.quad(cloth, [a, y, top], [b, y, top], [b, out, foot], [a, out, foot])
+    if (valance) t.quad(cloth, [a, out, foot], [b, out, foot], [b, out + 0.012, foot - valance], [a, out + 0.012, foot - valance])
+  }
+  const end = cloths[0]
+  if (ends)
+    for (const u of [from, to]) {
+      t.quad(end, [u, y, foot], [u, y, top], [u, out, foot])
+      if (valance) t.quad(end, [u, y, foot], [u, out, foot], [u, out, foot - valance], [u, y, foot - valance])
+    }
+  // The frame under the cloth: a bar along the front and arms back to the wall.
+  if (bars) {
+    bar(t, steelPull, from, to, foot - 0.05, foot - 0.02, out - 0.05, 0.03)
+    for (let i = 0; i <= bars; i++) {
+      const u = from + 0.04 + ((to - from - 0.08) * i) / bars
+      t.rod(steelPull, [u, y, foot - 0.03], [u, out - 0.03, foot - 0.03], 0.016, 0.016, 4)
+    }
+  }
+}
+/** A barrel awning on a frame: a half round of cloth over a door, closed at its front, its skirt hanging below the spring. */
+export function vault(t: Tools, from: number, to: number, spring: number, rise: number, depth: number, cloth: string, { y = 0.02, skirt = 0.25, n = 12, front = cloth }: { y?: number; skirt?: number; n?: number; front?: string } = {}) {
+  const [mid, half] = [(from + to) / 2, (to - from) / 2]
+  const pt = (i: number, out: number): V => [mid - half * Math.cos((Math.PI * i) / n), out, spring + rise * Math.sin((Math.PI * i) / n)]
+  for (let i = 0; i < n; i++) {
+    t.quad(cloth, pt(i, y), pt(i + 1, y), pt(i + 1, y + depth), pt(i, y + depth))
+    t.quad(front, pt(i, y + depth), pt(i + 1, y + depth), [mid, y + depth, spring])
+  }
+  if (!skirt) return
+  t.quad(front, [from, y + depth, spring], [to, y + depth, spring], [to, y + depth, spring - skirt], [from, y + depth, spring - skirt])
+  for (const u of [from, to]) t.quad(cloth, [u, y, spring], [u, y + depth, spring], [u, y + depth, spring - skirt], [u, y, spring - skirt])
+}
+/** A slab as a canopy or a flat roof over a walk is seen: its top, its underside and its four edges, each in its own paint. */
+export function plate(t: Tools, from: number, to: number, near: number, far: number, base: [number, number], thick: number, { top, edge = top, under = edge }: { top: string; edge?: string; under?: string }) {
+  const [a, b] = base
+  t.quad(top, [from, near, a + thick], [to, near, a + thick], [to, far, b + thick], [from, far, b + thick])
+  t.quad(under, [from, near, a], [to, near, a], [to, far, b], [from, far, b])
+  t.quad(edge, [from, far, b], [to, far, b], [to, far, b + thick], [from, far, b + thick])
+  t.quad(edge, [from, near, a], [to, near, a], [to, near, a + thick], [from, near, a + thick])
+  for (const u of [from, to]) t.quad(edge, [u, near, a], [u, far, b], [u, far, b + thick], [u, near, a + thick])
+}
+/** A gooseneck lamp: an arm out from the head of a wall, bent over, with its shade at the end looking down. */
+export function gooseneck(t: Tools, x: number, z: number, paint = dark, reach = 0.72, y = 0) {
+  t.rod(paint, [x, y, z], [x, y + reach * 0.55, z + 0.26], 0.018, 0.018, 4)
+  t.rod(paint, [x, y + reach * 0.55, z + 0.26], [x, y + reach, z + 0.14], 0.018, 0.018, 4)
+  t.rod(paint, [x, y + reach, z + 0.14], [x, y + reach + 0.03, z - 0.05], 0.05, 0.15, 7)
+}
+/** The bulbs of a string of lamps, by day. */
+export const bulb = '#ffe0a3'
+/** A string of lamps between places, hanging `sag` between each two: its cable, and a bulb every `every` meters. Returns where the bulbs hang. */
+export function festoon(t: Tools, pts: V[], { sag = 0.16, every = 0.6, bulb: paint = bulb, cable = '#23272a', r = 0.042 }: { sag?: number; every?: number; bulb?: string; cable?: string; r?: number } = {}): V[] {
+  const lamps: V[] = []
+  for (let i = 1; i < pts.length; i++) {
+    const [a, b] = [pts[i - 1], pts[i]]
+    const long = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2])
+    const n = Math.max(2, Math.round(long / every))
+    const at = (k: number): V => {
+      const f = k / n
+      return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f - sag * 4 * f * (1 - f)]
+    }
+    for (let k = 0; k < n; k++) {
+      const [p, q] = [at(k), at(k + 1)]
+      t.quad(cable, [p[0], p[1], p[2] - 0.012], [q[0], q[1], q[2] - 0.012], [q[0], q[1], q[2] + 0.012], [p[0], p[1], p[2] + 0.012])
+      const m = at(k + 0.5)
+      const c: V = [m[0], m[1], m[2] - 0.07]
+      // A bulb as six little faces: at this size nobody counts them.
+      const ring = [0, 1, 2].map((j): V => [c[0] + r * Math.cos((j * 2 * Math.PI) / 3), c[1] + r * Math.sin((j * 2 * Math.PI) / 3), c[2]])
+      for (let j = 0; j < 3; j++) for (const s of [1, -1.3]) t.quad(paint, ring[j], ring[(j + 1) % 3], [c[0], c[1], c[2] + r * s])
+      lamps.push(c)
+    }
+  }
+  return lamps
+}
+/** A cafe chair or a bar stool, turned to face its table: a seat, a back and four legs as two thin frames. */
+export function seat(t: Tools, x: number, y: number, z: number, turn: number, paint: string, high = 0.46, back = 0.42) {
+  const [c, s] = [Math.cos(turn), Math.sin(turn)]
+  const at = (u: number, v: number, h: number): V => [x + u * c - v * s, y + u * s + v * c, z + h]
+  t.quad(paint, at(-0.2, -0.2, high), at(0.2, -0.2, high), at(0.2, 0.2, high), at(-0.2, 0.2, high))
+  if (back) t.quad(paint, at(0.2, -0.2, high + 0.08), at(0.2, 0.2, high + 0.08), at(0.25, 0.2, high + back), at(0.25, -0.2, high + back))
+  for (const u of [-0.19, 0.19]) for (const v of [-0.19, 0.19]) t.quad(paint, at(u - 0.014, v, 0), at(u + 0.014, v, 0), at(u + 0.014, v, high), at(u - 0.014, v, high))
+}
+/** A round table on one leg. */
+export function roundTable(t: Tools, x: number, y: number, z: number, r: number, high: number, top: string, leg = '#3a3d3f', n = 14) {
+  const ring = Array.from({ length: n }, (_, i): V => [x + r * Math.cos(circle(i, n)), y + r * Math.sin(circle(i, n)), z + high])
+  const low = ring.map(([a, b, c]): V => [a, b, c - 0.035])
+  for (let i = 0; i < n; i++) {
+    const j = (i + 1) % n
+    t.quad(top, ring[i], ring[j], [x, y, z + high])
+    t.quad(shadeOf(top, -0.25), low[i], low[j], ring[j], ring[i])
+  }
+  t.rod(leg, [x, y, z], [x, y, z + high - 0.03], 0.035, 0.035, 5)
+  t.rod(leg, [x, y, z], [x, y, z + 0.03], r * 0.5, r * 0.45, 8)
+}
+/** A market umbrella over a table: eight panels with their ribs, on a pole. */
+export function parasol(t: Tools, x: number, y: number, z: number, cloth: string, r = 1.3, high = 2.55) {
+  t.rod('#8a6a4a', [x, y, z], [x, y, z + high + 0.06], 0.022, 0.022, 5)
+  const ring = Array.from({ length: 8 }, (_, i): V => [x + r * Math.cos(circle(i, 8)), y + r * Math.sin(circle(i, 8)), z + high - 0.46])
+  ring.forEach((p, i) => {
+    const q = ring[(i + 1) % 8]
+    t.quad(i % 2 ? shadeOf(cloth, -0.06) : cloth, p, q, [x, y, z + high])
+    t.quad(cloth, p, q, [q[0], q[1], q[2] - 0.13], [p[0], p[1], p[2] - 0.13])
+  })
+}

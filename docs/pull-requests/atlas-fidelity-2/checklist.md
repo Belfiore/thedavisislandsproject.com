@@ -135,19 +135,31 @@ The two places are Villa de Leon with its court, corner and neighbors, `/explore
 | [x] | Three rounds against the photograph from straight above, meter for meter; the last with life, at night and at the lower picture levels | | `scripts/scene/places.py`, `scripts/atlas-places.json` |
 | [x] | Before, after and the aerial side by side for nineteen places | [phase-4](phase-4) | |
 
-## Phase 5: Tier 1 landmarks, 220 East, shop roofs, era windows (section 5A)
+## Phase 5: the building system (section 5A)
 
 | | Item | Where | Held by |
 |---|---|---|---|
-| [x] | The Mirasol rebuilt from lidar masses, with pool, site walls, docks and recorded colours | `src/atlas/street/mirasol.ts` | `tests/tier1.test.ts` |
-| [x] | Palace of Florence, the Palmerin, the Administration Building, Garden Club, Junior League, tennis clubhouse, fire station | `src/atlas/street/tier1.ts` | `tests/tier1.test.ts` |
-| [x] | Villa de Leon's phase 3 model unchanged | `villa-de-leon.ts` | `tests/villa.test.ts` |
-| [x] | Tampa General keeps its wings; name panel and cooling plant added | `tier1.ts`, `surround.ts` | dressing tests |
-| [x] | 220 East's left-hand dark canopy and string lights, today only | `today.ts`, `furniture.ts` | `tests/fronts.test.ts` |
-| [x] | Shop roofs: lidar plant as coolers, hatch, drain, sign back | `fronts.ts` | `tests/ground.test.ts` |
-| [x] | Windows with frames, sills and depth; era styles kept distinct | `house.ts` | `tests/house.test.ts`, `tests/tier1.test.ts` |
-| [x] | Earlier years unchanged | island and street drawing | `tests/tier1.test.ts`, fronts tests |
-| [x] | Pictures at `atlaslevel=0&at=fixed&life=0` | [phase-5](phase-5) | looked at |
+| [x] | Tampa General: every wing from the lidar, with its windows, plant, stack, mast, garages, helipads, dock and yards | `src/atlas/street/hospital.ts`, `data/scene/places/tampa-general.json` | `tests/hospital.test.ts` |
+| [x] | The Taneja Tower as a building site, its height an estimate from its floors and marked as one | `src/atlas/street/hospital.ts` | `tests/hospital.test.ts` |
+| [x] | Palace of Florence and Palmerin from their photographs, with court, ground, walks, lanes and crosswalks | `src/atlas/street/apartment-houses.ts` | `tests/apartment-houses.test.ts` |
+| [x] | The Mirasol rebuilt from lidar and photographs: links, penthouse, balconies, stairs, pool, site walls, docks | `src/atlas/street/mirasol.ts` | `tests/mirasol.test.ts` |
+| [x] | The eight townhomes as one building; 27 rows with 124 homes as one each; 41 more groups with their shared walls closed | `src/atlas/street/townhomes.ts`, `rows.ts` | `tests/rows.test.ts` |
+| [ ] | No slot of light between the homes of any row | 29 homes in 13 groups keep their own walls | needs a front view of each |
+| [x] | Administration Building, Fire Station 17, Garden Club, Junior League | `src/atlas/street/civic.ts` | `tests/civic.test.ts` |
+| [x] | Tennis clubhouse, marina buildings and docks, yacht club, Roy Jenkins Pool | `src/atlas/street/waterside.ts`, `marina.ts` | `tests/waterside.test.ts`, `tests/boats.test.ts` |
+| [x] | 220 East's cover, with its string lights; every shop roof with the plant the aerial and lidar show; awnings, doors, shopfront glass | `src/atlas/street/shop-fronts.ts`, `shop-fronts-south.ts`, `shops.ts` | `tests/shops.test.ts`, `tests/fronts.test.ts` |
+| [x] | Bay Isle's court as it is: paving, piers, fountain, tables | `src/atlas/street/bay-isle.ts` | `tests/shops.test.ts` |
+| [x] | Towers, apartment blocks and offices: 34 read one by one, 25 by rule | `src/atlas/street/blocks.ts`, `data/scene/places/larger-buildings.json` | `tests/blocks.test.ts` |
+| [x] | Thirteen houses with a free photograph, each a model of its own | `src/atlas/street/photographed-houses.ts`, `photographed-houses-south.ts` | their two tests |
+| [x] | Every other house: front to its street, door, garage, porch, windows of its age, chimney, trim, roof material by record | `src/atlas/street/house.ts` | `tests/house.test.ts`, `tests/houses.test.ts` |
+| [x] | Walls meet at every corner, no wall under an eave, frames before their glass | `src/atlas/street/roof.ts`, `mesh.ts` | `tests/enclosure.test.ts` |
+| [x] | Roof planes meet where they cross: no horns, shards or wedges of bare wall; a flat among slopes has its edge | `settled`, `curbs` in `src/atlas/street/roof.ts` | `tests/roofs.test.ts`, `tests/island.test.ts` |
+| [x] | Porches, carports and flats have their own color and covering: 1,794 roofs read plane by plane, 407 planes on 286 of them | `scripts/scene/coverings.py`, `data/scene/roof-coverings-2026.json` | `tests/roofs.test.ts` |
+| [x] | Only real plant stands on the roofs, and 163 chimneys that were missing | `scripts/standing.mjs`, `data/scene/places/left-coverings.json` | `tests/standing.test.ts` |
+| [x] | Night: rooms of different warmth, roofs darker than walls, garage lamps, red lights on the cranes | `src/atlas/light.ts`, `surface.ts`, `street/hospital.ts` | `tests/light.test.ts`, `tests/hospital.test.ts` |
+| [x] | The lower picture levels keep the colors, the tiles and the trunks | `src/atlas/surface.ts`, `flora.ts` | `tests/surface.test.ts`, `tests/flora.test.ts` |
+| [x] | Windows whole, the last hour of sun warm, the Village lit after dark | `src/atlas/light.ts`, `street/mesh.ts`, `day-clock.ts` | `tests/light.test.ts`, `tests/lit-walls.test.ts` |
+| [ ] | A real wall color for every building | 608 of 2,381 read (590 from Street View, 18 from other photographs), 836 weak readings, 688 defaults, 249 without a record | the rest need street-level photographs |
 
 ## Phase 6: fences, courts, fields, pools, parking, trees and water (sections 5C and 5D)
 
@@ -157,21 +169,71 @@ The two places are Villa de Leon with its court, corner and neighbors, `/explore
 | [x] | Ball fields with clean clay, grass diamonds, bases, foul lines, dugouts, bleachers, scoreboard and lights | `src/atlas/fields.ts` | `tests/fields.test.ts` |
 | [x] | Basketball court and hospital playground with markings and equipment | `src/atlas/fields.ts` | `tests/fields.test.ts` |
 | [x] | Fence kit: chain-link, windscreen, picket, stucco, iron, wood and gates with a brace | `src/atlas/yards.ts` | `tests/grounds.test.ts` |
-| [x] | Estimated drives where a garage is on record and no drive was read; one mapped pool; stalls on bare lots | `scripts/compile-grounds.mjs` | `tests/grounds.test.ts` |
+| [x] | One pool that is on the map and in no reading. The drives and stalls that had been filled in here by rule are taken out again (see DECISIONS.md) | `data/scene/places/ground.json` | `tests/grounds.test.ts` |
 | [x] | Australian pine drawn as a hanging conifer; lidar trees kept | `src/atlas/flora.ts`, `scripts/compile-scene.mjs` | `tests/flora.test.ts` |
 | [x] | Today's bay darker, calmer in basins, foam at the seawall; earlier years unchanged | `src/atlas/water.ts` | `tests/grounds.test.ts`, `tests/fields.test.ts` |
 | [x] | Before and after for the tennis complex, the ball field and three residential streets | [phase-6](phase-6) | |
 | [ ] | The ~90 County-counted pools the photograph and lidar do not show | County extra-feature cache not in this session | |
 
-## Phase 7: south end, airport, boats and life (sections 5E, 5F, 5G)
+### Phase 6, second part: read from the lidar and the aerial, and compared by fresh eyes
 
 | | Item | Where | Held by |
 |---|---|---|---|
-| [x] | Yacht club gate and fence, dry-storage rows, shore boats | `barriers-2026.json`, `src/atlas/marina.ts` | `tests/south.test.ts` |
-| [x] | Dog beach sand, mangroves, fences into the water | `src/atlas/south.ts`, `waterfront.ts` | `tests/south.test.ts`, `tests/waterfront.test.ts` |
-| [x] | Ramp lot paved, trailers in stalls, breakwater, floating docks | `src/atlas/south.ts`, `marina.ts` | `tests/south.test.ts`, `tests/dressing.test.ts` |
-| [x] | Truck-and-trailer rigs that swing in the turns | `src/atlas/life/rigs.ts` | drawn with map life |
-| [x] | Terminal drawn as the terminal, not a hangar, with Street View walls of December 2026 | `src/atlas/street/terminal.ts` | `tests/landmarks.test.ts`, `tests/south.test.ts` |
-| [x] | Pale runways, no edge lines, aprons, tie-downs, fuel, windsock | `geometry.ts`, `waterfront.ts`, `airport-ground.ts` | `tests/waterfront.test.ts`, `tests/south.test.ts` |
-| [x] | Twice the walkers, three times the cyclists, children, people at the places they use | `life/traffic.ts`, `life/index.ts`, `life/spots.ts` | `tests/atlas-life-traffic.test.ts`, `tests/south.test.ts` |
-| [x] | Before and after for the four places, and busy-hour life views | [phase-7](phase-7) | looked at at `atlaslevel=0` |
+| [x] | The edge of the island as the lidar has it: seawall with its cap, rock, mangroves, beach, bank and ramp, each where the aerial shows it | `scripts/scene/shore.py`, `data/scene/shore-2026.json`, `src/atlas/shore.ts` | `tests/shore.test.ts` |
+| [x] | Shallows, weed and the light bottom off the beaches; a calmer bay without stripes | `scripts/scene/water.py`, `src/atlas/water.ts` | `tests/shore.test.ts`, `tests/water.test.ts` |
+| [x] | 4,082 fences, walls and hedges with one kit, 243 gates, and gaps where a drive or a walk passes | `scripts/scene/barriers.py`, `src/atlas/fences.ts` | `tests/fences.test.ts` |
+| [x] | 140 screened pool cages with the roof the lidar shows; 321 pools outlined again | `scripts/scene/cages.py`, `basins.py`, `src/atlas/cages.ts` | `tests/fences.test.ts` |
+| [x] | Private docks: 431 decks and floats, 208 lifts, 114 boats | `scripts/scene/docks.py`, `src/atlas/docks.ts` | `tests/fences.test.ts`, `tests/boats.test.ts` |
+| [x] | Four ball fields, eight clay courts, basketball court, playground and fitness yards from their own record, with what stands on them; lights until 22:00 | `data/scene/fields-2026.json`, `src/atlas/fields.ts` | `tests/fields.test.ts` |
+| [x] | The airfield's ramp, taxiways, runways and markings | `scripts/scene/airfield.py`, `data/scene/airfield-2026.json` | `tests/grounds.test.ts` |
+| [x] | The shops' street: bays, raised curbs, the walk that rises from them, beds, three brick crossings | `src/atlas/mainstreet.ts` | `tests/mainstreet.test.ts` |
+| [x] | Lots with the bays that were seen, wheel stops, islands and poles; 1,576 parked cars where they stood | `scripts/scene/lots.py`, `scripts/parked.mjs`, `src/atlas/parked.ts` | `tests/lots.test.ts` |
+| [x] | Concrete, asphalt, brick, pavers and shell read apart, each street in its own tone; 697 gaps between drives and streets paved | `scripts/scene/shade.py`, `mend.py`, `gaps.py` | `tests/grounds.test.ts` |
+| [x] | 37,113 trees, palms, shrubs and hedges with measured height and width, 22 kinds, colored by their own crown | `scripts/scene/trees.py`, `src/atlas/flora.ts` | `tests/trees.test.ts`, `tests/flora.test.ts` |
+| [x] | Invented bays and drives removed; four more false readings removed | `scripts/compile-grounds.mjs`, `data/scene/places/ground.json` | `tests/grounds.test.ts` |
+| [x] | Two rounds by reviewers who had not seen the work, 16 findings to a part; the builders checked each against the aerial and the lidar and repaired what was right | | the pull request |
+| [x] | No view more than 15% slower than phase 5, all six bookmarks, both sizes | `src/atlas/flora.ts`, `parked.ts`, `water.ts`, `yards.ts`, `shore.ts` | measured, software rendering |
+| [ ] | The kind of every tree | 4,951 are less than 40% sure and 4,844 are the ordinary default | a walk, or photographs from the street |
+| [ ] | 37 low white fences: rails or panels | drawn as panels | photographs from the street |
+
+## Phase 7: south end, airport, boats and life (sections 5E, 5F, 5G)
+
+The first drawing of this phase came to main with pull request #95. This one takes its place: what had been set out by rule is read from the County's aerial and the lidar.
+
+| | Item | Where | Held by |
+|---|---|---|---|
+| [x] | The yacht club's gate, walls and yard: boats, trailers, racks, hoists and docks, each where it was seen; the square quay with its notch and steps | `data/scene/south-end-2026.json`, `src/atlas/south-end.ts`, `src/atlas/marina.ts` | `tests/south-end.test.ts`, `tests/boats.test.ts` |
+| [x] | The beaches, the dog runs with their fences, wash station, shelters, benches and bare ground | `src/atlas/south-end.ts`, `data/scene/places/south-end.json` | `tests/south-end.test.ts` |
+| [x] | The boat ramp as one grooved plane into the water, two gangways and floating docks, the lot with 26 standing trailers | `src/atlas/south-end.ts`, `src/atlas/trailers.ts` | `tests/south-end.test.ts`, `tests/south.test.ts` |
+| [x] | One road round the airfield with its dashes, shell lots with 556 short posts, no made-up bays | `data/scene/south-end-2026.json` | `tests/south-end.test.ts` |
+| [x] | The airfield traced once: slabs, runway and taxi paint, 46 signs, 552 lamps, mown grass | `data/scene/airport-2026.json`, `src/atlas/airport-ground.ts` | `tests/airport.test.ts` |
+| [x] | 25 parked aircraft of six kinds where they stood; aircraft that taxi keep to the yellow line | `src/atlas/airport-ground.ts`, `src/atlas/life/airways.ts` | `tests/airport.test.ts`, `tests/atlas-life-air.test.ts` |
+| [x] | The terminal with its folded roof, canopy, terrace, wing and covered walk; the lots, fences and gates round it | `src/atlas/street/terminal.ts`, `data/scene/places/airport.json` | `tests/airport.test.ts` |
+| [x] | Rigs that drive in over the bridge, back down a lane, launch, park and leave, the trailer following the truck | `src/atlas/life/rigs.ts` | `tests/atlas-life-rigs.test.ts` |
+| [x] | At least twice the walkers and three times the cyclists, varied, in pairs and groups, with dogs, strollers and children, and nobody through anybody | `src/atlas/life/planner.ts`, `traffic.ts`, `scripts/compile-traffic.ts` | `tests/atlas-life-traffic.test.ts`, `tests/atlas-life-apart.test.ts` |
+| [x] | People at the courts, fields, pool, playgrounds, beaches, tables, docks, seawall and in yards | `data/scene/people-places.json`, `src/atlas/life/places.ts` | `tests/atlas-life-places.test.ts` |
+| [x] | Two reviewers who had not seen the work, some 50 findings, each checked against the aerial | | the pull request says what was not repaired |
+| [x] | No bookmark more than 15% slower | | measured, software rendering: 2% at most |
+| [x] | Before, after and the aerial side by side for 32 places (names ending in `-after` and `-near` are pictures of the first drawing) | [phase-7](phase-7), `scripts/atlas-places.json` | |
+
+## Phase 8: the second audit, its repairs, and speed (section 6)
+
+| | Item | Where | Held by |
+| --- | --- | --- | --- |
+| [x] | All 37 squares looked at again by reviewers who had not done the work, the 315 open findings of the first pass judged again, 321 new ones | [audit.md](audit.md) | pairs of map and aerial, straight down and from two sides |
+| [x] | Every repaired place looked at once more by five other reviewers, and what they found wrong repaired again | [audit.md](audit.md) | their verdict stands in each row |
+| [x] | 1,161 pools and spas and 772 terraces traced by eye, none in another, none under a house | `data/scene/places/audit-pools.json`, `audit-yards.json` | `tests/pools-by-eye.test.ts`, `tests/grounds.test.ts`, `tests/fences.test.ts` |
+| [x] | The hospital's seawall on today's shore; the breakwater as pale rubble | `src/atlas/street/hospital.ts`, `src/atlas/south-end.ts` | `tests/hospital.test.ts` |
+| [x] | Walls under their roofs where the City's outline is far off; roofs, tones and houses put right | `scripts/leaning.mjs`, `scripts/compile-scene.mjs`, `data/scene/places/audit-buildings.json` | `tests/looks.test.ts`, `tests/by-hand.test.ts` |
+| [x] | No back steps and no machine in a pool | `src/atlas/street/basins.ts` | `tests/house.test.ts` |
+| [x] | Words, walks, paint, lamps and piers put right | `scripts/compile-grounds.mjs`, `data/scene/places/audit-ground.json` | `tests/grounds.test.ts`, `tests/fences.test.ts` |
+| [x] | The bay in the colors of two winters | `data/scene/water-2026.json`, `src/atlas/water.ts` | `tests/water.test.ts` |
+| [x] | Harbour Island, downtown, Hyde Park and the port as they are | `data/scene/far-2026.json`, `scripts/compile-far.mjs`, `src/atlas/far-city.ts` | `tests/far-shore.test.ts` |
+| [x] | Lamplight on the ground's own color, lamps that stand close sharing one light | `src/atlas/street/` | a walk by night at two levels |
+| [x] | 2,951 pieces of paving with straight edges and curves; 1,625 torn roofs made plain, 327 drawn by hand | `data/scene/grounds-2026.json`, `roofs-2026.json`, `data/scene/places/` | `tests/grounds.test.ts`, `tests/roofs.test.ts`, `tests/by-hand.test.ts` |
+| [x] | 399 porches, carports and flats in their own covering, and one light on a whole roof, near and far | `data/scene/roof-coverings-2026.json`, `src/atlas/street/surround.ts` | `tests/roofs.test.ts` |
+| [x] | All work of phases 5 to 8 reviewed for bugs: 52, then 16 in the repairs and 9 in the last round, all repaired | [review.md](review.md) | the test named in each row |
+| [x] | 60 houses drawn by lot at the end and judged by reviewers who knew nothing of the work: 20 right, 39 small faults, 1 wrong | [audit.md](audit.md) | their marks stand there |
+| [x] | No bookmark more than 15% slower | | measured, software rendering: 10% at most |
+| [ ] | No view at all more than 15% slower | | not so where the far shores fill the picture: +24% at zoom 1.5, +75% over Harbour Island, which was bare land |
+| [x] | Before, after and the aerial side by side for 40 places | [phase-8](phase-8) | |

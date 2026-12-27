@@ -277,6 +277,11 @@ test('people and bicycles go over by the north bridge’s walks, and nobody by t
   for (const hour of busy)
     for (let t = 0; t < HOUR; t += 10 * SECOND) {
       for (const s of from([afoot, wheels, ...others], hour + t)) {
+        // Over a deck or under it with room for his head, and never in it.
+        for (const d of bridges.decks) {
+          const y = heightOn(d, s.x, s.z)
+          assert.ok(y === undefined || s.y > y - 0.25 || s.y < y - 1.9, `a ${s.sort} is ${(y! - s.y).toFixed(2)} m down in ${d.id} at ${s.x.toFixed(0)}, ${s.z.toFixed(0)}`)
+        }
         for (const d of steep) {
           const y = heightOn(d, s.x, s.z)
           if (y === undefined || Math.abs(y - s.y) > 1.2) continue
@@ -295,7 +300,7 @@ test('people and bicycles go over by the north bridge’s walks, and nobody by t
           if ((off < 0 ? row[7] - row[6] : row[9] - row[8]) > 1.5) assert.ok(s.y > y - 0.05 && s.y < y + 0.45, `a ${s.sort} is ${(s.y - y).toFixed(2)} m over the road beside it, at ${s.x.toFixed(0)}, ${s.z.toFixed(0)}`)
         }
       }
-      for (const s of from([afoot], hour + t)) if (abroad(s) && !s.span) along2++
+      for (const s of from([afoot], hour + t)) if (abroad(s)) along2++
       for (const s of from([wheels], hour + t)) if (abroad(s)) ridden++
     }
   assert.ok(over > 300 && along2 > 3000 && ridden > 1000, `${over} over the bridge, ${along2} along the bay, ${ridden} on bicycles`)
@@ -444,9 +449,10 @@ test('there is room for everything on the bridges’ side at its busiest too', (
         for (const s of about) now[s.model] = (now[s.model] ?? 0) + 1
         for (const k in now) most[k] = Math.max(most[k] ?? 0, now[k])
       }
-  for (const k in most) assert.ok(most[k] < room[k as keyof typeof room], `${k}: ${most[k]} at once, room for ${room[k as keyof typeof room]}`)
-  // The list a frame fills has 960 places, for these and for what flies and the ships.
-  assert.ok(all < 700, `${all} at once`)
+  const short = Object.keys(most).filter((k) => most[k] >= room[k as keyof typeof room]).map((k) => `${k}: ${most[k]} at once, room for ${room[k as keyof typeof room]}`)
+  assert.deepEqual(short, [])
+  // The list a frame fills has 2200 places, for these, for those who stay at a place, and for what flies and the ships.
+  assert.ok(all < 1100, `${all} at once`)
 })
 
 test('the same time gives the same bridges, whatever was asked before', () => {

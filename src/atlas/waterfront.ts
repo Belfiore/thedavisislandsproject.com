@@ -192,13 +192,14 @@ export function courtLines(ring: XY[]): { quad: [XY, XY, XY, XY]; net: boolean }
     if (!best.l || l * w < best.l * best.w) best = l >= w ? { l, w, c, u } : { l: w, w: l, c, u: [-u[1], u[0]] }
   }
   if (!best.l) return []
-  // A court is 78 by 36 ft. Where the mapped outline is smaller, the lines shrink to fit in it.
-  const k = Math.min(1, (best.l * 0.9) / 23.77, (best.w * 0.86) / 10.97)
+  // A court is 78 by 36 ft, and what is mapped is that court and not the clay round it. Where the outline is smaller, the
+  // lines shrink to fit in it with their own breadth.
+  const t = 0.09
+  const k = Math.min(1, (best.l - 2 * t - 0.04) / 23.77, (best.w - 2 * t - 0.04) / 10.97)
   const [L, W, S, B] = [23.77 * k, 10.97 * k, 8.23 * k, 6.4 * k]
   const { c, u } = best
   const v: XY = [-u[1], u[0]]
   const at = (m: number, n: number): XY => [c[0] + u[0] * m + v[0] * n, c[1] + u[1] * m + v[1] * n]
-  const t = 0.09
   const bar = (m0: number, n0: number, m1: number, n1: number, net = false) => {
     const along = Math.abs(m1 - m0) > Math.abs(n1 - n0)
     return { net, quad: (along ? [at(m0, n0 - t), at(m1, n1 - t), at(m1, n1 + t), at(m0, n0 + t)] : [at(m0 - t, n0), at(m1 - t, n1), at(m1 + t, n1), at(m0 + t, n0)]) as [XY, XY, XY, XY] }
@@ -223,9 +224,12 @@ export const promenade = { west: 240, east: 440, north: -1020, south: -862 }
 /**
  * The waterfront's ground work as two meshes. `paint` is a film: the renderer draws it over the
  * surface under it, so the two never fight for one depth. Present day only: both belong in the
- * town group, which is shown for the survey year alone.
+ * town group, which is shown for the survey year alone. The map of today draws the tennis courts
+ * itself, with their clay, their fences and their lamps where the aerial shows them (fields.ts),
+ * half a meter beside the mapped outlines, and the paint of the runways and the taxiways as it was
+ * traced (airport-ground.ts): it asks for no lines here. The storm replay does.
  */
-export function waterfront(data: AtlasData) {
+export function waterfront(data: AtlasData, lined = true) {
   const paint = new Surface(),
     laid = new Surface()
   const land = data.land.map((ring) => ring.map(local) as XY[])
@@ -241,13 +245,14 @@ export function waterfront(data: AtlasData) {
     return area ? (strip(runway, area.p.map(local) as XY[]) ?? []) : []
   })
   const marks = strips.flatMap((s) => markings(s, strips.filter((o) => o !== s).map((o) => o.ring)))
-  for (const m of marks) quad(paint, m.quad, levels.runway + 0.012, tones.marking, strips.find((s) => s.runway.designator === m.of || s.runway.ends.includes(m.of))?.runway.way)
+  // The map of today draws the paint that lies there, line by line as it was traced (airport-ground.ts). This rule is the storm replay's.
+  for (const m of lined ? marks : []) quad(paint, m.quad, levels.runway + 0.012, tones.marking, strips.find((s) => s.runway.designator === m.of || s.runway.ends.includes(m.of))?.runway.way)
   // A yellow line down the middle of every taxiway.
-  for (const line of data.lines) if (line.kind === 'taxiway') paint.ribbon(line.p.map(local) as XY[], -0.22, 0.22, levels.taxiway + 0.012, tones.taxi)
+  for (const line of data.lines) if (lined && line.kind === 'taxiway') paint.ribbon(line.p.map(local) as XY[], -0.22, 0.22, levels.taxiway + 0.012, tones.taxi)
   // The tennis courts.
   let lines = 0
   for (const a of data.areas) {
-    if (!courts.has(a.id)) continue
+    if (!lined || !courts.has(a.id)) continue
     for (const l of courtLines(a.p.map(local) as XY[])) {
       quad(paint, l.quad, levels.court + 0.012, l.net ? tones.net : tones.court, a.id)
       lines++

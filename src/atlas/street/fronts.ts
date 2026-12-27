@@ -8,11 +8,16 @@ import { Tools, type Finish, type Model, type Provenance, dark, chalk, bronze } 
 import { record, type Face, type Front, type Item, type Look } from './record'
 import { appearance, bays, signed, viewDates, type Appearance } from './looks'
 import { deckTone, lotBlock, meetAt, walls, type XY } from './outline'
-import { coloursOf, surveySign, surveyed } from '../../content/streetscape'
+import { coloursOf, surveySign } from '../../content/streetscape'
 import { sceneBuilding, sourceTitle } from '../../content/scene'
 import { confidenceOf } from './props'
 import { wording } from './today'
+import { kit, raise, type Lit, type Shop } from './shops'
+import { shops as north } from './shop-fronts'
+import { south } from './shop-fronts-south'
+import { bayIsle as bayIsleToday } from './bay-isle'
 import {
+  Seen,
   arcade,
   barrel,
   canopy,
@@ -39,17 +44,20 @@ export const nominal = 3.6
 /** The height of the plain block that marks an earlier building of unknown form. */
 export const earlierHeight = 3
 
-// A frame along one wall. x is the station, y runs out from the wall toward the street.
-function along(model: Model, f: Front, wall: number, part: string) {
-  const t = new Tools(model, part, f.ways[0], (x, y, z) => world(x, f.side * (wall - y), z + 0.16))
+// A frame along one wall. x is the station, y runs out from the wall toward the street. Today's faces are put in order to look
+// out of the wall (elements.ts, Seen); an earlier year keeps them as they have always been drawn.
+function along(model: Model, f: Front, wall: number, part: string, today = false) {
+  const t = new (today ? Seen : Tools)(model, part, f.ways[0], (x, y, z) => world(x, f.side * (wall - y), z + 0.16))
   t.mirror = f.side < 0
   t.part.ref = f.building
+  if (t instanceof Seen) t.way = [0, 1]
   return t
 }
 // A frame centred on a station, mirrored so that x reads left to right from the street.
-function centred(model: Model, f: Front, s: number, wall: number, part: string, kx = 1, kz = (z: number) => z) {
-  const t = new Tools(model, part, f.ways[0], (x, y, z) => world(s + f.side * x * kx, f.side * (wall - y), kz(z) + 0.16))
+function centred(model: Model, f: Front, s: number, wall: number, part: string, today = false, kx = 1, kz = (z: number) => z) {
+  const t = new (today ? Seen : Tools)(model, part, f.ways[0], (x, y, z) => world(s + f.side * x * kx, f.side * (wall - y), kz(z) + 0.16))
   t.part.ref = f.building
+  if (t instanceof Seen) t.way = [0, 1]
   return t
 }
 
@@ -85,7 +93,7 @@ function littlePalm(t: Tools) {
 function bayIsle(model: Model, f: Front, wall: string, top: number, modern: boolean) {
   // The front measures 11.6 m between stations 136.8 and 148.4. Heights follow the lidar eave.
   const kz = (z: number) => (z <= 3.8 ? z : 3.8 + ((z - 3.8) * (top - 3.8)) / 4.9)
-  const t = centred(model, f, 142.6, 17, 'Street elevation', 11.6 / 13.2, kz)
+  const t = centred(model, f, 142.6, 17, 'Street elevation', false, 11.6 / 13.2, kz)
   t.box(wall, 0, 1.15, 3.73, 13.2, 2.4, 4.54)
   t.box(chalk, 0, 1.18, 7.92, 13.54, 2.6, 0.23)
   t.box(wall, 0, 1.18, 8.14, 13.3, 2.52, 0.49)
@@ -212,7 +220,7 @@ function drive(t: Tools, paint: string) {
   hip(t, 272.25, -4.4, 16.1, 9.9, 3.45, 1.55)
 }
 
-type Context = { model: Model; f: Front; look: Look; face: Face; h: number; year: number; osm: Building[] }
+type Context = { model: Model; f: Front; look: Look; face: Face; h: number; year: number; osm: Building[]; /** How far a measured front lies along the street from its outline on record. */ along?: number }
 function draw(t: Tools, item: Item, c: Context) {
   const { f, look, h, year } = c
   const mid = 'from' in item ? (item.from + item.to) / 2 : 0,
@@ -267,7 +275,7 @@ function draw(t: Tools, item: Item, c: Context) {
       if (year !== present) return
       const row = surveySign(item.sign)!
       const spans = item.units ? bays(f, look).filter((b) => item.units!.includes(b.unit.id)) : []
-      const at = item.at ?? (spans.length ? (spans[0].from + spans.at(-1)!.to) / 2 : (c.face.from + c.face.to) / 2)
+      const at = item.at ?? (spans.length ? (spans[0].from + spans.at(-1)!.to) / 2 : (c.face.from + c.face.to) / 2) + (c.along ?? 0)
       const state = wording(item)
       const s = along(c.model, f, c.face.wall, 'Sign • ' + item.sign)
       s.part.from = {
@@ -318,10 +326,35 @@ function draw(t: Tools, item: Item, c: Context) {
       if (item.name === 'drive') return drive(t, look.paint)
       if (item.name === 'littlePalm')
         // Drawn to the measured width of the 205 front. Its false front stands above the roof edge.
-        return littlePalm(centred(c.model, f, (c.face.from + c.face.to) / 2, c.face.wall - 0.02, 'Little Palm • 205', (c.face.to - c.face.from) / 8.72))
+        // Today its top is brought down to the height the lidar gives the false front.
+        return littlePalm(centred(c.model, f, year === present ? 44.55 : (c.face.from + c.face.to) / 2, c.face.wall - 0.02, 'Little Palm • 205', year === present, (year === present ? 7.7 : c.face.to - c.face.from) / 8.72, year === present ? (z) => (z > 3 ? 3 + (z - 3) * 0.72 : z) : undefined))
       // KIKI: the canopy's south edge meets the measured outline at station 326.9.
-      return kiki(centred(c.model, f, 316.9, c.face.wall, 'Kiki’s • 340'))
+      return kiki(centred(c.model, f, 316.9, c.face.wall, 'Kiki’s • 340', year === present))
   }
+}
+
+/** The buildings of the boulevard as they stand today, measured one by one. For the present year alone. */
+export const shops: Record<string, Shop> = { ...north, ...south, 'bld-0005': bayIsleToday }
+/** Where the lamps of the shops hang, in the scene: the strings of lights, the goosenecks and the lamps under the roofs. Filled as today's street is built. */
+export const shopLamps: Lit[] = []
+/** What is still read from the look when a building has its own front: its lettering, and two fronts drawn from the owner's references. */
+const kept = new Set<Item['kind']>(['survey', 'sign', 'number', 'special'])
+/** Draws one building of today on its own measurements, and hangs the signs of the record on its walls. */
+function measuredToday(model: Model, f: Front, look: Look, shell: Seen, shop: Shop, h: number, osm: Building[]) {
+  const mark = model.length
+  raise(kit(model, f, look, shop, shell, shopLamps))
+  look.faces.forEach((recorded, i) => {
+    const face = { ...recorded, wall: shop.walls[i] ?? recorded.wall }
+    const c: Context = { model, f, look, face, h, year: present, osm, along: shop.along }
+    for (const item of face.items) {
+      if (!kept.has(item.kind) || (item.kind === 'special' && item.name !== 'kiki' && item.name !== 'littlePalm')) continue
+      const hang = item.kind === 'sign' ? shop.hang?.[item.business] : undefined
+      draw(along(model, f, face.wall, 'Street elevation', true), hang ? ({ ...item, ...hang } as Item) : item, c)
+    }
+  })
+  for (const part of model.slice(mark)) part.shop = true
+  // A frame that nothing was drawn in is no part of the building. A sign left plain keeps its part, which says why.
+  for (let i = model.length - 1; i >= mark; i--) if (!model[i].faces.length && !model[i].signs.length && !model[i].name.startsWith('Sign • ')) model.splice(i, 1)
 }
 
 const parapet = 0.28
@@ -338,12 +371,21 @@ function fitted(f: Front, face: Face, year: number): Face {
 export type Drawn = { building: string; way: number; appearance: Appearance }
 /** Adds every East Davis building to the model as it may be shown for the year. */
 export function buildings(model: Model, year = present, osm: Building[] = []): Drawn[] {
+  if (year === present) shopLamps.length = 0
   return record.map((f) => {
     const a = appearance(f.building, year)
     const drawn = { building: f.building, way: f.ways[0], appearance: a }
     if (a.shown === 'absent' || a.shown === 'unrecorded') return drawn
     const b = building(f.building)!
-    const shell = new Tools(model, b.address.replace(' E Davis Blvd', '') + ' • ' + (a.look ? 'walls' : 'form unknown'), f.ways[0])
+    const shop = year === present ? shops[f.building] : undefined
+    const Frame = shop ? Seen : Tools
+    const shell = new Frame(
+      model,
+      b.address.replace(' E Davis Blvd', '') + ' • ' + (a.look ? 'walls' : 'form unknown'),
+      f.ways[0],
+      // Today's walls are laid out by station, offset from the middle of the street on the building's side, and height over the walk.
+      shop && ((s, o, h) => world(s, f.side * o, h + 0.16)),
+    )
     shell.part.ref = f.building
     // A shared wall stands on the parcel line from the year the pair was first seen touching, and in
     // no earlier year. A site where a different building stood keeps the outline as recorded.
@@ -375,6 +417,12 @@ export function buildings(model: Model, year = present, osm: Building[] = []): D
     }
     const look = a.look,
       h = a.height!.value
+    if (shop && shell instanceof Seen) {
+      const mark = model.length
+      measuredToday(model, f, look, shell, shop, h, osm)
+      today(model, f.building, shell, mark, a)
+      return drawn
+    }
     // The roof deck sits below a parapet with a coping, inside the surveyed wall height.
     const deck = h + 0.16 - parapet
     shell.slab(look.paint, ring, 0, deck, deckTone)
@@ -384,46 +432,27 @@ export function buildings(model: Model, year = present, osm: Building[] = []): D
       shell.quad(look.paint, [u, v, deck], [U, V, deck], [U, V, h + 0.16], [u, v, h + 0.16])
       shell.line(stone, u, v, U, V, 0.17, h + 0.165)
     }
-    const mark = model.length
     for (const recorded of look.faces) {
       const face = fitted(f, recorded, year)
       const t = along(model, f, face.wall, 'Street elevation')
       for (const item of face.items) draw(t, item, { model, f, look, face, h: face.height ?? h, year, osm })
     }
-    if (surveyed(year)) today(model, f.building, shell, mark, a, deck)
     return drawn
   })
 }
-/**
- * The present day only: plant on the roof where the 2025 lidar shows it, and, on every part of
- * the building, where its outline, height and front come from.
- */
-function today(model: Model, id: string, shell: Tools, mark: number, a: Appearance, deck: number) {
+/** The present day only: on every part of the building, where its outline, height, roof and front come from. */
+function today(model: Model, id: string, shell: Tools, mark: number, a: Appearance) {
   const data = sceneBuilding(id)
   if (!data) return
   const lidar = sourceTitle(data.height.source)
-  if (data.roof.units?.length) {
-    const roof = shell.group('Rooftop units')
-    roof.part.from = { source: lidar, date: data.height.date ?? '2025', confidence: 'estimated', basis: 'Boxes standing more than 0.45 m above the roof deck in the lidar: plant, hoods and the like. Their sizes are to the nearest half metre.' }
-    for (const [i, u] of data.roof.units.entries()) {
-      // Drawn from the deck as built here up to the height the lidar gives above its own deck.
-      const top = 0.16 + (data.roof.deck ?? data.height.value) + u.height
-      if (top - deck < 0.3) continue
-      const steel = i % 3 === 0 ? '#b9bcb7' : i % 3 === 1 ? '#9b9f9b' : '#a8ada8'
-      roof.box(steel, u.s, u.d, deck, u.along, u.across, top - deck)
-      roof.box('#4a4f50', u.s, u.d, deck + (top - deck) * 0.18, u.along * 0.92, u.across * 0.92, 0.06)
-      const fans = Math.max(1, Math.min(3, Math.round(u.along / 1.3)))
-      for (let k = 0; k < fans; k++) {
-        const at = u.s + (k - (fans - 1) / 2) * Math.min(1.1, u.along / fans)
-        roof.rod('#4a4f50', [at, u.d, top - 0.02], [at, u.d, top], Math.min(0.38, u.across * 0.32), Math.min(0.38, u.across * 0.32), 10)
+  for (const part of model.slice(mark))
+    if (part.ref === id && /^Rooftop units$|^Roof • /.test(part.name))
+      part.from = {
+        source: `${lidar}; Hillsborough County aerial, winter 2022/23`,
+        date: data.height.date ?? '2025',
+        confidence: 'estimated',
+        basis: 'Where each thing stands, its size and the height of its top are read from the lidar; its kind, the end its fans are at, the runs of pipe and the stains from the aerial, 8 cm to a pixel. How such a thing is made, its curb, louvres and guards, is the ordinary make.',
       }
-    }
-    // Parapet drains, a hatch and the backs of signs: what a shop roof ordinarily has beside its plant.
-    const first = data.roof.units[0]
-    roof.box('#8d918c', first.s + first.along * 0.6, first.d + first.across * 0.7, deck, 0.35, 0.35, 0.18)
-    roof.box('#6d716c', first.s - first.along * 0.7, first.d - first.across * 0.6, deck, 0.9, 0.7, 0.12)
-    roof.box('#5c6160', first.s, first.d - first.across - 0.8, deck, 1.6, 0.08, 0.7)
-  }
   const dates = a.look ? viewDates(a.look) : []
   const from: Provenance = {
     source: `${sourceTitle(data.outline.source)}; ${lidar}`,

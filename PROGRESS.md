@@ -1,6 +1,32 @@
+# The second audit, every pool, and the far shores · December 27, 2026
+
+Branch `claude/atlas-fidelity-2-phase-8`, from main with phases 5, 6 and 7 in it. Not merged and not deployed. `/timeline` is untouched. Nothing under `research/` was edited. Phase 8 of [docs/atlas-fidelity-2-prompt.md](docs/atlas-fidelity-2-prompt.md), section 6: the second audit pass, its repairs, and speed. Item by item in [the checklist](docs/pull-requests/atlas-fidelity-2/checklist.md), finding by finding in [the audit](docs/pull-requests/atlas-fidelity-2/audit.md).
+
+**The second audit.** Reviewers who had not done the work looked at all 37 squares again beside the aerial, and judged the 315 findings still open from the first pass. 217 were right by then, 64 were better, 30 were still wrong, 1 was no error and 3 cannot be settled. They named 321 new ones. Those were repaired, and five other reviewers looked at each place once more: 278 fixed, 35 better, 5 no error, 3 that no source can settle. What they still found wrong was repaired again. A last look named 66 more: 63 fixed, 3 open.
+
+**Causes, not places.** Where the same error showed twice its cause was fixed for the whole island. Most back yards had a blob for a pool in a ragged patch of pavement: 1,161 pools and spas and 772 terraces are traced by eye. 34 houses stood two to five meters beside their roofs. Steps and air conditioners stood in the pools of 198 houses. 58 words on the road were loose strokes.
+
+**Plain ground and plain roofs.** 2,951 pieces of paving have the straight edges and curves they were built with. 1,625 roofs that a machine had read with torn edges were made plain again against the lidar, and 327 are drawn by hand. 399 porches, carports and flats on 276 roofs are laid in what the photograph shows, and flats lie in the photograph's light. Set beside the photograph on 10,874 planes, the median distance of a roof's tone fell from 4.3 to 3.8 steps of CIE Lab.
+
+**A review for bugs.** On the owner's request eight reviewers searched all the work, and others tried to disprove each report: 52 bugs, 4 of them serious. All are repaired here, and so are 16 found in the repairs and 9 in the last round. The four serious ones are on main until this branch is merged: no dragging or pinching by touch, a camera thrown back at every change of size or quality, half a gigabyte in the storm replay, and bare lawn at every second place one goes to. All in [the review](docs/pull-requests/atlas-fidelity-2/review.md).
+
+**Houses drawn by lot.** To know how right the island is where nobody looked, 60 houses that no round had seen were drawn by lot at the end and judged by three fresh reviewers: 20 right, 39 with small faults, 1 plainly wrong, 6.9 of 10 on the mean. That one and four more were drawn anew afterwards.
+
+**The far shores.** Harbour Island, downtown, Hyde Park and the port were bare land. They are now drawn from the lidar, the City's outlines, OpenStreetMap and the aerial: 4,458 buildings, their streets and bridges, tanks, docks and trees, quieter than the island and lit at night.
+
+**The bay.** Open water is gray blue, the basins are olive and the dredged channel is nearly black, as the photographs of two winters have them.
+
+**Speed.** Software rendering, against phase 7. The six bookmarks and three places at the south end at both sizes: 2% faster to 5% slower, and the opening view 10% slower on a desktop. Between them, where the far shores fill the picture, it is more: +24% at zoom 1.5 and +75% over Harbour Island, which was bare land. Both still draw faster than the residential block does.
+
+**Checks (2026-12-27).** `npm run typecheck` clean. `npm test` 1,203 of 1,203. `python3 -m unittest discover -s tests -p 'test_*.py'` 20 of 20. `npm run build` passes. `npm run test:e2e`: running, its result is in the pull request. The kept picture of the Village still matches. 1926, 1952 and 1987 are the same to the pixel.
+
+**Side by side.** Aerial, before and after for 40 places are in [docs/pull-requests/atlas-fidelity-2/phase-8](docs/pull-requests/atlas-fidelity-2/phase-8).
+
+**Still wrong.** Two houses in three have a small fault: planted beds paved over, curved drives with straight sides, small marks of a roof missing, patio roofs and cages missing or misshapen, a spike or a slab on a roof edge. 136 of 1,844 homes have no paving to a street. 1,624 wall colors are weakly read or a default, and no photograph shows them. The far shores are plain close to. The whole list, with what would fix each, is in the pull request.
+
 # The photo viewer's controls stay put when the picture zooms · December 25, 2026
 
-Branch `claude/adoring-lovelace-ffnyta`, from main at `945c9cb`. Not merged and not deployed.
+Branch `claude/adoring-lovelace-ffnyta`, from main at `945c9cb`, with main at `d877716` merged in on December 27. Not merged and not deployed.
 
 "One width for Enlarge and Fit to window" in `src/components/viewer/viewer.css` never took effect: `.lightboxControls button` outranked it. At 1440 px the button grew from 105 to 144 px on zoom and took 39 px from the caption. At 390 and 414 px, with previous and next buttons, zooming pushed those buttons to a second row and took 54 px from the photograph. The rule now outranks the general one, at both sizes.
 
@@ -8,9 +34,89 @@ Branch `claude/adoring-lovelace-ffnyta`, from main at `945c9cb`. Not merged and 
 
 **Tablets.** At 768 px with previous and next, the controls now sit under the caption at rest as well as zoomed. Before, they moved there on zoom. Of two captions measured at rest, the photograph loses 15 px with a short one and gains 29 px with a long one.
 
-**Checks (2026-12-25).** `npm run typecheck` clean. Unit tests 739 of 739. `next build` passes. A new browser test in `tests/browser/viewer.spec.ts` holds every control, the caption and the stage to the same box at rest and zoomed at 1440, 1024, 768, 414, 390, 360 and 320 px, with and without previous and next, and one row of controls from 360 px up. It fails with the old selectors. `viewer` 11 of 11. The other specs that open the viewer (`timeline`, `visual-identity`, `journeys`, `gallery`, `archive`, `resident-stories`, `landmarks`, `buildings`, `record-drawer`, `branding`, `creation`): 176 of 177. The full `npm run test:e2e` was not run.
+**Checks (2026-12-27), with main merged in.** `npm run typecheck` clean. Unit tests 1,203 of 1,203. `next build` passes. A new browser test in `tests/browser/viewer.spec.ts` holds every control, the caption and the stage to the same box at rest and zoomed at 1440, 1024, 768, 414, 390, 360 and 320 px, with and without previous and next, and one row of controls from 360 px up. It fails with the old selectors. `viewer` and the other specs that open it (`timeline`, `visual-identity`, `journeys`, `gallery`, `archive`, `resident-stories`, `landmarks`, `buildings`, `record-drawer`, `branding`, `creation`): 188 of 188. The full `npm run test:e2e` was not run.
 
-**Still wrong.** The one failure is "a phone reader can search the archive" in `archive.spec.ts`. It fails now and then on main too (2 of 19 runs). The header closes the search dialog when the page first loads as well as when the route changes, so a tap on Search during loading can open it and have it shut at once. Left alone here.
+**Still wrong.** "A phone reader can search the archive" in `archive.spec.ts` fails now and then, on main at `945c9cb` too (2 of 19 runs). The header closes the search dialog when the page first loads as well as when the route changes, so a tap on Search during loading can open it and have it shut at once. Left alone here.
+
+# The south end, the airport, and people where people are · December 25, 2026
+
+Branch `claude/atlas-fidelity-2-phase-7`, from `claude/atlas-fidelity-2-phase-6` (pull request #102). Not merged and not deployed. `/timeline` is untouched. Nothing under `research/` was edited. Phase 7 of [docs/atlas-fidelity-2-prompt.md](docs/atlas-fidelity-2-prompt.md), sections 5E, 5F and 5G. A first drawing of this phase came to main with pull request #95. This one takes its place. Item by item in [the checklist](docs/pull-requests/atlas-fidelity-2/checklist.md).
+
+**The yacht club, the beaches, the ramp.** The club's gate, quay, docks, hoists and yard, with every boat and trailer read off the aerial. The dog runs with their fences, wash station, shelters and bare ground. The ramp as one grooved plane that goes on under the water, with two gangways, and 26 trailers in its lot. One road round the airfield, its dashes, and lots of shell with 556 short posts.
+
+**The airport.** Slabs, runway and taxi paint, 46 signs, 552 lamps, mown grass, and 25 parked aircraft of six kinds, each where the photograph has it. The terminal with its folded white roof, terrace, wing and walk. The hangars, lots, fences and gates.
+
+**People.** The busy hours have three to four times the walkers and more than four times the cyclists of before. They are varied, go alone, in pairs and in groups, with dogs, strollers and children. One round of 19 minutes is planned when the site is built, so that nobody walks through anybody. Others play, swim, sail, fish, garden and sit at tables at some 640 places. Rigs come over the bridge, back down the ramp, park and leave.
+
+**Compared by fresh eyes.** Two reviewers who had not seen the work named some 50 differences. Each was checked against the aerial and the lidar, and nearly all are repaired.
+
+**Speed.** Software rendering, against phase 6, in all six views at both sizes: 1% faster to 2% slower. Two views that had been empty cost more: the yacht club from above 14 to 16%, the airport's hangars 35%, and they still draw in less than half the time of a residential street.
+
+**Checks (2026-12-25).** `npm run typecheck` clean. `npm test` 1,070 of 1,070. `python3 -m unittest discover -s tests -p 'test_*.py'` 18 of 18. `npm run build` passes. The kept picture of the Village still matches. 1926 and 1952 are the same to the pixel. The browser suite's result is in the pull request.
+
+**Side by side.** Aerial, before and after for 32 places are in [docs/pull-requests/atlas-fidelity-2/phase-7](docs/pull-requests/atlas-fidelity-2/phase-7).
+
+**Still wrong.** The boats ashore are those of a day in December when many were out: another photograph, of January, has a boat on nearly every trailer. The bay walk and the bridge are thinner of people than the brief wants. No sign carries words that no source shows. The pavement of the airfield has soft clouds where the real one has cracks.
+
+# Self-guided historic tour · December 25, 2026
+
+Branch `cursor/self-guided-historic-tour-ee98`, from main. Not merged and not deployed. `/timeline` is untouched. Nothing under `research/` was edited.
+
+`/tour` is a phone-first guide to 18 historic stops. Visitors choose the full island loop or the 14-stop walkable core, step through stops, open the verified Google Maps pin, hear the stop with the browser's own speech, and mark stops visited in this browser. Photographs reuse rights-cleared repository addresses already shown elsewhere on the site, plus local story pictures for the Coliseum, airport and Village. Private residential stops 5 and 8 keep the street-and-sidewalk note.
+
+**Checks (2026-12-25).** `npm run typecheck` clean. `npm test` 743 of 743. `python3 -m unittest discover -s tests -p 'test_*.py'` 18 of 18. `npm run build` passes, 1,089 pages. Targeted Playwright: `tour`, `navigation` and `home`, 20 of 20.
+
+# The shore, the trees, the ground, the fields and the fences, as they were measured · December 24, 2026
+
+Branch `claude/atlas-fidelity-2-phase-6`, from `claude/atlas-fidelity-2-phase-5` (pull request #101). Not merged and not deployed. `/timeline` is untouched. Nothing under `research/` was edited. Phase 6 of [docs/atlas-fidelity-2-prompt.md](docs/atlas-fidelity-2-prompt.md), sections 5C and 5D. The first part of this phase came to main with pull request #92. This is the second part: what had been drawn by rule is now read from the lidar of January 2025 and the County's aerial. Item by item in [the checklist](docs/pull-requests/atlas-fidelity-2/checklist.md).
+
+**The shore.** The edge of the island as the lidar has it, with 13.0 km of seawall, 3.7 km of rock, 1.1 km of mangroves, 541 m of beach, and the bank and ramp between them. The edge itself was seen on 79% of its length. The bay shows sand off the beaches and weed off the spit, and its regular stripes are gone.
+
+**Trees and plants.** 37,113 plants with their measured place, height and width, in 22 kinds, each crown in the color the aerial has. Areca screens, clipped hedges and garden beds stand as such.
+
+**The ground.** Streets, drives, walks and lots in the tone and the stuff they are made of. The shops' street with its bays, raised curbs, beds and three brick crossings. The airfield's pavement and markings. 1,576 parked cars stand where the aerial shows one. 754 parking bays, 22 drives and a pool that a rule had made up are taken out.
+
+**Fields and courts.** Four ball fields, eight clay courts, the basketball court, the playground and the fitness yards, each with what stands on it. Their lamps burn from dusk to 22:00, which is an estimate.
+
+**Fences, cages and docks.** 4,082 fences, walls and hedges with 243 gates; 140 pool cages; 431 private decks and floats, 208 lifts and 114 boats.
+
+**Compared by fresh eyes.** Reviewers who had not seen the work looked at each of the five parts beside the aerial, in two rounds. In the second they named 16 differences to a part. The builders checked each one against the aerial and the lidar, repaired what was right, and gave a reason for the rest.
+
+**Speed.** Software rendering, against phase 5, in all six views at both sizes: 4 to 14% slower, from 20 to 44% before the cuts. The table is in the pull request.
+
+**Checks (2026-12-24).** `npm run typecheck` clean. `npm test` 1,009 of 1,009. `python3 -m unittest discover -s tests -p 'test_*.py'` 18 of 18. `npm run build` passes. The kept picture of the Village is drawn again, because its street, trees and cars changed; the same roof reads the same tone in both. Earlier years are as in phase 5. The storm replay looks as it did and takes the same time a frame. The browser suite's result is in the pull request.
+
+**Side by side.** Aerial, before and after for 27 places are in [docs/pull-requests/atlas-fidelity-2/phase-6](docs/pull-requests/atlas-fidelity-2/phase-6).
+
+**Still wrong.** The kind of 4,951 trees is less than 40% sure. 37 low white fences are drawn as panels, and at least two of them are open rails. The shallows are those of one winter day. The open water is a little bluer than on the aerial, with a pale rim along the walls.
+
+# Every building in its own shape, down to its doors and windows · December 24, 2026
+
+Branch `claude/atlas-fidelity-2-phase-5`, from `cursor/integrate-approved-atlas-prs-60f0` (pull request #100), which holds phase 3's repair, phase 4 and the other approved branches. Not merged and not deployed. `/timeline` is untouched. Nothing under `research/` was edited. Phase 5 of [docs/atlas-fidelity-2-prompt.md](docs/atlas-fidelity-2-prompt.md): the building system, at the standard of the two places the owner approved on 2026-12-24. Item by item in [the checklist](docs/pull-requests/atlas-fidelity-2/checklist.md).
+
+**One drawing of each landmark.** This branch and pull request #95 had each drawn the Mirasol, the Palace of Florence, the Palmerin, the fire station, the tennis club and 220 East. The ones here stay, because they were compared with photographs in three rounds. The Street View colors, solar roofs, terminal, south end, ground squares, fields and bay are the other branches'.
+
+**Landmarks by hand.** Tampa General with every wing, its garages, plant and helipads, and the Taneja Tower as the building site it is. The Palace of Florence, the Palmerin and the Mirasol from their photographs. The Administration Building, Fire Station 17, the Garden Club and the Junior League. The tennis clubhouse, the marina, the yacht club and the Roy Jenkins Pool. The eight townhomes as one building. The Village's shops with their real roofs, Bay Isle's court, and the cover before 220 East. Thirteen houses that have a free photograph of their street front.
+
+**Apartments, offices and rows.** 59 larger buildings: 34 read one by one from the lidar, the aerial and photographs, 25 by rule. 205 homes in rows: 124 of them are now 27 whole buildings, and in 41 more groups the walls between homes are closed.
+
+**Every other house** has a front to its street, a door where the walk ends, a garage where the drive ends, porches, windows of its age, trim, and a roof in the material on record.
+
+**What was put right for all of them.** Walls meet at every upright corner: 969 slits on 646 houses showed the lawn behind. No wall stands under an eave. Windows stand before their glass at every distance. The two lower picture levels keep the colors, the tiles and the trunks of the trees. The last hour of the day is warm, and the Village is lit after dark.
+
+**Compared with photographs and aerials three times.** Reviewers who had not seen the work were given only the reference and the picture. Round 1 found 99 differences and round 2 found 89, most of them smaller. The builders repaired what was right and gave a reason for the rest. Round 3 looked at 73 of those again: 38 were right, the rest were better or still there, and 24 were new.
+
+**Real and default,** of 2,381 buildings: a wall color read for 608 (590 from Street View, 18 from other photographs), a weak reading marked `estimated` for 836, a default for 688, and no record for 249 roofs that no public map outlines. A roof color for 1,923 and a roof shape for 2,347. Windows from photographs on the 62 buildings drawn by hand, as far as the photographs reach; by rule for the rest.
+
+**Speed.** Software rendering on a busy machine, against phase 4, desktop and phone: residential block +1 and +5%, the Village +15 and +11%, the Mirasol +5 to +8 and +5%, the marina +9 and +11%, the whole island -8 and -9%, walking -11 and +3%. One desktop reading of the Mirasol was 36%; two longer runs of the same build read 8 and 5%.
+
+**Checks (2026-12-24).** `npm run typecheck` clean. `npm test` 930 of 930. `python3 -m unittest discover -s tests -p 'test_*.py'` 18 of 18. `npm run build` passes. The kept picture of the Village (`tests/browser/golden/village-light.png`) is drawn again, because the shops changed; the light on the ground, the road and the trees is the same. Earlier years (1926, 1952, 1987, at levels 0 and 2) are drawn as they were in phase 4. The browser suite's result is in the pull request.
+
+**Opening the map.** Fitting every roof together had come before the first picture, only to ask which roofs are pitched. The question is now read off the record: 0.6 s of processor time for the far view against 2.6 s, and 1.1 s in phase 4.
+
+**Side by side.** Aerial, before and after for 27 places are in [docs/pull-requests/atlas-fidelity-2/phase-5](docs/pull-requests/atlas-fidelity-2/phase-5).
+
+**Still wrong.** 1,773 wall colors are a weak reading, a default or unknown. Twenty-nine homes in 13 rows may still show a slot between them. The backs and sides that no photograph shows are ordinary ones. The height of the Taneja Tower is worked out from its floors.
 
 # Approved atlas work of 24 December brought together · December 24, 2026
 

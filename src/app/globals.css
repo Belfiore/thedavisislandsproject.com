@@ -165,7 +165,7 @@ nav a[aria-current]:after {
   right: 0;
 }
 /* The Explore and Stories groups in the header (site-nav.tsx). On a wide screen, a button that shows
-   the group's three addresses in a panel under it; in the phone menu, a label with the links under it. */
+   the group's addresses in a panel under it; in the phone menu, a label with the links under it. */
 .navGroup {
   position: relative;
   display: flex;

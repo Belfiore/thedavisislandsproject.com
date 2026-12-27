@@ -9,8 +9,9 @@
 // leaving the group closes it; so does any change of page. Without scripts, a group's button is a
 // link to its first address.
 //
-// Explore gathers the three ways into the island's places: the 3D map, the Village on it, and the
-// same places as a list that works without the map. Each link carries a line saying how it differs.
+// Explore gathers the ways into the island's places: the 3D map, the Village on it, the same
+// places as a list that works without the map, and the self-guided tour. Each link carries a line
+// saying how it differs.
 import Link from 'next/link'
 import { ChevronDown } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
@@ -24,6 +25,7 @@ export const exploreLinks = [
   { title: 'The 3D map', href: '/explore', note: 'The island from the 1879 chart to today, with its landmarks and events' },
   { title: 'The Village', href: '/village', note: 'East Davis Boulevard building by building, from 1925' },
   { title: 'Every place, as a list', href: '/places', note: 'All the places in one list, with or without the map' },
+  { title: 'Self-guided tour', href: '/tour', note: 'Eighteen historic stops on foot, by golf cart, or by car' },
 ] as const
 
 export const storyLinks = [

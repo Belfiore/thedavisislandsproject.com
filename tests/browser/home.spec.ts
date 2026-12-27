@@ -97,6 +97,7 @@ test('the footer has three groups of links and keeps the map credit', async ({ p
     ['3D Map', '/explore'],
     ['The Village', '/village'],
     ['Places', '/places'],
+    ['Self-guided tour', '/tour'],
     ['D. P. Davis Houses', '/houses'],
     ['Property Values', '/values'],
     ['Storms', '/storms'],

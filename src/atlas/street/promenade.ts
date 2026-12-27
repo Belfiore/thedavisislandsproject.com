@@ -184,6 +184,31 @@ function stop(t: Tools, s: number, side: number) {
 }
 
 /**
+ * The lots that open on the walk between the shops today, as far back as the walk is drawn, and the lines painted on them.
+ * Read from the County's aerial of winter 2022/23. The lots of 304 and 311 are pale concrete like the walk, so nothing is laid there.
+ */
+function lots(t: Tools) {
+  t.part.from = { source: 'Hillsborough County aerial photograph of 2023', date: '2022-12', confidence: 'estimated', basis: 'Edges, tones and lines of the lots read by eye from the photograph. What lies under trees is drawn on from what shows beside them.' }
+  const lay = (color: string, ring: number[][]) => t.slab(color, ring, 0.148, 0.167)
+  const stroke = (x0: number, y0: number, x1: number, y1: number, wide = 0.105) => t.line(paint, x0, y0, x1, y1, wide, 0.171)
+  // Beside 202: new black asphalt, a row of bays along the walk and one at the back.
+  lay('#5b5a59', [[12, -28.7], [40, -28.7], [40, -15.6], [12, -15.6]])
+  for (const s of [14.7, 17.7, 21.4, 25.9]) stroke(s, -15.7, s, -19.2)
+  stroke(14.7, -19.2, 25.9, -19.2)
+  for (const s of [26.6, 29.6, 31.1, 34.6, 37.3]) stroke(s, -23.8, s, -27.7)
+  // Before 220: old gray asphalt. The tables of the patio stand on the last of its bays.
+  lay('#8a867e', [[63.2, -27.3], [92.9, -27.3], [92.9, -15.6], [63.2, -15.6]])
+  for (let i = 0; i < 9; i++) stroke(65.9 + i * 2.68, -19.2, 65.9 + i * 2.68, -24.7)
+  for (let i = 0; i < 7; i++) stroke(69.05 + i * 2.68, -23.95, 70.85 + i * 2.68, -23.95, 0.17)
+  // Between 201 and 209, with slanting bays on its south side.
+  lay('#98948a', [[28, 15], [34.5, 15], [39.8, 19.2], [39.8, 28.7], [23.3, 28.7], [23.3, 19.2]])
+  for (let i = 0; i < 3; i++) stroke(34.5, 18.7 + i * 3.3, 38.8, 22 + i * 3.3)
+  // The lanes of 337 and the lot south of it.
+  lay('#938f86', [[260, 15], [274, 15], [274, 21.5], [264.3, 21.5], [264.3, 28.7], [246.4, 28.7], [246.4, 27], [256, 21]])
+  lay('#a39d91', [[309.4, 15], [331, 15], [331, 28.7], [303.6, 28.7], [303.6, 19.4], [309.4, 19.4]])
+  for (const d of [23.4, 25.9, 28.5]) stroke(303.8, d, 309, d)
+}
+/**
  * The roadway and, from the first dated view of the present layout, its markings and furniture.
  * Earlier years show the carriageway and pavements alone: their layout then is not recorded.
  */
@@ -232,7 +257,7 @@ export function promenade(model: Model, year = present) {
     for (let s = 187; s < 199; s += 2.8) strip.rod('#dfaf3f', [s, -5.57, 0.02], [s, -5.57, 1], 0.046)
   }
   const sidewalk = road.group(today ? 'Driveways' : 'Curb, sidewalk and driveways')
-  if (today) sidewalk.part.from = first
+  if (today) lots(sidewalk)
   for (const k of [-1, 1]) {
     if (!today)
       for (const [a, b] of [
@@ -245,7 +270,9 @@ export function promenade(model: Model, year = present) {
           sidewalk.line('#a39f95', s, k * 10.7, s, k * 27, 0.016, 0.155)
         sidewalk.line('#ada79a', a, k * 13, b, k * 13, 0.02, 0.157)
       }
-    for (const [a, b] of k < 0
+    for (const [a, b] of today
+      ? []
+      : k < 0
       ? [
           [18, 39],
           [63, 91],

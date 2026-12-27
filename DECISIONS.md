@@ -277,6 +277,8 @@ The trees of the surveyed street are still the survey's own, at the survey's pos
 
 ## Tampa General stands on its mapped wings, at measured figures in assumed places (2026-12-18)
 
+**Replaced on 2026-12-24** by "The hospital is drawn by hand from its lidar" (at the end), for the map near to. From afar the wings stand as described here.
+
 The stepped roof of the main complex was schematic: inset steps on one City outline. OpenStreetMap maps six wings inside that outline, so the complex now stands wing by wing (`campus()` in `src/atlas/street/surround.ts`). Two things are still not known, and the model says both.
 
 - **Which wing is how tall.** The 2025 lidar summary gives one set of figures for the whole outline: 5.28 m at the lowest eave, 17.06 m for the largest roof level, 20.88 m at the median and 42.31 m at the peak. Each wing is drawn at one of those figures, chosen by the research table's own labels (the Central Core as the tower, with a crown of 3% of the outline at the peak). Its card and its part say the level is assumed. Research task A9301 is the per-wing extraction that replaces it.
@@ -654,6 +656,10 @@ Not built: moonlight, and lights reflected in the water.
 
 ## Only the lamps the survey shows are lit, and nothing else on the island
 
+**Replaced on 2026-12-24 for the present day:** the City keeps a list of the island's street lamps, and the map lights
+those heads after dark. Where each stands is mapped. That it is lit, its color and the width of its pool are
+illustrative, as below.
+
 After dark the Village's street lamps glow: a halo at the head and a warm pool on the ground, one
 mesh and one draw call, with no real light added to the scene (`src/atlas/lamps.ts`). It is in the
 scene only at night, in the Village close-up, on today's map.
@@ -961,7 +967,7 @@ lunch, and says to improve what looks wrong.
 
 - **People walk the two pavements,** not the street graph. The graph has no pavements: it sent
   people down the alley and through the car parks behind the shops. The lines they keep are laid
-  on the street model's own ground (`src/atlas/life/village.ts`): 13.1 to 14.1 m from the
+  on the street model's own ground (`src/atlas/life/village.ts`): 12.1 to 14.7 m from the
   centreline, behind the kerb line where it stands farthest out and clear of the nearest shop
   front, at the walk's height, and down to the carriageway where a line crosses Biscayne Avenue.
 - **Cars stand in the marked spaces the lidar shows:** one between each two stripes of a bay that
@@ -1583,7 +1589,7 @@ wings and courts whose roof no source shows.
 - **Slopes differ by the way they face.** Seen from above, the map's sun alone left the four sides of a hip roof nearly one tone. A slope
   that faces north is now up to 18% darker, as the photograph has it by a wider margin (0.56 of a roof's mean, here 0.73). It is light, not
   the roof's color, and the color on record is the mean of the slopes.
-- **Eighteen roofs near the two finished places are set right by hand** (`data/scene/roofs-by-hand-2026.json`), each with the reason.
+- **Eighteen roofs near the two finished places are set right by hand** (`data/scene/roofs-by-hand-2026.json`), each with the reason (one of the eighteen has been drawn again whole since, in `data/scene/places/left-houses.json`).
 
 ## Weather and leaves are drawn at the size a photograph shows them (2026-12-24)
 
@@ -1761,3 +1767,366 @@ On GitHub's software renderer two storm tests ran out of time: a close chapter b
 400 m square a frame, and each of those frames took seconds. The replay now draws the island in 100 m patches, as the map does. On a
 processor it keeps the measured roofs and leaves out that dressing, and it builds every square the view wants in one turn, because a
 frame already costs more than a square. A machine with a graphics card still draws the dressed houses.
+
+## The hospital is drawn by hand from its lidar (2026-12-24)
+
+Tampa General is the first thing a visitor sees from the bridges. It used to stand as plain masses on its mapped wings, at figures that were
+partly assumed. Now every wing, garage and small building of the campus has the height, the setbacks, the roofs and the machinery that the lidar
+of January 2025 measured. Its windows are read from the lidar's side views and three licensed photographs.
+
+- **What is estimated says so.** Two of its buildings have a color read from a photograph, and one from the aerial. The others take the campus's
+  own brick, tan and cream.
+- **The tower now being built is drawn.** The Taneja Tower stands at the north tip. The rule was to draw nothing that has not been measured, and
+  the test held to it. But the tower was topped out in April 2026, it is the tallest thing on the island, and an empty tip is wrong for today.
+  Its columns, their spacing and the masts of its two cranes are measured. The number of floors is on record: a plaza and twelve more. **Its
+  height, about 60.6 m, is an estimate from its floors.** No published figure was found, and the site says so wherever the height is shown.
+  How far its glass has gone up is a guess. No window of it is lit at night, because it opens in 2028.
+- **The test changed with it.** A building newer than the lidar may stand at an estimate, if its number of floors is on record and it is marked
+  as estimated. There is one such building.
+- **Helicopters no longer come in from the northeast.** Two of their five ways in ran through the new tower. They now come from the north, the
+  south, the west and the northwest.
+
+## Rows of houses are one building (2026-12-24)
+
+The eight townhomes of 1997 east of the Village were eight boxes with slots of light between them. They are one building with two larger ends
+now. In all, 27 rows on the island with 124 homes are built as one each. In 41 more groups the homes keep their own shapes, and the walls
+between them are closed.
+
+- **A row has one color.** Its homes were given neighboring tones by rule, and that made a row look like strangers. The test that wanted different
+  tones next door now lets the homes of one row share theirs.
+- **Homes in 13 groups keep their old walls**, 29 in all, because their roofs could not be matched to one another. A slot may still show there.
+- **No wall color of a row is measured.** An aerial does not show walls. A front view of each row would settle it.
+
+## The cover before 220 East hangs where the aerial and the lidar have it (2026-12-24)
+
+The site said "dark canopy over front patio with string lights" and drew none. The aerial and the lidar show it: a charcoal cloth over the south
+side of the patio, on the left hand of one who stands in the street, lowest along its open side and rising toward the wall of 230. The City's
+outline takes this cover for a wing of the building, and that is why a blank wall stood here. No source shows what carries it, so its posts are
+ordinary steel ones, where the seams of the cloth fall.
+
+## Walls meet, and an eave is not a wall (2026-12-24)
+
+The walls of today's buildings are drawn under the edges of their measured roofs. Three faults of that are put right by one rule each, for every
+building on the island (`src/atlas/street/roof.ts`):
+
+- **Every upright corner is closed.** Where two roofs of different height met, the wall under the higher one ended at a slit through which the lawn
+  behind could be seen: 969 slits wider than 10 cm on 646 houses. A loose end now runs to the wall it was meant to meet (116 buildings).
+- **A step of the roof that hangs outside the outline is an eave.** Up to 1.1 m out it carries no wall. It had one, with windows in it.
+- **Glass, frames and blinds are set back alike.** Walls are pushed back a little in depth so that they do not shine through roofs. Glass was not,
+  so it swallowed its own frame from a short way off.
+
+## The plain picture levels keep the colors (2026-12-24)
+
+The two lower picture levels leave out grain and leaves so that a slow machine can draw them. They also left out the sheen of glass and metal and
+the rows of the tiles, and so the same house had another color on another machine. Both are worked out once a corner now, and not at every point of the picture. A crown at the lowest
+level has a trunk of six triangles, because it floated over its shadow. The view of the whole island leaves the trunks out.
+
+## A hedge does not stand in the bay, nor a car in a tree (2026-12-24)
+
+The lidar takes the edge of a dock or a boat for a low hedge in places. Where the middle of a hedge lies over water it is not drawn (71 of 5,473
+lengths): the photograph shows no hedge at any of them. Cars placed by rule keep clear of trunks, shrubs, fences and the cars seen in the
+photograph. Eighty-five stood in a trunk. Two still do.
+
+## A trunk stands at its foot, and what a hand put right names a tree that is there (2026-12-25)
+
+A leaning tree is on record by the middle of its crown and by its foot, which may lie meters apart. Fences, garden walls, beds and parked cars had
+kept clear of the middle, and 165 trunks came up through a rail or a wall. They keep clear of the foot now, as the map draws it (`scripts/trunks.mjs`).
+
+A tree read again may get another name, and a correction made under the old one was lost without a word: six had come undone, a palm of the
+Mirasol among them. Each names the tree that stands there now, those whose tree is gone are dropped, and `scripts/compile-scene.mjs` stops at a row
+that names no tree or puts one right twice. `scripts/scene/trees.py` says what stands there now. Seven clipped domes and two palms that two files
+had both planted are drawn once.
+
+A roof drawn by hand gives the middle of its planes as its height and says so. Only what the survey measured is called its median.
+
+## The last hour of the day is warm, and rooms are lit before the street is dark (2026-12-24)
+
+Under the sun of 17:00 in December the land was gray against bright water. Today's light grows stronger and warmer as the sun comes down, the water
+dims with it, and windows begin to show while the sun is still up. Earlier years keep their light, and so does the fixed sun the map opens with.
+Which windows are lit is a rule, not a record, as before. The shops of the Village are lit first and a third of them stay lit after closing.
+
+## Houses that were photographed are models of their own (2026-12-24)
+
+Thirteen houses have a free photograph of their street front, most of 2007. They were ordinary houses by rule with a list of openings laid on the
+front. They are now drawn from the photograph on their measured outline and roof. Where the lidar of 2025 or the aerial of 2023 differ from the
+photograph, the newer one decides: house 9's old side balcony is gone, for instance. The sides no photograph shows are ordinary and say `estimated`.
+
+## The planes of a roof meet where they do meet (2026-12-24)
+
+The survey fits a plane to each patch of lidar returns, and draws the line between two planes from where the returns change over. The planes are good
+to a hand's breadth, the lines only to a meter. So a ridge ended in a horn above one slope, and a wedge of bare wall opened under it. Before a roof
+is drawn, a scrap smaller than 1.3 m² now goes into the slope it nearly lies in, one slope read as two becomes one, and each line is laid where its
+two planes cross. A step on which both ends agree stays a step. The outer edge stays where it was seen, and no corner rises over the highest that was
+measured. The record in `data/scene/roofs-2026.json` is not touched: this is how it is drawn (`settled` in `src/atlas/street/roof.ts`). It changes
+1,011 of 2,348 roofs, from 26,113 planes to 24,801. One house had a corner recorded 84 cm over its ridge, which was such a horn.
+
+- **A flat among slopes has an edge.** On 841 roofs a deck let into tiles or shingles looked like a patch in another paint. It has its metal rim
+  now, and where nobody has read its color it takes that of the roof round it.
+- **A dark board where wall and roof have one tone.** On 262 houses a pale wall in the shade came to the tone of the roof in the sun, and the house
+  was one lump. Where no photograph shows the trim, the board along the eaves is dark. Wall and roof keep their tones.
+
+## The night has more than one color (2026-12-24)
+
+Under the night of the map a roof was the lightest thing on the island and the bay was a black hole. Today's night takes less light from the sky and a
+little from the lit streets below, and the bay keeps some of the city's glow. No two lamps are alike, so rooms are amber, warm or white, and one in
+twenty has only a screen on. The lamps on the hospital's garages burn, and so do red lights on the two cranes. All of it is the atlas's own choice
+and no survey. The last hour of sun is a pale gold now: under the first one the oaks turned to a northern autumn. Earlier years keep their night.
+
+## The newest look at a roof decides its color (2026-12-24)
+
+Four photographed houses and one garage house had their tile turned from the tone measured in the County's aerial of 2022/23 to the red of
+photographs from 2007. They came out orange-red among roofs that are salmon and tan. The measured tones are back. Straight from above, the sunlit
+tile of `city-410653` is now (211, 170, 130) on the map and (207, 172, 133) in the aerial.
+
+## Each plane of a roof is read for its own color and covering (2026-12-24, done again 2026-12-25)
+
+A building had one covering for its slopes and one for its flats, and a plane took the one that goes with its steepness. So a porch, a carport or a patio cover of white ribbed sheet was drawn as brown as the house it leans on. `scripts/scene/coverings.py` now reads every plane the map draws from the pixels well inside it that lie in the sun, corrected for light and for haze, and compares it with the rest of its roof. A plane that differs by more than the sun on its slope explains takes the tone it was read in and the covering its pattern shows: ribs are sheet. In the shade the strength of the laser's return decides, for white sheet and membrane send back twice what shingle does.
+1,794 roofs were read: 399 planes on 276 of them, 12,349 square meters, are laid in something else than their roof (`data/scene/roof-coverings-2026.json`). Before it was 76 planes on 44 roofs, and 48 of them showed. What the script proposed was looked over by eye, and 44 planes were taken out again: stains, crowns and shadows. A row names a place on its plane and the size of the plane, and the map passes it over where another plane lies there now.
+
+## Two drawings of the same landmarks became one (2026-12-24)
+
+Two branches drew the Mirasol, the Palace of Florence, the Palmerin, the Administration Building, the Garden Club, the Junior League, the tennis clubhouse, the fire station, the hospital, the townhomes and the cover before 220 East at the same time. One of each is kept.
+
+- **The buildings are those of phase 5's own branch.** They were compared with the aerial, the lidar and the photographs in three rounds, each by a reader who had not drawn them. `tier1.ts` and `landmark.ts`, and the townhome front in `house.ts`, are gone. What their tests asked is still asked, of the models that stand now.
+- **The colors, solar panels, airport and south end are those of the other branches.** 1,404 walls sampled from Google Street View in December 2026 take the place of a default. A photograph read by hand still goes before a sample.
+- **The cover before 220 East stands 90 to 93 m along the boulevard**, where the lidar has it. The other branch had it from 80 to 90 m, which is the right-hand side as one faces the building.
+- **Rows keep the shared walls of `scripts/rows.mjs`.** The rule that moved the corners of neighbors toward each other did the same for fewer rows.
+
+## The shore of today is measured, and earlier years keep the old outline (2026-12-24)
+
+The island ended at OpenStreetMap's coastline, a line that cut corners by up to several meters and ran through docks and yards. Today's edge now comes
+from the lidar of January 2025, read every meter, and what meets the water there from the aerial: 13,025 m of seawall, 3,678 m of rock, 1,103 m of
+mangroves, 541 m of beach, 152 m of bank and 32 m of ramp (`data/scene/shore-2026.json`). The edge itself was seen on 79% of its 18,487 m. The
+rest lies under docks, boats and leaves, and is `interpreted`.
+
+- **Earlier years are not touched.** They keep the outline they had, to the pixel. No measured shore is ever shown for a year before today.
+- **What shows through the water is what one winter photograph shows** (January 6, 2023): sand off the beaches, weed off the spit. It is no depth.
+- **Single stones and the joints of the wall are an ordinary make.** Where the rock lies, how wide it is and what color it has are read.
+
+## The parking lines that nobody saw are gone (2026-12-24)
+
+Another branch had filled lots without read lines with a pattern of bays: 754 of them, 22 drives to garages, and a pool. They are taken out again.
+The brief says that unknown things are to be ordinary and marked, but a painted line is a claim about one lot, and next to a photograph those were
+wrong. The bays drawn now were seen: 465 in lots, read off the aerial, beside those along the streets. A drive that no source shows is missing, and
+the list of what is unknown says so.
+
+## A parked car stands where one stood (2026-12-24)
+
+Today's parked cars were set out by rule. 1,576 of them now stand where the aerial shows a car, turned the way it was, in its own tone. They are the
+cars of one winter morning and no record of anybody: no plate, no make and no owner is read or kept. After dark and through the day the same ones stand.
+
+## Where the scripts misread the ground, a hand traced it (2026-12-24)
+
+901 pieces of ground were traced on the photograph (`data/scene/places/ground.json`). One that takes the place of a reading names it under `instead`. A
+reading that turned out to be something else is listed once under `misread` with the reason, and is not deleted from the file it came from. Four of the 40
+are three terraces and strips of grass behind the seawall that had been read as docks, and the concrete of one yard that had been read as a pool.
+
+## The ball fields and the courts are drawn from their own record (2026-12-24)
+
+`data/scene/fields-2026.json` holds what lies on the ground and what stands there, each with its source. It takes the place of a drawing by rule.
+The lamps of the fields burn from dusk to 22:00. No source gives the closing hour, so 22:00 is `estimated`.
+
+## A tree has the kind its shape says, and the record says how sure that is (2026-12-24)
+
+37,113 plants are on record, 38 more by hand. The City's inventory names 442. For the rest the kind is told from height, crown and color. Of 15,406
+trees named that way 4,951 are less than 40% sure, and 4,844 are drawn as an ordinary broad-leaved tree because nothing told more. Height, width and place are
+measured for all of them. Kinds that the brief named are forms of their own now: laurel oak, areca, Bismarck palm, elm, pine, magnolia, cypress.
+
+## Detail goes by the size a thing is seen at (2026-12-24)
+
+Phase 6 put 10,000 more plants, every fence, dock and car, and 18 km of shore into the picture, and at first that was 20 to 44% slower. It is under 15% in all
+six views at both sizes, by leaving out only what cannot be seen:
+
+- **A phone packs its pixels closer than the eye tells apart.** So how many leaves a crown has, whether a tree is drawn in full, whether a car is drawn and
+  how small a stone may be all go by the size on the glass, and not by the number of pixels.
+- **From the street, a car has its whole model within 45 m.** Farther off it has the plain one.
+- **The leaf sheet carries its own small copies.** What a frond loses when it is drawn small is given back there once, and not at every pixel.
+- **Today's bay and the old bay are two programs.** Asking at every pixel which one it is cost more than the answer.
+- **The wake lines of today's bay are gone.** They were regular stripes, which no photograph shows.
+- **Limits in tests that counted sheets and triangles follow.** The fields are one sheet a place, so that a view of one draws no other; a clump of arecas is
+  four triangles from afar and throws no shadow there.
+
+## The airport is drawn from its own record (2026-12-24)
+
+Runway paint had come from a rule: thin numerals and a threshold that no picture shows. Every line of paint, every slab, lamp, sign and tie-down is now traced once from the County's aerial and the lidar into `data/scene/airport-2026.json`, and `src/atlas/airport-ground.ts` draws it, today only. The machine's own reading of the airfield (`airfield-2026.json`) stays on file and is left out of the picture where the traced one lies. The runways have no white edge lines, because the real ones have none.
+
+- **Aircraft on the ground are those of one day.** The aerial shows 25. Each stands where it stood, by kind, bearing and stripes. No registration is drawn. Aircraft that come and go use the tie-downs that were free that day and keep to the painted yellow lines.
+- **What no picture shows is said to be a guess:** the make of the hangar doors, the faces of the signs whose words cannot be read, and the lamps' height.
+
+## Boats ashore and at the ramp are those of one day (2026-12-24)
+
+Rows of boats at the yacht club had been set out by a rule. Each boat, trailer, rack and hoist is now read off the aerial of December 2022, and 26 of the 31 trailers at the ramp stand where they stood. The other five move: they are the rigs. All boats of the island close to are 113,000 triangles instead of 67,000, and the test's limit went up with them, because these are the boats that are there. They are drawn only for the stretch of shore in view.
+
+## A trailer follows its truck (2026-12-24)
+
+The first rigs jumped from place to place and swung by a sine. A rig now comes over the bridge, drives the real streets, backs a boat down one of the two lanes, parks in a long stall and leaves later. The trailer's axle rolls toward the hitch and cannot slide sideways, forward or back, so it swings the way a real one does; the sharpest angle at the hitch is 48 degrees. Rigs run from first light to mid-afternoon.
+
+## Street life is planned before it is shown (2026-12-24)
+
+The owner asked for at least twice the walkers and three times the cyclists. Dropped on the map at random, that many people walked through each other, through parked cars and through trees. One round of a little over 19 minutes is now worked out when the site is built (`scripts/compile-ways.ts`, `scripts/compile-traffic.ts`): who goes where, along which walk, so that nobody meets anybody. Each hour of each day shows its share of it. The browser loads one file of about 135 KB, with the street life and not before.
+
+- **The busy hours have three to four times the walkers and more than four times the cyclists** of commit 87bbe7f, counted the same way.
+- **People in places** sit, play, swim, fish, garden and walk dogs at some 640 spots read off the aerial and the models (`data/scene/people-places.json`). Who they are, how many and when is the atlas's own choice, and the file says so. After dark they are only where there are lights.
+
+## The south end's fences are where they were seen, not where one would expect them (2026-12-24)
+
+Two sources disagree there. Some fences of the dog runs stand in the aerial of 2022 and give no echo in the lidar of 2025. They are drawn, because a wire fence often gives none, and marked `interpreted`. The gate of the yacht club was open in the one and closed in the other; it is drawn open. No sign carries words that no source shows.
+
+## The bay has the colors of two winters (2026-12-25)
+
+The shallows had been read from one flight, and one winter day's sun glare and mud were drawn as sandbanks. Today's bay is now read from the County's photographs of two winters: a bank is drawn where both show it. Open water is gray blue, the basins and canals between the houses are olive, the dredged channels nearly black, the banks amber. How green the water is comes cell by cell from the same photographs (`green` in `data/scene/water-2026.json`): one look at one flight had made the whole bay slate blue, and one repair had made all of it olive. The pale rim along the walls is gone, because no photograph shows one; a thin, broken line of foam is left where the water laps. Earlier years keep their water to the pixel.
+
+## Lamplight falls on the color of the ground (2026-12-25)
+
+The pool of light under a street lamp had been added on top of the picture, the same everywhere. Dark grass turned yellow and pale concrete hardly changed, so that the light seemed to be cut off where a lawn met a walk. The pool now brightens what lies in it by a share of its own color. It is laid down twice, because on a screen of eight bits a color can be no more than doubled at a time. Lamps that hang close together share the light of one, so that no ground under a row of lanterns burns out. The lamps, their number and their reach are as before.
+
+## A white fence of a meter is what its shadow says (2026-12-25)
+
+The lidar gives a low white fence its line and height, not its make, and all of them had been drawn as closed vinyl panels. The 35 below 1.35 m were looked at one by one on the aerial. Three rails with grass between them show in the shadow of two, pickets in that of one, and one is a wall with piers. Six more show their posts as dots on a hair-thin line, which a closed panel does not: they are drawn as pickets and marked `estimated`. The other 25 stay as they were, because their shadow falls in shade or under a tree.
+
+## What is only seen close to is made when it is first seen close to (2026-12-25)
+
+The map had modelled everything before its first picture: the detailed form of every kind of tree, the ornament of the blocks beside the shops' street, the swimmer of 1926. A visitor sees the island from far off first. These are now made the first time a view comes near enough to show them. Shrubs planted by rule are no longer worked out where the surveyed ones replace them all. The storm replay counts what it holds on the graphics card and still makes everything at the start.
+
+## The far shores are drawn as real ground, and quieter than the island (2026-12-25)
+
+Across the channel lay one bare plate of land, and it was the emptiest thing in every wide view. Harbour Island, downtown, Hyde Park and the port are now drawn from the same aerials and the same lidar as the island (`data/scene/far-2026.json`, `src/atlas/far-city.ts`), today only.
+
+- **It is a setting.** Colors are muted, walls have an ordinary pattern of windows, and nothing there can be clicked. The island stays the brightest thing in the picture.
+- **It costs the visitor little.** The file is 195 KB, comes after the island, and is made in short pieces while the page is idle. Over the whole island the ground there is one small picture painted in the browser. In the middle distances a view with the city in it takes longer than one with bare land did, and no longer than a residential street close to.
+- **OpenStreetMap's heights were checked before they were used.** On the island its imported heights stand 6.3 m above the lidar (median of 1,887 buildings), so the same amount is taken off across the water, where no lidar was read.
+
+## Pools and the terraces round them are traced by eye (2026-12-25)
+
+A script had read the pools off the photograph. Where a plain rectangle did not fit well enough, because of a step, a tub or the shade of a tree, it smoothed the outline, and most back yards ended up with a soft blob in a ragged patch of pavement. The second audit named this more often than anything else. All of them were traced again by eye, the edge of the water, the tub and the outer edge of the terrace, on the photograph beside the lidar. Water sends no lidar pulse back, so a pool is a clean hole in it, under a tree or a cage too.
+
+- The same holes were searched for over the whole island, and those with no pool drawn on them were looked at one by one. Pools dug since the photograph are drawn from the hole alone. Their color is an ordinary one, and so is a terrace nobody has seen. The records say so.
+- A terrace runs on under its pool. The holes the script had cut for the water no longer fitted the water, and a crescent of lawn showed beside it.
+- Where a drawn terrace takes the place of what the script had read, it names those pieces (`instead`), so nothing lies there twice.
+
+## Walls follow the roof where the City's outline is far off (2026-12-25)
+
+An outline was moved under its roof by a meter at most, because a longer move could follow a neighbor's roof. On 34 houses the City's outline stands two to five meters off, and their walls, steps and shade stood beside the roof. An outline may now move twice as far where the lidar's roof fits the new place well and clearly better than the old one. Each of the 24 that could be judged on the photograph is right.
+
+## Steps give way to a pool (2026-12-25)
+
+Back doors get ordinary steps, and the air conditioner an ordinary place at the wall. On 198 houses these stood in the water or on the edge of a pool. The steps now end before it, or the door keeps a sill, and the machine stands somewhere else.
+
+## Stone read in the shade gets the color it has in the sun (2026-12-25)
+
+The color of a terrace is the middle tone of what the photograph shows inside its outline. Where a house, a crown or the water beside it covers most of that, the tone was the shadow's. It is now read again from the part that lies in the sun. Where no part does, the stone has the tone that most have, marked `estimated`.
+
+## A raised terrace, a planter, a chimney or a hedge is not a roof (2026-12-25)
+
+The roof planes come from the lidar by height, and what stands beside a house at that height had become a piece of roof in the air. Six such places were taken out by hand (`data/scene/places/audit-yards.json`, `audit-buildings.json`), each with its reason. No rule finds the rest: a low roof and a high terrace look the same to the lidar.
+
+## The hospital's seawall stands on today's shore (2026-12-25)
+
+It had been drawn on the outline that all years of the map share, two to four meters outside the wall the lidar of 2025 shows, with a strip of water behind it. It follows today's shore, and its test now compares it with the shore the map draws instead of a list of points of its own. Earlier years have no such wall and are as before.
+
+## The map keeps the reader's view (2026-12-25)
+
+A window that changed size, a phone that was turned and a step to a plainer level of the picture all set the camera back to the view the map had opened with. A slow laptop met this on its first gesture. The view now stays where the reader has put it, held within what the new window allows. Only a map nobody has moved yet is framed again.
+
+## What fails to load is asked for again, and the rest is shown (2026-12-25)
+
+One square of ground that did not come was asked for on every frame, up to a hundred times a second, and the squares beside it waited for it. Now each square is laid when its own file has come. One that failed is asked for again after 2, 8 and 30 seconds, and the plainer sheet stays in its place until then. The late files of the map (trees, ground, port, bridges, far shores) are asked for again up to three times, and one that never comes is left out: the map no longer calls itself broken for it.
+
+## A slope is laid in its own covering (2026-12-25)
+
+What a face of a building is made of is found by its color. On 65 roofs the shaded tone of one slope came to the very tone of the flat part beside it, and half of a metal or shingle roof was drawn as a flat sheet. Such a tone is now moved by one step of blue, which no eye can see, so the two stay apart.
+
+## Level ground is cut into stout triangles (2026-12-25)
+
+The renderer's own cutter left triangles hundreds of meters long and as wide as a finger. A graphics card cannot place those well in depth, and the land came through the airport's grass in long straight lines. The cut is now turned until its triangles are as stout as the outline allows (`src/atlas/triangles.ts`).
+
+## What a script read is given the edges a mason lays (2026-12-25)
+
+The drives, walks, terraces and pool decks round the houses were read cell by cell off a photograph that crowns, cars and shade half cover, so their outlines had teeth, tongues and thin points that nobody ever laid. `scripts/scene/plain.py` now runs after `mend.py` and `gaps.py`. For each piece it makes a few plainer outlines and takes the plainest one that still agrees with the photograph and with the strength of the lidar. Where none agrees, or where a drive would break in two, the read outline stays. A row it remade says `edges` `plain`, one it left says `read`. Nothing that a hand has traced is touched. Under dense crowns the result is the plainest shape that fits the reading and not one that was seen, so the confidence of a row is as it was. Nor does it take an outline that paves over a trunk, a hedge or a patch of sunlit lawn beside the piece, or that parts a walk from its door: the first version did, and 314 pieces were made again.
+
+## Worn ground beside a house was a missing walk (2026-12-25)
+
+A script had marked 277 patches as ground worn bare. Looked at one by one, 202 were the ends of walks, drives and terraces that the map lacked, or a car, a shadow, or the soil of a building site where a finished house stands since. They are set aside with that reason and the walks are laid whole. What is left lies on the ball fields, at the dog beach and under the trees of the airport road. A test holds that no small patch lies against paving.
+
+## Solar panels are moved as one block (2026-12-25)
+
+The panels are traced on the photograph, where a roof leans away from its place on the map, and each array was moved onto its slope alone. Rows of one block slid against each other and lost panels at the edge. Arrays that touch on one slope now move together, and a panel that lies down is cut as one that lies down.
+
+## People in the Village walk both ways (2026-12-25)
+
+Everyone on the Village's sidewalks walked south, because each line was drawn from north to south and the planner took it as it came. A party now has a direction of its own, about half of them each way, and keeps to the right. The lines go round the tables and the trunks, so they run 12.1 to 14.7 m from the middle of the street and not on one straight line. How many people there are, and where they go, stays an estimate.
+
+## A finger on a pin has the map too (2026-12-25)
+
+The pins lie over the map and took every finger that came down on them, so on a phone a drag or a pinch that began on a pin did nothing. A finger on a pin now moves the map as soon as it has moved by more than 5 pixels, or when a second finger joins it. A tap still opens the pin.
+
+## In the storm replay a house goes as the building it was drawn for (2026-12-25)
+
+Which corners of the mesh belong to a permitted house was worked out from where they lie. Eaves and steps that reach past the outline stayed in the air, and corners of a neighbor's house went down with it. Every corner now says which building it was drawn for.
+
+## Whether an outline is a court is decided by most of its corners (2026-12-25)
+
+A building may have several outlines, and one inside the first is a court whose walls look inward. One corner on the line decided it, and three wings were built inside out, without their windows.
+
+## A second sample was cured by its causes (2026-12-25)
+
+Sixty houses drawn by lot had shown four faults of the ground that no single repair ends, so each was looked for on the whole island. Every home without paving to a street and every sidewalk that ended in the open was looked at in the photograph and in the strength of the lidar, and what one can see was laid. Every drive drawn as plain concrete was read again in the sun, and the brick, the pavers and the drives of two strips are drawn as such. Crowns that the lidar shows as a small head over an empty stem, and the photograph as a star of fronds, are palms now. The beds that a rule dresses along the houses are left out where the lidar found nothing growing: the rule may guess what grows there, not that something does.
+
+## A tile roof is ribs and not a patchwork (2026-12-25)
+
+A second reader found the tile roofs too orange and full of pale spots. The tone of 245 of them, taken together, agrees with the photograph within one part in a hundred of lightness and of both colors, so no color was changed. The spots came from the pattern: one tile lay up to 42 parts in a hundred from the next, and one was fired much warmer than the next, where the photograph shows even ribs of light and dark down the slope and one color of clay. Today's tile is laid that way (`laidToday` in `src/atlas/surface.ts`). Earlier years keep the pattern they had, for nothing shows theirs. 21 roofs whose rolls can be counted on the photograph had been laid in flat tile and are laid in barrel tile.
+
+## What stands on a roof is looked at before it is drawn (2026-12-25)
+
+Whatever the lidar had a hand's breadth over a roof was written down as a machine with a box round it. All 107 boxes that were longer than 3 m or stood on a slope without being a chimney or a pipe were looked at on the photograph. Nearly all were the top of a wall, a step between two roofs, a dormer or a parked car, so `scripts/standing.mjs` leaves out what is long and narrow, what has no name on a slope, and the cars on the deck of a garage.
+Chimneys were missing for the opposite reason: a chimney under 3 m that stood alone on its slope had often been taken for a crown. The returns over every roof up to 1,500 square meters were gone through again for boxes of half a meter to 2.6 m that stand 0.7 to 3.1 m over their slope. 462 were looked at one by one. The 157 that the photograph shows as chimneys are drawn, and seven more: three that had stood there as boxes without a name, two that a reader had missed, and two of which the lidar had caught one side only (`data/scene/places/left-coverings.json`). Of the 64 chimneys of the first reading that the rules above would have taken out, looked at one by one, the slivers as tall as a chimney are chimneys and are drawn 60 cm wide; the low and the long ones are the tops of walls.
+
+## An open pergola is not a roof (2026-12-25)
+
+A pergola sends back as many returns from its beams as a roof does, so ten of them had been closed. The 2,471 low planes of the map were asked how much of the laser falls through them to the ground, evenly over the plane. Of the 98 that let most through, eight are pergolas or bare frames by the photograph, and are open now, as are two that a reader had named. The others are canvas, glass, ribbed plastic or stand under a crown. A pergola that was read as one plane with the roof beside it is not found this way.
+
+## A roof the lidar gave is built the way a carpenter builds it (2026-12-25)
+
+The planes of the roofs were cut out of the returns piece by piece. Where a branch hung over an eave, at a porch, an entry or a dormer, that left scraps, spikes, torn ends and corners that nobody ever built. `scripts/scene/carpentry.py` now runs after `roofs.py`. It takes the planes of a roof first and makes one of those that are one, square to the house and of one pitch where they nearly are. It then draws the lines on which they can meet, along the house or halfway between its two directions, and gives every field between them to one plane or to the open air at the least price: for returns missed, for edges, for steps, for faces. The plainest result that agrees with the returns about as well as the old shape is kept. Where none does the old one stays, and so it does where every new one would take in the trunk of a tree or spread a tone that a hand read for one plane over a far larger one. A row says `edges` `plain` or `read`, and roofs that hands have drawn or that have a model are not touched. A step under 0.35 m can be lost where only few returns show it.
+
+From straight above, a lower roof under the eave of a higher one in the same covering could not be told from it. A line of shade now lies at the foot of every step longer than 2 m, fainter at a low one, as it does in the photograph. Two homes of a row, each rounded to its own centimeter, left a hair between their roofs that showed as black dashes: each roof of a row now laps a finger over that line. Earlier years are drawn without either.
+
+## Front walks, terraces and lawns were asked for home by home (2026-12-25)
+
+The last sample of sixty houses found the ground wrong more often than anything else, so every lot east of x = 100 was asked four things. Does a home show a walk or a drive before its front? 168 homes of the island had nothing but lawn there, 97 of them in the east. Each of those was looked at in the photograph and in the strength of the lidar, and whatever one of the two shows was laid. Most of the rest stand under crowns that hide the ground from both, and no walk was invented for them. Does the ground that is as gray as concrete in the lidar and in the photograph lie as lawn, or the reverse? A search by brightness named some 170 places of the first kind and 445 of the second, but only every seventh or eighth of the large ones was a fault: old concrete is nearly as pale as dry lawn, and shade as dark as asphalt. So nothing was changed by the measure alone. The largest were looked at one by one, and what was wrong was traced by eye.
+
+Half round lawns, courts and pools are drawn as curves now where they had come out with corners. A sidewalk stops where a drive of pavers runs out to the street in one piece, as it does there. Where a screen cage over a pool sends back a flat, thin plane, the pool gets its cage. A strip of loose stones beside a street is drawn as sand, without the dust that a gravel yard spreads over its edge, because that dust lay on the asphalt.
+
+## Hard ground is told from soft by the lidar, and concrete is never green (2026-12-25)
+
+The last sixty houses that were judged had the same faults of the ground again and again: no walk to the door, a terrace drawn as lawn, a hedge drawn as paving, pools that lay bare in the grass. West of x = 100 m the strength of the lidar and the photograph were therefore compared with the map over every lot. What differed was looked at and drawn in `places/end-ground-west.json`, or in the row of the older file that was wrong. Under crowns the photograph shows leaves and the lidar still shows the ground, so there the lidar decides.
+
+Paving under a tree or a screen had been read in the green light that comes through, and stood on the map in the color of olives. Most of the 60 larger pieces in the west were lawn or shrubs in the shade, and were left out. The rest is concrete, so `compile-grounds.mjs` gives any paving that is greener than it is red the gray of plain concrete at the lightness it was read in. Turf and playing courts keep their green.
+
+An outline that a hand traced keeps its corners, because a corner cut off at a slant is one that somebody saw. Four or more corners in a row that turn the same way, with sides of much the same length, are a curve that was traced with too few points. Drives, walks and beds now get the points of the arc there. Terraces round pools do not, for theirs are cut at a slant on purpose.
+
+## A plain roof is refused where it loses a plane (2026-12-25)
+
+The last audit found roofs that `carpentry.py` had made worse: a skirt round a porch gone, two houses run together, wedges and black slits in an eave. There was one cause. A cell of the grid with no return in it, or with a crumb of a plane, cut the side between two planes into pieces shorter than the least length for which a line is offered. So the line was never offered, and real planes of up to 15 square meters vanished into their neighbors. Such cells now take the plane round them before the sides are looked for. The price of a shape says too little about what it leaves out, so there is a second rule: a shape that loses a patch of four square meters which the first reading had right is refused, and among the rest fewer fins count for more than fewer corners. `carpentry.py again` holds the roofs already remade against that rule and does those over that break it.
+
+Two more faults came from the way to the map and not from the record. No flat roof is level, so a flat read as several planes had edges a few centimeters high that ran over it like scratches: flats that touch and lie within 15 cm of each other are one plane on the map (`evened` in `scripts/parapets.mjs`), unless a fold with a slope would open by more than 5 cm. And a window roof stands over its slope as a chimney does. Where the roof is drawn with it, a chimney no higher than 30 cm above that roof is left out (`scripts/standing.mjs`).
+
+## A flat roof lies in the light of the photograph (2026-12-25)
+
+Every plane of roof that lies in the sun of the County's photograph was measured on the map seen from straight above, 10,874 of them in two pictures, and set beside the same plane in the photograph (CIE Lab). Slopes agreed. Flats of gravel, membrane and concrete stood six steps of lightness too dark, because the map's sun is lower than the light of the photograph, and every covering but metal stood one step too red, which is all there is between a gray roof and one of taupe. Both are put right in `surround.ts`. The median distance fell from 7.4 to 4.1 on 1,428 flats and from 4.3 to 3.8 over all, and no covering is further off than before. 1,385 of the 10,874 planes are still more than ten steps off, most of them because a photograph of 2022 and a roof of 2025 are not the same roof, or because a tree throws its shade there.
+
+A plane with a tone of its own was drawn without the light on its slope, and 245 of them stood eight steps too dark. They now take the light as their neighbors do. A sunny slope of shingle or tile that was read paler than its roof keeps the tone of the roof, unless it is laid in something else: the photograph runs into its white there, and what is reckoned back out of white is too light and too yellow.
+
+White vents along a ridge, blue sheets on a slope and canopies at a door are laid on the roof as sheets of 26 cm and more (`sheet` in the units of a roof). Earlier years are drawn without them and in the light they had.
+
+## The storm replay shows today's houses in today's light (2026-12-27)
+
+The replay stands on the buildings of the present, so a roof that is put right on the map is put right there too, its tone and the light it lies in with it. It has no light of its own to keep. What must stay as it was are the years before the present: they are drawn as plain masses in the tones they had, and twelve views of 1926, 1952 and 1987 were compared with phase 7 and are the same to the pixel.
+
+## One roof, one light (2026-12-27)
+
+A roof was painted in the light of the photograph where the lidar has its planes, and from afar. A tall block kept its bare tone on the steps above its roof, and a building without planes had it close to and lost it from afar. The light is now put on the tone of the whole roof before anything is drawn with it (`inLight` in `src/atlas/street/surround.ts`), and what the roof is laid in goes with the tone, for the shader knows a covering by its color. The buildings modeled by hand are painted by their models and take none of it, near or far.
+
+Paving that was read green under a tree lost the green and became as pale as concrete, asphalt too. Now only concrete is lifted to the tone of concrete in the shade. Six pieces that this touched were no asphalt at all but scraps of lawn, and are gone.
+
+An arc that the compiler draws round a traced outline reaches for no wall. Each of its points had looked for one by itself, one came to lie past the next, and a brick walk folded over itself.

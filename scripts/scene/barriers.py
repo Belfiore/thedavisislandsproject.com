@@ -2,6 +2,7 @@
 
   python scripts/scene/barriers.py read          find the runs in the lidar, a 100 m square at a time
   python scripts/scene/barriers.py               join and name them, write data/scene/barriers-2026.json
+  python scripts/scene/barriers.py tones         read the tops of the fences on file in the aerial once more
 
 What is found in a square is kept in .local/barriers/read, one file a kind: .json thin runs, .walls
 masonry the survey marked as building, .hedges, and .npz a raster of what stands there. Delete a
@@ -1628,12 +1629,140 @@ POLES = [
 
 LIDAR, AERIAL = 'usgs-lidar-2025', 'county-aerial-2023'
 
+# ---------------------------------------------------------------- the tops of thin fences in the aerial
+
+
+FINE = 0.08                                               # the step the strip along a fence is read at, about a pixel
+WHITE, CREAM = 0.185, 0.26                                # how warm a white top looks at most, and one that is also bright
+
+
+def strip(line):
+    """The aerial along a line, laid straight: a row every 8 cm, each reaching 1.6 m to either side."""
+    out, v = [], np.arange(-20, 21) * FINE
+    for a, b in zip(np.asarray(line, float), np.asarray(line, float)[1:]):
+        long = np.hypot(*(b - a))
+        if long < FINE:
+            continue
+        d = (b - a) / long
+        at = a + d * np.arange(FINE / 2, long, FINE)[:, None, None] + np.array([-d[1], d[0]]) * v[None, :, None]
+        out.append(photo(at[..., 0], at[..., 1]))
+    return np.concatenate(out)
+
+
+def smoothest(gain, bend=14):
+    """The way through a strip that gathers the most, a step to the side costing `bend`."""
+    n, w = gain.shape
+    best, back = gain.copy(), np.zeros((n, w), int)
+    for i in range(1, n):
+        near = np.stack([np.pad(best[i - 1], 1, constant_values=-1e9)[1 + o : w + 1 + o] - bend * abs(o) for o in (-1, 0, 1)])
+        j = near.argmax(0)
+        back[i], best[i] = j - 1, gain[i] + near[j, np.arange(w)]
+    way = np.zeros(n, int)
+    way[-1] = best[-1].argmax()
+    for i in range(n - 1, 0, -1):
+        way[i - 1] = way[i] + back[i, way[i]]
+    return way
+
+
+def top_of(line):
+    """The top of a fence as the aerial shows it, or None where leaves or shade hide it.
+
+    A top is a hand wide and a pixel is 7.5 cm, so what stands in the picture is the top mixed with what lies on both sides.
+    It is looked for as one bright line that runs smoothly for a meter and a half at least. What it adds to the ground beside
+    it, summed across, over the width of a top is the color it has itself: only so does a white fence on a dark lawn read
+    white. A white one shows even in the shade, where boards do not."""
+    im = strip(line)
+    n = len(im)
+    if n < 20:
+        return None
+    im = nd.uniform_filter1d(im, 3, axis=0)
+    grey, i, mid = im @ np.array([0.3, 0.59, 0.11], np.float32), np.arange(n), im.shape[1] // 2
+    aside = [(np.roll(grey, 4 * k, 1) + np.roll(grey, 5 * k, 1)) / 2 for k in (1, -1)]
+    out = grey - np.maximum(*aside)
+    way = smoothest(np.clip(out[:, mid - 8 : mid + 9], -30, 45) - np.abs(np.arange(-8, 9)) * 0.8) + mid - 8
+    rise = out[i, way]
+    clear = (nd.uniform_filter1d(rise, 13) > 15) & (nd.uniform_filter1d((rise > 9).astype(float), 19) >= 0.88)
+    clear &= nd.uniform_filter1d(np.abs(np.gradient(nd.uniform_filter1d(way.astype(float), 7))), 19) < 0.16
+    runs, count = nd.label(clear)
+    long = np.array([0] + [(runs == k).sum() * FINE for k in range(1, count + 1)])
+    if long.max() < 1.6 or long[long >= 1].sum() < min(3, 0.3 * n * FINE):
+        return None
+    seen = long[runs] >= 1
+    left, right = (im[i, way - 5] + im[i, way - 4]) / 2, (im[i, way + 4] + im[i, way + 5]) / 2
+    more = sum(im[i, way + j] - left - (right - left) * (j + 4.5) / 9 for j in range(-3, 4)) * FINE
+    beside = np.median(((left + right) / 2)[seen], 0)
+    own = beside + np.median(more[seen], 0) / 0.10
+    light = float(own @ (0.3, 0.59, 0.11))
+    under = float(beside @ (0.3, 0.59, 0.11))
+    peak = np.max([grey[i, way + j] for j in (-1, 0, 1)], 0)[seen]
+    return {'own': own, 'light': light, 'warm': float(own[0] - own[2]) / max(light, 1), 'under': under, 'rise': float(np.median(rise[seen])), 'peak': float(np.percentile(peak, 80)), 'wide': (light - under) * 0.10 / max(240 - under, 60)}
+
+
+def goes_on(p, d, o, e):
+    """Whether a run that comes to its end at `p` goes on in one that begins at `o`, a gate at most between them. `d` and `e` lead back into each."""
+    wide = np.hypot(*e)
+    return np.hypot(*(p - o)) < 4.5 and np.dot(d, e) < -0.97 * np.hypot(*d) * wide and abs(e[0] * (p - o)[1] - e[1] * (p - o)[0]) < 0.35 * wide
+
+
+def retoned(rows):
+    """The fences of the lidar with the color, and the make that color tells, read off their tops: white vinyl, or boards in the
+    tone they have. Boards whose top nothing shows lose the color read there before, which was that of the shade beside them."""
+    from collections import Counter
+
+    told, thin = Counter(), [r for r in rows if r['kind'] == 'fence' and r['material'] in ('wood', 'chain-link') and 'note' not in r]
+    line = {r['id']: np.column_stack(C.L.scene(*np.array(r['line']).T)) for r in rows if r['kind'] == 'fence'}
+    white = [r for r in rows if r['kind'] == 'fence' and r['material'] == 'vinyl']
+    for r in thin:
+        top = top_of(line[r['id']])
+        if r['material'] == 'chain-link' and not (top and top['under'] < 92 and top['rise'] >= 40 and top['light'] >= 180):
+            continue
+        if top is None:
+            told['not seen'] += 1
+            r['color'] = PLAIN['wood'][1]
+            r['colorFrom'] = 'default'
+            continue
+        r.pop('colorFrom', None)
+        if top['warm'] <= WHITE or top['warm'] <= CREAM and (top['light'] >= 260 or top['peak'] >= 200):
+            told['white'] += 1
+            r['material'], r['width'] = 'vinyl', PLAIN['vinyl'][0]
+            # A top a brick wide is that of a wall.
+            if top['wide'] >= 0.24 and r['height'] <= 2.4:
+                r['kind'], r['material'], r['width'] = 'wall', 'stucco', round(min(top['wide'], 0.4), 2)
+            r['color'] = hexed(238 * (top['own'] / max(top['light'], 1)) ** 0.5)
+            white.append(r)
+        else:
+            told['boards'] += 1
+            r['material'], r['width'] = 'wood', PLAIN['wood'][0]
+            r['color'] = hexed(top['own'] * min(1, 186 / top['light']))
+    # What carries straight on from a white fence at its height, and is hidden itself, is more of it.
+    ends = {r['id']: ((p[0], p[1] - p[0]), (p[-1], p[-2] - p[-1])) for r in rows if r['kind'] == 'fence' for p in [line[r['id']]]}
+    queue = [r for r in white if r['kind'] == 'fence']
+    hidden = [r for r in thin if r.get('colorFrom') == 'default' and r['material'] == 'wood']
+    while queue:
+        q = queue.pop()
+        for r in list(hidden):
+            if abs(r['height'] - q['height']) <= 0.25 and any(goes_on(*one, *other) for one in ends[r['id']] for other in ends[q['id']]):
+                told['white by the piece it goes on from'] += 1
+                r['material'], (r['width'], r['color']) = 'vinyl', PLAIN['vinyl']
+                hidden.remove(r)
+                queue.append(r)
+    print(dict(told))
+    return rows
+
+
+def tones():
+    data = json.loads((C.DATA / 'barriers-2026.json').read_text())
+    data['barriers'] = retoned(data['barriers'])
+    data['counts'] = counted(data['barriers'])
+    C.write('barriers-2026.json', data)
+
+
 # kind, material, height, confidence, source, line, what shows it, and anything more to draw.
 BY_HAND = [
     ('wall', 'stucco', 3.65, 'measured', LIDAR, [(288.75, -1205.0), (293.0, -1195.5)], 'tennis practice wall between two hitting courts', {'width': 0.3, 'use': 'practice wall'}),
     ('fence', 'chain-link', 2.0, 'interpreted', AERIAL, [(286.5, -1185.6), (303.75, -1194.4)], 'fence south of the practice court; 13 returns at 1.6 to 2.0 m'),
     ('fence', 'chain-link', 2.2, 'interpreted', AERIAL, [(224.85, -1379.48), (226.3, -1385.4), (228.3, -1388.1)], 'fence from the north court toward the water, goes under a tree'),
-    ('gate', 'iron', 1.0, 'interpreted', AERIAL, [(325.4, -1170.4), (331.5, -1172.5)], 'pipe gate at the end of the row of posts across the park'),
+    ('gate', 'iron', 1.0, 'interpreted', AERIAL, [(325.4, -1170.4), (331.5, -1172.5)], 'pipe gate at the end of the row of posts across the park', {'opens': 'pipe'}),
     # The ball fields
     ('fence', 'windscreen', 3.65, 'measured', LIDAR, [(421.46, -854.42), (425.12, -849.5), (427.26, -846.07), (430.26, -840.75), (432.81, -835.2), (435.55, -827.6), (435.98, -825.6), (436.53, -821.57), (436.64, -817.48), (436.08, -811.39), (434.84, -805.4), (433.51, -801.53), (431.14, -795.97), (428.11, -790.83), (426.85, -789.22), (424.19, -786.2), (419.86, -781.6)], 'northwest field, outfield fence', {'cap': YELLOW}),
     ('fence', 'chain-link', 2.45, 'measured', LIDAR, [(419.86, -781.6), (413.39, -786.72), (411.9, -788.17), (405.57, -793.54), (395.92, -801.4), (392.3, -806.3), (388.6, -809.8), (384.4, -815.4)], 'northwest field, fence along the street and the dugouts', {'cap': YELLOW}),
@@ -1682,7 +1811,7 @@ BY_HAND = [
     ('gate', 'iron', 3.2, 'measured', LIDAR, [(355.3, -977.2), (357.4, -978.3)], 'marina, west pier'),
     ('gate', 'iron', 3.2, 'measured', LIDAR, [(430.0, -990.9), (431.4, -987.7)], 'marina, north channel pier'),
     ('gate', 'iron', 3.2, 'measured', LIDAR, [(435.6, -965.0), (436.8, -962.3)], 'marina, south channel pier'),
-    ('gate', 'iron', 1.0, 'interpreted', AERIAL, [(314.6, -1080.0), (317.1, -1080.4)], 'pipe gate in the row of posts beside the marina drive'),
+    ('gate', 'iron', 1.0, 'interpreted', AERIAL, [(314.6, -1080.0), (317.1, -1080.4)], 'pipe gate in the row of posts beside the marina drive', {'opens': 'pipe'}),
     # The airport's perimeter, black chain-link; the post shadows give 1.8 to 1.95 m
     ('fence', 'chain-link', 1.8, 'interpreted', AERIAL, [(950.9, 83.4), (949.9, 84.5), (950.0, 87.9), (949.0, 91.6), (948.5, 99.9), (945.5, 121.0), (943.3, 136.3), (934.8, 166.0), (921.4, 198.9), (897.4, 237.3), (895.0, 247.5), (892.5, 254.3), (885.1, 280.8), (882.4, 291.1), (882.8, 292.9), (879.2, 304.6), (869.1, 321.7), (853.9, 345.5), (845.7, 355.5), (834.2, 371.9), (791.4, 414.2), (789.6, 414.8)], 'airport, from the seawall to the north drive'),
     ('gate', 'chain-link', 1.8, 'interpreted', AERIAL, [(789.6, 414.8), (784.0, 419.6)], 'airport, gate across the north drive'),
@@ -1710,9 +1839,9 @@ BY_HAND = [
     ('gate', 'chain-link', 1.8, 'interpreted', AERIAL, [(909.5, 1113.4), (916.6, 1112.7)], 'airport, south lot; its leaf stood open in 2023', {'open': True}),
     ('fence', 'chain-link', 1.8, 'interpreted', AERIAL, [(916.6, 1112.7), (977.8, 1100.7), (975.4, 1090.5), (971.8, 1091.8)], 'airport, south lot'),
     ('fence', 'chain-link', 1.8, 'interpreted', AERIAL, [(981.5, 1099.7), (997.1, 1095.9), (995.8, 1089.9), (1002.0, 1089.1), (1001.4, 1083.8), (1002.8, 1083.8)], 'airport, west of the drive gate'),
-    ('gate', 'chain-link', 1.8, 'interpreted', AERIAL, [(1002.8, 1083.8), (1010.0, 1083.2)], 'airport, sliding gate across the drive'),
+    ('gate', 'chain-link', 1.8, 'interpreted', AERIAL, [(1002.8, 1083.8), (1010.0, 1083.2)], 'airport, sliding gate across the drive', {'opens': 'sliding'}),
     ('fence', 'chain-link', 1.8, 'interpreted', AERIAL, [(1010.0, 1083.2), (1016.0, 1082.8), (1017.4, 1090.7), (1031.0, 1087.2), (1036.9, 1132.0), (1039.85, 1152.5), (1047.7, 1151.5), (1048.5, 1154.4)], 'airport, along the road to the ramp'),
-    ('gate', 'iron', 1.1, 'interpreted', AERIAL, [(1048.5, 1154.4), (1050.1, 1166.2)], 'white swing gates across the road to the ramp', {'color': '#e8e8e4'}),
+    ('gate', 'iron', 1.1, 'interpreted', AERIAL, [(1048.5, 1154.4), (1050.1, 1166.2)], 'white swing gates across the road to the ramp', {'opens': 'pipe', 'color': '#e8e8e4'}),
     ('fence', 'chain-link', 1.8, 'interpreted', AERIAL, [(1050.1, 1166.2), (1052.2, 1179.0), (1069.9, 1177.1), (1085.0, 1174.3), (1096.0, 1173.65), (1101.2, 1172.6)], 'airport, south side by the dog beach'),
     ('gate', 'chain-link', 1.8, 'interpreted', AERIAL, [(1101.2, 1172.6), (1105.1, 1172.2)], 'airport, south side by the dog beach'),
     ('fence', 'chain-link', 1.8, 'interpreted', AERIAL, [(1105.1, 1172.2), (1123.0, 1169.9)], 'airport, south side by the dog beach'),
@@ -2024,11 +2153,24 @@ def shore_rows(ring):
     return out
 
 
+def counted(barriers):
+    counts = {}
+    for r in barriers:
+        name = r['shore'] if r['kind'] == 'seawall' else f'{r["kind"]}, {r["material"]}' if r['kind'] in ('fence', 'gate') else r['kind']
+        c = counts.setdefault(name, {'records': 0, 'metres': 0, 'measured': 0, 'interpreted': 0, 'estimated': 0})
+        c['records'] += 1
+        c['metres'] += LineString(np.column_stack(C.L.scene(*np.array(r['line']).T))).length
+        c[r['confidence']] += 1
+    for c in counts.values():
+        c['metres'] = round(c['metres'])
+    return counts
+
+
 def build():
     rings = [r[:-1] if (r[0] == r[-1]).all() else r for r in K.shore()]
     land = land_of(rings)
     hand = [*BY_HAND, *courts()]
-    rows = seen_records(by_lidar(land, hand)) + hand_records(hand)
+    rows = retoned(seen_records(by_lidar(land, hand))) + hand_records(hand)
     for ring in rings:
         rows += shore_rows(ring)
     seen, barriers = set(), []
@@ -2040,15 +2182,7 @@ def build():
         seen.add(r['id'])
         barriers.append(r)
     barriers.sort(key=lambda r: r['id'])
-    counts = {}
-    for r in barriers:
-        name = r['shore'] if r['kind'] == 'seawall' else f'{r["kind"]}, {r["material"]}' if r['kind'] in ('fence', 'gate') else r['kind']
-        c = counts.setdefault(name, {'records': 0, 'metres': 0, 'measured': 0, 'interpreted': 0, 'estimated': 0})
-        c['records'] += 1
-        c['metres'] += LineString(np.column_stack(C.L.scene(*np.array(r['line']).T))).length
-        c[r['confidence']] += 1
-    for c in counts.values():
-        c['metres'] = round(c['metres'])
+    counts = counted(barriers)
     lamps = [{'at': C.lonlat([(x, z)])[0], 'height': 7.25, 'lamps': n, 'source': LIDAR, 'date': '2025-01', 'confidence': 'measured'} for x, z, n in POLES]
     posts = [{'line': C.lonlat(line), 'every': gap, 'height': 0.75, 'width': 0.2, 'material': 'wood', 'color': '#8a7a66', 'source': AERIAL, 'date': '2023', 'confidence': 'interpreted'} for line, gap in POSTS]
     C.write('barriers-2026.json', {
@@ -2061,5 +2195,7 @@ def build():
 if __name__ == '__main__':
     if sys.argv[1:2] == ['read']:
         read_all()
+    elif sys.argv[1:2] == ['tones']:
+        tones()
     else:
         build()

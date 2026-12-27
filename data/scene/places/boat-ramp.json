@@ -1,0 +1,58 @@
+{
+ "period": "present",
+ "built": "2026-12-24",
+ "name": "The boat ramp",
+ "note": "What the ground script missed in the trailer lot. The trailers themselves are in trailers-2026.json.",
+ "sources": {
+  "county-aerial-2023": {
+   "title": "Hillsborough County aerial photograph, 2023 service",
+   "date": "2022-12",
+   "rights": "Terms of reuse not stated: only positions measured from it are kept."
+  }
+ },
+ "looks": {},
+ "roofs": {},
+ "grounds": {
+  "cars": [
+   {
+    "id": "car-11318-12522",
+    "at": [
+     -82.4465018,
+     27.9107004
+    ],
+    "bearing": 240,
+    "body": "pickup",
+    "paint": 10,
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "interpreted"
+   },
+   {
+    "id": "car-11804-12530",
+    "at": [
+     -82.446008,
+     27.9106932
+    ],
+    "bearing": 333,
+    "body": "pickup",
+    "paint": 85,
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "interpreted"
+   },
+   {
+    "id": "car-11890-12728",
+    "at": [
+     -82.4459207,
+     27.9105145
+    ],
+    "bearing": 332,
+    "body": "pickup",
+    "paint": 48,
+    "source": "county-aerial-2023",
+    "date": "2022-12",
+    "confidence": "interpreted"
+   }
+  ]
+ }
+}
