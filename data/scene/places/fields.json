@@ -44,7 +44,6 @@
    {"name":"The practice wall and its two courts","ring":[[-82.4552519,27.9328466],[-82.4550691,27.9329233],[-82.4549471,27.9329774],[-82.4549014,27.9328285],[-82.4550945,27.9326797],[-82.4551859,27.9327112]]}
   ],
   "misread": [
-   {"id":"tre-3920--8052","why":"a floodlight mast and its lamps, read as a palm: northwest field, at first base","source":"county-aerial-2023","date":"2023-01","confidence":"measured"},
    {"id":"tre-4187--8538","why":"a floodlight mast and its lamps, read as a palm: northwest field, in left field","source":"county-aerial-2023","date":"2023-01","confidence":"measured"},
    {"id":"tre-2786--12780","why":"a length of the clipped hedge beside the walk along the water, read as a wild shrub: drawn again as the hedge it is","source":"usgs-lidar-2025","date":"2025-01","confidence":"measured"},
    {"id":"tre-2808--12732","why":"a length of the clipped hedge beside the walk along the water, read as a wild shrub: drawn again as the hedge it is","source":"usgs-lidar-2025","date":"2025-01","confidence":"measured"},
@@ -62,7 +61,6 @@
    {"id":"tre-4571--7733","why":"the roof over the bench of the middle field on the side of first base and the leaves of the oak over it, read as a shrub: the aerial has the roof there, and no plant before it","source":"county-aerial-2023","date":"2023-01","confidence":"interpreted"},
    {"id":"bar-5131--6916","why":"read at 2.4 meters. The rail stands at 2.75 along the whole of it: drawn again at that height","source":"usgs-lidar-2025","date":"2025-01","confidence":"measured"},
    {"id":"bar-4898--7023","why":"read at 2.4 meters. The rail stands at 2.75 along the whole of it: drawn again at that height","source":"usgs-lidar-2025","date":"2025-01","confidence":"measured"},
-   {"id":"tre-2620--12184","why":"the shade frame and its bench between two courts, read as a shrub: nothing grows on a court","source":"county-aerial-2023","date":"2023-01","confidence":"measured"},
    {"id":"bar-5006--7610","why":"one height was read for the whole fence. The lidar has rails at 3.1, 4.7 and 6.2 meters between x 483 and 506, and the shadow there is six meters of closed cloth: drawn again in three pieces","source":"usgs-lidar-2025","date":"2025-01","confidence":"measured"}
   ],
   "paving": [

@@ -1,3 +1,29 @@
+# The second audit, every pool, and the far shores · December 27, 2026
+
+Branch `claude/atlas-fidelity-2-phase-8`, from main with phases 5, 6 and 7 in it. Not merged and not deployed. `/timeline` is untouched. Nothing under `research/` was edited. Phase 8 of [docs/atlas-fidelity-2-prompt.md](docs/atlas-fidelity-2-prompt.md), section 6: the second audit pass, its repairs, and speed. Item by item in [the checklist](docs/pull-requests/atlas-fidelity-2/checklist.md), finding by finding in [the audit](docs/pull-requests/atlas-fidelity-2/audit.md).
+
+**The second audit.** Reviewers who had not done the work looked at all 37 squares again beside the aerial, and judged the 315 findings still open from the first pass. 217 were right by then, 64 were better, 30 were still wrong, 1 was no error and 3 cannot be settled. They named 321 new ones. Those were repaired, and five other reviewers looked at each place once more: 278 fixed, 35 better, 5 no error, 3 that no source can settle. What they still found wrong was repaired again. A last look named 66 more: 63 fixed, 3 open.
+
+**Causes, not places.** Where the same error showed twice its cause was fixed for the whole island. Most back yards had a blob for a pool in a ragged patch of pavement: 1,161 pools and spas and 772 terraces are traced by eye. 34 houses stood two to five meters beside their roofs. Steps and air conditioners stood in the pools of 198 houses. 58 words on the road were loose strokes.
+
+**Plain ground and plain roofs.** 2,951 pieces of paving have the straight edges and curves they were built with. 1,625 roofs that a machine had read with torn edges were made plain again against the lidar, and 327 are drawn by hand. 399 porches, carports and flats on 276 roofs are laid in what the photograph shows, and flats lie in the photograph's light. Set beside the photograph on 10,874 planes, the median distance of a roof's tone fell from 4.3 to 3.8 steps of CIE Lab.
+
+**A review for bugs.** On the owner's request eight reviewers searched all the work, and others tried to disprove each report: 52 bugs, 4 of them serious. All are repaired here, and so are 16 found in the repairs and 9 in the last round. The four serious ones are on main until this branch is merged: no dragging or pinching by touch, a camera thrown back at every change of size or quality, half a gigabyte in the storm replay, and bare lawn at every second place one goes to. All in [the review](docs/pull-requests/atlas-fidelity-2/review.md).
+
+**Houses drawn by lot.** To know how right the island is where nobody looked, 60 houses that no round had seen were drawn by lot at the end and judged by three fresh reviewers: 20 right, 39 with small faults, 1 plainly wrong, 6.9 of 10 on the mean. That one and four more were drawn anew afterwards.
+
+**The far shores.** Harbour Island, downtown, Hyde Park and the port were bare land. They are now drawn from the lidar, the City's outlines, OpenStreetMap and the aerial: 4,458 buildings, their streets and bridges, tanks, docks and trees, quieter than the island and lit at night.
+
+**The bay.** Open water is gray blue, the basins are olive and the dredged channel is nearly black, as the photographs of two winters have them.
+
+**Speed.** Software rendering, against phase 7. The six bookmarks and three places at the south end at both sizes: 2% faster to 5% slower, and the opening view 10% slower on a desktop. Between them, where the far shores fill the picture, it is more: +24% at zoom 1.5 and +75% over Harbour Island, which was bare land. Both still draw faster than the residential block does.
+
+**Checks (2026-12-27).** `npm run typecheck` clean. `npm test` 1,203 of 1,203. `python3 -m unittest discover -s tests -p 'test_*.py'` 20 of 20. `npm run build` passes. `npm run test:e2e`: running, its result is in the pull request. The kept picture of the Village still matches. 1926, 1952 and 1987 are the same to the pixel.
+
+**Side by side.** Aerial, before and after for 40 places are in [docs/pull-requests/atlas-fidelity-2/phase-8](docs/pull-requests/atlas-fidelity-2/phase-8).
+
+**Still wrong.** Two houses in three have a small fault: planted beds paved over, curved drives with straight sides, small marks of a roof missing, patio roofs and cages missing or misshapen, a spike or a slab on a roof edge. 136 of 1,844 homes have no paving to a street. 1,624 wall colors are weakly read or a default, and no photograph shows them. The far shores are plain close to. The whole list, with what would fix each, is in the pull request.
+
 # The south end, the airport, and people where people are · December 25, 2026
 
 Branch `claude/atlas-fidelity-2-phase-7`, from `claude/atlas-fidelity-2-phase-6` (pull request #102). Not merged and not deployed. `/timeline` is untouched. Nothing under `research/` was edited. Phase 7 of [docs/atlas-fidelity-2-prompt.md](docs/atlas-fidelity-2-prompt.md), sections 5E, 5F and 5G. A first drawing of this phase came to main with pull request #95. This one takes its place. Item by item in [the checklist](docs/pull-requests/atlas-fidelity-2/checklist.md).

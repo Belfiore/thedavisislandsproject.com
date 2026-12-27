@@ -26,7 +26,7 @@ Source ids: `usgs-lidar-2025`, `county-aerial-2023`, `county-record-2026` (Prope
 
 | File | Script | What it holds |
 | --- | --- | --- |
-| `roofs-2026.json` | `roofs.py` | The real shape of every roof: its planes, levels, towers, dormers, plant and chimneys |
+| `roofs-2026.json` | `roofs.py`, then `carpentry.py` | The real shape of every roof: its planes, levels, towers, dormers, plant and chimneys |
 | `roofs-by-hand-2026.json` | by eye from the lidar and the aerial photograph | Roofs of that file put right: planes, small parts, tones and walls of the buildings named in it |
 | `helipads-2026.json` | by eye from `cloud.py` | The two rooftop helipads of the hospital: place, height, size and bearing |
 | `trees-2026.json` | `trees.py` | Every tree and large shrub on the island: place, height, crown, kind |
@@ -59,8 +59,12 @@ compass bearing downhill. `turn` is the compass bearing of the unit's long side.
 flat roof, `screen` for the screen over a pool or the bars of a pergola, which is no roof. `fit` is the median distance of the returns from the faces, `cover` the
 share of the roof's returns that lie within 0.15 m of one.
 
+`edges` says what `carpentry.py`, which runs after `roofs.py`, did with the row. `plain`: its planes, eaves and steps were made
+again as a carpenter builds them, and its `fit` and `cover` are those of the new planes. `read`: it was looked at and left as
+`roofs.py` read it, because no plainer shape agreed with the returns. A row without the word was drawn by hand or has a model.
+
 When the map is made `scripts/compile-scene.mjs` draws an eave straight that the lidar read as a run of small steps
-(`scripts/straighten.mjs`), files off thin teeth along an edge that no other plane shares, and moves the outline under a roof
+(`scripts/straighten.mjs`, not where `edges` is `plain`), files off thin teeth along an edge that no other plane shares, and moves the outline under a roof
 it lies to one side of (`scripts/leaning.mjs`): the City traced its outlines on a photograph in which tall houses lean. All
 leave the record as it is.
 

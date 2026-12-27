@@ -1475,8 +1475,7 @@ NOTE = (
     '`at` is the middle of the crown and `radius` that of a circle of the same area; `base` is the height above the ground of the lowest leaves over most of the crown. '
     '`trunk` is where the trunk stands when that is not the middle of the crown: seen in the lidar, or, with `moved`, the nearest place that is not roof, street, court, pool or water. '
     '`named` says where `kind` comes from and `sure` how much of the classifier agreed. One without `tone` grows under a tree, where the photograph does not see it, or is so thin that what was read is the pale ground beneath it. '
-    'The photograph is about two years older than the lidar: where they differ the lidar was followed. '
-    '`left` are plants that were put right by hand and that the script has since learned to leave out.'
+    'The photograph is about two years older than the lidar: where they differ the lidar was followed.'
 )
 SOURCES = {
     'usgs-lidar-2025': {
@@ -1554,13 +1553,27 @@ def same_names(records):
     return {renamed.get(k, k): r | {'id': renamed.get(k, k)} for k, r in records.items()}
 
 
-def left_out(records):
-    """The plants that what was put right by hand speaks of, and that this script by now leaves out by itself."""
+def adrift(rows):
+    """Names what was put right by hand for a plant that is not on file any more, and what stands there now. A plant that moved has another
+    name, and its row has to be pointed at that one; where there is none the row is dropped. scripts/compile-scene.mjs takes neither until then."""
     import re
 
-    files = [K.DATA / 'grounds-by-hand-2026.json', *sorted((K.DATA / 'places').glob('*.json'))]
-    told = [r['id'] for f in files for d in [json.loads(f.read_text())] for r in (lambda g: [*g.get('misread', []), *g.get('plants', [])])(d.get('grounds', d)) if re.match(r'tre-', r['id'])]
-    return [{'id': key, 'why': 'A hedge or a roof that has a record of its own, the rim of a dock or a boat, or nothing it could stand on.'} for key in sorted(set(told)) if key not in records]
+    known, at = {r['id'] for r in rows}, np.column_stack(L.scene(*np.array([r['at'] for r in rows]).T))
+    lost = 0
+    for path in [K.DATA / 'grounds-by-hand-2026.json', *sorted((K.DATA / 'places').glob('*.json'))]:
+        place = json.loads(path.read_text())
+        place = place.get('grounds', place)
+        known_here = known | {r['id'] for r in place.get('grown', [])}
+        for r in [*place.get('misread', []), *place.get('plants', [])]:
+            spot = re.match(r'tre-(-?\d+)-(-?\d+)$', r['id'])
+            if not spot or r['id'] in known_here:
+                continue
+            away = np.hypot(*(at - np.array([int(n) / 10 for n in spot.groups()])).T)
+            near = [f"{rows[i]['id']}, {rows[i]['kind']} of {rows[i]['height']} m, {away[i]:.1f} m off" for i in np.argsort(away)[:3] if away[i] < 2.5]
+            print(f"{path.name}: {r['id']} ({r['why']}) names no plant.", 'Now there: ' + '; '.join(near) if near else 'Nothing stands there now.')
+            lost += 1
+    if lost:
+        raise SystemExit(f'{lost} rows put right by hand name no plant: point them at the one that stands there, or drop them')
 
 
 def stand():
@@ -1584,9 +1597,9 @@ def stand():
             r |= {'trunk': K.lonlat([spot])[0], 'moved': True}
     file['trees'] = [r for r in rows if r['id'] not in set(gone)]
     file['counts'] = counted(file['trees'])
-    file['left'] = left_out({r['id'] for r in file['trees']})
     K.write('trees-2026.json', file)
     print(int(wrong.sum()), 'stood wrong,', len(gone), 'of them have nowhere to stand:', gone)
+    adrift(file['trees'])
 
 
 def counted(rows):
@@ -1605,8 +1618,9 @@ def published(trees):
     records = same_names(records)
     rows = sorted(records.values(), key=lambda r: (-r['at'][1], r['at'][0]))
     counts = counted(rows)
-    K.write('trees-2026.json', {'period': 'present', 'built': time.strftime('%Y-%m-%d'), 'note': NOTE, 'sources': SOURCES, 'counts': counts, 'left': left_out({r['id'] for r in rows}), 'trees': rows})
+    K.write('trees-2026.json', {'period': 'present', 'built': time.strftime('%Y-%m-%d'), 'note': NOTE, 'sources': SOURCES, 'counts': counts, 'trees': rows})
     print(json.dumps(counts, indent=1))
+    adrift(rows)
 
 
 # --- checks ------------------------------------------------------------------------------------

@@ -9,6 +9,7 @@
    "url": "https://maps.hillsboroughcounty.org/arcgis/rest/services/Aerials/HC_Aerials_2023_WGS/ImageServer",
    "fetched": "2026-12-23",
    "date": "2022-11 to 2023-01",
+   "research": "src-3207",
    "rights": "For looking and measuring only. No picture of it is kept or shown.",
    "method": "The slab under the cover over the pumps, by the paving that shows on all four sides of it."
   }
@@ -43,5 +44,8 @@
     "confidence": "estimated"
    }
   ]
- }
+ },
+  "surveyed": [
+    {"id": "tre-6203", "kind": "palm", "species": "date palm (Phoenix), by the photograph", "crown": 6.4, "why": "a single palm of long gray-green feather leaves round one middle, 6.4 m across, on the corner bed. The lidar's crown there runs on into the oak beside it and was taken for a broadleaf tree", "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"}
+  ]
 }

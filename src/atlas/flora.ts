@@ -66,6 +66,7 @@ const species: Record<string, { kind: Kind; form?: number; green?: string }> = {
   norfolk: { kind: 'conifer', form: 0 },
   cypress: { kind: 'conifer', form: 1 },
   pine: { kind: 'conifer', form: 2 },
+  casuarina: { kind: 'conifer', form: 3, green: '#8c9870' },
   foxtail: { kind: 'royal', form: 1 },
   bismarck: { kind: 'sabal', form: 2 },
   poinciana: { kind: 'flowering', form: 3 },
@@ -367,6 +368,7 @@ const greens = {
   magnolia: ['#26352a', '#2f4030', '#3b4e37', '#4c6040', '#66784f', '#8b9a6e'],
   crape: ['#4a4a30', '#5d5a38', '#726c42', '#87804e', '#9c945e', '#b0a873'],
   pine: ['#2f3e2c', '#3a4c33', '#4a5f3d', '#5e7449', '#778b5b', '#93a475'],
+  casuarina: ['#323c2d', '#424e3b', '#57654f', '#6d7b61', '#849173', '#9ca887'],
   areca: ['#33502a', '#4b6b33', '#6b8a3f', '#94a854'],
   paradise: ['#2c4730', '#416139', '#5d7d49', '#83a065'],
   bismarck: ['#4d5a53', '#67766d', '#84938a', '#a0ada2'],
@@ -580,6 +582,7 @@ const shapes: Record<Kind, Shape[]> = {
     { low: 0.6, natural: 4.6 },
     { low: 0.3, natural: 6.4 },
     { low: 2.3, natural: 4.3 },
+    { low: 0.42, natural: 2.75 },
   ],
   crape: [{ low: 1.3, natural: 2.5 }],
   mangrove: [
@@ -822,7 +825,9 @@ function flowering(near: boolean, which = 0) {
 
 /**
  * A conifer: the Norfolk pine with its flat tiers of boughs, a narrow cypress where the crown is slender, or a slash pine, whose
- * trunk goes up bare for more than half its height to an open, uneven head of needles in tufts.
+ * trunk goes up bare for more than half its height to an open, uneven head of needles in tufts. The fourth is the Australian pine
+ * of the south end's banks (Casuarina): a loose gray-green crown almost from the ground up, all long feathery boughs that reach
+ * out and up beyond one another, a many-pointed star from above.
  */
 function conifer(near: boolean, which = 0) {
   const form = new Form()
@@ -840,6 +845,21 @@ function conifer(near: boolean, which = 0) {
     if (near) for (const { at } of lobes) form.stem([[0, at[1] - 0.24, 0], [at[0], at[1] - 0.04, at[2]]], [0.035, 0.012], 3, [wood])
     dress(form, { lobes, low: 2.3, tones: greens.pine, cards: [230, 56], size: [0.2, 0.32], seed: 241, leaf: 4 }, near)
     return form.fit(shapes.conifer[2], 1, 0.95)
+  }
+  if (which === 3) {
+    form.stem([[0, 0, 0], [0.04, 0.8, 0.01], [-0.02, 1.7, 0.02], [0.02, 2.3, 0]], [0.06, 0.048, 0.03, 0.012], near ? 6 : 3, [wood])
+    // The boughs reach out like the arms of a star, seven below and five above between them, each a string of soft sprays that grows thin
+    // to its end, and a few long plumes stand past the rest. No cone and no ball: it is ragged all round.
+    const lobes: Lobe[] = [{ at: [0.03, 2.2, 0], r: [0.26, 0.36, 0.26] }, { at: [0, 1.35, 0], r: [0.42, 0.55, 0.42] }]
+    for (let i = 0; i < 12; i++) {
+      const [low, h] = [i < 7, (k: number) => chance(i, k, 307)]
+      const turn = (low ? i * 0.898 : i * 1.257 + 0.4) + 0.4 * (h(1) - 0.5)
+      const [out, up] = [(low ? 0.7 : 0.45) + 0.16 * h(2), (low ? 0.85 : 1.6) + 0.3 * h(3)]
+      lobes.push({ at: [Math.cos(turn) * out, up, Math.sin(turn) * out], r: [0.12 + 0.13 * Math.abs(Math.cos(turn)), 0.17, 0.12 + 0.13 * Math.abs(Math.sin(turn))] })
+    }
+    dress(form, { lobes, low: 0.5, tones: greens.casuarina, cards: [250, 52], size: [0.15, 0.26], seed: 317, leaf: 4 }, near)
+    head(form, [0, 1.1, 0], { fronds: [14, 8], steps: [2, 1], rise: [0.75, 0.1], long: 0.8, droop: 0.4, half: [0.13, 0.17], cell: cells.plume, fold: [0, 0], tones: ['#414d3b', '#4d5a45', '#5b6951', '#67765b', '#74836a'], uneven: 0.2, seed: 331 }, near)
+    return form.fit(shapes.conifer[3], 1, 0.95)
   }
   if (which === 1) {
     const lobes: Lobe[] = [0.7, 1.5, 2.5, 3.6, 4.7, 5.6].flatMap((y, i) => {
@@ -1262,7 +1282,7 @@ export const forms: Record<Kind, { models: Make[]; dot?: () => Form }> = {
   queen: { models: makes(queen), dot: () => star(4.4, greens.queen, 0.7, 0.24) },
   date: { models: makes(date), dot: () => star(3.4, greens.date, 0.9, 0.36, 0.14, bark.date) },
   fan: { models: makes(fan), dot: () => star(10, greens.fan, 0.9, 0.36) },
-  conifer: { models: makes(conifer, 3), dot: () => mass([0, 2.2, 0], [1, 2.4, 1], greens.norfolk, 3, 1, 0.85, 0.26) },
+  conifer: { models: makes(conifer, 4), dot: () => mass([0, 2.2, 0], [1, 2.4, 1], greens.norfolk, 3, 1, 0.85, 0.26) },
   crape: { models: makes(crape), dot: () => mass([0, 1.8, 0], [1, 0.5, 1], greens.crape, 4, 1) },
   mangrove: { models: makes(mangrove, 2), dot: () => mass([0, 0.45, 0], [1, 0.7, 1], greens.mangrove, 5, 1) },
   flowering: { models: makes(flowering, 4), dot: () => mass([0, 1.1, 0], [1, 0.3, 1], greens.flowering, 6, 1) },
@@ -1481,6 +1501,15 @@ const usual: Partial<Record<Kind, string>> = { oak: '#8c8b66', broadleaf: '#9a97
 /** The middle green of all of them, for a kind that has too few trees for one of its own. */
 const middling = '#8f8f68'
 /**
+ * The green of a crown as the sun would show it. One that is dark and blue as well was read in the shade, where only the sky lights
+ * it, and nothing is known of its own color: it is taken for one of its kind, a little deeper than most.
+ */
+export function unshaded(read: T.Color, mean: T.Color) {
+  const ease = (from: number, to: number, v: number) => ((t) => t * t * (3 - 2 * t))(clamp((v - from) / (to - from), 0, 1))
+  const shade = ease(0.13, 0.08, read.g) * ease(0.45, 0.75, Math.max(0.004, read.b) / Math.max(0.004, read.g))
+  return shade ? read.clone().lerp(mean.clone().multiplyScalar(0.72), shade) : read
+}
+/**
  * The tint laid over a plant's own leaves: a little yellower or bluer, lighter or darker. Where the aerial gives the crown's
  * colour the tint carries the form's mean tone toward it. That colour is of the sunlit quarter of a crown, and what the map
  * shows of one is mostly the same light on the same leaf shades, which evens it out: measured over nine hundred crowns, two that differ
@@ -1494,13 +1523,14 @@ export function tint(p: Plant) {
   const green = p.green ?? usual[p.kind]
   if (green) {
     const known = (h: string) => seen.get(h) ?? (seen.set(h, hex(h)), seen.get(h)!)
-    const want = known(green),
-      mean = known(usual[p.kind] ?? middling)
+    const mean = known(usual[p.kind] ?? middling),
+      want = unshaded(known(green), mean)
     const own = ownGreen(p)
     const share = (c: T.Color, k: 'r' | 'b') => Math.max(0.004, c[k]) / Math.max(0.004, c.g)
     // Past a point a darker crown is drawn only half as much darker, and a paler one paler, so that none is black or white and yet no two are leveled.
+    // The darkest is nearly half as light as its leaves are: one read darker than that stood in the shade of a house or of a taller tree that morning.
     const laid = ((mean.g * 1.07) / own.g) * Math.pow(Math.max(0.01, want.g) / mean.g, 1.5)
-    const g = laid < 0.6 ? Math.max(0.36, Math.sqrt(0.6 * laid)) : Math.min(2.3, laid > 1.8 ? Math.sqrt(1.8 * laid) : laid)
+    const g = laid < 0.91 ? Math.max(0.45, 0.33 + 0.64 * laid) : Math.min(2.3, laid > 1.8 ? Math.sqrt(1.8 * laid) : laid)
     // The hue of its kind, and beyond that how far this crown is from it.
     const hue = (k: 'r' | 'b') => Math.pow(share(mean, k) / share(own, k), 0.62) * Math.pow(share(want, k) / share(mean, k), 1.15)
     const r = g * clamp(Math.min(hue('r'), 1.2 / share(own, 'r')), 0.68 / share(own, 'r'), 1.42),
@@ -2288,7 +2318,7 @@ export function flora(given: Plant[], ground = 0.5, least = 0) {
   const grows = [1, 1, 1].map((value) => ({ value }))
   const [leafy, leafyPlain, leafyShrub] = grows.map((grow) => foliage(leaves, grow))
   const shadow = foliageShadow(leaves)
-  type Set = { kind: Kind; of: Plant[]; matrices: Float32Array; tints: Float32Array; stands: Float32Array; near?: T.InstancedMesh; far?: T.InstancedMesh; dot?: T.InstancedMesh }
+  type Set = { kind: Kind; of: Plant[]; matrices: Float32Array; tints: Float32Array; stands: Float32Array; near?: T.InstancedMesh; far?: T.InstancedMesh; dot?: T.InstancedMesh; /** Makes `near`, which has to be modelled first: when a plant is first seen that close. */ make: () => T.InstancedMesh }
   const sets: Set[] = []
   /** Which of a kind's single masses are drawn: every one, none, or those a rule picks. */
   type Which = 'all' | 'none' | ((p: Plant) => boolean)
@@ -2340,6 +2370,8 @@ export function flora(given: Plant[], ground = 0.5, least = 0) {
       }
       untrimmed = trim
       trims.push(trim)
+      // One made while the map is open takes the share that holds then.
+      trim()
     }
     // Some plants are only there for the shadow they throw into the view.
     let shown = 0
@@ -2377,13 +2409,19 @@ export function flora(given: Plant[], ground = 0.5, least = 0) {
     for (const [which, { near, far }] of models.entries()) {
       const of = sorted.get(kind + ':' + which)
       if (!of) continue
-      const set: Set = { kind, of, matrices: new Float32Array(of.length * 16), tints: new Float32Array(of.length * 3), stands: new Float32Array(of.length * 4) }
+      const set: Set = {
+        kind,
+        of,
+        matrices: new Float32Array(of.length * 16),
+        tints: new Float32Array(of.length * 3),
+        stands: new Float32Array(of.length * 4),
+        make: () => (set.near ??= mesh(kind, `${kind} ${which} near`, near, of.length, kind === 'shrub' ? leafyShrub : leafy)),
+      }
       of.forEach((p, i) => {
         placing(p, ground).toArray(set.matrices, i * 16)
         tint(p).toArray(set.tints, i * 3)
         set.stands.set(standing(p), i * 4)
       })
-      set.near = mesh(kind, `${kind} ${which} near`, near, of.length, kind === 'shrub' ? leafyShrub : leafy)
       if (far && of.some(measured)) set.far = mesh(kind, `${kind} ${which} far`, far, of.length, kind === 'shrub' ? leafyShrub : leafyPlain)
       sets.push(set)
       first ??= set
@@ -2426,10 +2464,12 @@ export function flora(given: Plant[], ground = 0.5, least = 0) {
    * Gives a mesh the plants to `keep`, nearest first where their `depth` is told. Those that are not `seen` come last, and
    * only cast. Where told which `cast`, those come first, and the rest are only seen.
    */
-  function fill(mesh: T.InstancedMesh | undefined, set: Set, keep: (i: number) => boolean, { depth, seen, cast }: { depth?: (i: number) => number; seen?: (i: number) => boolean; cast?: (i: number) => boolean } = {}) {
-    if (!mesh) return
+  function fill(form: 'near' | 'far', set: Set, keep: (i: number) => boolean, { depth, seen, cast }: { depth?: (i: number) => number; seen?: (i: number) => boolean; cast?: (i: number) => boolean } = {}) {
+    if (form === 'far' && !set.far) return
     let n = 0
     let kept = set.of.map((_, i) => i).filter(keep)
+    if (form === 'near' && !set.near && !kept.length) return
+    const mesh = form === 'near' ? set.make() : set.far!
     const shown = seen ? kept.filter(seen) : kept
     if (shown.length < kept.length) kept = [...shown, ...kept.filter((i) => !seen!(i))]
     const casting = cast && kept.filter(cast)
@@ -2472,7 +2512,7 @@ export function flora(given: Plant[], ground = 0.5, least = 0) {
       x: of((p) => p.x, Float32Array),
       z: of((p) => p.z, Float32Array),
       wide: of(breadth, Float32Array),
-      leaves: of((p) => (!set.near ? Infinity : plainly(p) ? fineFrom(p) : shrubFrom), Float32Array),
+      leaves: of((p) => (plainly(p) ? fineFrom(p) : shrubFrom), Float32Array),
       plain: of((p) => (!plainly(p) ? Infinity : p.kind === 'hedge' ? 0 : p.kind === 'shrub' ? shrubFrom : massFrom), Float32Array),
       below: of((p) => (set.kind === 'shrub' || set.kind === 'hedge' ? none : mass), Uint8Array),
     }
@@ -2511,8 +2551,8 @@ export function flora(given: Plant[], ground = 0.5, least = 0) {
     sets.forEach((set, k) => {
       if (set.dot) set.dot.castShadow = true
       if (set.kind === 'shrub') for (const m of [set.near, set.far]) if (m) m.castShadow = true
-      fill(set.near, set, (i) => forms[k][i] === near)
-      fill(set.far, set, (i) => forms[k][i] === far)
+      fill('near', set, (i) => forms[k][i] === near)
+      fill('far', set, (i) => forms[k][i] === far)
       set.of.forEach((p, i) => forms[k][i] === mass && massed.add(p))
     })
     for (const show of masses) show((p) => massed.has(p))
@@ -2581,14 +2621,14 @@ export function flora(given: Plant[], ground = 0.5, least = 0) {
         }
         const close = (i: number) => on && away(i) < wanted && worth(i) && (!frame || framed(frame, set.of[i].x - centre.x, set.of[i].z - centre.z))
         const turn = ((frame?.bearing ?? 0) * Math.PI) / 180
-        if (set.kind === 'shrub') for (const m of [set.near, set.far]) if (m) m.castShadow = street || (frame?.sharp ?? Infinity) >= shrubShade
         // On the street the shadow map lies close about the eye.
         const about = street ? (i: number) => away(i) < shadeOff : undefined
         // The shade of a clump that small is under a pixel wide.
         if (set.dot) set.dot.castShadow = !street && set.kind !== 'areca'
         const depth = frame && ((i: number) => set.of[i].x * Math.sin(turn) - set.of[i].z * Math.cos(turn))
-        fill(set.near, set, close, { depth, cast: about })
-        fill(set.far, set, (i) => next !== 'dot' && !(next === 'trees' && set.kind === 'shrub') && measured(set.of[i]) && !massed(set.of[i]) && kept(i) && !close(i) && !(street && away(i) > massOff), { depth: fitted ? (i) => (seen(i) ? 0 : 1e6) + depth!(i) : undefined, seen, cast: about })
+        fill('near', set, close, { depth, cast: about })
+        fill('far', set, (i) => next !== 'dot' && !(next === 'trees' && set.kind === 'shrub') && measured(set.of[i]) && !massed(set.of[i]) && kept(i) && !close(i) && !(street && away(i) > massOff), { depth: fitted ? (i) => (seen(i) ? 0 : 1e6) + depth!(i) : undefined, seen, cast: about })
+        if (set.kind === 'shrub') for (const m of [set.near, set.far]) if (m) m.castShadow = street || (frame?.sharp ?? Infinity) >= shrubShade
       }
       for (const show of masses) show(whole ? (fitted || least ? (p) => (!least || extent(p).radius * 2 >= least * radius) && (!fitted || inFrame(fitted, p) || castsIn(fitted, p)) : 'all') : street ? (p) => Math.hypot(p.x - centre.x, p.z - centre.z) > Math.max(massOff, wanted) && Math.hypot(p.x - centre.x, p.z - centre.z) < lostOff : fitted ? (p) => massed(p) && (inFrame(fitted, p) || castsIn(fitted, p)) : 'none', !whole)
       return true
@@ -2601,7 +2641,7 @@ export function flora(given: Plant[], ground = 0.5, least = 0) {
      */
     steady() {
       steady = true
-      for (const set of sets) for (const mesh of [set.near, set.far, set.dot]) if (mesh) mesh.visible = true
+      for (const set of sets) for (const mesh of [set.make(), set.far, set.dot]) if (mesh) mesh.visible = true
     },
     dispose() {
       for (const set of sets)
@@ -2890,6 +2930,55 @@ export function grove({ kinds, greens, trees }: Grove): Plant[] {
   })
   grownTogether(plants.filter((p) => p.kind === 'shrub'))
   return plants
+}
+/**
+ * Plants kept out of the water of the pools and off the parked cars. The lidar gives a crown by its middle and a hedge as a row of circles, so a
+ * palm that leans over a pool had its trunk in the water, and a bush read beside a drive grew through the car that stands there today. A trunk is
+ * set at the water's edge and leans over from there. A bush whose own middle is in the water or on a car is none, and one that only reaches there
+ * is clipped. `pools` are outlines and `cars` five numbers each (where, which way, what sort and paint), both in tenths of a meter.
+ */
+export function clearOf(plants: Plant[], pools: readonly (readonly number[])[], cars: readonly number[]): Plant[] {
+  const cells = new Map<string, { pools: (readonly number[])[]; cars: number[] }>()
+  const cell = (i: number, j: number) => cells.get(i + ':' + j) ?? cells.set(i + ':' + j, { pools: [], cars: [] }).get(i + ':' + j)!
+  for (const r of pools) {
+    let [x0, z0, x1, z1] = [Infinity, Infinity, -Infinity, -Infinity]
+    for (let i = 0; i < r.length; i += 2) [x0, z0, x1, z1] = [Math.min(x0, r[i]), Math.min(z0, r[i + 1]), Math.max(x1, r[i]), Math.max(z1, r[i + 1])]
+    for (let i = Math.floor((x0 - 20) / 100); i <= Math.floor((x1 + 20) / 100); i++) for (let j = Math.floor((z0 - 20) / 100); j <= Math.floor((z1 + 20) / 100); j++) cell(i, j).pools.push(r)
+  }
+  for (let k = 0; k + 4 < cars.length; k += 5) for (let i = Math.floor((cars[k] - 45) / 100); i <= Math.floor((cars[k] + 45) / 100); i++) for (let j = Math.floor((cars[k + 1] - 45) / 100); j <= Math.floor((cars[k + 1] + 45) / 100); j++) cell(i, j).cars.push(k)
+  return plants.flatMap((p) => {
+    if (p.ground !== undefined || p.kind === 'hedge') return [p]
+    const near = cells.get(Math.floor(p.x / 10) + ':' + Math.floor(p.z / 10))
+    if (!near) return [p]
+    const low = p.kind === 'shrub'
+    // How far the plant may reach, for one that stands clear.
+    let room = Infinity
+    for (const r of near.pools) {
+      const [x, z] = [(p.x + (p.foot?.[0] ?? 0)) * 10, (p.z + (p.foot?.[1] ?? 0)) * 10]
+      let [odd, best, ex, ez] = [false, Infinity, 0, 0]
+      for (let a = 0, b = r.length - 2; a < r.length; b = a, a += 2) {
+        const [ax, az, dx, dz] = [r[a], r[a + 1], r[b] - r[a], r[b + 1] - r[a + 1]]
+        if (az > z !== r[b + 1] > z && x < (dx * (z - az)) / dz + ax) odd = !odd
+        const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1)))
+        const far = Math.hypot(ax + dx * t - x, az + dz * t - z)
+        if (far < best) [best, ex, ez] = [far, ax + dx * t - x, az + dz * t - z]
+      }
+      if (low) {
+        if (odd) return []
+        room = Math.min(room, best / 10 + 0.25)
+      } else if (odd) p = { ...p, foot: [(p.foot?.[0] ?? 0) + (ex * (1 + 5 / (best || 1))) / 10, (p.foot?.[1] ?? 0) + (ez * (1 + 5 / (best || 1))) / 10] }
+    }
+    if (low)
+      for (const k of near.cars) {
+        const [c, s] = [Math.cos(((cars[k + 2] - 90) * Math.PI) / 180), Math.sin(((cars[k + 2] - 90) * Math.PI) / 180)]
+        const [east, south] = [p.x - cars[k] / 10, p.z - cars[k + 1] / 10]
+        const [along, aside] = [Math.max(0, Math.abs(east * c + south * s) - 2.45), Math.max(0, Math.abs(south * c - east * s) - 0.95)]
+        const off = Math.hypot(along, aside)
+        if (off < 0.25) return []
+        room = Math.min(room, off)
+      }
+    return [low && room < p.size ? { ...p, size: Math.max(0.4, room) } : p]
+  })
 }
 /**
  * Shrubs that touch are one bed. The survey cuts such a bed into plants and gives each the circle of as much ground as its own piece,

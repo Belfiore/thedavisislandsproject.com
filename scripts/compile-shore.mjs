@@ -6,6 +6,7 @@
 // the tops would cross, or come nearer to another part of the shore, they are drawn in until they do not.
 import { readFileSync, writeFileSync, existsSync } from 'node:fs'
 import { strict as assert } from 'node:assert'
+import { byHand } from './by-hand.mjs'
 
 const source = 'data/scene/shore-2026.json'
 const target = 'src/content/shore.generated.json'
@@ -27,6 +28,46 @@ const vouched = (row, what) => {
   assert.ok(/^src-\d+$/.test(row.source ?? ''), `${what}: no source`)
   assert.match(row.date ?? '', /^\d{4}(-\d{2}){0,2}$/, `${what}: no date`)
   assert.ok(levels.has(row.confidence), `${what}: confidence is ${row.confidence}`)
+}
+
+// What was put right by hand since (data/scene/places/): a piece of a stretch drawn again (`shoreLines`), rock that lies by itself
+// (`shoreRocks`) and beds of seagrass (`shoreWeeds`).
+const hand = byHand('grounds')
+const seenByHand = (row) => {
+  assert.ok(row.id && row.why && row.source && /^\d{4}(-\d{2}){0,2}$/.test(row.date ?? '') && levels.has(row.confidence), `${row.id}: a shore put right by hand says from what, when, how sure and why`)
+  return row
+}
+const apart = (a, b) => Math.hypot(...[0, 1].map((k) => xz(a)[k] - xz(b)[k]))
+for (const row of (hand?.shoreLines ?? []).map(seenByHand)) {
+  const k = shore.stretches.findIndex((s) => s.id === row.stretch)
+  assert.ok(k >= 0, `${row.id}: no stretch ${row.stretch}`)
+  const s = shore.stretches[k]
+  const at = (p) => s.line.reduce((best, q, i) => (apart(p, q) < apart(p, s.line[best]) ? i : best), 0)
+  // The new line takes the place of the old one from the point nearest its first to the point nearest its last, or to the end of the stretch, which its neighbor then follows.
+  const [from, to] = [at(row.line[0]), row.ends ? s.line.length - 1 : at(row.line.at(-1))]
+  assert.ok(to > from, `${row.id}: runs against its stretch`)
+  // What the shore is made of is right or wrong for the whole of a stretch, and what was read of the old kind goes with it.
+  if (row.kind) {
+    assert.ok(kinds.includes(row.kind) && row.crest > 0 && from === 0 && to === s.line.length - 1, `${row.id}: another kind of shore is given with its height, for a whole stretch`)
+    for (const field of ['width', 'sand', 'berm', 'top', 'rock']) delete s[field]
+    Object.assign(s, { kind: row.kind, crest: row.crest })
+  }
+  const like = row.line.map((p, i) => (i ? (i === row.line.length - 1 ? to : at(p)) : from))
+  const put = (list, fresh) => list && [...list.slice(0, from), ...fresh, ...list.slice(to + 1)]
+  if (row.top) s.top ??= s.line.map(() => null)
+  s.width = put(s.width, like.map((i, n) => row.width?.[n] ?? s.width?.[i]))
+  s.sand = put(s.sand, like.map((i, n) => row.sand?.[n] ?? s.sand?.[i]))
+  s.berm = put(s.berm, like.map((i) => s.berm?.[i]))
+  s.top = put(s.top, like.map((_, n) => row.top?.[n] ?? null))
+  s.line = put(s.line, row.line)
+  if (row.ends) {
+    const next = shore.stretches[k + 1]
+    assert.ok(next && next.ring === s.ring && !next.top, `${row.id}: nothing goes on from its end`)
+    // The neighbor begins at the new corner, without the places that now lie behind it.
+    const keep = next.line.findIndex((q, i) => i && apart(q, row.line.at(-1)) > 1 && apart(q, next.line.at(-1)) < apart(row.line.at(-1), next.line.at(-1)))
+    for (const list of ['width', 'sand', 'berm']) if (next[list]) next[list] = [next[list][0], ...next[list].slice(keep)]
+    next.line = [row.line.at(-1), ...next.line.slice(keep)]
+  }
 }
 
 // The stretches of each ring joined into one line: each begins where the one before it ends.
@@ -186,16 +227,34 @@ function bottom({ id, at, count, shallows }, points) {
     })),
   }
 }
+// Where a hand found a wall in what was read as mangroves, the clumps in the water before it were the leaves of the trees behind it.
+const walled = new Set((hand?.shoreLines ?? []).filter((row) => row.kind && row.kind !== 'mangrove').map((row) => row.stretch))
+const thicket = shore.thicket.filter((clump) => {
+  const [x, z] = xz(clump)
+  let [best, id] = [Infinity, '']
+  if (walled.size)
+    for (const s of shore.stretches) {
+      const line = s.line.map(xz)
+      for (let i = 1; i < line.length; i++) {
+        const d = off(x, z, line[i - 1], line[i])
+        if (d < best) [best, id] = [d, s.id]
+      }
+    }
+  return !walled.has(id)
+})
 const flat = (points) => points.map(xz).flatMap(([x, z]) => [dm(x), dm(z)])
 const known = (rows, what) =>
   (rows ?? []).map((row, i) => {
     vouched(row, `${what} ${i + 1}`)
     return row
   })
+// A band of bare ground read as one sheet, that a second look has in pieces with grass and shrubs between them: `of` is a place in the sheet.
+const broken = (hand?.shoreWashed ?? []).map(seenByHand)
+for (const by of broken) assert.ok(by.rings.length && shore.washed.some((row) => inside(...xz(by.of), row.ring.map(xz))), `${by.id} lies on ground that was read as washed`)
 const packed = {
   rings: out,
   // Bare ground whose edge is lost in the grass, and the floor under the mangroves at the head of a canal: the outline and the color.
-  washed: [...known(shore.washed, 'washed ground'), ...known(shore.mud, 'mud')].map((row) => ({ p: flat(row.ring), c: row.tone.slice(1) })),
+  washed: [...known(shore.washed, 'washed ground').filter((row) => !broken.some((by) => inside(...xz(by.of), row.ring.map(xz)))), ...known(shore.mud, 'mud'), ...broken].flatMap((row) => (row.rings ?? [row.ring]).map((r) => ({ p: flat(r), c: row.tone.slice(1) }))),
   // Lawn mown up to the wall, where no low shrub stands.
   mown: known(shore.mown, 'mown lawn').map((row) => flat(row.ring)),
   // The cap of a wall that goes on over land.
@@ -203,7 +262,9 @@ const packed = {
   // Places in what is no paving, and what is paved there: its outline, its color and what it is made of.
   unpaved: known(shore.unpaved, 'unpaved').flatMap((row) => flat(row.at)),
   poured: known(shore.poured, 'poured').map((row) => ({ p: flat(row.ring), c: row.tone.slice(1), s: row.made })),
-  rocks: known(shore.rocks, 'rocks').map((row) => ({ p: flat(row.ring), h: dm(row.height), r: rocks.indexOf(row.rock) })),
+  rocks: [...known(shore.rocks, 'rocks'), ...(hand?.shoreRocks ?? []).map(seenByHand)].map((row) => ({ p: flat(row.ring), h: dm(row.height), r: rocks.indexOf(row.rock) })),
+  // Seagrass on the bottom off the shore, by the outline of each bed.
+  meadows: (hand?.shoreWeeds ?? []).map(seenByHand).map((row) => flat(row.ring)),
   // A drain by its line and its width, a fence by its line and its height, and a slab behind the strip by where on the shore it begins and ends.
   pipes: known(shore.pipes, 'pipe').map((row) => ({ p: flat(row.line), w: dm(row.width) })),
   fences: known(shore.fences, 'fence').map((row) => ({ p: flat(row.line), h: dm(row.height) })),
@@ -212,10 +273,10 @@ const packed = {
   // The beach grass: where each clump stands, how far it spreads and how high.
   oats: known(shore.oats, 'beach grass').flatMap((row) => row.clumps.flatMap(([lon, lat, wide, high]) => [...xz([lon, lat]).map(dm), dm(wide), dm(high)])),
   // Each clump by its way from the one before it: x, z and height.
-  thicket: shore.thicket.map(([lon, lat, high]) => [...xz([lon, lat]).map(dm), dm(high)]).flatMap(([x, z, h], i, all) => (i ? [x - all[i - 1][0], z - all[i - 1][1], h] : [x, z, h])),
+  thicket: thicket.map(([lon, lat, high]) => [...xz([lon, lat]).map(dm), dm(high)]).flatMap(([x, z, h], i, all) => (i ? [x - all[i - 1][0], z - all[i - 1][1], h] : [x, z, h])),
 }
 writeFileSync(target, JSON.stringify(packed) + '\n')
 const long = (s) => s.line.reduce((sum, p, i) => (i ? sum + Math.hypot(...[0, 1].map((k) => xz(p)[k] - xz(s.line[i - 1])[k])) : 0), 0)
 const by = {}
 for (const s of shore.stretches) by[s.kind] = (by[s.kind] ?? 0) + long(s)
-console.log(`Shore · ${out.map((r) => r.p.length / 2).join(' and ')} places · ${Object.entries(by).map(([k, m]) => `${Math.round(m)} m ${k}`).join(' · ')} · ${shore.thicket.length} clumps of thicket`)
+console.log(`Shore · ${out.map((r) => r.p.length / 2).join(' and ')} places · ${Object.entries(by).map(([k, m]) => `${Math.round(m)} m ${k}`).join(' · ')} · ${thicket.length} clumps of thicket`)

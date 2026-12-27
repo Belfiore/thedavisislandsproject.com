@@ -100,11 +100,14 @@ test('a piece traced by hand stands in place of the ones it names', () => {
 test('a bay is as large as a car and lies in its lot, and its bar and its sign stand at its head', () => {
   const lots = (grounds.bays ?? []).map(({ p }) => baysIn(p)).flat()
   // The lots drawn by hand round the larger buildings, at the ramp and, since phase 7, at the airport have their own painted lines and are not among these.
-  assert.ok(lots.length > 400, `${lots.length} bays`)
+  // 400 until the second audit of December 2026: the bars of a crosswalk and the joints of a plaza's slabs had been read as seven more.
+  assert.ok(lots.length > 390, `${lots.length} bays`)
   // As long as its lines can be seen from the air: where a crown or a car hid their ends, that is less than a car.
   assert.ok(lots.filter((b) => b.long > 4.5).length > lots.length * 0.7)
   for (const { wide, long, kind } of lots) assert.ok(wide > 2 && wide < 5 && long >= 2.6 && long < 8 && kind >= 0 && kind < 4, `${wide} by ${long}`)
-  assert.ok(lots.filter((b) => b.kind & 1).length > 200 && lots.filter((b) => b.kind & 2).length >= 8)
+  // Eight for the disabled until then: seven were the joints of those slabs, and one lay where the sailing club's dinghies stand.
+  // 201 with a bar at the head until the last sample: four of those were the joints of a sidewalk before a shop.
+  assert.ok(lots.filter((b) => b.kind & 1).length > 195 && lots.filter((b) => b.kind & 2).length >= 4)
   const on = lots.filter((b) => paved(b.x, b.z).length || under(b.x, b.z)).length
   assert.ok(on > lots.length * 0.97, `${on} of ${lots.length} bays lie on paving`)
   // Head to the north: the bar crosses the bay near its north end, the sign stands beyond it.
@@ -163,6 +166,22 @@ test('wear is thin, darkens, warms or pales by no more than two fifths, and fade
   const g = film.geometry()
   const p = g.getAttribute('position')
   for (let i = 0; i < p.count; i++) assert.ok(Math.abs(p.getY(i) - 0.55) < 1e-6 && p.getX(i) > -0.5 && p.getX(i) < 10.5)
+})
+
+test('dust thins out evenly and lies no thicker anywhere than shell itself, and nothing else on the ground is taken for it', () => {
+  // The film's shader knows dust by how pale it is, and gives it a fifth of the grain that litter and tar have.
+  const [, plain, dusty, from] = readFileSync('src/atlas/wear.ts', 'utf8').match(/patches \* mix\(([\d.]+), ([\d.]+), step\(([\d.]+), vTone\.b\)\)/)!.map(Number)
+  assert.ok(dusty * 4 < plain)
+  for (const [name, mark] of Object.entries(marks)) assert.equal(mark[2] / 2 > from, name === 'dust', name)
+  // Bands of it laid over one another made a white crust.
+  const far = ([x, z]: number[], [ax, az]: number[], [bx, bz]: number[]) => {
+    const t = Math.max(0, Math.min(1, ((x - ax) * (bx - ax) + (z - az) * (bz - az)) / ((bx - ax) ** 2 + (bz - az) ** 2 || 1)))
+    return Math.hypot(x - ax - (bx - ax) * t, z - az - (bz - az) * t)
+  }
+  const dust = (grounds.tracks ?? []).filter((t) => t.m === 'dust').map((t) => ({ ...t, line: Array.from({ length: t.p.length / 2 }, (_, i) => [t.p[i * 2] / 10, t.p[i * 2 + 1] / 10]) }))
+  assert.ok(dust.length)
+  const at = (p: number[]) => dust.reduce((sum, { line, w, s }) => sum + s * Math.max(0, 1 - Math.min(...line.slice(1).map((b, i) => far(p, line[i], b))) / (w / 200)), 0)
+  for (const { line } of dust) for (const p of line) assert.ok(at(p) <= 0.6, `${p}: ${at(p)}`)
 })
 
 test('a lawn stops at a lot line only where a household mows up to it', () => {

@@ -11,12 +11,44 @@ import { length, street, world } from '../street/route'
 import type { Stand } from './roads'
 
 /**
- * Metres from the centreline that people keep on a pavement, up to three abreast: behind the
+ * Metres from the centreline that people keep on a pavement, up to three abreast, where nothing stands in it: behind the
  * kerb line where it stands farthest out (12.7 m) and clear of the nearest shop front (15.0 m).
  */
 export const walkLines = [13.1, 13.6, 14.1] as const
 /** A pavement's line stops this far short of the cross streets at the two ends of the Village. */
 export const walkMargin = 10
+
+/**
+ * What stands in that walk: on which side, from where to where along the street, and from where to where across it, in meters.
+ * Tables with whoever sits at them (data/scene/people-places.json) and the trunks of the street survey (../street/props.ts), as one
+ * where they stand close behind one another; and at the Bay Isle front the posts of the awning and the newspaper box
+ * (../street/bay-isle.ts and furniture.ts). Given here again, so that the map need not read all of that before anyone walks: the
+ * test of the Village's walks holds the tables and the trees to it.
+ */
+const inTheWalk: [side: -1 | 1, from: number, to: number, inner: number, outer: number][] = [
+  [-1, 48.2, 48.8, 13.2, 15.6], [-1, 53.4, 60, 13.6, 15.6], [-1, 94.3, 94.9, 13.8, 14.4], [-1, 106, 106.4, 12.7, 13.2], [-1, 115.9, 116.3, 14, 14.5],
+  [-1, 120.6, 129.3, 13.4, 15.4], [-1, 142, 145, 12.4, 12.8], [-1, 154, 154.6, 13.9, 14.5], [-1, 229.2, 229.7, 12.4, 13], [-1, 240, 240.5, 13, 13.6], [-1, 252.3, 252.8, 12.7, 13.3], [-1, 260.1, 260.6, 13.6, 14.2],
+  [1, 14.8, 15.5, 12.8, 13.5], [1, 21.1, 21.8, 12, 12.8], [1, 53.6, 54.1, 13, 13.5], [1, 65.9, 66.4, 13.3, 13.9], [1, 77.6, 78.1, 12.2, 12.8],
+  [1, 98.9, 104.2, 12.7, 14.1], [1, 116.5, 116.9, 13.9, 14.5], [1, 128.8, 135.1, 13.5, 14.8], [1, 143.5, 147.3, 13.3, 14.1], [1, 156.2, 156.9, 12.8, 13.6],
+  [1, 193.8, 194.5, 11.7, 12.6], [1, 204.5, 208.3, 14.2, 15.2], [1, 224.3, 224.7, 14.2, 14.7], [1, 232.5, 233.2, 11.9, 12.6], [1, 281, 281.8, 12.8, 13.7], [1, 303.3, 304.2, 12.2, 13.2], [1, 323.8, 324.3, 14.5, 15.1], [1, 329.2, 329.8, 11.9, 12.6],
+]
+/** How much room a line leaves beside such a thing, in how many meters it swings out and back, and how far from the centerline it may go: under the eaves of the shops, and not into the posts that carry them. */
+const room = 0.6,
+  sway = 3,
+  outmost = 14.7
+/** How far from the centerline a line goes at a place along the street: straight on, and round whatever stands in its way by the side that is nearer. */
+export function keeping(side: -1 | 1, line: number, s: number): number {
+  const straight = walkLines[line]
+  let at: number = straight
+  for (const [k, from, to, inner, outer] of inTheWalk) {
+    const off = Math.max(from - s, s - to, 0) - room
+    if (k !== side || off >= sway || straight <= inner - room || straight >= outer + room) continue
+    const w = Math.min(1, 1 - off / sway)
+    const by = outer + room > outmost || straight - inner < outer - straight ? inner - room : outer + room
+    at += (by - straight) * w * w * (3 - 2 * w)
+  }
+  return at
+}
 
 export type Pavement = { side: -1 | 1; line: number; path: Path }
 /**
@@ -26,11 +58,12 @@ export type Pavement = { side: -1 | 1; line: number; path: Path }
 export function pavements(): Pavement[] {
   const out: Pavement[] = []
   for (const side of [-1, 1] as const)
-    walkLines.forEach((d, line) => {
+    walkLines.forEach((straight, line) => {
       const points: XZ[] = [],
         heights: number[] = []
-      for (let s = walkMargin; ; s = Math.min(length - walkMargin, s + 2)) {
-        const [x, y, z] = world(s, side * d, paved(s, side * d))
+      for (let s = walkMargin; ; s = Math.min(length - walkMargin, s + 1)) {
+        // Where a line swings out it is still on the walk, and as high as on the straight.
+        const [x, y, z] = world(s, side * keeping(side, line, s), paved(s, side * straight))
         points.push([x, z])
         heights.push(y)
         if (s >= length - walkMargin) break

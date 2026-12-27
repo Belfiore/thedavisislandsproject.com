@@ -127,7 +127,7 @@ test('they come by day, some leave with the boat on and some without her, and by
   const at = (time: string) => {
     const list = census(100)
     streets.streams.find((s) => s.name === 'trucks and boats at the ramp')!.each(Date.parse(time), list)
-    return list.items.slice(0, list.n).map((s) => ({ model: s.model, x: s.x, z: s.z, id: s.id, still: s.still }))
+    return list.items.slice(0, list.n).map((s) => ({ model: s.model, x: s.x, z: s.z, id: s.id, still: s.still, lights: s.lights, fade: s.fade }))
   }
   // Four stand there, two of them with a boat on, and others come and go.
   const noon = at('2026-12-19T12:30:00-05:00')
@@ -136,6 +136,20 @@ test('they come by day, some leave with the boat on and some without her, and by
   const night = at('2026-12-20T03:00:00-05:00')
   assert.deepEqual(night.map((s) => s.model).sort(), ['pickup', 'pickup', 'trailer', 'trailer'])
   assert.ok(night.every((s) => s.still))
+  // They stand with their lights off, as the parked cars beside them do.
+  assert.ok(night.every((s) => !s.lights))
+  // Nobody is there or gone at once: in a tenth of a second a fade goes no farther than a step of its two seconds.
+  const steps = (from: string, seconds: number) => {
+    let last = new Map<string, number>()
+    for (let t = 0; t <= seconds; t += 0.1) {
+      const now = new Map(at(new Date(Date.parse(from) + t * 1000).toISOString()).filter((s) => s.model !== 'runabout-dry' && s.model !== 'skiff-dry').map((s) => [s.model + s.id, s.fade] as const))
+      if (t > 0) for (const key of new Set([...last.keys(), ...now.keys()])) assert.ok(Math.abs((now.get(key) ?? 0) - (last.get(key) ?? 0)) < 0.2, `${key} goes from ${last.get(key)} to ${now.get(key)} at ${t.toFixed(1)} s after ${from}`)
+      last = now
+    }
+  }
+  for (const from of ['2026-12-19T07:12:58-05:00', '2026-12-19T07:54:58-05:00', '2026-12-19T16:35:55-05:00', '2026-12-19T17:35:55-05:00']) steps(from, 7)
+  // One of each of the seven turns comes and goes within a round.
+  steps('2026-12-19T12:00:00-05:00', slot * turns.length)
   assert.ok(days.some((d) => d.on < Infinity) && days.some((d) => d.on === Infinity))
 })
 

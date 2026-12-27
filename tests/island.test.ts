@@ -7,12 +7,18 @@ import { dispose, geometry } from '../src/atlas/geometry'
 import { atPool } from '../src/atlas/pool'
 import { isFront } from '../src/atlas/street/outline'
 import { frontOfWay } from '../src/atlas/street/record'
+import { above } from '../src/atlas/street/roof'
 import { street } from '../src/atlas/street/route'
 import type { Face, Model } from '../src/atlas/street/parts'
-import { chosen, grade, inScope, island, levels as steps, outline, replaced, selection, type XY } from '../src/atlas/street/surround'
+import { chosen, crownOf, grade, inScope, island, levels as steps, outline, replaced, selection, type XY } from '../src/atlas/street/surround'
 import { islandMesh, selectedMesh, square } from '../src/atlas/street/mesh'
+// @ts-expect-error: a plain ES module without types
+import { byHand } from '../scripts/by-hand.mjs'
 import { framed, type Frame } from '../src/atlas/flora'
+import { drawn as models } from '../src/atlas/street/models'
+import { slugOfWay } from '../src/atlas/landmark-ways'
 import { surveyed } from '../src/content/streetscape'
+import { heightWords } from '../src/content/heights'
 import { present } from '../src/content/village'
 import { sceneBuilding, sceneBuildings } from '../src/content/scene'
 import { crest, datum, footing } from './support/crest'
@@ -21,6 +27,10 @@ import { islandBuildings, islandCounts, islandFor, islandGaps, islandRemoved, is
 const atlas = JSON.parse(readFileSync('public/atlas.json', 'utf8')) as AtlasData
 const raw = JSON.parse(readFileSync('data/scene/island-2026.json', 'utf8'))
 const levels = ['measured', 'estimated', 'interpreted']
+// What was put right by hand (data/scene/places): houses that stand on a new plan since the City drew its outlines, and
+// outlines that nothing stands on: the lidar of January 2025 shows bare ground there, and the County roll has no newer building.
+const hands = byHand('roofs') as unknown as { buildings: Record<string, { walls?: unknown[]; source: string | string[] }>; gone: { id: string; why: string }[]; added: { id: string; why: string; confidence: string; faces?: { kind?: string; color?: string }[] }[] }
+const pulledDown = new Map(hands.gone.map((row) => [row.id, row.why]))
 const earlier = [present - 1, 2022, 1985, 1952, 1926]
 // Roofs that no outline has (data/scene/outbuildings-2026.json): their edge is read from the lidar itself.
 const unmapped = (b: { id: string }) => b.id.startsWith('out-')
@@ -147,7 +157,9 @@ test('outlines are the City’s; an OpenStreetMap outline only fills a gap, and 
   const city = islandBuildings.filter((b) => b.outline.source === 'city-footprints').map((b) => ({ ring: outline(b.ring), box: boxOf(outline(b.ring)) }))
   for (const b of islandBuildings) {
     assert.equal(b.id.startsWith('osm-'), b.outline.source === 'osm', b.id)
-    assert.equal(unmapped(b), b.outline.source === 'usgs-lidar-2025', b.id)
+    // A house on a new plan keeps the City's id. Its walls were traced on the lidar, and its record by hand says so.
+    if (!unmapped(b) && b.outline.source === 'usgs-lidar-2025') assert.ok(hands.buildings[b.id]?.walls?.length && [hands.buildings[b.id].source].flat().includes('usgs-lidar-2025'), `${b.id} was traced again`)
+    else assert.equal(unmapped(b), b.outline.source === 'usgs-lidar-2025', b.id)
     if (b.outline.source !== 'osm') continue
     assert.ok(b.flags.some((f) => f.startsWith('Outline from OpenStreetMap')), b.id + ' is flagged as a gap filler')
     // With no City outline, only a roof in the lidar shows that the mapped building still stands.
@@ -170,8 +182,9 @@ test('outlines are the City’s; an OpenStreetMap outline only fills a gap, and 
   }
 })
 
-test('every island height is the lidar median, or a storey estimate that says so', () => {
+test('every island height is the lidar median, or says what else it is', () => {
   let estimates = 0
+  const survey = new Map(['island', 'outbuildings'].flatMap((name) => (JSON.parse(readFileSync(`data/scene/${name}-2026.json`, 'utf8')).buildings as { id: string; height: IslandBuilding['height'] }[]).map((b) => [b.id, b.height] as const)))
   for (const b of islandBuildings) {
     if (b.height.method === 'storeys-estimate') {
       estimates++
@@ -182,8 +195,24 @@ test('every island height is the lidar median, or a storey estimate that says so
       assert.notEqual(b.confidence, 'measured', b.id)
       assert.equal(b.roof.type, 'unknown', b.id + ' has no roof form: plain massing')
     } else if (b.height.method !== 'assumed' && b.id !== risen) {
-      assert.equal(b.height.method, 'lidar-median', b.id)
-      assert.equal(b.height.confidence, 'measured', b.id)
+      // What is called the median of the survey is the one on record. The middle of planes drawn by hand and the lowest returns under a tree have names of their own.
+      if (b.height.method === 'lidar-median') assert.deepEqual([survey.get(b.id)?.method, survey.get(b.id)?.value], ['lidar-median', b.height.value], b.id)
+      else if (b.height.method === 'lidar-lowest') assert.ok(b.flags.some((f) => f.startsWith('Under a tree')) && heightWords(b).state === 'estimated', b.id)
+      else {
+        assert.equal(b.height.method, 'lidar-planes', b.id)
+        assert.ok(hands.added.some((one) => one.id === b.id) || hands.buildings[b.id]?.walls, `${b.id} was not drawn by hand`)
+        // Neither a roof that is a default nor its height is passed off as seen.
+        assert.equal(b.roof.confidence, { measured: 'high', interpreted: 'medium', estimated: 'low' }[b.height.confidence], b.id)
+      }
+      assert.equal(heightWords(b).note.startsWith('Median roof return'), b.height.method === 'lidar-median', b.id)
+      // Measured, or marked as less: a shed whose returns are mostly leaves, or a house added by hand whose record says it is
+      // not measured (its walls stood without a roof, or the lidar has only parts of it). The mark and the reason are the record's.
+      if (b.height.confidence !== 'measured') {
+        const row = hands.added.find((one) => one.id === b.id)
+        assert.notEqual(b.confidence, 'measured', b.id)
+        if (row) assert.ok(row.confidence === b.height.confidence && b.flags.includes(row.why), `${b.id} is marked as its record is`)
+        else assert.ok(b.flags.some((f) => f.startsWith('Under a tree')), b.id)
+      }
       assert.equal(b.height.source, 'usgs-lidar-2025', b.id)
       assert.equal(b.height.date, '2025', b.id)
     }
@@ -194,26 +223,37 @@ test('every island height is the lidar median, or a storey estimate that says so
   }
   // Once a tile is read, an estimate is the exception: a roof the lidar could not see.
   const waiting = new Set(islandWaiting)
-  const unseen = islandBuildings.filter((b) => b.height.method !== 'lidar-median' && !waiting.has(b.id) && b.id !== risen)
+  const unseen = islandBuildings.filter((b) => !b.height.method.startsWith('lidar') && !waiting.has(b.id) && b.id !== risen)
   assert.ok(unseen.length < (islandBuildings.length - waiting.size) * 0.03, `${unseen.length} estimates where the lidar was read`)
   assert.ok(estimates >= unseen.length)
   for (const b of unseen) assert.ok(b.flags.some((f) => f.startsWith('No roof returns')), b.id)
+  // Seen by eye against the survey: a new house whose highest wall was given for its middle, two low roofs, and two houses whose roof is a default.
+  const tall = (id: string) => { const b = islandBuildings.find((one) => one.id === id)!; return [b.height.value, b.height.method, heightWords(b).title] }
+  assert.deepEqual(tall('city-46835'), [5.55, 'lidar-median', 'Roof height'])
+  assert.deepEqual(tall('city-440625'), [3.21, 'lidar-planes', 'Roof height'])
+  for (const id of ['out--120-154', 'out--144-151']) assert.deepEqual(tall(id).slice(1), ['lidar-planes', 'Estimated height'], id)
   assert.equal(Object.values(islandCounts).reduce((a, b) => a + b, 0), islandBuildings.length)
-  for (const key of Object.keys(islandCounts)) assert.match(key, /^(city-footprints|osm|usgs-lidar-2025) \/ (lidar-median( \(last returns\))?|storeys-estimate|assumed)$/)
+  // They are counted as drawn: the tower on record is one of them.
+  for (const key of Object.keys(islandCounts)) assert.match(key, /^((city-footprints|osm|usgs-lidar-2025) \/ (lidar-median( \(last returns\))?|lidar-planes|lidar-lowest( \(last returns\))?|storeys-estimate|assumed)|tower-on-record-2026 \/ floors on record)$/)
 })
 
 test('a roof that no outline has is added once, clear of every mapped building, and an open one stands on posts', () => {
   const added = islandBuildings.filter(unmapped)
   assert.ok(added.length > 200, `${added.length} roofs added`)
-  const mapped = [...sceneBuildings, ...islandBuildings.filter((b) => !unmapped(b))].map((b) => ({ id: b.id, ring: outline(b.ring) }))
+  const mapped = [...sceneBuildings, ...islandBuildings.filter((b) => !unmapped(b))].map((b) => ({ id: b.id, ring: outline(b.ring), building: b }))
   for (const b of added) {
     const at = middle(b.ring)
-    for (const v of mapped) assert.ok(!inside(at, v.ring), `${b.id} stands inside ${v.id}`)
+    // The City's outline of a house may go round the canopy before its door as well. There the canopy stands, since no roof of the house lies over it.
+    for (const v of mapped) assert.ok(!inside(at, v.ring) || (b.open && !above(crownOf(v.building)?.faces ?? [], ...at)), `${b.id} stands inside ${v.id}`)
     for (const v of added) assert.ok(v === b || !inside(at, outline(v.ring)), `${b.id} stands inside ${v.id}`)
     assert.equal(b.mapped, undefined, b.id)
-    assert.equal(b.height.method, 'lidar-median', b.id)
+    assert.match(b.height.method, /^lidar-/, b.id)
     assert.ok(b.shape?.f.length, b.id + ' has measured planes')
-    assert.ok(!b.look?.wall, b.id + ' has no wall color: no picture shows one')
+    // One drawn by hand in more than one color keeps them: a pale rim round a gray floor.
+    const colors = hands.added.find((one) => one.id === b.id)?.faces?.flatMap((f) => (f.color && f.kind !== 'pergola' ? [f.color] : [])) ?? []
+    assert.deepEqual(Object.values(b.shape.dyed ?? {}).map(([color]) => color).filter((c) => colors.includes(c)), colors, b.id + ' keeps the colors it was drawn in')
+    // No picture shows its walls: an open one has none, and a closed one wears those of its house, marked as a guess (outbuildings.mjs).
+    assert.ok(!b.look?.wall || (!b.open && b.look.guess?.includes('wall')), b.id + ' has a wall color that no picture shows')
   }
   // On posts there is roof, soffit and post, and no wall under the edge: far fewer faces than a closed shed has.
   const open = added.filter((b) => b.open)
@@ -265,6 +305,11 @@ test('every mapped block is accounted for: a measured building in its place, or 
     const mine = islandFor(block.way)
     if (block.now) {
       stood++
+      // One that was pulled down since leaves bare ground, and neither it nor its mapped block is drawn.
+      if (pulledDown.has(block.now)) {
+        assert.ok(!drawn.has(block.now) && !mine.length && pulledDown.get(block.now)!.length > 20, `way ${block.way}: ${block.now} is gone`)
+        continue
+      }
       assert.ok(drawn.has(block.now) || sceneBuilding(block.now), `way ${block.way} gives way to ${block.now}`)
       if (mine.length) assert.equal(mine[0].id, block.now, `way ${block.way}`)
     } else {
@@ -324,7 +369,7 @@ test('undressed, island buildings are plain masses at their measured heights, ea
     drawn.forEach(({ building: b, massing }, i) => {
       const part = model[i]
       assert.equal(part.name, 'Building • ' + b.id)
-      assert.equal(part.id, (b as IslandBuilding).mapped ?? 0, b.id + ' is picked by the mapped block it stands for')
+      assert.equal(part.id, (b as IslandBuilding).mapped ?? (b as IslandBuilding).part ?? 0, b.id + ' is picked by the mapped block it stands for, or the place it belongs to')
       assert.ok(part.from && part.from.source && part.from.date && levels.includes(part.from.confidence), b.id + ' provenance')
       assert.equal(part.signs.length, 0, b.id + ' carries no lettering')
       assert.equal(part.finish, undefined, b.id + ' carries no finish')
@@ -465,4 +510,53 @@ test('the island’s measured buildings belong to the present day alone', () => 
     else assert.ok(Number(b.height.date!.slice(0, 4)) >= 2025, `${b.id} height dated ${b.height.date}`)
     assert.ok(Number(b.outline.date!.slice(0, 4)) >= 2000, `${b.id} outline dated ${b.outline.date}`)
   }
+})
+
+test('a small shed the lidar could not follow has a low gray gable, and no white flat top between the trunks', () => {
+  const find = (id: string) => islandBuildings.find((b) => b.id === id)!
+  for (const id of ['city-338460', 'city-771916']) {
+    const { shape, height } = find(id)
+    assert.equal(shape?.f.length, 2, id)
+    assert.deepEqual(shape.dyed?.[0], ['#6b6a66', 'shingle'], id)
+    const all = shape.f.flatMap(([ring]) => ring.filter((_, i) => i % 3 === 2)).map((z) => z / 100)
+    assert.ok(Math.min(...all) > height.value - 0.4 && Math.max(...all) < height.value + 0.35, `${id} keeps to the height that was measured`)
+  }
+  // Any other building of this kind that has no roof either is larger, is not a rectangle, or has a color someone read.
+  for (const b of islandBuildings.filter((one) => one.height.method.startsWith('lidar') && !one.shape && one.ring.length === 5)) assert.ok(b.look?.roof ?? b.look?.roof2, b.id)
+})
+
+test('from afar no building stands higher than it does close by', () => {
+  // The masts and crowns over a shed used to pass for its roof on the wide map.
+  const height = (b: (typeof every)[number], far: boolean) => {
+    const model: Model = []
+    island(model, [b], present, far, true)
+    return model.filter((p) => far || models[b.id] || /^(Building|Roof units)/.test(p.name)).reduce((n, p) => p.faces.reduce((m, [, ...c]) => c.reduce((k, at) => Math.max(k, at?.[1] ?? k), m), n), 0)
+  }
+  const every = [...sceneBuildings.filter((b) => !b.village), ...islandBuildings]
+  // Close by, a few stand in the model of their neighbor and have none of their own.
+  assert.deepEqual(every.filter((b) => b.shape && height(b, false) > 0 && height(b, true) > height(b, false) + 1.5).map((b) => `${b.id} ${height(b, true).toFixed(1)} from afar, ${height(b, false).toFixed(1)} close by`), [])
+})
+
+test('no roof dives into the ground', () => {
+  const low = [...sceneBuildings, ...islandBuildings].filter((b) => Math.min(...(b.shape?.f ?? []).flatMap((plane) => plane.flatMap((ring) => ring.filter((_, k) => k % 3 === 2))), ...(crownOf(b)?.faces ?? []).flatMap((face) => face.rings.flat().map((p) => p[2] * 100))) < 50)
+  // The one that does is the ramp of the hospital's parking deck, which runs down to the street.
+  assert.deepEqual(low.map((b) => b.id), ['city-695574'])
+})
+
+test('every building on the ground of the hospital opens its record, and only what stands for its block is outlined with it', () => {
+  const hospital = 28922626
+  const group: Model = []
+  const parts = ['city-411945', 'out--93--1722', 'out--109--1892']
+  for (const id of ['city-392785', 'city-224428', 'city-322748', 'city-352625', 'city-44302', 'city-778346', ...parts]) {
+    const b = islandBuildings.find((one) => one.id === id)!
+    for (const far of [true, false]) {
+      const model: Model = []
+      island(model, [b], present, far, true)
+      for (const part of model) if (part.name.endsWith(id)) assert.equal(slugOfWay(part.id), 'tampa-general-hospital', `${id} ${far ? 'from afar' : 'close by'}`)
+      group.push(...model)
+    }
+  }
+  assert.ok(group.length > 20)
+  assert.deepEqual(islandBuildings.filter((b) => b.part !== undefined).map((b) => b.id).sort(), [...parts].sort())
+  for (const id of parts) assert.ok(!islandFor(hospital).some((b) => b.id === id), id)
 })

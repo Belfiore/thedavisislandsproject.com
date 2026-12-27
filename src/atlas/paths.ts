@@ -125,6 +125,11 @@ export function dense(points: XZ[], most: number): XZ[] {
   return out
 }
 
+/** The same path walked the other way. */
+export function turned({ n, x, y, z }: Path): Path {
+  const from = Array.from({ length: n }, (_, i) => n - 1 - i)
+  return pathOf(from.map((i): XZ => [x[i], z[i]]), from.map((i) => y[i]))
+}
 /** A path through points on the ground, at one height or at a height for each point. */
 export function pathOf(points: XZ[], heights: number | ArrayLike<number> = 0): Path {
   const line = typeof heights === 'number' ? tidy(points) : points

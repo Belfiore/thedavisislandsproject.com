@@ -9,6 +9,7 @@
 // and is marked as estimated: it is no statement about where any window of any house is.
 import type { SceneBuilding } from '../../content/scene'
 import { local } from '../geo'
+import { inBasin } from './basins'
 import { heightAt, over, type Plane } from './roof'
 import { street, type V } from './route'
 import { Tools, glass, type Finish, type Part } from './parts'
@@ -246,34 +247,23 @@ export class Side {
   }
 }
 type Look = { frame: string; panes: [number, number]; border: number; ledge?: string; shutter?: string; arched?: boolean; blind?: number }
-/** One window: glass in a frame, in shade under its head, with its bars, its sill, and a blind drawn part of the way. */
-export function window_(s: Side, m: number, z: number, wide: number, high: number, o: Look) {
+/** The wall a window is let into: what cuts it, its paint, and how far back the glass lies. */
+type Hole = { cuts: Openings; wall: string; deep: number }
+/** One window: glass in a frame with its bars, its sill, and a blind drawn part of the way. It lies back in an opening where the wall can be cut, else on its face. */
+export function window_(s: Side, m: number, z: number, wide: number, high: number, o: Look, into?: Hole) {
   const [l, r] = [m - wide / 2, m + wide / 2],
     top = z + high
-  const crown = o.arched ? Math.min(wide / 2, 0.55) : 0
-  // The frame sits on the wall; the glass lies back in the opening so the reveal takes the light.
-  s.pane(o.frame, l - o.border, r + o.border, z - o.border, top + (crown ? 0 : o.border), 0.025)
-  s.pane(dim, l - 0.02, r + 0.02, z - 0.02, top + (crown ? 0.02 : 0.02), -0.02)
-  if (crown) {
-    s.arch(o.frame, l - o.border, r + o.border, top, crown + o.border, 0.025)
-    s.arch(glass, l, r, top, crown, -0.06)
+  const rise = o.arched ? Math.min(wide / 2, 0.55) : 0
+  const cut = into?.cuts.cut(s, l, r, z, top, rise)
+  const d = cut ? -into!.deep : 0.025
+  pane(s, m, z, wide, high, d, { frame: o.frame, border: o.border, leaves: o.panes[0], rows: o.panes[1], ...(rise ? { arch: rise } : {}), ...(o.blind ? { blind: [blind, o.blind] as [string, number] } : {}) })
+  if (cut) reveal(s, m, z, wide, high, d, into!.wall, o.ledge ? { color: o.ledge, out: 0.07, high: 0.1, past: 0.08 } : undefined)
+  else {
+    // The head throws its shade on the glass.
+    if (!rise && high > 0.7) s.pane(dim, l + o.border, r - o.border, top - o.border - 0.09, top - o.border, d + 0.038)
+    if (o.ledge) ledge(s, l, r, z, 0, o.ledge, 0.12, 0.1, 0.1)
   }
-  s.pane(glass, l, r, z, top, -0.07)
-  if (o.blind) s.pane(blind, l, r, top - high * o.blind, top, -0.04)
-  // The head and one side of the opening throw their shade on the glass.
-  if (!crown) s.pane(dim, l, r, top - 0.13, top, -0.05)
-  s.pane(dim, l, l + 0.07, z, top - 0.13, -0.05)
-  const [across, up] = o.panes
-  for (let i = 1; i < across; i++) {
-    const at = l + (wide * i) / across
-    s.pane(o.frame, at - 0.025, at + 0.025, z, top, -0.04)
-  }
-  for (let i = 1; i < up; i++) {
-    const at = z + (high * i) / up
-    s.pane(o.frame, l, r, at - 0.025, at + 0.025, -0.04)
-  }
-  if (o.ledge) s.block(o.ledge, l - 0.14, r + 0.14, z - o.border - 0.08, z - o.border + 0.01, 0.14)
-  if (o.shutter) for (const [p, q] of [[l - o.border - wide * 0.42, l - o.border], [r + o.border, r + o.border + wide * 0.42]]) s.pane(o.shutter, p, q, z - 0.04, top + 0.04, 0.06)
+  if (o.shutter) for (const [p, q] of [[l - 0.03 - wide * 0.42, l - 0.03], [r + 0.03, r + 0.03 + wide * 0.42]]) s.pane(o.shutter, p, q, z - 0.02, top + 0.02, 0.05)
 }
 /** A front door in its frame, with a light over or in it, on its step. `room` is how high the wall is over its sill: under a low roof there is none for a light. */
 export function door(s: Side, m: number, floor: number, ground: number, o: { leaf: string; frame: string; arch: boolean; double?: boolean; glazed?: boolean; step?: string; room?: number }) {
@@ -812,9 +802,18 @@ function dwelling(t: Tools, b: SceneBuilding, stretches: Stretch[], f: Fitting):
       ;[axis, hall] = [across(best.w.s.at(best.m, 0)), best.w]
     }
   }
+  /** Steps down to the ground, their landing cut short before a pool. Where even the treads would stand in it there is a sill and no more. */
+  function ashore(w: Wall, l: number, r: number, color: string, landing: number, cheek?: string) {
+    const treads = 0.3 * Math.max(0, Math.round((floor - f.ground) / 0.18) - 1) + 0.3
+    let dry = landing + treads + 0.3
+    for (let m = l; m <= r + 0.01; m += (r - l) / 6) for (let out = 0.15; out < dry; out += 0.15) if (inBasin(flat(w.s.at(m, 0, out)))) dry = out
+    const left = dry - 0.3 - treads
+    if (left >= 0.3) flight(w.s, l, r, f.ground, floor, color, Math.min(landing, left), cheek)
+    else if (dry > 0.3) w.s.block(color, l, r, f.ground - 0.15, floor, Math.min(0.35, dry - 0.15))
+  }
   function stair(w: Wall, l: number, r: number, landing: number) {
     const tone = style.entry === 'stoop' && roll(16) < 0.6 ? brickwork : style.entry === 'arch' && roll(16) < 0.3 ? '#b2795c' : concrete
-    flight(w.s, l, r, f.ground, floor, tone, landing, rise > 0.7 ? f.wall : undefined)
+    ashore(w, l, r, tone, landing, rise > 0.7 ? f.wall : undefined)
   }
 
   // ------------------------------------------------------------------ windows
@@ -913,7 +912,7 @@ function dwelling(t: Tools, b: SceneBuilding, stretches: Stretch[], f: Fitting):
       patio = slide(w, (p + q) / 2, wide, floor)
       if (patio) {
         note(w, (p + q) / 2)
-        if (w.deep === undefined) flight(w.s, (p + q) / 2 - wide / 2 - 0.3, (p + q) / 2 + wide / 2 + 0.3, f.ground, floor, concrete, 1.2)
+        if (w.deep === undefined) ashore(w, (p + q) / 2 - wide / 2 - 0.3, (p + q) / 2 + wide / 2 + 0.3, concrete, 1.2)
       }
     }
   }
@@ -1062,7 +1061,7 @@ function dwelling(t: Tools, b: SceneBuilding, stretches: Stretch[], f: Fitting):
   const machine = walls
     .filter((w) => w.facing < 0.3 && w.s.long > 2.4)
     .flatMap((w) => lanes(w, f.ground, f.ground + 1.1, 0.2).filter(([p, q]) => q - p > 1.5).flatMap(([p, q]) => [p + 0.75, q - 0.75].map((m) => ({ w, m, at: w.s.at(m, 0, 0.8) }))))
-    .filter(({ at, w, m }) => !f.against?.([at[0], at[1]]) && !blocked(w, m))
+    .filter(({ at, w, m }) => !f.against?.([at[0], at[1]]) && !blocked(w, m) && ![0, 1.4].some((out) => [-0.6, 0, 0.6].some((by) => inBasin(flat(w.s.at(m + by, 0, out))))))
     .map((o) => ({ ...o, worth: Math.abs(o.w.facing) * 2 - (f.drive ? Math.min(12, Math.hypot(o.at[0] - f.drive[0], o.at[1] - f.drive[1])) * 0.25 : 0) + (o.at[0] * front[0] + o.at[1] * front[1] - most) * 0.12 + roll(46, o.w.i) }))
     .sort((p, q) => p.worth - q.worth)[0]
   if (machine) {
@@ -1163,10 +1162,21 @@ export function furnish(t: Tools, b: SceneBuilding, stretches: Stretch[], f: Fit
   const shed = b.area < 45 || use === 'outbuilding' || use === 'garage'
   if (home || shed) return dwelling(t, b, stretches, f)
   const front = look.front !== undefined ? toward(b, look.front) : undefined
+  // Its windows are let into its walls as those of a house are.
+  const cuts = new Openings(t.model.find((p) => p.name === 'Building • ' + b.id), f.wall)
+  const into: Hole = { cuts, wall: f.wall, deep: style.deep }
+  if (look.made) t.part.finish = { [f.wall]: look.made }
+  /** A stretch of wall as it was drawn, which may lie a few centimeters off the line of the record. */
+  const sideOf = (w: Stretch) => {
+    const s = new Side(t, w.a, w.b),
+      off = cuts.off(s) ?? 0
+    const moved = (p: XY): XY => [p[0] + s.out[0] * off, p[1] + s.out[1] * off]
+    return Math.abs(off) > 0.004 ? new Side(t, moved(w.a), moved(w.b)) : s
+  }
   const walls = stretches
     .filter((w) => w.high - w.low > 1.9 && Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]) > 0.9)
     .map((w, i) => {
-      const s = new Side(t, w.a, w.b)
+      const s = sideOf(w)
       const facing = front ? s.out[0] * front[0] + s.out[1] * front[1] : 0
       const mid = s.at(s.long / 2, 0, 0.6)
       const shut = !!f.against && [0.15, 0.5, 0.85].filter((k) => f.against!([s.at(s.long * k, 0, 0.9)[0], s.at(s.long * k, 0, 0.9)[1]])).length >= 2
@@ -1242,7 +1252,7 @@ export function furnish(t: Tools, b: SceneBuilding, stretches: Stretch[], f: Fit
       for (let k = 0; k < n; k++) {
         const m = 0.3 + each * (k + 0.5)
         if (!clear(w, m - each * 0.42, m + each * 0.42)) continue
-        window_(w.s, m, floor + 0.35, each * 0.84, 2.15, { frame, panes: [2, 1], border: 0.06 })
+        window_(w.s, m, floor + 0.35, each * 0.84, 2.15, { frame, panes: [2, 1], border: 0.06 }, into)
         w.taken.push([m - each * 0.42, m + each * 0.42])
         counts.windows++
       }
@@ -1282,7 +1292,7 @@ export function furnish(t: Tools, b: SceneBuilding, stretches: Stretch[], f: Fit
           // Sliding doors: onto the garden at the back, or onto a balcony.
           const wide = Math.min(flats ? 2.1 : 2.6, bay_ - 0.5)
           if (wide > 1.3 && clear(w, m - wide / 2, m + wide / 2)) {
-            window_(w.s, m, z + 0.08, wide, Math.min(2.15, tall), { frame, panes: [wide > 2 ? 3 : 2, 1], border: 0.06, blind: roll(90 + level, k + w.i * 16) < 0.25 ? 0.35 : 0 })
+            window_(w.s, m, z + 0.08, wide, Math.min(2.15, tall), { frame, panes: [wide > 2 ? 3 : 2, 1], border: 0.06, blind: roll(90 + level, k + w.i * 16) < 0.25 ? 0.35 : 0 }, into)
             counts.windows++
             if (stairs) {
               balcony(w.s, m, z + 0.04, Math.min(wide + 0.9, bay_ - 0.15), 1.35, { slab: shaded(f.wall, 0.12), rail: frame === black || frame === bronze ? black : white }, style === styles['modern-2010s'])
@@ -1309,14 +1319,14 @@ export function furnish(t: Tools, b: SceneBuilding, stretches: Stretch[], f: Fit
           shutter: ahead && !arched && wide < 1.4 && roll(12) < style.shutters ? pick(style.shutter, 13) : undefined,
           arched,
           blind: covered < 0.22 ? 0.3 + covered * 1.6 : covered > 0.93 ? 1 : 0,
-        })
+        }, into)
         counts.windows++
       }
     }
   }
   // Over a lower roof: one row of the same windows, as large as the wall leaves room for.
   for (const [i, w] of (f.upper ?? []).entries()) {
-    const s = new Side(t, w.a, w.b)
+    const s = sideOf(w)
     const room = w.high - w.low
     const n = Math.floor((s.long - 0.5) / (style.pace * 1.15)) || (s.long > 2 ? 1 : 0)
     // A tower over a low wing has a row of them to each of its storeys.
@@ -1328,10 +1338,11 @@ export function furnish(t: Tools, b: SceneBuilding, stretches: Stretch[], f: Fit
           high = Math.min(style.size[1], room - 0.85)
         if (wide < 0.5 || high < 0.55) continue
         const m = (s.long * (k + 0.5)) / n
-        window_(s, m, w.high - high - Math.min(0.42, (room - high) * 0.45) - row * 3, wide, high, { frame, panes: high < 0.8 ? [style.panes[0], 1] : style.panes, border: style.border, blind: roll(150 + i, k + row * 40) < 0.2 ? 0.4 : 0 })
+        window_(s, m, w.high - high - Math.min(0.42, (room - high) * 0.45) - row * 3, wide, high, { frame, panes: high < 0.8 ? [style.panes[0], 1] : style.panes, border: style.border, blind: roll(150 + i, k + row * 40) < 0.2 ? 0.4 : 0 }, into)
         counts.windows++
       }
   }
+  cuts.done()
   return counts
 }
 
@@ -1339,8 +1350,8 @@ export function furnish(t: Tools, b: SceneBuilding, stretches: Stretch[], f: Fit
  * The lines where two slopes of a roof meet over it, its ridges and hips, each once: where a
  * tiled roof has its caps, and a shingled one a doubled strip.
  */
-export function ridges(faces: Plane[]): { a: V; b: V }[] {
-  const out: { a: V; b: V }[] = []
+export function ridges(faces: Plane[]): { a: V; b: V; sides: [Plane, Plane] }[] {
+  const out: { a: V; b: V; sides: [Plane, Plane] }[] = []
   faces.forEach((f, n) => {
     const ring = f.rings[0]
     for (let i = 0; i < ring.length; i++) {
@@ -1354,14 +1365,19 @@ export function ridges(faces: Plane[]): { a: V; b: V }[] {
       // Over a ridge each slope, carried on past it, rises above the other. In a valley it falls below.
       const g = faces[beside]
       const inside_: XY = [mid[0] - ox * 0.5, mid[1] - oy * 0.5]
-      if (heightAt(g, ...inside_) - heightAt(f, ...inside_) > 0.06) out.push({ a, b })
+      if (heightAt(g, ...inside_) - heightAt(f, ...inside_) > 0.06) out.push({ a, b, sides: [f, g] })
     }
   })
   return out
 }
-/** The caps along a roof's ridges: a low rounded roll of the roof's own tone. */
-export function caps(t: Tools, faces: Plane[], base: number, color: string, wide = 0.17, rise = 0.07) {
-  for (const { a, b } of ridges(faces)) {
+/** The color and the size of one roll. */
+export type Cap = { color: string; wide: number; rise: number }
+/** The caps along a roof's ridges: a low rounded roll in the tone of the two slopes that meet there, or none where they are sheets of metal. */
+export function caps(t: Tools, faces: Plane[], base: number, of: (sides: [Plane, Plane]) => Cap | undefined) {
+  for (const { a, b, sides } of ridges(faces)) {
+    const cap = of(sides)
+    if (!cap) continue
+    const { color, wide, rise } = cap
     const long = Math.hypot(b[0] - a[0], b[1] - a[1])
     const [ox, oy] = [((b[1] - a[1]) / long) * wide, ((a[0] - b[0]) / long) * wide]
     const drop = wide * 0.42

@@ -154,7 +154,8 @@ The two places are Villa de Leon with its court, corner and neighbors, `/explore
 | [x] | Every other house: front to its street, door, garage, porch, windows of its age, chimney, trim, roof material by record | `src/atlas/street/house.ts` | `tests/house.test.ts`, `tests/houses.test.ts` |
 | [x] | Walls meet at every corner, no wall under an eave, frames before their glass | `src/atlas/street/roof.ts`, `mesh.ts` | `tests/enclosure.test.ts` |
 | [x] | Roof planes meet where they cross: no horns, shards or wedges of bare wall; a flat among slopes has its edge | `settled`, `curbs` in `src/atlas/street/roof.ts` | `tests/roofs.test.ts`, `tests/island.test.ts` |
-| [x] | A plane that lies under the other covering is drawn in it: 1,997 roofs read plane by plane, 48 planes changed | `scripts/scene/coverings.py`, `data/scene/roof-coverings-2026.json` | `tests/roofs.test.ts` |
+| [x] | Porches, carports and flats have their own color and covering: 1,794 roofs read plane by plane, 407 planes on 286 of them | `scripts/scene/coverings.py`, `data/scene/roof-coverings-2026.json` | `tests/roofs.test.ts` |
+| [x] | Only real plant stands on the roofs, and 163 chimneys that were missing | `scripts/standing.mjs`, `data/scene/places/left-coverings.json` | `tests/standing.test.ts` |
 | [x] | Night: rooms of different warmth, roofs darker than walls, garage lamps, red lights on the cranes | `src/atlas/light.ts`, `surface.ts`, `street/hospital.ts` | `tests/light.test.ts`, `tests/hospital.test.ts` |
 | [x] | The lower picture levels keep the colors, the tiles and the trunks | `src/atlas/surface.ts`, `flora.ts` | `tests/surface.test.ts`, `tests/flora.test.ts` |
 | [x] | Windows whole, the last hour of sun warm, the Village lit after dark | `src/atlas/light.ts`, `street/mesh.ts`, `day-clock.ts` | `tests/light.test.ts`, `tests/lit-walls.test.ts` |
@@ -214,3 +215,25 @@ The first drawing of this phase came to main with pull request #95. This one tak
 | [x] | Two reviewers who had not seen the work, some 50 findings, each checked against the aerial | | the pull request says what was not repaired |
 | [x] | No bookmark more than 15% slower | | measured, software rendering: 2% at most |
 | [x] | Before, after and the aerial side by side for 32 places (names ending in `-after` and `-near` are pictures of the first drawing) | [phase-7](phase-7), `scripts/atlas-places.json` | |
+
+## Phase 8: the second audit, its repairs, and speed (section 6)
+
+| | Item | Where | Held by |
+| --- | --- | --- | --- |
+| [x] | All 37 squares looked at again by reviewers who had not done the work, the 315 open findings of the first pass judged again, 321 new ones | [audit.md](audit.md) | pairs of map and aerial, straight down and from two sides |
+| [x] | Every repaired place looked at once more by five other reviewers, and what they found wrong repaired again | [audit.md](audit.md) | their verdict stands in each row |
+| [x] | 1,161 pools and spas and 772 terraces traced by eye, none in another, none under a house | `data/scene/places/audit-pools.json`, `audit-yards.json` | `tests/pools-by-eye.test.ts`, `tests/grounds.test.ts`, `tests/fences.test.ts` |
+| [x] | The hospital's seawall on today's shore; the breakwater as pale rubble | `src/atlas/street/hospital.ts`, `src/atlas/south-end.ts` | `tests/hospital.test.ts` |
+| [x] | Walls under their roofs where the City's outline is far off; roofs, tones and houses put right | `scripts/leaning.mjs`, `scripts/compile-scene.mjs`, `data/scene/places/audit-buildings.json` | `tests/looks.test.ts`, `tests/by-hand.test.ts` |
+| [x] | No back steps and no machine in a pool | `src/atlas/street/basins.ts` | `tests/house.test.ts` |
+| [x] | Words, walks, paint, lamps and piers put right | `scripts/compile-grounds.mjs`, `data/scene/places/audit-ground.json` | `tests/grounds.test.ts`, `tests/fences.test.ts` |
+| [x] | The bay in the colors of two winters | `data/scene/water-2026.json`, `src/atlas/water.ts` | `tests/water.test.ts` |
+| [x] | Harbour Island, downtown, Hyde Park and the port as they are | `data/scene/far-2026.json`, `scripts/compile-far.mjs`, `src/atlas/far-city.ts` | `tests/far-shore.test.ts` |
+| [x] | Lamplight on the ground's own color, lamps that stand close sharing one light | `src/atlas/street/` | a walk by night at two levels |
+| [x] | 2,951 pieces of paving with straight edges and curves; 1,625 torn roofs made plain, 327 drawn by hand | `data/scene/grounds-2026.json`, `roofs-2026.json`, `data/scene/places/` | `tests/grounds.test.ts`, `tests/roofs.test.ts`, `tests/by-hand.test.ts` |
+| [x] | 399 porches, carports and flats in their own covering, and one light on a whole roof, near and far | `data/scene/roof-coverings-2026.json`, `src/atlas/street/surround.ts` | `tests/roofs.test.ts` |
+| [x] | All work of phases 5 to 8 reviewed for bugs: 52, then 16 in the repairs and 9 in the last round, all repaired | [review.md](review.md) | the test named in each row |
+| [x] | 60 houses drawn by lot at the end and judged by reviewers who knew nothing of the work: 20 right, 39 small faults, 1 wrong | [audit.md](audit.md) | their marks stand there |
+| [x] | No bookmark more than 15% slower | | measured, software rendering: 10% at most |
+| [ ] | No view at all more than 15% slower | | not so where the far shores fill the picture: +24% at zoom 1.5, +75% over Harbour Island, which was bare land |
+| [x] | Before, after and the aerial side by side for 40 places | [phase-8](phase-8) | |

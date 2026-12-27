@@ -17,7 +17,7 @@ import { patched } from './patches'
 import { area, clamp, Corners, distinct, number, wider, type P, type Sheet, type XY } from './sheet'
 import { sheer } from './surface'
 
-export type Make = 'chain-link' | 'windscreen' | 'picket' | 'wood' | 'vinyl' | 'stucco' | 'block' | 'brick' | 'iron' | 'balustrade' | 'net'
+export type Make = 'chain-link' | 'windscreen' | 'picket' | 'rails' | 'wood' | 'vinyl' | 'stucco' | 'block' | 'brick' | 'iron' | 'balustrade' | 'net'
 /** How a gate opens: one leaf, a pair, one that slides on a rail, one under a garden arch, a clear gap, or the pipe across the way into a park. */
 export type Leaf = 'single' | 'double' | 'sliding' | 'arch' | 'open' | 'pipe'
 /** The height of the ground at a place, in scene meters, where it is not level. */
@@ -56,7 +56,7 @@ export type Kit = { frame: Sheet; panels: Panels }
 /** The level of the lawns, which a fence stands on where it is told no other. */
 export const lawn = 0.5
 /** The tone each make has where none was read. */
-export const usual: Record<string, string> = { 'chain-link': '#8f9592', windscreen: '#24493b', picket: '#f2efe6', stucco: '#e8dfcd', brick: '#a47e6b', iron: '#23272a', wood: '#8f7355', vinyl: '#f1efe9', block: '#cdc8bd', balustrade: '#e9e2d2', net: '#4b524f' }
+export const usual: Record<string, string> = { 'chain-link': '#8f9592', windscreen: '#24493b', picket: '#f2efe6', rails: '#f1efe9', stucco: '#e8dfcd', brick: '#a47e6b', iron: '#23272a', wood: '#8f7355', vinyl: '#f1efe9', block: '#cdc8bd', balustrade: '#e9e2d2', net: '#4b524f' }
 
 const channel = (h: string, i: number) => parseInt(h.slice(1 + i * 2, 3 + i * 2), 16)
 const joined = (rgb: number[]) => '#' + rgb.map((v) => Math.round(clamp(v, 0, 255)).toString(16).padStart(2, '0')).join('')
@@ -181,6 +181,23 @@ export function posts(line: XY[], gap: number): [XY, number][] {
   }
   return out
 }
+/**
+ * The posts of a wall that keep a pier. A wall laid in a curve is stored as short sides that each turn a little, and a
+ * mason stands no pier at every one of them: he stands one at an end, one at a true corner, and otherwise one a bay
+ * apart. A straight wall keeps every one it had.
+ */
+export function piers(at: [XY, number][], gap: number): boolean[] {
+  const keep = at.map(() => true)
+  let since = 0
+  for (let i = 1; i + 1 < at.length; i++) {
+    const [a, b, c] = [at[i - 1][0], at[i][0], at[i + 1][0]]
+    since += long2(a, b)
+    const turn = Math.abs(((turnOf(b, c) - turnOf(a, b) + 540) % 360) - 180)
+    keep[i] = turn < 1 || turn > 32 || (since > gap * 0.7 && long2(b, at[at.length - 1][0]) > gap * 0.5)
+    if (keep[i]) since = 0
+  }
+  return keep
+}
 /** The compass bearing of a side, as a block is turned by it. */
 const turnOf = (a: XY, b: XY) => (Math.atan2(b[1] - a[1], b[0] - a[0]) * 180) / Math.PI
 /** A line cut in the pieces that lie between its openings, and the two ends of each opening. */
@@ -239,6 +256,14 @@ function sheet(s: Sheet, a: XY, b: XY, low: number, high: number, hex: string, m
 type Boards = 'plain' | 'capped' | 'slats'
 const boardsOf = (n: number, light: number): Boards => (n < 0.12 && light < 125 ? 'slats' : n < 0.45 ? 'capped' : 'plain')
 
+/** How far the stretches of a wall run on past the corner `i` of its line, in halves of its thickness, so that they meet on the outside of the bend: a round wall of short stretches that all ran on by the whole of it had teeth like a gear. */
+export function meeting(line: XY[], i: number) {
+  const round = line.length > 3 && Math.hypot(line[0][0] - line[line.length - 1][0], line[0][1] - line[line.length - 1][1]) < 0.01
+  const [a, p, b] = [line[i - 1] ?? (round ? line[line.length - 2] : undefined), line[i], line[i + 1] ?? (round ? line[1] : undefined)]
+  if (!a || !b) return 1
+  const turn = Math.atan2(b[1] - p[1], b[0] - p[0]) - Math.atan2(p[1] - a[1], p[0] - a[0])
+  return Math.min(1, Math.tan(Math.min(Math.PI / 4, Math.acos(Math.cos(turn)) / 2)))
+}
 /** Stands one unbroken piece of a fence. */
 function run(kit: Kit, f: Fence, line: XY[], ends: [boolean, boolean]) {
   const { frame: s, panels } = kit
@@ -259,13 +284,15 @@ function run(kit: Kit, f: Fence, line: XY[], ends: [boolean, boolean]) {
       const side = [line[i], line[i + 1]]
       const [a, b] = [foot(line[i]), foot(line[i + 1])]
       const top = Math.max(a, b) + f.high
-      s.wall(side, wide, Math.min(a, b) - 0.1, top - thick, hex, made)
-      s.wall(side, wide + over, top - thick, top, cap, brick && low ? made : 0)
+      const on: XY = [meeting(line, i), meeting(line, i + 1)]
+      s.wall(side, wide, Math.min(a, b) - 0.1, top - thick, hex, made, hex, on)
+      s.wall(side, wide + over, top - thick, top, cap, brick && low ? made : 0, cap, on)
     }
     const at = posts(line, f.bay ?? 4.8)
+    const stands = piers(at, f.bay ?? 4.8)
     at.forEach(([p], i) => {
       const end = i === 0 || i === at.length - 1
-      if (last(at, i) || (low && !end)) return
+      if (last(at, i) || (low && !end) || !stands[i]) return
       const next = at[Math.min(at.length - 1, i + 1)][0],
         before = at[Math.max(0, i - 1)][0]
       const top = foot(p) + f.high
@@ -352,6 +379,11 @@ function run(kit: Kit, f: Fence, line: XY[], ends: [boolean, boolean]) {
         const y = low + (high - low) * k
         for (const side of f.make === 'vinyl' ? [-1, 1] : [1]) s.quad([p[0] + nx * side, y - 0.045, p[1] + nz * side], [q[0] + nx * side, y - 0.045, q[1] + nz * side], [q[0] + nx * side, y + 0.045, q[1] + nz * side], [p[0] + nx * side, y + 0.045, p[1] + nz * side], f.make === 'vinyl' ? edge : toned(tone, -0.08))
       }
+      continue
+    }
+    if (f.make === 'rails') {
+      // Three boards from post to post and nothing between them, as beside a paddock.
+      for (const k of [0.3, 0.62, 0.92]) s.bar([p[0], a + f.high * k, p[1]], [q[0], b + f.high * k, q[1]], 0.1, hex)
       continue
     }
     const kind: Weave = f.make === 'picket' ? 'picket' : f.make === 'iron' ? 'iron' : f.make === 'net' ? 'net' : 'link'

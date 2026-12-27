@@ -283,7 +283,11 @@ export function geometry(data: AtlasData, trim: (shape: XY[]) => XY[] = (shape) 
     } else if (courts.has(a.id)) {
       // A clay court inside a pale surround, and a click on it opens the landmark it belongs to.
       greens.solid(points, 0.5, 0.64, fills.clay, undefined, a.id)
-    } else (lawnlike.has(a.kind) ? greens : airside.has(a.kind) ? strips : paved).solid(points, 0.5, a.kind === 'runway' ? 0.88 : 0.62, fills[a.kind] ?? '#c7c3ab', undefined, landmarkOfWay(a.id) ? a.id : 0)
+    } else {
+      // The one piece of water inside the shore is a garden's pool, which the surveyed pools take the place of as the surveyed streets do of the mapped ones.
+      const sheet = lawnlike.has(a.kind) ? greens : airside.has(a.kind) ? strips : a.kind === 'water' ? ways : paved
+      sheet.solid(points, 0.5, a.kind === 'runway' ? 0.88 : 0.62, fills[a.kind] ?? '#c7c3ab', undefined, landmarkOfWay(a.id) ? a.id : 0)
+    }
   }
   // Parks, gardens and pitches lie in a mesh of their own, for the same reason as the streets below.
   // The streets as the map has them, one width to a kind. They are kept apart from the rest of the
@@ -344,6 +348,8 @@ export function geometry(data: AtlasData, trim: (shape: XY[]) => XY[] = (shape) 
  * hedges the survey did find, planted with the rest.
  */
 export function undergrowth(data: AtlasData, shore?: ShoreField, kept: XY[][] = [], more: Plant[] = []) {
+  // Where hedges and shrubs were surveyed, every one planted by rule gives way to them (`settled` in flora.ts): none is worked out.
+  if (more.some((p) => !p.ruled && (p.kind === 'shrub' || p.kind === 'hedge'))) return flora(more)
   const open = (ring: XY[]) => (ring.length > 1 && ring[0][0] === ring[ring.length - 1][0] && ring[0][1] === ring[ring.length - 1][1] ? ring.slice(0, -1) : ring)
   const placed = planting({
     streets: data.lines.filter((l) => streets.includes(l.kind)).map((l) => ({ id: l.id, points: l.p.map(local), width: widths[l.kind] ?? 7, major: l.kind !== 'residential' })),
@@ -355,8 +361,7 @@ export function undergrowth(data: AtlasData, shore?: ShoreField, kept: XY[][] = 
     surveyed: () => true,
     modelled: inside,
   })
-  // Where hedges were surveyed, the made-up ones give way to them.
-  return flora([...(more.length ? placed.filter((p) => p.kind !== 'hedge') : placed), ...more])
+  return flora([...placed, ...more])
 }
 export function dispose(obj: T.Object3D) {
   obj.traverse((mesh) => {

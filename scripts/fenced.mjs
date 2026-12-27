@@ -3,7 +3,7 @@
 // street or a trunk, the line was drawn a little too far. So here each is cut and joined:
 //
 //   · its end is drawn out to the wall of a house, or to the fence beside it, that it stops a little short of;
-//   · nothing of it stands in a house, a pool, a pool's cage, a carriageway or a trunk;
+//   · nothing of it stands in a house, a pool, a pool's cage, a carriageway or a trunk, but for the few seen to stand in the water (`wet`);
 //   · it has a gate as wide as the drive or the walk that passes through it, and a hedge has a gap there;
 //   · the pieces of one fence have one tone, for the aerial read each apart, and with the lawn beside it mixed in.
 //
@@ -175,6 +175,7 @@ export function fenced({ rows, houses, pools, cages = [], roads, drives, walks, 
       const { x, z } = s
       if (near.house(x, z).some(({ r }) => inside(r, x, z) && edge(r, x, z) > under + 1)) s.on = 'house'
       else if (fixed) continue
+      else if (row.wet) continue
       else if (near.pool(x, z).some(({ r }) => inside(r, x, z)) || near.cage(x, z).some((r) => inside(r, x, z) && edge(r, x, z) > (hedge ? 1 : 3))) s.on = 'pool'
       else if (near.road(x, z).some(({ r, h = [] }) => inside(r, x, z) && edge(r, x, z) > 2 && !h.some((hole) => inside(hole, x, z)))) s.on = 'road'
       else if (row.k === 'gate') continue
@@ -297,6 +298,7 @@ export function fenced({ rows, houses, pools, cages = [], roads, drives, walks, 
   for (const row of out) {
     delete row.read
     delete row.gate
+    delete row.wet
   }
   return { rows: out, counts }
 }

@@ -14,6 +14,7 @@
 // After dark the lamps of the courts and the fields are lit until ten. The ground under them is lit in its own colors, by how much
 // light each lamp sends to a place, worked out once and kept in a picture of 128 by 64.
 import * as T from 'three'
+import { again } from './again'
 import { wallOf } from './clock'
 import { Panels, standing, toned, woven } from './fences'
 import { local, type Point } from './geo'
@@ -1021,8 +1022,8 @@ export function fields(arrived: () => void, given?: Fields) {
   }
   if (given) make(given)
   else
-    void import('../../data/scene/fields-2026.json').then((m) => {
-      if (gone) return
+    void again(() => import('../../data/scene/fields-2026.json'), () => !gone).then((m) => {
+      if (gone || !m) return
       make((m.default ?? m) as unknown as Fields)
       arrived()
     })
@@ -1057,10 +1058,10 @@ export function fields(arrived: () => void, given?: Fields) {
         picture.needsUpdate = true
         light.fieldLight.value = picture
         // The heads themselves, and what of their light falls on the ground beside the fields.
-        shine = [lampGlow(lamps.map((l) => ({ ...l, reach: 0 }))), lampGlow(lamps.filter((l) => l.reach < 12 || l.id.endsWith('-1')).map((l) => ({ ...l, size: 0, reach: l.reach * 1.5 })))]
+        const white: [number, number, number] = [0.93, 0.97, 1]
+        shine = [lampGlow(lamps.map((l) => ({ ...l, reach: 0 })), white), lampGlow(lamps.filter((l) => l.reach < 12 || l.id.endsWith('-1')).map((l) => ({ ...l, size: 0, reach: l.reach * 1.5 })), white)]
         shine.forEach(({ mesh }, i) => {
           mesh.name = i ? 'Light beside the fields' : 'Lamps of the fields and the courts'
-          ;((mesh.material as T.ShaderMaterial).uniforms.uWarm.value as T.Color).setRGB(0.93, 0.97, 1)
           // The fields lie over the second of them, for they have light of their own.
           if (i) mesh.renderOrder = 0.25
           group.add(mesh)
