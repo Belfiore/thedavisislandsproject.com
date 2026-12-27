@@ -76,7 +76,7 @@ test('the roofs the lidar gave have the shape a carpenter builds: few planes, no
   const plain = said.filter(([, r]) => r.edges === 'plain')
   assert.ok(said.every(([, r]) => r.edges === 'plain' || r.edges === 'read'))
   assert.ok(plain.length > 1500 && plain.length > said.length * 0.9, `${plain.length} of ${said.length} roofs remade`)
-  const sum = { planes: 0, scraps: 0, spikes: 0, corners: 0, edge: 0, askew: 0 }
+  const sum = { planes: 0, scraps: 0, spikes: 0, fins: 0, corners: 0, edge: 0, askew: 0 }
   for (const [, r] of plain) {
     const faces = r.faces.filter((f) => !f.kind).map((f) => f.ring.map((p) => local(p)))
     // The way of the longest side of the roof, and the ways square to it and halfway between.
@@ -91,6 +91,9 @@ test('the roofs the lidar gave have the shape a carpenter builds: few planes, no
       sum.planes++
       const area = Math.abs(ring.reduce((n, p, i) => n + p[0] * ring[(i + 1) % ring.length][1] - ring[(i + 1) % ring.length][0] * p[1], 0) / 2)
       if (area < 3) sum.scraps++
+      // A tongue nowhere wider than two hands: 51 of them stood on roofs that had been made plain and lost a plane by it.
+      const round = ring.reduce((n, p, i) => n + long([p, ring[(i + 1) % ring.length]]), 0)
+      if (round > 3 && area / round < 0.2) sum.fins++
       let turns = 0
       for (const [i, b] of ring.entries()) {
         const [a, c] = [ring[(i + ring.length - 1) % ring.length], ring[(i + 1) % ring.length]]
@@ -102,9 +105,38 @@ test('the roofs the lidar gave have the shape a carpenter builds: few planes, no
     }
   }
   assert.ok(sum.scraps < sum.planes * 0.04, `${sum.scraps} scraps in ${sum.planes} planes`)
+  assert.ok(sum.fins <= 40, `${sum.fins} fins`)
   assert.ok(sum.spikes < sum.planes * 0.03, `${sum.spikes} spikes`)
   assert.ok(sum.corners < sum.planes * 1.15, `${sum.corners} corners more than four to a plane`)
   assert.ok(sum.askew < sum.edge * 0.08, `${sum.askew.toFixed(0)} of ${sum.edge.toFixed(0)} m of eave and step lie askew`)
+})
+
+test('a roof that was made plain keeps the planes the lidar has', () => {
+  // The middle of a plane that the plain shape had swallowed or left open, with the height of the returns on it above the ground
+  // (USGS, January 2025) and what the roof had there: it stood in the record as true and was half a meter to seven meters off.
+  const planes: [id: string, x: number, z: number, height: number][] = [
+    ['city-209803', 107.6, 666, 9.36], ['city-315134', -384.6, 730.2, 4.5], ['city-327529', -44.3, 1091.3, 3.46], ['city-274334', -236.7, -635.4, 4.15],
+    ['city-113652', 441.8, 558.8, 2.92], ['bld-0023', 392.5, -549.3, 2.88], ['city-695303', -216.8, 1417.9, 2.9], ['city-394851', -281.4, 658.4, 4.36],
+    ['city-174973', -274, 894.5, 7.4], ['city-695487', 706.4, -243, 3.33], ['city-771918', -415, 515.6, 6.08], ['city-396802', -36.6, 1470.8, 11.63],
+  ]
+  const wrong: string[] = []
+  for (const [id, x, z, height] of planes) {
+    let best = -Infinity
+    for (const f of measured[id].faces ?? []) {
+      const ring = f.ring.map((p) => local(p)), [ax, az] = ring[0]
+      if (f.kind || !ring.reduce((hit, [a, b], i) => { const [c, d] = ring[(i + ring.length - 1) % ring.length]; return b > z !== d > z && x < ((c - a) * (z - b)) / (d - b) + a ? !hit : hit }, false)) continue
+      // The plane through its first corner and the two that lie farthest from one line with it.
+      let [u, v, most] = [1, 2, 0]
+      for (let i = 1; i < ring.length; i++) for (let j = i + 1; j < ring.length; j++) {
+        const area = Math.abs((ring[i][0] - ax) * (ring[j][1] - az) - (ring[j][0] - ax) * (ring[i][1] - az))
+        if (area > most) [u, v, most] = [i, j, area]
+      }
+      const [ux, uz, uh, vx, vz, vh] = [ring[u][0] - ax, ring[u][1] - az, f.h[u] - f.h[0], ring[v][0] - ax, ring[v][1] - az, f.h[v] - f.h[0]], det = ux * vz - vx * uz
+      best = Math.max(best, f.h[0] + ((x - ax) * (uh * vz - vh * uz) + (z - az) * (ux * vh - vx * uh)) / det)
+    }
+    if (!(Math.abs(best - height) < 0.2)) wrong.push(`${id} at ${x}, ${z}: ${best.toFixed(2)} for ${height}`)
+  }
+  assert.deepEqual(wrong, [])
 })
 
 test('a roof that was made plain is drawn as it was made, and not pressed into bands again', () => {
