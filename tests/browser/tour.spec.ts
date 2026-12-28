@@ -110,6 +110,7 @@ test('Back moves one screen and returns to the same line, and a reload stays', a
   await page.getByRole('link', { name: 'Start the walk' }).click()
   await page.locator('.tourMain').click()
   await expect(page).toHaveURL(/#marjorie-park$/)
+  await expect(page.locator('.tourMain')).toBeEnabled()
   await page.evaluate(() => window.scrollTo(0, 900))
   await page.locator('.tourMain').click()
   await expect(page).toHaveURL(/#walk-tampa-general$/)
@@ -203,8 +204,114 @@ test('the hospital can be left out, and the cart loop has all eighteen', async (
   await page.getByRole('button', { name: 'Cart or car' }).click()
   await expect(page.getByText('18 stops', { exact: true })).toBeVisible()
   await expect(page.locator('.coverStops .stopList li')).toHaveCount(18)
+  // What only matters on foot is left out of the advice, and the rest is about the loop.
+  await expect(page.locator('.tips').first()).toContainText('at stop 16 of 18')
+  await expect(page.locator('.tips dt', { hasText: 'Shade' })).toHaveCount(0)
   await page.getByRole('button', { name: 'Walk', exact: true }).click()
   await expect(page.locator('.coverStops .stopList li')).toHaveCount(14)
+})
+
+test('the hospital comes back when Back leads to it, and never as an empty page', async ({ page }) => {
+  await mockPhotos(page)
+  await page.setViewportSize(phone)
+  await open(page, '#walk-tampa-general')
+  await page.locator('.tourBack').click()
+  await expect(page).toHaveURL(/#marjorie-park$/)
+  await page.goBack()
+  await expect(page).toHaveURL(/#walk-tampa-general$/)
+  await page.goForward()
+  await page.getByRole('button', { name: 'Go straight to the bridges' }).click()
+  await expect(page).toHaveURL(/#walk-bridges$/)
+  await page.goBack()
+  await page.goBack()
+  await expect(page).toHaveURL(/#walk-tampa-general$/)
+  await expect(title(page)).toContainText('Tampa General')
+  await expect(page.locator('.steps')).toBeVisible()
+})
+
+test('a stop that is only on the cart loop says that the tour has changed, and gives the walk back', async ({ page }) => {
+  await mockPhotos(page)
+  await page.setViewportSize(phone)
+  await open(page, '#mirasol')
+  await expect(page.locator('.barStops')).toContainText('Stop 8 of 14')
+  await page.evaluate(() => void (location.hash = '#airport'))
+  await expect(page.locator('.turned')).toContainText('the tour has changed to it')
+  await expect(page.locator('.barStops')).toContainText('of 18')
+  await page.getByRole('button', { name: 'Go back to the walk' }).click()
+  await expect(page).toHaveURL(/#mirasol$/)
+  await expect(page.locator('.barStops')).toContainText('Stop 8 of 14')
+  await expect(page.locator('.turned')).toHaveCount(0)
+})
+
+test('Skip to content stays on the screen, and Back then Forward keep the line', async ({ page }) => {
+  await mockPhotos(page)
+  await page.setViewportSize(phone)
+  await open(page, '#mirasol')
+  const skip = page.getByRole('link', { name: 'Skip to content' })
+  await skip.focus()
+  await page.keyboard.press('Enter')
+  await expect(page).toHaveURL(/#mirasol$/)
+  await expect(screen(page, 'stop')).toBeVisible()
+  await expect(title(page)).toHaveText('The Mirasol')
+
+  await page.locator('.tourMain').click()
+  await expect(page).toHaveURL(/#walk-west-davis$/)
+  await page.evaluate(() => window.scrollTo(0, 700))
+  await page.goBack()
+  await expect(page).toHaveURL(/#mirasol$/)
+  await page.goForward()
+  await expect(page).toHaveURL(/#walk-west-davis$/)
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(700)
+})
+
+test('a double tap does not skip the directions, and the tab has the name of the screen', async ({ page }) => {
+  await mockPhotos(page)
+  await page.setViewportSize(phone)
+  await open(page, '#mirasol')
+  await expect(page).toHaveTitle(/^The Mirasol · /)
+  await page.locator('.tourMain').click()
+  await page.locator('.tourMain').dispatchEvent('click')
+  await page.waitForTimeout(500)
+  await expect(page).toHaveURL(/#walk-west-davis$/)
+  await expect(page).toHaveTitle(/^The way to /)
+  await page.reload()
+  await page.waitForTimeout(800)
+  await expect(page).toHaveTitle(/^The way to /)
+})
+
+test('the end lists what was seen, and the overview then offers a fresh start', async ({ page }) => {
+  await mockPhotos(page)
+  await page.setViewportSize(phone)
+  await open(page, '#roy-jenkins-pool')
+  await page.locator('.tourMain').click()
+  await expect(page).toHaveURL(/#walk-back$/)
+  await page.locator('.tourMain').click()
+  await expect(screen(page, 'finish')).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'What you saw' })).toBeVisible()
+  await expect(page.locator('.sawThese .stopList li')).toHaveCount(14)
+  await expect(page.locator('.detours')).toContainText(/miles? from the lot, \d+ min on foot/)
+  await page.locator('.tourMain').click()
+  await expect(page.getByRole('link', { name: 'Start the walk' })).toBeVisible()
+  await expect(page.locator('.coverGo')).not.toContainText('Continue')
+})
+
+test('a photograph whose viewer cannot be fetched leaves the stop as it was', async ({ page, context }) => {
+  await mockPhotos(page)
+  await page.setViewportSize(phone)
+  // The viewer's code comes a moment after the page. Here the signal is gone before that.
+  await page.addInitScript(() => {
+    const wait = window.setTimeout
+    window.setTimeout = ((f: TimerHandler, ms?: number, ...a: unknown[]) => (ms === 1200 ? 0 : wait(f, ms, ...a))) as typeof window.setTimeout
+  })
+  await open(page, '#mirasol')
+  await page.waitForLoadState('networkidle')
+  await context.setOffline(true)
+  const photo = page.locator('.tourStrip .photoOpen, .lookFor .photoOpen').first()
+  await photo.scrollIntoViewIfNeeded()
+  await photo.click()
+  await expect(page.locator('.photoStuck')).toContainText('needs a signal')
+  await expect(title(page)).toHaveText('The Mirasol')
+  await context.setOffline(false)
 })
 
 test('the map enlarges, zooms, drags and closes from the keyboard', async ({ page }) => {
@@ -260,6 +367,10 @@ test('location is asked for only on request, stays on the phone, and can be refu
   await expect(page.locator('.whereAmI')).toContainText(/\d+ feet|mile/)
   expect(sent.some((u) => u.includes('27.9321') || u.includes('82.4569'))).toBe(false)
   expect(await page.evaluate(() => JSON.stringify([{ ...localStorage }, { ...sessionStorage }]))).not.toContain('27.9321')
+
+  // A phone that only knows the neighborhood is not told how far it has to walk.
+  await context.setGeolocation({ latitude: 27.9325, longitude: -82.4569, accuracy: 900 })
+  await expect(page.locator('.whereAmI')).toContainText(/only place you to within/)
 })
 
 test('the voice reads the stop, goes on as the page scrolls, and stops with the screen', async ({ page }) => {
@@ -289,9 +400,11 @@ test('photographs open large, and one that does not load leaves its description 
   await mockPhotos(page)
   await page.setViewportSize(phone)
   await open(page, '#palace-of-florence')
-  await page.locator('.tourPair .photoOpen').first().click()
+  const photo = page.locator('.tourPair .photoOpen').first()
+  await photo.click()
   await expect(page.getByRole('dialog')).toBeVisible()
   await page.keyboard.press('Escape')
+  await expect(photo).toBeFocused()
 
   await page.unroute(archives)
   await page.route(archives, (route) => route.abort())

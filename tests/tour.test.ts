@@ -1,6 +1,10 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { fitted, Plan } from '../src/components/tour/plan'
+import { legScene, namedIn } from '../src/components/tour/scenes'
 import { pickEnglishVoice, splitSentences } from '../src/components/tour/speech'
 import { AT_A_STOP, directionsTo, distance, legMinutes, pairOf, pictures, routeOf, shotsOf, slugs, start, stopOf, stops, tourMap, walkingMinutes, wasStop, wholeTime, type Flat, type RouteLeg, type StopSlug } from '../src/content/tour'
 import { closing, cover, learn } from '../src/content/tour/cover'
@@ -315,4 +319,25 @@ test('speech helpers split sentences and prefer an English voice', () => {
     { name: 'Google US English', lang: 'en-US', default: true, localService: false, voiceURI: 'en' },
   ] as SpeechSynthesisVoice[]
   assert.equal(pickEnglishVoice(voices)?.name, 'Google US English')
+})
+
+test('an initial or a short title is not read as the end of a sentence', () => {
+  assert.deepEqual(splitSentences('It was D. P. Davis. He came from St. Petersburg. A. W. Tillinghast did not.'), ['It was D. P. Davis.', 'He came from St. Petersburg.', 'A. W. Tillinghast did not.'])
+  const said = [...stops.flatMap((s) => s.audio), ...[...routeOf('walk').legs, ...routeOf('cart').legs].flatMap((l) => l.audio)]
+  for (const text of said) for (const part of splitSentences(text)) assert.doesNotMatch(part, /\b([A-Z]|St|Mr|Mrs|Dr|Jr)\.$/, part)
+})
+
+const signed = (n: string) => n.replace('Boulevard', 'Blvd').replace('Avenue', 'Ave').replace('Street', 'St').replace('Drive', 'Dr').replace('Place', 'Pl')
+const NO_ROOM: Record<string, string[]> = { 'tampa-general': ['Arbor Place'], 'west-davis': ['Bering Street'] }
+
+test('the map of a walk names the streets in its directions', () => {
+  const size = { w: 390, h: 367 }
+  for (const leg of routeOf('walk').legs) {
+    const scene = legScene(leg),
+      svg = renderToStaticMarkup(createElement(Plan, { scene, view: fitted(scene, size), size })),
+      drawn = new Set([...svg.matchAll(/<textPath[^>]*>([^<]+)</g)].map((m) => m[1]))
+    // Two side streets are too short at this scale for their names. They are listed above, and nothing else is let off.
+    const missing = namedIn(leg.steps.map((s) => s.say).join(' ')).filter((n) => !drawn.has(n) && !drawn.has(signed(n)))
+    assert.deepEqual(missing, NO_ROOM[leg.to] ?? [], `${leg.to}: ${missing.join(', ')} not on its map`)
+  }
 })
