@@ -200,12 +200,18 @@ function closeup(asset: string, [x, y, w, h]: NonNullable<Cue['detail']>): Close
 function picture(asset: string): Picture {
   const p = archive.get(asset)
   assert(p, `${asset} is not in the reviewed photo archive`)
-  // "Credit and link required" is not a license to show a picture here.
-  assert(!/link|restrict|unknown/i.test(p.rights_status), `${asset} is ${p.rights_status}, not cleared`)
+  // Only these may be shown here. "Credit and link required" is not a license, and neither is a word nobody has thought of yet.
+  assert(/^(public_domain( \(NoC-US\))?|NoC-US|no_known_copyright_restrictions|cc0|cc_by(_sa)?(_\d_\d)?|CC BY(-SA)? \d\.\d)$/i.test(p.rights_status ?? ''), `${asset} is ${p.rights_status}, not cleared`)
   const [wide, high, ...inner] = sizes[asset] ?? []
   assert(wide && high && (!inner.length || inner.length === 4), `${asset} has no size in data/tour/photo-sizes.json`)
   const inside = library(p.image_url) && inner.length > 0,
-    [width, height] = inside ? inner.slice(2) : [wide, high]
+    [width, height] = inside ? inner.slice(2) : [wide, high],
+    creator = (mended[asset]?.creator ?? p.creator).replace(/ \(Wikimedia Commons\)$/, ''),
+    credit = credited(p.credit_line),
+    rights = mended[asset]?.rights ?? p.licence.name
+  assert(credit, asset + ' has no credit line')
+  // A Creative Commons license asks for the photographer's name.
+  assert(!/^CC BY/.test(rights) || (creator && !/contributor/i.test(creator)), `${asset} is ${rights} and names nobody`)
   return {
     id: asset,
     ...sources(p.image_url, width, inside ? inner.join() : 'full'),
@@ -215,9 +221,9 @@ function picture(asset: string): Picture {
     height,
     date: mended[asset]?.date ?? day(p.date),
     year: mended[asset]?.year ?? p.year,
-    creator: (mended[asset]?.creator ?? p.creator).replace(/ \(Wikimedia Commons\)$/, ''),
-    credit: credited(p.credit_line),
-    rights: mended[asset]?.rights ?? p.licence.name,
+    creator,
+    credit,
+    rights,
     rightsHref: mended[asset]?.rightsHref ?? p.licence.href,
     source: p.source_url,
   }
@@ -261,7 +267,8 @@ async function finish() {
     dropped.push({ stop, shot, ...(said.pair && { pair: said.pair, say: said.say }) })
   }
 
-  // Recorded clips, if there are any: public/tour/audio/mirasol.mp3, public/tour/audio/palace-of-florence-to-mirasol.mp3.
+  // Recorded clips, if there are any: public/tour/audio/mirasol.mp3, public/tour/audio/palace-of-florence-to-mirasol.mp3,
+  // and for the cart loop, whose words differ, public/tour/audio/cart-palace-of-florence-to-mirasol.mp3.
   const recordings = Object.fromEntries(
     (existsSync('public/tour/audio') ? readdirSync('public/tour/audio') : []).flatMap((file) => (/\.(mp3|m4a)$/.test(file) ? [[file.replace(/\.\w+$/, ''), '/tour/audio/' + file]] : [])),
   )
