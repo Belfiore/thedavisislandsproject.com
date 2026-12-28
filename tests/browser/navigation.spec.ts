@@ -330,3 +330,43 @@ test('going between the map and its Village view closes Search', async ({ page }
   await expect(page.locator('#nav-explore a[href="/explore"]')).toHaveAttribute('aria-current', 'page')
   await expect(dialog).toBeHidden()
 })
+
+// The account button shows between 1181 and 1500 pixels. Wider, its links stand in the row; narrower,
+// they are in the phone menu.
+test('the account menu opened as the page becomes interactive stays open', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await tapAsInteractive(page, '.accountIcon')
+  await page.goto('/about', { waitUntil: 'domcontentloaded' })
+  await expect(page.locator('header button.navGroupButton')).toHaveCount(2)
+  expect(await page.locator('#account-menu').isVisible(), 'the account menu is still open').toBe(true)
+  await expect(page.getByRole('button', { name: 'Account options' })).toHaveAttribute('aria-expanded', 'true')
+})
+
+test('a press outside, Escape, a link in it and Back close the account menu', async ({ page }) => {
+  await offline(page)
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await page.goto('/about')
+  const button = page.getByRole('button', { name: 'Account options' })
+  const menu = page.locator('#account-menu')
+  const open = async () => {
+    await button.click()
+    await expect(menu).toBeVisible()
+  }
+
+  await open()
+  await page.getByRole('heading', { level: 1 }).click()
+  await expect(menu).toBeHidden()
+  await open()
+  await page.keyboard.press('Escape')
+  await expect(menu).toBeHidden()
+  await expect(button).toBeFocused()
+  await open()
+  await menu.getByRole('link', { name: 'Sign in' }).click()
+  await expect(page).toHaveURL(/\/auth\/sign-in\?/)
+  await expect(menu).toBeHidden()
+  // No press here, so only the change of page can close it.
+  await open()
+  await page.goBack()
+  await expect(page).toHaveURL(/\/about$/)
+  await expect(menu).toBeHidden()
+})

@@ -1,16 +1,14 @@
-# Search and the phone menu stay open when tapped at once · December 27, 2026
+# Search, the phone menu and the account menu stay open when tapped at once · December 28, 2026
 
 Branch `claude/stoic-lovelace-23yeu7`, from main. Not merged and not deployed. `/timeline` is untouched. Nothing under `research/` was edited.
 
-**The fault.** The header closed its search and its phone menu when the route changed, and also once as the page loaded. A reader who tapped Search just as the page became interactive saw it open and shut again some 50 ms later, and the phone menu went the same way. It also made the archive's phone test fail now and then.
+**The fault.** The header closed its search and its phone menu when the route changed, and also once as the page loaded. A reader who tapped Search just as the page became interactive saw it open and shut again some 50 ms later, and the phone menu went the same way. It also made the archive's phone test fail now and then. The account menu, whose button shows between 1181 and 1500 pixels, had the same fault.
 
-**The repair.** The header keeps the last route and closes them only when the route differs from it. `/explore?view=village` is known to be the Village only once its query is read, just after loading, and learning that no longer counts as a change. Following a result or a menu link, Back and Forward still close both.
+**The repair.** The header keeps the last route and closes them only when the route differs from it. `/explore?view=village` is known to be the Village only once its query is read, just after loading, and learning that no longer counts as a change. Following a result or a menu link, Back and Forward still close both. The account menu (`resident-stories/account.tsx`) compares its route in the same way, and a press outside, Escape, a link in it and Back still close it.
 
-**Tests.** `navigation.spec.ts` taps Search and the menu straight after React's first commit, on `/archive` and `/explore?view=village`, with the library's pictures still loading. A picture that has already failed hides the fault, because React then runs its effects early. On the old build these four fail every time, 20 of 20.
+**Tests.** `navigation.spec.ts` taps Search and the menu straight after React's first commit, on `/archive` and `/explore?view=village`, with the library's pictures still loading. A picture that has already failed hides the fault, because React then runs its effects early. On the old build these four fail every time, 20 of 20. The account menu is tapped the same way on `/about` at 1280 pixels, and that fails 5 of 5 on the build before its repair.
 
-**Checks (2026-12-27).** `npm run typecheck` clean. `npm test` 1,203 of 1,203. `npm run build` passes. The archive's phone test 25 of 25 with `--repeat-each 25`. The browser specs that use the header's search or menu (`archive`, `breakpoints`, `journeys`, `navigation`, `resident-voices`, `timeline`) 143 of 143. The rest of the browser suite was not run.
-
-**Still wrong.** The account menu in the header (`resident-stories/account.tsx`) has the same fault: 6 of 6 taps at that moment were lost.
+**Checks (2026-12-27).** `npm run typecheck` clean. `npm test` 1,203 of 1,203. `npm run build` passes. The archive's phone test 25 of 25 with `--repeat-each 25`. The browser specs that use the header's search or menu (`archive`, `breakpoints`, `journeys`, `navigation`, `resident-voices`, `timeline`) 143 of 143. After the account menu's repair (2026-12-28): typecheck, `npm test` and the build again, with the same results, and `navigation`, `resident-stories` and `resident-voices` 27 of 27. The rest of the browser suite was not run.
 
 # The second audit, every pool, and the far shores · December 27, 2026
 

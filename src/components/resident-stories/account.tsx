@@ -71,7 +71,13 @@ export function AccountArea() {
   const route = usePathname()
   const [open, setOpen] = useState(false)
   const box = useRef<HTMLDivElement>(null)
-  useEffect(() => setOpen(false), [route])
+  // A change of page closes the menu. Only a change does: closing it as the page became interactive
+  // would undo a tap the reader had just made (the header does the same for its search and menu).
+  const shown = useRef(route)
+  useEffect(() => {
+    if (shown.current !== route) setOpen(false)
+    shown.current = route
+  }, [route])
   useEffect(() => {
     if (!open) return
     const away = (e: Event) => {
