@@ -14,7 +14,7 @@ Branch `claude/magical-fermi-gq9gvv`, from main at `128d635`. Pull request [#115
 
 **The owner's pictures** go in `public/tour/` and appear at their stop on the next `npm run catalog`. `docs/tour-shot-list.md` lists what to take and what to check at each stop.
 
-**Facts corrected.** The hospital's direction from the bridges, the Mirasol's yacht basin, the corners of the Merry Makers Club and the country club, the yacht club's place, permit dates that were given as demolition dates, the seaplane basin's decade, and the Coliseum's $100,000, which was an asking price. They are listed with their records in RESEARCH_FEEDBACK.md under "The walking tour".
+**Facts corrected.** The hospital's direction from the bridges, the Mirasol's yacht basin, the corners of the Merry Makers Club and the country club, the yacht club's place, permit dates that were given as demolition dates, and the seaplane basin's decade. They are listed with their records in RESEARCH_FEEDBACK.md under "The walking tour".
 
 **The review.** Six readers went over the finished tour (moving around, the words, the facts, the directions, the look, reading and access) and two more tried to knock down what they found. 82 findings, many of them the same thing twice. The ones that held up are fixed: Back twice after leaving out the hospital gave an empty screen, the photograph viewer opened to nothing without a signal, focus was lost after closing it, a double tap jumped a screen, streets named in the directions were not on the map, Chippewa Avenue was crossed in the words but not on the ground, the airport drive went the long way, and some twenty lines of copy said more than their sources. Each fault that a browser can show has a test. Two findings were turned down after a second look at the pictures.
 
@@ -26,7 +26,7 @@ Branch `claude/magical-fermi-gq9gvv`, from main at `128d635`. Pull request [#115
 
 - Nobody has walked it. Every spot, crossing and sightline comes from data, and the lot at Marjorie Park is called public on the word of OpenStreetMap.
 - Several cited sites could not be opened from here (dicivic.org, oldtampaphotos.com, tampa.gov, tgh.org, npgallery.nps.gov, tampabay.com), so their links have not been clicked. The Mirasol's status should be looked up again just before this goes live.
-- The Coliseum's own page still says that it was sold for $100,000.
+- Two notes on one article disagree about the Coliseum's $100,000: the price of a sale in 1963, or what the owner later asked the City. The tour gives only the second, and the Coliseum's own page gives only the first.
 - The voice is the browser's, and many phones stop it when the screen locks. Recorded files can take its place.
 
 # Chapter drawers in public words · December 28, 2026

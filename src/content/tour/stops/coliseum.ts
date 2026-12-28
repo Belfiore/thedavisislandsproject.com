@@ -85,7 +85,7 @@ export const coliseum: TourStop = {
       'In 1932 the Beecroft-Florida Motion Picture Studio leased the floor and built sets on it. No feature film was finished.',
       'Harry J. Warner, a former manager, bought the hall in 1936 and ran it as a roller rink for more than two decades.',
       'Accounts differ on the bowling. Chip Weiner dates the conversion to 1959. Rodney Kite-Powell puts it after a sale in 1963. The plans called for 36 lanes, a nursery and a playground. There was a bar called the Peacock Lounge. The lanes closed in 1965.',
-      'An earlier version of this tour had the hall sold for $100,000 in 1963. In Kite-Powell’s account that was a price nobody paid: Warner got the building back when the buyers defaulted, could not get the zoning to make it a grocery, and offered it to the City for $100,000 as a recreation center. The City said no.',
+      'Kite-Powell writes that the buyers defaulted and Warner got the building back. He could not get the zoning to make it a grocery, and offered it to the City for $100,000 as a recreation center. The City said no.',
       'The fire began at about 9:30 in the evening and was not reported for more than an hour; firefighters went to work at 10:40. More than a hundred of them fought it past midnight. Kite-Powell writes that it could be seen from St. Petersburg and that it smoldered into the next night. The fire marshal, Joe Gomez, blamed vandals.',
       'County records date the townhouses on the corner to 1976. Others on the block are from the early 1980s.',
       'People sometimes ask where the Venetian Pool or the Casino was. They are usually thinking of the pool that was nicknamed the Roman Pool. It is still open, as Roy Jenkins Pool, at 154 Columbia Drive.',
