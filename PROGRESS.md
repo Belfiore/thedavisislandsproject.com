@@ -14,7 +14,7 @@ Branch `claude/sharp-mayer-nt02b8`, from main at `f94882c`. No pull request yet.
 - **Starting the map.** `start()` is still one task of about 750 ms in this container, before there is a map to click. It is a different piece of work.
 - **The reader's own machine.** All of this was measured in a container without a graphics card. The four interactions in the report have not been timed again on the computer they came from.
 
-**Checks (2026-12-28), on the branch.** `npm run typecheck` clean. `npm test` 1,226 of 1,226. The 20 Python tests pass. `npm run build` passes. The browser suite was still running when this was written, and its result is not in yet.
+**Checks (2026-12-28), on the branch.** `npm run typecheck` clean. `npm test` 1,226 of 1,226. The 20 Python tests pass. `npm run build` passes. `SOFTWARE_GL=1 npm run test:e2e` 418 of 418, in the eight shards CI uses, traces off. An earlier run failed one test in `map-life.spec.ts`: the movers were made ahead of the view's detail, so a scene in motion was drawn too often while it filled in (22 frames in four seconds, where 21 is the most). They are now made last. The test is unchanged. The latency script was run again after that, with 104 ms as the worst interaction. The nine views were compared before it. Main has moved on since `f94882c` and is not merged in.
 
 # The timeline tests read the hosted server without draft mode · December 27, 2026
 
