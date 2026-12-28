@@ -387,12 +387,14 @@ test('a double tap at the end stops at the overview, and a click for a new tab l
 
 test('the start is told above the button on a short phone, with the browser’s bars showing', async ({ page }) => {
   await mockPhotos(page)
-  // The window of an iPhone 14 in Safari, with the address bar in view.
-  await page.setViewportSize({ width: 390, height: 664 })
-  await open(page)
-  const [line, button] = [(await page.getByText(/Starts and ends at the parking lot/).boundingBox())!, (await page.locator('.coverGo .tourMain').boundingBox())!]
-  expect(line.y + line.height).toBeLessThanOrEqual(button.y)
-  await expect(page.locator('.coverGo .tourMain')).toBeInViewport({ ratio: 0.9 })
+  // The windows of an iPhone 14 and an iPhone SE in Safari, with the address bar in view, and two between them.
+  for (const [width, height] of [[390, 664], [375, 650], [360, 600], [375, 553]]) {
+    await page.setViewportSize({ width, height })
+    await open(page)
+    const [line, button] = [(await page.getByText(/Starts and ends at the parking lot/).boundingBox())!, (await page.locator('.coverGo .tourMain').boundingBox())!]
+    expect(line.y + line.height, `${width} x ${height}`).toBeLessThanOrEqual(button.y)
+    await expect(page.locator('.coverGo .tourMain')).toBeInViewport({ ratio: 0.9 })
+  }
 })
 
 test('a photograph whose viewer cannot be fetched leaves the stop as it was', async ({ page, context }) => {
