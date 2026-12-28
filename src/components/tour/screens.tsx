@@ -421,7 +421,7 @@ export function Overview({ route, seen, alone, go, setMode, resume, early, again
               <ArrowRight size={22} aria-hidden="true" />
             </a>
             {(resume || seen.length > 0) && (
-              <button type="button" className="quiet" onClick={again}>
+              <button type="button" className="quiet" onClick={() => early || again()}>
                 Start over
               </button>
             )}

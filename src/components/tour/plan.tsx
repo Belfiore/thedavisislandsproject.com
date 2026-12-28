@@ -283,7 +283,7 @@ export function aside(p: XY, a: XY, b: XY) {
 const small = (look: Mark['look']) => look === 'turn' || look === 'cue' || look === 'along'
 const WATERS: { name: string; at: XY; turn: number }[] = [
   { name: 'Hillsborough Bay', at: [-640, 640], turn: 0 },
-  { name: 'Seddon Channel', at: [560, 1010], turn: 62 },
+  { name: 'Seddon Channel', at: [615, 907], turn: 62 },
 ]
 const SCALES = [50, 100, 200, 300, 500, 1000, 2000, 5280]
 
@@ -308,6 +308,7 @@ export function Plan({ scene, view, size, me, detail = true }: { scene: Scene; v
     for (const m of marks) taken.push({ x: m.px[0], y: m.px[1], r: small(m.look) ? 11 : 16 })
     const stand = scene.stand && px(scene.stand.at)
     if (stand) taken.push({ x: stand[0], y: stand[1], r: 16 })
+    if (scene.waters) for (const water of WATERS) taken.push(...along(px(water.at), water.turn, widthOf(water.name, 16)))
     const labels: { text: string; x: number; y: number; anchor: 'start' | 'end' | 'middle'; look: string }[] = []
     const shown = scene.subject?.length ? scene.subject : scene.ground
     if (scene.name && shown?.length) {
@@ -335,7 +336,8 @@ export function Plan({ scene, view, size, me, detail = true }: { scene: Scene; v
         places = (text: string) => pieces.flatMap((s) => placesFor(s, view, size, 30, text)),
         [whole, brief] = [places(name), places(short(name))]
       // On the street, on it and shorter, over the line of the walk, just beside the street, and last of all a little farther off.
-      const off = (by: number, over = way): [Choice[], Box[]][] => [whole, brief].flatMap((c) => [by, -by].map((b): [Choice[], Box[]] => [c.map((one) => shifted(one, b)).filter((one) => lengthOf(one.line) >= one.long - 4), over]))
+      // Not on a map so small that a little farther off is the next street.
+      const off = (by: number, over = way): [Choice[], Box[]][] => (by / k > 92 ? [] : [whole, brief]).flatMap((c) => [by, -by].map((b): [Choice[], Box[]] => [c.map((one) => shifted(one, b)).filter((one) => lengthOf(one.line) >= one.long - 4), over]))
       const tries: [Choice[], Box[]][] = [[whole, way], [brief, way], [whole, []], [brief, []], ...off(13), ...off(19), ...off(19, [])]
       tries.some(([choices, over]) => put(choices, names, taken, over, leaves))
     }
@@ -358,7 +360,7 @@ export function Plan({ scene, view, size, me, detail = true }: { scene: Scene; v
     // Then something to see on the way.
     for (const m of marks) {
       if (m.look !== 'along' || !m.label) continue
-      const spot = beside(m.px, m.label, 13, size, taken, way, 12)
+      const spot = beside(m.px, m.label, 13, size, taken, way, 12, true)
       if (spot) labels.push({ text: m.label, ...spot, look: 'mapAlong' })
     }
     // Then the other streets, those with the most room first. A long one may be named twice on a wide map.

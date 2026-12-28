@@ -87,7 +87,9 @@ function LargeMap({ scene, label, where, onClose }: { scene: Scene; label: strin
         k = Math.min(MOST, Math.max(LEAST, v.k * by))
       const gx = v.x + (x - size.w / 2) / v.k,
         gy = v.y - (y - size.h / 2) / v.k
-      setMoved({ k, x: gx - (x - size.w / 2) / k, y: gy + (y - size.h / 2) / k })
+      // Kept at once: the second finger's move, or the next turn of the wheel, comes before the map is drawn again.
+      now.current = { k, x: gx - (x - size.w / 2) / k, y: gy + (y - size.h / 2) / k }
+      setMoved(now.current)
     },
     [size],
   )

@@ -97,8 +97,8 @@ export function Tour() {
     const was = kept(),
       first = screenAt(by && by !== 'overview' ? '#' + by : location.hash),
       page = () => location.pathname + location.search
-    // The line a reload or Back returns to: written as the page goes, or kept with the page's place in the history.
-    let y = (history.state as { tourLine?: number } | null)?.tourLine ?? 0
+    // The line a reload or Back returns to: written as the page goes, or kept with the page's place in the history. It is the line of the screen in the address.
+    let y = addressOf(first) === addressOf(screenAt(location.hash)) ? ((history.state as { tourLine?: number } | null)?.tourLine ?? 0) : 0
     try {
       const at = JSON.parse(sessionStorage.getItem(PLACE) ?? 'null') as { address: string; y: number } | null
       if (at?.address === addressOf(first)) y = at.y
@@ -216,6 +216,8 @@ export function Tour() {
       if (hash === location.hash) return document.querySelector<HTMLDialogElement>('dialog.tourList')?.close()
       left.current.set(location.hash, scrollY)
       left.current.delete(hash)
+      // Going on from an overview that shows the cart loop takes the loop, and Back then keeps it.
+      if (here.current === '') setState((s) => (s.turned === null ? s : { ...s, turned: null }))
       history.pushState(null, '', location.pathname + location.search + hash)
       show(screenAt(hash), 0)
     },

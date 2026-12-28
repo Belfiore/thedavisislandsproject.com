@@ -452,7 +452,7 @@ const NO_ROOM: Record<string, string[]> = {
   'short, marjorie-park to bridges': ['Arbor Place'],
   'cart, coliseum to country-club': ['Itasca Avenue'],
   'cart, country-club to airport': ['Itasca Avenue', 'Bosphorous Avenue'],
-  'cart, yacht-club to village': ['Chesapeake Avenue', 'Biscayne Avenue'],
+  'cart, yacht-club to village': ['East Davis Boulevard'],
 }
 const size = { w: 390, h: 367 }
 const drawnFor = (leg: RouteLeg) => {
@@ -466,6 +466,26 @@ test('the map of a walk or a drive names the streets in its directions', () => {
       missing = namedIn(one.leg.steps.map((s) => s.say).join(' ')).filter((n) => !drawn.has(n) && !drawn.has(signed(n)))
     assert.deepEqual(missing, NO_ROOM[nameOf(one)] ?? [], `${nameOf(one)}: ${missing.join(', ')} not on its map`)
   }
+})
+
+test('a street name on a map is on its own street or close beside it', () => {
+  let checked = 0
+  for (const one of everyLeg)
+    for (const w of [360, 390, 430]) {
+      const size = { w, h: 367 },
+        scene = legScene(one.leg),
+        view = fitted(scene, size),
+        svg = renderToStaticMarkup(createElement(Plan, { scene, view, size }))
+      for (const [, line, name] of svg.matchAll(/<path id="[^"]*" d="([^"]+)" fill="none"[^>]*>(?:<\/path>)?<text [^>]*><textPath[^>]*>([^<]+)</g)) {
+        const own = roads.filter((r) => r.name === name || signed(r.name) === name),
+          at = pairs(line.match(/-?[\d.]+/g)!.map(Number)).map(([x, y]): XY => [(x - size.w / 2) / view.k + view.x, view.y - (y - size.h / 2) / view.k])
+        assert.ok(own.length, name)
+        const off = Math.max(...at.map((p) => Math.min(...own.map((r) => nearest(p, r.line).off))))
+        assert.ok(off < 110, `${nameOf(one)}, ${w} wide: ${name} is ${off.toFixed(0)} meters from its street`)
+        checked++
+      }
+    }
+  assert.ok(checked > 300, `${checked} names checked`)
 })
 
 test('the map of a walk draws the building it leaves and the one it goes to', () => {

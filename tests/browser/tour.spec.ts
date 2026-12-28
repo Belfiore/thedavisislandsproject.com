@@ -316,6 +316,14 @@ test('Back from a stop of the cart loop gives the walk back', async ({ page }) =
   await page.locator('.barStops').click()
   await page.getByRole('button', { name: 'The overview and the whole map' }).click()
   await expect(screen(page, 'overview')).toBeVisible()
+  // This overview shows the cart loop. Somebody who goes on from it has taken the loop, and Back does not change it.
+  await expect(page.locator('.coverStops .stopList li')).toHaveCount(18)
+  await page.waitForTimeout(500)
+  await page.locator('.coverGo .tourMain').click()
+  await expect(screen(page, 'overview')).toBeHidden()
+  await page.goBack()
+  await expect(screen(page, 'overview')).toBeVisible()
+  await expect(page.locator('.coverStops .stopList li')).toHaveCount(18)
 
   await page.evaluate(() => localStorage.clear())
   await open(page)
@@ -366,6 +374,8 @@ test('the end lists what was seen, and the overview then offers a fresh start', 
   await expect(page.locator('.coverGo')).not.toContainText('Continue')
   // What was visited is still ticked, and Start over clears it.
   await expect(page.locator('.coverStops .listSeen')).toHaveCount(1)
+  // For a moment the button takes no press, which could be the second half of a double tap on the last one.
+  await page.waitForTimeout(500)
   await page.getByRole('button', { name: 'Start over' }).click()
   await expect(page.locator('.coverStops .listSeen')).toHaveCount(0)
 })
@@ -373,12 +383,18 @@ test('the end lists what was seen, and the overview then offers a fresh start', 
 test('a double tap at the end stops at the overview, and a click for a new tab leaves the page alone', async ({ page, context }) => {
   await mockPhotos(page)
   await page.setViewportSize(phone)
+  await open(page, '#roy-jenkins-pool')
+  await page.locator('.tourMain').click()
+  await expect(page).toHaveURL(/#walk-back$/)
   await open(page, '#finish')
   await expect(page.locator('.tourMain')).toBeEnabled()
   await page.locator('.tourMain').click()
   await page.locator('.coverGo .tourMain').dispatchEvent('click')
+  // Start over comes up under the same finger. It would wipe what was visited.
+  await page.getByRole('button', { name: 'Start over' }).dispatchEvent('click')
   await page.waitForTimeout(500)
   await expect(screen(page, 'overview')).toBeVisible()
+  await expect(page.locator('.coverStops .listSeen')).toHaveCount(1)
   const [tab] = await Promise.all([context.waitForEvent('page'), page.locator('.coverGo .tourMain').click({ modifiers: ['ControlOrMeta'] })])
   await expect(tab).toHaveURL(/#walk-marjorie-park$/)
   await expect(screen(page, 'overview')).toBeVisible()
@@ -461,13 +477,18 @@ test('a tap twice zooms the map in, and letting go of a pinch does not', async (
   await fingers([['pointerdown', 1, 150, 400], ['pointerdown', 2, 250, 400], ['pointermove', 2, 270, 400], ['pointerup', 1, 150, 400], ['pointerup', 2, 270, 400]])
   await page.waitForTimeout(100)
   const pinched = await ground()
-  // A second, quick pinch: no more than the fingers did.
+  // Two fingers move at once, 100 pixels apart to 140, before the map is drawn again: it follows both.
+  await fingers([['pointerdown', 1, 150, 400], ['pointerdown', 2, 250, 400], ['pointermove', 1, 130, 400], ['pointermove', 2, 270, 400], ['pointerup', 1, 130, 400], ['pointerup', 2, 270, 400]])
+  await page.waitForTimeout(100)
+  const both = await ground()
+  expect(both / pinched).toBeCloseTo(1.4, 2)
+  // Another, quick pinch: no more than the fingers did.
   await fingers([['pointerdown', 1, 150, 400], ['pointerdown', 2, 250, 400], ['pointerup', 2, 250, 400], ['pointerup', 1, 150, 400]])
   await page.waitForTimeout(100)
-  expect(await ground()).toBeCloseTo(pinched, 3)
+  expect(await ground()).toBeCloseTo(both, 3)
   await page.waitForTimeout(400)
   await fingers([['pointerdown', 1, 150, 400], ['pointerup', 1, 150, 400], ['pointerdown', 1, 150, 400], ['pointerup', 1, 150, 400]])
-  await expect.poll(ground).toBeGreaterThan(pinched * 1.5)
+  await expect.poll(ground).toBeGreaterThan(both * 1.5)
 })
 
 test('location is asked for only on request, stays on the phone, and can be refused', async ({ page, context }) => {
