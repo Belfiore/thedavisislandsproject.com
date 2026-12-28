@@ -17,7 +17,11 @@ import {
   nearestHour,
   groupSources,
   byDistance,
+  overTide,
+  tideWords,
+  stationById,
 } from '../src/content/storms'
+import { stormCopy, stormSources, quietStorms } from '../src/content/storm-copy'
 // @ts-expect-error: a plain ES module without types
 import { csv, decodePng, encodePng } from '../scripts/compile-storms.mjs'
 
@@ -231,4 +235,38 @@ test('formatting', () => {
 
 test('the CSV reader handles quotes and commas', () => {
   assert.deepEqual(csv('a,b\n"x, y","say ""hi"""\n'), [{ a: 'x, y', b: 'say "hi"' }])
+})
+
+test('heights read as feet above a normal high tide at their own gauge', () => {
+  const top = peak('helene')!
+  assert.equal(overTide(top.max).toFixed(2), '7.19')
+  assert.equal(tideWords(top.max), '7.2 ft above a normal high tide')
+  assert.equal(tideWords(peak('milton')!.min), '5.6 ft below a normal high tide')
+  const stPete = peak('helene', '8726520')!
+  assert.equal(tideWords(stPete.max, stationById('8726520')!), '6.3 ft above a normal high tide')
+})
+
+test('the plain notes belong to published storms and agree with the record', () => {
+  const ids = new Set(storms.map((s) => s.id))
+  for (const [id, copy] of Object.entries(stormCopy)) {
+    assert.ok(ids.has(id), id)
+    for (const text of [copy.note, copy.water, ...(copy.sources ?? [])])
+      if (text) assert.doesNotMatch(text, /\u2014|unconfirmed|unverified|corroborated/i, id)
+  }
+  // Every storm with a known account has a note, and Helene's and Milton's match the gauge.
+  for (const s of storms) if (s.evidence !== 'unknown') assert.ok(stormCopy[s.id]?.note, s.label)
+  assert.ok(stormCopy[helene.id].water!.includes(tideWords(peak('helene')!.max)))
+  assert.ok(stormCopy[milton.id].water!.includes(tideWords(peak('milton')!.min)))
+  const atPeak = record.flood.levels.find((l) => l.level === 8.054)!
+  assert.ok(stormCopy[helene.id].note!.includes(Math.round(atPeak.share * 100) + '% of the island'))
+  assert.equal(quietStorms(), storms.filter((s) => s.evidence === 'unknown').length)
+})
+
+test('every source has a title, a link and nothing left of the file it came from', () => {
+  const all = stormSources(record.sources.map((s) => s.id))
+  assert.equal(all.length, record.sources.length)
+  for (const s of all) {
+    assert.ok(s.title && s.href, s.id)
+    assert.doesNotMatch(s.title, /\.(csv|zip|txt|json|tif)\b/i, s.id)
+  }
 })

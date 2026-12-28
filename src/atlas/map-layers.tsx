@@ -15,6 +15,7 @@ import { morePlaces, seenAt, spotsAt } from '@/content/place-layer'
 import { pinnedIn } from './story-layer'
 import { HouseLayerPanel } from './houses-layer'
 import type { House } from '@/content/houses'
+import { usDate } from '@/content/island-copy'
 import './map-layers.css'
 
 export type LayerKey = 'pins' | 'events' | 'places' | 'stories' | 'lots' | 'houses' | 'compare'
@@ -122,7 +123,7 @@ export function MapLayers({
   const state = islandState(year)
   const standing = state.landmarks.filter((l) => l.shown === 'standing').length
   const lost = state.landmarks.filter((l) => l.shown === 'lost').length
-  const unbuilt = state.landmarks.filter((l) => l.shown === 'unbuilt').length
+  const unbuilt = state.landmarks.filter((l) => l.shown === 'unbuilt' && l.landmark.year_built !== null).length
   const happenedBy = events.filter((e) => happened(e, year))
   const firstEvent = events[0]
   const span = today ? null : lotSpanAt(year)
@@ -173,7 +174,7 @@ export function MapLayers({
           detail={
             dotted
               ? `${dotted} ${yearText(year)} at ${points} ${points === 1 ? 'point' : 'points'}, shown once you zoom in`
-              : `None with a known place on the map ${today ? 'today' : `in ${year}`}`
+              : `None on the map ${today ? 'today' : `in ${year}`}`
           }
           on={layers.places}
           filtered={filterLabel}
@@ -199,8 +200,8 @@ export function MapLayers({
           detail={
             year === 1926
               ? told
-                ? `${told} ${yearText(year)} beside a place, and Helen Wainwright drawn swimming around the islands`
-                : 'Helen Wainwright drawn swimming around the islands, an illustration'
+                ? `${told} ${yearText(year)} beside a place, and an illustration of Helen Wainwright swimming around the islands`
+                : 'An illustration of Helen Wainwright swimming around the islands'
               : told
                 ? `${told} ${yearText(year)}, each beside the place where it is set`
                 : `None set at a place on the map by ${year}`
@@ -225,7 +226,7 @@ export function MapLayers({
             id="buildings"
             mark={<i className="markBlock" />}
             title="Buildings"
-            detail="Today’s, measured: City of Tampa outlines at 2025 lidar heights. Drawn for today only."
+            detail="The City of Tampa’s outlines, at heights measured in 2025"
             on
           />
         ) : (
@@ -237,13 +238,13 @@ export function MapLayers({
               !at
                 ? ''
                 : span!.kind === 'reading'
-                  ? `Read from the aerial photograph of ${at.when}`
+                  ? `From an aerial photograph of ${usDate(at.when)}`
                   : span!.kind === 'between'
-                    ? `No photograph of ${year}: as ${at.when} saw them, with lots built by ${next!.when} in gold`
-                    : `No photograph since ${at.when}: as that one saw them`
+                    ? `As they were in ${at.years[0]}, with lots built by ${next!.years[0]} in gold`
+                    : `As they were in ${at.years[0]}`
             }
             disabled={
-              at ? undefined : 'Not drawn before the first aerial photograph, of November 1938. Landmarks and houses stand as pins.'
+              at ? undefined : 'The first aerial photograph that shows the lots is from November 1938.'
             }
             on={layers.lots}
             onChange={(on) => onLayer('lots', on)}
@@ -254,15 +255,15 @@ export function MapLayers({
                   items={[
                     ['lotBuilt', 'Built'],
                     ['lotEmpty', 'Empty'],
-                    ['lotUnclear', 'Could not be told'],
-                    ...(next ? ([['lotLater', `Built by ${next.years[0]}, year not known`]] as [string, string][]) : []),
+                    ['lotUnclear', 'Hard to read'],
+                    ...(next ? ([['lotLater', `Built by ${next.years[0]}`]] as [string, string][]) : []),
                   ]}
                 />
                 <p className="layerNote">
                   {step
-                    ? `${n(step.kept)} lots built in ${at.years.join('-')}; ${n(step.gained)} more by ${next!.years[0]}. `
-                    : `${n(at.counts.built)} lots built, ${n(at.counts.unclear)} unclear. `}
-                  Today’s lot lines. A lot says a building stood there, not its shape: those are known for today only.
+                    ? `${n(step.kept)} lots had a building in ${at.years[0]}, and ${n(step.gained)} more did by ${next!.years[0]}. `
+                    : `${n(at.counts.built)} lots had a building. `}
+                  The lines are today’s lot lines. We know the shapes of the buildings only for today.
                 </p>
               </>
             )}
@@ -274,8 +275,8 @@ export function MapLayers({
           title={LAYER_TITLE.replace(/, \d{4}-\d{4}$/, '')}
           detail={
             year < 1924
-              ? 'Built 1924 to 1931. None yet.'
-              : `${houseCount} documented ${yearText(year)}, and what has been lost`
+              ? 'The first were built in 1924'
+              : `${houseCount} built ${today ? '1924 to 1931' : `by ${year}`}, with the ones since lost`
           }
           on={layers.houses}
           onChange={(on) => onLayer('houses', on)}
@@ -287,7 +288,7 @@ export function MapLayers({
           mark={<i className="markShore" />}
           title="Today’s coastline"
           detail={`Today’s shore drawn over the land of ${year}`}
-          disabled={today ? 'Drawn over an earlier year: choose one on the timeline.' : undefined}
+          disabled={today ? 'To compare the shore, choose an earlier year on the timeline.' : undefined}
           on={layers.compare}
           onChange={(on) => onLayer('compare', on)}
         >

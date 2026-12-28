@@ -7,12 +7,14 @@ import {
   helene,
   easternTime,
   easternDate,
-  evidenceLabel,
+  miles,
+  mph,
   ticks,
   type Storm,
   type TrackPoint,
 } from '@/content/storms'
-import { LayerTag, shortSource } from './common'
+import { stormCopy, accountWords } from '@/content/storm-copy'
+import { StormSources } from './common'
 import { StormAccounts, type StormAccountsData } from '@/components/resident-stories/storm-accounts'
 
 const status: Record<string, string> = {
@@ -28,16 +30,18 @@ const status: Record<string, string> = {
 }
 const { map } = record
 const [ix, iy] = map.island
-// Two framings: the whole region, and 150 nautical miles around the island.
+// Two framings: the whole region, and 175 miles around the island.
+const unitsPerMile = map.unitsPerNm / 1.15078
+const nearMiles = 175
 const views = {
   region: { label: 'Region', box: [0, 0, map.width, map.height] },
   near: {
-    label: 'Within 150 nm',
+    label: `Within ${nearMiles} miles`,
     box: [
-      ix - 150 * map.unitsPerNm,
-      iy - 150 * map.unitsPerNm,
-      300 * map.unitsPerNm,
-      300 * map.unitsPerNm,
+      ix - nearMiles * unitsPerMile,
+      iy - nearMiles * unitsPerMile,
+      2 * nearMiles * unitsPerMile,
+      2 * nearMiles * unitsPerMile,
     ],
   },
 } as const
@@ -46,7 +50,7 @@ type View = keyof typeof views
 const path = (line: number[][]) => 'M' + line.map((p) => p.join(',')).join('L')
 const yearMin = 1920
 const yearMax = 2026
-const nmMax = 150
+const mileMax = 175
 
 export function TrackViewer({ accounts }: { accounts?: StormAccountsData } = {}) {
   const [selected, select] = useState(helene.id)
@@ -59,6 +63,7 @@ export function TrackViewer({ accounts }: { accounts?: StormAccountsData } = {})
   const [view, setView] = useState<View>('region')
   const [hover, setHover] = useState<TrackPoint | null>(null)
   const storm = storms.find((s) => s.id === selected)!
+  const copy = stormCopy[storm.id] ?? {}
   const [bx, by, bw, bh] = views[view].box
   // Marks keep their size on screen whichever framing is shown.
   const unit = bw / map.width
@@ -74,8 +79,8 @@ export function TrackViewer({ accounts }: { accounts?: StormAccountsData } = {})
           </button>
         ))}
         <span className="mapKey">
-          <i className="keyTrack" /> Selected track <i className="keyOther" /> Other storms{' '}
-          <i className="keyRing" /> 50 and 100 nm
+          <i className="keyTrack" /> Chosen storm <i className="keyOther" /> Other storms{' '}
+          <i className="keyRing" /> 50 and 100 miles from the island
         </span>
       </div>
       <div className="trackLayout">
@@ -83,14 +88,14 @@ export function TrackViewer({ accounts }: { accounts?: StormAccountsData } = {})
           <svg
             viewBox={`${bx} ${by} ${bw} ${bh}`}
             role="img"
-            aria-label={`Map of storm tracks near Tampa Bay. Selected: ${storm.label}${storm.closestNm != null ? `, closest approach ${storm.closestNm} nautical miles ${storm.side} of the island` : ''}.`}
+            aria-label={`Map of storm tracks near Tampa Bay. Selected: ${storm.label}${storm.closestMi != null ? `, ${storm.closestMi} miles ${storm.side} of the island at its closest` : ''}.`}
             preserveAspectRatio="xMidYMid meet"
           >
             <rect x={bx} y={by} width={bw} height={bh} className="sea" />
             <path d={map.land} className="land" />
             <path d={map.lakes} className="lake" />
-            {[50, 100].map((nm) => (
-              <circle key={nm} cx={ix} cy={iy} r={nm * map.unitsPerNm} className="ring" />
+            {[50, 100].map((mi) => (
+              <circle key={mi} cx={ix} cy={iy} r={mi * unitsPerMile} className="ring" />
             ))}
             {storms.map(
               (s) =>
@@ -149,15 +154,14 @@ export function TrackViewer({ accounts }: { accounts?: StormAccountsData } = {})
           </svg>
           {hover && (
             <div className="mapTip" role="status">
-              <strong>{hover.wind != null ? hover.wind + ' kt' : 'No wind estimate'}</strong>
-              <span>{status[hover.status] ?? hover.status}</span>
+              <strong>{status[hover.status] ?? hover.status}</strong>
+              {hover.wind != null && <span>{mph(hover.wind)} mph winds</span>}
               <span>{easternTime(hover.time)}</span>
-              {hover.nm != null && <span>{hover.nm} nm from the island</span>}
+              {hover.nm != null && <span>{miles(hover.nm)} miles from the island</span>}
             </div>
           )}
           <figcaption>
-            Six-hourly best-track positions within 300 nm (larger dots at hurricane strength). Land:{' '}
-            {map.basemap.replace(/ \(.*\)/, '')}. <LayerTag layer="estimate" />
+            Each dot is where the storm was every six hours. Larger dots mark hurricane strength.
           </figcaption>
         </figure>
 
@@ -183,13 +187,14 @@ export function TrackViewer({ accounts }: { accounts?: StormAccountsData } = {})
           </div>
           <p className="eyebrow">{easternDate(storm.start + 'T16:00:00Z')}</p>
           <h3 id="stormName">{storm.label}</h3>
+          {copy.note && <p className="stormNote">{copy.note}</p>}
           <dl className="facts">
             <div>
-              <dt>Closest approach</dt>
+              <dt>Closest to the island</dt>
               <dd>
-                {storm.closestNm != null
-                  ? `${storm.closestNm} nm (${storm.closestMi} mi) ${storm.side} of the island`
-                  : 'No best track: not a tropical cyclone'}
+                {storm.closestMi != null
+                  ? `${storm.closestMi} miles ${storm.side} of the island`
+                  : 'No hurricane track. This was not a tropical storm.'}
               </dd>
             </div>
             {storm.closestTime && (
@@ -200,32 +205,23 @@ export function TrackViewer({ accounts }: { accounts?: StormAccountsData } = {})
             )}
             {storm.windKt != null && (
               <div>
-                <dt>Wind then</dt>
-                <dd>{storm.windKt} kt maximum sustained</dd>
+                <dt>Its strongest winds then</dt>
+                <dd>About {mph(storm.windKt)} mph</dd>
               </div>
             )}
-            <div>
-              <dt>Tampa Bay water</dt>
-              <dd>{storm.waterLevels}</dd>
-            </div>
-            <div>
-              <dt>On the island</dt>
-              <dd>
-                {storm.effects}{' '}
-                <span className={'evidence ' + storm.evidence}>
-                  {evidenceLabel[storm.evidence]}
-                </span>
-              </dd>
-            </div>
+            {copy.water && (
+              <div>
+                <dt>Water in the bay</dt>
+                <dd>{copy.water}</dd>
+              </div>
+            )}
           </dl>
-          <p className="cite">
-            <span>Sources</span>
-            {storm.sources.map((id) => (
-              <a key={id} href={'#' + id}>
-                {shortSource(id)}
-              </a>
+          {/* Closed again for each storm. */}
+          <StormSources key={storm.id} ids={storm.sources}>
+            {[accountWords[storm.evidence], ...(copy.sources ?? [])].filter(Boolean).map((text) => (
+              <p key={text}>{text}</p>
             ))}
-          </p>
+          </StormSources>
         </section>
       </div>
 
@@ -236,13 +232,12 @@ export function TrackViewer({ accounts }: { accounts?: StormAccountsData } = {})
       <details className="tableView">
         <summary>All {storms.length} storms as a table</summary>
         <div className="tableScroll">
-          <table>
+          <table className="stormTable">
             <thead>
               <tr>
                 <th scope="col">Storm</th>
                 <th scope="col">Closest</th>
-                <th scope="col">Side</th>
-                <th scope="col">Wind (kt)</th>
+                <th scope="col">Winds then</th>
                 <th scope="col">On the island</th>
               </tr>
             </thead>
@@ -254,10 +249,9 @@ export function TrackViewer({ accounts }: { accounts?: StormAccountsData } = {})
                       {s.label}
                     </button>
                   </th>
-                  <td>{s.closestNm != null ? s.closestNm + ' nm' : 'No track'}</td>
-                  <td>{s.side ?? ''}</td>
-                  <td>{s.windKt ?? ''}</td>
-                  <td>{evidenceLabel[s.evidence]}</td>
+                  <td>{s.closestMi != null ? `${s.closestMi} miles ${s.side}` : 'No track'}</td>
+                  <td>{s.windKt != null ? mph(s.windKt) + ' mph' : ''}</td>
+                  <td>{stormCopy[s.id]?.note ?? ''}</td>
                 </tr>
               ))}
             </tbody>
@@ -271,22 +265,22 @@ export function TrackViewer({ accounts }: { accounts?: StormAccountsData } = {})
 /** Every storm on one strip: year across, distance from the island down. */
 function Strip({ selected, select }: { selected: string; select: (id: string) => void }) {
   const x = (year: number) => ((year - yearMin) / (yearMax - yearMin)) * 100
-  // The island along the top, 0 to 150 nm below it, and a last row for a storm with no track.
+  // The island along the top, 0 to 175 miles below it, and a last row for a storm with no track.
   const y = (s: Storm) =>
-    s.closestNm == null ? 93 : 8 + (Math.min(s.closestNm, nmMax) / nmMax) * 74
+    s.closestMi == null ? 93 : 8 + (Math.min(s.closestMi, mileMax) / mileMax) * 74
   return (
     <figure className="strip">
       <figcaption id="stripCaption">
-        How close each storm came, in nautical miles, 1921 to 2024. Filled dots have a documented
-        effect on the island.
+        How close each storm came, in miles. Filled dots are the storms known to have affected the
+        island.
       </figcaption>
       <div className="stripPlot" role="group" aria-labelledby="stripCaption">
         <div className="stripIsland">
           <span>Island</span>
         </div>
-        {[50, 100, 150].map((nm) => (
-          <div key={nm} className="stripGrid" style={{ top: 8 + (nm / nmMax) * 74 + '%' }}>
-            <span>{nm}</span>
+        {[50, 100, 150].map((mi) => (
+          <div key={mi} className="stripGrid" style={{ top: 8 + (mi / mileMax) * 74 + '%' }}>
+            <span>{mi}</span>
           </div>
         ))}
         <div className="stripGrid none" style={{ top: '93%' }}>
@@ -302,7 +296,7 @@ function Strip({ selected, select }: { selected: string; select: (id: string) =>
             }
             style={{ left: x(s.year + (+s.start.slice(5, 7) - 0.5) / 12) + '%', top: y(s) + '%' }}
             aria-pressed={s.id === selected}
-            aria-label={`${s.label}${s.closestNm != null ? `, ${s.closestNm} nautical miles` : ', no best track'}`}
+            aria-label={`${s.label}${s.closestMi != null ? `, ${s.closestMi} miles` : ', no hurricane track'}`}
             title={s.label}
             onClick={() => select(s.id)}
           >

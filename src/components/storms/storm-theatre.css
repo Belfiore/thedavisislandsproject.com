@@ -378,10 +378,6 @@
   border-bottom: 1px solid var(--line);
 }
 .reading dt {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 8px;
   font: 600 13px/1.3 var(--sans);
   color: var(--muted);
 }
@@ -397,13 +393,6 @@
 .reading dd span {
   font: 13.5px/1.4 var(--sans);
   color: var(--secondary, var(--muted));
-}
-.outageLabel {
-  display: block;
-  margin-top: 3px;
-  font-style: normal;
-  font-weight: 600;
-  color: var(--ink);
 }
 .theatreGroup h3 {
   margin: 0 0 8px;
@@ -479,9 +468,6 @@
   font: 13.5px/1.45 var(--sans);
   color: var(--muted);
 }
-.viewNote .layerTag {
-  margin-left: 4px;
-}
 .theatreKey {
   font: 13.5px/1.45 var(--sans);
 }
@@ -499,13 +485,6 @@
   padding: 0;
   display: grid;
   gap: 9px;
-}
-.theatreKey .layerTag {
-  margin-right: 5px;
-}
-.layerTag.drawn {
-  color: var(--muted);
-  border-style: dashed;
 }
 .theatreText {
   grid-column: 1 / -1;

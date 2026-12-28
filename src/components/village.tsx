@@ -4,10 +4,7 @@ import { Invite } from '@/community/invite'
 import { ArrowUpRight, Camera, CloudLightning, Pause, Play } from 'lucide-react'
 import {
   building,
-  changesOf,
-  classLabel,
   depthAt,
-  history,
   moments,
   momentsIn,
   openWallsOf,
@@ -15,49 +12,42 @@ import {
   surge,
   surgePeak,
   tenantsAt,
-  unitsOf,
   village,
   villageAsset,
   villageSource,
-  wantsPhoto,
-  yearOf,
-  type EvidenceClass,
+  when,
   type Moment,
-  type Occupancy,
-  type Tenant,
 } from '@/content/village'
 import { appearance, appearances, furnished, monthText, streetscape } from '@/atlas/street/looks'
-import { front, type Level, type View } from '@/atlas/street/record'
-import { assets as archive, dateText, observationYears, observationsIn } from '@/content/evidence'
-import { Photo } from './archive'
+import { type View } from '@/atlas/street/record'
+import { dateText, observationYears, observationsIn } from '@/content/evidence'
 import { BusinessRecord } from './commercial'
+import { Reveal, ViewSources, type SourceLink } from './reveal'
 
 const panoLink = (id: string) => 'https://www.google.com/maps/@?api=1&map_action=pano&pano=' + id
 const kinds: Record<Moment['kind'], string> = { storm: 'Storm', sale: 'Land sale', building: 'Building' }
 
-/** A fixed label for the evidence class of a statement. Verified facts carry none. */
-export function Class({ of }: { of: EvidenceClass }) {
-  if (of === 'verified_primary_fact' || of === 'corroborated_fact') return null
-  return <span className={'classTag ' + of}>{classLabel[of]}</span>
-}
+/** Sources as "View sources" lists them. */
+const sourceLinks = (ids: string[]): SourceLink[] =>
+  [...new Set(ids)].flatMap((id) => {
+    const s = villageSource(id)
+    return s
+      ? { id: s.id, title: s.title, href: s.href, detail: [s.creator || s.repository, s.date].filter(Boolean).join(', ') }
+      : []
+  })
 /** Links to the sources behind a statement. */
-export function Refs({ ids, max = 3 }: { ids: string[]; max?: number }) {
-  const rows = [...new Set(ids)].flatMap((id) => villageSource(id) ?? [])
-  if (!rows.length) return null
+function Refs({ ids }: { ids: string[] }) {
   return (
     <span className="sourceLinks">
-      {rows.slice(0, max).map((s) =>
+      {sourceLinks(ids).map((s) =>
         s.href ? (
-          <a key={s.id} data-source-id={s.id} href={s.href} title={s.title} target="_blank" rel="noreferrer">
-            {s.repository || s.creator || s.title} <ArrowUpRight size={12} />
+          <a key={s.id} data-source-id={s.id} href={s.href} target="_blank" rel="noreferrer">
+            {s.title} <ArrowUpRight size={12} />
           </a>
         ) : (
-          <span key={s.id} title={s.title}>
-            {s.repository || s.creator || s.title}
-          </span>
+          <span key={s.id}>{s.title}</span>
         ),
       )}
-      {rows.length > max && <span>+{rows.length - max} more</span>}
     </span>
   )
 }
@@ -67,17 +57,14 @@ function Event({ m }: { m: Moment }) {
     <li className={'moment ' + m.kind}>
       <span className="momentKind">
         {m.kind === 'storm' && <CloudLightning size={13} />}
-        {kinds[m.kind]} · {/^\d{4}-\d{2}/.test(m.date) ? dateText(m.date) : m.date}
+        {kinds[m.kind]} · {when(m.date, true)}
       </span>
-      <span>
-        {m.title} <Class of={m.evidence_class} />
-      </span>
-      <Refs ids={m.sources} max={2} />
+      <span>{m.title}</span>
     </li>
   )
 }
 
-/** What the record holds for the Village in one year: what is drawn, what happened, who was seen. */
+/** The Village in one year: what happened, who was here, and how the map draws it. */
 export function VillageYear({
   year,
   onYear,
@@ -93,8 +80,7 @@ export function VillageYear({
   const count = (...shown: string[]) => drawn.filter((a) => shown.includes(a.shown)).length
   const dated = count('observed', 'carried'),
     plain = count('unknown'),
-    earlier = count('earlier'),
-    none = count('absent', 'unrecorded')
+    earlier = count('earlier')
   const events = momentsIn(year)
   const photographed = observationYears.includes(year) ? observationsIn(year) : []
   const listed = new Set(photographed.map((o) => o.id))
@@ -111,34 +97,12 @@ export function VillageYear({
       </li>
     )
   }
+  const buildings = (n: number) => `${n} ${n === 1 ? 'building' : 'buildings'}`
   return (
     <section className="villageSnapshot">
-      <p className="drawnSummary">
-        {dated > 0 && (
-          <>
-            <strong>{dated}</strong> {dated === 1 ? 'building' : 'buildings'} drawn from dated views.{' '}
-          </>
-        )}
-        {plain > 0 && (
-          <>
-            <strong>{plain}</strong> stood here with no dated view, shown as plain blocks.{' '}
-          </>
-        )}
-        {earlier > 0 && (
-          <>
-            <strong>{earlier}</strong> {earlier === 1 ? 'lot' : 'lots'} held an earlier building of unknown form.{' '}
-          </>
-        )}
-        {none > 0 && (
-          <>
-            <strong>{none}</strong> not yet recorded.{' '}
-          </>
-        )}
-        {!furnished(year) && `Parking, planting and lighting are drawn from ${monthText(streetscape.from)} on.`}
-      </p>
       {events.length > 0 && (
         <>
-          <h3>Recorded in {year}</h3>
+          <h3>What happened in {year}</h3>
           <ul className="moments">
             {events.map((m) => (
               <Event key={m.id} m={m} />
@@ -148,12 +112,12 @@ export function VillageYear({
       )}
       {children}
       <label>
-        Observation year
+        Early photographs, by year
         <select
           value={observationYears.includes(year) ? year : ''}
           onChange={(e) => e.target.value && onYear(Number(e.target.value))}
         >
-          <option value="">Years with dated photographs</option>
+          <option value="">Choose a year</option>
           {observationYears.map((y) => (
             <option key={y}>{y}</option>
           ))}
@@ -164,44 +128,36 @@ export function VillageYear({
       ))}
       {here.length > 0 && (
         <>
-          <h3>Seen here in {year}</h3>
+          <h3>Here in {year}</h3>
           <ul className="tenantRows">{here.map(row)}</ul>
         </>
       )}
       {maybe.length > 0 && (
         <details>
-          <summary>Possibly here · {maybe.length}</summary>
-          <p>Reported or seen in nearby years. Not confirmed for {year}.</p>
+          <summary>
+            Here around {year} · {maybe.length}
+          </summary>
+          <p>We know of these from the years on either side of {year}.</p>
           <ul className="tenantRows">{maybe.map(row)}</ul>
         </details>
       )}
-      <p>
-        {here.length + photographed.length
-          ? 'Unknown · Other occupants. A sighting does not establish continuous operation.'
-          : year === present
-            ? 'Unknown · Current occupancy is unknown. A missing record does not mean a shop is vacant.'
-            : `Unknown · No business has a dated sighting in ${year}. A gap in the record is not a vacancy.`}
-      </p>
+      <Reveal label={`How the map draws ${year}`} className="drawnSummary">
+        <p>
+          {dated > 0 && `${buildings(dated)} ${dated === 1 ? 'is' : 'are'} drawn from dated pictures. `}
+          {plain > 0 &&
+            `${buildings(plain)} stood here, but we have no picture from ${year}, so ${plain === 1 ? 'it is a plain block' : 'they are plain blocks'}. `}
+          {earlier > 0 && `${earlier} ${earlier === 1 ? 'lot' : 'lots'} held an earlier building, which is not drawn. `}
+          {!furnished(year) && `Parking, planting and lighting are drawn from ${monthText(streetscape.from)} on.`}
+        </p>
+      </Reveal>
+      <ViewSources items={sourceLinks(events.flatMap((m) => m.sources))} />
       <Link className="more" href="/village/records">
-        Business &amp; unit records <ArrowUpRight size={16} />
+        Early businesses <ArrowUpRight size={16} />
       </Link>
     </section>
   )
 }
 
-const parts: [keyof ReturnType<typeof appearance>['confidence'], string][] = [
-  ['outline', 'Footprint'],
-  ['height', 'Height'],
-  ['facade', 'Facade'],
-  ['colour', 'Colour'],
-  ['signage', 'Signs'],
-]
-const levelText: Record<Level, string> = {
-  measured: 'measured',
-  observed: 'from a dated view',
-  approximate: 'approximate',
-  unknown: 'unknown',
-}
 function ViewLink({ view }: { view: View }) {
   if (view.kind === 'pano')
     return (
@@ -217,7 +173,7 @@ function ViewLink({ view }: { view: View }) {
     </a>
   ) : null
 }
-/** How the map draws one East Davis building in one year, and on what evidence. */
+/** How the map draws one East Davis building in one year, and from which pictures. */
 export function HowDrawn({ id, year }: { id: string; year: number }) {
   const b = building(id)!
   const a = appearance(id, year)
@@ -227,23 +183,17 @@ export function HowDrawn({ id, year }: { id: string; year: number }) {
         <p className="summary">{a.detail}</p>
         {a.look && (
           <>
-            <ul className="levels" aria-label="Confidence">
-              {parts.map(([key, name]) => (
-                <li key={key} className={a.confidence[key]} title={key === 'height' ? a.height?.basis : undefined}>
-                  {name}
-                  <em>
-                    {key === 'height' && a.height ? a.height.value.toFixed(1) + ' m · ' : ''}
-                    {levelText[a.confidence[key]]}
-                  </em>
-                </li>
-              ))}
-            </ul>
+            {a.height && (
+              <p className="summary">
+                Drawn {a.height.value.toFixed(1)} m high. {a.height.basis}
+              </p>
+            )}
             {a.shared.length > 0 && (
               <p className="sharedWalls">
-                <span className="classTag estimate">Interpretation</span> The city outline leaves a gap of up to{' '}
+                The city’s building outline leaves a gap of up to{' '}
                 {Math.max(...a.shared.map((w) => w.moved)).toFixed(1)} m beside{' '}
-                {a.shared.map((w) => building(w.with)?.address.replace(' E Davis Blvd', '')).join(' and ')}. The shared{' '}
-                {a.shared.length > 1 ? 'walls are' : 'wall is'} drawn on the assessor’s parcel line so the buildings touch.{' '}
+                {a.shared.map((w) => building(w.with)?.address.replace(' E Davis Blvd', '')).join(' and ')}. We close it on the
+                map and draw the shared {a.shared.length > 1 ? 'walls' : 'wall'} on the county’s parcel line.{' '}
                 {a.shared
                   .map((w) => {
                     const beside = building(w.with)?.address.replace(' E Davis Blvd', '')
@@ -263,10 +213,9 @@ export function HowDrawn({ id, year }: { id: string; year: number }) {
                 .filter((w) => w.disputed)
                 .map((w) => (
                   <p className="sharedWalls" key={w.a + w.b}>
-                    <span className="classTag unknown">Not settled</span> The gap of {w.cityGap?.toFixed(1)} m beside{' '}
-                    {building(w.a === b.id ? w.b : w.a)?.address.replace(' E Davis Blvd', '')} is drawn as the city outline gives
-                    it. A field note says the walls touch. The street survey found open ground in part of the gap and could not
-                    confirm it. <Refs ids={w.sources.slice(0, 2)} />
+                    The map keeps the gap of {w.cityGap?.toFixed(1)} m beside{' '}
+                    {building(w.a === b.id ? w.b : w.a)?.address.replace(' E Davis Blvd', '')} that the city’s outline shows. A
+                    field note says the walls touch, but the street survey found open ground in part of the gap. <Refs ids={w.sources.slice(0, 2)} />
                   </p>
                 ))}
             <p className="sourceLinks matched">
@@ -293,7 +242,7 @@ const hourText = (at: string) => {
 }
 /**
  * Hurricane Helene in the Village. The gauge curve is measured. The depth at each building is
- * modelled from it, and the two are labelled apart wherever they appear.
+ * estimated from it, and the words say which is which wherever they appear.
  */
 export function Surge({ hour, onHour }: { hour?: number; onHour: (hour?: number) => void }) {
   const [playing, setPlaying] = useState(false)
@@ -343,25 +292,30 @@ export function Surge({ hour, onHour }: { hour?: number; onHour: (hour?: number)
         }}
       />
       <p>
-        <span className="classTag measured">Measured</span> <strong>{now.ft.toFixed(1)} ft</strong> above NAVD88 ·{' '}
-        {hourText(now.at)}. {surge.station}. <Refs ids={[surge.source]} />
+        The East Bay tide gauge read <strong>{now.ft.toFixed(1)} ft</strong> on {hourText(now.at)}.
       </p>
       <p>
-        <span className="classTag estimate">Modelled</span>{' '}
         {wet.length ? (
           <>
-            Water at{' '}
+            That puts water at about{' '}
             <strong>
               {wet.length} of {depths.length}
             </strong>{' '}
-            Village buildings, up to <strong>{Math.max(...wet).toFixed(1)} ft</strong> deep.
+            Village buildings, up to about <strong>{Math.max(...wet).toFixed(1)} ft</strong> deep.
           </>
         ) : (
-          'No Village building has water at this level.'
-        )}{' '}
-        Modeled from tide gauge and 2025 lidar. Real water entered through low seawalls and drains and drained more
-        slowly. Street depth is not drawn.
+          'At this level the water is below every Village building.'
+        )}
       </p>
+      <Reveal label="How the water is estimated">
+        <p>
+          The gauge reading is a measurement ({surge.station}), in feet above NAVD88, the zero that surveyors measure
+          heights from. The depth at each building is an estimate: the gauge reading less the height of the ground in the
+          2025 lidar survey. The real water came in through low seawalls and drains and left more slowly. The map does not
+          show how deep it was in the street.
+        </p>
+        <Refs ids={[surge.source]} />
+      </Reveal>
       <div className="surgeButtons">
         <button
           className="secondary surgePlay"

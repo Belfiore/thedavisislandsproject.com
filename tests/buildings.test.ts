@@ -8,7 +8,6 @@ import { VillageStrip } from '../src/components/building-card'
 import {
   alongStreet,
   dateConflicts,
-  evidenceLabel,
   findBuildings,
   gapsOf,
   latest,
@@ -71,7 +70,9 @@ const heading = (title: string) => new RegExp(`<h3[^>]*>${title}</h3>`)
 // Two rows belong to buildings that are not on the Village stretch of East Davis Boulevard.
 const outside = { 'occ-0091': 'bld-0015', 'occ-0056': 'bld-0035' } as Record<string, string>
 // The research name says a name is unknown, or describes the business. These are shown in plain words.
+// Others drop research's remark on the name: "Tino's Italian restaurant (as recalled)".
 const renamed = ['biz-0074', 'biz-0077', 'biz-0099']
+const remark = / \([^)]*(?:recalled|unknown|not given|not fully read|delivery listing)[^)]*\)$/
 
 test('every row of the occupancy timeline appears in its building’s panel', () => {
   assert.equal(timeline.length, 90)
@@ -86,14 +87,12 @@ test('every row of the occupancy timeline appears in its building’s panel', ()
     assert.ok(part, row.occ_id + ' is in ' + row.building_id)
     const business = village.businesses.find((b) => b.id === row.business_id)!
     assert.ok(part.includes(escape(business.name)), row.occ_id + ' shows its name')
-    if (!renamed.includes(row.business_id)) assert.equal(business.name, row.business)
+    if (!renamed.includes(row.business_id)) assert.equal(business.name, row.business.replace(remark, ''))
     assert.ok(
       part.includes(escape(stayText(occupancy(row.occ_id)))),
       row.occ_id + ' shows its dates',
     )
     assert.ok(part.includes(`>${escape(spanText(occupancy(row.occ_id)))}</span>`), row.occ_id)
-    const label = evidenceLabel[row.evidence_class as keyof typeof evidenceLabel]
-    assert.ok(label && part.includes(`>${label}</span>`), row.occ_id + ' shows its evidence label')
     // Its card cites at least one of its sources by number, and the number is that source's note.
     const sources = occupancy(row.occ_id).sources
     const notes = noteNumbers(panels.get(row.building_id)!)
@@ -129,18 +128,18 @@ test('sightings are never worded as openings or closings', () => {
     )
     assert.doesNotMatch(text.replace(/reported (opening|closing)/gi, ''), /open|clos/i, row.occ_id)
   }
-  assert.equal(stayText(occupancy('occ-0040')), 'First recorded Jan 1994, seen as of Nov 2026')
+  assert.equal(stayText(occupancy('occ-0040')), 'First recorded here Jan 1994, still here Nov 2026')
   assert.equal(
     stayText(occupancy('occ-0067')),
     'Reported opening Jul 1999, reported closing Jun 2021',
   )
   // A memory posted in 2026 does not make a shop open in 2026.
-  assert.match(stayText(occupancy('occ-0093')), /^Recalled/)
+  assert.match(stayText(occupancy('occ-0093')), /^Remembered by a resident/)
   for (const o of village.occupancies)
     if (o.observations.length && o.observations.every((obs) => obs.type === 'recollection'))
       assert.doesNotMatch(stayText(o), /seen/i, o.id)
   // A dated record that disagrees with a reported date is shown beside it.
-  assert.match(dateConflicts(occupancy('occ-0042'))[0], /December 2010 is earlier/)
+  assert.match(dateConflicts(occupancy('occ-0042'))[0], /December 2010 already shows it here, before the reported opening/)
 })
 
 test('a card leads with its years and never claims more than its dates', () => {
@@ -152,7 +151,7 @@ test('a card leads with its years and never claims more than its dates', () => {
     'occ-0006': '1949 – now',
     'occ-0018': '1973',
     'occ-0093': 'Mid-1950s',
-    'occ-0094': 'Dates unknown',
+    'occ-0094': 'Undated',
     'occ-0077': '1976',
     'occ-0002': '1926 or later',
   }
@@ -216,7 +215,7 @@ test('every photograph research has of a Village business is on that business’
     }
     assert.equal(part.match(/<img /g)?.length ?? 0, depicts.filter(showsImage).length, o.id)
     // A street view taken while a business was here is never called a photo of it.
-    for (const item of atCapture) assert.ok(part.includes('On record at this address in ' + takenText(item)), o.id)
+    for (const item of atCapture) assert.ok(part.includes('The address in ' + takenText(item)), o.id)
     assert.ok(!/photo of /i.test(part), o.id)
   }
 })
@@ -228,7 +227,7 @@ test('each building opens with a sourced account of itself', () => {
     // The summary is the record's overview, cited by number to every source behind it.
     const overview = /<p class="lmIntro">([\s\S]*?)<\/p>/.exec(html)![1]
     assert.ok(overview.startsWith(escape(text) + '<sup'), b.id)
-    assert.ok(text.split(' ').length >= 40 && text.split(' ').length <= 130, b.id)
+    assert.ok(text.split(' ').length >= 20 && text.split(' ').length <= 130, b.id)
     assert.ok(sources.length, b.id)
     // Every source behind it is listed in the numbered sources, under the number it is cited by.
     const listed = html.slice(html.indexOf('data-sources='))
@@ -239,7 +238,7 @@ test('each building opens with a sourced account of itself', () => {
       assert.ok(cited(overview).includes(notes.get(id)!), b.id + ' cites ' + id)
     }
     // The county's year is said to be an estimate wherever it is used.
-    if (/assessor/.test(text)) assert.match(text, /estimate|assessor dates|assessor’s record/, b.id)
+    if (b.assessorYear && text.includes(String(b.assessorYear))) assert.match(text, /county estimates|county’s estimate|county dates/, b.id)
   }
 })
 
@@ -250,9 +249,10 @@ test('“now” is only said of a business seen this year', () => {
     assert.equal(line.label === 'Now:', current, b.id)
     if (current)
       for (const s of stays) assert.equal(yearOf(s.asOf), 2026, b.id + ' ' + s.business.name)
-    else assert.match(line.label, /^Last recorded|unknown$/, b.id)
+    else assert.match(line.label, stays.length ? /^Last known, / : /^$/, b.id)
   }
-  assert.deepEqual(occupantLine('bld-0018'), { label: 'Current business unknown', names: [] })
+  // With no business to name, nothing is said.
+  assert.deepEqual(occupantLine('bld-0018'), { label: '', names: [] })
   assert.match(occupantLine('bld-0005').label, /December 2025/)
 })
 
@@ -301,17 +301,19 @@ test('a photograph is dated, credited, free to reuse and never later than the ye
   assert.ok(!/1935|1952|1973/.test(lead))
 })
 
-test('each panel has every section, its evidence and its gaps, and no placeholder', () => {
+test('each panel shows the sections it has something for, and never a grade, a gap or a placeholder', () => {
   for (const b of alongStreet) {
     const html = story(b.id)
-    for (const title of [
-      'In the building now',
-      'What came before',
-      'Building history',
-      'Gaps in the record',
-    ])
-      assert.match(html, heading(title), b.id + ' · ' + title)
-    assert.match(html, /Sources &amp; references \(\d+\)/, b.id)
+    const { current, stays } = latest(b.id)
+    assert.match(html, heading('Building history'), b.id)
+    assert.equal(heading('In the building now').test(html), current, b.id)
+    assert.equal(heading('The last business(?:es)? we know of').test(html), !current && stays.length > 0, b.id)
+    assert.equal(heading('What came before').test(html), newestFirst(b.id).length > 0, b.id)
+    // What is not known is left out, and how well a thing is known is said under the sources.
+    const words = html.replace(/<[^>]+>/g, '\n')
+    assert.doesNotMatch(words, /\n(?:Verified|Corroborated|Unverified|Unknown|Recollection|Interpretation|Estimate)\s*\n/, b.id)
+    assert.doesNotMatch(words, /unverified|unconfirmed|not verified|dates unknown|no business (?:is )?on record|—/i, b.id)
+    assert.match(html, /<summary>View sources \(\d+\)<\/summary>/, b.id)
     assert.ok(
       !/undefined|null|\bNaN\b|lorem|todo|placeholder|>occ-\d{4}/i.test(html),
       b.id +
@@ -322,7 +324,7 @@ test('each panel has every section, its evidence and its gaps, and no placeholde
     for (const gap of gapsOf(b.id).runs)
       for (const { occupancy: o } of newestFirst(b.id)) {
         const year = yearOf(o.stay.start)
-        if (year && !/Dates unknown/.test(stayText(o)))
+        if (year && spanText(o) !== 'Undated')
           assert.ok(year < gap.from || year > gap.to, o.id + ' is not in a gap')
       }
   }

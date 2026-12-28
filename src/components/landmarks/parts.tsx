@@ -29,7 +29,7 @@ export function Plate({
   caption,
 }: {
   landmark: Pick<CatalogLandmark, 'name' | 'era_label' | 'address' | 'status'>
-  note: string
+  note?: string
   /** Beside a printed title and years: only the note, as the site's other cards do. */
   compact?: boolean
   /** In place of the name and address: what the missing photograph shows, and when. */
@@ -39,7 +39,7 @@ export function Plate({
     <span
       className={'lmPlate ' + landmark.status + (compact ? ' compact' : '') + (caption ? ' captioned' : '')}
       role="img"
-      aria-label={`${caption ? caption.text : landmark.name}. ${note}`}
+      aria-label={[caption ? caption.text : landmark.name, note].filter(Boolean).join('. ')}
     >
       {!compact && <small>{caption ? caption.date : landmark.era_label}</small>}
       {!compact && !caption && <b>{landmark.name}</b>}
@@ -76,7 +76,7 @@ export function Photo({
   caption?: { text: string; date: string }
 }) {
   const [failed, setFailed] = useState<string>()
-  if (failed === src) return <Plate landmark={landmark} compact={compact} caption={caption} note="Photograph unavailable here · see the archive record" />
+  if (failed === src) return <Plate landmark={landmark} compact={compact} caption={caption} note="Photograph unavailable here" />
   return (
     <img
       key={src}

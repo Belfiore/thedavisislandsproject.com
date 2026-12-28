@@ -67,7 +67,7 @@ for (const [name, size] of sizes) {
     await page.goBack()
     await expect(page).toHaveURL(/\/about#main$/)
     await expect(
-      page.getByRole('heading', { level: 1, name: 'Before the stories slip away' }),
+      page.getByRole('heading', { level: 1, name: 'About the project' }),
     ).toBeVisible()
     await expect(page.locator('main h1')).toHaveCount(1)
     expect(await kept(page), 'the router showed the page, without a reload').toBe(true)

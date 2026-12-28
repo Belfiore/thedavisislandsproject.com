@@ -162,18 +162,6 @@
 .rdElsewhere {
   margin-top: 24px;
 }
-.rdQualifier {
-  display: inline-block;
-  padding: 1px 7px;
-  border-radius: 10px;
-  background: #f1e7d6;
-  color: #7a4a22;
-  font: 600 11.5px/1.5 var(--sans);
-  letter-spacing: 0.01em;
-  vertical-align: 2px;
-  white-space: nowrap;
-}
-
 /* The numbered list of sources. */
 .rdNotes {
   display: grid;
@@ -357,16 +345,14 @@
   margin-top: 36px;
 }
 
-/* A dispute between sources: both accounts, side by side where there is room. */
+/* A question the sources answer differently, with every answer. */
 .rdDispute {
   margin-top: 18px;
-  padding: 16px 18px 18px;
-  border-left: 3px solid var(--gold);
-  background: #f3edda;
-  border-radius: 0 6px 6px 0;
+  padding: 0 0 0 18px;
+  border-left: 2px solid var(--line);
 }
 .rdDispute h4 {
-  margin: 0 0 10px;
+  margin: 0 0 8px;
   font: 600 15px/1.35 var(--sans);
   color: var(--ink);
 }
@@ -380,11 +366,6 @@
 .rdDispute li {
   font: 400 15.5px/1.55 var(--serif);
   color: #24433d;
-}
-.rdDispute p {
-  margin: 10px 0 0;
-  font: 400 13.5px/1.5 var(--sans);
-  color: var(--muted);
 }
 
 /* Photographs held elsewhere: a card that says where, never a picture. */
@@ -557,11 +538,6 @@
 }
 .rdFold summary:after {
   margin-left: auto;
-}
-.rdMediaNote {
-  margin: 8px 0 0;
-  font: 400 13.5px/1.45 var(--sans);
-  color: var(--muted);
 }
 
 /* The Village building's own lines. */
