@@ -14,7 +14,8 @@ test('she is drawn in 1926 and in no other year, and a click opens her story', a
   await expect(page.locator('[data-wainwright-caption]')).toContainText('no surveyed course')
   await expect(page.locator('[data-wainwright-caption]')).toContainText("paper's, not the swim's")
   await expect(page.locator('[data-story-pin="helen-wainwright"]')).toHaveCount(0)
-  await pin(page).click()
+  // She swims, and her pin goes with her: it is pressed where it is, without waiting for it to stand still.
+  await pin(page).click({ force: true })
   await expect(page).toHaveURL(/story=helen-wainwright/)
   await expect(page).toHaveURL(/year=1926/)
   await expect(page.locator('[data-story-card="helen-wainwright"]')).toBeVisible()
@@ -52,7 +53,8 @@ test('on a phone she is drawn in 1926, with her caption, and a tap opens her sto
   await expect(canvas(page)).toHaveAttribute('data-wainwright', /moving|still/, { timeout: 30000 })
   await expect(pin(page)).toBeVisible()
   await expect(page.locator('[data-wainwright-caption]')).toBeVisible()
-  await pin(page).click()
+  // She swims, and her pin goes with her: it is pressed where it is, without waiting for it to stand still.
+  await pin(page).click({ force: true })
   await expect(page.locator('[data-story-card="helen-wainwright"]')).toBeVisible()
 })
 

@@ -1,3 +1,84 @@
+# Smooth motion: main merged in, pull request 117 · December 28, 2026
+
+Branch `claude/stoic-cray-f7brhj` (also `claude/exciting-ride-l64ypx`). Pull request 117 to main. Nothing under `research/` was edited. The account, the tables and the pictures are in [docs/pull-requests/smooth-motion](docs/pull-requests/smooth-motion/README.md), step 8.
+
+**Still not measured on a real graphics card.** As below: the figures say the page's script keeps its frames, not that a card does.
+
+**What was merged.** Main up to pull request 115. Pull requests 104 to 114 changed the map's scene on the same lines this branch did: the far shores as a city, a lost graphics card that comes back, a canvas sized when it is drawn, bridges built after the first picture, ground squares that wait only for their own file, close forms made when first seen. The walking tour (115) does not touch the map.
+
+**How it was fitted.**
+1. What main made lazy (the blocks beside the Village, the close forms of the plants) is made ahead of the first close view, in idle moments.
+2. What main builds in idle moments (bridges, Bayshore, the far city) waits for the hand to leave the map.
+3. A frame that only builds leaves the canvas at its size.
+4. Ground squares keep main's rule inside the frame's 4 ms.
+5. Roofs with a demolition day are made on the page, not in the worker.
+6. The map says on its canvas while idle work is left, and the test script waits for it.
+
+**Figures, free graphics, main at 0abcfd8 against the merged branch, the same day.** Stages that meet the aim: desktop 24 of 26 (main: 9), phone 15 of 16 (main: 8). Three runs of the merged branch gave 25, 24 and 24 at desktop size and 15 each time on a phone; before the merge the branch had 25 and 26 of 26, and 16 of 16. Longest frame in a zoom of the whole island 50 ms (main: 1,633), of the residential street 33 ms (main: 650). Each miss is one frame of 50 ms.
+
+**Three faults found by comparing pictures pixel by pixel, all corrected.**
+1. The time dock had lost its blur in step 6. Roofs showed through the bar as faint sharp shapes. The blur is back. The earlier comparison counted only pixels more than 8 levels apart and missed it.
+2. The roofs worker did not know the pools, which main now gives the house modeller: back-door steps ran into the water. The page passes the pools on.
+3. The picture was held to 8.3 million pixels even at rest, which main never did: softer on the largest dense screens. The cap now holds only while the view itself moves.
+
+**What is new to say.** For some twenty seconds after a view opens, while the far shores are built, a frame at rest can be late (seen: four over 33 ms in five seconds, the longest 83). Moves are not affected. A view settles after about 21 seconds, where it was 12 to 13.
+
+**Pictures at rest, main at 49f2795 against the merged branch.** Twenty views, every pixel counted: nineteen identical. The street walk at desktop size differs by one or two levels in 5.4% of its pixels, as main does from its own second picture. In a 2880 by 1800 window the canvas has main's size and 76 of 20.7 million pixels differ.
+
+**Checks on the merged code.** `npm run typecheck` clean. `npm test` 1,299 of 1,299. `npm run build` passes. `npm run test:e2e` runs in the pull request's checks, eight shards; on the first merge commit (04025c6 and 011cfbb, before the three corrections) all eight passed.
+
+# Zooms keep their frames · December 28, 2026
+
+Branch `claude/exciting-ride-l64ypx` (also `claude/stoic-cray-f7brhj`), on top of the smooth-motion work below. Not merged, no pull request, not deployed. Nothing under `research/` was edited. The account, the tables and the pictures are in [docs/pull-requests/smooth-motion](docs/pull-requests/smooth-motion/README.md), step 7.
+
+**Still not measured on a real graphics card.** The figures are from `scripts/perf-free-graphics.mjs`, where drawing costs nothing. They say the page's script keeps its frames through a zoom. They do not say a card does.
+
+**What was wrong.** After the six steps a zoom on the map still had frames of 50 to 100 ms: plants chosen whole every few frames, the canvas resized at the start and end of every move, a square of roofs sent to the card in one frame, and several things made in the frame that first showed them.
+
+**What changed.**
+1. Plants are chosen one kind to a frame while the view moves, with room round the view, and exactly as before once it rests (`src/atlas/flora.ts`).
+2. A moving picture with fewer pixels is drawn into a corner of the canvas and stretched. The canvas is not resized (`src/atlas/fewer.ts`).
+3. Roofs and what is made ahead go to the card before the frame that shows them, 4 MB a frame (`sender` in `src/atlas/street/mesh.ts`).
+4. The level tops round the Village, the close forms of the bridges and of Bayshore, and their shaders are made in idle moments.
+5. The people who stay at a place are made once the hand is off the map. A wheel notch counts as the hand for 0.4 seconds.
+6. A frame that is already heavy builds for less than 4 ms (`allowanceFor` in `src/atlas/budget.ts`).
+7. The measuring script lists each late frame with what the frame before it was spent on (`--frames`, `--profile`), zooms a close view out first, and reports gaps before which the page asked for no frame. Every gap is counted. A version that left those gaps out flattered main and was taken back the same day.
+
+**Figures, free graphics, three builds measured back to back.** Stages that meet the aim (95% of frames within 20 ms, none over 33.5): desktop 25 of 26 now, 21 after the six steps, 9 on main; phone 16 of 16, 14 and 6. A second run of this build met it in all 26 and 16. Longest frame in a zoom: overview 17 ms (100 after the six steps, 867 on main), Village 17 (50, 67), marina 33 (50, 300), residential street 33 (33, 450). Most sent to the card in one frame: 9 MB (23, 35).
+
+**What still misses.** Zooming out over the residential street misses four to seven single frames in five seconds (98% within 20 ms). Map life can take 20 ms in one frame; that was the one missed stage. Opening a view is unchanged.
+
+**Pictures at rest.** Twenty pictures held against those of the six steps: eighteen identical to the last pixel, two differing in under 0.03% of their pixels, by as much as main differs from itself between two takings. A view zoomed out and back on the graphics-card path rests on the same picture, pixel for pixel, as before this work.
+
+**Checks.** Typecheck clean. Unit tests 1,130 of 1,130. Build passes. Browser suite 411 of 412; `timeline.spec.ts:440` failed once under load and passed alone, on a page this work does not touch. New tests in `tests/zoom.test.ts` and `tests/roofs-remote.test.ts`, each seen to fail with its rule taken out.
+
+# Smooth motion on the map and the storm replay · December 27, 2026
+
+Branch `claude/exciting-ride-l64ypx` (also `claude/stoic-cray-f7brhj`), from main at 24247b7. Not merged, no pull request, not deployed. `/timeline` is untouched. Nothing under `research/` was edited. The full account, the table and the pictures are in [docs/pull-requests/smooth-motion](docs/pull-requests/smooth-motion/README.md).
+
+**Not measured on a real graphics card.** This was built where WebGL is drawn on the processor. The figures come from `scripts/perf-free-graphics.mjs`, which reports the card as an Apple M2 and makes every draw call do nothing: what is left is the page's own script. It says the script no longer holds the frame rate back. It does not say a card draws the pixels in time. `?perf=1` on `/explore`, `/village` and `/storms` shows the real figures on any machine and runs a 30 second test.
+
+**What was wrong.** With the pixels free the map ran at 20 to 30 frames a second at rest and 22 to 44 in a drag, and stopped for up to 1.9 seconds in a zoom. Motion waited on a 30 ms timer, froze after two slow frames, rested after one, and built ground and roofs for 40 ms and more inside a frame.
+
+**What changed.**
+1. A measuring panel (`?perf=1`) and the free-graphics test script.
+2. Motion is drawn on the display's own frames. The timer, the freeze and the rest are gone.
+3. One governor for both scenes: pixels given up within half a second while moving and restored at rest, then levels; total pixels capped; a level under the old lowest; shaders compiled ahead.
+4. A frame builds for 4 ms and no more. Roofs are worked out in a worker. Ground is made in steps and in the browser's idle moments. What cannot be cut finer is made ahead of need. Plants are chosen by chunk.
+5. Shadows are redrawn when they change. On the walk the shadow map is kept and corner shading is off while moving, which halves the draw calls and triangles.
+6. The page is measured when it changes, not in every frame. The time dock's blur was taken off here and put back on December 28: it showed.
+7. On software rendering, where a drawn frame holds the page for a quarter of a second and more: a frame that only goes on building is not drawn, and what moves by itself (water, map life, the swimmer) stands still as it does for reduced motion. Only what the reader moves is drawn there. The owner chose this on December 28 over a map that kept moving. On any machine the making of map life waits until the reader's hand is off the map.
+
+**After, in the same test.** Desktop: 60 frames a second at rest in every map view, 54 to 59 in a drag, 44 to 59 in a zoom, the longest frame 200 ms where it was 1,900. Phone: 60 at rest and 57 to 60 in a drag, where it was 21 to 31. The storm replay held 60 before and after. 11 of 26 desktop stages meet the aim of 95% of frames within 20 ms and none over 33, where 5 did; on the phone 9 of 16, where 4 did. The zooms are the worst misses: 5 to 21 frames over 33 ms in five seconds. Opening a view is no smoother than it was: stalls of two to three seconds while the map is first made, before and after.
+
+**The picture at rest is the same.** Twenty before and after pairs, six map views and four storm moments at two sizes, each taken once the view had filled in. None differs in more than 0.02% of its pixels and fourteen are identical. The island in 1952 is unchanged.
+
+**On software rendering the map stands still unless the reader moves it.** The first version of this work kept it moving there, as the brief said; the page then answered a frame late, six browser tests ran out of time and the map's tests took a third longer. `?atlasflow=1` draws it moving on such a machine, which is how the browser tests hold the rules of motion.
+
+**Not done.** Cheaper water and sky shaders, a half-resolution sky, half-resolution corner shading, merged draws on the walk, removing the storm chips' blur and dropping antialiasing on weak cards. Each changes the picture or cannot be weighed without a card.
+
+**Checks (2026-12-28, on the final code).** `npm run typecheck` clean. `npm test`: 1,118 of 1,118. `npm run build` passes. `npm run test:e2e`: 411 of 412 in 44 minutes; the one failure, `journeys.spec.ts:27`, fails on main too in this container. On the version that kept the map moving with no graphics card the suite took 1.4 hours and nine tests failed, six of them that version's own doing. No test was skipped or deleted: the dense slider drag, the pressing of a swimming pin and the reading of forty boxes were rewritten so as not to depend on the pace of frames, and a new browser test holds the rule for a machine with no graphics card.
+
 # Three tour photographs at sizes Wikimedia cuts · December 28, 2026
 
 Branch `claude/magical-fermi-gq9gvv`, from main at `49f2795`, the merge of pull request #115. The owner asked for this fix and for it to go live.
@@ -9,6 +90,7 @@ Branch `claude/magical-fermi-gq9gvv`, from main at `49f2795`, the merge of pull 
 **The browser tests wait longer where there is no graphics card.** Two tests this change does not touch failed on GitHub at `36f9006`: "a storefront shows how it is drawn and who was there" ran out of its 45 seconds, and "the gallery steps through a landmark's photographs" did not see the atlas panel in 12. Two like them failed on December 28 before this, at `1720959` and `342baf4`, and were mended one at a time. GitHub's machines draw the map with the processor, and the page answers nothing while they do. Here, drawn the same way, the panel comes after 9.5 seconds, and after 12.6 with the processor slowed three times. `playwright.config.ts` now allows three times as long on GitHub and with `SOFTWARE_GL=1`. On the slowed processor both tests failed here with the same messages before, and pass now. No check inside any test changed, and on a computer with a graphics card nothing did.
 
 **Not done.** The archive's own pages still ask for pictures from Wikimedia at one fixed width, so a small one there can meet the same refusal. And a reader whose computer has no graphics card still waits about ten seconds for the atlas to answer.
+
 
 # The walking tour, one screen at a time · December 28, 2026
 
@@ -46,6 +128,7 @@ Branch `claude/magical-fermi-gq9gvv`, from main at `128d635`, with main at `0abc
 - Several cited sites could not be opened from here (dicivic.org, oldtampaphotos.com, tampa.gov, tgh.org, npgallery.nps.gov, tampabay.com), so their links have not been clicked. The Mirasol's status should be looked up again just before this goes live.
 - Two notes on one article disagree about the Coliseum's $100,000: the price of a sale in 1963, or what the owner later asked the City. The tour gives only the second, and the Coliseum's own page gives only the first.
 - The voice is the browser's, and many phones stop it when the screen locks. Recorded files can take its place.
+
 
 # The landmark panel's resize test waits for a slow map · December 28, 2026
 

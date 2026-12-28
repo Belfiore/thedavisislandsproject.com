@@ -13,6 +13,7 @@
 import * as T from 'three'
 import type { Grounds } from '../content/grounds'
 import packed from '../content/shore.generated.json'
+import { unbounded, type Budget } from './budget'
 import { chance, shades, type Frame, type Plant } from './flora'
 import { origin } from './geo'
 import { earth } from './geometry'
@@ -1301,8 +1302,6 @@ function rocky(heap = false) {
 
 /** The side of a square of shore, in meters. */
 const square = 120
-/** From how near a view the shore is drawn in full: the zoom of the map at which the yards and the docks are too. */
-const patience = 24
 /** A stone smaller than so many pixels is left to the pattern of the bed it lies on. */
 const seen = 4.6
 
@@ -1684,23 +1683,27 @@ export function shoreToday() {
     far,
     /**
      * Draws the shore for a view: from afar as bands, and close to in full, where the squares it shows round `centre` are made
-     * if they were not yet, as many as a frame has time for. A stone smaller than `seen` pixels at `sharp` pixels to the
+     * if they were not yet, as many as the frame's allowance for building has room for (budget.ts). A stone smaller than `seen` pixels at `sharp` pixels to the
      * meter is left out. While `waiting` says some squares are left, ask again.
      */
-    detail(close: boolean, sharp = Infinity, frame?: Frame, centre?: T.Vector3, cost = 0) {
+    detail(close: boolean, sharp = Infinity, frame?: Frame, centre?: T.Vector3, building: Budget = unbounded) {
       waiting = false
-      const from = performance.now()
       let made = 0
       const wanted = (plot: Plot) => !frame || !centre || shades(frame, plot.x - centre.x, plot.z - centre.z, 3, square * 0.75)
-      if (close)
-        for (const plot of [...plots.values()].filter((p) => !p.group && wanted(p)).sort((a, b) => (centre ? Math.hypot(a.x - centre.x, a.z - centre.z) - Math.hypot(b.x - centre.x, b.z - centre.z) : 0))) {
-          if (made && frame && performance.now() - from > Math.max(patience, cost)) {
+      if (close) {
+        const allowed = frame ? building : unbounded
+        let next: Plot[] | undefined
+        for (const plot of plots.values()) if (!plot.group && wanted(plot)) (next ??= []).push(plot)
+        if (next && centre) next.sort((a, b) => Math.hypot(a.x - centre.x, a.z - centre.z) - Math.hypot(b.x - centre.x, b.z - centre.z))
+        // A square is one piece of the frame's allowance for building (budget.ts): the nearest first, and the rest in the frames after.
+        for (const plot of next ?? []) {
+          if (!allowed.take(() => raise(plot))) {
             waiting = true
             break
           }
-          raise(plot)
           made++
         }
+      }
       far.visible = !close || waiting
       // On the street a view has no scale, and all the stones are drawn: coming back from there is a change like any other.
       const wide = sharp / pixels.pixels

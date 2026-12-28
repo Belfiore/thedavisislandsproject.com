@@ -8,6 +8,10 @@
 //     frame is drawn. Dragging the time slider fast is hundreds of requests and one frame.
 //   - A frame may ask for the next from inside itself (the water moving, the camera easing, a
 //     slow machine holding a frame back). That is still one frame waiting, never two loops.
+//   - `build()` asks for a frame too, but only so that something can go on being built in it.
+//     A frame asked for by `build()` alone is handed to the drawing with `wanted` false: there is
+//     nothing new to show in it. On a machine that draws on the processor a drawn frame is half a
+//     second in which the page can do nothing, and such a frame is then not drawn (scene.ts).
 //   - The clock is read once at the start of a frame and handed to the drawing. Light, lit
 //     windows, boats and lamps are all worked out from that one value.
 //   - The clock's minute timer is set by a drawn frame and by nothing else, only while the clock
@@ -38,8 +42,11 @@ type Request = (step: (now: number) => void) => number
 type Cancel = (handle: number) => void
 
 export function atlasLoop(options: {
-  /** Draws a frame for the display's time `now` and the atlas's instant `at`. May call `request()`. */
-  paint: (now: number, at: number) => void
+  /**
+   * Draws a frame for the display's time `now` and the atlas's instant `at`. May call `request()`.
+   * `wanted` is false when nothing but `build()` asked for the frame.
+   */
+  paint: (now: number, at: number, wanted: boolean) => void
   clock: Pick<Clock, 'time' | 'live' | 'arm' | 'disarm'>
   /** Told the instant when a drawn frame shows a different minute from the last: the time beside the slider. */
   minute?: (at: number) => void
@@ -57,21 +64,27 @@ export function atlasLoop(options: {
     again = false,
     stopped = false,
     frames = 0,
-    shown = NaN
-  function request() {
+    shown = NaN,
+    // Whether the frame that waits has something to show, or was asked for only to go on building.
+    wanted = false
+  function ask(draw: boolean) {
     if (stopped) return
+    if (draw) wanted = true
     // Inside a frame the request is remembered, and the loop asks the display once the frame is done.
     if (inside) again = true
     else if (!handle) handle = raf(step)
   }
+  const request = () => ask(true)
   function step(now: number) {
     handle = 0
     if (stopped) return
     const at = clock.time()
+    const draw = wanted
+    wanted = false
     inside = true
     again = false
     try {
-      paint(now, at)
+      paint(now, at, draw)
     } finally {
       inside = false
     }
@@ -90,6 +103,10 @@ export function atlasLoop(options: {
   return {
     /** Asks for a frame. Any number of calls before it is drawn give one frame. */
     request,
+    /** Asks for a frame in which something goes on being built. Unless something else asks for it too, it has nothing new to show. */
+    build() {
+      ask(false)
+    },
     /**
      * Draws a frame at once, in place of the one waiting for the display: resizing clears the
      * canvas, and it is drawn again before the browser shows it. Asked for from inside a frame,
@@ -100,6 +117,7 @@ export function atlasLoop(options: {
       if (inside) return void (again = true)
       if (handle) cancelRaf(handle)
       handle = 0
+      wanted = true
       step(now)
     },
     /** True while a frame is waiting for the display. */

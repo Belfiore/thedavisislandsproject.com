@@ -68,10 +68,22 @@ test('the dots show once the map is close; one pointed at or open shows at any d
   await expect(page.locator('[data-place-dot][data-count="8"]')).toBeVisible()
   await expect(page.locator('[data-place-dot][data-count="8"] i')).toHaveText('8')
   // No dot sits under a landmark's pin: each keeps its own target.
-  const pins = []
-  for (const pin of await page.locator('[data-lm-pin]:visible').all()) pins.push((await pin.boundingBox())!)
-  for (const one of await page.locator('[data-place-dot]:visible').all()) {
-    const b = (await one.boundingBox())!
+  // All of them read at one moment. The map goes on drawing what moves, on any machine, and where it is drawn on
+  // the processor a box asked for by itself waits for a frame: forty of them were most of a minute.
+  const shown = (selector: string) =>
+    page.evaluate(
+      (selector) =>
+        [...document.querySelectorAll<HTMLElement>(selector)]
+          .filter((el) => el.checkVisibility({ visibilityProperty: true }))
+          .map((el) => el.getBoundingClientRect())
+          .filter((r) => r.width > 0 && r.height > 0)
+          .map((r) => ({ x: r.x, y: r.y, width: r.width, height: r.height })),
+      selector,
+    )
+  const pins = await shown('[data-lm-pin]')
+  const dots = await shown('[data-place-dot]')
+  expect(dots.length).toBeGreaterThan(5)
+  for (const b of dots) {
     const [x, y] = [b.x + b.width / 2, b.y + b.height / 2]
     for (const p of pins) expect(Math.hypot(x - (p.x + p.width / 2), y - (p.y + p.height / 2))).toBeGreaterThan(12)
   }

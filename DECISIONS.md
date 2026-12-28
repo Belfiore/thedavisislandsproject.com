@@ -2164,3 +2164,114 @@ The compile stops:
 - when wording names a dispute that no page shows or the register lacks.
 
 Claims are still quoted as research recorded them, citations included, as the drawer says. One citation names a research batch (clm-9916) and three claims name repository files (clm-9906, clm-9914, clm-9930). They are with the research director in RESEARCH_FEEDBACK.md, with the register's notes.
+
+## Motion is drawn on the display's frames, and a slow machine is never paused (2026-12-27)
+
+Every earlier speed report of the map and the storm replay was taken on software rendering, where the pixels cost so much that nothing else showed. With the cost of the pixels taken away (`scripts/perf-free-graphics.mjs`: the card is reported as an Apple M2 and every draw call does nothing) the map still ran at 20 to 40 frames a second and stopped for up to a second and a half. The page's own script was holding it back.
+
+- **No timer between frames.** What moves asks for the display's next frame from the frame it is drawn in. The 30 ms wait is gone. One timer is left: the look every 200 ms when map life is on and all of it is out of sight.
+- **No freeze and no rest.** Two frames over 50 ms used to stop everything that moved, with a wait that doubled up to a minute. A slow frame used to be followed by a rest of up to a second and a half. Both are gone. A machine that cannot hold the rate is given a plainer picture.
+- **Software rendering has one frame in flight** and no added wait.
+- **Tests hold this.** `tests/pace.test.ts` and `tests/browser/map-life.spec.ts` fail if a frame is asked for from a timer again, or if a slow card stops the movers.
+
+## One governor for the map and the storm replay (2026-12-27)
+
+`src/atlas/governor.ts` serves both scenes. It reads the real time between frames while something moves and aims at the display's own rate, never below 60 a second.
+
+- **Half a second.** A quarter of a second of frames a fifth over the aim is enough to give something up.
+- **Pixels first, and only while moving.** The share of pixels drawn falls in steps to a half while the view moves and comes back at rest. A level of detail is given up only after that.
+- **Total pixels are capped while the view itself moves**, not only the ratio: a large window on a dense screen is then held to a count. At first the cap held the picture at rest too. Main has none, so on the largest dense screens the picture at rest had fewer pixels than before, which is not allowed; since December 28 a picture whose view is at rest has what the level's ratio gives, as on main.
+- **A level below the old lowest** in both ladders.
+- **A step up is a trial.** It is undone at once if it is slow, and the wait before the next trial doubles.
+- **Where the floor buys nothing** (a display capped at 30, a processor) the picture is given back.
+- **Shaders are compiled ahead** for the levels beside the one in use, so a change of level does not hitch.
+- A steady 25 ms frame does not stay at top quality: `tests/governor.test.ts` and `tests/browser/storm-theatre.spec.ts` fail if it does. The storm replay used to accept 40 frames a second.
+
+## What a frame may build: four milliseconds, and the rest elsewhere (2026-12-27)
+
+The ground, the shore, the roofs and the bridges are made the first time a view reaches them. Each builder had a time of its own inside the frame (40 ms for the ground, 24 for the shore, a whole square of roofs) and was given more after a slow frame. A zoom into ground not yet seen was a row of frames of a tenth of a second and one of more than a second.
+
+- **One allowance of 4 ms** for everything a frame builds (`src/atlas/budget.ts`). It never grows.
+- **Roofs are worked out in a worker** (`src/atlas/street/roofs.worker.ts`). A square of the island is some seventy buildings and a third of a second of work, and one building alone can take a tenth. The map hands the buildings over, goes on drawing their level tops, and makes only the meshes when the lists of numbers come back. Without a worker, or if it fails, the map makes them itself within the allowance. `tests/roofs-remote.test.ts` holds the two to the same triangles.
+- **A square of ground is made in steps**: its things a millisecond and a half at a time, then each sheet, then each sheet's patches. `tests/grounds.test.ts` holds the result to the ground made at once.
+- **Between frames** the map goes on building in the moments the browser says it has to spare, for no longer than the browser says.
+- **What cannot be cut finer is made ahead of need**: the roofs round the Village, the streets given to their squares, the sheet of lawns and the standing cars are made after the first picture, in idle moments, and never while a hand is on the view. They were made in the frame of the first close view.
+- **Plants are chosen by chunk of ground** in lists that are kept, and their sizes are worked out once. Choosing them afresh was the most of a zoom's time.
+- **The cost.** Roofs and ground now appear over a second or two after a zoom where they used to appear at once after a stop. The owner asked for a picture that never freezes.
+- **The display is timed for one second and no longer** (`measureDisplay`). On software rendering it asked for frames of its own for seven seconds beside the loop's, and the browser test that allows one loop caught it.
+
+## A machine with no graphics card builds in the frames it does not draw (2026-12-27)
+
+On software rendering a drawn frame is a quarter to a full second during which the page's own thread can do nothing: the browser waits there for the picture. Main hid this by pausing. With the pauses gone, every frame asked for only because a builder still waited was drawn, back to back, and each gave the building its 4 ms: a close view took over forty seconds to fill in, and the page answered nothing meanwhile.
+
+- **A frame says why it was asked for** (`src/atlas/loop.ts`): `request()` to draw, `build()` only to go on building. With a card both are drawn, as before.
+- **On software rendering a frame that only goes on building is not drawn.** It builds for 12 ms and returns, so the display's frames come many to the second and the page answers between them.
+- **While something in view still waits to be built, a picture is drawn a second after the last one was finished**, and at once when the last piece is done. What is put off this way is whatever asked for a picture: a finished piece, a square of ground arriving, the water moving. The reader's own move is drawn in the next frame, and a resize in its own.
+- **The steps that wait for an idle moment are run as tasks between the frames**, ten milliseconds at a time, where the browser has the means (`scheduler.postTask`). A frame still gives them a third as long again as it took, 60 ms at most, when nothing else has for 0.4 s.
+- **Measured here**: a close view at the top level was whole 23 seconds after it was opened, where main took 26; the Merry Makers Club's view 21 seconds, where the first attempt took over 40. Once it is whole the pictures at rest match main's.
+- **Map life is made when the hand is off the map**, on any machine. Its first routes and the first frame that draws them are over a second of work in two pieces, which could land three seconds into a drag. They are not made shorter: a view still stalls once, at rest, some seconds after it opens.
+- **What it cost, before the next section**: once the map was whole, what moved was drawn frame after frame, so a script or a press was answered a frame later than on main and the year ruler ran slower. Six browser tests ran out of time and the map's tests took about a third longer.
+
+## With no graphics card, what moves by itself stands still (2026-12-28)
+
+The owner's decision, after seeing what the section above cost. The brief had said no pause on any machine.
+
+- **On software rendering the water, map life and the swimmer are held where the time puts them**, exactly as for a reader who asked for less motion (`calm` in `src/atlas/scene.ts`). Only what the reader moves is drawn: a drag, a zoom, a turn, the walk, a change of year or of hour. Those are drawn one frame in flight with nothing waited for, as before.
+- **This is not the old freeze.** It is decided from the card's name before the first frame. No frame time can still anything, and a slow card is never stilled: it is given a plainer picture. The tests that hold that are unchanged.
+- **`?atlasflow=1` draws it moving all the same** on such a machine. The browser tests of motion use it, because the machines that run them have no card. Nothing in the atlas links to it.
+- **The storm replay is not touched**: it moves only when the reader plays it.
+- **What it gives**: the page answers as quickly as on main. The six browser tests pass again; three of them are back to main's text. The pressing of a swimming pin and the dense slider drag keep their rewritten form, which does not depend on the pace of frames.
+- **What it leaves**: a reader with no graphics card sees a still map, as on main once it had frozen, and without the two seconds of motion main showed first.
+
+## Shadows and corner shading while walking (2026-12-27)
+
+- **A frame that only waits for something to be built does not redraw the shadow map.** Each builder says when it has finished a piece.
+- **On the street walk the shadow map is kept while walking** and drawn again every ten metres, with room for that in its extent.
+- **Corner shading is off while the walker moves** and back the moment they stop. It drew the whole scene a second time: 1,027 draw calls and 2.8 million triangles a frame before, 474 and 1.3 million while walking now. The picture at rest is the same.
+
+## The page is measured when it changes, not in every frame (2026-12-27)
+
+Each frame used to ask the page for every pin, measure the controls and build a text of the map life's figures. `src/atlas/page.ts` now keeps the lists and the boxes and reads them again only when the page changes (a watcher on the map's own elements, the end of a transition, a resize, a new font). Labels are measured once for a state of the page and placed by arithmetic. The figures of map life are written only when one of them changes. The time dock's blur of the map behind it was taken off here, as work a card does in every frame for a bar that is 94% opaque, and put back the next day: without it the roofs behind show through the bar as faint sharp shapes, and the picture at rest is not to change.
+
+## Not done, because it would change the picture at rest (2026-12-27)
+
+- The storm replay's chips keep their blur over the canvas. They are 62% opaque and the blur shows.
+- The map keeps antialiasing at every level. It belongs to the WebGL context and cannot be turned off without making a new one.
+- Cheaper water and sky shaders, a sky at half resolution, corner shading at half resolution and merged draw calls on the walk were not tried. In the free-graphics test the storm replay already holds 60 frames a second, so what its shaders cost can only be seen on a real card.
+
+## A zoom keeps its frames (2026-12-28)
+
+After the six steps a zoom still missed frames: a frame of 50 to 100 ms in three of the four zooms in this container at its fastest, 5 to 21 over 33 ms and up to 200 ms at its slowest. Each cause below was found by listing, for every late frame, what the frame before it was spent on (`scripts/perf-free-graphics.mjs --perf --frames`), and by sampling the processor (`--profile`).
+
+- **Plants are chosen a kind at a time** (`src/atlas/flora.ts`, `Spread`). Choosing the plants of a view took 13 to 24 ms and sent 2 to 9 MB to the card, and a zoom asked for it every few frames. A view on its way is now given room: a quarter of its radius, six tenths when it is growing. While it stays inside that ground nothing is chosen. The next choice is begun when four tenths of the room are used and is made one kind of plant to a frame, with the last choice still drawn. A view that leaves what is drawn is chosen for whole, at once, as before.
+- **A view at rest has exactly the plants it had.** Three hundred milliseconds after the last move the plants are chosen again for the view as it stands, with no room. Room at rest was considered, since it would spare the first frame of the next move one whole choice of 5 ms. It was not taken: it draws plants outside the picture all the time the map is at rest, and the gain is one frame.
+- **The canvas keeps its size** (`src/atlas/fewer.ts`). The governor draws a moving picture with fewer pixels. That was done by resizing the canvas, 20 to 47 ms at the first frame of every move and again at its end. The moving picture is now drawn into the lower left corner of the full canvas, copied into a texture, and drawn stretched over the whole. The picture at rest is drawn straight to the canvas as before. The walk with corner shading keeps the old way: its second picture is sized by the pixel ratio.
+- **Two ways not taken for that.** Scaling the canvas with CSS would move every pointer position and the focus ring. Drawing into a render target would change the colour pipeline and cost a second antialiased buffer.
+- **Numbers go to the card ahead of the mesh they belong to** (`sender` in `src/atlas/street/mesh.ts`). The renderer sends what a mesh is made of in the frame that first draws it. A square of roofs is 13 to 21 MB and that frame took as long as three. The renderer sends the numbers of a mesh whose material is never drawn just the same, so one such mesh carries 4 MB a frame of what is not yet shown. A square of roofs is shown when its last list has gone. What is made ahead (below) is handed over the same way, on machines with a graphics card.
+- **More is made ahead**: the level tops round the Village (25 ms in the frame of the first zoom out), the close forms of the bridges and of Bayshore (pieces of 5 to 20 ms), and the shaders of all that was made ahead, compiled off the frames where the card can.
+- **Gating a new mesh until its shader is compiled was not done.** The plain form is hidden when the full one is shown, so the buildings would be gone for those frames.
+- **The people who stay at a place wait for the hand.** They take 50 ms to make and were made in the turn their code arrived in, which was the middle of a zoom in. They are now made in a moment between frames once the hand is off the map, as map life is.
+- **A wheel notch counts as the hand**, for 400 ms, whether or not it moved the view. At the end of the zoom a notch moves nothing, and a step that ran between two notches made the first frame of the way back late.
+- **A frame that is heavy without building builds for less** (`allowanceFor` in `src/atlas/budget.ts`). The allowance is what is left of 11 ms after the rest of the frame's script, between 1 and 4 ms. It never exceeds 4.
+- **The plants' order is put right by numbers.** Asking a rule of every pair of plants took most of the time of a choice. Each plant is now one number, its depth to the millimetre and its place, and two within a millimetre are put right by their exact depths afterwards, so the order is the one the rule gave.
+- **The costs.** While the map moves, plants are drawn for ground outside the picture, so the card works on more of them. A square of roofs appears five or six frames later than it did. What is made ahead is on the card before any view shows it. A moving picture at reduced size costs one copy of itself. None of the four can be weighed without a real card.
+- **The test counts every gap, and a close view zooms out first.** For a few hours the script left out any gap before which the page had asked for no frame, as a rest the page chose. That was wrong and was taken back: main draws on a 30 ms timer and asks for no frame between any two, so it was let off nearly all its slow frames and its drag read 60 frames a second where it is 44. A timer and a rest cannot be told apart from outside the page. Every gap is counted, such gaps are reported in a column of their own (`rests`), and this branch has none in any stage. What stays of that change: a view that is close already zooms out first, since at the limit of the zoom the wheel moves nothing, and the stages begin once the view has filled in.
+- **What it came to.** Measured back to back with the script as it stands, 25 of 26 desktop stages and 16 of 16 phone stages meet the aim (95% of frames within 20 ms, none over 33.5), against 21 and 14 after the six steps and 9 and 6 on main. A second run of the same build met it in all of them. No zoom has a frame over 33.5 ms; the overview's had one of 100 ms and main's one of 867. Zooming out over the residential street still misses four to seven single frames in five seconds.
+
+## Main's map changes fitted to the frame loop (2026-12-28)
+
+Main moved by twelve pull requests while the smooth-motion work was on its branch, and both sides rewrote the same parts of the scene. Where they met:
+
+- **What main made lazy is made ahead.** Main draws the blocks beside the Village as masses until a view comes close, and models the close form of a kind of plant when one is first seen that close: opening the map costs less. Left there, the work would fall into the frames of the first zoom in, which is what this branch took out. So both are made in idle moments after the first picture (`surroundMesh().ahead`, `flora().ahead`), and the opening keeps what main gained.
+- **What main builds in idle moments waits for the hand.** The bridges, Bayshore and its trees are a good part of a second each, and the city on the far shores some 500 pieces. They are heavy steps like the rest: none runs while the hand is on the map or for 0.4 seconds after, and the far city stops at the end of the idle moment it was given, not after 6 ms whatever the moment.
+- **The far city's pieces were not cut finer.** Some take 12 to 35 ms, more than an idle moment has, so for some twenty seconds after opening a frame at rest can be late. Cutting them is a change to main's new builder, and it was left as it came.
+- **One rule for when the canvas is sized.** Main sizes it right before a frame is drawn, so the old picture stays up, stretched, until the new one is there. This branch has frames that only build (a machine with no graphics card): those leave the canvas alone, and a resize is drawn in a frame of its own as before.
+- **The ground keeps main's rule and this branch's allowance.** A square waits for its own file only; what a neighbor's file adds later is laid by itself; the sheet from afar stays up while squares are being laid. All of it inside 4 ms a frame. The mark that a square's uprights were made (`stood`) went: with main's rule a square can be raised more than once.
+- **Roofs with a demolition day are made on the page.** The storm replay gives each corner the day its building is torn down, asked of the scene by a function. A function cannot be sent to the worker, so those squares are not asked of it.
+- **`islandMesh` takes `gone` before `remote`**, in the order the two arrived on main and here.
+- **The map says when its idle work is done** (`data-ahead` on the canvas), and the free-graphics script waits for it. Without that, opening work fell inside the first timed stage in one run and before it in the next. Main does not say, and is timed as before.
+- **The time dock's blur is back.** Pictures of main and the merged branch were compared counting every pixel, not only those more than 8 levels apart. The bare canvases are identical. The page differed under the time dock by 1 to 10 levels on a desktop: the blur this branch had removed. It can be seen, so it is restored and a test holds it.
+- **The worker is told what the page is told.** Main's `basins()` gives the house modeller the pools, in the page's copy of the code. The roofs worker has a copy of its own, so `roofsRemote` posts the pools to it before the first square and whenever `basins()` is called again. Any later fact a house is modelled by and the page is told at run time has to go the same way; the comparison of pictures that counts every pixel is what found this one.
+- **The cap on pixels is for a moving view only** (see "One governor", above): found while looking into the same comparison, by reading the canvas's size in a 2880 by 1800 window.
+- **Tests brought in line, none skipped.** Main's test that ground squares come one after another now asks as the map asks, with a frame's allowance. This branch's test that stepped ground equals ground made at once allows for the sheet from afar, which main keeps up while squares are laid, and checks that it is put away after. The rule that the scene has one timer allows a second: the four seconds a lost graphics card is given to come back.
+

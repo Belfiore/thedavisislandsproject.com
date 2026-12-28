@@ -23,6 +23,7 @@ import { building as villageBuilding, first, lotAt, surge, titleOf, village as v
 import { appearances, streetscape, monthText } from './street/looks'
 import { PeriodRecord } from './period'
 import { pinnedFlow, pinnedLevel } from './quality'
+import { perfWanted } from './perf'
 import { DayClock, IslandDock, LandNote, YearPanel } from './island-time'
 import { nextMinute } from './clock'
 import { addressOf, showingOf, type Showing } from './day-clock'
@@ -639,11 +640,13 @@ export default function Atlas({ memories }: { memories?: AtlasMemories }) {
           // and ?atlasflow=1 keeps what moves moving on a machine that would still it, for checking the rules of motion.
           // The scene tells the minute when a live map is drawn in a new one: the time beside the slider.
           // `found`: the graphics card, once lost, is back, and with it the map.
+          // ?perf=1 shows the measurements over the map, with a thirty second test (perf.ts).
           {
             level: pinnedLevel(location.search),
             flow: pinnedFlow(location.search),
             minute: (at, live) => ticked.current(at, live),
             found: () => live && setStatus('ready'),
+            perf: perfWanted(location.search),
           },
         )
         setStatus('ready')

@@ -41,7 +41,7 @@ for (const width of [390, 1240])
   })
 
 test('A long slider drag stays within Safari’s limit on address updates', async ({ page }) => {
-  // 241 pointer moves, each waiting for a frame: allow three times as long on a machine with no graphics card.
+  // A machine with no graphics card takes a second to a frame of the walk: allow three times as long.
   test.slow()
   const errors: string[] = []
   page.on('pageerror', (e) => errors.push(e.message))
@@ -62,11 +62,25 @@ test('A long slider drag stays within Safari’s limit on address updates', asyn
   const { x, y, width, height } = (await slider.boundingBox())!
   await page.mouse.move(x + width * 0.12, y + height / 2)
   await page.mouse.down()
-  for (let i = 0; i <= 240; i++)
-    await page.mouse.move(x + width * (0.1 + (0.8 * i) / 240), y + height / 2)
+  // The pointer takes the slider with it. Each move is answered in a frame, and a frame of the walk takes a second
+  // where there is no graphics card, so the hand's part is short.
+  for (let i = 0; i <= 8; i++) await page.mouse.move(x + width * (0.1 + (0.8 * i) / 8), y + height / 2)
   // The view follows the pointer before the address is saved.
   expect(Number(await slider.inputValue())).toBeGreaterThan(250)
   await page.mouse.up()
+  // The long drag itself, back up the street: 241 positions given to the slider one after another, as dense as a
+  // drag can be and thinned by no pace of frames. Each is a change of its own, and none may cost an address update
+  // of its own.
+  await slider.evaluate((el: HTMLInputElement) => {
+    const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!
+    for (let i = 0; i <= 240; i++) {
+      set.call(el, String(Math.round(Number(el.max) * (0.9 - (0.7 * i) / 240) * 2) / 2))
+      el.dispatchEvent(new Event('input', { bubbles: true }))
+    }
+  })
+  // The view followed these too: it stands where the last of them put it.
+  await expect.poll(async () => Number(await slider.inputValue())).toBeLessThan(100)
+  expect(Number(await slider.inputValue())).toBeGreaterThan(20)
   const distance = await slider.inputValue()
   // The Village view's address, whatever its order.
   await expect

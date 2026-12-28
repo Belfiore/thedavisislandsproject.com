@@ -248,7 +248,7 @@ type Stats = {
   geometries: number
   textures: number
   engine: { quality: number } | null
-  levelChanges?: { from: number; to: number; why: string }[]
+  levelChanges?: { at?: number; what?: string; from: number; to: number; why: string }[]
 }
 declare global {
   interface Window {
@@ -475,6 +475,40 @@ test('the picture draws less when frames run slow, and more again when there is 
     .poll(async () => (await width()) < (await canvas.evaluate((c) => c.clientWidth)))
     .toBe(true)
   await expect(canvas).toHaveAttribute('data-quality', '4')
+})
+
+test('Forty frames a second is not accepted: a steady 25 ms frame gives up pixels within half a second, then detail', async ({
+  page,
+}) => {
+  const theatre = await openDebug(page)
+  const canvas = theatre.locator('canvas')
+  const changes = async () => (await page.evaluate(() => window.__stormStats!())).levelChanges ?? []
+  const before = (await changes()).length
+  // Twenty frames of 25 ms are half a second of a storm playing at forty frames a second. The old
+  // ladder took that for good enough. Now something is given up inside that half second, and the
+  // first thing to go is resolution while the storm moves, not a part of the picture.
+  const start = await page.evaluate(() => {
+    const quality = window.__stormStats!().engine!.quality
+    window.__stormDebug!.feed(25, 20)
+    return quality
+  })
+  const first = (await changes()).slice(before)
+  expect(first.length).toBeGreaterThan(0)
+  expect(first[0].what).toBe('ambient')
+  expect(first[0].to).toBeGreaterThan(first[0].from)
+  expect(await page.evaluate(() => window.__stormStats!().engine!.quality)).toBe(start)
+  // A card that only keeps up at the level below the old lowest is taken all the way there, and is
+  // left there: the ladder has a rung under the one it used to end on.
+  const ended = await page.evaluate(() => window.__stormDebug!.feed([25, 25, 25, 25, 25, 12], 1200))
+  expect(ended).toBe(5)
+  await expect(canvas).toHaveAttribute('data-quality', '5')
+  // The picture at rest is drawn with every pixel the level has, whatever was given up while it moved.
+  await expect
+    .poll(async () => {
+      const s = await canvas.evaluate((c: HTMLCanvasElement) => ({ width: c.width, client: c.clientWidth }))
+      return s.width / s.client
+    })
+    .toBeGreaterThanOrEqual(0.6)
 })
 
 async function openDebug(page: Page) {

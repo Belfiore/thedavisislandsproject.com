@@ -112,23 +112,39 @@ export function reordered<A extends T.TypedArray>(from: A, order: Uint32Array, p
   return to
 }
 
+/** Where the patches of a geometry lie in it once its triangles are in their order: for each, how many triangles, how many throw a shadow, how many are drawn at each step, and its box. */
+export type Layout = { runs: number[]; broad: number[]; upto: number[][]; boxes: Float32Array }
 /**
- * Puts the triangles of `mesh` in the order of its patches and returns the patches, for the caller to show in
- * its place. `ids`, one a triangle, are put in the same order and kept with the whole mesh as `userData.ids`.
+ * Puts the triangles of a geometry in the order of its patches, with what is known of each (`ids`, one a triangle, in
+ * the same order), and says where each patch lies. Nothing here needs the page or a card, so it may be worked out away
+ * from the frames (street/roofs.worker.ts); `patchesOf` then makes the patches from it.
  */
-export function patched(mesh: T.Mesh, ids?: ArrayLike<number>, size = mesh.geometry.getAttribute('position').count < few * 3 ? Infinity : patchSize) {
-  const geometry = mesh.geometry
+export function arranged<I extends ArrayLike<number>>(geometry: T.BufferGeometry, ids?: I, size = geometry.getAttribute('position').count < few * 3 ? Infinity : patchSize) {
   // A pane lies in its wall, and the wall's shadow is its shadow.
   const glass = geometry.getAttribute('glow')?.array
   const { order, runs, broad, upto } = sorted(geometry.getAttribute('position').array, size, glass && ((i) => glass[i * 3] > 0))
   for (const [name, a] of Object.entries(geometry.attributes) as [string, T.BufferAttribute][])
     geometry.setAttribute(name, new T.BufferAttribute(reordered(a.array as T.TypedArray, order, a.itemSize * 3), a.itemSize, a.normalized))
-  if (ids) mesh.userData.ids = Array.from(order, (i) => ids[i])
+  const place = geometry.getAttribute('position').array
+  const boxes = new Float32Array(runs.length * 6)
+  let from = 0
+  for (const [n, run] of runs.entries()) {
+    const box = [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity]
+    for (let i = from * 9; i < (from + run) * 9; i++) {
+      const k = i % 3
+      if (place[i] < box[k]) box[k] = place[i]
+      if (place[i] > box[k + 3]) box[k + 3] = place[i]
+    }
+    boxes.set(box, n * 6)
+    from += run
+  }
+  return { layout: { runs, broad, upto, boxes } as Layout, ids: ids && Array.from(order, (i) => ids[i]) }
+}
+/** The patches of a mesh whose triangles are in the order `arranged` put them in, for the caller to show in its place. */
+export function patchesOf(mesh: T.Mesh, { runs, broad, upto, boxes }: Layout) {
+  const geometry = mesh.geometry
   const patches = new T.Group()
   patches.name = mesh.name
-  const place = geometry.getAttribute('position') as T.BufferAttribute
-  const box = new T.Box3(),
-    corner = new T.Vector3()
   const ranges: ((step: number) => void)[] = []
   let from = 0
   for (const [n, run] of runs.entries()) {
@@ -142,9 +158,8 @@ export function patched(mesh: T.Mesh, ids?: ArrayLike<number>, size = mesh.geome
       // Nothing of it is wide enough for this view: it is not sent at all, unless its shadow is wanted.
       m.visible = drawn > 0 || !!m.userData.casts
     })
-    box.makeEmpty()
-    for (let i = from * 3; i < (from + run) * 3; i++) box.expandByPoint(corner.fromBufferAttribute(place, i))
-    part.boundingBox = box.clone()
+    const box = new T.Box3(new T.Vector3(boxes[n * 6], boxes[n * 6 + 1], boxes[n * 6 + 2]), new T.Vector3(boxes[n * 6 + 3], boxes[n * 6 + 4], boxes[n * 6 + 5]))
+    part.boundingBox = box
     part.boundingSphere = box.getBoundingSphere(new T.Sphere())
     const m = new T.Mesh(part, mesh.material)
     m.name = mesh.name
@@ -165,6 +180,15 @@ export function patched(mesh: T.Mesh, ids?: ArrayLike<number>, size = mesh.geome
   }
   patches.userData.thin = thinner((step) => ranges.forEach((range) => range(step)))
   return patches
+}
+/**
+ * Puts the triangles of `mesh` in the order of its patches and returns the patches, for the caller to show in
+ * its place. `ids`, one a triangle, are put in the same order and kept with the whole mesh as `userData.ids`.
+ */
+export function patched(mesh: T.Mesh, ids?: ArrayLike<number>, size?: number) {
+  const { layout, ids: put } = arranged(mesh.geometry, ids, size)
+  if (put) mesh.userData.ids = put
+  return patchesOf(mesh, layout)
 }
 /** How many triangles of a patch throw a shadow in a map whose cells are `cell` metres wide: a slat narrower than most of a cell only speckles it. */
 export function shadeFrom(upto: readonly number[], broad: number, cell: number) {

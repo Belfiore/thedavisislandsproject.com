@@ -10,7 +10,8 @@ import { canopy, surroundings as around, type SceneBuilding } from '../../conten
 import { promenade } from './promenade'
 import { above, nearest } from './roof'
 import { outerWalls } from './steps'
-import { crownOf, grade, island, selection, standing, surroundings, type Detail } from './surround'
+import { crownOf, grade, island, islander, selection, standing, surrounder, type Detail } from './surround'
+import { unbounded, type Budget } from '../budget'
 import { footing } from './photographed-houses'
 import { drawn } from './models'
 import { chance, flora, framed, grove, type Air, type Frame, type Plant } from '../flora'
@@ -18,7 +19,7 @@ import { scaleFigures } from './ground'
 import { poolToday } from './waterside'
 import { Tools, finishOf, stuffs, type Finish, type Model, type Letters, type Part } from './parts'
 import { length, street, world, type V } from './route'
-import { patched } from '../patches'
+import { arranged, patched, patchesOf, type Layout } from '../patches'
 import { bayBytes, baysOf, bay as bayRule, paneOf, sheer, surfaced } from '../surface'
 import { cell, cellWidth, field, fit, inkGLSL, sheetWidth, shelves } from './letters'
 
@@ -565,15 +566,58 @@ export function skirts(buildings: SceneBuilding[]) {
       }
     }
   }
+  return shadeMesh(new Float32Array(positions), new Float32Array(shades))
+}
+/** The mesh of contact shadows, from its corners and how dark each is. */
+function shadeMesh(positions: Float32Array, shades: Float32Array) {
   const geo = new T.BufferGeometry()
-  geo.setAttribute('position', new T.Float32BufferAttribute(positions, 3))
-  geo.setAttribute('color', new T.Float32BufferAttribute(shades, 4))
+  geo.setAttribute('position', new T.BufferAttribute(positions, 3))
+  geo.setAttribute('color', new T.BufferAttribute(shades, 4))
   const mesh = new T.Mesh(geo, new T.MeshBasicMaterial({ vertexColors: true, ...sheer }))
   mesh.renderOrder = 1
   mesh.raycast = () => {}
   mesh.name = 'Contact shade'
   return mesh
 }
+/**
+ * A square of the island's buildings with their roofs, as plain lists of numbers: what `roofsOf` works out and the map
+ * makes its meshes from. Nothing in it needs the page or the card, so it is worked out away from the frames
+ * (roofs.worker.ts) and handed over whole.
+ */
+export type Roofs = {
+  attributes: { name: string; array: T.TypedArray; itemSize: number; normalized: boolean }[]
+  /** The building each triangle belongs to, in the order the triangles are kept in. */
+  ids: Int32Array
+  /** Where the patches lie, when the square is drawn in patches. */
+  layout?: Layout
+  signs: Letters[]
+  shade: { positions: Float32Array; shades: Float32Array; layout?: Layout }
+}
+/** Works out a square's roofs: every building with its roof, as triangles in the order of their patches, and the contact shadows. */
+export function roofsOf(list: SceneBuilding[], dressed: boolean, pieces: boolean): Roofs {
+  const parts: Model = []
+  island(parts, list, present, false, dressed)
+  const { geo, ids } = triangles(parts)
+  geo.clearGroups()
+  geo.deleteAttribute('uv')
+  const shade = skirts(list).geometry
+  const cut = pieces ? arranged(geo, ids) : undefined
+  const laid = pieces ? arranged(shade) : undefined
+  return {
+    attributes: (Object.entries(geo.attributes) as [string, T.BufferAttribute][]).map(([name, a]) => ({ name, array: a.array as T.TypedArray, itemSize: a.itemSize, normalized: a.normalized })),
+    ids: Int32Array.from(cut?.ids ?? ids),
+    layout: cut?.layout,
+    signs: parts.flatMap((p) => p.signs),
+    shade: { positions: shade.getAttribute('position').array as Float32Array, shades: shade.getAttribute('color').array as Float32Array, layout: laid?.layout },
+  }
+}
+/** The lists of numbers in a square's roofs, to hand over without copying them. */
+export const buffersOf = (made: Roofs) => [...made.attributes.map((a) => a.array.buffer), made.ids.buffer, made.shade.positions.buffer, made.shade.shades.buffer, ...(made.layout ? [made.layout.boxes.buffer] : []), ...(made.shade.layout ? [made.shade.layout.boxes.buffer] : [])] as ArrayBuffer[]
+/**
+ * Where a square's roofs are worked out away from the frames. `ask` hands over the buildings and is told the roofs when
+ * they are made, or nothing where they could not be: the map then makes them itself, a building at a time.
+ */
+export type Remote = { ask(list: SceneBuilding[], dressed: boolean, pieces: boolean, done: (made: Roofs | undefined) => void): void; dispose(): void }
 /**
  * The blocks around the Village today, dressed, with the lidar's tree crowns drawn as trees. The
  * buildings come at two levels of detail, built when first wanted: `detail(true)`
@@ -584,30 +628,88 @@ export function skirts(buildings: SceneBuilding[]) {
 export function surroundMesh(pieces = false, gone?: Gone) {
   const group = new T.Group()
   const cut: { of: T.Object3D; parts: T.Group[] }[] = []
-  const tier = (detail: Detail) => {
+  /**
+   * A level of the buildings round the Village, made a step at a call: a building at a time, then the mesh, its patches
+   * and its contact shadows. The roofs of all of them took three quarters of a second in the frame that first came close;
+   * the map now makes them ahead of that in its idle moments, or a few steps to a frame (budget.ts).
+   */
+  function* tiering(detail: Detail): Generator<void, T.Object3D, void> {
     const parts: Model = []
-    const drawn = surroundings(parts, detail, true)
+    const each = surrounder(parts, detail, true)
+    while (each.next()) yield
     let mesh: T.Object3D = layer(parts, true, gone)
+    yield
     // As the rest of the island is: in patches, of which a view draws those in sight, and of each what is wide enough for it.
     const bare = detail.endsWith('plain')
     if (pieces && !bare) {
       const whole = mesh as T.Mesh
-      const patches = byFinish(whole).map((one) => patched(one))
+      const patches: T.Group[] = []
+      for (const one of byFinish(whole)) {
+        patches.push(patched(one))
+        yield
+      }
       mesh = new T.Group().add(...patches, ...whole.children)
       cut.push({ of: mesh, parts: patches })
     }
-    if (!bare) mesh.add(skirts(drawn.map((d) => d.building)))
+    if (!bare) mesh.add(skirts(each.made.map((d) => d.building)))
     group.add(mesh)
     return mesh
   }
+  /** A level of the buildings, made or in the making: gone on with by `detail` in a view that wants it, and by `ahead` before one. */
+  type Tier = { made?: T.Object3D; making?: Generator<void, T.Object3D, void> }
+  const tiers: Record<Exclude<Detail, 'all'>, Tier> = { near: {}, 'near, plain': {}, 'far, full': {}, 'far, plain': {} }
+  /** The level shown in the place of another: the roofs of a block for its level tops, and the other way round. */
+  const other = (detail: Exclude<Detail, 'all'>): Exclude<Detail, 'all'> => (detail === 'near' ? 'near, plain' : detail === 'near, plain' ? 'near' : detail === 'far, full' ? 'far, plain' : 'far, full')
+  /** Makes a level whole, now: there is nothing else to show in its place, or no allowance to keep to. */
+  function whole(detail: Exclude<Detail, 'all'>) {
+    const tier = tiers[detail]
+    if (tier.made) return tier.made
+    const steps = tier.making ?? tiering(detail)
+    let step = steps.next()
+    while (!step.done) step = steps.next()
+    tier.making = undefined
+    return (tier.made = step.value)
+  }
+  /** Takes a level as many steps on as `building` has room for. True once it is made. */
+  function some(detail: Exclude<Detail, 'all'>, building: Budget) {
+    const tier = tiers[detail]
+    tier.making ??= tiering(detail)
+    while (!tier.made && building.take(() => {
+      const step = tier.making!.next()
+      if (step.done) {
+        tier.made = step.value
+        // Whichever of the two is shown is for the next frame to say (`detail`): until then, the one that was.
+        tier.made.visible = !tiers[other(detail)].made?.visible
+      }
+    })) {}
+    if (tier.made) tier.making = undefined
+    return !!tier.made
+  }
   // In patches, the blocks next to the Village too are masses until a view comes close or stands on the street: most of the
   // work of building them is for what cannot be seen from over the island.
-  let beside: T.Object3D | undefined = pieces ? undefined : tier('near'),
-    besidePlain: T.Object3D | undefined
+  if (!pieces) whole('near')
   // Each crown stands where the lidar found it, as tall and as wide. The street's own trees are the survey's.
   const trees = flora(canopy ? grove(canopy) : [])
   group.add(trees.group)
-  let full: T.Object3D | undefined, plain: T.Object3D | undefined
+  /** Whether the last view asked for a level that is still in the making. */
+  let waiting = false
+  /**
+   * Shows one of two levels: `full` when it is wanted and made. With `building` and the other level to show meanwhile, the
+   * wanted one is made within that allowance, a few steps to a frame; otherwise at once. True when it came to be shown.
+   */
+  function pair(full: Exclude<Detail, 'all'>, wanted: boolean, building?: Budget) {
+    const plain = other(full)
+    let changed = false
+    if (wanted && !tiers[full].made) {
+      if (!building || !tiers[plain].made) whole(full)
+      else if (some(full, building)) changed = true
+      else waiting = true
+    } else if (!wanted && !tiers[plain].made) whole(plain)
+    const shown = wanted && !!tiers[full].made
+    if (tiers[full].made) tiers[full].made.visible = shown
+    if (tiers[plain].made) tiers[plain].made.visible = !shown
+    return changed
+  }
   return {
     group,
     /** How many buildings stand around the Village. */
@@ -616,17 +718,26 @@ export function surroundMesh(pieces = false, gone?: Gone) {
     get patches(): T.Object3D[] {
       return group.visible ? cut.flatMap(({ of, parts }) => (of.visible ? parts : [])) : []
     },
-    detail(close: boolean, fine = close, centre = new T.Vector3(), reach = Infinity, only: boolean | 'street' | Air = false, frame?: Frame) {
-      if (close) full ??= tier('far, full')
-      else plain ??= tier('far, plain')
-      if (full) full.visible = close
-      if (plain) plain.visible = !close
-      const by = !pieces || close || only === 'street'
-      if (by) beside ??= tier('near')
-      else besidePlain ??= tier('near, plain')
-      if (beside) beside.visible = by
-      if (besidePlain) besidePlain.visible = !by
-      let changed = false
+    /** Whether a close view is still waiting for its roofs: ask again. */
+    get waiting() {
+      return waiting
+    },
+    /**
+     * Makes the roofs ahead of the view that wants them, as far as `building` has room, and then the level tops that a view
+     * from farther off shows in their place: a zoom out from a close view made those in the frame that first wanted them, and
+     * that frame was twenty-five milliseconds late. True while more is left.
+     */
+    ahead(building: Budget) {
+      return (['near', 'far, full', 'far, plain', ...(pieces ? (['near, plain'] as const) : [])] as const).some((detail) => !tiers[detail].made && !some(detail, building))
+    },
+    /**
+     * With `building`, the roofs a close view wants are made within that allowance, a few steps to a frame, and the
+     * level tops stay up until they are whole. Without it they are made at once, as for a scene that draws one view.
+     */
+    detail(close: boolean, fine = close, centre = new T.Vector3(), reach = Infinity, only: boolean | 'street' | Air = false, frame?: Frame, building?: Budget) {
+      waiting = false
+      let changed = pair('far, full', close, building)
+      if (pair('near', !pieces || close || only === 'street', building)) changed = true
       for (const { of, parts } of cut) if (of.visible) for (const p of parts) if ((p.userData.thin as (sharp: number) => boolean)(frame?.sharp ?? Infinity)) changed = true
       return trees.detail(fine, centre, reach, only, frame) || changed
     },
@@ -665,6 +776,45 @@ export const cornersOf = (list: SceneBuilding[]): [x: number, z: number, spare: 
     }
   return [...spots.values()]
 }
+/** What a step of a maker says: nothing, or that it waits for the next frame to be drawn. */
+type Step = void | 'wait'
+/**
+ * Hands the numbers of meshes that are not yet shown to the card, some megabytes to a frame. The renderer sends what a mesh
+ * is made of in the frame that first draws it, all of it at once; it sends it just the same for a mesh whose material is
+ * never drawn, and a list of numbers once sent is not sent again for the mesh it belongs to. So this is one mesh that is
+ * never drawn, made of whatever is to be sent in this frame.
+ */
+export function sender(most = 4e6) {
+  const geometry = new T.BufferGeometry()
+  const mesh = new T.Mesh(geometry, new T.MeshBasicMaterial({ visible: false }))
+  mesh.name = 'sender'
+  mesh.frustumCulled = false
+  mesh.raycast = () => {}
+  let bytes = 0,
+    count = 0,
+    whole = false
+  return {
+    mesh,
+    /** A new frame: what the last one sent is let go of. With `all`, whatever is offered in this one is taken. */
+    begin(all = false) {
+      for (const name of Object.keys(geometry.attributes)) geometry.deleteAttribute(name)
+      bytes = count = 0
+      whole = all
+    },
+    /** Takes a list of numbers to send in this frame, if the frame has room for it: the first always, and then up to `most` bytes. */
+    take(part: T.BufferAttribute) {
+      const size = (part.array as unknown as ArrayBufferView).byteLength
+      if (!whole && count && bytes + size > most) return false
+      geometry.setAttribute('part' + count++, part)
+      bytes += size
+      return true
+    },
+    /** How many bytes this frame was given. */
+    get bytes() {
+      return bytes
+    },
+  }
+}
 /**
  * The island beyond the Village blocks, today: every building a plain mass at its measured
  * height. The island is cut into squares, one mesh a square, so a square out of view costs
@@ -674,18 +824,113 @@ export const cornersOf = (list: SceneBuilding[]): [x: number, z: number, spare: 
  * a close view is drawn in patches of 100 m, and only those in sight (patches.ts). With `gone`, each corner carries the day
  * on which its building is torn down.
  */
-export function islandMesh(buildings: (SceneBuilding & { mapped?: number; part?: number })[], pieces = false, dressed = true, gone?: Gone) {
+export function islandMesh(buildings: (SceneBuilding & { mapped?: number; part?: number })[], pieces = false, dressed = true, gone?: Gone, remote?: Remote) {
   const group = new T.Group()
   // Nothing is known of these buildings' finishes, so one matt material serves every square.
   const matt = solid(true)
-  type Square = { list: typeof buildings; at: T.Vector3; spots: ReturnType<typeof cornersOf>; plain: T.Mesh; full?: T.Mesh; used: number }
+  type Square = {
+    list: typeof buildings
+    at: T.Vector3
+    spots: ReturnType<typeof cornersOf>
+    plain: T.Mesh
+    full?: T.Mesh
+    making?: Generator<Step, T.Mesh, void>
+    used: number
+    /** Asked of `remote`, and not yet told. */
+    asked?: boolean
+    /** Could not be made away from the frames: made here. */
+    here?: boolean
+  }
+  // A scene that makes its squares whole (the storm replay) never has it in its picture.
+  const post = sender()
+  /** How many squares are being worked out away from the frames. Two at the most: the nearest are asked first, and the view may have moved on by the time they are made. */
+  let asked = 0
   const lists = new Map<string, typeof buildings>()
   for (const b of buildings) {
     const [x, z] = local(b.ring[0])
     const key = Math.floor(x / square) + ':' + Math.floor(z / square)
     lists.set(key, [...(lists.get(key) ?? []), b])
   }
+  /**
+   * What a square's meshes are made of goes to the card ahead of them, a few megabytes to a frame (`post`), and the square
+   * is not shown until the last has gone. Shown as soon as it was made, a square sent its twenty megabytes in the one frame
+   * that first drew it, and that frame took as long as three. With `ahead` the makers below end with this.
+   */
+  function* handed(mesh: T.Mesh): Generator<Step, void, void> {
+    const parts = new Set<T.BufferAttribute>()
+    mesh.traverse((o) => {
+      if (!(o instanceof T.Mesh)) return
+      for (const a of Object.values(o.geometry.attributes)) if (a instanceof T.BufferAttribute) parts.add(a)
+    })
+    for (const part of parts) while (!post.take(part)) yield 'wait'
+    // The last of them goes in the frame drawn after this step: the square is shown in the one after.
+    yield 'wait'
+  }
+  /**
+   * A square's buildings with their roofs, made a step at a call: a building at a time, then the mesh, its lettering,
+   * its contact shadows and its patches. The map takes as many steps in a frame as the frame's allowance for building
+   * has room for (budget.ts); a scene that draws once takes them all at once. The mesh is the same either way.
+   */
+  function* fullOf(list: typeof buildings, ahead = false): Generator<Step, T.Mesh, void> {
+    const parts: Model = []
+    const each = islander(parts, list, present, false, dressed)
+    while (each.next()) yield
+    const { geo, ids } = triangles(parts, gone)
+    geo.clearGroups()
+    geo.deleteAttribute('uv')
+    const mesh: T.Mesh = new T.Mesh(geo, matt)
+    mesh.userData.ids = ids
+    mesh.castShadow = mesh.receiveShadow = true
+    yield
+    // The names over the doors of a building drawn by hand.
+    const signs = parts.flatMap((p) => p.signs)
+    if (signs.length && typeof document !== 'undefined') {
+      mesh.add(lettering(signs))
+      yield
+    }
+    // From across the island a contact shadow is less than a pixel wide, so only the close view has one.
+    const shade = skirts(list)
+    yield
+    if (pieces) {
+      // The whole stays for a click to land on and is not drawn: its patches are.
+      const cut = patched(mesh, ids)
+      yield
+      mesh.add((mesh.userData.patches = cut), patched(shade))
+      mesh.material = new T.MeshBasicMaterial({ visible: false, side: matt.side })
+    } else mesh.add(shade)
+    if (ahead) yield* handed(mesh)
+    group.add(mesh)
+    return mesh
+  }
+  /** The same square from roofs worked out elsewhere (`roofsOf`): the meshes are made here, a step at a call. */
+  function* raised(made: Roofs, ahead = false): Generator<Step, T.Mesh, void> {
+    const geo = new T.BufferGeometry()
+    for (const a of made.attributes) geo.setAttribute(a.name, new T.BufferAttribute(a.array, a.itemSize, a.normalized))
+    const mesh: T.Mesh = new T.Mesh(geo, matt)
+    mesh.userData.ids = Array.from(made.ids)
+    mesh.castShadow = mesh.receiveShadow = true
+    yield
+    if (made.signs.length && typeof document !== 'undefined') {
+      mesh.add(lettering(made.signs))
+      yield
+    }
+    const shade = shadeMesh(made.shade.positions, made.shade.shades)
+    if (pieces) {
+      // The whole stays for a click to land on and is not drawn: its patches are.
+      mesh.add((mesh.userData.patches = patchesOf(mesh, made.layout!)), patchesOf(shade, made.shade.layout!))
+      mesh.material = new T.MeshBasicMaterial({ visible: false, side: matt.side })
+    } else mesh.add(shade)
+    if (ahead) yield* handed(mesh)
+    group.add(mesh)
+    return mesh
+  }
   const draw = (list: typeof buildings, far: boolean) => {
+    if (!far) {
+      const steps = fullOf(list)
+      let step = steps.next()
+      while (!step.done) step = steps.next()
+      return step.value
+    }
     const parts: Model = []
     island(parts, list, present, far, dressed)
     const { geo, ids } = triangles(parts, gone)
@@ -694,18 +939,6 @@ export function islandMesh(buildings: (SceneBuilding & { mapped?: number; part?:
     const mesh: T.Mesh = new T.Mesh(geo, matt)
     mesh.userData.ids = ids
     mesh.castShadow = mesh.receiveShadow = true
-    // From across the island a contact shadow is less than a pixel wide, so only the close view has one.
-    if (!far) {
-      // The names over the doors of a building drawn by hand.
-      const signs = parts.flatMap((p) => p.signs)
-      if (signs.length && typeof document !== 'undefined') mesh.add(lettering(signs))
-      const shade = skirts(list)
-      if (pieces) {
-        // The whole stays for a click to land on and is not drawn: its patches are.
-        mesh.add((mesh.userData.patches = patched(mesh, ids)), patched(shade))
-        mesh.material = new T.MeshBasicMaterial({ visible: false, side: matt.side })
-      } else mesh.add(shade)
-    }
     group.add(mesh)
     return mesh
   }
@@ -713,10 +946,15 @@ export function islandMesh(buildings: (SceneBuilding & { mapped?: number; part?:
     const [i, j] = key.split(':').map(Number)
     return { list, at: new T.Vector3((i + 0.5) * square, 0, (j + 0.5) * square), spots: cornersOf(list), plain: draw(list, true), used: 0 }
   })
-  let turn = 0
+  let turn = 0,
+    finished = 0
   return {
     group,
     squares: squares.length,
+    /** How many squares have had their roofs made so far: when it counts up, what throws a shadow has changed. */
+    get finished() {
+      return finished
+    },
     /** Shows the island's buildings for the year they were measured, and hides them for any other. */
     show(year: number) {
       group.visible = surveyed(year)
@@ -750,39 +988,76 @@ export function islandMesh(buildings: (SceneBuilding & { mapped?: number; part?:
         if (away < reach + square * 0.71) s.used = turn
       }
     },
-    detail(close: boolean, target: T.Vector3, reach: number, all = false, keep = false, frame?: Frame) {
+    detail(close: boolean, target: T.Vector3, reach: number, all = false, keep = false, frame?: Frame, allowed?: Budget) {
+      // Without an allowance a call builds one square whole, the nearest, as it always did (the storm replay); with `all`, every one.
+      const building = allowed ?? unbounded
       turn++
+      // What was handed to the card in the last frame has gone; a call that makes everything at once hands it all over in this one.
+      post.begin(all || !allowed)
+      if (allowed && !all && !post.mesh.parent) group.add(post.mesh)
       const shown = (s: Square) =>
         close && (frame ? s.spots.some(([x, z, spare]) => framed(frame, x - target.x, z - target.z, spare)) : Math.hypot(s.at.x - target.x, s.at.z - target.z) < reach + square * 0.71)
-      let next: Square | undefined,
-        nearest = Infinity,
-        waiting = 0
-      const wanted: Square[] = []
+      let waiting = 0
+      const wanted: { s: Square; away: number }[] = []
       for (const s of squares) {
-        const away = Math.hypot(s.at.x - target.x, s.at.z - target.z)
         const near = shown(s)
         if (near) s.used = turn
         // A square once wanted is still built when `keep` is set, even if the camera has
         // already left: otherwise a slow tour can leave roofs unbuilt until a later pass.
         if (!s.full && (near || (keep && s.used > 0))) {
           waiting++
-          wanted.push(s)
-          if (away < nearest) {
-            nearest = away
-            next = s
-          }
+          wanted.push({ s, away: Math.hypot(s.at.x - target.x, s.at.z - target.z) })
         }
         if (s.full) s.full.visible = near
         s.plain.visible = !near || !s.full
       }
-      for (const s of all ? wanted : next ? [next] : []) {
-        const near = shown(s)
-        s.full = draw(s.list, false)
+      // The nearest first, a step at a time for as long as the frame has time to build in. A square half made keeps
+      // its place, and is gone on with in the next frame.
+      wanted.sort((a, b) => a.away - b.away)
+      // With somewhere to work them out away from the frames, and frames to keep (an allowance), the roofs are asked for
+      // there, the nearest two at a time, and only the meshes are made here once they come.
+      // Roofs that carry the day their building is torn down (`gone`) are made here: the day is asked of the scene.
+      const away = !!remote && !gone && !!allowed && !all
+      let pending = 0
+      for (const { s } of wanted) {
+        if (away && !s.making && !s.here) {
+          if (!s.asked && asked < 2) {
+            s.asked = true
+            asked++
+            remote!.ask(s.list, dressed, pieces, (made) => {
+              s.asked = false
+              asked--
+              if (made) s.making = raised(made, true)
+              else s.here = true
+            })
+          }
+          continue
+        }
+        pending++
+        if (!all && !building.open) break
+        const steps = (s.making ??= fullOf(s.list, !!allowed && !all))
+        let made: T.Mesh | undefined
+        // A square that waits for the card to take what it is made of takes no more steps in this frame, and none of the
+        // frame's time: the next square is gone on with meanwhile.
+        let held = false
+        while (!made && !held && (all || building.open))
+          (all ? unbounded : building).take(() => {
+            const step = steps.next()
+            if (step.done) made = step.value
+            else held = step.value === 'wait'
+          })
+        if (!made && held) continue
+        if (!made) break
+        s.making = undefined
+        s.full = made
         // Shown for this frame even if the camera has left, so the card uploads the geometry
         // now. The next call hides it again when the square is out of the close view.
         s.full.visible = true
-        s.plain.visible = !near
+        s.plain.visible = !shown(s)
         waiting--
+        pending--
+        finished++
+        if (!all && !allowed) break
       }
       // A long tour of the island would otherwise keep every square twice. The roofs longest
       // out of view are let go, and built again if the view returns.
@@ -802,7 +1077,16 @@ export function islandMesh(buildings: (SceneBuilding & { mapped?: number; part?:
           s.full = undefined
         }
       }
-      return waiting > 0
+      // What is being worked out elsewhere says when it is made (`remote`): only what is left to make here asks for another frame.
+      return away ? pending > 0 : waiting > 0
+    },
+    /** What is being handed to the card ahead of the squares it belongs to (`sender`). */
+    get handing() {
+      return post
+    },
+    /** How many squares a close view still waits for, wherever they are being made. */
+    get asked() {
+      return asked
     },
     /** Shows every roof square that has been built, so the card uploads it even if the camera has left. */
     reveal() {

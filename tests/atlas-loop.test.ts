@@ -1,5 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { atlasLoop } from '../src/atlas/loop'
 import { afterTheMinute, clock, instantOf, nextMinute, wallOf, type Wall } from '../src/atlas/clock'
 
@@ -418,4 +419,101 @@ test('the atlas loop: a frame that throws does not end the loop or fork it', () 
   assert.equal(p.waiting, 1)
   assert.equal(p.frame(), 1)
   assert.equal(drawn.length, 2)
+})
+
+test('the atlas loop: a frame asked for only to go on building is not one to be drawn, and any other request makes it one', () => {
+  const p = page(instantOf(wall(2026, 12, 20, 9, 14)) + 20000)
+  const said: boolean[] = []
+  let inside: (() => void) | undefined
+  const loop = atlasLoop({
+    paint: (_now, _at, wanted) => {
+      said.push(wanted)
+      inside?.()
+    },
+    clock: clock(p),
+    raf: p.raf,
+    cancelRaf: p.cancelRaf,
+    hidden: p.hidden,
+  })
+  // Building alone: one frame waits, with nothing new to show in it.
+  for (let i = 0; i < 5; i++) loop.build()
+  assert.equal(p.waiting, 1)
+  p.frame()
+  assert.deepEqual(said, [false])
+  // Building, and something to show: drawn.
+  loop.build()
+  loop.request()
+  loop.build()
+  p.frame()
+  assert.deepEqual(said, [false, true])
+  // Asked for from inside a frame: each kind is remembered for the frame after, and not past it.
+  inside = () => loop.build()
+  loop.request()
+  p.frame()
+  inside = () => loop.request()
+  p.frame()
+  inside = undefined
+  p.frame()
+  assert.deepEqual(said, [false, true, true, false, true])
+  // A frame drawn at once, as after a resize, is always one to be drawn.
+  loop.build()
+  loop.draw(0)
+  assert.equal(said.at(-1), true)
+  assert.equal(p.waiting, 0)
+  // The minute's own frame is one to be drawn.
+  p.pass(61000)
+  p.frame()
+  assert.equal(said.at(-1), true)
+})
+
+test('the scene does not draw, on a processor, a frame that only goes on building', () => {
+  const scene = readFileSync(new URL('../src/atlas/scene.ts', import.meta.url), 'utf8')
+  // The frame is told why it was asked for, and one that has nothing to show is only built in.
+  assert.match(scene, /function paint\(time: number, at: number, wanted: boolean\)/)
+  assert.match(scene, /if \(software && landed && \(!wanted \|\| \(unbuilt && !urgent && !hand && time - free < spell\)\)\) \{/)
+  assert.match(scene, /const spell = 1000\n/)
+  // Every builder that still waits asks for a frame to build in, never for one to be drawn.
+  const picture = scene.slice(scene.indexOf('function picture('), scene.indexOf("perf?.part('light and shadow')"))
+  for (const waits of ['around.waiting', 'isle.detail(', 'yard?.waiting) ', 'shore?.waiting) ']) {
+    const from = picture.indexOf(waits)
+    assert.ok(from > 0, waits)
+    assert.match(picture.slice(from, picture.indexOf('\n', from)), /pending\(\)$/, waits + ' asks for a frame to be drawn')
+  }
+  // What is finished or put off is drawn when nothing more waits, or that long after the last picture.
+  assert.match(scene, /if \(\(fresh \|\| owed\) && \(!unbuilt \|\| time - free >= spell\)\) loop\.request\(\)/)
+  // With a card every frame is drawn, as it was: nothing here is for a machine that has one.
+  assert.doesNotMatch(scene.slice(scene.indexOf('function paint('), scene.indexOf('function picture(')), /if \(landed && /)
+})
+
+test('map life is not made while the hand moves the view', () => {
+  const scene = readFileSync(new URL('../src/atlas/scene.ts', import.meta.url), 'utf8')
+  // A step that waits does so for as long as the hand is on the view, not for three seconds. The hand is on the view
+  // while the view moves, and for a moment after every press, notch of the wheel and key, whether or not the view moved
+  // for it: the end of a zoom is a notch that moves nothing, and a step begun there took the frames of the way back.
+  assert.match(
+    scene,
+    /const handsOff = \(step: \{ began: number; waits: boolean \}, now = performance\.now\(\)\) => \(now - movedAt < linger \|\| now - heldAt < holdFor\) && \(step\.waits \|\| now - step\.began < 3000\)/,
+  )
+  assert.match(scene, /const holdFor = 400\n/)
+  assert.match(scene, /function idle\(run: \(\) => void, heavy = false, waits = heavy\) \{/)
+  // The making of map life waits, and is still given a frame's time: only a heavy step is kept out of a frame.
+  assert.match(scene, /if \(made\.warm\(hours\.time\(\)\)\) return void \(making = idle\(ready, false, true\)\)/)
+  assert.match(scene, /if \(entry\[1\]\.heavy && !software\) continue/)
+})
+
+test('with no graphics card what moves by itself is held still, by the card’s name and not by how frames go', () => {
+  const scene = readFileSync(new URL('../src/atlas/scene.ts', import.meta.url), 'utf8')
+  // One rule for reduced motion and for a machine that draws on its processor, unless the address asks for motion.
+  assert.match(scene, /const calm = \(\) => reduced\.matches \|\| \(software && !options\.flow\)\n/)
+  // What a machine is, it is from its card's name, before the first frame: no frame time can still a card.
+  assert.match(scene, /const software = tier === 'software'\n/)
+  assert.doesNotMatch(scene, /labouring|let software\b|software = (?!tier === 'software')/)
+  // The water, map life and the swimmer all go by it.
+  assert.match(scene, /function afloat\(\) \{\n    if \(!view \|\| view\.walk \|\| calm\(\) \|\| document\.hidden \|\| !seen\) return false/)
+  assert.match(scene, /const astir = \(\) => stirring && !!view && !view\.walk && !calm\(\) && !document\.hidden && seen/)
+  assert.match(scene, /const swimming = \(\) => swimWanted\(\) && lively && !calm\(\) && !document\.hidden && seen/)
+  assert.match(scene, /const moving = !calm\(\) && !document\.hidden && seen/)
+  // What the reader moves is eased as before on such a machine: only reduced motion makes the camera jump.
+  assert.match(scene, /controls\.step\(time, reduced\.matches\)/)
+  assert.match(scene, /walker\.pose\(width, height, time, reduced\.matches\)/)
 })

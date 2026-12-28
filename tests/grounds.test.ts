@@ -19,6 +19,7 @@ import { underfoot } from '../src/atlas/surface'
 import { landward, presentShore, trimmer } from '../src/atlas/shore'
 import { baySurface, cell, seen, shoreField, tones } from '../src/atlas/water'
 import { framed, grove, placing, type Frame } from '../src/atlas/flora'
+import { budget } from '../src/atlas/budget'
 import { street } from '../src/atlas/street/route'
 import { hedgerows, inward, jointTone, laidAs, lawnTones, poolTone, posts, yards } from '../src/atlas/yards'
 
@@ -867,11 +868,14 @@ test('a view of tiled ground draws what the whole record draws, once its squares
     tiled.detail(close, sharp, frame, at)
     await new Promise((r) => setTimeout(r, 0))
     let asked = 0
+    // As the map asks: a frame builds for four milliseconds and leaves the rest to the next (budget.ts).
+    const building = budget(4)
     do {
-      tiled.detail(close, sharp, frame, at)
+      building.begin()
+      tiled.detail(close, sharp, frame, at, building)
       // Until the last of them is laid the sheet from afar lies under the lawn's gaps, or the streets would be missing on the way in.
       if (tiled.waiting) assert.ok(tiled.group.children.some((o) => o.name === 'ground from afar' && o.visible), 'bare lawn while the squares are being laid')
-    } while (tiled.waiting && ++asked < 80)
+    } while (tiled.waiting && ++asked < 4000)
     waited += asked
     assert.equal(tiled.waiting, false, 'the squares in view arrived')
     const [some, every] = [within(tiled, frame, at), within(all, frame, at)]
@@ -1017,6 +1021,45 @@ test('the ground tiles hold every close record, once, and the overview is what a
   assert.ok(overview.tiles.length > 20 && overview.tiles.length < 120, `${overview.tiles.length} tiles`)
   const raw = readFileSync('src/content/grounds-overview.generated.json').length
   assert.ok(raw < readFileSync('src/content/grounds.generated.json').length, 'the overview is smaller than the whole record')
+})
+
+test('ground made a few milliseconds to a frame is the ground made all at once: the same sheets, patches and uprights, corner for corner', () => {
+  /** Every mesh of a ground with what it holds: its name, how it is drawn and a sum over its numbers. */
+  const told = (yard: ReturnType<typeof yards>) => {
+    const all: string[] = []
+    yard.group.traverse((o) => {
+      const m = o as T.Mesh
+      if (!m.isMesh) return
+      const g = m.geometry
+      all.push(JSON.stringify([m.name, m.renderOrder, m.castShadow, m.receiveShadow, g.drawRange.start, g.drawRange.count === Infinity ? -1 : g.drawRange.count, g.index?.count ?? 0, Object.entries(g.attributes).map(([name, a]) => [name, a.count, Math.round(Array.from(a.array as Float32Array).reduce((n, v, i) => (n + v * ((i % 101) + 1)) % 1e7, 0))])]))
+    })
+    return all.sort()
+  }
+  const [frame, at] = [{ across: 150, deep: 200, bearing: 30, tilt: 50, sharp: 11 }, new T.Vector3(-260, 0, 330)]
+  const whole = yards(grounds)
+  whole.detail(true, 11, frame, at)
+  assert.equal(whole.waiting, false)
+  // The same view, with a clock that says every thing took a millisecond: a frame of four makes a few things and stops.
+  const stepped = yards(grounds)
+  let clock = 0
+  const building = budget(4, () => (clock += 0.5))
+  let frames = 0,
+    finished = 0
+  do {
+    building.begin()
+    if (stepped.detail(true, 11, frame, at, building)) finished++
+    assert.ok(building.told.pieces > 0)
+  } while (stepped.waiting && ++frames < 200000)
+  assert.equal(stepped.waiting, false)
+  assert.ok(frames > 20, `the squares took ${frames} frames, and not one`)
+  assert.ok(finished < frames, 'a frame in which nothing was finished does not say that the shadows changed')
+  // While its squares were being made the sheet drawn from afar lay under them, and it is put away once they are whole.
+  // The ground made in one go never needed it.
+  const afar = stepped.group.children.filter((o) => o.name === 'ground from afar')
+  assert.ok(afar.length === 1 && !afar[0].visible, 'the sheet from afar is still shown under ground that is whole')
+  assert.deepEqual(told(stepped).filter((m) => !m.startsWith('["ground from afar"')), told(whole))
+  whole.dispose()
+  stepped.dispose()
 })
 
 test('two pieces of paving that meet leave hardly a crack of lawn between them', () => {

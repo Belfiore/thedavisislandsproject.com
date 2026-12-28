@@ -27,7 +27,8 @@ import {
 } from '../src/components/storms/storm-sim'
 import { mixFor, noise } from '../src/components/storms/storm-audio'
 import { frameLoop } from '../src/components/storms/storm-loop'
-import { governor, tierOf, startFor, levels, lowest } from '../src/components/storms/storm-quality'
+import { tierOf, startFor, levels, lowest, plainest } from '../src/components/storms/storm-quality'
+import { governor, scales } from '../src/atlas/governor'
 import { datum, bayHeight, groundLine, poseOf, skyOf } from '../src/components/storms/storm-scene'
 import { waterLevel } from '../src/atlas/water'
 import { flora, grove } from '../src/atlas/flora'
@@ -469,59 +470,63 @@ test('a still replay draws the frames it was asked for and then rests', () => {
   assert.deepEqual(counts, [1, 1, 1, 0, 0, 0])
 })
 
-/** Runs the governor against a card that takes `cost(level)` ms a frame, for `seconds`. */
-function drive(start: number, seconds: number, cost: (level: number, at: number) => number) {
-  const g = governor(start)
+/**
+ * Runs the replay's governor (the one it shares with the map, src/atlas/governor.ts) against a card
+ * that takes `cost(level, scale)` ms a frame while the replay plays, for `seconds`, on a 60 Hz display.
+ */
+function drive(start: number, seconds: number, cost: (level: number, scale: number) => number) {
+  const g = governor({ levels: levels.length, start })
   let now = 0
-  const trace: number[] = []
   while (now < seconds * 1000) {
-    const ms = cost(g.level, now)
+    const ms = Math.max(1, Math.ceil(cost(g.level, g.scale('ambient')) / (1000 / 60) - 1e-6)) * (1000 / 60)
     now += ms
-    g.sample(ms)
-    trace.push(g.level)
+    g.sample(ms, 'ambient')
   }
-  return { g, trace, now }
+  return { g, now }
 }
 
-test('the picture steps down within about a second when frames run slow', () => {
-  // A card that manages 60 frames a second only at the lowest two levels.
-  const cost = (level: number) => [50, 40, 30, 16.7, 16.7][level]
-  const { g } = drive(0, 1.2, cost)
-  assert.ok(g.level >= 1, `still at ${g.level} after 1.2 s`)
+test('the picture is made plainer within half a second when the replay runs slow, and forty frames a second is slow', () => {
+  // The replay's own governor accepted forty frames a second (25 ms). The shared one aims at sixty.
+  const g = governor({ levels: levels.length, start: 0 })
+  let spent = 0
+  while (g.changes.length === 0 && spent < 3000) {
+    g.sample(25, 'ambient')
+    spent += 25
+  }
+  assert.ok(spent <= 500, `the first step came after ${spent} ms`)
+  // A card that manages sixty frames a second only from the fourth level down.
+  const cost = (level: number) => [50, 40, 30, 12, 12, 12][level]
   const settled = drive(0, 20, cost).g
   assert.equal(settled.level, 3)
-  // A card a little quicker at each level down: every step helps, and is kept.
-  const graded = drive(2, 3, (level) => [70, 60, 50, 40, 15][level]).g
-  assert.equal(graded.level, 4)
-  assert.ok(graded.changes.every((c) => c.to > c.from), JSON.stringify(graded.changes))
+  // Pixels went first, as far as a playing replay gives them up, and then the level.
+  assert.equal(settled.changes[0].what, 'ambient')
   // Every change is explained.
   for (const c of settled.changes) assert.ok(c.why.length > 0)
 })
 
 test('the picture steps back up when there is room, and does not flap', () => {
-  // Level 1 is comfortable, level 0 too slow: it may try level 0, but less and less often.
-  const { g } = drive(2, 240, (level) => (level === 0 ? 30 : 15))
+  // The second level is comfortable, the best too slow: the best may be tried, but less and less often.
+  const { g } = drive(2, 240, (level) => (level === 0 ? 30 : 10))
   assert.equal(g.level, 1)
-  const ups = g.changes.filter((c) => c.to === 0)
+  const ups = g.changes.filter((c) => c.what === 'level' && c.to === 0)
   assert.ok(ups.length >= 1 && ups.length <= 6, `${ups.length} tries at level 0`)
-  for (let i = 1; i < ups.length; i++)
-    assert.ok(ups[i].at - ups[i - 1].at > (ups[i - 1].at < 20000 ? 5000 : 15000), 'tries too close')
+  for (let i = 1; i < ups.length; i++) assert.ok(ups[i].at - ups[i - 1].at > 5000, 'tries too close')
   // A fast card climbs to the top and stays.
-  const fast = drive(4, 60, () => 8.3).g
+  const fast = drive(4, 60, () => 6).g
   assert.equal(fast.level, 0)
   assert.equal(fast.changes.filter((c) => c.to > c.from).length, 0)
 })
 
-test('a step down that buys nothing is undone, and pauses are not counted', () => {
+test('drawing less is given back when it buys nothing, and pauses are not counted', () => {
   // A screen held at 30 frames a second: drawing less does not make it quicker.
   const capped = drive(1, 60, () => 33.3).g
   assert.equal(capped.level, 1)
-  assert.ok(capped.changes.length <= 2, `${capped.changes.length} changes`)
+  assert.equal(capped.scale('ambient'), scales[0])
   // A long gap (a tab put away) is not a slow frame.
-  const g = governor(1)
-  for (let i = 0; i < 30; i++) g.sample(16.7)
-  g.sample(5000)
-  for (let i = 0; i < 10; i++) g.sample(16.7)
+  const g = governor({ levels: levels.length, start: 1 })
+  for (let i = 0; i < 30; i++) g.sample(16.7, 'ambient')
+  g.sample(5000, 'ambient')
+  for (let i = 0; i < 10; i++) g.sample(16.7, 'ambient')
   assert.equal(g.level, 1)
   assert.ok(Math.abs(g.time - 40 * 16.7) < 1e-6)
 })
@@ -548,13 +553,16 @@ test('the start level follows the graphics card', () => {
   assert.equal(tierOf('Adreno (TM) 740'), 'mobile')
   assert.equal(tierOf('Apple GPU', true), 'mobile')
   assert.equal(tierOf(''), 'unknown')
-  assert.deepEqual(startFor('software', desk), { level: lowest, antialias: false })
+  assert.deepEqual(startFor('software', desk), { level: plainest, antialias: false })
+  // There is a level under the one a machine with no card starts at.
+  assert.ok(lowest > plainest)
   assert.deepEqual(startFor('discrete', desk), { level: 0, antialias: true })
   assert.equal(startFor('mobile', phone).antialias, false)
   assert.ok(startFor('integrated', desk).level > startFor('discrete', desk).level)
   // Each level draws no more than the one above it.
   for (let i = 1; i < levels.length; i++) {
     assert.ok(levels[i].pixelRatio < levels[i - 1].pixelRatio)
+    assert.ok(levels[i].megapixels < levels[i - 1].megapixels)
     assert.ok(levels[i].shadow <= levels[i - 1].shadow)
     assert.ok(levels[i].rain <= levels[i - 1].rain)
   }

@@ -1,6 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { coarsest, covers, extentFor, margin, stepped, type Cast } from '../src/atlas/shadow-frame'
+import { readFileSync } from 'node:fs'
+import { afoot, coarsest, covers, extentAfoot, extentFor, margin, serves, stepped, stride, type Cast, type Trodden } from '../src/atlas/shadow-frame'
 
 test('shadow map: the half-width moves in steps and a moving view is given room', () => {
   // Three steps to a doubling, never narrower than asked.
@@ -42,4 +43,43 @@ test('shadow map: a kept map serves the frames of a drag, and is drawn again whe
   const tight: Cast = { across: 0, upward: 0, extent: extentFor(span, false) }
   assert.equal(covers(tight, 0, 0, span), true)
   assert.equal(covers(tight, tight.extent, 0, span), false)
+})
+
+test('shadow map: on the street it is kept for a walk and a look round, and drawn tight again at rest', () => {
+  // At rest it is as wide as it always was, and while the eye moves wider by its room.
+  assert.equal(extentAfoot(false), afoot)
+  assert.equal(afoot, 43)
+  assert.equal(extentAfoot(true), afoot + stride)
+  assert.equal(serves(undefined, 0, 0, true), false)
+  // Walking at a brisk pace, 4 m a second at sixty frames a second: one map serves more than two seconds of frames.
+  const drawn: Trodden = { x: 100, z: 50, extent: extentAfoot(true) }
+  let frames = 0
+  for (let x = 100; serves(drawn, x, 50, true); x += 4 / 60) frames++
+  assert.ok(frames > 120 && frames < 200, `a walk is served for ${frames} frames by one map`)
+  // A look round swings the point the map is drawn round on a circle of 13 m: a turn of forty degrees is served.
+  const turned = (degrees: number) => [100 + 13 * (Math.cos((degrees * Math.PI) / 180) - 1), 50 + 13 * Math.sin((degrees * Math.PI) / 180)] as const
+  assert.equal(serves(drawn, ...turned(40), true), true)
+  assert.equal(serves(drawn, ...turned(60), true), false)
+  // Where the eye comes to rest the wide map does not serve: the picture at rest has the tight one, as before.
+  assert.equal(serves(drawn, 100, 50, false), false)
+  // A tight one serves the same point again, and no other.
+  const tight: Trodden = { x: 100, z: 50, extent: afoot }
+  assert.equal(serves(tight, 100, 50, false), true)
+  assert.equal(serves(tight, 100.5, 50, false), false)
+  assert.equal(serves(tight, 100.5, 50, true), false)
+})
+
+test('shadow map: a frame that only waits for something to be built, or follows the walker, does not ask for the shadows again', () => {
+  const scene = readFileSync(new URL('../src/atlas/scene.ts', import.meta.url), 'utf8')
+  // What waits to be built asks for a frame to go on in (`pending`, which marks nothing as changed), and each builder
+  // says when what casts has changed.
+  assert.match(scene, /if \(town\.visible && yard\?\.waiting\) pending\(\)/)
+  assert.match(scene, /if \(town\.visible && shore\?\.waiting\) pending\(\)/)
+  assert.match(scene, /if \(more\) pending\(\)/)
+  assert.match(scene, /function pending\(\) \{\n\s*unbuilt = true\n\s*loop\.build\(\)\n\s*\}/)
+  assert.match(scene, /if \(walk && walker\.moving\) loop\.request\(\)/)
+  assert.doesNotMatch(scene, /streetCamera\(canvas, request,/)
+  // The street's map is no longer drawn in every frame of a walk.
+  assert.doesNotMatch(scene, /const kept = !walk &&/)
+  assert.match(scene, /serves\(trodden, aim\.x, aim\.z, striding\)/)
 })

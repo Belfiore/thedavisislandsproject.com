@@ -8,6 +8,7 @@ import type { Barrier, Bed, Flat, Grounds, GroundTile, Paved, Pool, Use, Wave } 
 import type { Grove } from '../content/scene'
 import { chance, framed, type Frame, type Plant } from './flora'
 import { baysIn, furnish } from './bays'
+import { unbounded, type Budget } from './budget'
 import { parkedCars, type Standing } from './parked'
 import { mainStreet, standsAt } from './mainstreet'
 import { patched, thinned } from './patches'
@@ -417,6 +418,9 @@ class Plot {
   readonly lying: ((flat: Sheet, water: Sheet, film: Film) => void)[] = []
   readonly standing: ((kit: Kit) => void)[] = []
   laid = false
+  /** What is left to do of a square part made: the steps that finish it, in their order (`lay`, `raise`). */
+  laying?: (() => void)[]
+  raising?: (() => void)[]
   /** The ground it covers, in cells of 50 m: a curb runs on past the square it begins in. */
   private cells = new Map<number, XY>()
   /** Adds the ground from one corner to the one across from it, in decimetres. */
@@ -451,8 +455,6 @@ class Plot {
     return least
   }
 }
-/** How long the squares that a view has newly come to may keep one frame waiting, in milliseconds, where drawing it takes no longer. The rest are made in the next. */
-const patience = 40
 /**
  * The ground's meshes, a set to each square of the island: what lies flat, and what stands up from it (fences, walls,
  * cages), drawn only in a close view. A square is made the first time a view takes it in (`detail`): all of them
@@ -784,74 +786,145 @@ export function yards(data: Grounds, grown?: Grove, tiles?: GroundTiles) {
     waiting = false,
     // Whether some of the squares in the view have not arrived.
     short = false
-  /** Makes what lies on a square: whole for the view of the island, and in patches for a close one, where only those in sight are drawn. What a neighbor's file adds to it later is laid by itself. */
-  function lay(of: Plot) {
-    of.laid = true
-    const [flat, water, film] = [new Sheet(true), new Sheet(), new Film()]
-    for (const thing of of.lying.splice(0)) thing(flat, water, film)
-    if (!film.empty) {
-      const m = new T.Mesh(film.geometry(), worn)
-      // After the ground, the land and the bay, and before what is seen through.
-      m.renderOrder = 1.5
-      const pieces = patched(m)
-      pieces.visible = false
-      group.add(pieces)
-      films.push(pieces)
+  /** How long one step of a square's things goes on before the frame is asked whether it has time for another, in milliseconds. */
+  const slice = 1.5
+  /** Runs the things from the front of a list for a slice of time, and takes them off it. */
+  const some = <A extends unknown[]>(things: ((...args: A) => void)[], ...args: A) => {
+    const until = performance.now() + slice
+    let n = 0
+    while (n < things.length) {
+      things[n++](...args)
+      if (performance.now() >= until) break
     }
-    for (const [sheet, material] of [[flat, level], [water, wet]] as const) {
-      if (sheet.empty) continue
-      const m = new T.Mesh(sheet.geometry(), material)
-      m.receiveShadow = true
-      // Drawn after what stands on it and before the land under it: what a crown or a roof hides of it is then not shaded.
-      m.renderOrder = 0.25
-      const pieces = patched(m)
-      group.add(thinned(m), pieces)
-      flats.push({ whole: m, near: pieces })
-    }
+    things.splice(0, n)
   }
-  /** Makes what stands on a square. */
-  function raise(of: Plot) {
-    const [frame, panels] = [new Sheet(), new Panels()]
-    for (const thing of of.standing.splice(0)) thing({ frame, panels })
-    const g = standing({ frame, panels }, matt, seen, casting)
-    g.visible = near
-    group.add(g)
-    uprights.push(g)
+  /** Goes on with a square's steps for as long as `building` has room. True once none is left. */
+  const through = (steps: (() => void)[], building: Budget) => {
+    while (steps.length) {
+      if (!building.take(steps[0])) return false
+      steps.shift()
+    }
+    return true
+  }
+  /**
+   * Makes what lies on a square: whole for the view of the island, and in patches for a close one, where only those in
+   * sight are drawn. A square is a quarter of a second of work on a full block, so it is made in steps, each of which
+   * `building` allows or leaves for the next frame (budget.ts): its things a slice at a time, then each of its sheets,
+   * and each sheet's patches. True once it is made. With no limit to keep to it is made in one go, as it was. What a
+   * neighbor's file adds to it later is laid by itself.
+   */
+  function lay(of: Plot, building: Budget) {
+    if (!of.laying) {
+      const [flat, water, film] = [new Sheet(true), new Sheet(), new Film()]
+      const steps: (() => void)[] = (of.laying = [])
+      // Its things first, for as many steps as they take: this one stays at the front until none is left.
+      const things = () => {
+        some(of.lying, flat, water, film)
+        if (of.lying.length) steps.unshift(things)
+      }
+      steps.push(things, () => {
+        if (film.empty) return
+        const m = new T.Mesh(film.geometry(), worn)
+        // After the ground, the land and the bay, and before what is seen through.
+        m.renderOrder = 1.5
+        const pieces = patched(m)
+        pieces.visible = false
+        group.add(pieces)
+        films.push(pieces)
+      })
+      for (const [sheet, material] of [[flat, level], [water, wet]] as const) {
+        let m: T.Mesh | undefined, pieces: T.Group | undefined
+        steps.push(
+          () => {
+            if (sheet.empty) return
+            m = new T.Mesh(sheet.geometry(), material)
+            m.receiveShadow = true
+            // Drawn after what stands on it and before the land under it: what a crown or a roof hides of it is then not shaded.
+            m.renderOrder = 0.25
+          },
+          () => {
+            if (m) pieces = patched(m)
+          },
+          () => {
+            if (!m || !pieces) return
+            group.add(thinned(m), pieces)
+            flats.push({ whole: m, near: pieces })
+          },
+        )
+      }
+    }
+    if (!through(of.laying, building)) return false
+    of.laying = undefined
+    of.laid = true
+    return true
+  }
+  /** Makes what stands on a square, in steps as `lay` does. True once it is made. */
+  function raise(of: Plot, building: Budget) {
+    if (!of.raising) {
+      const [frame, panels] = [new Sheet(), new Panels()]
+      const steps: (() => void)[] = (of.raising = [])
+      const things = () => {
+        some(of.standing, { frame, panels })
+        if (of.standing.length) steps.unshift(things)
+      }
+      steps.push(things, () => {
+        const g = standing({ frame, panels }, matt, seen, casting)
+        g.visible = near
+        group.add(g)
+        uprights.push(g)
+      })
+    }
+    if (!through(of.raising, building)) return false
+    of.raising = undefined
+    return true
   }
   // No square is made yet, but what each will be drawn with is known, so that its shaders are ready when a view comes close.
   const primer = new T.Mesh(new T.BufferGeometry(), [level, wet, matt, seen, worn])
   primer.visible = false
   primer.raycast = () => {}
   group.add(primer)
-  /** Makes the squares a view wants and has not had, the nearest first, until `most` milliseconds are gone. Says whether it made any, and leaves in `waiting` whether some are still to be made. */
-  function make(close: boolean, most: number, frame?: Frame, centre?: T.Vector3) {
-    if (!roadsLaid) {
-      parcelShared()
-      roadsLaid = true
-      if (!tiles) parcel(data)
-      for (const [key, tile] of arrived) take(key, tile)
-      arrived.clear()
-    }
+  /**
+   * Makes the squares a view wants and has not had, the nearest first, for as long as the frame's allowance for building
+   * has room (budget.ts): what lies on a square is one piece, and what stands on it another. Says whether it made any,
+   * and leaves in `waiting` whether some are still to be made.
+   */
+  /** Gives the streets and what else is not cut into tiles to their squares, once: a tenth of a second and more, which `ahead` spends before a view needs it. */
+  function share() {
+    if (roadsLaid) return
+    parcelShared()
+    roadsLaid = true
+    if (!tiles) parcel(data)
+    for (const [key, tile] of arrived) take(key, tile)
+    arrived.clear()
+  }
+  function make(close: boolean, building: Budget, frame?: Frame, centre?: T.Vector3) {
+    share()
     // A square waits for its own file, and for no other: its streets are laid together with the walks and the drives beside them.
     // Until then the sheet drawn from afar shows what is there (detail, below).
     pull(wanted(frame, centre))
     short = within(frame, centre, square * 0.75).some((key) => !held.has(key))
-    const wants = (key: string, p: Plot) => (p.lying.length > 0 || (close && p.standing.length > 0)) && (!squares.has(key.replace(':', '_')) || held.has(key.replace(':', '_')))
+    const wants = (key: string, p: Plot) =>
+      (p.lying.length > 0 || !!p.laying || (close && (p.standing.length > 0 || !!p.raising))) && (!squares.has(key.replace(':', '_')) || held.has(key.replace(':', '_')))
     const next: { p: Plot; away: number }[] = []
     for (const [key, p] of plots) {
       const away = !wants(key, p) ? undefined : frame && centre ? p.near(frame, centre) : 0
       if (away !== undefined) next.push({ p, away })
     }
     next.sort((a, b) => a.away - b.away)
-    const from = performance.now()
-    let made = 0
+    let made = 0,
+      whole = 0
     for (const { p } of next) {
-      if (made && performance.now() - from > most) break
-      if (p.lying.length) lay(p)
-      if (close && p.standing.length) raise(p)
-      made++
+      if (p.lying.length || p.laying) {
+        if (!lay(p, building)) break
+        made++
+      }
+      if (close && (p.standing.length || p.raising)) {
+        if (!raise(p, building)) break
+        made++
+      }
+      whole++
     }
-    waiting = made < next.length
+    waiting = whole < next.length
     return made > 0
   }
   return {
@@ -863,15 +936,31 @@ export function yards(data: Grounds, grown?: Grove, tiles?: GroundTiles) {
     /**
      * Fences, walls and cages are thinner than a pixel over a wide view, and are drawn only in a close one. Of what lies
      * flat, only what is wide enough to show at `sharp` pixels to the metre is drawn. The squares that `frame` shows round
-     * `centre` are made if they were not yet, as many as a frame has time for, the more the longer the last one took (`cost`, in
-     * milliseconds): while `waiting` says some are left, ask again. Without a frame all of them are made at once. True
+     * `centre` are made if they were not yet, as many as the frame's allowance for building has room for (`building`,
+     * budget.ts): while `waiting` says some are left, ask again. Without a frame all of them are made at once. True
      * when what throws a shadow changed.
      */
     /** Starts fetching the squares a view will want, without waiting to draw them. */
     prefetch(frame?: Frame, centre?: T.Vector3) {
       if (tiles) pull(wanted(frame, centre))
     },
-    detail(close: boolean, sharp = Infinity, frame?: Frame, centre?: T.Vector3, cost = 0) {
+    /**
+     * Makes, a part at a call, what the first close view would otherwise make in one frame: the streets given to their
+     * squares, the sheet of lawns and the standing cars. For the map's idle moments. True while more is left.
+     */
+    ahead() {
+      if (!roadsLaid) share()
+      else if (!grass && data.lawns && data.lots?.length) {
+        group.add((grass = lawnSheet(data.lawns, data.lots, data.worn)))
+        // `detail` shows it in the first view near enough for it.
+        grass.visible = false
+      } else if (!cars && (data.cars?.length || data.decks?.length)) {
+        group.add((cars = parkedCars(standingCars())).group)
+        cars.detail(0, undefined, undefined)
+      } else return false
+      return true
+    },
+    detail(close: boolean, sharp = Infinity, frame?: Frame, centre?: T.Vector3, building: Budget = unbounded) {
       const far = !close && sharp < afar
       if (!grass && !far && data.lawns && data.lots?.length) group.add((grass = lawnSheet(data.lawns, data.lots, data.worn)))
       if (grass) grass.visible = !far
@@ -879,7 +968,7 @@ export function yards(data: Grounds, grown?: Grove, tiles?: GroundTiles) {
       if (!cars && sharp >= carsFrom && (data.cars?.length || data.decks?.length)) group.add((cars = parkedCars(standingCars())).group)
       const moved = cars?.detail(sharp, frame, centre) ?? false
       if (far) distant ??= spread()
-      const more = far ? (waiting = false) : make(close, frame ? Math.max(patience, cost) : Infinity, frame, centre)
+      const more = far ? (waiting = false) : make(close, frame ? building : unbounded, frame, centre)
       // Until all the squares in a nearer view have arrived and are laid, the sheet drawn from afar stays up, a hair behind those that are.
       const holding = !far && (short || waiting)
       if (holding) distant ??= spread()

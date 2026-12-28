@@ -1732,6 +1732,10 @@ export function bayshoreMesh(data: Bridges) {
   let shown = -1
   return {
     group,
+    /** Whether pieces of the near form are still to be made. */
+    get waiting() {
+      return !made
+    },
     /** Builds the next piece of the near form. True while more waits. */
     prepare() {
       if (!made) made = !!making.next().done

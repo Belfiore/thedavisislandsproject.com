@@ -1530,6 +1530,7 @@ canvas:focus-visible {
   gap: 8px;
   height: var(--dock);
   padding: 0 10px;
+  /* The blur stays: without it the roofs behind show through the bar as faint sharp shapes, and the picture at rest is not to change. */
   background: #f7f3e8f0;
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);

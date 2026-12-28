@@ -1,65 +1,49 @@
-// Frame pacing for machines that draw slowly: no graphics card, or a weak one.
-// On such a machine every frame the scene sends is queued ahead of the page itself, so a slider
-// or a key waits behind the drawing. Here the scene times its frames, and once two in a row are
-// slow it sends one at a time with a rest after each. A fast machine is never held back, and one
-// slow frame (the first of a view, while shapes and shaders are prepared) changes nothing.
-// How much is drawn in a frame is decided elsewhere, from the same timings (quality.ts).
+// Timing frames on the graphics card, with a fence: a marker the card signals when it has
+// finished everything sent before it.
+//
+// The scene uses it for two things. The first is to know when its first picture has really been
+// drawn, so that what is made ready behind it (surfaces, leaves, the street) waits for it. The
+// second is for a machine with no graphics card, which draws on the processor: there every frame
+// sent is queued ahead of the page itself, so the scene sends one at a time. While one is in
+// flight the next waits for it, and is sent on the first display frame after it lands, with no
+// rest added. A machine with a card is never held to that: its frames are paced by the display.
+//
+// Nothing here stills the picture or rests after a slow frame, as it once did. A slow machine is
+// given less to draw (governor.ts), never fewer frames than it can draw.
 
-/** A frame the graphics card finishes within this is quick: ten a second or better. */
-export const quick = 100
-/** The longest rest after a slow frame, in milliseconds. */
-export const longestRest = 1500
 /** A frame still unfinished after this long is no longer waited for. */
 export const patience = 10000
 
-const last = (costs: number[]) => costs[costs.length - 1]
-/** True when the last two timed frames were both slow. One slow frame alone is not a slow machine. */
-export const slowly = (recent: number[]) => recent.length >= 2 && recent.slice(-2).every((cost) => cost > quick)
-/** The rest after a frame: none for a quick one, then twice the time it ran over, up to the longest rest. */
-export const rest = (cost: number) => Math.min(longestRest, 2 * Math.max(0, cost - quick))
-/**
- * Whether the next frame must wait. Only a machine that draws slowly waits: for the frame in
- * flight to finish, and then for a rest, so the page and its controls get the card in between.
- */
-export function held(recent: number[], inFlight: boolean, sinceFinished: number) {
-  if (!slowly(recent)) return false
-  return inFlight || sinceFinished < rest(last(recent))
-}
 /** The part of WebGL the pacer uses. */
 export type Fences = Pick<WebGL2RenderingContext, 'fenceSync' | 'clientWaitSync' | 'deleteSync' | 'flush' | 'SYNC_GPU_COMMANDS_COMPLETE' | 'TIMEOUT_EXPIRED'>
 
 /**
- * Times frames with a fence: a marker the graphics card signals when it has finished everything
- * sent before it. One frame is timed at a time, and it is polled once per animation frame.
- * `landed` is called each time a timed frame finishes.
+ * Times frames with a fence. One frame is timed at a time, and it is polled once per animation
+ * frame. `landed` is called each time a timed frame finishes.
  */
 export function pacer(
   gl: Fences,
   landed: () => void = () => {},
   now: () => number = () => performance.now(),
   later: (check: () => void) => void = (check) => requestAnimationFrame(check),
-  /** True never holds a frame back: for measuring a level of the picture on a machine too slow for it. */
-  free = false,
 ) {
-  // The costs of the last two frames, in milliseconds.
-  const recent: number[] = []
-  let finished = 0,
-    gone = false
+  let gone = false,
+    cost: number | undefined
   let flight: { sync: WebGLSync; since: number } | undefined
   function check() {
     if (!flight || gone) return
     const age = now() - flight.since
     if (gl.clientWaitSync(flight.sync, 0, 0) === gl.TIMEOUT_EXPIRED && age < patience) return later(check)
     gl.deleteSync(flight.sync)
-    recent.push(age)
-    if (recent.length > 2) recent.shift()
-    finished = now()
+    cost = age
     flight = undefined
     landed()
   }
   return {
-    /** True while the next frame should wait. */
-    held: () => !free && held(recent, !!flight, now() - finished),
+    /** True while a timed frame is still on the card. */
+    get inFlight() {
+      return !!flight
+    },
     /** Call when a frame's commands have been sent. */
     drawn() {
       if (flight || gone) return
@@ -69,8 +53,10 @@ export function pacer(
       gl.flush()
       later(check)
     },
-    /** The costs of the last two timed frames, in milliseconds. */
-    recent: () => [...recent],
+    /** The card's time for the last timed frame, in milliseconds, once one has landed. */
+    get cost() {
+      return cost
+    },
     dispose() {
       gone = true
       if (flight) gl.deleteSync(flight.sync)
@@ -78,3 +64,9 @@ export function pacer(
     },
   }
 }
+
+/**
+ * Whether a frame may be sent now. A machine drawing on the processor sends one frame at a time;
+ * any other is never held. There is no rest: the frame after one that landed goes at once.
+ */
+export const mayDraw = (software: boolean, inFlight: boolean) => !software || !inFlight
