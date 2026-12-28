@@ -94,17 +94,17 @@ export const drives: readonly Leg[] = [
     to: 'merry-makers',
     steps: [
       { say: 'Walk back to the cart on Danube Avenue.', foot: true, to: danube },
-      { say: 'Drive on along Danube, across Bosphorous Avenue. Cross Chippewa Avenue and pull over on the right.' },
+      { say: 'Drive on along Danube, across Bosphorous Avenue. Pull over before Chippewa Avenue.' },
     ],
-    arrive: 'You are there when the clubhouse is across Chippewa Avenue, behind the corner you just passed.',
-    audio: 'Drive on along Danube Avenue, across Bosphorous and Chippewa, and pull over on the right.',
+    arrive: 'The clubhouse is on your right. The spot is on the sidewalk across from its doors.',
+    audio: 'Drive on along Danube Avenue, across Bosphorous, and pull over before Chippewa. The clubhouse is on your right.',
   },
   {
     from: 'merry-makers',
     to: 'coliseum',
-    steps: [{ say: 'Stay on Danube Avenue, across Barbados and Biscayne avenues, to Chesapeake Avenue. Pull over before the corner.' }],
+    steps: [{ say: 'Stay on Danube Avenue, across Chippewa, Barbados and Biscayne avenues, to Chesapeake Avenue. Pull over before the corner.' }],
     arrive: 'The spot is the corner on your left. Rows of townhouses are across the intersection.',
-    audio: 'Stay on Danube Avenue, across Barbados and Biscayne, and pull over just before Chesapeake Avenue.',
+    audio: 'Stay on Danube Avenue, across Chippewa, Barbados and Biscayne, and pull over just before Chesapeake Avenue.',
   },
   {
     from: 'coliseum',

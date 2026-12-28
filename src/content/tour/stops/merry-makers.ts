@@ -9,26 +9,28 @@ export const merryMakers: TourStop = {
   fate: 'Standing since 1926, still a club',
   why: 'D.P. Davis gave one club a corner of his new island. The club is still on it.',
   stand: {
-    say: 'The corner of Danube and Chippewa avenues, on the far side of Chippewa from the clubhouse. Look back across Chippewa.',
-    facing: 'the tall end of the clubhouse, behind the street oak.',
+    say: 'The sidewalk across Danube Avenue from the front doors, before you get to Chippewa Avenue.',
+    facing: 'the front doors.',
     note: 'This is a private club. Look from the sidewalk and stay off the grounds.',
   },
   cues: [
     {
-      title: 'Look under the oak.',
-      text: 'The tall end of the clubhouse is behind it: two stories, with a roof that slopes on every side. It is the left end of the building in the 1926 picture, when it stood on bare sand.',
-      toward: [-82.455762, 27.927953],
-      shot: 'ast-9501',
-    },
-    {
-      title: 'Find where the wall turns.',
-      text: 'The front doors are round that corner, on Danube, where you cannot see them from here. In 1939 they stood under two pointed arches with stone urns on the roof above.',
+      title: 'Start with the front doors.',
+      text: 'In 1939 they stood under a pair of pointed arches on thin columns, with stone urns along the roof above. See how many of those you can still find.',
       toward: [-82.455836, 27.928034],
       shot: 'ast-0068',
+      detail: [16, 5, 46, 46],
+    },
+    {
+      title: 'Go left, to the tall end.',
+      text: 'It is two stories high, behind the street oak at the corner of Chippewa. In June 1926 there was no oak. That end of the building stood on bare white sand.',
+      toward: [-82.455745, 27.927953],
+      shot: 'ast-9501',
+      detail: [7, 27, 50, 44],
     },
     {
       title: 'Look up Danube Avenue.',
-      text: 'The 1926 photographer set up that way and pointed the camera back toward you. Count the trees you see now. There is not one in the picture.',
+      text: 'A photographer stood up that way in 1926 and aimed back at the clubhouse. Count the trees you can see now. There is not one in the picture.',
       toward: [-82.456097, 27.928389],
       shot: 'ast-9501',
     },
@@ -36,7 +38,7 @@ export const merryMakers: TourStop = {
   shots: [
     {
       asset: 'ast-9501',
-      caption: 'The clubhouse just finished, seen from up Danube Avenue. Look at the ground: loose blocks mark out the street, and a piece of drainpipe is waiting to be buried.',
+      caption: 'The clubhouse just finished, seen from up Danube Avenue. Look at the ground: two rows of loose blocks run through the sand, and a short length of wide pipe lies on its side.',
       alt: 'A stucco clubhouse alone on bare sand, with a two-story tiled wing at the left, a pair of pointed arches, a slim tower and a walled patio at the right',
     },
     {
@@ -58,9 +60,9 @@ export const merryMakers: TourStop = {
   story: [
     'The plan for Davis Islands had room for one social club, and Davis gave it the land. The Merry Makers were a club for young adults, and what they did was dance. Their house was finished by June 1926. By August Davis had handed control of the islands to somebody else.',
     'It was the small one. A few blocks down stood the Coliseum, which called itself the greatest dance hall in the world. The country club had a roof that opened so that you could dance under the stars.',
-    'The country club was torn down in 1966. The Coliseum burned the next winter. The Merry Makers still have their corner.',
+    'The country club was torn down about 1966, and the Coliseum burned in January 1967. The small one has outlasted them both.',
   ],
-  leave: 'Step round to the Danube sidewalk and hold up the 1939 picture. See how much of it you can still find: the two pointed arches, the thin columns, the urns.',
+  leave: 'Hold up the 1939 picture and line up the pair of arches. The people beside the car were standing at the curb across from you.',
   more: {
     address: '124 Danube Avenue, Tampa, FL 33606, at the corner of Chippewa Avenue',
     history: [
@@ -81,11 +83,11 @@ export const merryMakers: TourStop = {
     ],
   },
   audio: [
-    'Stand at the corner of Danube and Chippewa, on the far side of Chippewa from the clubhouse. Look back across the street.',
-    'There is an oak in the way. Look under its branches for the tall end of the building, two stories high. In June of 1926 that end stood on bare white sand.',
-    'Now find the corner where the wall turns and runs along Danube. The front doors are round that side, and you cannot see them from here. An old photograph shows them under two pointed arches, with stone urns on the roof.',
-    'Look up Danube Avenue. A photographer stood up there in 1926 and aimed a camera back this way. The clubhouse was brand new. There was no lawn, there were no trees, and the street was two rows of blocks laid out on the sand.',
-    'The Merry Makers were young, and they came to dance. They had grander places to do it. One hall nearby called itself the greatest in the world. The country club had a roof that opened to the stars.',
-    'Both of those are gone. This was the small one, on a corner lot that Davis gave away. The club is still in it.',
+    'You are across Danube Avenue from the front doors of the Merry Makers Club. Face the doors.',
+    'There is a photograph of them from nineteen thirty-nine. Two pointed arches stand side by side on thin columns, with stone urns on the roof above. See how much of that you can still find.',
+    'Now go left to the end by the corner. It is two stories high, behind an oak. In June of nineteen twenty-six that end stood on bare white sand.',
+    'Look up Danube Avenue, to your right. A photographer stood up there that June and aimed a camera back this way. The clubhouse was brand new. There was no lawn, there were no trees, and a length of wide pipe was lying in the sand.',
+    'The club was for young adults, and they came to dance. The reception hall had dark beams across the ceiling, iron lamps hanging from them, and two ashtrays on stands. The lounge had wicker chairs with striped cushions.',
+    'There were grander places to dance, close by. A hall three blocks down called itself the greatest in the world. The country club had a roof that opened to the stars. Both are gone. This was the small one.',
   ],
 }

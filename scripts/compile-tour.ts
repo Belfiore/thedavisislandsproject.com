@@ -196,6 +196,8 @@ function closeup(asset: string, [x, y, w, h]: NonNullable<Cue['detail']>): Close
 function picture(asset: string): Picture {
   const p = archive.get(asset)
   assert(p, `${asset} is not in the reviewed photo archive`)
+  // "Credit and link required" is not a license to show a picture here.
+  assert(!/link|restrict|unknown/i.test(p.rights_status), `${asset} is ${p.rights_status}, not cleared`)
   const [wide, high, ...inner] = sizes[asset] ?? []
   assert(wide && high && (!inner.length || inner.length === 4), `${asset} has no size in data/tour/photo-sizes.json`)
   const inside = library(p.image_url) && inner.length > 0,
@@ -209,7 +211,7 @@ function picture(asset: string): Picture {
     height,
     date: mended[asset]?.date ?? day(p.date),
     year: mended[asset]?.year ?? p.year,
-    creator: mended[asset]?.creator ?? p.creator,
+    creator: (mended[asset]?.creator ?? p.creator).replace(/ \(Wikimedia Commons\)$/, ''),
     credit: credited(p.credit_line),
     rights: mended[asset]?.rights ?? p.licence.name,
     rightsHref: mended[asset]?.rightsHref ?? p.licence.href,

@@ -281,6 +281,23 @@ test('distances and Google directions', () => {
   assert.match(directionsTo(places.airport.stand, 'cart'), /travelmode=driving$/)
 })
 
+test('the shade that is promised is there', () => {
+  const { trees } = JSON.parse(readFileSync('data/scene/trees-2026.json', 'utf8')) as { trees: { at: XY; height: number; radius: number }[] }
+  const tall = trees.filter((t) => t.height >= 4).map((t) => ({ at: metres(t.at), r: t.radius }))
+  const cells = new Map<string, typeof tall>(),
+    cell = (x: number, y: number) => `${Math.floor(x / 20)},${Math.floor(y / 20)}`
+  for (const t of tall) cells.set(cell(...t.at), [...(cells.get(cell(...t.at)) ?? []), t])
+  const shaded = ([x, y]: XY) => [-20, 0, 20].some((i) => [-20, 0, 20].some((j) => cells.get(cell(x + i, y + j))?.some((t) => Math.hypot(t.at[0] - x, t.at[1] - y) < t.r)))
+  const share = (legs: readonly { steps: readonly { line: Flat }[] }[]) => {
+    const along = legs.flatMap((l) => l.steps.flatMap((s) => sampled(pairs(s.line), 2)))
+    return along.filter(shaded).length / along.length
+  }
+  const all = share(tourMap.walk.legs)
+  assert.ok(all > 0.28 && all < 0.4, `${Math.round(all * 100)}% of the walk is under trees, and the page says about a third`)
+  for (const to of ['bridges', 'west-davis']) assert.ok(share(tourMap.walk.legs.filter((l) => l.to === to)) < 0.2, to)
+  assert.match(before.find((b) => b.title === 'Shade')!.text, /About a third/)
+})
+
 test('speech helpers split sentences and prefer an English voice', () => {
   assert.deepEqual(splitSentences('One. Two! Three?'), ['One.', 'Two!', 'Three?'])
   const voices = [

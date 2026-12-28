@@ -7,7 +7,7 @@ export const coliseum: TourStop = {
   short: 'the Coliseum site',
   route: 'both',
   fate: 'Burned in 1967',
-  why: 'A dance hall as long as the block stood here. It burned in one night in January 1967.',
+  why: 'A dance hall as long as a city block stood here. It burned in one night in January 1967.',
   stand: {
     say: 'The corner of Danube and Chesapeake avenues. Look diagonally across the intersection, at the rows of townhouses.',
     facing: 'the townhouse on the opposite corner.',
@@ -16,19 +16,20 @@ export const coliseum: TourStop = {
   cues: [
     {
       title: 'Start at the corner townhouse.',
-      text: 'The nearest corner of the Coliseum stood about where that house and its fence are now. The walls were rough stucco over a wooden frame. Nothing of it is left above the ground.',
-      toward: [-82.4534, 27.92425],
+      text: 'The nearest corner of the Coliseum stood about where that house and its fence are now. The walls were rough stucco over a wooden frame. Nothing of it is left.',
+      toward: [-82.45334, 27.92418],
     },
     {
       title: 'Look along Danube.',
       text: 'The front was on this side. You walked in under a wide arch, between two towers with open tops and little roofs. The name was up on the wall and again in letters on the roof.',
       toward: [-82.45325, 27.9239],
       shot: 'ast-13204',
+      detail: [2, 12, 62, 50],
     },
     {
       title: 'Follow Chesapeake to the end of the houses.',
       text: 'The side of the hall ran that way, to a stage at the far end. Count the front doors you can see. One hall took up about the same ground.',
-      toward: [-82.4538, 27.924],
+      toward: [-82.45425, 27.92402],
       shot: 'ast-13207',
     },
   ],
@@ -39,7 +40,7 @@ export const coliseum: TourStop = {
   shots: [
     {
       asset: 'ast-13204',
-      caption: 'The Coliseum from this corner, two years after it opened. The sand and weeds in front are where the houses behind you are now.',
+      caption: 'The Coliseum from this corner, two years after it opened. The sand and weeds in front are where the apartment building behind you is now.',
       alt: 'A large stucco hall with two square towers, a curved gable between them and a rooftop sign reading Coliseum, seen across an empty sandy lot',
     },
     {
@@ -53,19 +54,19 @@ export const coliseum: TourStop = {
       alt: 'Hundreds of couples dancing on a crowded floor under a wide arched ceiling, with a dark stage at the far end',
     },
     {
-      asset: 'ast-9508',
-      caption: 'Carpenters building a movie set where people used to dance. Look for the studio lamps on their stands, back toward the stage.',
-      alt: 'Men with lumber and a long work table on the dance floor, with more people and studio lamps behind them and the stage at the far end',
+      asset: 'ast-13209',
+      caption: 'The crew of a movie company, lined up where people used to dance. The big lamp is on, and it is pointed at you.',
+      alt: 'About fifteen people standing on the dance floor among studio lamps and canvas, with one large lamp lit in front and the edge of the stage at the left',
     },
     {
       asset: 'ast-13652',
-      caption: 'Bowling came last. Somebody has lined these women up and told them all to bowl at once.',
+      caption: 'Bowling came last. About twenty women step up at once, and a man has walked out onto the lanes to face them. It looks like a lesson.',
       alt: 'About twenty women in a row at a bowling alley, all stepping up to the lanes at once, with a man standing on the lanes in front of them',
       note: 'The collection files this under 1970. The lanes had closed by 1965 and the building burned in 1967, so it has to be earlier.',
     },
     {
       asset: 'ast-0057',
-      caption: 'After the fire. Follow the thin line from the roof of the tower to see what is pulling it over.',
+      caption: 'After the fire. Look at the lumber on the ground. Under the stucco, the whole place was wood.',
       alt: 'The ruined front of the hall with lumber on the ground, and a square tower with a small roof tipping over in mid-air at the end of a cable',
     },
   ],
@@ -74,17 +75,17 @@ export const coliseum: TourStop = {
     'Embers came down all over the neighborhood. People stood in their yards with garden hoses and put them out. The Coliseum was lost, and not one other building was.',
     'It had opened in 1925 with fireworks and three orchestras. When the boom ended it took whatever work it could get: auto shows, a movie studio, twenty years of roller skating, thirty-six lanes of bowling.',
   ],
-  leave: 'Go back to the 1967 picture and look at the top of the tower. It is on its way to the ground, and it still has its little roof on.',
+  leave: 'Go back to the 1967 picture and follow the thin line that runs up from the street. It is a cable, and it is pulling a tower over with its little roof still on.',
   more: {
     address: 'Danube and Chesapeake avenues, Tampa, FL 33606. The lot is 90 Chesapeake Avenue today; the 1931 insurance map numbers the hall 410.',
     history: [
-      'The Davis Islands Coliseum Corporation raised $450,000 by selling stock. The hall was built in nine months by the group behind the St. Petersburg Coliseum. It covered about 40,000 square feet, nearly an acre, in a style its owners called Moorish, and it was among the largest halls in the Southeast.',
+      'The Davis Islands Coliseum Corporation raised $450,000 by selling stock. The hall was built in nine months by the group behind the St. Petersburg Coliseum. It covered about 40,000 square feet, nearly an acre, in a Moorish style, and it was among the largest halls in the Southeast.',
       'It opened on December 15, 1925, billed as the World’s Greatest Dance Coliseum. It held Gasparilla Coronation Balls, concerts, auto shows and conventions.',
       'The insurance map of 1931 records a frame building with the stage at the west end, electric lights and no heat.',
       'In 1932 the Beecroft-Florida Motion Picture Studio leased the floor and built sets on it. No feature film was finished.',
       'Harry J. Warner, a former manager, bought the hall in 1936 and ran it as a roller rink for more than two decades.',
-      'Accounts differ on the bowling. Chip Weiner dates the conversion to 1959. Rodney Kite-Powell puts it after a sale in 1963. The plans called for 36 lanes, a nursery and a playground. The lanes closed in 1965.',
-      'This tour used to say that the hall was sold for $100,000 in 1963. Kite-Powell’s account is different: Warner got the building back when the buyers defaulted, was refused permission to make it a grocery, and offered it to the City for $100,000 as a recreation center. The City said no.',
+      'Accounts differ on the bowling. Chip Weiner dates the conversion to 1959. Rodney Kite-Powell puts it after a sale in 1963. The plans called for 36 lanes, a nursery and a playground. There was a bar called the Peacock Lounge. The lanes closed in 1965.',
+      'An earlier version of this tour had the hall sold for $100,000 in 1963. In Kite-Powell’s account that was a price nobody paid: Warner got the building back when the buyers defaulted, could not get the zoning to make it a grocery, and offered it to the City for $100,000 as a recreation center. The City said no.',
       'The fire began at about 9:30 in the evening and was not reported for more than an hour; firefighters went to work at 10:40. More than a hundred of them fought it past midnight. Kite-Powell writes that it could be seen from St. Petersburg and that it smoldered into the next night. The fire marshal, Joe Gomez, blamed vandals.',
       'County records date the townhouses on the corner to 1976. Others on the block are from the early 1980s.',
       'People sometimes ask where the Venetian Pool or the Casino was. They are usually thinking of the pool that was nicknamed the Roman Pool. It is still open, as Roy Jenkins Pool, at 154 Columbia Drive.',
@@ -100,9 +101,9 @@ export const coliseum: TourStop = {
   audio: [
     'Stand at the corner of Danube and Chesapeake and look diagonally across the intersection, at the townhouses.',
     'Take the corner house first. The nearest corner of the Davis Islands Coliseum stood about there. Now look along Danube. That was the front: two towers with open tops, and a wide arch between them to walk in under.',
-    'Then follow Chesapeake the other way, to the end of the houses. The building went that far. Inside there was a dance floor with a stage at the end of it, nearly an acre under one roof.',
-    'It opened ten days before Christmas in 1925, with fireworks and three orchestras. When the good times stopped, it tried everything. A movie company moved in and never finished a movie. Then it was a roller rink for more than twenty years, and then a bowling alley. By 1967 it was empty.',
-    'The fire started on a Thursday night in January. Nobody noticed for an hour. Then a thousand people came out to watch, and it could be seen from St. Petersburg. Burning embers came down all over the neighborhood. People stood in their yards with garden hoses and put them out.',
-    'The Coliseum was the only building lost.',
+    'Then follow Chesapeake the other way, to the end of the houses. The building went about that far. Inside was one long dance floor, with a stage at the end.',
+    'There is a photograph of it from 1929, on the night of an American Legion ball. Hundreds of couples are on the floor, and the crowd goes all the way back to the stage. The insurance men noted that the hall had electric lights and no heat.',
+    'Filling a room that size got harder when the boom was over. In 1932 a movie company rented the floor and put up sets on it, and never finished a feature. After that it was a roller rink, for more than twenty years. Then it was a bowling alley.',
+    'The lanes closed in 1965. The building was empty when it caught fire, one night in January of 1967. The fire marshal blamed vandals. You could see it burning from St. Petersburg.',
   ],
 }

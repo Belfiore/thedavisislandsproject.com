@@ -60,8 +60,9 @@ export const places: Record<StopSlug, Place> = {
     gone: ['city-233220'],
   },
   'merry-makers': {
-    stand: [-82.45556, 27.92786],
-    face: [-82.45578, 27.92797],
+    // Across Danube Avenue from the front doors, on the way to the Coliseum.
+    stand: [-82.45572, 27.9282],
+    face: [-82.455836, 27.928034],
     buildings: ['city-317493'],
   },
   coliseum: {

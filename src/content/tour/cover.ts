@@ -14,8 +14,8 @@ export const cover = {
 export const learn: readonly { title: string; text: string }[] = [
   { title: 'How two mud islands became a resort', text: 'It took about two years, a fleet of dredges and a very good salesman.' },
   { title: 'How to read a 1920s wall', text: 'You will be able to tell what the builders borrowed from Spain, from Florence and from the Moors, and what they made up.' },
-  { title: 'What is gone, and what took it', text: 'A dance hall by fire, two houses by salt water, a golf course by lots.' },
-  { title: 'What may go next', text: 'The biggest building of the boom is still here. Its owners have asked to pull it down.' },
+  { title: 'What is gone, and what took it', text: 'A dance hall burned. Two houses that Davis lived in came down after the storms of 2024. A golf course was cut into lots.' },
+  { title: 'What may go next', text: 'The biggest hotel of the boom. In the fall of 2026 a wrecking company applied to take it down, and by December nobody had reported an answer.' },
 ]
 
 export const closing =

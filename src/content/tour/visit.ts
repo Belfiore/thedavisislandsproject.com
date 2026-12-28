@@ -36,6 +36,11 @@ export const before: readonly Tip[] = [
     text: 'Bring a bottle. We found no record of a drinking fountain on the walk, and the first shops are about three quarters of the way round.',
   },
   {
+    title: 'Shade',
+    text: 'About a third of the walk is under trees. There is almost none by the bridges, and not much between the Mirasol and Davis’s last house. Wear a hat.',
+    source: { title: 'U.S. Geological Survey lidar, January 2025', href: 'https://www.usgs.gov/3d-elevation-program' },
+  },
+  {
     title: 'Weather',
     text: 'From June through September, afternoon thunderstorms are common and the average high is about 90 degrees. Walk in the morning in those months.',
     source: { title: 'National Weather Service, Tampa Bay', href: 'https://www.weather.gov/tbw/RainySeason' },
