@@ -23,5 +23,10 @@ export function photograph(id: number) {
 export const photos: Record<number, [string, string]> = Object.fromEntries(
   collection.map((p) => [p.id, [p.title, dateText(p.date)]]),
 )
+/** The library's date for this print does not match its own title, so the date is given as the library's. */
+export const dateInDoubt = (assetId: string) => assetId === 'ast-0036'
+/** A photograph's date as pages outside the stories print it. */
+export const photoDate = (id: PhotoId) =>
+  (dateInDoubt(photograph(id).assetId) ? 'Library date: ' : '') + photos[id][1]
 export const archiveUrl = (id: number) => photograph(id).url
 export const atPlace = (id: string) => collection.filter((photo) => photo.placeId === id)

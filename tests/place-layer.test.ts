@@ -75,7 +75,7 @@ test('the compiler refuses a place that ends before it begins', () => {
 })
 
 test('a place is drawn only in the years research gives it, and says why not otherwise', () => {
-  assert.deepEqual(seenAt(place({ point: undefined }), present), { on: false, why: 'No sourced position' })
+  assert.deepEqual(seenAt(place({ point: undefined }), present), { on: false, why: 'No map pin' })
   assert.deepEqual(seenAt(place({ status: 'never_built', from: 1925 }), 1950), { on: false, why: 'Never built' })
   // Standing today with a first year: from that year on, and not before.
   const opened = place({ from: 1965 })
@@ -85,7 +85,7 @@ test('a place is drawn only in the years research gives it, and says why not oth
   // Standing today with no first year: today only.
   const today = place({})
   assert.equal(seenAt(today, present).on, true)
-  assert.deepEqual(seenAt(today, 1950), { on: false, why: 'Its years are not on the timeline yet' })
+  assert.deepEqual(seenAt(today, 1950), { on: false, why: 'No date for it yet' })
   // Lost with both years: the first year included, the last excluded.
   const lost = place({ status: 'lost', from: 1963, to: 1978 })
   assert.equal(seenAt(lost, 1963).on, true)
@@ -94,8 +94,8 @@ test('a place is drawn only in the years research gives it, and says why not oth
   assert.deepEqual(seenAt(lost, present), { on: false, why: 'Lost by 1978' })
   // Lost or of unknown fate with no years: never drawn, today or before.
   assert.deepEqual(seenAt(place({ status: 'lost' }), present), { on: false, why: 'Lost' })
-  assert.deepEqual(seenAt(place({ status: 'unknown' }), present), { on: false, why: 'Not known to stand today' })
-  assert.deepEqual(seenAt(place({ status: 'lost', from: 1952 }), 1960), { on: false, why: 'Its years are not on the timeline yet' })
+  assert.deepEqual(seenAt(place({ status: 'unknown' }), present), { on: false, why: 'Not on today’s map' })
+  assert.deepEqual(seenAt(place({ status: 'lost', from: 1952 }), 1960), { on: false, why: 'No date for it yet' })
 })
 
 test('a place is never drawn where the land of the year is water at its point', { skip: !gazetteerLoaded }, () => {

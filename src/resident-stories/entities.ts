@@ -52,7 +52,8 @@ function placeOptions(entries: DirectoryEntry[]): LinkOption[] {
       label: e.name,
       hint: [e.address, e.years].filter(Boolean).join(' · ') || (e.kind ?? ''),
       href: '/places/' + e.slug,
-      aliases: e.aliases,
+      // Research's own name too, so a writer's search finds what it always has.
+      aliases: e.found ? [...e.aliases, e.found] : e.aliases,
     })
   }
   return out

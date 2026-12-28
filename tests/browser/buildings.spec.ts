@@ -74,7 +74,9 @@ test('the list leads to a building’s story and back', async ({ page }) => {
 test('a past year never borrows from today', async ({ page }) => {
   await page.goto('/village?year=1930&building=bld-0005')
   const panel = page.locator('.recordDrawer')
-  await expect(panel.getByRole('heading', { name: 'In the building in 1930' })).toBeVisible()
+  await expect(panel.getByRole('heading', { level: 2 })).toContainText('Bay Isle')
+  // No business is known from 1930, so none is named, least of all today's.
+  await expect(panel.locator('.villageNow')).toHaveCount(0)
   await expect(panel.locator('.pcLead .pcDate')).toHaveText('June 16, 1926')
   // 304 was first photographed about 1960, so in 1957 its record says the photographs are later.
   await page.goto('/village?year=1957&building=bld-0031')
@@ -216,5 +218,5 @@ test('a building page shows its photographs over time, and never an FDOT frame',
   await expect(page.locator('[data-display="restricted_reference"] img')).toHaveCount(0)
   await expect(page.locator('[data-display="aerial_crop_pending"] img')).toHaveCount(0)
   // A street view from a business's years is worded as the address, never as a photo of the business.
-  await expect(page.locator('.atCapture').first()).toContainText('On record at this address in')
+  await expect(page.locator('.atCapture').first()).toContainText('The address in ')
 })

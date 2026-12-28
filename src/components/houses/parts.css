@@ -72,13 +72,6 @@
   background: transparent;
   border: 1.6px solid currentColor;
 }
-.statusPill.unsure i {
-  border-style: dashed;
-}
-.statusPill small {
-  font-weight: 500;
-  font-size: 12px;
-}
 
 /* ── Pictures ─────────────────────────────────────────────────────────── */
 .houseFigure {
@@ -210,11 +203,5 @@
 }
 .specPlate dd {
   margin: 0;
-}
-.specNote {
-  margin-top: 8px;
-  font-size: 11px;
-  color: var(--muted);
-  font-style: italic;
 }
 

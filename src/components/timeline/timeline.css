@@ -274,7 +274,6 @@
 
 /* The panels that stand in for a photograph. Positioned, so that where they span the page on a phone
    they paint over the spine as a photograph does. */
-.tmWanted,
 .tmLinkOut,
 .tmFigure {
   position: relative;
@@ -287,17 +286,6 @@
   gap: 14px;
   padding: clamp(24px, 4vw, 48px);
 }
-.tmWanted {
-  min-height: clamp(220px, 26vw, 340px);
-  background: var(--light);
-}
-.tmWantedDate {
-  font: 450 clamp(40px, 5vw, 76px) / 1.04 var(--serif);
-  letter-spacing: -0.036em;
-  color: var(--ink);
-  max-width: 12em;
-}
-.tmWanted a,
 .tmLinkOut a {
   display: inline-flex;
   align-items: center;
@@ -307,12 +295,7 @@
   text-underline-offset: 4px;
   text-decoration-color: #7e9990;
 }
-/* The same line, unlinked, while story sharing is switched off. */
-.tmWantedNote {
-  font: 600 16px/1.4 var(--sans);
-}
 .tmLinkOut {
-  min-height: clamp(150px, 16vw, 210px);
   border: 1px solid var(--line);
   background: var(--paper);
   font: 400 19px/1.45 var(--serif);
@@ -322,19 +305,12 @@
   border: 1px solid var(--line);
   background: var(--paper);
 }
-.tmFigureLabel {
-  margin-bottom: 14px;
-  font: 700 12px/1.4 var(--sans);
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
 .tmFigure figcaption {
   margin-top: 12px;
   max-width: 680px;
 }
 
-/* The date line: the date in accent with the main dot on the spine beside it, then the evidence. */
+/* The date line: the date in accent, with the main dot on the spine beside it. */
 .tmDateLine {
   position: relative;
   display: flex;
@@ -357,16 +333,6 @@
   font: 600 16px/1.35 var(--sans);
   font-variant-numeric: tabular-nums;
   color: var(--accent);
-}
-.tmDateLine [data-evidence],
-.tmDateLine [data-accounts-differ] {
-  font: 500 13px/1.35 var(--sans);
-  color: var(--muted);
-}
-.tmDateLine [data-accounts-differ] {
-  padding: 1px 8px;
-  border: 1px solid var(--line);
-  border-radius: 20px;
 }
 .tmCard h3 {
   margin-top: 10px;
@@ -402,7 +368,7 @@
   text-decoration-color: #7e9990;
 }
 
-/* How we know: closed by default. */
+/* View sources: closed by default. */
 .tmKnow {
   margin-top: 8px;
   max-width: 680px;
@@ -489,9 +455,6 @@
 }
 .tmConflictTitle {
   font-weight: 600;
-}
-.tmConflictStatus {
-  color: var(--muted);
 }
 .tmConflict .tmClaims {
   margin-top: 6px;
@@ -1152,7 +1115,6 @@
     margin-inline: calc(-1 * var(--gutter));
   }
   .tmPhoto figcaption,
-  .tmWanted,
   .tmLinkOut {
     padding-inline: var(--gutter);
   }

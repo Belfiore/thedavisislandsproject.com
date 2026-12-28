@@ -1,7 +1,8 @@
-// Server only. The compact rows the legend adds between the main cards: one line of kind, date and
-// evidence word, the title linked to the record that has the full account, and for three of them a
-// small photograph with its credit directly under it. Neighbors' memories are rows too, always
-// labelled Recollection, with the story's own title, byline and date label exactly as published.
+// Server only. The compact rows the legend adds between the main cards: one line of kind and date,
+// the title linked to the record that has the full account and its sources, and for three of them a
+// small photograph with its credit directly under it. Neighbors' memories are rows too, with the
+// story's own title, byline and date label exactly as published. A row carries its evidence word as
+// data (data-evidence), not as text: a memory's is always Recollection.
 //
 // The legend's CSS hides every row until its kind is switched on (timeline.css), and shows a row the
 // address names (:target, then data-shown once the scripts run) whatever is switched on.
@@ -19,13 +20,18 @@ export function MarkShape({ mark }: { mark: Mark }) {
 
 export function ResearchRow({ r, kind, mark }: { r: TimelineRow; kind: string; mark: Mark }) {
   return (
-    <li id={r.id} data-row data-category={r.category} className="tmRow">
+    <li
+      id={r.id}
+      data-row
+      data-category={r.category}
+      data-evidence={r.evidence}
+      className="tmRow"
+    >
       <MarkShape mark={mark} />
       <div className="tmRowText">
         <p className="tmRowMeta">
           <span className="tmRowKind">{kind}</span>
           <time dateTime={machineDate(r.when)}>{r.when.text}</time>
-          <span data-evidence>{r.evidence}</span>
         </p>
         <p className="tmRowTitle">
           <Link href={r.href} prefetch={false} data-row-link>
@@ -84,6 +90,7 @@ export function MemoryItem({ r, kind }: { r: MemoryRow; kind: string }) {
       id={'memory-' + r.slug}
       data-row
       data-category="memories"
+      data-evidence="Recollection"
       data-story-slug={r.slug}
       className="tmRow"
     >
@@ -92,7 +99,6 @@ export function MemoryItem({ r, kind }: { r: MemoryRow; kind: string }) {
         <p className="tmRowMeta">
           <span className="tmRowKind">{kind}</span>
           <time dateTime={r.dateStart ?? undefined}>{r.dateLabel}</time>
-          <span data-evidence>Recollection</span>
         </p>
         <p className="tmRowTitle">
           <Link href={'/stories/residents/' + r.slug} prefetch={false} data-row-link>

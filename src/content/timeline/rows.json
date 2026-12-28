@@ -13,7 +13,7 @@
     {
       "id": "snap-1957",
       "card": "1957-03-23-island-fills-in",
-      "reason": "Shown as the figure on the island fills in card"
+      "reason": "Shown as the figure on the 1957 photograph card"
     }
   ],
   "suppressed": [
@@ -195,7 +195,8 @@
   },
   "villageChanges": {
     "category": "village",
-    "from": "1925"
+    "from": "1925",
+    "assessorYear": "built, by county records"
   },
   "buildout": {
     "category": "maps",
@@ -416,5 +417,70 @@
         "reason": "Village permit records, 2007 to 2026. The spec leaves them off the timeline."
       }
     ]
+  },
+  "titles": {
+    "evt-0002": "William Whitaker buys the southern tip of Depot Key",
+    "evt-0003": "The Brown family and others buy land on the two islands",
+    "evt-9901": "Florida gives Tampa the submerged land inside its limits in Hillsborough Bay",
+    "evt-0004": "A ship channel is cut through Little Grassy Island",
+    "evt-9902": "Florida gives Tampa the right to fill shallows in the bay for 1,000 years",
+    "evt-0006": "Tampa votes 694 to 692 to buy Little Grassy Island for a park",
+    "evt-9903": "Florida confirms that waterfront owners can fill submerged land",
+    "evt-0007": "The city buys Little Grassy Island for $25,000",
+    "evt-9904": "Tampa and D. P. Davis sign the contract to build the islands",
+    "evt-0008": "Bayshore residents protest, then withdraw when promised 700 feet of open water",
+    "evt-0010": "Tampa voters approve the Davis contract, 1,128 to 59",
+    "evt-0011": "The Army Corps of Engineers approves the bridge",
+    "evt-0012": "Davis signs a $2,000,000 dredging contract with Northern Dredge and Dock Co.",
+    "evt-0013": "The Florida Supreme Court upholds the Davis contract",
+    "evt-0014": "The names Davis Islands and Marjorie Park are announced",
+    "evt-2211": "J. P. White explains how the lots will be sold, at the Hillsboro Hotel",
+    "evt-0015": "The sales office opens at Franklin and Madison",
+    "evt-0018": "Bay Circle Section lots sell for $1,028,200 on the first day",
+    "evt-9401": "D. P. Davis hires Miami architect Martin L. Hampton",
+    "evt-0020": "The first Davis Islands plats are recorded",
+    "evt-9402": "The first building contracts are awarded",
+    "evt-0029": "Work starts on the Davis Arms Hotel, later abandoned",
+    "evt-2203": "Davis advertises the last section \"at development prices\"",
+    "evt-0021": "D. P. Davis Properties is working from 32 Davis Blvd",
+    "wf-tgh-1925": "D. P. Davis deeds the hospital site and voters approve a $1 million bond",
+    "evt-9403": "A model home at 36 Aegean Ave is nearly finished",
+    "vlg-bld-0005-1925-08/1926-04-construction": "The Bay Isle Building goes up at 238 E Davis Blvd",
+    "evt-9404": "The city permits a $40,000 villa for Davis at 116 W Davis Blvd",
+    "evt-9405": "Permits issued for two pairs of twin houses on W Davis Blvd",
+    "evt-2204": "The last section sells by mail",
+    "evt-0031": "From the air, the north end is filled and the south is still open water",
+    "evt-9407": "Davis moves from 32 Aegean Ave to his new house at 116 W Davis Blvd",
+    "evt-0030": "The Bay Isle Building is finished",
+    "evt-2207": "A Chicago owner advertises two lots at a $3,000 loss",
+    "evt-9908": "The Davis Islands Country Club opens, with a sliding roof over the dance floor",
+    "evt-9410": "Two unsold pairs of twin houses are each made into one",
+    "evt-0025": "D. P. Davis Properties goes into receivership",
+    "evt-12005": "The film Story of Tampa is announced for the Coliseum",
+    "evt-0032": "The Davis Arms site is photographed, still empty",
+    "evt-12007": "The golf course opens",
+    "evt-12009": "The city puts the hospital under a hospital board",
+    "wf-yacht-club-1933": "The Tampa Sailing Squadron is founded, later the Davis Island Yacht Club",
+    "evt-9910": "A federal appeals court rules in Hurst v. D. P. Davis Properties",
+    "evt-2209": "Congress approves a Spanish War Memorial Park on Davis Islands",
+    "evt-12010": "Three-day celebration to dedicate the airport",
+    "wf-yacht-club-1941": "The Tampa Sailing Squadron becomes the Davis Island Yacht Club",
+    "evt-12014": "The Civil Air Patrol opens a base at the airport",
+    "evt-12013": "The U.S. Geological Survey publishes a new map of Tampa",
+    "evt-12012": "The Hudsons buy the Mirasol Plaza Hotel, later Hudson Manor",
+    "vlg-bld-0030-1955/1965-earlier-building": "A service station stands at 302 E Davis Blvd",
+    "wf-garden-club-1957": "The garden club builds its clubhouse at 81 Columbia Dr",
+    "wf-airport-1965": "The 1938 airport terminal is torn down and replaced",
+    "vlg-bld-0006-1967-demolition": "What was left of the Coliseum is torn down",
+    "vlg-bld-0032-1972-earlier-building": "A Shell station at 311 E Davis Blvd, as a resident remembers it",
+    "evt-11002": "A Tampa police helicopter crashes at the airport",
+    "wf-tgh-1986": "Tampa General opens its West Pavilion and becomes a Level I trauma center",
+    "wf-tgh-1992": "Tampa General opens a children's medical center",
+    "wf-tgh-2007": "Tampa General opens its Bayshore Pavilion",
+    "wf-airport-2011": "The airport's runways are renumbered 4/22 and 18/36",
+    "evt-9412": "Three National Register houses are torn down, at 84 Adalia Ave, 124 Baltic Cir and 202 Blanca Ave",
+    "wf-tgh-2024": "Tampa General adds rooftop helipads and starts building the Taneja Tower",
+    "evt-1223": "Hurricane Milton (2024)",
+    "evt-9415": "The city permits the demolition of 418 Blanca Ave after storm damage"
   }
 }

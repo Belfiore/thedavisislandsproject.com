@@ -2,8 +2,10 @@
 // scripts/compile-dp-davis-houses.mjs. Three tiers of evidence, never mixed:
 //   1  documented D. P. Davis or company houses: the only ones ever called "D. P. Davis houses";
 //   2  Davis-era houses in the 1989 National Register forms, built by others;
-//   3  Davis-era houses whose builder is not yet verified, always labelled exactly so.
+//   3  Davis-era houses whose builder nobody has found yet: "Davis-era house", never Davis's own.
+// Research's wording stays in the compiled file. What readers see is in house-copy.ts.
 import data from './dp-davis-houses-compiled.json'
+import { houseEvents, houseNotes, houseStories } from './house-copy'
 
 export type Tier = 1 | 2 | 3
 export type Status = 'standing' | 'standing_altered' | 'demolished' | 'demolished_unconfirmed'
@@ -132,9 +134,9 @@ export const streetMedia = record.streetMedia
 export const documented = houses
   .filter((h) => h.tier <= 2)
   .sort((a, b) => a.tier - b.tier || a.year_built - b.year_built || a.id.localeCompare(b.id))
-/** The research frontier: Tier 3. Never a D. P. Davis house. */
+/** Tier 3: standing houses the county dates to 1924-1926, builder unknown. Never a D. P. Davis house. */
 export const unverified = houses.filter((h) => h.tier === 3)
-export const TIER3_LABEL = 'Davis-era house (builder not yet verified)'
+export const TIER3_LABEL = 'Davis-era house'
 export const LAYER_TITLE = 'D.P. Davis and Davis-era houses, 1924-1931'
 
 const bySlug = new Map(houses.map((h) => [h.slug, h]))
@@ -150,8 +152,14 @@ export const programClaim = (id: string) => record.programClaims.find((c) => c.i
 export function tierBadge(h: Pick<House, 'tier'>) {
   return h.tier === 1 ? 'D. P. Davis house' : h.tier === 2 ? 'Davis-era · National Register' : TIER3_LABEL
 }
-/** The full evidence label, as research words it. Tier 3 is always the exact unverified label. */
-export const tierLabel = (h: House) => (h.tier === 3 ? TIER3_LABEL : h.tier_label)
+/** The house's history in a few plain sentences. */
+export const storyOf = (h: House) =>
+  houseStories[h.slug] ??
+  `County records date this house to ${h.year_built}, while Davis Islands was still being built. It is not counted as a D. P. Davis house.`
+/** A dated event in one plain sentence. */
+export const eventText = (e: TimelineEvent) => houseEvents[e.id] ?? e.title
+/** What to know where the records disagree about a house, shown with its sources. */
+export const noteText = (c: Conflict) => houseNotes[c.id] ?? c.what
 export const tierClass = (h: Pick<House, 'tier'>) => 'tier' + h.tier
 
 /** The first years the map can show, and the last: research's present is December 2026. */
@@ -179,28 +187,28 @@ export function dateText(iso: string, short = false) {
   const month = (short ? months : fullMonths)[+m[2] - 1]
   return m[3] ? `${month} ${+m[3]}, ${m[1]}` : `${month} ${m[1]}`
 }
-/** "Standing", "Standing, altered", "Demolished 2025", "Demolished about 1997 (unconfirmed)". */
+/**
+ * "Standing", "Standing, altered", "Demolished 2025". Where the year a house went is not on record, what
+ * became of its lot: "Lot now part of 55 Aegean Ave".
+ */
 export function statusText(h: House) {
   if (h.status === 'standing') return 'Standing'
   if (h.status === 'standing_altered') return 'Standing, altered'
   if (h.status === 'demolished') return 'Demolished ' + h.demolition!.year
-  return `Probably demolished about ${h.demolition!.year} (unconfirmed)`
+  return h.address_note ? 'Lot now part of ' + h.address_note.replace(/^merged into /, '') : 'Gone'
 }
-/** The demolition in full: "Demolition permit BDE-25-0444493, issued August 15, 2025". */
+/** The demolition permit: "Demolition permit issued August 15, 2025". Null where there is none on record. */
 export function demolitionText(h: House) {
-  const d = h.demolition
-  if (!d) return null
-  if (!d.confirmed)
-    return `Date unconfirmed: the lot was merged into the neighbouring parcel, which has buildings from ${d.year}`
-  return `Demolition permit ${d.permit}, issued ${dateText(d.date)}`
+  return h.demolition?.confirmed ? `Demolition permit issued ${dateText(h.demolition.date)}` : null
 }
 export const dollars = (usd: number) => '$' + usd.toLocaleString('en-US')
-/** "$40,000", or "Cost unrecorded" where no examined source states one. */
-export const costText = (h: House) => (h.cost.usd == null ? 'Cost unrecorded' : dollars(h.cost.usd))
-export const architectText = (h: House) =>
-  h.architect ?? (h.architect_note ? `Unknown (${h.architect_note})` : 'Not yet verified')
+/** "$40,000", or null where no source gives one. A fact nobody has found is left out, not announced. */
+export const costText = (h: House) => (h.cost.usd == null ? null : dollars(h.cost.usd))
+/** The builder, or null where research only presumes one or found none. */
 export const builderText = (h: House) =>
-  h.builder ?? (h.builder_note ? `Unknown (${h.builder_note})` : 'Not yet verified')
+  !h.builder || /presumed/.test(h.builder) ? null : h.builder.replace(/\s*\(permittee\)/, '')
+/** The first families, leaving out entries that only say the house was built to sell. */
+export const familiesOf = (h: House) => h.first_owners.filter((o) => !/^(speculative build|built on speculation|remained unsold)/i.test(o))
 /** An architect as a filter value: "Schumacher & Winkler (W. H. Schumacher)" → "Schumacher & Winkler". */
 export const architectKey = (h: House) => h.architect?.replace(/\s*\(.*\)$/, '') ?? null
 export const decadeOf = (h: House) => Math.floor(h.year_built / 10) * 10 + 's'

@@ -6,13 +6,13 @@ export const colours = [
     name: 'Forest green',
     hex: '#114933',
     rgb: '17 73 51',
-    use: 'The logo, headings, text and primary buttons. The ground of the footer and of dark versions.',
+    use: 'The logo, headings, text and main buttons. The background of the footer.',
   },
   {
     name: 'Warm ivory',
     hex: '#F7F3E8',
     rgb: '247 243 232',
-    use: 'The page. The logo’s colour on forest green.',
+    use: 'The page background. The logo on green.',
   },
 ] as const
 /** Forest green on warm ivory, by the WCAG 2 formula. */
@@ -21,7 +21,7 @@ export const contrast = 9.35
 /** Colours the website uses round the identity. They are interface colours, never logo colours. */
 export const interfaceColours = [
   { name: 'Terracotta', hex: '#A65032', use: 'Links, the current page, lost places' },
-  { name: 'Muted green-grey', hex: '#475B55', use: 'Secondary text' },
+  { name: 'Gray green', hex: '#475B55', use: 'Secondary text' },
 ] as const
 
 /**
@@ -112,14 +112,14 @@ export const deviceIcons: { file: string; name: string; size: [number, number]; 
   { file: 'apple-touch-icon.png', name: 'Apple touch icon', size: [180, 180], use: 'iPhone and iPad home screens', shown: 90, round: true },
   { file: 'android-chrome-192x192.png', name: 'Android icon', size: [192, 192], use: 'Android home screens', shown: 96 },
   { file: 'android-chrome-512x512.png', name: 'App icon', size: [512, 512], use: 'Install prompts and the app manifest', shown: 128 },
-  { file: 'maskable-icon-512x512.png', name: 'Maskable icon', size: [512, 512], use: 'Android adaptive icons: the emblem sits inside the safe zone', shown: 128 },
+  { file: 'maskable-icon-512x512.png', name: 'Maskable icon', size: [512, 512], use: 'Android adaptive icons', shown: 128 },
 ]
 
 export const socialImages: { file: string; name: string; size: [number, number]; use: string }[] = [
   { file: 'og-image.png', name: 'Link preview', size: [1200, 630], use: 'Shared links on social networks and in messages (the site’s default)' },
   { file: 'og-image-dark.png', name: 'Link preview, dark', size: [1200, 630], use: 'An alternative for dark feeds' },
   { file: 'social-avatar.png', name: 'Profile picture', size: [512, 512], use: 'Social profile picture' },
-  { file: 'social-avatar-light.png', name: 'Profile picture, light', size: [512, 512], use: 'Profile picture on a light ground' },
+  { file: 'social-avatar-light.png', name: 'Profile picture, light', size: [512, 512], use: 'Profile picture on a light background' },
 ]
 
 export const brandHref = (file: string) => '/brand/' + file
