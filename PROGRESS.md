@@ -24,6 +24,20 @@ Branch `claude/atlas-fidelity-2-phase-8`, from main with phases 5, 6 and 7 in it
 
 **Still wrong.** Two houses in three have a small fault: planted beds paved over, curved drives with straight sides, small marks of a roof missing, patio roofs and cages missing or misshapen, a spike or a slab on a roof edge. 136 of 1,844 homes have no paving to a street. 1,624 wall colors are weakly read or a default, and no photograph shows them. The far shores are plain close to. The whole list, with what would fix each, is in the pull request.
 
+# The photo viewer's controls stay put when the picture zooms · December 25, 2026
+
+Branch `claude/adoring-lovelace-ffnyta`, from main at `945c9cb`, with main at `d877716` merged in on December 27. Not merged and not deployed.
+
+"One width for Enlarge and Fit to window" in `src/components/viewer/viewer.css` never took effect: `.lightboxControls button` outranked it. At 1440 px the button grew from 105 to 144 px on zoom and took 39 px from the caption. At 390 and 414 px, with previous and next buttons, zooming pushed those buttons to a second row and took 54 px from the photograph. The rule now outranks the general one, at both sizes.
+
+**Phones.** The 132 px written for phones was also too narrow: "Fit to window" needs 136. At that width the controls would take two rows at rest. So at 600 px and under the button is 76 px, words only, and shows "Fit"; its name for a screen reader is still "Fit to window". The controls stay on one row from 360 px up. At 320 px they take two rows with previous and next, as before.
+
+**Tablets.** At 768 px with previous and next, the controls now sit under the caption at rest as well as zoomed. Before, they moved there on zoom. Of two captions measured at rest, the photograph loses 15 px with a short one and gains 29 px with a long one.
+
+**Checks (2026-12-27), with main merged in.** `npm run typecheck` clean. Unit tests 1,203 of 1,203. `next build` passes. A new browser test in `tests/browser/viewer.spec.ts` holds every control, the caption and the stage to the same box at rest and zoomed at 1440, 1024, 768, 414, 390, 360 and 320 px, with and without previous and next, and one row of controls from 360 px up. It fails with the old selectors. `viewer` and the other specs that open it (`timeline`, `visual-identity`, `journeys`, `gallery`, `archive`, `resident-stories`, `landmarks`, `buildings`, `record-drawer`, `branding`, `creation`): 188 of 188. The full `npm run test:e2e` was not run.
+
+**Still wrong.** "A phone reader can search the archive" in `archive.spec.ts` fails now and then, on main at `945c9cb` too (2 of 19 runs). The header closes the search dialog when the page first loads as well as when the route changes, so a tap on Search during loading can open it and have it shut at once. Left alone here.
+
 # The south end, the airport, and people where people are · December 25, 2026
 
 Branch `claude/atlas-fidelity-2-phase-7`, from `claude/atlas-fidelity-2-phase-6` (pull request #102). Not merged and not deployed. `/timeline` is untouched. Nothing under `research/` was edited. Phase 7 of [docs/atlas-fidelity-2-prompt.md](docs/atlas-fidelity-2-prompt.md), sections 5E, 5F and 5G. A first drawing of this phase came to main with pull request #95. This one takes its place. Item by item in [the checklist](docs/pull-requests/atlas-fidelity-2/checklist.md).

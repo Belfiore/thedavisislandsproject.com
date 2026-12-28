@@ -254,3 +254,58 @@ test('on a touch screen a double tap zooms at that point and another zooms out',
   await expect(zoom).toHaveAttribute('data-zoomed', 'false')
   await context.close()
 })
+
+// The footer's controls and caption, and the stage above them, to a tenth of a pixel. Each button is measured by
+// itself: on a phone the row they share is as wide as the window whatever they do.
+const footer = (page: Page) =>
+  page.evaluate(() =>
+    [
+      ...document.querySelectorAll(
+        ['Stage', 'Caption', 'Controls', 'Controls .zoomLevel', 'Controls button'].map((s) => 'dialog[open] .lightbox' + s).join(),
+      ),
+    ].map((el) => {
+      const r = el.getBoundingClientRect()
+      const name = el.getAttribute('aria-label') ?? el.className
+      return [name, ...[r.x, r.y, r.width, r.height].map((n) => Math.round(n * 10) / 10)].join(' ')
+    }),
+  )
+
+for (const { name, path, open, steps } of [
+  { name: 'one photograph', path: '/archive/7769', open: 'Enlarge photograph', steps: false },
+  { name: 'with previous and next', path: '/branding?item=ast-9749', open: null, steps: true },
+]) {
+  test(`zooming never moves the controls or the caption · ${name}`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await repositories(page)
+    await page.goto(path)
+    if (open) await page.getByRole('button', { name: open }).click()
+    const viewer = page.locator('dialog.lightbox')
+    await expect(viewer.locator('.zoomImage[data-ready="true"]')).toBeVisible()
+    await expect(viewer.locator('.lightboxCaption')).not.toBeEmpty()
+    await expect(viewer.locator('.stepControls')).toHaveCount(steps ? 1 : 0)
+    await page.evaluate(() => document.fonts.ready)
+    for (const [width, height] of [
+      [1440, 900],
+      [1024, 768],
+      [768, 1024],
+      [414, 896],
+      [390, 844],
+      [360, 740],
+      [320, 568],
+    ]) {
+      await page.setViewportSize({ width, height })
+      const rest = await footer(page)
+      // The names stay whole on a phone, where the button shows only "Fit".
+      await viewer.getByRole('button', { name: 'Enlarge', exact: true }).click()
+      await expect(viewer.locator('.zoomLevel')).toHaveText('250%')
+      const fit = viewer.getByRole('button', { name: 'Fit to window', exact: true })
+      await expect(fit).toBeVisible()
+      expect(await footer(page), `zoomed at ${width} px`).toEqual(rest)
+      await fit.click()
+      await expect(viewer.locator('.zoomLevel')).toHaveText('100%')
+      expect(await footer(page), `at rest again at ${width} px`).toEqual(rest)
+      // Every control on one row, so a phone's picture does not give up a second one. 320 px has no room for that.
+      if (width >= 360) expect((await box(page, 'dialog[open] .lightboxControls')).height, `one row at ${width} px`).toBe(44)
+    }
+  })
+}
