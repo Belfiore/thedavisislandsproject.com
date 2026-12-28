@@ -187,7 +187,7 @@ test('the hospital can be left out, and the cart loop has all eighteen', async (
   await expect(page.locator('.barStops')).toContainText('To stop 2 of 13')
   await page.getByRole('button', { name: /^Back to/ }).click()
   await page.getByRole('button', { name: 'Put it back' }).click()
-  await expect(page.locator('.tourMain')).toContainText('hospital', { ignoreCase: true })
+  await expect(page.locator('.tourMain')).toContainText('Walk to Tampa General')
 
   await open(page)
   await page.getByRole('button', { name: 'Cart or car' }).click()

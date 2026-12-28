@@ -15,7 +15,7 @@ import { bearing, metres, whereabouts, within } from '../src/content/tour/ground
 import { places } from '../src/content/tour/places'
 import { stops } from '../src/content/tour/stops'
 import { detours } from '../src/content/tour/visit'
-import { slugs, type CompiledLeg, type CompiledRoute, type Dropped, type Flat, type Leg, type Mode, type Picture, type Point, type Shot, type Spot, type StopSlug, type TourMap } from '../src/content/tour/types'
+import { slugs, type Closeup, type Cue, type CompiledLeg, type CompiledRoute, type Dropped, type Flat, type Leg, type Mode, type Picture, type Point, type Shot, type Spot, type StopSlug, type TourMap } from '../src/content/tour/types'
 import { shortcut, start, walks } from '../src/content/tour/walks'
 import { driving, smooth, walking, way, type Crossing, type Feature, type Surveyed } from '../src/content/tour/ways'
 
@@ -155,46 +155,70 @@ type Archived = { asset_id: string; date: string; year: number | null; creator: 
 const archive = new Map(read<{ photos: Archived[] }>('src/content/photo-archive.generated.json').photos.map((p) => [p.asset_id, p])),
   // Width and height; then, for a scan with the black edge of its negative round it, the picture inside: x, y, width, height.
   sizes = read<Record<string, number[]>>('data/tour/photo-sizes.json'),
+  // Where the archive's own record is wrong or leaves the photographer out, and how we know.
+  mended = read<Record<string, { creator?: string; rights?: string; rightsHref?: string; date?: string; year?: number; why: string }>>('data/tour/photo-corrections.json'),
   months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
 function day(date: string) {
-  const iso = /^(\d{4})(?:-(\d\d))?(?:-(\d\d))?$/.exec(date.trim())
+  // A camera's own stamp has the time of day after it, and sometimes a word or two before.
+  const said = date.replace(/\u00a0/g, ' ').replace(/^Taken on /, '').replace(/,? \d\d:\d\d:\d\d$/, '').trim(),
+    iso = /^(\d{4})(?:-(\d\d))?(?:-(\d\d))?$/.exec(said)
+  // The library writes January 1 where it knows only the year.
+  if (iso && iso[2] === '01' && iso[3] === '01') return iso[1]
   if (iso) return [iso[2] && months[+iso[2] - 1], iso[3] && +iso[3] + ',', iso[1]].filter(Boolean).join(' ')
-  const spoken = /^(\d{1,2}) ([A-Z][a-z]+) (\d{4})$/.exec(date.trim())
-  return spoken ? `${spoken[2]} ${spoken[1]}, ${spoken[3]}` : date.trim() || 'Undated'
+  const spoken = /^(\d{1,2}) ([A-Z][a-z]+) (\d{4})$/.exec(said)
+  return spoken ? `${spoken[2]} ${spoken[1]}, ${spoken[3]}` : said || 'Undated'
+}
+// The archive's credit lines come from several batches. One library has one name, and the license is printed by itself.
+const credited = (line: string) =>
+  line
+    .replace(/^Courtesy(?: of)?,? /, '')
+    .replace('HCPLC Digital Collections (p15391coll1)', 'Tampa-Hillsborough County Public Library System')
+    .replace(/\s*\((?:NoC-US|CC [^)]*)\)/, '')
+    .replace(/\.$/, '')
+// The County library's server and Wikimedia's cut any width that is asked for, and the library's any
+// part of a picture. The library's refuses one much wider than its own scan, so none is asked for that is.
+const library = (url: string) => /\/iiif\/2\//.test(url)
+function sources(url: string, most: number, part = 'full') {
+  const at = (w: number) => (library(url) ? url.replace(/\/full\/[^/]+\//, `/${part}/${w},/`) : /Special:FilePath/.test(url) ? url.replace(/width=\d+/, 'width=' + w) : null),
+    widest = Math.min(1200, most),
+    widths = [...[480, 800].filter((w) => w < widest), widest]
+  return { src: at(widest) ?? url, ...(at(widest) && { srcSet: widths.map((w) => `${at(w)} ${w}w`).join(', ') }) }
+}
+/** The part of a photograph that a cue is about. */
+function closeup(asset: string, [x, y, w, h]: NonNullable<Cue['detail']>): Closeup {
+  const p = archive.get(asset)!,
+    [wide, high, left = 0, top = 0, across = wide, down = high] = sizes[asset],
+    part = [left + (across * x) / 100, top + (down * y) / 100, (across * w) / 100, (down * h) / 100].map(Math.round)
+  assert(library(p.image_url), `${asset}: only the County library's server can cut a detail out of a picture`)
+  assert(x + w <= 100 && y + h <= 100 && part[2] >= 140, `${asset}: the detail runs off the picture, or is too small to print`)
+  return { src: p.image_url.replace(/\/full\/[^/]+\//, `/${part.join()}/${Math.min(400, part[2])},/`), width: part[2], height: part[3] }
 }
 function picture(asset: string): Picture {
   const p = archive.get(asset)
   assert(p, `${asset} is not in the reviewed photo archive`)
   const [wide, high, ...inner] = sizes[asset] ?? []
   assert(wide && high && (!inner.length || inner.length === 4), `${asset} has no size in data/tour/photo-sizes.json`)
-  // The County library's server and Wikimedia's cut any width that is asked for, and the library's any
-  // part of a picture. The library's refuses one much wider than its own scan, so none is asked for that is.
-  const library = /\/iiif\/2\//.test(p.image_url),
-    [width, height] = library && inner.length ? inner.slice(2) : [wide, high]
-  const sources = (most: number, part = 'full') => {
-    const at = (w: number) =>
-        library ? p.image_url.replace(/\/full\/[^/]+\//, `/${part}/${w},/`) : /Special:FilePath/.test(p.image_url) ? p.image_url.replace(/width=\d+/, 'width=' + w) : null,
-      widest = Math.min(1200, most),
-      widths = [...[480, 800].filter((w) => w < widest), widest]
-    return { src: at(widest) ?? p.image_url, ...(at(widest) && { srcSet: widths.map((w) => `${at(w)} ${w}w`).join(', ') }) }
-  }
+  const inside = library(p.image_url) && inner.length > 0,
+    [width, height] = inside ? inner.slice(2) : [wide, high]
   return {
     id: asset,
-    ...sources(width, library && inner.length ? inner.join() : 'full'),
-    ...(library && inner.length && { whole: sources(wide) }),
+    ...sources(p.image_url, width, inside ? inner.join() : 'full'),
+    ...(inside && { whole: sources(p.image_url, wide) }),
     thumb: p.thumb_url,
     width,
     height,
-    date: day(p.date),
-    year: p.year,
-    creator: p.creator,
-    credit: p.credit_line,
-    rights: p.licence.name,
-    rightsHref: p.licence.href,
+    date: mended[asset]?.date ?? day(p.date),
+    year: mended[asset]?.year ?? p.year,
+    creator: mended[asset]?.creator ?? p.creator,
+    credit: credited(p.credit_line),
+    rights: mended[asset]?.rights ?? p.licence.name,
+    rightsHref: mended[asset]?.rightsHref ?? p.licence.href,
     source: p.source_url,
   }
 }
 const pictures = Object.fromEntries([...new Set([cover.shot.asset, ...stops.flatMap((s) => s.shots.map((x) => x.asset)), ...detours.flatMap((d) => d.shot ?? [])])].map((id) => [id, picture(id)]))
+
+const closeups = Object.fromEntries(stops.filter((s) => s.cues.some((c) => c.detail)).map((s) => [s.slug, s.cues.map((c) => (c.shot && c.detail ? closeup(c.shot, c.detail) : null))]))
 
 // Photographs taken for the tour.
 type Words = { caption?: string; alt?: string; credit?: string; pair?: string; say?: string }
@@ -237,7 +261,7 @@ async function finish() {
   )
 
   writeFileSync('src/content/tour-map.generated.json', JSON.stringify(map))
-  writeFileSync('src/content/tour-photos.generated.json', JSON.stringify({ pictures, dropped, recordings }, null, 1))
+  writeFileSync('src/content/tour-photos.generated.json', JSON.stringify({ pictures, closeups, dropped, recordings }, null, 1))
   console.log(
     `The tour: ${walk.stops.length} stops on foot, ${(walk.metres / 1609.344).toFixed(2)} miles; ${cart.stops.length} by cart, ${(cart.metres / 1609.344).toFixed(2)} miles; ${buildings.length} buildings drawn, ${Object.keys(pictures).length} photographs, ${dropped.length} of them taken for the tour.`,
   )

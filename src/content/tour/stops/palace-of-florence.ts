@@ -29,6 +29,7 @@ export const palaceOfFlorence: TourStop = {
       text: 'The two halves of the building stand apart so that you can see them. They climb from a small courtyard to a balcony with five arches. Going home was meant to be a performance.',
       toward: [-82.45766, 27.93431],
       shot: 'ast-13425',
+      detail: [20, 28, 62, 48],
     },
   ],
   pair: {

@@ -9,27 +9,29 @@ export const administrationBuilding: TourStop = {
   fate: 'Open by March 1925, now a preschool',
   why: 'The company that made and sold the island worked in this low building. Preschoolers have it now.',
   stand: {
-    say: 'The sidewalk across Davis Boulevard from number 30, the Seaborn Day School. If an oak hides the round tower, go a little way toward the bridge until you can see it.',
+    say: 'The sidewalk across Davis Boulevard from number 30, the Seaborn Day School, a few steps toward the bridge from its front door. If an oak hides the round tower, keep going until you can see it.',
     facing: 'the front of the low building, with the round tower at its corner.',
     note: 'This is a working school. Stay on this side of the street, and keep the children out of your pictures.',
   },
   cues: [
     {
       title: 'Find the round tower.',
-      text: 'In 1926 you could see straight through the ring of arches under its pointed roof. An outside stair climbed to it over half an arch, and the door was at its foot.',
+      text: 'In 1926 you could see straight through the ring of arches under its pointed roof. A stair climbed to them on the outside of the building, and an arched door opened at the foot of the tower.',
       toward: [-82.45881, 27.93489],
       shot: 'ast-13269',
+      detail: [42, 16, 30, 32],
     },
     {
       title: 'Follow the row of round awnings.',
-      text: 'An aerial photograph of 2023 shows five of them along this front. The company’s lounge was most likely behind them: it had five tall glass doors in a row, a fireplace, and wicker sofas to think it over on.',
+      text: 'An aerial photograph of 2023 shows five of them along this front, in blue. The company’s lounge was most likely behind them. It had five tall glass doors in a row, a fireplace, and wicker sofas for thinking it over.',
       shot: 'ast-13260',
     },
     {
-      title: 'Now the ground at the corner.',
+      title: 'Look at the ground by the corner.',
       text: 'It was a lawn with a flagpole when a newsreel crew set up a camera there in the spring of 1926. It was a playground with a blue shade sail in the aerial of 2023.',
       toward: [-82.45893, 27.93499],
       shot: 'ast-9522',
+      detail: [8, 36, 54, 56],
     },
   ],
   hold: {
@@ -44,9 +46,9 @@ export const administrationBuilding: TourStop = {
     },
     {
       asset: 'ast-9522',
-      caption: 'A newsreel crew on the lawn, with a wind-blown palm and a flagpole for company. One of them is pointing at something you cannot see.',
+      caption: 'A newsreel crew on the lawn beside the tower. One of them is pointing at something outside the picture.',
       alt: 'Three men beside a movie camera on a tripod, on a lawn in front of the round tower, with the tall tower of the Palace of Florence behind them',
-      note: 'The archive prints the year 1925. The library’s own record dates the negative April 1, 1926, and the finished Palace of Florence in the background agrees with that.',
+      note: 'Some copies are labeled 1925. The library’s record says April 1, 1926, and the Palace of Florence in the background is finished.',
     },
     {
       asset: 'ast-13264',
@@ -55,13 +57,13 @@ export const administrationBuilding: TourStop = {
     },
     {
       asset: 'ast-13260',
-      caption: 'The lounge. There are desks along the glass doors, for anybody who had finished thinking it over.',
+      caption: 'The lounge, with desks along the glass doors and nobody at them.',
       alt: 'A large room with a beamed ceiling, wicker sofas and armchairs, a fireplace at the end, and a row of tall arched glass doors',
     },
     {
       asset: 'ast-13570',
-      caption: 'The corner after a tennis tournament in 1926. Look for the policeman in the road, and for the round tower beyond the cars.',
-      alt: 'Lines of 1920s cars jammed at a street corner with a policeman in the road, the round tower and a flagpole behind them, and the Palace of Florence in scaffolding',
+      caption: 'The corner after a tennis tournament. The man in the white cap, out in the road, looks like a policeman. The round tower is beyond the cars.',
+      alt: 'Lines of 1920s cars jammed at a street corner with a man in a white cap standing in the road, the round tower and a flagpole behind them, and the Palace of Florence in scaffolding',
     },
   ],
   story: [
@@ -96,8 +98,8 @@ export const administrationBuilding: TourStop = {
     'You are on the sidewalk across Davis Boulevard from the Seaborn Day School. Face the low building and find the round tower with the pointed tile roof. If an oak is in the way, move a little toward the bridge.',
     'David Paul Davis made this island, and his company sold it from here. The place was open by March of nineteen twenty-five, while dredges were still at work on the south end.',
     'Follow the front of the building away from the tower, along the round awnings. The lounge was most likely in there. The company put out wicker sofas, hung a row of chandeliers, and set desks beside the glass doors.',
-    'On the far side was a room with folding chairs and a screen on the wall, for people who still needed convincing.',
-    'Now look at the ground by the corner. In the spring of nineteen twenty-six a newsreel crew stood there with a camera on three legs, making the island look like a sure thing. By the end of that summer another company was running it.',
+    'At the back was a room with rows of folding chairs and a screen on the end wall.',
+    'Now look at the ground by the corner. In the spring of nineteen twenty-six a newsreel crew stood there with a camera on three legs, filming the island to advertise it around the country. By the end of that summer another company was running the place.',
     'A school moved in a few years later, and there is a school in it today. The people who go in on weekday mornings are a good deal shorter now, and nobody asks them for twenty percent down.',
   ],
 }

@@ -73,6 +73,8 @@ export type Cue = {
   toward?: Point
   /** A photograph of this stop (its asset id) that shows the detail. */
   shot?: string
+  /** Where in it the detail is: left, top, width and height, in hundredths of the picture. Only for the County library's scans. */
+  detail?: readonly [number, number, number, number]
 }
 
 export type TourStop = {
@@ -201,5 +203,8 @@ export type Picture = {
   rightsHref: string
   source: string
 }
+/** A part cut out of a photograph, to go beside a cue. */
+export type Closeup = { src: string; width: number; height: number }
+
 /** A photograph dropped into public/tour/, with its words. */
 export type Dropped = { stop: StopSlug; shot: Shot; pair?: string; say?: string }

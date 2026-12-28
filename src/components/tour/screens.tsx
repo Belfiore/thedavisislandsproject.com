@@ -31,7 +31,7 @@ import { creditOf, Figure, Photo, Strip, useViewer } from './photos'
 import { legScene, nameOf, placeOf, routeScene, stopScene } from './scenes'
 import { Listen, type Clip, type Voice } from './voice'
 import { WhereAmI, type Where } from './where'
-import { pictures } from '@/content/tour'
+import { closeups, pictures } from '@/content/tour'
 
 /** What every screen is given. `alone` once the page shows one screen at a time. */
 export type Shared = { route: Route; voice: Voice; where: Where; seen: readonly StopSlug[]; alone: boolean; go: (address: string) => void }
@@ -98,7 +98,7 @@ export function Stop({ slug, route, voice, where, alone, go }: Shared & { slug: 
             <li key={cue.title}>
               {cue.shot && (
                 <button type="button" className="cuePhoto" onClick={() => open(cue.shot!)} aria-label={`${pictures[cue.shot].year ?? pictures[cue.shot].date}. Enlarge the photograph: ${by(cue.shot).alt}`}>
-                  <Photo shot={by(cue.shot)} sizes="140px" />
+                  <Photo shot={by(cue.shot)} part={closeups[slug]?.[i]} sizes="140px" />
                   <small>{pictures[cue.shot].year ?? pictures[cue.shot].date}</small>
                 </button>
               )}

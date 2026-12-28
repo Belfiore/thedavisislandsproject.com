@@ -108,6 +108,10 @@ test('photographs carry a year, a credit and a source, and are described', () =>
         assert.match(p.source, /^https:\/\//, shot.asset)
         assert.match(p.src, /^https:\/\/|^\/stories\//, shot.asset)
         assert.ok(p.rights, shot.asset)
+        assert.match(p.date, /^(?:(?:About|Before) )?(?:[A-Z][a-z]+ (?:\d{1,2}, )?)?\d{4}s?$|^Undated$/, shot.asset + ' prints its date as ' + p.date)
+        // A Creative Commons license asks for the photographer's name.
+        if (/^CC BY/.test(p.rights)) assert.ok(p.creator && !/contributor/i.test(p.creator), shot.asset + ' names nobody')
+        assert.doesNotMatch(p.credit, /HCPLC|p15391coll1|NoC-US|\(CC/, shot.asset)
       }
       assert.ok(words(shot.caption) >= 4 && words(shot.alt) >= 5, `${s.slug} ${shot.asset}`)
       shown.add(shot.asset)

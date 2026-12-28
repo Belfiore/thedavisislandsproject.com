@@ -4,7 +4,7 @@ import mapped from '../tour-map.generated.json'
 import pictured from '../tour-photos.generated.json'
 import { drives } from './drives'
 import { stops } from './stops'
-import type { CompiledLeg, Dropped, Leg, Mode, Picture, Shot, Spot, StopSlug, TourMap, TourStop } from './types'
+import type { Closeup, CompiledLeg, Dropped, Leg, Mode, Picture, Shot, Spot, StopSlug, TourMap, TourStop } from './types'
 import { shortcut, walks } from './walks'
 
 export * from './types'
@@ -12,8 +12,10 @@ export { stops } from './stops'
 export { start } from './walks'
 
 export const tourMap = mapped as unknown as TourMap
-const photographs = pictured as unknown as { pictures: Record<string, Picture>; dropped: Dropped[]; recordings: Record<string, string> }
+const photographs = pictured as unknown as { pictures: Record<string, Picture>; closeups: Record<string, readonly (Closeup | null)[]>; dropped: Dropped[]; recordings: Record<string, string> }
 export const pictures = photographs.pictures
+/** The details beside the cues, in the order of the cues. */
+export const closeups = photographs.closeups
 /** Recorded clips by name ("mirasol", "palace-of-florence-to-mirasol"), where there are any. The browser's own voice reads the rest. */
 export const recordings = photographs.recordings
 

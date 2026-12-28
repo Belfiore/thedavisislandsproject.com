@@ -45,7 +45,7 @@ export const walks: readonly Leg[] = [
       { say: 'Take the next crosswalk over Davis Boulevard, to the sidewalk on the water side.', to: [-82.459959, 27.936648] },
       { say: 'Turn right and follow the sidewalk under the concrete ramp until the seawall is right beside you.' },
     ],
-    arrive: 'You are there when open water is on your left and both bridges are in front of you.',
+    arrive: 'You are there when open water is right beside you, with one bridge ahead and the other coming ashore on your left.',
     audio: 'Go back over the same two crosswalks, then take the crosswalk over Davis Boulevard to the water side. Turn right and follow the sidewalk under the ramp to the seawall.',
   },
   {
@@ -56,15 +56,15 @@ export const walks: readonly Leg[] = [
       { say: 'Cross Davis Boulevard to the far sidewalk.', to: [-82.459823, 27.936684] },
       { say: 'Turn right and walk down Davis Boulevard, with the road on your right.' },
     ],
-    arrive: 'Stop just before the next crosswalk ends your side of the block, when the stucco building with the open court is across the street from you.',
-    audio: 'Go back under the ramp and cross Davis Boulevard at the crosswalk. Turn right and walk down the boulevard, with the road on your right, until the stucco apartments with the open court are across the street.',
+    arrive: 'Stop just before the next crosswalk ends your side of the block, when the stucco building at number 16, with tile roofs that step down toward the corner, is across the street from you.',
+    audio: 'Go back under the ramp and cross Davis Boulevard at the crosswalk. Turn right and walk down the boulevard, with the road on your right, until the stucco apartments with the stepped tile roofs are across the street.',
   },
   {
     from: 'villa-de-leon',
     to: 'administration-building',
     steps: [{ say: 'Keep walking down Davis Boulevard the same way, with the road on your right. You stay on this side.' }],
-    arrive: 'You are there when a low building with a round corner is across the street from you.',
-    audio: 'Keep walking the same way down Davis Boulevard, on the same side, until you are across from the low building with the round corner.',
+    arrive: 'You are there when a low building with a round tower is across the street from you.',
+    audio: 'Keep walking the same way down Davis Boulevard, on the same side, until you are across from the low building with the round tower.',
   },
   {
     from: 'administration-building',

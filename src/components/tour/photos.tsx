@@ -3,7 +3,7 @@
 // tapped (components/gallery/photo-viewer).
 import dynamic from 'next/dynamic'
 import { useState } from 'react'
-import { pictures, type Picture, type Shot } from '@/content/tour'
+import { pictures, type Closeup, type Picture, type Shot } from '@/content/tour'
 import type { GalleryItem } from '../gallery/types'
 
 const loadViewer = () => import('../gallery/photo-viewer')
@@ -11,15 +11,11 @@ const PhotoViewer = dynamic(loadViewer)
 /** Fetches the viewer's code while there is a signal, so that it opens without one. */
 export const readyViewer = () => void loadViewer().catch(() => {})
 
-export function creditOf(p: Picture) {
-  // The archive's credit lines, without the rights code that some end with: the rights are printed beside them.
-  const credit = p.credit.replace(/^Courtesy(?: of)?,? /, '').replace(/\s*\(NoC-US\)/, '').replace(/\.$/, '')
-  return [p.creator && !credit.includes(p.creator) ? p.creator : '', credit].filter(Boolean).join(', ')
-}
+export const creditOf = (p: Picture) => [p.creator && !p.credit.includes(p.creator) ? p.creator : '', p.credit].filter(Boolean).join(', ')
 
 /** A photograph that keeps its room on the page, before it loads and if it never does. */
-export function Photo({ shot, sizes, eager, className = '' }: { shot: Shot; sizes: string; eager?: boolean; className?: string }) {
-  const p = pictures[shot.asset],
+export function Photo({ shot, part, sizes, eager, className = '' }: { shot: Shot; part?: Closeup | null; sizes: string; eager?: boolean; className?: string }) {
+  const p: Closeup & { srcSet?: string } = part ?? pictures[shot.asset],
     [lost, setLost] = useState(false)
   return (
     <span className={'tourPhoto ' + className} style={{ aspectRatio: `${p.width} / ${p.height}` }}>

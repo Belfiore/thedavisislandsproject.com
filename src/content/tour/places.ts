@@ -19,7 +19,7 @@ export const places: Record<StopSlug, Place> = {
     buildings: ['city-392785'],
   },
   bridges: {
-    // The walk along the seawall, just north of the two spans.
+    // The walk along the seawall, between the outbound span on the right and the inbound one on the left.
     stand: [-82.460393, 27.937135],
     face: [-82.46115, 27.93695],
     ground: ['bridges'],
@@ -30,8 +30,9 @@ export const places: Record<StopSlug, Place> = {
     buildings: ['osm-522963576'],
   },
   'administration-building': {
-    stand: [-82.4584, 27.93495],
-    face: [-82.45875, 27.93478],
+    // A little up from the front door, where the oak across the street does not hide the round tower.
+    stand: [-82.45849, 27.93505],
+    face: [-82.45878, 27.93486],
     buildings: ['city-772077'],
   },
   'aegean-avenue': {
@@ -101,7 +102,7 @@ export const places: Record<StopSlug, Place> = {
   },
   'roy-jenkins-pool': {
     stand: [-82.454627, 27.92974],
-    face: [-82.45445, 27.92942],
+    face: [-82.45462, 27.92939],
     ground: ['parcel/1950330000'],
   },
 }

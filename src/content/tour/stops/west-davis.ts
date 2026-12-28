@@ -30,6 +30,7 @@ export const westDavis: TourStop = {
       text: 'The boulevard has his name, and so do the islands. A week after Tampa voted for his plan in April 1924, a billboard on Seventh Avenue had it too.',
       toward: [-82.4572, 27.92876],
       shot: 'ast-9756',
+      detail: [25, 20, 46, 22],
     },
   ],
   hold: {
@@ -39,17 +40,17 @@ export const westDavis: TourStop = {
   shots: [
     {
       asset: 'ast-13703',
-      caption: 'The house in 2007, seen from about where you are. Look for the three arches close together behind the palm.',
+      caption: 'The house from about where you are. There are three arches close together behind the palm.',
       alt: 'A long white stucco house of two stories with a red tile roof, a tall tapering chimney, a small green iron balcony over the front door, and a shaggy palm at the curb',
     },
     {
       asset: 'ast-13702',
-      caption: 'The house from the corner in 1952. The sidewalk still bends round the corner this way, but the two royal palms by the door are only here.',
+      caption: 'The house from the corner of Danube Avenue. Two royal palms stood in front of the door, and the sidewalk swept round the lawn.',
       alt: 'A white house with a tall chimney and an ornate front door behind two large royal palms, seen across a curving sidewalk and lawn',
     },
     {
       asset: 'ast-13439',
-      caption: 'The back of the house, with an iron gate in the garden wall. The next president of the company lived here by then.',
+      caption: 'The back of the house, with an iron gate in the garden wall. The president of the company that took over the island lived here by then.',
       alt: 'A white two-story house with awnings behind a low garden wall with an iron gate, and a street lamp in front',
       note: 'The library calls this only “Philbrooks’ home.” Howard Philbrook lived in this house in 1928, and the chimney matches.',
     },
@@ -79,7 +80,7 @@ export const westDavis: TourStop = {
       'Howard G. Philbrook, president of Davis Islands, Inc., lived in the house from 1926 to 1930, and Augustus Van Eepoel Jr. from 1930 to 1947. It was listed in the National Register of Historic Places on August 3, 1989 (number 89000973).',
       'It was badly damaged in the hurricanes of 2024. On July 15, 2025 the Historic Preservation Commission voted 4 to 0 to allow demolition on the ground of economic hardship. The permit for full demolition is dated August 15, 2025 (BDE-25-0444493). As of December 2026 the County lists about half an acre of vacant land.',
       'Two houses near here show what became of the ones that did not sell. Number 100, to the north, began in 1925 as two houses at $8,000 each. They were joined into one in 1927, and in 1935 it was voted the Tampa Tribune’s House of the Year. Number 131, to the south, was also two houses at $8,000 each, joined by 1929 for Thomas J. Hanlon, an executive of Stone and Webster. Both were standing in December 2026.',
-      'About two blocks west, at 301 Caspian Street, is the house Adams designed for Arthur Y. Milam, vice president of Davis’s company. It cost $40,000 too. It is still standing and is listed in the National Register. All of these are private homes.',
+      'The house at 301 Caspian Street, about a third of a mile to the south, is one Adams designed for Arthur Y. Milam, vice president of Davis’s company. It cost $40,000 too. It is still standing and is listed in the National Register. All of these are private homes.',
     ],
     sources: [
       { title: 'National Register of Historic Places Registration Form, House at 116 West Davis Boulevard, 1989', href: 'https://npgallery.nps.gov/NRHP/GetAsset/NRHP/89000973_text' },
@@ -103,6 +104,6 @@ export const westDavis: TourStop = {
     'It was built for David Paul Davis, who pumped this island up from the bay and sold it by the lot. It was ready in May of nineteen twenty-six. That October he boarded an ocean liner in New York with his son George, who was ten.',
     'Before dawn on the fifth day, Davis was lost overboard. The captain said one thing about how it happened, and the people with him said another. He was never found, and the question stayed open.',
     'The house had other owners for almost a hundred years, until the storms of twenty twenty-four.',
-    'Now look to the corner, for the street sign. The name on it is his. He was in the business of selling this place, and he put his own name on it.',
+    'The street sign is at the corner, to your right. The name on it is his.',
   ],
 }
