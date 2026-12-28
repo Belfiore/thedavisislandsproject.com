@@ -34,7 +34,6 @@ import {
   inertBeside,
   keepPlace,
   navigationApi,
-  replaceAddress,
   reveal,
   setByScript,
   sync,
@@ -122,11 +121,8 @@ export function LegendDock({ children }: { children: ReactNode }) {
     const onHash = () => {
       const how = hashNav
       hashNav = null
-      // A new hash makes an entry that holds none of the router's state (a header search result,
-      // Skip to content, an era link followed before the scripts ran), and the router ignores Back
-      // to such an entry from another page: the address changes and the old page stays. Replacing
-      // the entry with its own address, through the router's replaceState, has the router stamp it.
-      if (!history.state?.__NA) replaceAddress(location.pathname + location.search + location.hash)
+      // FragmentHistory, in the root layout, has the router stamp the entry a new hash makes, so
+      // Back to it from another page shows this page again.
       const to = hashTarget()
       // On Back or Forward the browser has put the reader back where they were.
       if (to && how !== 'traverse') go(to)
