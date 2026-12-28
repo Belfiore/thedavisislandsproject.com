@@ -328,7 +328,7 @@ south['bld-0029'] = {
   },
 }
 
-// 302 · a low white gable with arched windows before a flat roof edged with blue tiles. The ground here is a meter higher.
+// 302 · a low white gable with arched windows before a flat roof edged with blue metal. The ground here is a meter higher.
 south['bld-0030'] = {
   ground: 1.1,
   paint: soft('#F4F4F2'),
@@ -345,12 +345,12 @@ south['bld-0030'] = {
   marks: [['#a19d92', 208, 38, 5, 5], ['#d3d0c5', 214.6, 34.6, 6, 3], ['#9f9b90', 216, 40.4, 4, 3], ['#aaa69b', 219.4, 34, 2.6, 2.6]],
   front(k) {
     const { paint } = k.shop
-    // The survey's blue, brought toward the grayer one the aerial has.
-    const blue = glazedBlue
+    // Ribbed metal, by the record of July 2024. In the aerial it is a pale gray-blue, and the survey's blue is brought toward it.
+    const blue = '#8391a2'
     const red = soft('#B03A2E')
     const body = k.body
-    ;(body.part.finish ??= {})[blue] = 'barrel-tile'
-    // The slopes of blue tiles that hide the flat roof, on the north side and along the front.
+    ;(body.part.finish ??= {})[blue] = 'metal-seam'
+    // The slopes of blue metal that hide the flat roof, on the north side and along the front.
     const [low, high] = [4.8, 6.3]
     body.quad(blue, [201.2, 29.2, low], [201.2, 43.2, low], [204.2, 43.2, high], [204.2, 31.9, high])
     body.quad(blue, [201.2, 29.2, low], [222.7, 29.2, low], [221.3, 31.9, high], [204.2, 31.9, high])
@@ -414,7 +414,6 @@ south['bld-0030'] = {
 }
 
 // 304 · pale yellow, with a tall front standing over the roofs behind and slopes of light blue tiles before it.
-const glazedBlue = '#5a7da3'
 const pents = [[225.5, 234.6], [237.3, 246.4], [249, 254.5]] as const
 south['bld-0031'] = {
   ground: 0.25,
@@ -423,9 +422,9 @@ south['bld-0031'] = {
   walls: [19.4, 24],
   peak: 7.3,
   masses: [
-    { s: [224.3, 229], o: [20.2, 42.4], top: [5.5, 5.2], deck: '#8f8f89', up: { n: [6.6, 5.4] }, cap: '#e4dcb8', open: 'f' },
+    { s: [224.3, 229], o: [20.2, 42.4], top: [5.5, 5.2], deck: '#bcb9ad', up: { n: [6.6, 5.4] }, cap: '#e4dcb8', open: 'f' },
     { s: [229, 247], o: [20.2, 42.4], top: [5, 4.75], deck: roofs['304'], cap: '#e4dcb8', open: 'f' },
-    { s: [247, 256.3], o: [20.2, 42.4], top: [5, 4.75], deck: '#9b9b94', up: { s: [6.6, 5.2] }, cap: '#e4dcb8', open: 'f' },
+    { s: [247, 256.3], o: [20.2, 42.4], top: [5, 4.75], deck: '#bab7ac', up: { s: [6.6, 5.2] }, cap: '#e4dcb8', open: 'f' },
     { s: [224.3, 256.3], o: [19.4, 20.2], top: [7.2, 7.2], deck: '#e9e4d0', cap: white, open: 'f' },
     { s: [224.6, 256], o: [42.4, 45.3], top: [4.3, 3.35], deck: '#d3d0c5', cover: 'metal-seam' },
   ],
@@ -742,6 +741,9 @@ south['bld-0034'] = {
     const t = k.wall(26.6, 'North wing')
     bar(t, '#8e938f', 302.2, 305.4, 0, 2.2, 0, 0.03)
     for (let z = 0.3; z < 2.1; z += 0.3) bar(t, '#6f7471', 302.25, 305.35, z, z + 0.025, 0.03, 0.01)
+    // The cover over the patio is roofed as the building is, at one height with it: from the air the two are one L.
+    k.body.slab(white, [[319.9, 19], [327, 19], [327, 26.35], [319.9, 26.35]], 4.3, k.z(4.98), white)
+    k.body.quad(roofs['340'], [320.2, 19.3, k.z(5)], [326.7, 19.3, k.z(5)], [326.7, 26.6, k.z(5)], [320.2, 26.6, k.z(5)])
     // The row of bulbs along the edge of the cover over the patio (fronts.ts), and the light under it.
     const cover = k.wall(26.1, 'Lamps of the patio cover')
     k.glow(cover, Array.from({ length: 13 }, (_, i): V => [320.48 + i * 0.51, 6.85, 3.35]), 0.35)

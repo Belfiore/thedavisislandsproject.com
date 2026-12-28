@@ -18,7 +18,7 @@ export const marks = {
   edge: [0.74, 0.7, 0.62],
   /** Sand washed off the street and the feet of the grass, along a curb. */
   sand: [1.16, 1.03, 0.86],
-  /** Shell and lime dust that wheels and rain carry out over the grass beside a shell track. */
+  /** Shell and lime dust that wheels and rain carry out over the grass and the street beside a shell track. It alone is much paler than what it lies on. */
   dust: [1.38, 1.35, 1.4],
   /** Oak leaves, brown and gray, and the thin grass under them. */
   litter: [0.96, 0.9, 0.81],
@@ -133,7 +133,8 @@ varying vec2 vAt;
 void main() {
   // Leaves gather and soil shows in patches a hand to an arm across, ragged where the mark is thin.
   float patches = texture2D(atlasGrain, vAt * 0.11).a * 0.6 + texture2D(atlasGrain, vAt.yx * 0.37).a * 0.4 - 0.5;
-  float much = clamp(vTone.a + patches * 1.5 * min(vTone.a * 3.0, 1.0), 0.0, 1.0);
+  // Dust is no litter: it thins out evenly, and in patches it was a white crust with crumbs round it.
+  float much = clamp(vTone.a + patches * mix(1.5, 0.3, step(0.6, vTone.b)) * min(vTone.a * 3.0, 1.0), 0.0, 1.0);
   gl_FragColor = vec4(mix(vec3(0.5), vTone.rgb, much), 1.0);
 }`,
     transparent: true,

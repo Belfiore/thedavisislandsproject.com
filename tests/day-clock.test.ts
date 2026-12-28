@@ -7,7 +7,8 @@ import { litShare } from '../src/atlas/day-rhythm'
 import { daylight, fixedSun, rig } from '../src/atlas/light'
 import { linear, sunAt } from '../src/atlas/sky'
 import { phaseAt, sunDay } from '../src/atlas/sun-times'
-import { lampGlow, lampHeads, lit } from '../src/atlas/lamps'
+import * as T from 'three'
+import { lampGlow, lampHeads, lit, shares, type Lamp } from '../src/atlas/lamps'
 import { survey, type SurveyLight } from '../src/content/streetscape'
 
 const wall = (year: number, month: number, day: number, hour = 0, minute = 0): Wall => ({ year, month, day, hour, minute })
@@ -232,12 +233,20 @@ test('time of day: only lamps the survey shows as lamps are lit, where the stree
   const pole = (form: SurveyLight['form']): SurveyLight => ({ ...survey.lights[0], id: 'lgt-test-' + form, form, height: 7 })
   assert.deepEqual(lampHeads([pole('unverified'), pole('shaft')]), [])
   assert.equal(lampHeads([pole('unverified'), pole('lantern'), pole('cobra')]).length, 2)
-  // One mesh, two quads a lamp, hidden until it is dark.
+  // One mesh, three quads a lamp, two for its pool and one for its head, hidden until it is dark.
   const glow = lampGlow(lamps)
   assert.equal(glow.count, lamps.length)
-  assert.equal(glow.mesh.geometry.getAttribute('position').count, lamps.length * 12)
+  assert.equal(glow.mesh.geometry.getAttribute('position').count, lamps.length * 18)
   assert.equal(glow.mesh.visible, false)
+  // The pools come first and are laid on as a share of what they fall on: concrete takes the light, dark grass little of it. The heads are added.
+  assert.deepEqual(glow.mesh.geometry.groups.map((g) => [g.start, g.count, g.materialIndex]), [[0, lamps.length * 12, 0], [lamps.length * 12, lamps.length * 6, 1]])
+  const [pools, heads] = glow.mesh.material as T.ShaderMaterial[]
+  assert.ok(pools.blending === T.CustomBlending && pools.blendSrc === T.DstColorFactor && pools.blendDst === T.OneFactor && heads.blending === T.AdditiveBlending)
   glow.dispose()
+  // Lamps that hang close together share the light of one, so that no ground under them burns out. One alone gives all of its own.
+  const lamp = (id: string, x: number): Lamp => ({ id, form: 'lantern', head: [x, 3, 0], pool: [x, 0.3, 0], reach: 4 })
+  assert.deepEqual(shares([lamp('a', 0), lamp('b', 0), lamp('far', 50)]), [0.5, 0.5, 1])
+  assert.ok(shares([lamp('a', 0), lamp('b', 2)])[0] > 0.5)
 })
 
 test('time of day: the slider stays on its date, and steps over the hour that spring leaves out', () => {

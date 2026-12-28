@@ -59,6 +59,7 @@ import { TimelineYear } from '@/components/timeline/year-link'
 import { usePhone } from './phone'
 import { PhoneBar, type PhoneSheet } from './phone-bar'
 import { PinClusters } from './pin-cluster'
+import { again } from './again'
 import './atlas.css'
 import './village-view.css'
 import './phone.css'
@@ -591,10 +592,13 @@ export default function Atlas({ memories }: { memories?: AtlasMemories }) {
     }
     // The island's measured buildings are a large file. It is fetched alongside the map and
     // added when it arrives, so the first view never waits for it.
+    // Each part is asked for again if it does not come, and the map goes without what never does.
     const isle = Promise.all([
-      import('@/content/island'),
-      import('@/content/trees'),
-      import('@/content/grounds-view').then((grounds) => {
+      again(() => import('@/content/island'), () => live),
+      again(() => import('@/content/trees'), () => live),
+      again(() => import('@/content/grounds-view'), () => live).then((grounds) => {
+        if (!grounds) return
+
         // A close address already knows where it will look: fetch those squares while the scene starts.
         const params = new URLSearchParams(location.search)
         const year = Number(params.get('year') || 2026)
@@ -606,7 +610,6 @@ export default function Atlas({ memories }: { memories?: AtlasMemories }) {
         return grounds
       }),
     ])
-    isle.catch(() => {})
     Promise.all([
       import('./scene'),
       fetch('/atlas.json', { signal: abort.signal }).then((r) => {
@@ -636,16 +639,26 @@ export default function Atlas({ memories }: { memories?: AtlasMemories }) {
           // ?atlaslevel=0 to 3 holds the picture at one level of the ladder (quality.ts), for measuring it,
           // and ?atlasflow=1 keeps what moves moving on a machine that would still it, for checking the rules of motion.
           // The scene tells the minute when a live map is drawn in a new one: the time beside the slider.
+          // `found`: the graphics card, once lost, is back, and with it the map.
           // ?perf=1 shows the measurements over the map, with a thirty second test (perf.ts).
-          { level: pinnedLevel(location.search), flow: pinnedFlow(location.search), minute: (at, live) => ticked.current(at, live), perf: perfWanted(location.search) },
+          {
+            level: pinnedLevel(location.search),
+            flow: pinnedFlow(location.search),
+            minute: (at, live) => ticked.current(at, live),
+            found: () => live && setStatus('ready'),
+            perf: perfWanted(location.search),
+          },
         )
         setStatus('ready')
-        return isle.then(([m, { islandTrees }, { groundsOverview, loadGroundTile }]) => {
-          if (!live) return
-          engine.current?.island(m.islandBuildings, m.islandFor, islandTrees, groundsOverview, {
-            keys: groundsOverview.tiles,
-            load: loadGroundTile,
-          })
+        void isle.then(([m, trees, grounds]) => {
+          if (!live || !m) return
+          engine.current?.island(
+            m.islandBuildings,
+            m.islandFor,
+            trees?.islandTrees,
+            grounds?.groundsOverview,
+            grounds && { keys: grounds.groundsOverview.tiles, load: grounds.loadGroundTile },
+          )
           setMeasured(() => m.islandFor)
         })
       })
@@ -687,11 +700,19 @@ export default function Atlas({ memories }: { memories?: AtlasMemories }) {
     if (status !== 'ready') return
     let live = true
     const had = (file: string) =>
-      fetch(file)
-        .then((r) => (r.ok ? r.json() : undefined))
-        .catch(() => undefined)
-    Promise.all([had('/port.json'), had('/bridges.json')]).then(([port, bridges]) => {
-      if (live) engine.current?.port(port, bridges)
+      again(
+        () => fetch(file).then((r) => (r.ok ? r.json() : Promise.reject(Error(file + ' did not come')))),
+        () => live,
+      )
+    // The city on the far shores is the largest of the three and the least needed: past two seconds nothing waits for it.
+    const city = had('/far.json')
+    const soon = Promise.race([city, new Promise<undefined>((done) => setTimeout(done, 2000))])
+    Promise.all([had('/port.json'), had('/bridges.json'), soon]).then(async ([port, bridges, far]) => {
+      if (!live) return
+      engine.current?.port(port, bridges, far)
+      // Said again where it has come: a map that lost its graphics card before the city was there has the rest already.
+      const late = await city
+      if (live && late) engine.current?.shores(late)
     })
     return () => {
       live = false
@@ -785,7 +806,7 @@ export default function Atlas({ memories }: { memories?: AtlasMemories }) {
             ) : (
               <IslandDock ruler={ruler} year={year} onYear={turn} onRecord={toRecord} />
             )}
-            {village && year !== present && <p className="sheetNote">The Village in {year} · surroundings not drawn</p>}
+            {village && year !== present && <p className="sheetNote">The Village in {year}</p>}
             {timed && showing && now !== undefined && status !== 'loading' && (
               <DayClock showing={showing} now={now} still={status === 'failed'} onShow={setClock} />
             )}
@@ -837,19 +858,18 @@ export default function Atlas({ memories }: { memories?: AtlasMemories }) {
                 const drawn = appearances(year)
                 const dated = drawn.filter((a) => a.look).length
                 const plain = drawn.filter((a) => a.shown === 'unknown').length
-                return `${year === present ? 'Today' : year} · ${dated} of ${drawn.length} buildings drawn from dated views${plain ? `, ${plain} as plain blocks of unknown form` : ''}.`
+                return `${dated} of ${drawn.length} buildings are drawn from dated pictures${plain ? `. We have no picture of ${plain} from ${year}, so ${plain === 1 ? 'it is a plain block' : 'they are plain blocks'}` : ''}.`
               })()}{' '}
-              Footprints follow the City’s 2026 outlines and heights the 2025 lidar survey. Storefront
-              details and colours are approximate. A sign appears only where that business was seen
-              in the year shown.
+              This is an illustration: storefront details and colors are approximate.
             </p>
             {year === 2024 && <Surge hour={storm} onHour={setHour} />}
             <details>
-              <summary>View references</summary>
+              <summary>View sources</summary>
               <p>
-                City of Tampa building outlines, the 2025 lidar survey and dated street views from
-                2014 to 2025. Each building’s record lists the views it was matched to. The street
-                layout is drawn from {monthText(streetscape.from)} on.
+                The buildings follow the City of Tampa’s 2026 outlines, the 2025 lidar survey and dated
+                street views from 2014 to 2025. Each building’s page lists the views used for it. A sign
+                is drawn only where that business was seen in the year shown. The street layout is
+                drawn from {monthText(streetscape.from)} on.
               </p>
               <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>
               {streetscape.views.map((v) => (
@@ -873,7 +893,7 @@ export default function Atlas({ memories }: { memories?: AtlasMemories }) {
                 <ChevronLeft size={18} aria-hidden="true" /> The whole island
               </button>
             )}
-            <p className="eyebrow">{village ? 'East Davis Boulevard' : 'Interactive atlas'}</p>
+            <p className="eyebrow">{village ? 'East Davis Boulevard' : '3D map'}</p>
             <h1>{village ? 'The Village' : 'Davis Islands'}</h1>
             {village ? (
               <>
@@ -998,7 +1018,6 @@ export default function Atlas({ memories }: { memories?: AtlasMemories }) {
               data-label={p.label}
               onClick={() => select.current(p)}
             >
-              {year === 1926 ? 'Interpretation · ' : ''}
               {recordAt(p, year)?.name}
             </button>
           ))}
@@ -1057,6 +1076,8 @@ export default function Atlas({ memories }: { memories?: AtlasMemories }) {
           {phone && status === 'ready' && (
             <PinClusters
               stage={stageEl}
+              shut={!!sheet}
+              onList={() => setSheet(null)}
               onOpen={(kind, id) => {
                 if (kind === 'landmark') visit(id)
                 else if (kind === 'event') openEvent(id)
@@ -1206,15 +1227,13 @@ export default function Atlas({ memories }: { memories?: AtlasMemories }) {
                   )}
                 </p>
                 <p>
-                  Today’s buildings stand on City of Tampa outlines. Their heights are measured
-                  from the 2025 lidar survey, and a height not yet measured is an estimate that
-                  says so. Wall and roof colours, windows, rooftop equipment, trees, hedges, finger
-                  docks, boats, runway and court paint and the stepping of Tampa General’s roof
-                  are scene dressing, not records. An earlier year stands on the land of dated maps:
-                  research traces of the 1879 chart and 1921 map, the 1927 plan while the islands
-                  were made, and USGS surveys from 1942 to 1995. {phone ? 'The Time sheet' : 'The note on the map'} says
-                  which, and how accurate. The cars, boats, people and aircraft that move, and the lights
-                  at night, are illustrations too.
+                  Today’s buildings use the City of Tampa’s outlines. Their heights and roofs, the shore
+                  and the trees come from a 2025 laser survey. Roof colors, streets, pools and pavement
+                  paint come from an aerial photograph of the winter of 2022 to 2023, and wall colors from
+                  photographs where we have them. The rest is illustration: most windows, moving cars,
+                  boats and people, aircraft and the lights at night. Earlier years stand on the maps of
+                  their time. “About {year === present ? 'today' : year}” in the list says which map, and
+                  how closely the shore is known.
                 </p>
                 {phone && !walk && (
                   <div className="phoneMapActs">
@@ -1351,7 +1370,7 @@ export default function Atlas({ memories }: { memories?: AtlasMemories }) {
                 </small>
               </div>
             ) : (
-              year !== present && <div className="streetNote">The Village in {year} · surroundings not drawn</div>
+              year !== present && <div className="streetNote">The Village in {year}</div>
             )}
           </>
         ) : (

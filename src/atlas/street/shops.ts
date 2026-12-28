@@ -100,7 +100,7 @@ const steel = '#b3b6b1',
   leaf = '#5d7340'
 // The tones of the roofs, as the aerial shows them side by side: no two of the row are alike.
 export const roofs = {
-  '201': '#d9d3c4',
+  '201': '#e6e2d4',
   bank: '#e3e2da',
   '205': '#aeaa9d',
   tar: '#4b4643',
@@ -114,8 +114,8 @@ export const roofs = {
   '230': '#eef1f0',
   '232': '#a29b89',
   '234': '#a6a8a3',
-  '302': '#c2bfb3',
-  '304': '#93938d',
+  '302': '#d3cfc2',
+  '304': '#b7b4a9',
   '311': '#f0f3f2',
   '337': '#eff2ef',
   '340': '#cfcec5',

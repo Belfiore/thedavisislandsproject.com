@@ -11,12 +11,14 @@
 // The grass inside the fence is a sheet of its own over the island's lawns: it is mown by a tractor in long passes, and
 // the passes, the rows of clippings they leave and the tone of the grass are what tells this field from a lawn.
 import * as T from 'three'
+import { again } from './again'
 import { local, type Point } from './geo'
 import { lampGlow, type Lamp } from './lamps'
 import { patched, thinned } from './patches'
 import { area, aside, Corners, distinct, number, Sheet, type P, type XY } from './sheet'
 import { circle } from './street/parts'
-import { grainTexture, graining, shadowed, surfaced } from './surface'
+import { behind, grainTexture, graining, laidUnder, shadowed, surfaced } from './surface'
+import { stout } from './triangles'
 import { Film, filmed, marks } from './wear'
 import { laidAs } from './yards'
 
@@ -31,7 +33,7 @@ export type Thing = { id: string; kind: string; at: Point; line?: Point[]; turn?
 export type Airport = {
   period: string
   name: string
-  paving: Rows<{ id: string; of: string; surface: 'asphalt' | 'concrete'; color: string; ring: Point[]; holes?: Point[][] }>
+  paving: Rows<{ id: string; of: string; surface: 'asphalt' | 'concrete'; color: string; /** Laid over the rest, and not beside it. */ over?: boolean; ring: Point[]; holes?: Point[][] }>
   fills: Rows<{ id: string; paint: Paint; ring: Point[]; holes?: Point[][] }>
   lines: Rows<{ id: string; mark: MarkKind; line: Point[] }>
   ties: Rows<{ id: string; bar: [Point, Point]; stem: Point; rings?: 1 }>
@@ -51,7 +53,81 @@ export type Airport = {
   /** The tone of the grass, in squares of so many meters from a corner in scene meters: red, green and blue and how much of it is clippings, a letter each. */
   tones: Rows<string> & { west: number; north: number; size: number }
   /** Where the grass is thin or gone, and how much of the middle of each place shows. */
-  bare: Rows<{ id: string; bearing: number; color: string; bare: number; ring: Point[] }>
+  bare: Rows<{ id: string; bearing: number; color: string; bare: number; /** Over how many meters it gives way to the grass, if not over the usual share of its size. */ ease?: number; /** How much shows at each corner of its middle, where one track is worn through here and grown over there. */ thin?: number[]; ring: Point[] }>
+}
+
+/** A place given in scene meters as a longitude and a latitude: what the second audit measured is written down in meters. */
+const here = ([x, z]: XY): Point => [x / 98432.57 - 82.458, 27.922 - z / 110818.18]
+/**
+ * What the second audit found on the airfield when the drawn map was laid beside the photograph of December 2022 and the lidar of
+ * January 2025: what the tracing has wrong and is left out (`without`), what it has in another tone (`toned`), and what it has not.
+ */
+export const amended = {
+  // Bare ground that was traced as pieces laid one over the other, or as one blot where there are many.
+  without: ['air-bare-5199-7366', 'air-bare-5473-7629', 'air-bare-5577-7503', 'air-bare-8047-4596', 'air-bare-6751-5545'],
+  // Two strips along the taxiway by the hangars are of the pale concrete of the rest of it.
+  toned: { 'air-field-8691-7272': '#c0b9a9', 'air-field-8814-7323': '#c0b9a9' } as Record<string, string>,
+  // The dark asphalt of the main taxiway runs on past the mouth of the one by the hangars, whose pale concrete begins along its edge.
+  paving: [
+    { id: 'air-field-8655-6760', of: 'main taxiway', surface: 'asphalt', color: '#a99e8c', ring: [[864.2, 663], [875.3, 665.4], [875.5, 667.8], [860, 688.4], [857.2, 692.2], [854.2, 696.2], [850, 692]] },
+    // The pale concrete meets it in one straight joint, down to the grass between the two, and a square of it by the joint was laid anew.
+    { id: 'air-field-8620-6930', of: 'taxiway by the hangars', surface: 'asphalt', color: '#c0b9a9', ring: [[866.32, 680], [867, 690], [867, 700], [865.1, 700], [863.9, 698.1], [862.5, 696.7], [860.3, 695.7], [858.6, 695.5], [856.2, 695.7], [854.2, 696.2], [857.2, 692.2], [861.1, 695.1], [864, 691.4], [860, 688.4]] },
+    { id: 'air-field-8606-6918', of: 'taxiway by the hangars', surface: 'asphalt', color: '#b0a797', ring: [[860, 688.4], [864, 691.4], [861.1, 695.1], [857.2, 692.2]] },
+    // A patch in the crosswind runway, a shade darker than the asphalt round it.
+    { id: 'air-field-10438-8480', of: 'crosswind runway', surface: 'asphalt', color: '#a29d90', ring: [[1038.4, 837.9], [1042.7, 837.2], [1043.8, 844.7], [1047.3, 844.6], [1048, 849.8], [1044.2, 850], [1045.1, 858.1], [1040.9, 858.2]] },
+    { id: 'air-field-8747-6712', of: 'taxiway by the hangars', surface: 'asphalt', color: '#c0b9a9', ring: [[875.4, 667.9], [874.8, 670.8], [874.6, 675.2], [873.6, 675.2], [873.3, 670.6]] },
+  ] as { id: string; of: string; surface: 'asphalt' | 'concrete'; color: string; ring: XY[] }[],
+  // Of the dark bars between the strokes of the crosswind runway's centerline one was missed.
+  lines: [{ id: 'air-gap-10473-8355', mark: 'centerline-gap', line: [[1045.8, 823.5], [1048.8, 847.5]] }] as { id: string; mark: MarkKind; line: XY[] }[],
+  // The strip along the seawall was traced only as far as the fence that comes over the wall, and ended there in a hook that bent its
+  // passes into swirls and cut them off square. On the photograph the lawn runs on between the road and the sand until the road meets
+  // the beach. Each place is given across from one of the other side: under the sand, which lies over it, and under the road.
+  strips: [
+    { id: 'air-band-11665-5292', upto: 279, outer: [[1202.5, 963.9], [1198.7, 969.8], [1194.8, 976.6], [1190.6, 980.6], [1186.4, 984.1], [1182.8, 989.2], [1177, 997.2], [1167.2, 1014], [1161.6, 1024], [1156.8, 1035], [1152.1, 1046], [1147.8, 1057], [1144.1, 1067], [1142, 1077], [1140.3, 1086], [1138.6, 1095], [1136.6, 1104], [1134.4, 1113]], inner: [[1184.7, 952.4], [1180.3, 957.9], [1175.8, 963.8], [1171.4, 970], [1167.2, 976.2], [1163, 982], [1157.2, 990.6], [1150, 1003.6], [1145, 1015.5], [1140, 1028.2], [1135, 1040.5], [1130.6, 1052.5], [1127.7, 1063.5], [1125.6, 1075], [1123.9, 1084], [1122.9, 1092.8], [1121.8, 1101.6], [1120.4, 1110.8]] },
+  ] as { id: string; upto: number; outer: XY[]; inner: XY[] }[],
+  things: [
+    // A second windsock, a small one on a low mast by the main runway: the lidar has its top 2.3 m up.
+    { id: 'air-slab-9955-5930', kind: 'slab', at: [995.5, 593], size: [0.8, 1.4], turn: 5, color: '#dcd8cc' },
+    { id: 'air-sock-9955-5928', kind: 'sock', at: [995.5, 592.8], high: 2.4, size: [0.55], turn: 223, color: '#e5764a' },
+    // Two slabs by the perimeter road: a mast and the lid of a pit on one, a gray cabinet on the other.
+    { id: 'air-slab-12255-7435', kind: 'slab', at: [1225.55, 743.5], size: [5.1, 2.25], turn: 349, color: '#d3cab9' },
+    { id: 'air-disc-12258-7434', kind: 'disc', at: [1225.8, 743.4], size: [1.35], high: 0.12, color: '#c0b8a7' },
+    { id: 'air-post-12239-7435', kind: 'post', at: [1223.9, 743.5], size: [0.12], high: 1.7, color: '#d9d6cc' },
+    { id: 'air-slab-12267-7512', kind: 'slab', at: [1226.7, 751.2], size: [1.9, 2.1], turn: 352, color: '#d3cab9' },
+    { id: 'air-box-12267-7510', kind: 'box', at: [1226.75, 750.95], size: [1.3, 1.25], high: 1.45, turn: 352, color: '#a5aca6' },
+  ] as (Omit<Thing, 'at'> & { at: XY })[],
+  bare: [
+    // The sandy track to the gate and the ground trodden wide where it begins.
+    // It comes across the field as a worn streak, opens where the wheels turn, and runs out in two arms, one of them hardly more than a stain.
+    { id: 'air-bare-5400-7560', bearing: 39, color: '#c8bfac', bare: 0.95, ease: 1.5, thin: [0.62, 0.62, 0.58, 0.6, 0.68, 0.8, 0.95, 1, 1, 0.95, 0.8, 0.62, 0.8, 0.8, 0.75, 0.62, 0.7, 0.66, 0.75, 0.66, 0.6, 0.58, 0.55, 0.55, 0.6, 0.68, 0.75, 0.75, 0.66, 0.58, 0.58, 0.55, 0.4], ring: [[502.4, 716.4], [508, 723], [516, 729.6], [524, 736.8], [531, 744], [536, 748], [541, 751.4], [546, 755.2], [551, 758.6], [556, 761], [560, 763.6], [566, 766.6], [564.4, 770], [563, 776.4], [558, 777.4], [553.4, 776.4], [552.6, 770.6], [550, 766], [546.6, 763.4], [543.8, 764.4], [543.8, 768], [544.6, 772], [543.6, 775.4], [540.4, 774.6], [539, 768], [536.8, 761], [534.4, 755.6], [530.6, 750], [526.4, 745], [519.6, 738.6], [511, 731.4], [504, 727.6], [497.6, 726.4]] },
+    // White shell in a ragged heap, with crumbs of it round about.
+    { id: 'air-bare-5563-7497', bearing: 39, color: '#d9d2c0', bare: 1, ease: 2.5, thin: [0.55, 0.6, 0.72, 0.8, 0.85, 0.75, 0.65, 0.52, 0.5, 0.6], ring: [[552.6, 747.4], [555.6, 744.6], [558.6, 744.4], [561.4, 746.6], [561.6, 751.4], [559.4, 754], [555.6, 754.2], [552.6, 755.4], [550.6, 753.4], [551.4, 750]] },
+    { id: 'air-bare-5630-7620', bearing: 39, color: '#d3cbb4', bare: 0.44, ease: 1.2, ring: [[561, 760], [563.4, 759.4], [565.6, 761], [566, 764.6], [563.6, 765], [561.4, 763]] },
+    { id: 'air-bare-5640-7489', bearing: 39, color: '#d3cbb8', bare: 0.7, ease: 0.5, ring: [[560.4, 748.6], [564, 748.2], [567.6, 747.6], [567.8, 748.9], [564, 749.6], [560.6, 750.2]] },
+    // White gravel by the west gate, broken and grown through, and the wheel marks it runs out in.
+    { id: 'air-bare-7970-4340', bearing: 39, color: '#cfc8bb', bare: 0.66, ease: 1.3, ring: [[786.8, 418.8], [789.6, 416.8], [793.6, 420.8], [795.6, 424.2], [797.6, 428.4], [799.4, 431.2], [800.2, 434.6], [802, 438.6], [804.4, 442], [805.8, 445.6], [805.9, 449], [805.8, 453.4], [804, 453.8], [802.6, 449.6], [801.6, 445], [799.6, 440.6], [797.4, 436.2], [794.6, 432], [791.8, 428], [789.4, 423.8], [787.8, 421.2]] },
+    { id: 'air-bare-7986-4251', bearing: 39, color: '#e4e0d7', bare: 1, ease: 0.5, ring: [[796.2, 424], [797.8, 422.6], [799.2, 422.6], [799.8, 424.4], [801.1, 425.6], [800.2, 427.4], [798.2, 427.2], [796.6, 426.2]] },
+    { id: 'air-bare-8044-4600', bearing: 0, color: '#918c60', bare: 0.34, ease: 0.8, ring: [[803.6, 453.4], [806.2, 453.2], [806.6, 459], [806.4, 466], [803.8, 466], [803.4, 459]] },
+    // Dry pale grass on the field's northwest side, in six patches.
+    { id: 'air-bare-7110-5310', bearing: 39, color: '#999a69', bare: 0.52, ease: 6, ring: [[699, 527], [704, 524.5], [709, 527], [712, 523], [716, 521], [721, 517.5], [724, 521.5], [720, 528], [716, 534], [713, 540.5], [709, 542.5], [705, 539], [702, 533]] },
+    { id: 'air-bare-6930-5390', bearing: 39, color: '#999a69', bare: 0.52, ease: 6, ring: [[685, 533], [689, 531], [694, 532.5], [698, 534.5], [702, 540], [699, 546], [694, 548.5], [690, 547], [686, 543], [684, 538]] },
+    { id: 'air-bare-6600-5660', bearing: 39, color: '#999a69', bare: 0.54, ease: 9, ring: [[657, 550], [664, 547], [671, 546], [678, 545], [684, 544], [688, 549], [689, 555], [684, 560], [683, 566], [679, 573], [674, 580], [667, 581.5], [661, 577.5], [656, 579.5], [649, 582], [645, 580], [640, 582], [637, 588], [633, 593], [628, 597], [622, 599], [619.5, 594], [623, 587], [628, 580], [632, 573], [638, 567], [645, 563], [650, 557]] },
+    { id: 'air-bare-6270-6070', bearing: 39, color: '#999a69', bare: 0.5, ease: 3.6, ring: [[621, 602.5], [627, 603], [632, 606], [631, 611.5], [626, 612.5], [620.5, 609]] },
+    { id: 'air-bare-6830-5250', bearing: 39, color: '#999a69', bare: 0.46, ease: 3, ring: [[678.6, 523.4], [683.6, 521], [687.4, 524], [683.6, 528], [679, 527.4]] },
+  ] as { id: string; bearing: number; color: string; bare: number; ease: number; thin?: number[]; ring: XY[] }[],
+}
+/** The tracing of the airfield as the second audit has it. */
+export function amend(data: Airport): Airport {
+  const closed = (ring: XY[]) => [...ring, ring[0]].map(here)
+  const more = <L extends Rows<unknown>>(list: L, rows: L['rows']): L => ({ ...list, rows: [...list.rows, ...rows] })
+  return {
+    ...data,
+    paving: more({ ...data.paving, rows: data.paving.rows.map((row) => (amended.toned[row.id] ? { ...row, color: amended.toned[row.id] } : row)) }, amended.paving.map((row) => ({ ...row, over: true, ring: closed(row.ring) }))),
+    lines: more(data.lines, amended.lines.map((row) => ({ ...row, line: row.line.map(here) }))),
+    bands: { ...data.bands, rows: data.bands.rows.map((row) => { const on = amended.strips.find(({ id }) => id === row.id); return on ? { ...row, outer: [...row.outer.slice(0, on.upto), ...on.outer.map(here)], inner: [...row.inner.slice(0, on.upto), ...on.inner.map(here)] } : row }) },
+    things: more(data.things, amended.things.map((row) => ({ ...row, at: here(row.at) }))),
+    bare: more({ ...data.bare, rows: data.bare.rows.filter((row) => !amended.without.includes(row.id)) }, amended.bare.map((row) => ({ ...row, ring: row.ring.map(here) }))),
+  }
 }
 
 const at = (p: Point) => local(p) as XY
@@ -148,6 +224,15 @@ function hoop(s: Sheet, [x, z]: XY, radius: number, wide: number, y: number, hex
     s.level(radius > wide / 2 ? [a, c, d] : [[x, z], c, d], y, [hex, hex, hex])
   }
 }
+/** Whether a place lies within an outline. */
+const inside = ([x, z]: XY, ring: XY[]) => {
+  let odd = false
+  ring.forEach(([a, b], i) => {
+    const [c, d] = ring[(i + 1) % ring.length]
+    if (b > z !== d > z && x < ((c - a) * (z - b)) / (d - b) + a) odd = !odd
+  })
+  return odd
+}
 /** A ring drawn out by so much on every side, or drawn in by less than nothing. */
 function wider(ring: XY[], by: number) {
   const turn = area(ring) > 0 ? -by : by
@@ -158,10 +243,10 @@ export function groundOf(data: Airport) {
   const s = new Sheet(),
     film = new Film()
   const stuff = { asphalt: number('asphalt'), concrete: number('concrete') }
-  for (const { surface, color, ring, holes = [] } of data.paving.rows) {
+  for (const { surface, color, over, ring, holes = [] } of data.paving.rows) {
     const [out, gaps] = [ring.slice(0, -1).map(at), holes.map((h) => h.slice(0, -1).map(at))]
     // Each piece reaches a finger under the next: along a joint where the corners of the two do not meet, the grass showed in a row of dots.
-    s.flat(wider(out, 0.02), gaps.map((h) => wider(h, -0.02)), levels.field, laidAs(surface, color, surface === 'concrete' ? 1.05 : 1), stuff[surface])
+    s.flat(wider(out, 0.02), gaps.map((h) => wider(h, -0.02)), levels.field + (over ? 0.003 : 0), laidAs(surface, color, surface === 'concrete' ? 1.05 : 1), stuff[surface])
   }
   for (const { paint, ring, holes = [] } of data.fills.rows) s.flat(ring.slice(0, -1).map(at), holes.map((h) => h.slice(0, -1).map(at)), paint === 'black' || paint === 'pad-white' || paint === 'gray-green' ? levels.black : paint === 'blue' ? levels.over : levels.paint, paints[paint])
   const lay = (line: XY[], { off, wide, paint, on, gap = 0 }: Strip) => {
@@ -699,10 +784,10 @@ function standThing(s: Sheet, k: Skin, dark: Sheet, { kind, at: place, turn = 0,
       }
   } else if (kind === 'sock') {
     k.rod([0, 0, 0], [0, high, 0], 0.09, 0.05, '#d9d5c9', 8)
-    k.rod([0, high - 0.12, 0], [0.24, high - 0.12, 0], 0.03, 0.03, steel, 5)
+    k.rod([0, high - 0.12, 0], [0.24 * size[0], high - 0.12, 0], 0.03, 0.03, steel, 5)
     // Little wind on the day of the photograph: it hangs in a bow, three parts of its length from the mast.
     const hang: [number, number, number][] = [[0.24, 0, 0.42], [0.7, -0.08, 0.39], [1.25, -0.34, 0.35], [1.7, -0.78, 0.31], [2.05, -1.34, 0.27], [2.3, -1.95, 0.22]]
-    k.loft(hang.map(([a, drop, radius], i) => { const lean = Math.min(1.1, i * 0.24); return Array.from({ length: 10 }, (_, n): Own => { const t = circle(n, 10); return [a + Math.cos(t) * radius * Math.sin(lean), high - 0.12 + drop + Math.cos(t) * radius * Math.cos(lean), Math.sin(t) * radius] }) }), (i) => (i % 2 ? toned(color, 0.93) : color))
+    k.loft(hang.map((all, i) => { const [a, drop, radius] = all.map((v) => v * size[0]); const lean = Math.min(1.1, i * 0.24); return Array.from({ length: 10 }, (_, n): Own => { const t = circle(n, 10); return [a + Math.cos(t) * radius * Math.sin(lean), high - 0.12 + drop + Math.cos(t) * radius * Math.cos(lean), Math.sin(t) * radius] }) }), (i) => (i % 2 ? toned(color, 0.93) : color))
   } else if (kind === 'platform') {
     // The low deck a helicopter lands on and is pulled into its hangar with: planks on a frame, a tow bar, four small wheels.
     for (let i = 0; i < 9; i++) crate(s, on, [-wide / 2 + (i * wide) / 9, -wide / 2 + ((i + 0.86) * wide) / 9], [-deep / 2, deep / 2], [high - 0.08, high], color)
@@ -835,7 +920,7 @@ export function grassOf(data: Airport) {
   const lay = (ring: XY[], holes: XY[][], y: number, bearing: number, bare: (n: number) => number) => {
     const all = [ring, ...holes].flat()
     const [f, r] = way(bearing)
-    for (const [i, j, k] of T.ShapeUtils.triangulateShape(ring.map(([x, z]) => new T.Vector2(x, z)), holes.map((h) => h.map(([x, z]) => new T.Vector2(x, z))))) {
+    for (const [i, j, k] of stout(ring, holes)) {
       const up = (all[j][0] - all[i][0]) * (all[k][1] - all[i][1]) - (all[k][0] - all[i][0]) * (all[j][1] - all[i][1]) < 0
       for (const n of up ? [i, j, k] : [i, k, j]) put(all[n], y, [all[n][0] * f[0] + all[n][1] * f[1], all[n][0] * r[0] + all[n][1] * r[1]], bare(n))
     }
@@ -855,19 +940,26 @@ export function grassOf(data: Airport) {
       along += long
     }
   }
-  for (const { ring, color, bare, bearing } of data.bare.rows) {
+  const sheet = places.length / 3
+  const laid: XY[][] = []
+  for (const { ring, color, bare, bearing, ease, thin } of data.bare.rows) {
     c.set(color)
     const own = ring.map(at)
+    // One that lies on another, sand in the middle of dun grass, is laid a hair over it: at one height the two fought.
+    const y = levels.bare + 0.0015 * laid.filter((other) => inside(own[0], other) || inside(other[0], own)).length
+    laid.push(own)
     const turn = area(own) > 0 ? 1 : -1
+    // A track is worn through in one place and half grown over in another: `thin` says it corner by corner.
+    const much = (n: number) => thin?.[n] ?? bare
     // It gives out over a few meters, and over less where it is narrow. One with no middle of its own is half gone all over.
     let within: XY[] = []
-    for (let wide = Math.min(4, Math.sqrt(Math.abs(area(own))) * 0.2); wide > 0.15 && !within.length; wide *= 0.6) {
+    for (let wide = ease ?? Math.min(4, Math.sqrt(Math.abs(area(own))) * 0.2); wide > 0.15 && !within.length; wide *= 0.6) {
       within = own.map((_, i) => aside([own[(i + own.length - 1) % own.length], own[i], own[(i + 1) % own.length]], 1, wide * turn))
       if (Math.sign(area(within)) !== turn || Math.abs(area(within)) < Math.abs(area(own)) * 0.3) within = []
     }
-    if (!within.length) { lay(own, [], levels.bare, bearing, () => bare * 0.75); continue }
-    lay(own, [within], levels.bare, bearing, (n) => (n < own.length ? 0 : bare))
-    lay(within, [], levels.bare, bearing, () => bare)
+    if (!within.length) { lay(own, [], y, bearing, () => bare * 0.75); continue }
+    lay(own, [within], y, bearing, (n) => (n < own.length ? 0 : much(n - own.length)))
+    lay(within, [], y, bearing, much)
   }
   const g = new T.BufferGeometry()
   g.setAttribute('position', new T.Float32BufferAttribute(places, 3))
@@ -875,6 +967,9 @@ export function grassOf(data: Airport) {
   g.setAttribute('color', new T.Float32BufferAttribute(shades, 3))
   g.setAttribute('mown', new T.Float32BufferAttribute(mown, 2))
   g.setAttribute('gone', new T.BufferAttribute(new Int8Array(gone.map((v) => Math.round(v * 127))), 1, true))
+  // The bare places lie a finger over the grass, and each is set back by its own share (`laidUnder`).
+  g.addGroup(0, sheet, 0)
+  g.addGroup(sheet, places.length / 3 - sheet, 1)
   return g
 }
 /** The tones of the grass as a picture that is read smoothly. A square where none was read takes the mean of those beside it. */
@@ -901,24 +996,32 @@ export function tonesOf({ rows }: Airport['tones']) {
  * All are read from the one picture of grain, stretched along the pass, and each fades as it grows finer than a pixel.
  */
 const mowing = /* glsl */ `
+// What is left of rows that stand so many meters apart (wide) where a pixel holds so many meters across them: all of it while a row is three
+// pixels wide, and nothing once it is two, or the rows beat against the pixels and jump with every move of the map.
+float rowsOf(float wide, float pixel) { return 1.0 - smoothstep(0.333, 0.5, pixel / wide); }
 vec3 mownGrass(vec4 tone, vec2 pass, float clear) {
   vec2 side = pass.yx;
+  // How far a pixel reaches across the passes: more where the view leans over them than where it looks along them.
+  float over = length(vec2(dFdx(side.x), dFdy(side.x)));
   vec4 broad = texture2D(atlasGrain, side / vec2(107.0, 290.0) + 0.13);
-  float wheels = texture2D(atlasGrain, side / vec2(33.0, 117.0) + 0.37).b, passes = broad.b - 0.5;
+  float wheels = texture2D(atlasGrain, side / vec2(33.0, 117.0) + 0.37).b, passes = (broad.b - 0.5) * rowsOf(4.46, over);
   // Two pictures of the wheel lines, now one and now the other, so that no row of them comes back. Under the tufts of the finest level one is enough.
-  if (mownFine > 0.5 && mownFine < 1.5) wheels = mix(texture2D(atlasGrain, side / vec2(19.0, 71.0)).b, wheels, smoothstep(0.35, 0.65, broad.g));
-  wheels -= 0.5;
-  vec3 grass = tone.rgb * (1.0 + (wheels * 0.42 + passes * 0.18) * clear);
+  if (mownFine > 0.5 && mownFine < 1.5) wheels = mix(0.5 + (texture2D(atlasGrain, side / vec2(19.0, 71.0)).b - 0.5) * rowsOf(0.79, over), wheels, smoothstep(0.35, 0.65, broad.g));
+  float lined = rowsOf(1.375, over);
+  wheels = (wheels - 0.5) * lined;
+  // Where the lines of the wheels are too fine to be drawn, the passes they lie in show the more.
+  vec3 grass = tone.rgb * (1.0 + (wheels * 0.42 + passes * (0.36 - 0.18 * lined)) * clear);
   // Where the mower scalps the ground the grass is dun, and in its wheel lines it stands green.
   grass *= mix(vec3(1.04, 0.99, 1.0), vec3(0.965, 1.007, 0.97), smoothstep(-0.3, 0.3, passes * clear + (broad.a - 0.5) * 0.7));
   if (mownFine < 1.5) return grass;
   // Tufts are read askew, so that the edges of the picture of grain do not line up with the passes.
   vec2 askew = vec2(side.x + side.y * 0.23, side.y - side.x * 0.41);
-  vec4 tuft = texture2D(atlasGrain, askew / vec2(5.3, 8.9) + 0.29), blade = vec4(0.5);
-  // Single blades are read only where a pixel is no larger than two hands.
   float grit = max(fwidth(pass.x), fwidth(pass.y)), close = smoothstep(0.28, 0.18, grit);
+  // Where a pixel is as wide as a tuft, what is left of them is the grid their picture repeats in.
+  vec4 tuft = mix(vec4(0.5), texture2D(atlasGrain, askew / vec2(5.3, 8.9) + 0.29), smoothstep(0.8, 0.4, grit)), blade = vec4(0.5);
+  // Single blades are read only where a pixel is no larger than two hands.
   if (close > 0.0) blade = mix(blade, texture2D(atlasGrain, askew.yx / vec2(2.9, 2.3)), close);
-  float lines = texture2D(atlasGrain, side / vec2(11.0, 53.0) + 0.83).b - 0.5;
+  float lines = (texture2D(atlasGrain, side / vec2(11.0, 53.0) + 0.83).b - 0.5) * rowsOf(0.46, over);
   grass *= 1.0 + lines * mix(0.85, 0.5, smoothstep(0.04, 0.09, grit)) * clear * (0.5 + broad.g) + (tuft.r - 0.5) * 0.95 + (tuft.a - 0.5) * 0.35 + (blade.r - 0.5) * 1.3;
   // The clippings lie in rows between the wheels, thick here and thin there, in scraps with a little shade beside them.
   float row = 0.5 + wheels * 0.55 + lines * 0.75 + (broad.g - 0.5) * 0.5 + (broad.a - 0.5) * 0.4 + (tone.a - 0.2) * 0.7 - (1.0 - clear) * 0.3;
@@ -929,12 +1032,16 @@ vec3 mownGrass(vec4 tone, vec2 pass, float clear) {
 }
 `
 function mownMaterial(data: Airport) {
-  const material = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide })
+  const both = [behind.field, behind.field / 2].map((parts) => {
+    const material = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide })
+    laidUnder(material, parts)
+    return material
+  })
   const { west, north, size, rows } = data.tones
   const tones = { value: tonesOf(data.tones) },
     frame = { value: new T.Vector4(west, north, 4 / (size * rows[0].length), 1 / (size * rows.length)) },
     fine = { value: 1 }
-  material.onBeforeCompile = (shader) => {
+  const grown = (shader: T.WebGLProgramParametersWithUniforms) => {
     shadowed(shader)
     Object.assign(shader.uniforms, { mownTones: tones, mownFrame: frame, mownFine: fine, atlasGrain: { value: grainTexture() } })
     shader.vertexShader = shader.vertexShader
@@ -949,20 +1056,25 @@ vec3 field = mownGrass(tone, vMown, 1.0 + min(0.0, vMownAt.z));
 if (vMownAt.z > 0.0) {
   // Bare ground gives out in tongues and tufts.
   vec2 skew = vec2(vMownAt.x + vMownAt.y * 0.37, vMownAt.y - vMownAt.x * 0.29);
-  vec4 wide = texture2D(atlasGrain, skew / 43.0), near = texture2D(atlasGrain, skew.yx / 11.0 + 0.21), fine = texture2D(atlasGrain, vMownAt.xy / 2.7);
+  vec4 wide = texture2D(atlasGrain, skew / 43.0), near = texture2D(atlasGrain, skew.yx / 11.0 + 0.21), fine = texture2D(atlasGrain, vMownAt.xy / 2.7), crumb = texture2D(atlasGrain, skew / 0.93 + 0.4);
   float ragged = (wide.a - 0.5) * 0.6 + (near.a - 0.5) * 1.5 + (fine.a - 0.5) * 1.5 + (fine.r - 0.5) * 0.9;
+  // Its edge is lost in crumbs and blades, not cut like a coast.
+  ragged += ((crumb.r - 0.5) * 1.5 + (crumb.a - 0.5) * 0.8) * step(vColor.r * 0.53, vColor.b);
   // From afar the scraps run together, and the place is only as pale as its share of them.
   float far = min(1.0, fwidth(vMownAt.x) * 1.2);
-  // What is greener than it is red is grass too, only another one: it keeps the tufts of the mown and passes softly into it.
-  float grown = step(vColor.r, vColor.g);
-  float grain = mix(1.0 + (near.g - 0.5) * 0.2 + (fine.g - 0.5) * 0.16 + (fine.r - 0.5) * 0.4, field.g / max(0.02, tone.g), grown);
-  field = mix(field, vColor.rgb * mix(vec3(1.03, 0.98, 0.84), vec3(1.0), grown) * grain, smoothstep(0.3 - grown * 0.2 - far * 0.25, 0.6 + grown * 0.3 + far * 0.35, vMownAt.z + ragged * min(1.0, vMownAt.z * 3.0) * (1.3 - vMownAt.z * 0.85)));
+  // What has little blue in it is grass too, green or dried to straw: it keeps the tufts of the mown and passes softly into it. Sand and shell are paler and grayer.
+  float grown = step(vColor.b, vColor.r * 0.53);
+  float grain = mix(1.0 + (wide.r - 0.5) * 0.3 + (near.g - 0.5) * 0.34 + (fine.g - 0.5) * 0.2 + (fine.r - 0.5) * 0.45, field.g / max(0.02, tone.g), grown);
+  field = mix(field, vColor.rgb * mix(vec3(1.03, 0.98, 0.84), vec3(1.0), grown) * grain, smoothstep(0.24 - grown * 0.16 - far * 0.2, 0.74 + grown * 0.2 + far * 0.2, vMownAt.z + ragged * min(1.0, vMownAt.z * 3.0) * (1.3 - vMownAt.z * 0.85)));
 }
 diffuseColor.rgb *= field * ${lift};`,
       )
   }
-  material.customProgramCacheKey = () => 'atlas-mown'
-  return { material, fine, dispose: () => (material.dispose(), tones.value.dispose()) }
+  for (const material of both) {
+    material.onBeforeCompile = grown
+    material.customProgramCacheKey = () => 'atlas-mown'
+  }
+  return { both, fine, dispose: () => (both.forEach((material) => material.dispose()), tones.value.dispose()) }
 }
 /** What makes the grass, in the light of the scene, as light as it is on the photograph. */
 const lift = 'vec3(0.95, 1.05, 1.2)'
@@ -992,6 +1104,7 @@ export function airport(arrived: () => void, given?: Airport) {
     glows: ReturnType<typeof lampGlow>[] | undefined,
     gone = false,
     held = NaN,
+    grain = graining(),
     close = false
   /** Both forms of a mesh: whole for a view from afar, and in patches for a close one. */
   function both(geometry: T.BufferGeometry, name: string, material: T.Material, far: T.Material, casts: boolean) {
@@ -1018,7 +1131,7 @@ export function airport(arrived: () => void, given?: Airport) {
     both(square.geometry(), 'On the airfield', matt, plain, true)
     both(skin.geometry(), 'Aircraft', gloss, gloss, true)
     field = mownMaterial(data)
-    const grass = new T.Mesh(grassOf(data), field.material)
+    const grass = new T.Mesh(grassOf(data), field.both)
     grass.name = 'Grass of the airfield'
     grass.receiveShadow = true
     // Before the island's own lawns, which lie under it.
@@ -1049,11 +1162,11 @@ export function airport(arrived: () => void, given?: Airport) {
     })), flood(data.things.rows), spill('red'), spill('yellow')]
     held = NaN
   }
-  if (given) make(given)
+  if (given) make(amend(given))
   else
-    void import('../../data/scene/airport-2026.json').then((m) => {
-      if (gone) return
-      make((m.default ?? m) as unknown as Airport)
+    void again(() => import('../../data/scene/airport-2026.json'), () => !gone).then((m) => {
+      if (gone || !m) return
+      make(amend((m.default ?? m) as unknown as Airport))
       arrived()
     })
   return {
@@ -1061,7 +1174,9 @@ export function airport(arrived: () => void, given?: Airport) {
     /** What stands up, whose shadows the scene may limit to its view (patches.ts). */
     casting,
     detail(sharp = Infinity, near = sharp > 1.6) {
-      if (sharp === held && near === close) return false
+      // The grain comes and goes with the quality of the picture, in a view that stands still.
+      if (sharp === held && near === close && grain === graining()) return false
+      grain = graining()
       const changed = near !== close
       held = sharp
       close = near

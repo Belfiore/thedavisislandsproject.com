@@ -161,7 +161,13 @@ test('every building that was read has glass in its walls, set back from their f
     if (id.startsWith('lid-')) continue
     const { fitted, b } = drawn(id)
     const panes = fitted.faces.filter((f) => f[0] === glass).length
-    assert.ok(panes >= Math.min(5, b.area / 60), `${id} has ${panes} windows`)
+    if (id === 'city-742459') {
+      // A box with one long window to each of its four sides. On the City's outline two pieces of one side lay on each other
+      // and that window was drawn twice, which made five. Its walls were traced again, and each side has its own.
+      const middles = fitted.faces.filter((f) => f[0] === glass).map((f) => corners(f)).map((c) => [0, 2].map((k) => c.reduce((n, p) => n + p[k], 0) / c.length))
+      assert.equal(middles.length, 4, `${id} has a window to a side`)
+      middles.forEach((p, i) => middles.slice(i + 1).forEach((q) => assert.ok(Math.hypot(p[0] - q[0], p[1] - q[1]) > 5, `${id} has two windows in one place`)))
+    } else assert.ok(panes >= Math.min(5, b.area / 60), `${id} has ${panes} windows`)
     assert.ok(fitted.faces.length > 150, `${id} has next to nothing in its walls`)
   }
 })

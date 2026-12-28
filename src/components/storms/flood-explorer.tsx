@@ -6,6 +6,8 @@ import {
   shareAt,
   acresAt,
   feet,
+  overTide,
+  tideWords,
   percent,
   easternTime,
   ticks,
@@ -13,12 +15,13 @@ import {
   islandGauge,
 } from '@/content/storms'
 import { useWidth, Tip } from './chart'
-import { LayerTag } from './common'
 
 const { flood, nfip } = record
 const raster = flood.raster
-const min = 1
-const max = 10
+// The slider and the curve, in feet above a normal high tide at East Bay.
+const min = 0
+const max = 9
+const datum = islandGauge.offset
 // Paint, as RGB. Island land not yet reached, water from the bay over it, open bay, other land.
 const paint = {
   land: [233, 225, 200],
@@ -127,7 +130,6 @@ export function FloodExplorer() {
 
   const share = shareAt(level)
   const above = level - flood.ground.median
-  const research = flood.levels.find((l) => Math.abs(l.level - level) < 0.006)
   return (
     <div className="floodExplorer">
       <div className="floodMap">
@@ -137,7 +139,7 @@ export function FloodExplorer() {
             width={raster.width}
             height={raster.height}
             role="img"
-            aria-label={`Map of Davis Islands with modeled bay water at ${feet(level)} NAVD88: ${percent(share)} of the island's land reached.`}
+            aria-label={`Map of Davis Islands with the bay ${tideWords(level)}: an estimated ${percent(share)} of the island under water.`}
           />
           {raster.landmarks.map((l) => (
             <span
@@ -158,47 +160,44 @@ export function FloodExplorer() {
           {ready === 'loading' && <p className="mapState">Loading the flood map…</p>}
           {ready === 'failed' && (
             <p className="mapState">
-              The flood map could not load. The figures beside it and the table below hold the same
-              results.
+              The flood map could not load. The figures beside it and the table below still work.
             </p>
           )}
         </div>
         <ul className="legend" aria-label="Map key">
           <li>
-            <i className="swatch flooded" /> Reached by bay water
+            <i className="swatch flooded" /> Under water
           </li>
           <li>
-            <i className="swatch land" /> Island land still dry
+            <i className="swatch land" /> Dry
           </li>
           <li>
-            <i className="swatch other" /> Mainland and Harbour Island (not modeled here)
+            <i className="swatch other" /> Mainland and Harbour Island, left out
           </li>
         </ul>
       </div>
 
       <div className="floodPanel">
         <label className="levelControl">
-          <span>Bay water level</span>
-          <output aria-live="off">{feet(level, 2)}</output>
-          <small>
-            NAVD88 · {feet(level - islandGauge.offset)} above high tide (MHHW) at East Bay
-          </small>
+          <span>Water level</span>
+          <output aria-live="off">{feet(overTide(level), 1)}</output>
+          <small>above a normal high tide at the East Bay gauge</small>
           <input
             type="range"
             min={min}
             max={max}
             step={0.01}
-            value={level}
-            aria-label="Bay water level, feet NAVD88"
-            aria-valuetext={`${feet(level)} NAVD88, ${percent(share)} of the island's land reached`}
+            value={+overTide(level).toFixed(2)}
+            aria-label="Water level, feet above a normal high tide"
+            aria-valuetext={`${feet(overTide(level), 1)}, ${percent(share)} of the island under water`}
             onChange={(e) => {
               setPlaying(false)
               setClock(null)
-              setLevel(+(+e.target.value).toFixed(2))
+              setLevel(+(+e.target.value + datum).toFixed(2))
             }}
           />
         </label>
-        <div className="presets" role="group" aria-label="Peak water at East Bay">
+        <div className="presets" role="group" aria-label="High water in past storms">
           {presets.map((p) => (
             <button
               key={p.name}
@@ -210,45 +209,39 @@ export function FloodExplorer() {
               }}
             >
               {p.name}
-              <small>{feet(p.level)}</small>
+              <small>{feet(overTide(p.level), 1)}</small>
             </button>
           ))}
         </div>
         <button className="play" onClick={() => setPlaying(!playing)} aria-pressed={playing}>
           {playing ? <Pause size={18} /> : <Play size={18} />}
-          {playing ? 'Pause' : 'Play Helene’s night at East Bay'}
+          {playing ? 'Pause' : 'Play the night of Helene'}
         </button>
         {clock && <p className="clock">{easternTime(clock)}</p>}
 
         <div className="readout">
           <p className="figure">{percent(share)}</p>
           <p>
-            of the island’s land on this 4 m map is reached by water from the bay at {feet(level)},
-            about {Math.round(acresAt(level))} of {Math.round(flood.landAcres)} acres.
+            of the island is under water at this level, about {Math.round(acresAt(level))} of{' '}
+            {Math.round(flood.landAcres)} acres.
           </p>
-          {research && (
-            <p className="minor">
-              The research’s finer 2 m model gives {percent(research.share, 1)} at this level, with
-              a median depth of {feet(research.depth.median)} over the ground reached.
-            </p>
-          )}
           <p className="minor">
             {above >= 0
-              ? `The water stands ${feet(above)} above the island’s median ground.`
-              : `The water is ${feet(-above)} below the island’s median ground of ${feet(flood.ground.median)}.`}
+              ? `Typical ground on the island is under ${feet(above, 1)} of water.`
+              : `Typical ground on the island is still ${feet(-above, 1)} above the water.`}
           </p>
         </div>
         <ShareCurve level={level} />
         <p className="modelNote">
-          Modeled from tide gauge and 2025 lidar. Real water entered through low seawalls and drains
-          and drained more slowly. <LayerTag layer="modeled" />
+          This is an estimate, from the tide gauge and a 2025 survey of the ground. Real water came
+          in through low seawalls and storm drains and took longer to leave.
         </p>
       </div>
     </div>
   )
 }
 
-/** The share of island land reached as the bay rises, with each storm's peak marked. */
+/** The share of the island under water as the bay rises, with each storm's peak marked. */
 function ShareCurve({ level }: { level: number }) {
   const [box, width] = useWidth<HTMLDivElement>(360)
   const [hover, setHover] = useState<number | null>(null)
@@ -257,21 +250,23 @@ function ShareCurve({ level }: { level: number }) {
   const x = scale([min, max], [m.left, width - m.right])
   const y = scale([0, 1], [height - m.bottom, m.top])
   const points: [number, number][] = []
-  for (let v = min * 10; v <= max * 10; v++) points.push([v / 10, flood.curve[v]])
+  for (let v = min * 10; v <= max * 10; v++) points.push([v / 10, shareAt(v / 10 + datum)])
   const line = points
     .map(([l, s], i) => (i ? 'L' : 'M') + x(l).toFixed(1) + ',' + y(s).toFixed(1))
     .join('')
   const area = line + `L${x(max)},${y(0)}L${x(min)},${y(0)}Z`
-  const at = hover ?? level
+  const at = hover ?? overTide(level)
   return (
     <figure className="shareCurve">
-      <figcaption>Share of island land reached, by bay level (ft NAVD88)</figcaption>
+      <figcaption>
+        How much of the island floods as the water rises (feet above a normal high tide)
+      </figcaption>
       <div className="chartBox" ref={box}>
         <svg
           width={width}
           height={height}
           role="img"
-          aria-label="Share of the island reached as the bay rises: under 2% below 4.5 feet, about half at 6 feet, 86% at 7 feet, 98% at 8 feet."
+          aria-label={`Share of the island under water as the bay rises: ${[4, 5, 6, 7].map((v) => `${percent(shareAt(v + datum))} at ${v} feet`).join(', ')} above a normal high tide.`}
           onPointerMove={(e) => {
             const r = e.currentTarget.getBoundingClientRect()
             const v =
@@ -298,22 +293,22 @@ function ShareCurve({ level }: { level: number }) {
           {nfip.ladder.map((s) => (
             <line
               key={s.name}
-              x1={x(s.level)}
-              x2={x(s.level)}
+              x1={x(overTide(s.level))}
+              x2={x(overTide(s.level))}
               y1={height - m.bottom}
               y2={height - m.bottom + 5}
               className="stormTick"
             >
-              <title>{`${s.name} ${s.year}: ${feet(s.level)}`}</title>
+              <title>{`${s.name} ${s.year}: ${feet(overTide(s.level), 1)}`}</title>
             </line>
           ))}
           <line x1={x(at)} x2={x(at)} y1={m.top} y2={height - m.bottom} className="crosshairLine" />
-          <circle cx={x(at)} cy={y(shareAt(at))} r={4.5} className="peakDot" />
+          <circle cx={x(at)} cy={y(shareAt(at + datum))} r={4.5} className="peakDot" />
         </svg>
         {hover != null && (
-          <Tip x={x(hover)} y={y(shareAt(hover))} width={width}>
-            <strong>{percent(shareAt(hover))}</strong>
-            <span>at {feet(hover, 1)} NAVD88</span>
+          <Tip x={x(hover)} y={y(shareAt(hover + datum))} width={width}>
+            <strong>{percent(shareAt(hover + datum))}</strong>
+            <span>at {feet(hover, 1)} above a normal high tide</span>
           </Tip>
         )}
       </div>

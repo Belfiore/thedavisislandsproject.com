@@ -10,7 +10,8 @@ import type { SceneBuilding } from '../../content/scene'
 import { balcony, shaded, Side, styleOf, type Fitting, type Stretch } from './house'
 import { alcove, casing, doors, flight, hood, Openings, pane, panes, post, railing, reveal, rollup, shed, slab, type Rollup } from './masonry'
 import { crownOf, grade, standing } from './surround'
-import { eaveDepth, edges, enclosure, heightAt, lowStep, overhangs, type Plane, type Run } from './roof'
+import { eaveDepth, edges, heightAt, lowStep, overhangs, type Plane, type Run } from './roof'
+import { outerWalls } from './steps'
 import { street, world, type V } from './route'
 import type { Part, Tools } from './parts'
 
@@ -314,7 +315,7 @@ export function closeEaves(part: Part | undefined, b: SceneBuilding, wall: strin
   if (!part || !crown || b.open || closed.has(part)) return
   closed.add(part)
   const base = grade(b)
-  for (const { a, b: q, low, za, zb } of gaps(crown.faces, standing(b), enclosure(crown.faces, standing(b), b.height.eave))) {
+  for (const { a, b: q, low, za, zb } of gaps(crown.faces, standing(b), outerWalls(crown.faces, standing(b), b.height.eave))) {
     const tuck = eaveDepth - 0.01
     part.faces.push([wall, world(...a, base + low), world(...q, base + low), world(...q, base + zb - tuck), world(...a, base + za - tuck)])
   }

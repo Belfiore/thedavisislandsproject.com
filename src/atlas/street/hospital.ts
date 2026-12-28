@@ -836,8 +836,54 @@ function center(model: Model, id: number, tint: Tint) {
   for (const ring of ['-181.2,-1740.4 -190.6,-1741.8 -189.9,-1744 -180.8,-1742.6', '-161.4,-1736.8 -170.2,-1738 -169.8,-1740 -161,-1738.8', '-151.8,-1736.2 -159.8,-1737.4 -159.5,-1739.6 -151.5,-1738.4']) block(t, ring, 16.8, 18.35, paint.pale, paint.pale)
   run(t, [[-176, 1748, 17.7], [-167, 1750.6, 17.7], [-166, 1757.4, 17.7]], 0.9, 0.6, paint.steel)
   run(t, [[-162, 1741.6, 17.7], [-163.2, 1752, 17.7]], 0.8, 0.6, paint.steel)
-  run(t, [[-143, 1763.6, 17.75], [-154, 1765.4, 17.75]], 1.1, 0.7, paint.steel)
-  run(t, [[-152, 1772.8, 18.2], [-168, 1775, 18.2], [-174, 1775.8, 18.2]], 1, 0.7, paint.steel)
+  // A rack of pipes on low frames, seven meters long, with valves and boxes among them and a branch to the south. No duct runs on
+  // from it (lidar and aerial).
+  if (!listing) {
+    const [from, to]: [XY, XY] = [[-162.1, 1775.8], [-154.4, 1773.9]]
+    const off = (p: XY, by: number): XY => [p[0] + by * 0.24, p[1] + by * 0.97]
+    for (const [by, z, r, a, b] of [[-0.55, 17.35, 0.1, 0, 0.94], [-0.2, 17.35, 0.08, 0.1, 1], [0.12, 17.6, 0.12, 0, 0.8], [0.5, 17.35, 0.08, 0.24, 1], [0.75, 17.8, 0.06, 0.3, 0.72]] as const) t.rod(by === 0.12 ? '#d3d4ce' : '#a7aaa5', [...off(between(from, to, a), by), z], [...off(between(from, to, b), by), z], r, r, 6)
+    for (const k of [0.04, 0.3, 0.56, 0.82]) {
+      const [a, b] = [off(between(from, to, k), -0.8), off(between(from, to, k), 0.95)]
+      t.rod('#7f8583', [...a, 17.2], [...b, 17.2], 0.05, 0.05, 4)
+      for (const p of [a, b]) t.rod('#7f8583', [...p, 16.7], [...p, 17.9], 0.05, 0.05, 4)
+    }
+    for (const [k, by, w, h] of [[0.02, 0.2, 0.36, 1.0], [0.19, -0.5, 0.3, 0.75], [0.42, 0.5, 0.42, 1.2], [0.6, -0.4, 0.34, 1.35], [0.75, 0.6, 0.3, 0.9], [0.97, 0.1, 0.4, 1.0]] as const) {
+      const c = off(between(from, to, k), by)
+      t.slab('#c3c5bf', [[c[0] - w, c[1] - w], [c[0] + w, c[1] - w], [c[0] + w, c[1] + w], [c[0] - w, c[1] + w]], 16.7, 16.7 + h, '#dcdcd6')
+    }
+    for (const by of [0, 0.34]) t.rod('#c3c5bf', [-157.2 + by, 1773.8, 17.4], [-157.9 + by, 1770.1, 17.4], 0.1, 0.1, 6)
+    // Four pipes side by side from the machines' own deck to the east edge, on low sleepers, a pale box beside them and a dish.
+    const [west, east]: [XY, XY] = [[-154, 1764.7], [-142.4, 1763.1]]
+    for (const by of [-0.54, -0.18, 0.18, 0.54]) t.rod('#c9cac3', [...off(west, by), 17.35], [...off(east, by), 17.35], 0.14, 0.14, 6)
+    for (const k of [0.06, 0.29, 0.52, 0.75, 0.97]) t.rod('#7f8583', [...off(between(west, east, k), -0.8), 17.1], [...off(between(west, east, k), 0.8), 17.1], 0.09, 0.09, 4)
+    t.slab('#cfd0ca', [[-153.6, 1760.1], [-150.3, 1759.6], [-150, 1762], [-153.2, 1762.5]], 16.7, 18.1, '#dcdcd6')
+    t.rod('#8d918d', [-148.2, 1773.2, 16.7], [-148.2, 1773.2, 17.6], 0.09, 0.09, 6)
+    t.rod('#dfdfd9', [-148.2, 1773.2, 17.6], [-147.9, 1772.7, 18.2], 0.25, 1.25, 16)
+    t.slab('#c3c5bf', [[-158.4, 1769.5], [-157.2, 1769.5], [-157.2, 1770.3], [-158.4, 1770.3]], 16.7, 17.75, '#dcdcd6')
+  }
+  // West of the machines' own deck the low roof is crowded: a dozen exhausts of all sizes round a run of duct, a rack of
+  // pipes on a steel frame, four cans in a row, and two rows of small square skylights before the long hoods (lidar, aerial).
+  if (!listing) {
+    for (const [x, z, r, h] of [
+      [-189, -1757.6, 0.75, 18.6], [-187.2, -1757, 0.55, 18.3], [-186.6, -1754.8, 0.45, 18.4], [-185.2, -1756.8, 0.5, 18.1], [-184.4, -1753.8, 0.4, 18.2], [-183.2, -1752.4, 0.45, 17.9], [-182.7, -1756.4, 0.5, 18.3],
+      [-180.4, -1752.4, 0.55, 17.9], [-178.8, -1751.8, 0.45, 17.8], [-181.4, -1759, 0.55, 17.9], [-180.4, -1764.6, 0.6, 18.1], [-189.6, -1751.2, 0.4, 17.7], [-182.4, -1749.8, 0.4, 17.6], [-198, -1750.4, 0.45, 17.6],
+    ] as const) exhaust(t, [x, -z], r, 16.7, h)
+    for (let k = 0; k < 4; k++) stack(t, [-194 + k * 0.1, 1753.4 - k * 0.9], 0.3, 16.7, 17.9, paint.steel)
+    run(t, [[-190.4, 1759.4, 17.6], [-187.8, 1755.8, 17.6], [-188, 1752.6, 17.6]], 0.45, 0.4, paint.steel)
+    run(t, [[-185.8, 1755.6, 17.5], [-181.6, 1754.6, 17.5], [-178.4, 1753, 17.5]], 0.4, 0.35, paint.steel)
+    // The rack: a broad duct along its north end, and pipes on frames to the south of it.
+    run(t, [[-184, 1778.2, 19.1], [-175, 1776.9, 19.1]], 1, 0.8, paint.steel)
+    for (const x of [-183.9, -183, -182.1]) t.rod('#aeb1ac', [x, 1777.6, 18.3], [x - 0.9, 1770.8, 18.3], 0.14, 0.14, 6)
+    for (let k = 0; k < 4; k++) {
+      const [x, y] = [-184.4 - k * 0.27, 1777 - k * 2.05]
+      t.rod('#7f8583', [x, y, 18.15], [x + 2.8, y + 0.4, 18.15], 0.07, 0.07, 4)
+      for (const [u, v] of [[0, 0], [2.8, 0.4]] as const) t.rod('#7f8583', [x + u, y + v, 16.7], [x + u, y + v, 18.35], 0.07, 0.07, 4)
+    }
+    for (let k = 0; k < 9; k++) for (const v of [0, 2.3]) {
+      const [x, y] = [-176.6 + k * 2.05 + v * 0.15, 1745.2 - k * 0.3 - v]
+      if (x < -164.6 || x > -162.2) t.slab('#d6d6cf', [[x - 0.4, y - 0.4], [x + 0.4, y - 0.4], [x + 0.4, y + 0.4], [x - 0.4, y + 0.4]], 16.7, 16.95, '#e4e6e3')
+    }
+  }
   // The lattice mast that stands over the brick in both photographs, plain gray. The lidar has its foot, its arm and its head at 75 m.
   if (!listing) mast(t, [-118, 1786], 42.3, 75)
 }
@@ -1186,7 +1232,8 @@ function southern(model: Model, id: number, tint: Tint) {
     hoop(t, paint.kerb, rim, 16.4, rim, 16.95)
     hoop(t, paint.kerb, rim, 16.95, ring, 16.95)
     hoop(t, shaded(tan, -0.25), [...ring].reverse(), foot, [...ring].reverse(), 16.95)
-    level(t, paint.room, ring, foot)
+    // Daylight falls through them: between the slats the photograph is a middle gray and not the dark of a room.
+    level(t, '#626360', ring, foot)
     // The slats lie across the long way of the eastern well and along that of the western one.
     const q = (u: number, v: number): XY => between(between(ring[0], ring[1], u), between(ring[3], ring[2], u), v)
     const place = (u: number, v: number): XY => {
@@ -2127,29 +2174,28 @@ function garageEast(model: Model, id: number) {
 /** How high the water stands against the ground beside the buildings. */
 const tide = -1.4
 /**
- * The shore of the hospital's land from the south end of the garages round the point to the bridge, the water on its right:
- * the outline that the island has for every year. It is drawn in two parts that meet at x = 0, for the map builds and hides
- * its models in squares of 400 m, and there one square ends.
+ * Today's shore of the hospital's land from the south end of the garages round the point to the bridge, the water on its
+ * right, as the lidar of 2025 has it (data/scene/shore). It is drawn in two parts that meet at x = 0, for the map builds and
+ * hides its models in squares of 400 m, and there one square ends.
  */
 const [eastShore, westShore] = [
-  line('127.5,-1625 40.6,-1805.8 6.8,-1878.9 0,-1886.6'),
-  line('0,-1886.6 -41.8,-1934.1 -62.6,-1958 -71.8,-1967.6 -78.4,-1971.1 -86,-1973.5 -94.4,-1973.4 -101.7,-1971.9 -109.9,-1968.4 -115.9,-1963.6 -162,-1912.7 -211.6,-1859.8 -223.4,-1845.9 -310.2,-1754.7 -323.9,-1740.3'),
+  line('127.5,-1623.3 122,-1627.8 120.4,-1630.3 107,-1658.2 103.7,-1667.7 91.9,-1692 81.1,-1714.6 65.5,-1747 58.2,-1764.5 28.1,-1826.6 10.7,-1863.7 3.9,-1877 0,-1883.3'),
+  line('0,-1883.3 -6.8,-1892.8 -26.8,-1915 -39.9,-1930.2 -67,-1960.9 -72,-1965.9 -79.8,-1970.3 -91.5,-1972.3 -101.3,-1970.6 -110.2,-1966 -115.5,-1961.4 -148.5,-1925.2 -185.1,-1886.8 -210.9,-1859 -244.1,-1824.3 -275,-1791.6 -314.2,-1749 -316.6,-1744.8'),
 ]
 /** Where the gangway of the float leaves it. */
-const gateway = line('81,-1721.5')[0]
+const gateway = line('77.8,-1721.5')[0]
 /** What the seawall is drawn from. */
 const wallSeen: Provenance = {
   source: 'Photographs of 2009 and 2023, USGS lidar 2025, Hillsborough County orthophotography 2023',
   date: '2023-02',
   confidence: 'interpreted',
-  basis: 'Cap, ribs, posts and rail as the photographs have them from the water, the place of the rail from the lidar. The depth of the cap and the size of the ribs are estimated from the pictures, and the wall follows the outline of the island.',
+  basis: 'Cap, ribs, posts and rail as the photographs have them from the water, the place of the rail from the lidar. The depth of the cap and the size of the ribs are estimated from the pictures, and the wall follows the shore as the lidar of 2025 has it.',
 }
 /**
  * The seawall of the hospital, as the photographs of 2009 and 2023 have it from the water: a deep gray cap of concrete, cast in
  * lengths of about 9 m, over ribs of sheet pile with the dark between them, and on the cap a pale gray rail of pipes from one
  * square post of concrete to the next. The rail stands where the lidar of 2025 has one; it had none along the site of the
- * new tower. On the east side the wall itself lies 2 to 4 m behind the outline that all years of the map share, and it is
- * drawn on that outline, a hand before the plain wall of the island.
+ * new tower. It is drawn a hand before the plain wall of the island.
  */
 function seawall(t: Tools, shore: XY[]) {
   const [cap, face, rib, dark, wet, seam, square, pipe] = ['#b5b0a4', '#a39e92', '#938d80', '#3a3a36', '#5f5b50', '#7b776c', '#bcb8ac', '#c3c7c6']

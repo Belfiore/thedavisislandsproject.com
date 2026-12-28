@@ -33,14 +33,16 @@ export type Plane = {
   sloped: boolean
   /** Whether slopes run level into a flat all round, so that it is their ridge or their crown. */
   ringed?: boolean
+  /** The flat foot of a hip along the eaves: a strip that every slope beside it rises from. It is laid in their covering where no other was read. */
+  skirt?: boolean
   /** The colour and the covering of this plane alone, where they are not those of the rest of its roof. */
   own?: [color: string, cover?: RoofCover]
 }
 /** A thing standing on the roof. */
-export type Unit = { ring: XY[]; base: number; top: number; kind: string }
+export type Unit = { ring: XY[]; base: number; top: number; kind: string; /** Of a sheet that lies on the roof: what it reflects. */ color?: string }
 /** A pergola: bars with the sky between them, on posts. The upper bars run along the first side of its ring. */
 export type Pergola = { ring: P[]; color: string }
-export const unitKinds = ['plant', 'chimney', 'vent', 'skylight', 'solar', 'hatch', 'other', 'dome'] as const
+export const unitKinds = ['plant', 'chimney', 'vent', 'skylight', 'solar', 'hatch', 'other', 'dome', 'stain', 'brick', 'sheet'] as const
 
 const signed = (ring: P[]) => {
   let sum = 0
@@ -327,13 +329,13 @@ export function planes(shape: RoofShape, corner: Point): { faces: Plane[]; units
   const place = placed(corner)
   const laid = settled(asRead(shape, corner))
   for (const f of laid) if (!f.sloped) laps(f, laid)
-  const units = (shape.u ?? []).map(([x, z, long, wide, turn, base, top, kind]): Unit => {
+  const units = (shape.u ?? []).map(([x, z, long, wide, turn, base, top, kind, color]): Unit => {
     const [ux, uz] = [Math.sin((turn * Math.PI) / 180), -Math.cos((turn * Math.PI) / 180)]
     const at = (u: number, v: number) => place(x + ux * u - uz * v, z + uz * u + ux * v)
     const [l, w] = [long / 2, wide / 2]
     const ring = [at(-l, -w), at(l, -w), at(l, w), at(-l, w)]
     const twice = ring.reduce((n, [a, b], i) => n + a * ring[(i + 1) % 4][1] - ring[(i + 1) % 4][0] * b, 0)
-    return { ring: twice < 0 ? ring.reverse() : ring, base: base / 100, top: top / 100, kind: unitKinds[kind] ?? 'other' }
+    return { ring: twice < 0 ? ring.reverse() : ring, base: base / 100, top: top / 100, kind: unitKinds[kind] ?? 'other', ...(color === undefined ? {} : { color: '#' + color.toString(16).padStart(6, '0') }) }
   })
   const bars = (shape.bars ?? []).map(([ring, color]): Pergola => ({ color, ring: [0, 3, 6, 9].map((i): P => [...place(ring[i], ring[i + 1]), ring[i + 2] / 100]) }))
   return { faces: laid, units, bars }
@@ -411,7 +413,8 @@ const patch = 4
 function laps(f: Plane, faces: Plane[]) {
   const ring = f.rings[0]
   let round = 0,
-    flush = 0
+    flush = 0,
+    up = 0
   ring.forEach((a, i) => {
     const b = ring[(i + 1) % ring.length]
     const [dx, dy] = [b[0] - a[0], b[1] - a[1]],
@@ -420,12 +423,16 @@ function laps(f: Plane, faces: Plane[]) {
     if (long < 0.05) return
     const [x, y] = [(a[0] + b[0]) / 2 + (dy / long) * 0.1, (a[1] + b[1]) / 2 - (dx / long) * 0.1]
     const beside = above(faces, x, y, f)
-    if (beside && beside.pitch >= pitchedFrom && Math.abs(heightAt(beside, x, y) - (a[2] + b[2]) / 2) < 0.3) flush += long
+    if (!beside || beside.pitch < pitchedFrom || Math.abs(heightAt(beside, x, y) - (a[2] + b[2]) / 2) >= 0.3) return
+    flush += long
+    // Outside a counter-clockwise ring is on its right.
+    if (beside.b * dy - beside.c * dx > 0) up += long
   })
   const wide = (2 * Math.abs(signed(ring))) / round
   // A flat no larger than a dormer's top among the slopes is one of their pieces as well.
   f.sloped = flush > round * 0.5 && (wide < 1.3 || Math.abs(signed(ring)) < patch)
   f.ringed = flush > round * 0.7 && wide < 3
+  f.skirt = up === flush && up > round * 0.3 && wide < 1.7
 }
 
 /** Whether a point lies in a plane's outline and in none of its holes. */
@@ -696,9 +703,36 @@ export function enclosure(faces: Plane[], outlines: XY[][], least: number): read
     }
   }
   // Brought in first and closed after, so that two walls that were moved still meet; and the pieces that close them are brought in too.
-  const runs = tuckedIn(faces, closed(faces, tuckedIn(faces, out)))
+  const runs = tuckedIn(faces, closed(faces, tuckedIn(faces, out))).flatMap((run) => dipped(faces, run))
   enclosed.set(faces, { outlines, least, runs })
   return runs
+}
+/**
+ * A wall goes straight from the height of the roof over one end to that over the other. Where the roof dips between them, as in
+ * a valley, the top of the wall would come through it: there it is bent down to the roof, and each half again where the dip is
+ * longer than one point. The roof has to be as low a hand's breadth inside the wall as over its line: along the common edge of
+ * two slopes a point falls on the lower one although the upper one covers the wall. A wall that stands much higher than the
+ * roof beside it is the side of an upper floor, and stays.
+ */
+function dipped(faces: Plane[], run: Run, deep = 0): Run[] {
+  const long = Math.hypot(run.b[0] - run.a[0], run.b[1] - run.a[1])
+  const n = Math.max(1, Math.round(long / 0.3))
+  // The outside is on the right of a wall, as its outline goes round the house.
+  const [ix, iy] = [(-(run.b[1] - run.a[1]) / long) * 0.08, ((run.b[0] - run.a[0]) / long) * 0.08]
+  let [worst, by] = [0, 0.05]
+  for (let k = 1; k < n * 2; k++) {
+    const t = k / (n * 2)
+    const p: XY = [run.a[0] + (run.b[0] - run.a[0]) * t, run.a[1] + (run.b[1] - run.a[1]) * t]
+    const wall = run.za + (run.zb - run.za) * t
+    const over = [p, [p[0] + ix, p[1] + iy] as XY].map((q) => { const face = above(faces, ...q); return face && wall - heightAt(face, ...q) })
+    const least = Math.min(...over.map((v) => v ?? 0))
+    if (least > by && least < 0.6) [worst, by] = [t, least]
+  }
+  if (!worst || long < 0.1) return [run]
+  const mid: XY = [run.a[0] + (run.b[0] - run.a[0]) * worst, run.a[1] + (run.b[1] - run.a[1]) * worst]
+  const z = run.za + (run.zb - run.za) * worst - by
+  const halves: Run[] = [{ ...run, b: mid, zb: z }, { ...run, a: mid, za: z }]
+  return deep < 5 ? halves.flatMap((half) => dipped(faces, half, deep + 1)) : halves
 }
 /**
  * Any wall that still stands outside the roof is brought in under its edge, a piece at a time: behind an eave that bends
@@ -818,6 +852,14 @@ export function corners(faces: Plane[], outlines: XY[][], runs: readonly Run[]):
 type Curb = { face: Plane; beside: Plane; /** Whether the slope beside it runs down from the flat, and not up. */ falls: boolean; top: [P, P, P, P]; line: [P, P, P, P] }
 /** How wide the edge of a flat is drawn, how high it stands, and how wide the dark line beside it is, in metres. */
 const [curbWide, curbHigh, curbLine] = [0.16, 0.03, 0.13]
+/** How wide the line of shade at the foot of a step is at most, in metres. */
+const footWide = 0.32
+/** How much darker than the roof it lies on that line is, at a step of a hand or so and at a higher one. */
+const footDark = (rise: number) => (rise < 0.35 ? -0.15 : -0.3)
+/** How far the roof of a home in a row laps over the line to the next one, in metres. */
+const rowLap = 0.05
+/** What only slopes are laid in. */
+const laidAsSlope = new Set<string>(['barrel-tile', 'flat-tile', 'shingle', 'metal-seam', 'slate'])
 /**
  * The edge of every flat that slopes run up to or down from. A deck let into a pitched roof has a metal edge or a
  * flashing round it. Drawn without one, it looks like a patch in another paint on the slope.
@@ -825,7 +867,8 @@ const [curbWide, curbHigh, curbLine] = [0.16, 0.03, 0.13]
 export function curbs(faces: Plane[]): Curb[] {
   const out: Curb[] = []
   for (const f of faces) {
-    if (f.sloped || f.pitch >= pitchedFrom) continue
+    // One laid in the tile, the shingle or the sheet of the slopes beside it is a low slope of the same roof, and has no edge.
+    if (f.sloped || f.pitch >= pitchedFrom || laidAsSlope.has(f.own?.[1] ?? '')) continue
     for (const ring of f.rings)
       for (let i = 0; i < ring.length; i++) {
         const [a, b] = [ring[i], ring[(i + 1) % ring.length]]
@@ -866,17 +909,20 @@ function whole(runs: readonly Run[]): Run[] {
 /**
  * `crown` is the colour of a flat the slopes run up to, where its own covering was not read. `tone` gives the colour of
  * one plane from the colour of its kind, and `edge` how deep the edge of the roof is where that is known. `shade` gives
- * a colour made darker or lighter by a share, for the curb round a flat that the slopes run up to.
+ * a colour made darker or lighter by a share, for the curb round a flat that the slopes run up to. `row` says that another
+ * roof of the same row may go on at an open edge.
  */
-export type Paint = { wall: string; slope: string; deck: string; trim: string; crown?: string; tone?: (f: Plane, color: string) => string; edge?: number; shade?: (color: string, by: number) => string }
+export type Paint = { wall: string; slope: string; deck: string; trim: string; crown?: string; tone?: (f: Plane, color: string) => string; edge?: number; shade?: (color: string, by: number) => string; row?: boolean }
 /**
  * Draws a building under its real roof: planes, the walls under them and between them, and the
  * edges of the eaves. `foot` is where the walls start, `floor` the line heights are counted from.
  */
 export function raise(t: Tools, { faces }: { faces: Plane[] }, outlines: XY[][], paint: Paint, foot: number, floor: number, least: number) {
   const deep = paint.edge ?? eaveDepth
+  // Only a roof in its own tones has them: plain massing stays as it was.
+  const footed = (f: Plane) => !!(f.skirt && paint.crown && paint.tone)
   const colorOf = (f: Plane) => {
-    const color = f.sloped ? paint.slope : ((f.ringed && paint.crown) || paint.deck)
+    const color = f.sloped || footed(f) ? paint.slope : ((f.ringed && paint.crown) || paint.deck)
     return paint.tone?.(f, color) ?? color
   }
   const enclosing = enclosure(faces, outlines, least)
@@ -904,6 +950,7 @@ export function raise(t: Tools, { faces }: { faces: Plane[] }, outlines: XY[][],
     t.look(from, all[0], [-f.b, -f.c, 1])
   }
   if (paint.shade) for (const c of curbs(faces)) {
+    if (footed(c.face)) continue
     const [on, beside] = [colorOf(c.face), colorOf(c.beside)]
     const light = parseInt(on.slice(1, 3), 16) > 140
     // The metal edge of the flat, a finger high, and the dark line it throws on whichever of the two lies lower beside it.
@@ -915,6 +962,31 @@ export function raise(t: Tools, { faces }: { faces: Plane[] }, outlines: XY[][],
   for (const { a, b, low: under_, face } of edges(faces)) {
     const low = under_ && Math.max(a[2] - under_[0], b[2] - under_[1]) >= lowStep && overhangs(outlines, a, b) ? undefined : under_
     const [la, lb] = low ?? [a[2] - deep, b[2] - deep]
+    // At the foot of a step the lower roof lies in the shade of the eave over it. Seen from straight above, with one covering on both,
+    // a step was lost without that line, and a low one came through as a row of black dashes. At a low step it is fainter.
+    const rise = under_ ? Math.max(a[2] - under_[0], b[2] - under_[1]) : 0
+    if (paint.shade && rise > 0) {
+      const wide = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1
+      const [ox, oy] = [(b[1] - a[1]) / wide, (a[0] - b[0]) / wide]
+      const g = wide > 2 && above(faces, (a[0] + b[0]) / 2 + ox * 0.1, (a[1] + b[1]) / 2 + oy * 0.1, face)
+      if (g) {
+        const reach = Math.min(footWide, 0.12 + rise * 0.12)
+        const on = (p: P, off: number): P => [p[0] + ox * off, p[1] + oy * off, floor + Math.min(p[2], heightAt(g, p[0] + ox * off, p[1] + oy * off) + 0.02)]
+        const from = t.part.faces.length
+        t.quad(paint.shade(colorOf(g), footDark(rise)), on(a, 0), on(a, reach), on(b, reach), on(b, 0))
+        t.look(from, a, [-g.b, -g.c, 1])
+      }
+    }
+    // Two homes of a row meet along one line, and each is rounded to its own centimeter: the dark under the roofs showed through
+    // the hair between them as a row of black dashes. Each roof laps a finger over that line, just under the other.
+    if (paint.row && !under_) {
+      const wide = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1
+      const [ox, oy] = [((b[1] - a[1]) / wide) * rowLap, ((a[0] - b[0]) / wide) * rowLap]
+      const on = (p: P, off: number): P => [p[0] + ox * off, p[1] + oy * off, floor + Math.min(p[2], heightAt(face, p[0] + ox * off, p[1] + oy * off)) - 0.01 * off]
+      const from = t.part.faces.length
+      t.quad(colorOf(face), on(a, 0), on(a, 1), on(b, 1), on(b, 0))
+      t.look(from, a, [-face.b, -face.c, 1])
+    }
     // A low step is flashing in the colour of its roof; only a taller one shows wall.
     const step = low && Math.max(a[2] - la, b[2] - lb) < lowStep ? (paint.edge ? paint.trim : colorOf(face)) : paint.wall
     // It starts a little under the lower roof, whose corners may lie some centimetres off their plane.

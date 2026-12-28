@@ -427,6 +427,14 @@ for (const size of sizes.filter((s) => onlySizes.split(',').includes(s.key))) {
         // of the view cost is kept apart (`opening`).
         const unmade = () => page.evaluate(() => document.querySelector('canvas[data-life]')?.dataset.life === 'unmade')
         while ((await unmade()) && Date.now() - opened < 60000) await sleep(500)
+        // And so is what else is made after the first picture, in idle moments: the bridges, the far shores, what is made
+        // ahead of a closer view. The map says on its canvas while any of it is left (`data-ahead`), and the stages begin
+        // once none has been for a second and a half. A build that does not say so is taken at its word, as before.
+        const making = () => page.evaluate(() => document.querySelector('canvas[data-ahead]')?.dataset.ahead === 'making')
+        for (let still = 0; still < 3 && Date.now() - opened < 120000; ) {
+          still = (await making()) ? 0 : still + 1
+          await sleep(500)
+        }
         await quiet(page, 3000)
         row.life = await page.evaluate(() => document.querySelector('canvas[data-life]')?.dataset.life?.slice(0, 40) ?? null)
         row.opening = await page.evaluate(() => ({ seconds: Math.round(performance.now() / 100) / 10, longestTask: Math.round(Math.max(0, ...window.__free.tasks.map(([, d]) => d))), tasksOver200: window.__free.tasks.filter(([, d]) => d > 200).length }))

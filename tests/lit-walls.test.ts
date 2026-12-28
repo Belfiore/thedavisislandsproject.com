@@ -2,8 +2,10 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { bay, bayAt, bayBytes, baysOf } from '../src/atlas/surface'
 import { wallBays } from '../src/atlas/street/mesh'
+import { garages, mainComplex } from '../src/content/landmarks'
 import { glazed, lamplit, surroundings } from '../src/atlas/street/surround'
 import { surroundings as around } from '../src/content/scene'
+import { islandBuildings as beyond } from '../src/content/island'
 import type { Model } from '../src/atlas/street/parts'
 
 test('lit walls: a wall has a window to a bay and a storey, and none where there is no room for one', () => {
@@ -67,7 +69,12 @@ test('lit walls: only an upright wall standing on the ground is given bays, cent
 
 test('lit walls: the buildings whose windows are modelled are left alone, and a marked building keeps its drawing', () => {
   assert.ok(around.length > 0)
-  for (const b of around) if (glazed(b)) assert.ok(!lamplit(b, false) && !lamplit(b, true), b.id)
+  // A building of some size has modelled windows near to. From far off it has none, and its walls are lit in their place:
+  // it would otherwise be the darkest thing on the island at night.
+  for (const b of around) if (glazed(b)) assert.ok(!lamplit(b, false) && (lamplit(b, true) || garages.has(b.id)), b.id)
+  const on = (id: string) => beyond.find((b) => b.id === id)!
+  assert.ok(!lamplit(on(mainComplex.id), false) && lamplit(on(mainComplex.id), true), 'the hospital')
+  assert.ok(!lamplit(on('city-411945'), true), 'the tower being built beside it')
   // A house on record has modelled windows near to, and lit walls in their place only from far off.
   for (const b of around) if (b.look) assert.equal(lamplit(b, false), false, b.id)
   assert.ok(around.some((b) => lamplit(b, true)), 'some building around the Village is lamplit')

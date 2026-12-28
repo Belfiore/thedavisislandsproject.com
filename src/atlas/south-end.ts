@@ -11,6 +11,7 @@
 import * as T from 'three'
 import record from '../../data/scene/south-end-2026.json'
 import { furnish } from './bays'
+import { gone } from './docks'
 import { chance } from './flora'
 import { local } from './geo'
 import { lampGlow, type Lamp } from './lamps'
@@ -49,7 +50,7 @@ export const south = {
   low: record.club.low.at.map(spot),
   prams: record.club.prams.at.map(([x, z, turn]) => ({ at: spot([x, z]), turn })),
   rack: record.club.rack.at.map(spot),
-  trailers: (record.club.trailers.rows as [number, number, number, number, number, string?][]).map(([a, b, c, d, guards, body]) => ({ tongue: spot([a, b]), tail: spot([c, d]), guards, body })),
+  trailers: (record.club.trailers.rows as [number, number, number, number, number, string?][]).map(([a, b, c, d, guards, body]) => ({ tongue: spot([a, b]), tail: spot([c, d]), guards, body })).filter((t) => !gone([(t.tongue[0] + t.tail[0]) / 2, (t.tongue[1] + t.tail[1]) / 2])),
   fingers: record.club.fingers.rows.map(([a, b, c, d]) => ({ root: spot([a, b]), tip: spot([c, d]) })),
   steps: (record.club.steps.rows as { id: string; from: number[]; to: number[]; width: number; top: Level; foot: Level; treads: number }[]).map((r) => ({ ...r, from: spot(r.from), to: spot(r.to) })),
   quay: { edge: record.club.quay.edge.map(spot), blocks: record.club.quay.blocks.map((b) => ({ ring: b.ring.map(spot), high: b.high })) },
@@ -83,6 +84,17 @@ function frame([x, z]: XY, bearing: number) {
   return (a: number, b: number, y: number): P => [x + ux * a + rx * b, y, z + uz * a + rz * b]
 }
 type At = ReturnType<typeof frame>
+/** A post in the water with a plate: where it stands, the way the plate faces, its top over the water, and whether there is one on its back as well. */
+type Plate = [at: XY, turn: number, high: number, two?: true]
+/** Six more of them, that the second audit found on the photograph of December 2022. Their tops are taken as high as those of the others, which the lidar has. */
+const plates: Plate[] = [
+  [[433.2, 1497.1], 187, 4.6],
+  [[551, 1535.1], 184, 4.6, true],
+  [[1022.6, 1409], 113, 4.6, true],
+  [[1032.8, 1332], 132, 4.6, true],
+  [[993.3, 1461.6], 122, 4.6, true],
+  [[960.4, 1513.5], 132, 4.6, true],
+]
 /** A block between two places along, two across and two heights: its sides and its top. */
 function block(s: Sheet, at: At, [a0, a1]: XY, [b0, b1]: XY, [y0, y1]: XY, hex: string, made = 0, top = hex) {
   // Its top is wound to face up, or its own shadow would lie on it in stripes.
@@ -461,7 +473,7 @@ function boatRamp(s: Sheet, sunk: Sunk) {
   })
 }
 
-/** The wall in the water off the ramp: rough stone, its cap a hand up and down and speckled with shell, and the broken water along its foot. */
+/** The wall in the water off the ramp: its cap of small pale stones set close, with dark gaps between them, and the loose stones along its foot. */
 function breakwater(s: Sheet) {
   const { width, color } = record.breakwater,
     { line, top } = rampDocks.wall
@@ -469,44 +481,53 @@ function breakwater(s: Sheet) {
   for (let i = 0; i + 1 < line.length; i++) {
     const [a, b] = [line[i], line[i + 1]]
     const long = apart(a, b),
-      n = Math.round(long / 0.75)
+      n = Math.round(long / 0.34)
     const [ux, uz] = [(b[0] - a[0]) / long, (b[1] - a[1]) / long]
-    /** A corner of one of its rough sections, `off` from its middle: the ends of two that meet are the same. */
+    /** A corner of one of its stones, `off` from its middle: those of two that meet are the same. Its edges run straight. */
     const at = (k: number, off: number, y: number, rough: number): P => {
-      const r = (q: number) => chance(id + k * 5 + Math.round(off * 2), q) - 0.5
-      const d = (long * k) / n
-      return [a[0] + ux * d - uz * (off * width * 0.5 + r(1) * rough), y + r(2) * rough * 0.9, a[1] + uz * d + ux * (off * width * 0.5 + r(1) * rough)]
+      const r = (q: number) => chance(id + k * 5 + Math.round(off * 3), q) - 0.5
+      const [d, wide] = [(long * k) / n + (k > 0 && k < n ? r(3) * 0.16 : 0), off * width * 0.5 + r(1) * rough * (Math.abs(off) < 1 ? 1.4 : 0.4)]
+      return [a[0] + ux * d - uz * wide, y + r(2) * rough * 0.7, a[1] + uz * d + ux * wide]
     }
+    const across = [-1, -0.36, 0.32, 1]
     for (let k = 0; k < n; k++) {
-      const across = [-1, -0.1, 1]
-      for (let j = 0; j < 2; j++) {
-        const c = [at(k, across[j], top, 0.14), at(k, across[j + 1], top, 0.14), at(k + 1, across[j + 1], top, 0.14), at(k + 1, across[j], top, 0.14)]
-        // Shell and the white of birds on some of it, weed and wet on more.
-        const speck = chance(id + k * 3 + j, 3)
-        const tone = speck > 0.8 ? 1.24 : speck < 0.22 ? 0.74 : 0.88 + 0.24 * chance(id + k * 3 + j, 4)
+      for (let j = 0; j < 3; j++) {
+        const c = [at(k, across[j], top, 0.12), at(k, across[j + 1], top, 0.12), at(k + 1, across[j + 1], top, 0.12), at(k + 1, across[j], top, 0.12)]
+        const [speck, own] = [chance(id + k * 3 + j, 3), chance(id + k * 3 + j, 4)]
+        const tone = speck > 0.72 ? 1.08 : speck < 0.16 ? 0.7 : 0.9 + 0.12 * own
         s.tri(c[0], c[1], c[2], toned(color, tone), number('stone'))
-        s.tri(c[0], c[2], c[3], toned(color, tone * (0.88 + 0.24 * chance(id + k * 3 + j, 5))), number('stone'))
-      }
-      for (const off of [-1, 1]) {
-        const [p, q] = [at(k, off, top, 0.14), at(k + 1, off, top, 0.14)]
-        const [u, v] = [at(k, off * 1.25, waterLevel - 0.3, 0.2), at(k + 1, off * 1.25, waterLevel - 0.3, 0.2)]
-        s.quad(u, v, q, p, toned('#7b7663', 0.86 + 0.26 * chance(id + k * 3 + off, 6)), number('stone'))
+        s.tri(c[0], c[2], c[3], toned(color, tone * (0.9 + 0.16 * chance(id + k * 3 + j, 5))), number('stone'))
       }
       if (k % 2) continue
-      // Between the flecks a pale stone or a lump of shell stands on the cap.
-      const [x, y, z] = at(k, 0.2, top, 0.14)
-      s.block(x, z, 0.12 + 0.14 * chance(id + k, 8), y - 0.05, y + 0.05 + 0.08 * chance(id + k, 9), toned(color, 0.9 + 0.5 * chance(id + k, 10)), 90 * chance(id + k, 11), number('stone'))
+      const to = Math.min(k + 2, n)
+      for (const off of [-1, 1]) {
+        const [p, m, q] = [at(k, off, top, 0.12), at(Math.min(k + 1, n), off, top, 0.12), at(to, off, top, 0.12)]
+        const [u, v] = [at(k, off * 1.25, waterLevel - 0.3, 0.2), at(to, off * 1.25, waterLevel - 0.3, 0.2)]
+        const hex = toned('#8b8674', 0.86 + 0.26 * chance(id + k * 3 + off, 6))
+        s.quad(u, v, q, p, hex, number('stone'))
+        if (to > k + 1) s.tri(p, q, m, hex, number('stone'))
+      }
     }
     for (const [end, k, way] of [[a, 0, -1], [b, n, 1]] as [XY, number, number][]) if (end === line[0] || end === line[line.length - 1]) {
-      const [p, q] = [at(k, -1, top, 0.14), at(k, 1, top, 0.14)]
-      s.quad([p[0] + ux * way * 0.1, waterLevel - 0.3, p[2] + uz * way * 0.1], [q[0] + ux * way * 0.1, waterLevel - 0.3, q[2] + uz * way * 0.1], q, p, '#7b7663', number('stone'))
+      const [p, q] = [at(k, -1, top, 0.12), at(k, 1, top, 0.12)]
+      s.quad([p[0] + ux * way * 0.1, waterLevel - 0.3, p[2] + uz * way * 0.1], [q[0] + ux * way * 0.1, waterLevel - 0.3, q[2] + uz * way * 0.1], q, p, '#8b8674', number('stone'))
     }
     id += 700
   }
+  // Loose stones, their heads just out of the water. What the photograph shows as one broad fleck is several that lie together.
   south.foam.forEach(({ at: [x, z], size }, i) => {
-    const r = (q: number) => 0.7 + 0.6 * chance(i, q)
-    const corner = (k: number): P => { const t = (k * Math.PI) / 2 + chance(i, 20) * 3; return [x + Math.cos(t) * size * 0.5 * r(k + 21), waterLevel + 0.035, z + Math.sin(t) * size * 0.5 * r(k + 21)] }
-    s.quad(corner(3), corner(2), corner(1), corner(0), toned('#c9cdbb', 0.8 + 0.3 * chance(i, 30)))
+    const [wide, own] = [Math.min(size, 0.62), chance(i, 20) * 3]
+    const corner = (k: number, reach: number, y: number): P => {
+      const [t, r] = [(k * Math.PI) / 2.5 + own, wide * reach * (0.8 + 0.4 * chance(i, k + 21))]
+      return [x + Math.cos(t) * r, y, z + Math.sin(t) * r * (0.6 + 0.35 * chance(i, 31))]
+    }
+    const hex = toned('#dcd9ca', 0.88 + 0.16 * chance(i, 30))
+    const high = waterLevel + 0.05 + wide * (0.14 + 0.12 * chance(i, 32))
+    for (let k = 0; k < 5; k++) {
+      const m = (k + 1) % 5
+      s.quad(corner(m, 0.56, waterLevel - 0.06), corner(k, 0.56, waterLevel - 0.06), corner(k, 0.34, high), corner(m, 0.34, high), toned(hex, 0.8), number('stone'))
+      if (k > 0 && k < 4) s.tri(corner(0, 0.34, high), corner(m, 0.34, high), corner(k, 0.34, high), hex, number('stone'))
+    }
   })
 }
 
@@ -586,22 +607,20 @@ function seaplaneRamp(s: Sheet, sunk: Sunk) {
 }
 
 /**
- * Off the corner where the dog beach meets the mangroves the film of the shallows folds over itself and lies twice as dark in a
- * fan of straight edges (shore.ts, whose readings there look out into a hollow corner). The bay is even there in the photograph:
- * a soft patch in the tones on either side of it, from the brown over the sand to the green of the deep, lies over the fold.
+ * The hollow corner south of the old boat ramp, between its wall and the mangroves. Sand has washed in there, and the photograph of
+ * December 2022 shows it through the water, pale brown at the wall and gone in the olive of the basin some eighteen meters out.
+ * The film of the shallows reads a corner from both of its walls and left this one as dark as the deep.
  */
-function smoothed(sunk: Sunk) {
-  const tones = record.shallows.tones as [number, string][]
-  const [a, b] = record.shallows.line.map(spot)
-  const long = apart(a, b),
-    { wide } = record.shallows
-  const [ux, uz] = [(b[0] - a[0]) / long, (b[1] - a[1]) / long]
-  const [rows, cols] = [10, 8]
-  const at = (i: number, k: number): XY => { const [d, off] = [(long * i) / rows, ((k / cols) - 0.5) * wide]; return [a[0] + ux * d - uz * off, a[1] + uz * d + ux * off] }
-  const west = tones[0][0]
+function washedIn(sunk: Sunk) {
+  const [rows, cols] = [14, 9]
+  const [north, south, east, wide] = [1204, 1236, 1041.5, 24]
+  const at = (i: number, k: number): XY => [east - wide * (k / cols) + 2.5 * Math.max(0, i / rows - 0.4), north + ((south - north) * i) / rows]
   sunk.net(rows, cols, at, (i, k) => {
-    const edge = Math.min(i, rows - i, k, cols - k) / 2.5
-    return [between(tones.map(([x, hex]) => [x - west, hex]), at(i, k)[0] - west), 0.9 * Math.min(1, edge) ** 0.7]
+    const [x, z] = at(i, k)
+    // West of the wall's end the water is open to the north, and the sand gives out that way as well.
+    const open = x > 1030.5 ? 1 : Math.min(1, (z - north) / 5)
+    const out = east - x + 5 * (chance(i, k, 419) - 0.5) * (k > 1 ? 1 : 0)
+    return [between([[0, '#90865a'], [5, '#837b50'], [10, '#777149'], [16, '#646544'], [24, '#555a3f']], out), 0.88 * Math.max(0, 1 - k / cols) ** 0.6 * open * Math.min(1, (rows - i) / 5)]
   })
 }
 
@@ -819,11 +838,13 @@ export function southOf() {
     } else {
       // A rail on short posts, and at the club long spars on a rack.
       const y = lawn + height - width / 2
+      // What lies along the asphalt is weathered paler than it, and the grass behind it stands in its shade: that is what shows of it from above.
+      if (make !== 'rack') s.ribbon(line.map(([x, z]): XY => [x + 0.08, z + 0.2]), 0.3, 0.645, '#7f7c69')
       for (let i = 0; i + 1 < line.length; i++) {
         const [a, b] = [line[i], line[i + 1]]
         const long = Math.hypot(b[0] - a[0], b[1] - a[1]),
           n = Math.max(1, Math.round(long / 2.4))
-        for (const off of make === 'rack' ? [-0.09, 0.09] : [0]) s.bar([a[0] + off, y, a[1]], [b[0] + off, y, b[1]], make === 'rack' ? 0.13 : width, off > 0 ? toned(color, 0.92) : color, wood)
+        for (const off of make === 'rack' ? [-0.09, 0.09] : [0]) s.bar([a[0] + off, y, a[1]], [b[0] + off, y, b[1]], make === 'rack' ? 0.13 : width, off > 0 ? toned(color, 0.92) : make === 'rack' ? color : toned(color, 1.14), wood)
         for (let k = 0; k < n; k++) s.block(a[0] + ((b[0] - a[0]) * (k + 0.5)) / n, a[1] + ((b[1] - a[1]) * (k + 0.5)) / n, 0.14, lawn, y, toned(color, 0.8), 0, wood)
       }
     }
@@ -870,12 +891,13 @@ export function southOf() {
     furnish(s, { x, z, bearing, long, wide, kind: 3 }, 0.636)
   }
 
-  // The plates on the posts that stand in the water off the ramp and the beach.
-  for (const [lon, lat, turn, high] of record.marks.rows) {
-    const at = frame(spot([lon, lat]), turn),
+  // The plates on the posts that stand in the water off the ramp and the beach, and round the point to the basin.
+  for (const [p, turn, high, two] of [...record.marks.rows.map(([lon, lat, turn, high]): Plate => [spot([lon, lat]), turn, high]), ...plates]) {
+    const at = frame(p, turn),
       y = waterLevel + high
     turned(s, at, [[0.15, waterLevel - 0.6, '#77695a'], [0.13, y, '#8a7c6b']], 7, '#a2978a', wood)
     block(s, at, [0.15, 0.19], [-0.62, 0.62], [y - 1.0, y - 0.05], '#f0eee7')
+    if (two) block(s, at, [-0.19, -0.15], [-0.62, 0.62], [y - 1.0, y - 0.05], '#f0eee7')
   }
 
   // The slab of the shore begins farther up than the concrete does: the asphalt runs on over it to the edge.
@@ -885,7 +907,7 @@ export function southOf() {
   rampFloats(s)
   breakwater(s)
   seaplaneRamp(s, sunk)
-  smoothed(sunk)
+  washedIn(sunk)
   clubDocks(s)
   hoistQuay(s)
   // The wet asphalt before it, a fan that thins out up the drive, and the ways of the wheels.
@@ -948,13 +970,16 @@ export function southEnd() {
   group.add(whole, close, spots, under)
   let lamps: ReturnType<typeof lampGlow> | undefined
   let held = NaN,
-    shown = false
+    shown = false,
+    grain = graining()
   return {
     group,
     /** What stands up, whose shadows the scene may limit to its view (patches.ts). */
     casting: [close],
     detail(sharp = Infinity, isNear = sharp > 1.6) {
-      if (sharp === held && isNear === shown) return false
+      // The grain comes and goes with the quality of the picture, in a view that stands still.
+      if (sharp === held && isNear === shown && grain === graining()) return false
+      grain = graining()
       const changed = isNear !== shown
       held = sharp
       shown = isNear

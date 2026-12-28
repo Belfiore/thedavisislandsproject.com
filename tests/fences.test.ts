@@ -3,11 +3,18 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
+// @ts-expect-error: a plain ES module without types
+import { byHand as laidOver } from '../scripts/by-hand.mjs'
+// @ts-expect-error: a plain ES module without types
+import { trunksOf } from '../scripts/trunks.mjs'
 import { grounds } from '../src/content/grounds'
+import { canopy } from '../src/content/scene'
+import { islandTrees } from '../src/content/trees'
 import { local, type AtlasData } from '../src/atlas/geo'
 import { cage, doorOf, hull, roofAt } from '../src/atlas/cages'
 import { berths, dock, docks, lift, lifts } from '../src/atlas/docks'
-import { fence, lawn, Panels, parted, pergola, posts, type Kit, type Make } from '../src/atlas/fences'
+import { extent, grove, placing } from '../src/atlas/flora'
+import { fence, lawn, meeting, Panels, parted, pergola, piers, posts, type Kit, type Make } from '../src/atlas/fences'
 import { berthed, marina } from '../src/atlas/marina'
 import { area, Sheet, type XY } from '../src/atlas/sheet'
 import { shoreField, waterLevel } from '../src/atlas/water'
@@ -35,7 +42,7 @@ const boxOf = (places: ArrayLike<number>) => {
 }
 const placesOf = (s: { geometry(): { getAttribute(name: string): { array: ArrayLike<number> } } }) => s.geometry().getAttribute('position').array
 
-const makes: Make[] = ['chain-link', 'windscreen', 'picket', 'wood', 'vinyl', 'stucco', 'block', 'brick', 'iron', 'balustrade', 'net']
+const makes: Make[] = ['chain-link', 'windscreen', 'picket', 'rails', 'wood', 'vinyl', 'stucco', 'block', 'brick', 'iron', 'balustrade', 'net']
 const seenThrough = new Set<Make>(['chain-link', 'windscreen', 'picket', 'iron', 'net'])
 
 test('fences: every make stands on the ground, is as high as it was measured and keeps to its line', () => {
@@ -105,6 +112,13 @@ const near = <V,>(all: V[], ringOf: (v: V) => XY[]) => {
   return ([x, z]: XY) => grid.get(`${Math.floor(x / 20)},${Math.floor(z / 20)}`) ?? []
 }
 
+/** The few walls that were seen to stand in the water of a basin: where each begins. */
+const steeped = ['last-yards', 'left-yards']
+  .flatMap((name) => (JSON.parse(readFileSync(`data/scene/places/${name}.json`, 'utf8')).grounds.barriers ?? []) as { id: string; stands?: string; line: [number, number][] }[])
+  .filter((row) => row.stands)
+  .map(({ id, line: [[lon, lat]] }) => ({ id, x: (lon + 82.458) * 98432.57, z: (27.922 - lat) * 110818.18 }))
+const begins = (b: { p: number[] }, { x, z }: { x: number; z: number }) => Math.hypot(b.p[0] / 10 - x, b.p[1] / 10 - z) < 0.3
+
 test('fences: none of the island runs through a house, a pool or a street', () => {
   const [house, pool, road] = [near(houses, (r) => r), near(grounds.pools, (p) => pairs(p.r)), near(grounds.roads, (r) => pairs(r.r))]
   const inside = { house: [] as string[], pool: [] as string[], road: [] as string[] }
@@ -113,10 +127,33 @@ test('fences: none of the island runs through a house, a pool or a street', () =
       const at = `${b.m} at ${p.map(Math.round)}`
       // The outline of a house is that of its roof: a fence may run on under the eave as far as the wall.
       if (house(p).some((r) => holds(r, p) && toEdge(p, r) > 0.95)) inside.house.push(at)
-      if (pool(p).some((r) => holds(r, p) && toEdge(p, r) > 0.3)) inside.pool.push(at)
+      if (!steeped.some((at) => begins(b, at)) && pool(p).some((r) => holds(r, p) && toEdge(p, r) > 0.3)) inside.pool.push(at)
       if (b.k !== 'gate' && road(p).some((r) => holds(r, p) && toEdge(p, r) > 0.6)) inside.road.push(at)
     }
   for (const [what, list] of Object.entries(inside)) assert.equal(list.length, 0, `${list.length} places of a fence lie in a ${what}: ${[...new Set(list)].slice(0, 12).join('; ')}`)
+})
+
+test('fences: a trunk stands where the map draws it, and no fence or garden wall runs through one', () => {
+  let looked = 0
+  const through: string[] = []
+  // A rail, a net and a gate were each measured or seen by themselves, and are never cut.
+  const lines = near(standing.filter((b) => !['hedge', 'rail', 'net', 'backstop', 'gate'].includes(b.k)), (b) => pairs(b.p))
+  for (const list of [islandTrees, canopy!]) {
+    const drawn = grove(list).filter((p) => !['shrub', 'areca', 'paradise'].includes(p.kind))
+    const known = trunksOf(list) as { x: number; z: number; r: number; high: number; base: number }[]
+    assert.equal(known.length, drawn.length)
+    for (const [i, p] of drawn.entries()) {
+      const { 12: x, 14: z } = placing(p).elements
+      const at = `${p.species ?? p.kind} at ${p.x}, ${p.z}`
+      assert.ok(Math.hypot(known[i].x / 10 - x, known[i].z / 10 - z) < 0.001 && Math.abs(known[i].high / 10 - extent(p).height) < 0.001, `the compile steps stand the ${at} at ${known[i].x / 10}, ${known[i].z / 10} and the map at ${x}, ${z}`)
+      // Leaves that hang to the ground hide the trunk and the fence.
+      if ((p.base ?? 0) < 0.4) continue
+      looked++
+      if (lines([x, z]).some((line) => line.slice(1).some((b, k) => toSide([x, z], line[k], b) < 0.1))) through.push(at)
+    }
+  }
+  assert.ok(looked > 8000, `${looked} trunks looked at`)
+  assert.equal(through.length, 0, `${through.length} trunks stand in a fence: ${through.slice(0, 12).join('; ')}`)
 })
 
 test('fences: neighbors are not all alike, and a drive that a fence crosses has its gate', () => {
@@ -164,7 +201,8 @@ test('cages: a frame and a screen that is seen through, with a door, never a sol
 })
 
 test('cages: every one that was measured is drawn, also over a terrace with no pool, and no pool lies half out of its cage', () => {
-  const rows = file('cages').cages as (Row & { pools: string[]; ring: [number, number][]; top: number })[]
+  // Those that were measured for the whole island, and the few that a hand traced since at one place.
+  const rows = [...file('cages').cages, ...(laidOver('grounds') as { cages?: unknown[] }).cages ?? []] as (Row & { pools: string[]; ring: [number, number][]; top: number })[]
   assert.ok(rows.length >= 140 && rows.some((r) => !r.pools.length), `${rows.length} cages measured`)
   assert.equal(cages.length, rows.length)
   const drawn = cages.map(({ g }) => middle(pairs(g.r)))
@@ -181,7 +219,7 @@ test('cages: every one that was measured is drawn, also over a terrace with no p
   assert.ok(out.length <= 3, `pools that stick out of their cages: ${out.map((p) => middle(pairs(p.r)).map(Math.round).join()).join('; ')}`)
 })
 
-test('pools: one lies in one place, and where the lidar shows the edge of the water the outline is that edge', () => {
+test('pools: one lies in one place, and the water that the lidar measured lies inside the pool that is drawn', () => {
   const all = grounds.pools.map((p) => pairs(p.r))
   const twice = all.flatMap((a, i) => all.slice(i + 1).filter((b) => long(middle(a), middle(b)) < 12 && holds(b, middle(a)) && holds(a, middle(b))).map(() => middle(a).map(Math.round).join()))
   assert.equal(twice.length, 0, `two pools in one place at ${twice.join('; ')}`)
@@ -192,11 +230,17 @@ test('pools: one lies in one place, and where the lidar shows the edge of the wa
   for (const r of rows) {
     assert.ok(known.has(r.pool), r.pool)
     assert.ok(r.source === 'usgs-lidar-2025' && r.date === '2025-01' && r.confidence === 'measured', r.pool)
-    const [at, size] = [middle(ringOf(r.ring)), Math.abs(area(ringOf(r.ring)))]
-    if (all.some((a) => long(middle(a), at) < 0.4 && Math.abs(Math.abs(area(a)) - size) < size * 0.06)) drawn++
+    // The lidar rounds off corners and loses a shallow end, so the second audit drew most of them again on the photograph
+    // (audit-green.json). What the lidar did see as water still has to be water.
+    const water = ringOf(r.ring)
+    const [xs, zs] = [water.map((p) => p[0]), water.map((p) => p[1])]
+    const wet: [number, number][] = []
+    for (let x = Math.min(...xs) + 0.2; x < Math.max(...xs); x += 0.4) for (let z = Math.min(...zs) + 0.2; z < Math.max(...zs); z += 0.4) if (holds(water, [x, z])) wet.push([x, z])
+    const best = Math.max(0, ...all.filter((a) => long(middle(a), middle(water)) < 8).map((a) => wet.filter((p) => holds(a, p)).length / wet.length))
+    if (best > 0.8) drawn++
   }
-  // The rest were left out by hand since, or are drawn by another part of the map.
-  assert.ok(drawn > rows.length * 0.95, `${drawn} of ${rows.length} are drawn as they were measured`)
+  // The rest were left out by hand since, are drawn by another part of the map, or stand under a tree in the photograph.
+  assert.ok(drawn > rows.length * 0.92, `${drawn} of ${rows.length} lie inside the pool that is drawn`)
 })
 
 test('fences: a white one is white, and brown boards are not', () => {
@@ -242,6 +286,20 @@ test('docks: they lie over the water between its level and the lawns, two of the
       if (inside > 1) twice.push(a.ring[0].map(Math.round).join())
     }
   assert.ok(twice.length <= 4, `docks that lie in another: ${twice.join('; ')}`)
+})
+
+test('docks: one is as gray or brown as wood and concrete are, and none is lost for its name', () => {
+  // One that lay under a tree in the photograph was drawn as green as the tree, and one under kayaks in their pink.
+  for (const { tone, ring } of docks) {
+    const [r, g, b] = [1, 3, 5].map((i) => parseInt(tone.slice(i, i + 2), 16))
+    const green = (g - (r + b) / 2) / Math.max(r, g, b)
+    assert.ok(green <= 0.06 && green >= -0.04, `a dock of ${tone} at ${ring[0]}`)
+  }
+  // The dock round this lift was drawn again under the name of the reading it replaced, and went with it: the lift stood alone in the canal.
+  assert.ok(docks.some((d) => holds(d.ring, [450.4, 240.6]) || d.ring.some(([x, z]) => Math.hypot(x - 451, z - 239) < 4)))
+  const hand = laidOver('grounds')
+  const surveyed = new Set((file('docks').docks as Row[]).map((row) => row.id))
+  for (const row of hand.docks as Row[]) assert.ok(!surveyed.has(row.id), `${row.id} is the name of a surveyed dock`)
 })
 
 test('docks: a slip is open water, and no boat of the Mirasol lies on the planks', () => {
@@ -291,4 +349,30 @@ test('a pergola stands on four posts, its beams along the longer sides and its b
   const { low, high } = boxOf(placesOf(k.frame))
   assert.ok(low[1] <= lawn && Math.abs(high[1] - lawn - 2.4) < 0.1)
   assert.ok(high[2] - low[2] > 1.2 && high[2] - low[2] < 1.8)
+})
+
+test('a wall in a curve has no pier at every bend, and a straight one or one with corners keeps its own', () => {
+  const of = (line: XY[]) => piers(line.map((p): [XY, number] => [p, 0]), 4.8)
+  // A quarter circle six meters across, read as a dozen short sides.
+  const curve = of(Array.from({ length: 13 }, (_, i): XY => [6 * Math.cos((i * Math.PI) / 24), 6 * Math.sin((i * Math.PI) / 24)]))
+  assert.ok(curve[0] && curve[12] && curve.filter(Boolean).length <= 5, `${curve.filter(Boolean).length} piers in a curve`)
+  assert.deepEqual(of([[0, 0], [3, 0], [6, 0], [9, 0]]), [true, true, true, true])
+  assert.deepEqual(of([[0, 0], [1, 0], [1, 1], [0, 1]]), [true, true, true, true])
+})
+
+test('a round wall of short stretches is round, and a square corner of a thick wall is closed', () => {
+  const ring = Array.from({ length: 25 }, (_, i): [number, number] => [Math.cos((i * Math.PI) / 12) * 2, Math.sin((i * Math.PI) / 12) * 2])
+  // On a ring of 24 stretches each runs on by the tangent of half the bend and no more, at its seam too.
+  for (const i of [0, 1, 7, 24]) assert.ok(Math.abs(meeting(ring, i) - Math.tan(Math.PI / 24)) < 1e-9, `${i}: ${meeting(ring, i)}`)
+  // At a square corner it is the half of its thickness it always was, and at the end of a wall as well.
+  const bent: [number, number][] = [[0, 0], [4, 0], [4, 4]]
+  for (const i of [0, 1, 2]) assert.ok(Math.abs(meeting(bent, i) - 1) < 1e-9)
+  assert.equal(meeting([[0, 0], [2, 0], [4, 0]], 1), 0)
+})
+
+test('a wall seen to stand in the water of a basin is there, and no other is let into a pool', () => {
+  assert.ok(steeped.length >= 3 && steeped.length < 10)
+  // One is drawn on by the breadth of a hand, to the round wall it leans on.
+  for (const at of steeped) assert.ok(grounds.barriers.some((b) => Math.hypot(b.p[0] / 10 - at.x, b.p[1] / 10 - at.z) < 0.5), `${at.id} was cut away`)
+  assert.ok(!grounds.barriers.some((b) => 'wet' in b))
 })

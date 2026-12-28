@@ -60,7 +60,7 @@ test('roofs worked out away from the frames are the roofs the map makes itself: 
   assert.equal(here.finished, here.squares, 'a scene that asks once has every square in that one call')
   assert.equal(here.handing.mesh.parent, null, 'and nothing in its picture that hands numbers over ahead of time')
   const remote = copied()
-  const there = islandMesh(some, true, true, remote)
+  const there = islandMesh(some, true, true, undefined, remote)
   const building = budget(1e9)
   for (let turn = 0; turn < 400; turn++) {
     building.begin()
@@ -79,7 +79,7 @@ test('roofs worked out away from the frames are the roofs the map makes itself: 
 
 test('no more than two squares are being worked out at a time, and a frame waits for none of them', () => {
   const remote = copied()
-  const isle = islandMesh(some, true, true, remote)
+  const isle = islandMesh(some, true, true, undefined, remote)
   const building = budget(4)
   building.begin()
   // Nothing to make here yet: the frame is not asked for again, and the answer wakes the map when it comes.
@@ -97,7 +97,7 @@ test('no more than two squares are being worked out at a time, and a frame waits
 
 test('what a square is made of goes to the card ahead of it, four megabytes to a frame, and the square is shown when the last has gone', () => {
   const remote = copied()
-  const isle = islandMesh(some, true, true, remote)
+  const isle = islandMesh(some, true, true, undefined, remote)
   // All the time a frame could want, so that nothing but the handing over keeps a square.
   const building = budget(1e9)
   const post = isle.handing
@@ -174,7 +174,7 @@ test('where there is no worker, or it fails, the map makes the roofs itself with
   void dying
   // The island then makes them here.
   const failing: Remote = { ask: (_list, _dressed, _pieces, done) => done(undefined), dispose() {} }
-  const isle = islandMesh(some, true, true, failing)
+  const isle = islandMesh(some, true, true, undefined, failing)
   for (let turn = 0; turn < 20000 && isle.finished < isle.squares; turn++) {
     const building = budget(4)
     building.begin()
@@ -186,7 +186,7 @@ test('where there is no worker, or it fails, the map makes the roofs itself with
 
 test('the scene gives the island its worker, and the worker makes what the map would', () => {
   const scene = readFileSync('src/atlas/scene.ts', 'utf8')
-  assert.match(scene, /islandMesh\(buildings, true, true, \(roofing = roofsRemote\(\(\) => pending\(\)\)\)\)/)
+  assert.match(scene, /islandMesh\(buildings, true, true, undefined, \(roofing = roofsRemote\(\(\) => pending\(\)\)\)\)/)
   assert.match(scene, /roofing\?\.dispose\(\)/)
   const worker = readFileSync('src/atlas/street/roofs.worker.ts', 'utf8')
   assert.match(worker, /roofsOf\(data\.list, data\.dressed, data\.pieces\)/)

@@ -19,11 +19,12 @@ import { SiteNav } from './site-nav'
 import { AccountArea, NavAccount } from './resident-stories/account'
 import { ResidentSearchResults, useResidentSearch } from './resident-stories/search-results'
 import { findPlaces, mapUrl, photos } from '@/content/records'
+import { photoDate } from '@/content/photographs'
 import { stories } from '@/content/stories'
 import { chapterHref, chapters, series } from '@/content/creation'
 import { chapterHref as interwarHref, chapters as interwarChapters, series as interwar } from '@/content/interwar'
 import { chapterHref as afterHref, chapters as afterChapters, series as afterSeries } from '@/content/after-1945'
-import { occupancies, claim } from '@/content/evidence'
+import { building, occupancies } from '@/content/evidence'
 import { collection } from '@/content/photographs'
 import { cardsInYear, dateOf, timelineHref, timelineIndex } from '@/content/timeline-index'
 /**
@@ -50,7 +51,8 @@ const timelineMoments = timelineIndex.map((entry) => {
 export function Header() {
   const pathname = usePathname()
   // The Village is a view of the map (`/village`, and `/explore?view=village`): there the header marks The Village.
-  const [view, setView] = useState<string | null>(null)
+  // Undefined until ViewOf has read the address.
+  const [view, setView] = useState<string | null | undefined>(undefined)
   const route = pathname === '/village' || (pathname === '/explore' && view === 'village') ? '/village' : pathname
   const [open, toggle] = useState(false),
     [term, set] = useState('')
@@ -108,9 +110,15 @@ export function Header() {
     dialog.current?.close()
     toggle(false)
   }
+  // A change of page closes the search and the phone menu. Only a change does: a page that closed them
+  // as it became interactive would shut a dialog the reader had just opened. Until `view` is read the
+  // route may be wrong, so finding that the map's page is the Village is not a change either.
+  const shown = useRef<string>(undefined)
   useEffect(() => {
-    close()
-  }, [route])
+    if (view === undefined) return
+    if (shown.current !== undefined && shown.current !== route) close()
+    shown.current = route
+  }, [route, view])
   // Escape closes the phone menu and puts focus back on its button.
   const menu = useRef<HTMLButtonElement>(null)
   useEffect(() => {
@@ -187,7 +195,7 @@ export function Header() {
             </button>
           </label>
           <div className="results" aria-live="polite">
-            {matches.length > 0 && <p className="eyebrow">Places in the atlas</p>}
+            {matches.length > 0 && <p className="eyebrow">Places</p>}
             {matches.map((p) => (
               <Link key={p.id} href={mapUrl(p)} onClick={close}>
                 <MapPin size={18} />
@@ -198,13 +206,13 @@ export function Header() {
                 <ArrowUpRight />
               </Link>
             ))}
-            {!!businesses.length && <p className="eyebrow">Village records</p>}
+            {!!businesses.length && <p className="eyebrow">Early businesses</p>}
             {businesses.map((o) => (
               <Link key={o.id} href={'/village/records#' + o.id} onClick={close}>
                 <Store size={18} />
                 <span>
                   {o.name}
-                  <small>{claim(o.claimId).label || 'View observations'}</small>
+                  <small>{o.address?.split(';')[0].split(' / ')[0] ?? building(o.buildingId).name.split(',')[0]}</small>
                 </span>
                 <ArrowUpRight />
               </Link>
@@ -250,21 +258,20 @@ export function Header() {
             ))}
             <ResidentSearchResults found={residents} term={term} onNavigate={close} />
             {prints.length > 0 && <p className="eyebrow">Photographs</p>}
-            {prints.map(({ id, assetId }) => (
+            {prints.map(({ id }) => (
               <Link key={id} href={'/archive/' + id} onClick={close}>
                 <Images size={18} />
                 <span>
                   {photos[id][0]}
                   <small>
-                    {assetId === 'ast-0036' ? 'Disputed date · ' : 'Catalog · '}
-                    {photos[id][1]}
+                    {photoDate(id)}
                   </small>
                 </span>
                 <ArrowUpRight />
               </Link>
             ))}
             {!matches.length && !businesses.length && !reads.length && !seriesReads.length && !prints.length && !residents?.stories.length && !moments.length && (
-              <p>No matches in this small collection yet. Try “pool” or “East Davis”.</p>
+              <p>No matches. Try “pool” or “East Davis”.</p>
             )}
           </div>
         </div>

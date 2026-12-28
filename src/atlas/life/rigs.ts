@@ -454,7 +454,8 @@ export function ramp(inward: Street, outward: Street) {
     truck.floor = truck.y - 0.02
     truck.slope = Math.tan(S.pitch)
     truck.speed = S.speed
-    truck.lights = 1
+    // One that stands has its lights off, like the parked cars round it.
+    truck.lights = S.still ? 0 : 1
     truck.still = S.still
     const trailer = out.next()
     if (!trailer) return
@@ -510,7 +511,8 @@ export function ramp(inward: Street, outward: Street) {
   const stream: Stream = {
     name: 'trucks and boats at the ramp',
     each(sim, out: Census) {
-      const hour = hourOf(sim)
+      // To the second, because they come and go within two.
+      const hour = hourOf(sim) + (((sim % 60000) + 60000) % 60000) / 3600000
       waiting.forEach((one, i) => {
         const fade = one.wait ? Math.min(1, (hour - one.wait[0]) * 1800, (one.wait[1] - hour) * 1800) : 1
         // On a day when few are out, the second of those that wait is not there.
@@ -520,7 +522,8 @@ export function ramp(inward: Street, outward: Street) {
       })
       each(sim / 1000, (n, day, age) => {
         standRig(day, age, S)
-        const fade = ends({ from: 0, to: day.gone * 1000 }, age * 1000, 2000, 2000)
+        // She comes when her wait is over, which is where her day begins.
+        const fade = ends({ from: day.parts[0].at * 1000, to: day.gone * 1000 }, age * 1000, 2000, 2000)
         // The boat: on the trailer, afloat on her way off it or back on to it, or out.
         const kind: Model = threshold(n, 23) < 0.72 ? 'runabout-dry' : 'skiff-dry'
         const away = age - day.off,

@@ -14,6 +14,7 @@ import {
   type Claim,
   type Dispute,
 } from '@/content/evidence'
+import { standing, type Standing } from '@/content/standing'
 
 const bylines: Record<string, string> = {
   'src-8261': 'Bain · the three teammates',
@@ -102,21 +103,28 @@ export function SourceLinks({ ids }: { ids: string[] }) {
     </span>
   )
 }
+/**
+ * One statement from the record with its sources. `plain` is for every page but the stories: how well
+ * it is known is said in a reader's words, and research's own number for it is left out.
+ */
 function Statement({
   row,
   children,
   sources = row.source_refs,
   uncertain = false,
+  plain = false,
 }: {
   row: Claim
   children?: ReactNode
   sources?: string[]
   uncertain?: boolean
+  plain?: boolean
 }) {
   const photographs = uncertain
     ? []
     : assets.filter((a) => row.assetIds.some((id) => id === a.assetId))
   const site = ['clm-0098', 'clm-0106'].includes(row.id) ? building(row.subject) : undefined
+  const kind = uncertain ? 'unverified_assertion' : row.evidence_class
   const label = uncertain ? 'Unverified' : row.label
   if (
     !row.id ||
@@ -128,7 +136,7 @@ function Statement({
     <div
       className="statement"
       data-claim-id={row.id}
-      data-evidence={uncertain ? 'unverified_assertion' : row.evidence_class}
+      data-evidence={kind}
       data-alternative={uncertain || undefined}
       data-event-ids={row.eventIds.join(' ') || undefined}
     >
@@ -139,10 +147,10 @@ function Statement({
       )}
       {row.id === 'clm-0010' && <p className="eyebrow">Small island · Map label</p>}
       {row.id === 'clm-0072' && <p className="eyebrow">A proposal at the same corner</p>}
-      {label && <strong className="evidenceLabel">{label}</strong>}
+      {label && <strong className="evidenceLabel">{plain ? (standing[kind as Standing] ?? label) : label}</strong>}
       <div className="factText">{children ?? row.value}</div>
       <SourceLinks ids={sources} />
-      <small className="claimKey">{row.id}</small>
+      {!plain && <small className="claimKey">{row.id}</small>}
       {photographs.length > 0 && !children && (
         <div className="sourceLinks printSources">
           {photographs.map((a) => (
@@ -161,11 +169,11 @@ function Statement({
     </div>
   )
 }
-export function AddressConflict() {
+export function AddressConflict({ plain }: { plain?: boolean }) {
   return (
     <aside className="catalogNote" data-conflict-id={addressCaption.conflictId}>
-      <p className="eyebrow">Conflicting caption · {addressCaption.conflictId}</p>
-      <Statement row={claim('clm-0104')} sources={addressCaption.sources} uncertain>
+      <p className="eyebrow">{plain ? 'Another address' : `Conflicting caption · ${addressCaption.conflictId}`}</p>
+      <Statement row={claim('clm-0104')} sources={addressCaption.sources} uncertain plain={plain}>
         <a href={addressCaption.url} data-asset-id={addressCaption.assetId}>
           Library caption · {dateText(addressCaption.date)} · {addressCaption.title}
         </a>
@@ -173,22 +181,22 @@ export function AddressConflict() {
     </aside>
   )
 }
-export function Evidence({ id }: { id: string }) {
+export function Evidence({ id, plain }: { id: string; plain?: boolean }) {
   const rows = group(id)
   if (id === 'clm-0104')
     return (
       <section className="dispute">
         <h3>Which address?</h3>
-        <Statement row={rows[0]} />
-        <AddressConflict />
+        <Statement row={rows[0]} plain={plain} />
+        <AddressConflict plain={plain} />
       </section>
     )
-  if (id.startsWith('clm-')) return <Statement row={rows[0]} />
+  if (id.startsWith('clm-')) return <Statement row={rows[0]} plain={plain} />
   const register = required(conflicts, id)
   const hotel = assets.find((a) => a.assetId === 'ast-0036')!
   return (
     <section className="dispute" data-conflict-id={id}>
-      <p className="eyebrow">Sources disagree · {id}</p>
+      <p className="eyebrow">Sources disagree{!plain && ` · ${id}`}</p>
       <h3>{disputes[id as Dispute].heading}</h3>
       {id === 'cfl-2207' && (
         <p>
@@ -198,20 +206,20 @@ export function Evidence({ id }: { id: string }) {
         </p>
       )}
       {rows.map((row) => (
-        <Statement key={row.id} row={row} />
+        <Statement key={row.id} row={row} plain={plain} />
       ))}
       {id === 'cfl-0014' && (
-        <Statement row={claim('clm-0088')} sources={['src-0001']} uncertain>
+        <Statement row={claim('clm-0088')} sources={['src-0001']} uncertain plain={plain}>
           {register.alternative}
         </Statement>
       )}
       {(id === 'cfl-0011' || id === 'cfl-0021') && (
         <div data-conflict-id="cfl-0021" className="catalogNote">
           <strong>Two dates for the same photograph</strong>
-          <Statement row={claim('clm-0099')}>
+          <Statement row={claim('clm-0099')} plain={plain}>
             Inscription · {dateText(claim('clm-0099').start!)}
           </Statement>
-          <Statement row={claim('clm-0099')} uncertain>
+          <Statement row={claim('clm-0099')} uncertain plain={plain}>
             Library catalog · <a href={hotel.url}>{dateText(hotel.date)}</a>
           </Statement>
         </div>
@@ -219,11 +227,11 @@ export function Evidence({ id }: { id: string }) {
     </section>
   )
 }
-export function EvidenceList({ ids }: { ids: string[] }) {
+export function EvidenceList({ ids, plain }: { ids: string[]; plain?: boolean }) {
   return (
     <div className="evidenceList">
       {ids.map((id) => (
-        <Evidence key={id} id={id} />
+        <Evidence key={id} id={id} plain={plain} />
       ))}
     </div>
   )
@@ -231,5 +239,9 @@ export function EvidenceList({ ids }: { ids: string[] }) {
 export function Observation({ id, children }: { id: string; children: ReactNode }) {
   const [row] = group(id)
   if (!row || !id.startsWith('clm-')) throw new Error('Observations must identify one claim')
-  return <Statement row={row}>{children}</Statement>
+  return (
+    <Statement row={row} plain>
+      {children}
+    </Statement>
+  )
 }

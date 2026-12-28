@@ -20,7 +20,8 @@
    "rights": "U.S. Government work, public domain.",
    "research": "src-3205",
    "method": "Heights of walls, hedges, steps and rails read off the returns."
-  }
+  },
+  "county-record-2026": {"title": "Hillsborough County Property Appraiser, building records", "url": "https://www.hcpafl.org/", "fetched": "2026-12-23", "date": "2026-12", "rights": "Public record", "method": "Joined to the building through the lot. What its walls are of only. No owner, address or parcel number is kept."}
  },
  "grounds": {
   "cleared": [
@@ -59,11 +60,7 @@
    {"id": "bar-6434-15623", "why": "read as a plant about 3 m high in the lidar of January 2025, where the aerial has open lawn: something that stood there for a while, and not known what", "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"},
    {"id": "bar-6496-15663", "why": "read as a plant about 3 m high in the lidar of January 2025, where the aerial has open lawn: something that stood there for a while, and not known what", "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"},
    {"id": "bar-6534-15675", "why": "read as a plant about 3 m high in the lidar of January 2025, where the aerial has open lawn: something that stood there for a while, and not known what", "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"},
-   {"id": "tre-6442-15612", "why": "read as a plant about 3 m high in the lidar of January 2025, where the aerial has open lawn: something that stood there for a while, and not known what", "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"},
-   {"id": "tre-6422-15642", "why": "read as a plant about 3 m high in the lidar of January 2025, where the aerial has open lawn: something that stood there for a while, and not known what", "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"},
    {"id": "tre-6460-15646", "why": "read as a plant about 3 m high in the lidar of January 2025, where the aerial has open lawn: something that stood there for a while, and not known what", "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"},
-   {"id": "tre-6487-15690", "why": "read as a plant about 3 m high in the lidar of January 2025, where the aerial has open lawn: something that stood there for a while, and not known what", "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"},
-   {"id": "tre-6536-15675", "why": "read as a plant about 3 m high in the lidar of January 2025, where the aerial has open lawn: something that stood there for a while, and not known what", "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"},
    {"id": "tre-3434--7847", "why": "one of the two hedges before the gate, drawn as a hedge", "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"}
   ],
   "areas": [
@@ -288,10 +285,7 @@
    {"id": "tre-4177--9489", "kind": "coconut", "why": "a coconut palm on the aerial, by the reach and the droop of its fronds, one of the row along the promenade", "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"},
    {"id": "tre-4036--9479", "kind": "coconut", "why": "a coconut palm on the aerial, by the reach and the droop of its fronds, one of the row along the promenade", "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"},
    {"id": "tre-3874--9503", "kind": "sabal", "why": "a sabal on the aerial, like the three beside it", "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"},
-   {"id": "tre-4226--9981", "kind": "broadleaf", "tone": "#8f9280", "why": "a silver-gray shrub or small tree round a sabal, by its color on the aerial", "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"},
-   {"id": "tre-4249--9899", "kind": "broadleaf", "tone": "#8f9280", "why": "a silver-gray shrub or small tree round a sabal, by its color on the aerial", "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"},
    {"id": "tre-4115--10238", "kind": "broadleaf", "tone": "#8f9280", "why": "a silver-gray shrub on the aerial, one of the row along the promenade", "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"},
-   {"id": "tre-4123--10192", "kind": "broadleaf", "tone": "#8f9280", "why": "a silver-gray shrub on the aerial, one of the row along the promenade", "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"},
    {"id": "tre-4055--10355", "kind": "broadleaf", "tone": "#8f9280", "why": "a silver-gray shrub on the aerial, one of the row along the promenade", "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"},
    {"id": "tre-2440--12769", "kind": "sabal", "why": "a sabal on the aerial, by its round head of short fans", "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"},
    {"id": "tre-7142-15793", "kind": "sabal", "why": "a sabal on the aerial, by its round head of short fans", "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"},
@@ -304,8 +298,6 @@
    {"id": "gro-2496--12766", "at": [-82.4554643, 27.9335198], "height": 9.6, "radius": 2.1, "base": 6, "kind": "sabal", "why": "one of two sabals on the aerial that the lidar read as one crown; height from the lidar", "source": "county-aerial-2023", "date": "2022-12", "confidence": "estimated"},
    {"id": "gro-2534--12784", "at": [-82.4554256, 27.933536], "height": 8.8, "radius": 2.1, "base": 6, "kind": "sabal", "why": "one of two sabals on the aerial that the lidar read as one crown; height from the lidar", "source": "county-aerial-2023", "date": "2022-12", "confidence": "estimated"},
    {"id": "gro-4106--9481", "at": [-82.4538286, 27.9305555], "height": 5.6, "radius": 3.1, "base": 3, "kind": "coconut", "why": "a coconut palm on the aerial in the gap of the row along the promenade, where the lidar has none; height as its neighbors", "source": "county-aerial-2023", "date": "2022-12", "confidence": "estimated"},
-   {"id": "gro-4237--9986", "at": [-82.4536955, 27.9310112], "height": 5, "radius": 1.7, "base": 3, "kind": "sabal", "why": "a sabal on the aerial between the silver shrubs; height as its neighbors", "source": "county-aerial-2023", "date": "2022-12", "confidence": "estimated"},
-   {"id": "gro-4250--9916", "at": [-82.4536823, 27.930948], "height": 5, "radius": 1.6, "base": 3, "kind": "sabal", "why": "a sabal on the aerial between the silver shrubs; height as its neighbors", "source": "county-aerial-2023", "date": "2022-12", "confidence": "estimated"},
    {"id": "gro-4194--10040", "at": [-82.4537392, 27.9310599], "height": 2.6, "radius": 1.9, "base": 0.3, "kind": "broadleaf", "tone": "#8f9280", "why": "a silver-gray shrub on the aerial beside the promenade", "source": "county-aerial-2023", "date": "2022-12", "confidence": "estimated"},
    {"id": "gro-3966--10034", "at": [-82.4539708, 27.9310545], "height": 4.6, "radius": 2.2, "base": 1.6, "kind": "broadleaf", "tone": "#8b8c78", "why": "a thin gray tree on the aerial beside the walk", "source": "county-aerial-2023", "date": "2022-12", "confidence": "estimated"},
    {"id": "gro-3543--8032", "at": [-82.4544006, 27.9292479], "height": 4.6, "radius": 1.9, "base": 2, "kind": "sabal", "why": "a small sabal on the aerial beside the walk along the pool", "source": "county-aerial-2023", "date": "2022-12", "confidence": "estimated"}

@@ -24,9 +24,9 @@ test('the visual identity page sits under About and says where the lettering com
   for (const name of [
     'Where it comes from',
     'Logos',
-    'Colour',
+    'Colors',
     'Type',
-    'Favicon and device icons',
+    'Icons',
     'Using the logo',
     'Downloads',
   ])
@@ -38,13 +38,13 @@ test('the visual identity page sits under About and says where the lettering com
   await expect(origins).toContainText('Burgert Brothers Photographic Collection')
   await expect(origins).toContainText('Suniland')
   await expect(origins).toContainText('not traced')
-  await expect(origins.locator('.idLineage dt')).toHaveCount(6)
+  await expect(origins.locator('.idLineage dt')).toHaveCount(4)
 
   // The typefaces are named for what they are, with no historical claim.
   const type = page.locator('#type')
   await expect(type).toContainText('Newsreader')
   await expect(type).toContainText('DM Sans')
-  await expect(type).toContainText('no connection to the 1920s advertising')
+  await expect(type).toContainText('no connection to the 1920s ads')
 
   await expect(page.locator('.idOnward').getByRole('link', { name: /historical branding/i })).toHaveAttribute(
     'href',

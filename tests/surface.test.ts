@@ -1,7 +1,9 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { shadowed, courseRun, grainBytes, groundLevel, loose, paneOf, shared, strength, worn } from '../src/atlas/surface'
+import * as T from 'three'
+import { waterLevel } from '../src/atlas/water'
+import { bared, behind, disposeSurfaces, grained, graining, laidUnder, setBack, shadowed, courseRun, fired, grainBytes, groundLevel, laid, laidToday, rollsGone, loose, paneOf, shared, strength, surfaced, worn } from '../src/atlas/surface'
 import { cut, difference } from '../src/atlas/tone'
 import { linear, scaled, type RGB } from '../src/atlas/sky'
 import { survey } from '../src/content/streetscape'
@@ -168,4 +170,70 @@ test('surfaces: without the grain a pane, a metal roof and a tiled one keep thei
   assert.ok(light.includes('atlasRows') && light.includes('atlasSheen') && !light.includes('texture2D'), 'and no picture is read for it')
   // Years before the present are drawn as they were.
   assert.ok(source.includes('atlasRows = vec4(0.0);\n    if (atlasToday > 0.5) {'))
+  // And as only the present day has them, the rows are those of the tile as it is laid today, gone from the picture as soon.
+  grained(false)
+  const wall = surfaced(new T.MeshLambertMaterial())
+  const shader = { uniforms: {}, vertexShader: T.ShaderLib.lambert.vertexShader, fragmentShader: T.ShaderLib.lambert.fragmentShader } as T.WebGLProgramParametersWithUniforms
+  wall.onBeforeCompile(shader, undefined as unknown as T.WebGLRenderer)
+  grained(true)
+  const today = { ...laid['barrel-tile']!, ...laidToday['barrel-tile'] }
+  assert.ok(shader.vertexShader.includes(`), ${+(today.lap! + today.row![0] * 0.5).toFixed(5)}, ${+(today.round! * 0.5).toFixed(5)});`), 'the rows of a tiled roof')
+  assert.ok(light.includes('atlasRows.w > 0.0 ? ${fixed(rollsGone.today)}'))
+})
+
+test('level sheets a finger apart are set back in their order, so that no lower one shows through in combs of lines, and never as far as the water', () => {
+  const order = ['land', 'lawn', 'worn', 'field'] as const
+  for (const tilt of [10, 30, 50, 65, 77])
+    for (const zoom of [0.45, 1, 3, 5, 8, 12, 20, 60]) {
+      // A pixel's worth of the view in meters, and how fast a level place goes away from the eye over it.
+      const sharp = (800 * zoom) / 2400
+      const level = Math.cos((tilt * Math.PI) / 180), lean = Math.tan((tilt * Math.PI) / 180)
+      const back = order.map((name) => setBack(behind[name], sharp, level))
+      back.forEach((v, i) => assert.ok(v > (back[i + 1] ?? 0), `${order[i]} at ${tilt} degrees and zoom ${zoom}`))
+      // Where the lawns are told apart a sheet stands clear of the next by more than a corner is moved by a card that counts in sixteenths of a pixel: half of one.
+      if ((zoom >= 3 && tilt <= 50) || (zoom >= 8 && tilt <= 65)) back.forEach((v, i) => assert.ok(v - (back[i + 1] ?? 0) > 1 / 32, `${order[i]} at ${tilt} degrees and zoom ${zoom}: ${v}`))
+      assert.ok((back[0] * lean) / sharp <= 0.25 * (0.5 - waterLevel) * level + 1e-9, `the land goes under the water at ${tilt} degrees and zoom ${zoom}`)
+    }
+  assert.equal(setBack(behind.land, 10, 1), 0)
+  // The map sets them back by its own view, and a walker's eye does not.
+  const material = new T.MeshLambertMaterial()
+  laidUnder(material, behind.lawn)
+  const seen = (camera: T.Camera) => {
+    camera.position.set(0, 80, 60)
+    camera.lookAt(0, 0, 0)
+    camera.updateMatrixWorld()
+    ;(material.onBeforeRender as unknown as (...a: unknown[]) => void)({ domElement: { height: 800 } }, null, camera)
+    return material.polygonOffset
+  }
+  assert.ok(seen(new T.OrthographicCamera(-120, 120, 120, -120)) && Math.abs(material.polygonOffsetFactor - behind.lawn) < 1e-9)
+  assert.ok(!seen(new T.PerspectiveCamera()))
+})
+
+test('a map that is closed leaves nothing of its hour or its year to the next one', () => {
+  const names = ['atlasLit', 'atlasGlow', 'atlasHomes', 'atlasToday'] as const
+  for (const name of names) shared[name].value = 1
+  shared.atlasSky.value.setRGB(0.01, 0.02, 0.03)
+  grained(false)
+  bared(true)
+  disposeSurfaces()
+  for (const name of names) assert.equal(shared[name].value, 0, name)
+  assert.ok(shared.atlasSky.value.b > 0.8, 'the panes of the next map begin at night')
+  assert.ok(graining(), 'the next map begins without its grain')
+})
+
+test('surfaces: a tile roof of today is ribs down its slope and not a patchwork of tiles', () => {
+  // Until December 25, 2026, two tiles beside each other lay up to 42 parts in a hundred apart in tone and as far again in warmth: pale spots on orange.
+  const today = { ...laid['barrel-tile']!, ...laidToday['barrel-tile'] }
+  assert.ok(today.vary + fired.today[1] * 0.2 <= today.round! / 3, 'one tile differs from the next by far less than its crown from its gutter')
+  assert.ok(fired.today[1] < fired.then[1] / 3 && fired.today[0] < fired.then[0])
+  assert.ok(today.lap! < laid['barrel-tile']!.lap!)
+  // How far the rolls swing to either side of the roof's tone in the picture. On the photograph, whose pixels are a quarter of a roll wide,
+  // it is 8 parts in a hundred on half of 577 slopes, 13 on one in four and 19 on one in ten. For some hours of that day ours swung by 25: stripes as of corduroy.
+  const screen = (v: number) => 1.055 * v ** (1 / 2.4) - 0.055
+  const [crown, gutter] = [1, -1].map((side) => screen(0.3 * (1 + (side * today.round!) / 2)))
+  const swing = (crown - gutter) / (crown + gutter)
+  assert.ok(swing > 0.08 && swing < 0.19, `the rolls swing by ${swing.toFixed(3)}`)
+  // Finer than about two pixels they are gone: drawn on, they beat with the pixels and stand as broad stripes and as teeth at the eave.
+  assert.ok(1 / rollsGone.today > 1.8 && rollsGone.then === 0.7)
+  assert.deepEqual(today.piece, laid['barrel-tile']!.piece, 'the landmarks set their gutters and ridges by it')
 })

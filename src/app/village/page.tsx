@@ -7,7 +7,7 @@ import { landmarkMemories, villageMemories } from '@/resident-stories/memory-map
 export const metadata = {
   title: 'The Village',
   description:
-    'The Village on East Davis Boulevard, building by building and year by year from 1925 to today, with the businesses recorded at each address.',
+    'The Village on East Davis Boulevard, building by building and year by year from 1925 to today, with the businesses at each address.',
   alternates: { canonical: '/village' },
 }
 // The Village keeps its own address so search results and shared links describe East Davis, not the

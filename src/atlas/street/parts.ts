@@ -34,6 +34,8 @@ export type Instance = {
 export type Part = {
   name: string
   id: number
+  /** The building it belongs to, where it was drawn for one. */
+  of?: string
   faces: Face[]
   signs: Letters[]
   ref?: string

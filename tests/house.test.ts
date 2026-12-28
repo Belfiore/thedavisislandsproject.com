@@ -1,6 +1,7 @@
 // The doors, windows and roof caps fitted to an ordinary building (src/atlas/street/house.ts), and
 // Villa de Leon, which is drawn by hand (villa-de-leon.ts).
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { islandBuildings } from '../src/content/island'
 import { sceneBuildings } from '../src/content/scene'
@@ -10,11 +11,14 @@ import { Openings, panes } from '../src/atlas/street/masonry'
 import { drawn } from '../src/atlas/street/models'
 import { models as north } from '../src/atlas/street/photographed-houses'
 import { models as south } from '../src/atlas/street/photographed-houses-south'
+import { basins, inBasin } from '../src/atlas/street/basins'
+import { grounds } from '../src/content/grounds'
+import villagePools from '../src/content/village-pools.generated.json'
 import { courtPlants, drawVillaDeLeon, villaDeLeon } from '../src/atlas/street/villa-de-leon'
 import { enclosure } from '../src/atlas/street/roof'
 import { street, type V } from '../src/atlas/street/route'
 import { local } from '../src/atlas/geo'
-import { Tools, type Face, type Model } from '../src/atlas/street/parts'
+import { finishOf, Tools, type Face, type Model } from '../src/atlas/street/parts'
 import { crest, datum } from './support/crest'
 
 const every = [...sceneBuildings, ...islandBuildings]
@@ -23,6 +27,14 @@ const fitted = (b: (typeof every)[number]) => {
   adorn(model, b, 'measured planes', 1)
   return model.flatMap((p) => p.faces)
 }
+/** Where the treads and landings of a house lie: the level faces between the ground and a floor. */
+const treads = (b: (typeof every)[number]) =>
+  fitted(b).flatMap(([, ...corners]) => {
+    const c = corners.filter(Boolean) as V[]
+    if (Math.max(...c.map((p) => p[1])) - Math.min(...c.map((p) => p[1])) > 0.02 || c[0][1] > 1.6) return []
+    const [x, z] = [0, 2].map((k) => c.reduce((n, p) => n + p[k], 0) / c.length)
+    return [street(x, z) as [number, number]]
+  })
 
 test('the openings of a house are those of its age, and the same on every visit', () => {
   const homes = every.filter((b) => b.look?.use === 'house' && crownOf(b) && !b.open)
@@ -38,8 +50,11 @@ test('the openings of a house are those of its age, and the same on every visit'
     if (faces.length < 40) bare++
     // Nothing hangs in the air beside the house or stands above its roof.
     const highest = Math.max(...b.shape!.f.flatMap((f) => f.flatMap((r) => r.filter((_, k) => k % 3 === 2)))) / 100
-    const ring = b.ring.map(local)
-    const [w, e, n, south] = [Math.min(...ring.map((p) => p[0])), Math.max(...ring.map((p) => p[0])), Math.min(...ring.map((p) => p[1])), Math.max(...ring.map((p) => p[1]))]
+    // Beside its walls, that is, and those stand where the lidar measured them, which for some is meters off the City's outline.
+    const walls: Model = []
+    mass(new Tools(walls, b.id), b, false, 0.6, dress(b))
+    const ring = [...b.ring.map(local), ...walls.flatMap((p) => p.faces).flatMap(([, ...c]) => c.filter((p): p is V => p !== undefined).map((p) => [p[0], p[2]]))]
+    const [w, e, n, south] = [ring.reduce((m, p) => Math.min(m, p[0]), Infinity), ring.reduce((m, p) => Math.max(m, p[0]), -Infinity), ring.reduce((m, p) => Math.min(m, p[1]), Infinity), ring.reduce((m, p) => Math.max(m, p[1]), -Infinity)]
     for (const [, ...corners] of faces)
       for (const p of corners) {
         if (!p) continue
@@ -99,9 +114,12 @@ test('a deep eave two storeys up has no post of its own, and a gallery has a row
     })
     return Math.floor(sides.length / 4)
   }
-  // The long building beside Villa de Leon, whose roof reaches out over single corners, and a house with a gallery.
+  // The long building beside Villa de Leon, whose roof reaches out over single corners, and a house with a gallery: under its upper
+  // roofs the lidar has the ground more than a meter in. (The house that stood here before was a new one on the outline of the
+  // smaller house it replaced: its walls are now laid under its own roof, and no ground was seen under that.)
   assert.equal(tall('city-64804'), 0)
-  assert.equal(tall('city-149033'), 6)
+  assert.equal(tall('city-72688'), 6)
+  assert.equal(tall('city-149033'), 0)
 })
 
 test('no two neighbours need be alike: the houses of a street differ in their frames, doors and walls', () => {
@@ -255,4 +273,79 @@ test('a balcony is drawn only where one is on record or in a photograph', () => 
   const without = ordinary.filter((b) => !b.look!.balconies && !hands[b.id])
   assert.ok(without.length > 1000)
   for (const b of without.filter((_, i) => i % 8 === 0)) assert.equal(furnish(new Tools([], 'test'), b, box, { wall: '#eeeeee', trim: '#ffffff', roof: '#123456', ground: 0, roofed: true }).balconies, 0, `${b.id} has a balcony that nothing shows`)
+})
+
+test('the steps at a back door end short of the pool, and no machine stands in it', () => {
+  const pools = grounds.pools.map((p) => p.r)
+  // Every house with a pool within a few meters of its walls.
+  const beside = islandBuildings.filter((b) => {
+    if (!b.look || b.open || drawn[b.id] || !crownOf(b)) return false
+    const walls = b.ring.map(local)
+    return pools.some((r) => walls.some(([x, z]) => Math.hypot(x - r[0] / 10, z - r[1] / 10) < 12))
+  })
+  basins(pools)
+  const now = beside.filter((b) => treads(b).some(inBasin))
+  assert.ok(beside.length > 300, `${beside.length} houses beside a pool`)
+  // One house has a ledge over the shallow end.
+  assert.ok(now.length < 2, `in the water: ${now.slice(0, 8).map((b) => b.id).join(', ')}`)
+  basins([])
+})
+
+test('the houses round the Village, built before the pools of the island arrive, know the pools beside them', () => {
+  // All that stands there is built once, for the first view.
+  const first = sceneBuildings.filter((b) => !b.village && b.look && crownOf(b) && !drawn[b.id])
+  basins([])
+  const unknown = first.map((b) => ({ b, treads: treads(b) }))
+  basins(grounds.pools.map((p) => p.r))
+  const beside = unknown.filter((one) => one.treads.some(inBasin)).map(({ b }) => b)
+  assert.ok(beside.length > 2, `${beside.length} houses whose steps would run into a pool`)
+  basins(villagePools)
+  assert.deepEqual(beside.filter((b) => treads(b).some(inBasin)).map((b) => b.id), [])
+  basins([])
+  assert.ok(villagePools.length < 60, `${villagePools.length} pools to load before the first view`)
+  const scene = readFileSync('src/atlas/scene.ts', 'utf8')
+  assert.ok(scene.indexOf('basins(villagePools)') > 0 && scene.indexOf('basins(villagePools)') < scene.indexOf('surroundMesh(true)'))
+})
+
+test('no window of an apartment house, a shop or an office is shut by its own frame or by the wall', () => {
+  const some = every.filter((b) => b.look && b.look.use !== 'house' && b.area >= 45 && !drawn[b.id] && !b.open && crownOf(b) && !b.village)
+  assert.ok(some.length > 200, `${some.length} buildings`)
+  const less = (p: V, q: V): V => [p[0] - q[0], p[1] - q[1], p[2] - q[2]]
+  const dot = (p: V, q: V) => p[0] * q[0] + p[1] * q[1] + p[2] * q[2]
+  const blind: string[] = []
+  let panes = 0
+  for (const b of some) {
+    const model: Model = []
+    const massing = mass(new Tools(model, 'Building • ' + b.id), b, false, 0.6, dress(b))
+    adorn(model, b, massing, 1)
+    const sheets = model.flatMap((part) => part.faces.flatMap(([paint, p, q, , s]) => {
+      if (!s) return []
+      const [u, v] = [less(q, p), less(s, p)]
+      const n: V = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]
+      const size = Math.hypot(...n)
+      if (size < 0.2 || Math.abs(n[1]) > size * 0.1) return []
+      return [{ glass: finishOf(part, paint) === 'glass' && part.name.startsWith('Dressing'), p, u, v, size, n: n.map((k) => k / size) as V }]
+    }))
+    let shut = 0,
+      all = 0
+    for (const g of sheets) {
+      if (!g.glass) continue
+      all++
+      const middle: V = [0, 1, 2].map((k) => g.p[k] + (g.u[k] + g.v[k]) / 2) as V
+      // Another sheet as large, a hand's breadth or two before the middle of the glass.
+      if (sheets.some((o) => {
+        if (o.glass || o.size < g.size || dot(o.n, g.n) < 0.99) return false
+        const to = less(middle, o.p)
+        const before = -dot(to, g.n)
+        if (before < 0.008 || before > 0.3) return false
+        const [e, f] = [dot(to, o.u) / dot(o.u, o.u), dot(to, o.v) / dot(o.v, o.v)]
+        return e > 0.12 && e < 0.88 && f > 0.12 && f < 0.88
+      })) shut++
+    }
+    panes += all
+    // One has two walls a hand apart at the back, the windows of the one behind the other.
+    if (shut > all * 0.2) blind.push(`${b.id} ${shut} of ${all}`)
+  }
+  assert.ok(panes > 3000, `${panes} panes`)
+  assert.deepEqual(blind, [])
 })

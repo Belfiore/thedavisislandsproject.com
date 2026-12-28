@@ -72,6 +72,8 @@ export function streetCamera(canvas: HTMLCanvasElement, request: () => void, str
     if (!(key in turns) && !(key in walks)) return
     e.preventDefault()
     if (!held.size) last = 0
+    // A tap is over before a frame has seen it: the key counts for a step, or a turn of some degrees, from the moment it goes down.
+    if (!held.has(key) && !e.repeat) tapped.push(key)
     held.add(key)
     request()
   }
@@ -80,6 +82,7 @@ export function streetCamera(canvas: HTMLCanvasElement, request: () => void, str
     held.delete(e.key.toLowerCase())
   }
   const blur = () => held.clear()
+  const tapped: string[] = []
   canvas.addEventListener('pointerdown', down)
   canvas.addEventListener('pointermove', move)
   canvas.addEventListener('pointerup', release)
@@ -142,16 +145,21 @@ export function streetCamera(canvas: HTMLCanvasElement, request: () => void, str
         walk += walks[key] ?? 0
       }
       if (turn) goal.yaw += (turn * 1.15 * dt) / Math.sqrt(goal.zoom)
-      if (walk) {
-        // "Forward" is whichever way along the boulevard the eye faces.
-        owed += walk * (Math.cos(goal.yaw) >= 0 ? 1 : -1) * pace[fast ? 1 : 0] * dt
-        // The page keeps the position in half metres, so whole steps are handed over.
-        if (Math.abs(owed) >= 0.5) {
-          const step = Math.trunc(owed * 2) / 2
-          owed -= step
-          stride(step)
-        }
-      } else owed = 0
+      // "Forward" is whichever way along the boulevard the eye faces.
+      const ahead = Math.cos(goal.yaw) >= 0 ? 1 : -1
+      let steps = 0
+      for (const key of tapped.splice(0)) {
+        if (turns[key]) goal.yaw += (turns[key] * 0.06) / Math.sqrt(goal.zoom)
+        if (walks[key]) steps += 0.5 * walks[key]
+      }
+      if (!walk) owed = 0
+      owed += (walk * pace[fast ? 1 : 0] * dt + steps) * ahead
+      // The page keeps the position in half metres, so whole steps are handed over.
+      if (Math.abs(owed) >= 0.5) {
+        const step = Math.trunc(owed * 2) / 2
+        owed -= step
+        stride(step)
+      }
       if (still) Object.assign(now, goal, { station })
       else {
         now.yaw = toward(now.yaw, goal.yaw, dt)

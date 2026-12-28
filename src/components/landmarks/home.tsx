@@ -107,8 +107,7 @@ export function IconicPlaces() {
       </div>
       <div className="lmBandIntro">
         <p>
-          The clubs, hotels, harbours and halls that made the island, from the 1925 bridge to the hospital on its
-          north point, and the three great buildings it lost between 1965 and 1967.
+          The hotels, clubs and landmarks people know, and three big buildings the island lost between 1965 and 1967.
         </p>
         <div className="lmPills" role="group" aria-label="Show landmarks">
           {filters.map((f) => (
@@ -136,7 +135,7 @@ function LandmarkCard({ landmark: l }: { landmark: CatalogLandmark }) {
           {l.cover ? (
             <Photo src={l.cover.thumb_url} srcSet={setOf(l.cover)} sizes="(max-width: 740px) 78vw, (max-width: 1100px) 31vw, 19vw" alt={`${l.cover.caption} (${l.cover.year})`} landmark={l} compact />
           ) : (
-            <Plate landmark={l} compact note="No archival photograph verified yet" />
+            <Plate landmark={l} compact />
           )}
           {l.cover && <span className="lmCardYear">{l.cover.year}</span>}
         </div>

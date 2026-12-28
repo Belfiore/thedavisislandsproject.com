@@ -328,6 +328,9 @@
     font: 700 14px/1 var(--sans);
     box-shadow: 0 1px 6px #0c2a2766;
   }
+  .pinCluster:hover {
+    color: #fffef9;
+  }
   .pinClusterList {
     position: absolute;
     left: 10px;

@@ -290,7 +290,7 @@ export function landLabel(land: LandView): string {
     case 'dredging':
       return 'Being dredged and filled'
     case 'inferred':
-      return 'Inferred from the 1942 map and the 1927 plan'
+      return 'Drawn from the 1942 map and the 1927 plan'
   }
 }
 

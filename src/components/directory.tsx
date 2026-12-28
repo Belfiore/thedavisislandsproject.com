@@ -29,7 +29,6 @@ export type Row = {
   category: Exclude<CategoryKey, 'lost'>
   status: Status
   lostNote?: string
-  evidence: { key: string; label: string; tone: string; note: string }
   map?: string
   /** Folded name, other names and address, for the search. */
   text: string
@@ -97,7 +96,12 @@ function DirectoryList({ rows, categories, initial }: { rows: Row[]; categories:
   const counts = useMemo(() => chipCounts(searched, f.status), [searched, f.status])
   // Categories with nothing in them at all are not offered.
   const offered = categories.filter((c) => rows.some((r) => inCategory(r, c.key)))
-  const shown = searched.filter((r) => inStatus(r, f.status) && inCategory(r, f.category))
+  // A search also reads other names and addresses, so a place whose own name matches is listed first.
+  const named = (r: Row) => words.length > 0 && words.every((w) => fold(r.name).includes(w))
+  const namedFirst = (a: boolean, b: boolean) => Number(b) - Number(a)
+  const shown = searched
+    .filter((r) => inStatus(r, f.status) && inCategory(r, f.category))
+    .sort((a, b) => namedFirst(named(a), named(b)))
   const groups =
     f.category === 'lost'
       ? [{ key: 'lost' as CategoryKey, label: 'Lost places', rows: shown }]
@@ -105,6 +109,7 @@ function DirectoryList({ rows, categories, initial }: { rows: Row[]; categories:
           .filter((c) => c.key !== 'lost')
           .map((c) => ({ ...c, rows: shown.filter((r) => r.category === c.key) }))
           .filter((g) => g.rows.length)
+          .sort((a, b) => namedFirst(a.rows.some(named), b.rows.some(named)))
   const filtered = !!f.q.trim() || f.category !== 'all' || f.status !== 'all'
   return (
     <div className="placesDirectory">
@@ -191,7 +196,6 @@ function PlaceRow({ row: r }: { row: Row }) {
         <span className="pdName">
           {r.name}
           {isLost(r) && <span className="pdLost">{r.status === 'never_built' ? 'Never built' : 'Lost'}</span>}
-          {r.status === 'unknown' && <span className="pdUnknown">Status unknown</span>}
         </span>
         {r.aliases.length > 0 && <span className="pdAlias">Also known as {r.aliases.slice(0, 2).join('; ')}</span>}
         <span className="pdMeta">
@@ -199,9 +203,6 @@ function PlaceRow({ row: r }: { row: Row }) {
           {r.years && <span>{r.years}</span>}
         </span>
       </Link>
-      <span className={'pdEvidence ' + r.evidence.tone} title={r.evidence.note}>
-        {r.evidence.label}
-      </span>
       {r.map ? (
         <Link className="pdMap" href={r.map} aria-label={`${r.name} on the 3D map`}>
           <Compass size={16} aria-hidden="true" /> Map

@@ -324,6 +324,31 @@ test('the level tops round the Village are made ahead of the zoom out that shows
   assert.deepEqual(shown(ahead.group), shown(direct.group))
 })
 
+test('the close form of a kind of plant is modelled ahead of the view that first shows it, and shown no sooner', () => {
+  const plants: Plant[] = [...grid().slice(0, 40), ...grid().slice(40, 60).map((p): Plant => ({ ...p, kind: 'sabal' })), ...grid().slice(60, 80).map((p): Plant => ({ ...p, kind: 'shrub' }))]
+  const [ahead, direct] = [flora(plants), flora(plants)]
+  const near = (green: ReturnType<typeof flora>) => meshes(green).filter((m) => m.userData.form === 'near')
+  // A view of the whole island models no close form at all: that is what opening the map no longer pays for.
+  for (const green of [ahead, direct]) green.detail(false, new T.Vector3(), 2000, true, view(2000))
+  assert.equal(near(direct).length, 0)
+  // In the map's idle moments, a kind to each.
+  let moments = 0
+  while (ahead.ahead()) assert.ok(++moments < 50)
+  assert.ok(moments >= 2 && near(ahead).length >= 3, `${near(ahead).length} close forms after ${moments} moments`)
+  for (const m of near(ahead)) assert.ok(m.count === 0 && !m.visible, 'a form made ahead is drawn before a view wants it')
+  assert.equal(ahead.ahead(), false)
+  // The first close view then has nothing to model, and shows what one that modelled in its own frame shows.
+  const held = meshes(ahead).length
+  const close = view(60)
+  for (const green of [ahead, direct]) green.detail(true, new T.Vector3(-600, 0, -500), 60, true, { ...close, sharp: 40 })
+  assert.equal(meshes(ahead).length, held)
+  const drawn = (green: ReturnType<typeof flora>) => meshes(green).filter((m) => m.visible && m.count).map((m) => [m.name, m.userData.form, m.count]).sort()
+  assert.ok(drawn(direct).some(([, form]) => form === 'near'), 'the close view draws no close form')
+  assert.deepEqual(drawn(ahead), drawn(direct))
+  ahead.dispose()
+  direct.dispose()
+})
+
 test('the scene gives a zoom its frames: plants a kind at a time, a canvas that keeps its size, and a hand that counts at the end of the zoom', () => {
   const read = (file: string) => readFileSync(new URL('../src/atlas/' + file, import.meta.url), 'utf8')
   const scene = read('scene.ts')
@@ -351,6 +376,17 @@ test('the scene gives a zoom its frames: plants a kind at a time, a canvas that 
   assert.match(frame, /perf\?\.part\('render'\)\n\s*if \(posting\.length \|\| handing\.bytes\) handOver\(\)/)
   assert.match(scene, /if \(top === scene && !handing\.take\(part\)\) break\n\s*posting\.shift\(\)/, 'what has left the scene is let go, and a frame takes no more than its share')
   // The people who stay at a place are made in a moment between frames, with the hand off the map.
-  assert.match(scene, /import\('\.\/life\/places'\)\.then\(\(m\) => new Promise<[^\n]*void idle\(\(\) => \(setTimeout\(request\), made\(m\.peopleInPlaces\(\)\)\), true\)/)
+  assert.match(scene, /again\(\(\) => import\('\.\/life\/places'\)\)\.then\(\(m\) => \(m \? new Promise<[^\n]*void idle\(\(\) => \(setTimeout\(request\), made\(m\.peopleInPlaces\(\)\)\), true\)/)
   assert.doesNotMatch(scene, /\.then\(\(m\) => \(setTimeout\(request\), m\.peopleInPlaces\(\)\)\)/)
+  // What is made after the first picture waits for the hand as well: the bridges, Bayshore and its trees, a good part of a
+  // second each, and the city on the far shores, which never takes more of an idle moment than it was given.
+  assert.match(scene, /laying = next\.length \? idle\(lay, true\) : 0/)
+  assert.match(scene, /laying = idle\(lay, true\)/)
+  assert.match(scene, /performance\.now\(\) - from < Math\.min\(6, room\)\) more = !!far\?\.city\?\.prepare\(\)\n\s*founding = more \? idle\(buildFar, true\) : 0/)
+  assert.doesNotMatch(scene, /idle\((lay|buildFar)\)/)
+  // The close forms of the plants are modelled ahead, with the roofs and the ground.
+  assert.match(scene, /\|\| span\(\) \|\| \[greenery, trees, avenue\]\.some\(\(green\) => !!green\?\.ahead\(\)\)/)
+  // A canvas is given its new size only in a frame that is drawn into it, and a lost card draws nothing.
+  assert.match(frame, /if \(unfitted && !undrawn\) size\(\)/)
+  assert.match(scene, /function paint\(time: number, at: number, wanted: boolean\) \{\n\s*if \(!view \|\| lost\) return/)
 })

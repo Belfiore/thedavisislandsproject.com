@@ -17,7 +17,7 @@ import {
   viewOf,
 } from '../src/content/landmark-catalog'
 import type { LandmarkStory } from '../src/content/landmark-stories'
-import { unsettledStory } from '../src/components/landmarks/drawer'
+import { landmarkCopy, landmarkNotes, landmarkStory } from '../src/content/landmark-copy'
 import { landmarks as waterfront } from '../src/content/landmarks'
 import { poseOf, preset, presets } from '../src/atlas/landmarks'
 import { tiltRange } from '../src/atlas/controls'
@@ -113,12 +113,12 @@ test('the five waterfront landmarks are the PR #29 records, with their own views
 })
 
 test('the drawer does not credit the WPA, created in May 1935, with airport work begun in June 1934', () => {
-  const told = Object.entries(stories).map(([slug, story]) => [slug, unsettledStory(slug, story)] as const)
-  const airport = unsettledStory('peter-o-knight-airport', stories['peter-o-knight-airport'])
+  const told = Object.entries(stories).map(([slug, story]) => [slug, landmarkStory(slug, story)] as const)
+  const airport = landmarkStory('peter-o-knight-airport', stories['peter-o-knight-airport'])
   assert.deepEqual(airport.record?.milestones[0], {
     date: 'June 1934',
     year: 1934,
-    text: 'Airport construction begins. The opening year is still unsettled.',
+    text: 'Airport construction begins',
   })
   // No landmark's timeline names the WPA at a date before it existed.
   for (const [slug, story] of told)
@@ -132,6 +132,43 @@ test('the drawer does not credit the WPA, created in May 1935, with airport work
     [...airport.paragraphs, ...airport.highlights].join('\n'),
     /June 1934 as a New Deal Works Progress Administration project|WPA-built municipal airport begun June 1934/,
   )
+})
+
+test('the site’s wording still matches research, reads plainly and settles no dispute', () => {
+  const index = JSON.parse(rawIndex) as { landmarks: { slug: string; pin_summary: string }[] }
+  for (const [slug, copy] of Object.entries(landmarkCopy)) {
+    const story = stories[slug]
+    assert.ok(story, slug)
+    const words = JSON.stringify([
+      story.paragraphs,
+      story.highlights,
+      story.record?.summary,
+      story.record?.facts,
+      story.record?.milestones,
+      story.record?.cautions,
+    ])
+    // An edit whose research words have changed would silently do nothing.
+    for (const [from] of copy.story ?? []) assert.ok(words.includes(JSON.stringify(from).slice(1, -1)), `${slug}: ${from}`)
+    const raw = index.landmarks.find((l) => l.slug === slug)!.pin_summary
+    for (const [from] of copy.pin ?? []) assert.ok(raw.includes(from), `${slug}: ${from}`)
+  }
+  for (const l of catalog) {
+    const s = landmarkStory(l.slug, stories[l.slug])
+    const shown = [l.pin_summary, l.era_label, ...s.paragraphs, ...s.highlights, ...landmarkNotes(l.slug), s.record?.summary ?? '', ...(s.record?.milestones ?? []).map((m) => m.text), ...(s.record?.cautions ?? [])].join('\n')
+    assert.doesNotMatch(shown, /—|unsettled|unverified|unconfirmed|not yet found|not yet been found|accounts are (both )?kept/i, l.slug)
+    assert.ok(s.paragraphs.length && s.highlights.length >= 3, l.slug)
+  }
+  // The disputed figures are out of the stories, and both accounts are in View sources.
+  const words = (slug: string) => {
+    const s = landmarkStory(slug, stories[slug])
+    return JSON.stringify([s.paragraphs, s.highlights, s.record?.summary, s.record?.milestones])
+  }
+  assert.doesNotMatch(words('tampa-general-hospital'), /186|\$1M/)
+  assert.match(landmarkNotes('tampa-general-hospital').join(' '), /186.*180.*250/)
+  assert.doesNotMatch(words('peter-o-knight-airport'), /until 1946|1936–1937/)
+  assert.match(landmarkNotes('tampa-fire-station-17').join(' '), /1958.*April 1959/)
+  assert.doesNotMatch(words('davis-islands-country-club'), /city owned|took possession/)
+  assert.match(landmarkNotes('davis-islands-country-club').join(' '), /Kite-Powell.*never took possession/)
 })
 
 test('every other landmark has a computed view centred on it, that fits a desktop and a phone', () => {

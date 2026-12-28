@@ -309,6 +309,9 @@ test('plants on a slope stand on it, a tree that leans over the seawall has its 
   assert.ok(presentShore.some((ring) => within([oak.x, oak.z], ring)) && Math.hypot(oak.x + 116.3, oak.z - 115.7) < 6)
   assert.ok(mangrove.x === 1040 && mangrove.ground! < 0 && mangrove.ground! >= waterLevel)
   assert.equal(far, plain)
+  // Nor does a trunk stand in the water whose crown is over the land: the oak behind the wall of the canal south of Ladoga Avenue.
+  const [leaning] = rooted([{ ...plain, x: 295.9, z: 640.6, tall: 15.5, foot: [5.6, 2.8] }])
+  assert.ok(presentShore.some((ring) => within([leaning.x + leaning.foot![0], leaning.z + leaning.foot![1]], ring)))
   const beach = rings[0].stretches.filter((s) => s.kind === 'beach').sort((a, b) => b.count - a.count)[0]
   const i = beach.count >> 1
   const [p, q] = [rings[0].line[(beach.at + i) % rings[0].line.length], beach.top![i]]
@@ -387,6 +390,30 @@ test('the shore is drawn: rocks only where there is rock, near squares made when
   shore.dispose()
 })
 
+test('no stone is left from a closer look: not after a walk on the street, nor after a look from afar', () => {
+  // The south end, where the rock lies, at the scales of the map's own zooms.
+  const shore = shoreToday()!
+  const at = new T.Vector3(870, 0, 1622)
+  const see = (zoom: number) => {
+    const high = 2400 / zoom
+    const frame = { across: high * 0.75, deep: high / 2, bearing: 0, tilt: 0, sharp: 900 / high }
+    for (let i = 0; i < 400; i++) if (!shore.detail(zoom >= 5, frame.sharp, frame, at, unbounded) && !shore.waiting) break
+    let stones = 0
+    shore.group.traverse((o) => { if (o instanceof T.InstancedMesh && o.name === 'Rocks') stones += o.count })
+    return stones
+  }
+  const [wide, close] = [see(5.05), see(20)]
+  assert.ok(close > wide + 2000, `${wide} stones at zoom 5, ${close} at 20`)
+  assert.equal(see(5.05), wide)
+  // On the street every stone is drawn, whatever its size.
+  shore.detail(true)
+  assert.equal(see(5.05), wide)
+  // From afar the shore is a band, and no stone is counted there.
+  see(20)
+  see(4.9)
+  assert.equal(see(5.05), wide)
+  shore.dispose()
+})
 test('an exact field knows the wall to a hand’s width, and the field of the earlier years is the one it was', () => {
   const old = atlas.land.map((ring) => ring.map((p) => local(p) as XY))
   const [plain, again, exact] = [shoreField(old), shoreField(old, cell), shoreField(presentShore, cell, undefined, true)]
@@ -426,4 +453,23 @@ test('the public boat ramp: its floats lie on the water, joined, and the ways do
   for (const p of rampDocks.piles) assert.ok(boxes.some(({ line, wide }) => toLine(p, line) < wide / 2 + 1.3), `a pile adrift at ${p}`)
   for (const p of rampDocks.posts) assert.ok(!inside(p), `a post ashore at ${p}`)
   assert.ok(rampDocks.wall.line.every((p) => !inside(p)) && rampDocks.wall.top > afloat)
+})
+
+test('the bottom off one kind of shore goes over into the next one’s little by little, with no line across the shallows', () => {
+  let joints = 0
+  for (const { stretches } of rings)
+    stretches.forEach((s, i) => {
+      const next = stretches[(i + 1) % stretches.length]
+      const [before, after] = [s.bottom?.parts.at(-1), next.bottom?.parts[0]]
+      if (!before || !after || Math.hypot(before.at(-1)!.at[0] - after[0].at[0], before.at(-1)!.at[1] - after[0].at[1]) > 0.01) return
+      joints++
+      for (const [part, own] of [[[...before].reverse(), s.bottom!.tone], [after, next.bottom!.tone]] as const)
+        for (let k = 1; k < part.length; k++) {
+          const run = Math.hypot(part[k].at[0] - part[k - 1].at[0], part[k].at[1] - part[k - 1].at[1])
+          const [a, b] = [part[k - 1], part[k]].map((p) => new T.Color(p.tone ?? own).getHex(T.SRGBColorSpace))
+          const step = Math.max(...[16, 8, 0].map((by) => Math.abs(((a >> by) & 255) - ((b >> by) & 255))))
+          assert.ok(step <= 4 + run * 6, `the bottom changes by ${step} of 255 in ${run.toFixed(1)} m at ${part[k].at.map(Math.round)}`)
+        }
+    })
+  assert.ok(joints > 10, `${joints} joints`)
 })

@@ -18,7 +18,7 @@ export const trailers = (data.trailers as Row[]).filter((row) => !row.moves).map
 })
 
 const galvanized = '#a9aeac',
-  carpet = '#5c5f61',
+  carpets = ['#d8d7d0', '#c9cbc8', '#5c5f61', '#e2e0d8', '#8d9294'],
   tire = '#26292b',
   lamp = '#a5372c'
 
@@ -27,6 +27,8 @@ function empty(k: Pick<Sheet, 'quad' | 'tri'>, hitch: XY, end: XY, seed: number)
   const long = Math.hypot(hitch[0] - end[0], hitch[1] - end[1])
   const [ux, uz] = [(hitch[0] - end[0]) / long, (hitch[1] - end[1]) / long]
   const wide = Math.min(1.15, 0.62 + long * 0.07)
+  // Bunks are mostly pale, bleached by the sun, and here and there dark.
+  const carpet = carpets[Math.floor(chance(seed, 92) * carpets.length)]
   const at = (a: number, s: number, y: number): [number, number, number] => [end[0] + ux * a - uz * s, y, end[1] + uz * a + ux * s]
   const low = lawn + 0.09
   /** A bar from one place on the trailer to another, `w` wide and `h` high. */

@@ -20,7 +20,8 @@ import { earth } from './geometry'
 import { packed as pixels } from './patches'
 import { Corners, wider, type P } from './sheet'
 import { stuffs, type Finish } from './street/parts'
-import { shadowed, surfaced } from './surface'
+import { behind, laidUnder, shadowed, surfaced } from './surface'
+import { stout } from './triangles'
 import { waterLevel, type XY } from './water'
 
 export const kinds = ['seawall', 'riprap', 'mangrove', 'beach', 'bank', 'ramp'] as const
@@ -31,7 +32,7 @@ type Rock = 'brown' | 'gray' | 'pale' | 'rubble' | 'cobble'
  * and at each distance of `reaches` how much of a sandy bottom shows, how much of it weed and stones hide, and how light it is, each
  * from 0 to 1. A row is as long as the open water goes. `spots` are where the readings lie, when that is not straight out.
  */
-export type Bottom = { tone: string; parts: { at: XY; out: XY; sand: number[]; weed: number[]; light: number[]; tone?: string; spots?: XY[] }[][] }
+export type Bottom = { tone: string; parts: { at: XY; out: XY; sand: number[]; weed: number[]; light: number[]; tone?: string; spots?: XY[]; ends?: number }[][] }
 export const reaches = [0.7, 2, 3.5, 5.5, 8, 11, 15, 20, 27, 36]
 export type Stretch = {
   kind: Kind
@@ -67,6 +68,8 @@ type Packed = {
   unpaved: number[]
   poured: { p: number[]; c: string; s: 'concrete' | 'asphalt' }[]
   rocks: { p: number[]; h: number; r: number }[]
+  /** Beds of seagrass on the bottom, by their outlines. */
+  meadows?: number[][]
   pipes: { p: number[]; w: number }[]
   fences: { p: number[]; h: number }[]
   pads: number[][]
@@ -117,6 +120,8 @@ export const rings: Ring[] = (data?.rings ?? []).map(({ p, s }) => {
     })),
   }
 })
+/** Over how many meters on either side the bottom off one kind of shore goes over into the next one's. */
+const blent = 34
 const near = (p?: { at: XY }, q?: { at: XY }) => !!p && !!q && Math.hypot(p.at[0] - q.at[0], p.at[1] - q.at[1]) < 3
 // Where one stretch's look into the water ends and the next one's begins, both get the same one, halfway between the two and as far
 // out as either goes, or the edge of the one would show across the other.
@@ -125,14 +130,34 @@ for (const { stretches } of rings)
     const next = stretches[(i + 1) % stretches.length]
     const [a, b] = [s.bottom?.parts.at(-1)?.at(-1), next.bottom?.parts[0]?.[0]]
     if (!a || !b || a === b || !near(a, b)) return
-    const [x, z] = [a.out[0] + b.out[0], a.out[1] + b.out[1]]
-    const long = Math.hypot(x, z) || 1
+    const between = (p: XY, q: XY): XY => {
+      const long = Math.hypot(p[0] + q[0], p[1] + q[1]) || 1
+      return [(p[0] + q[0]) / long, (p[1] + q[1]) / long]
+    }
+    const along = (p: XY, q: XY) => p[0] * q[0] + p[1] * q[1]
+    // Where the line steps aside, as at the end of a bank of rock before a wall, the places at the step were read slantwise, across
+    // what those on either side of it show. With the same way out on both sides of the step, those at it look that way too.
+    const [before, after] = [s.bottom!.parts.at(-1)!, next.bottom!.parts[0]]
+    const [p, q] = [before.at(-4), after[3]]
+    const straight = p && q && along(p.out, q.out) > 0.9 ? between(p.out, q.out) : undefined
+    if (straight) for (const v of [...before.slice(-3), ...after.slice(0, 3)]) if (along(v.out, straight) < 0.95) v.out = straight
+    const out = between(a.out, b.out)
     const [m, n] = [a.sand.length, b.sand.length]
     const both = (p: number[], q: number[]) => Array.from({ length: Math.max(m, n) }, (_, k) => ((p[k] ?? q[k]) + (q[k] ?? p[k])) / 2)
     const tone = '#' + new T.Color(s.bottom!.tone).lerp(new T.Color(next.bottom!.tone), 0.5).getHexString()
-    const one = { at: a.at, out: [x / long, z / long] as XY, sand: both(a.sand, b.sand), weed: both(a.weed, b.weed), light: both(a.light, b.light), tone }
+    const one = { at: a.at, out, sand: both(a.sand, b.sand), weed: both(a.weed, b.weed), light: both(a.light, b.light), tone }
     Object.assign(a, one)
     Object.assign(b, one)
+    // Each stretch was read in one tone of its own. In the photograph the bottom goes over from the one to the other little by little, and
+    // it changed here between two places, in a straight line across the shallows.
+    for (const [part, own] of [[[...before].reverse(), s.bottom!.tone], [after, next.bottom!.tone]] as const) {
+      let on = 0
+      // Not as far as the other end of a short stretch, which has the tone it shares with the one beyond.
+      for (let k = 1; k < part.length - 1 && on < blent; k++) {
+        on += Math.hypot(part[k].at[0] - part[k - 1].at[0], part[k].at[1] - part[k - 1].at[1])
+        part[k].tone = '#' + new T.Color(tone).lerp(new T.Color(part[k].tone ?? own), T.MathUtils.smoothstep(on, 0, blent)).getHexString()
+      }
+    }
   })
 // Round a hollow the ways out from places side by side would cross, so those between are cut short. Out past there they are filled in
 // from the first ones on either side that go on.
@@ -157,6 +182,27 @@ for (const { stretches } of rings)
         }
       part.splice(0, part.length, ...ways)
     }
+// Where one place was read eight distances out and the next one only three, for a boat or a dock lay there, the look into the water
+// ended in teeth. How far out a place shows is held to a little more than its neighbors show, and it thins out toward that end.
+{
+  const lean = 0.9
+  const evened = (part: Bottom['parts'][number]) => {
+    for (const [from, step] of [[0, 1], [part.length - 1, -1]])
+      for (let i = from + step; i >= 0 && i < part.length; i += step) part[i].ends = Math.min(part[i].ends!, part[i - step].ends! + lean)
+  }
+  const all = rings.flatMap(({ stretches }) => stretches.flatMap((s) => s.bottom?.parts ?? []))
+  for (const part of all) for (const v of part) v.ends = v.sand.length
+  // What two stretches share where they meet ends as far out on either side.
+  for (let turn = 0; turn < 2; turn++) {
+    for (const part of all) evened(part)
+    for (const { stretches } of rings)
+      stretches.forEach((s, i) => {
+        const [a, b] = [s.bottom?.parts.at(-1)?.at(-1), stretches[(i + 1) % stretches.length].bottom?.parts[0]?.[0]]
+        if (a && b && near(a, b)) a.ends = b.ends = Math.min(a.ends!, b.ends!)
+      })
+  }
+  for (const part of all) evened(part)
+}
 /** The edge of the open water round each island, closed, in scene meters. */
 export const presentShore: XY[][] = rings.map(({ line }) => [...line, line[0]])
 /** The same as [longitude, latitude], in the form the map's own data has the land in. */
@@ -191,19 +237,53 @@ const within = ([x, z]: XY, ring: XY[]) => {
   }
   return inside
 }
+/** The edges of a long outline by the bands of 8 m they lie in, for the many shapes that are held against it. */
+export class Edges {
+  private readonly bands = new Map<number, number[]>()
+  constructor(readonly ring: XY[]) {
+    ring.forEach((a, i) => {
+      const b = this.after(i)
+      for (let k = Math.floor(Math.min(a[1], b[1]) / 8); k <= Math.floor(Math.max(a[1], b[1]) / 8); k++) {
+        const band = this.bands.get(k)
+        if (band) band.push(i)
+        else this.bands.set(k, [i])
+      }
+    })
+  }
+  private after(i: number) {
+    return this.ring[(i + 1) % this.ring.length]
+  }
+  /** Whether a place is inside it: `within`, of the edges beside the place alone. */
+  holds([x, z]: XY) {
+    let inside = false
+    for (const i of this.bands.get(Math.floor(z / 8)) ?? []) {
+      const [ax, az] = this.after(i),
+        [bx, bz] = this.ring[i]
+      if (az > z !== bz > z && x < ((bx - ax) * (z - az)) / (bz - az) + ax) inside = !inside
+    }
+    return inside
+  }
+  /** Its edges that reach into a box, in their order. */
+  in(west: number, east: number, north: number, south: number) {
+    const found = new Set<number>()
+    for (let k = Math.floor(north / 8); k <= Math.floor(south / 8); k++)
+      for (const i of this.bands.get(k) ?? []) {
+        const [a, b] = [this.ring[i], this.after(i)]
+        if (!(Math.max(a[0], b[0]) < west || Math.min(a[0], b[0]) > east || Math.max(a[1], b[1]) < north || Math.min(a[1], b[1]) > south)) found.add(i)
+      }
+    return [...found].sort((i, j) => i - j).map((i) => ({ a: this.ring[i], b: this.after(i), i }))
+  }
+}
 /**
  * A shape cut back to the level ground of an island. The mapped parks, the airfield and the lots at the water end at the old
  * outline, which is up to 14 m off: where one goes out past the edge it follows the edge until it comes back.
  */
-export function trimmed(shape: XY[], ground: XY[]): XY[] {
+export function trimmed(shape: XY[], ground: XY[], about = new Edges(ground)): XY[] {
   type Cross = { t: number; s: number; p: XY }
   const nodes: { p: XY; s?: number }[] = []
   const [west, east] = [Math.min(...shape.map((p) => p[0])), Math.max(...shape.map((p) => p[0]))],
     [north, south] = [Math.min(...shape.map((p) => p[1])), Math.max(...shape.map((p) => p[1]))]
-  const edges = ground.flatMap((a, i) => {
-    const b = ground[(i + 1) % ground.length]
-    return Math.max(a[0], b[0]) < west || Math.min(a[0], b[0]) > east || Math.max(a[1], b[1]) < north || Math.min(a[1], b[1]) > south ? [] : [{ a, b, i }]
-  })
+  const edges = about.in(west, east, north, south)
   for (let i = 0; i < shape.length; i++) {
     const [p, q] = [shape[i], shape[(i + 1) % shape.length]]
     nodes.push({ p })
@@ -218,7 +298,7 @@ export function trimmed(shape: XY[], ground: XY[]): XY[] {
     }
     nodes.push(...found.sort((a, b) => a.t - b.t).map(({ p, s }) => ({ p, s })))
   }
-  let inside = within(shape[0], ground)
+  let inside = about.holds(shape[0])
   const start = nodes.findIndex((n) => n.s !== undefined && !(inside = !inside))
   if (nodes.every((n) => n.s === undefined)) return inside ? shape : []
   // From the first place where it leaves the ground: along the edge to where it comes back, and on by its own line.
@@ -248,7 +328,7 @@ export function trimmed(shape: XY[], ground: XY[]): XY[] {
 }
 /** Cuts what is mapped on the ground back to today's island. What lies well inland of `coast` is left alone. */
 export function trimmer(coast: { toLand: (x: number, z: number) => number }) {
-  const grounds = rings.map(groundOf)
+  const grounds = rings.map((ring) => new Edges(groundOf(ring)))
   return (shape: XY[]): XY[] => {
     if (!grounds.length || shape.length < 3) return shape
     const near = shape.some(([ax, az], i) => {
@@ -259,7 +339,7 @@ export function trimmer(coast: { toLand: (x: number, z: number) => number }) {
     })
     if (!near) return shape
     for (const ground of grounds) {
-      const cut = trimmed(shape, ground)
+      const cut = trimmed(shape, ground.ring, ground)
       if (cut.length > 2) return cut
     }
     return []
@@ -408,24 +488,31 @@ export function landward(grounds: Grounds, trim: (shape: XY[]) => XY[]): Grounds
     return near.length > shape.length * 0.6
   }
   const flats = (data?.slabs ?? []).map(({ p }) => pairs(p, 10))
-  const holds = (row: { r: number[] }, places: XY[]) => {
-    const shape = pairs(row.r, 10)
-    return places.some((p) => within(p, shape))
+  /** An outline with the box round it, for most places that are held against it are nowhere near. */
+  const boxed = (ring: XY[]) => {
+    const [west, east, north, south] = ring.reduce(([a, b, c, d], [x, z]) => [Math.min(a, x), Math.max(b, x), Math.min(c, z), Math.max(d, z)], [Infinity, -Infinity, Infinity, -Infinity])
+    return { ring, about: ([x, z]: XY, by = 0) => x >= west - by && x <= east + by && z >= north - by && z <= south + by }
+  }
+  const outlines = new Map(grounds.paving.map((row) => [row, boxed(pairs(row.r, 10))]))
+  const holds = (row: Grounds['paving'][number], places: XY[]) => {
+    const { ring, about } = outlines.get(row)!
+    return places.some((p) => about(p) && within(p, ring))
   }
   // Dry grass, rubble, loose shell or boats on their trailers that passed for concrete from the air, and the slab that does lie there.
   const unpaved = pairs(data?.unpaved ?? [], 10)
   const small = ({ r }: { r: number[] }) => Math.abs(r.reduce((sum, v, i) => (i % 2 ? sum : sum + v * r[(i + 3) % r.length] - r[(i + 2) % r.length] * r[i + 1]), 0)) / 200 < 4000
-  const worn = (data?.washed ?? []).map(({ p }) => pairs(p, 10))
-  const bare = (row: { r: number[] }) => {
-    const ring = pairs(row.r, 10)
-    return ring.filter((q) => worn.some((patch) => within(q, patch))).length > ring.length * 0.5
+  const worn = (data?.washed ?? []).map(({ p }) => boxed(pairs(p, 10)))
+  const bare = (row: Grounds['paving'][number]) => {
+    const { ring } = outlines.get(row)!
+    return ring.filter((q) => worn.some((patch) => patch.about(q) && within(q, patch.ring))).length > ring.length * 0.5
   }
   const mistaken = grounds.paving.filter((row) => row.u !== 'road' && small(row) && (holds(row, unpaved) || bare(row)))
   // The spaces that were painted on it, or in the gaps along its edge, go with it, where nothing else was laid. A road has none.
   const slabs = (data?.poured ?? []).filter(({ s }) => s !== 'asphalt').map(({ p }) => pairs(p, 10))
-  const lost = mistaken.map(({ r }) => pairs(r, 10))
-  const paved = (q: XY) => slabs.some((slab) => within(q, slab)) || grounds.paving.some((row) => !mistaken.includes(row) && within(q, pairs(row.r, 10)))
-  const gone = (q: XY) => lost.some((shape) => within(q, shape) || shape.some((p) => width(p, q) < 6)) && !paved(q)
+  const missing = mistaken.map((row) => outlines.get(row)!)
+  const firm = [...slabs.map(boxed), ...grounds.paving.filter((row) => !mistaken.includes(row)).map((row) => outlines.get(row)!)]
+  const paved = (q: XY) => firm.some(({ ring, about }) => about(q) && within(q, ring))
+  const gone = (q: XY) => missing.some(({ ring, about }) => about(q, 6) && (within(q, ring) || ring.some((p) => width(p, q) < 6))) && !paved(q)
   const stalls = grounds.stalls.map((row) => ({ ...row, p: row.p.filter(([x, z, u, v]) => !gone([(x + u) / 20, (z + v) / 20])) }))
   const bays = grounds.bays?.map((row) => ({ ...row, p: Array.from({ length: row.p.length / 6 }, (_, i) => row.p.slice(i * 6, i * 6 + 6)).filter(([x, z]) => !gone([x / 10, z / 10])).flat() }))
   const laid = [...grounds.paving.filter((row) => !mistaken.includes(row)), ...(data?.poured ?? []).map(({ p, c, s }) => ({ u: 'parking' as const, s, c: '#' + c, r: p }))]
@@ -607,6 +694,14 @@ export const rooted = (plants: Plant[]): Plant[] =>
           if (sprout || p.kind === 'mangrove') return { ...p, ground: waterLevel + 0.05, ...(p.tall ? { tall: p.tall + Math.min(0.9, lawn - waterLevel) } : {}) }
           ;[x, z] = ashore(x, z, 0.7)
         }
+        // The foot the lidar saw of a trunk that leans out is no more in the water than its crown is.
+        if (p.foot && p.kind !== 'mangrove') {
+          const foot: XY = [x + p.foot[0], z + p.foot[1]]
+          if (nearShore(...foot) && !dry(foot)) {
+            const on = ashore(...foot, 0.6)
+            p = { ...p, foot: [on[0] - x, on[1] - z] }
+          }
+        }
         const y = slopeAt(x, z)
         return y === undefined ? (x === p.x && z === p.z ? p : { ...p, x, z }) : { ...p, x, z, ground: y, ...(p.tall ? { tall: p.tall + Math.min(0.9, lawn - y) } : {}) }
       })
@@ -781,6 +876,11 @@ const across: Record<Exclude<Kind, 'seawall' | 'riprap'>, [t: number, tone: stri
 const finishes: Record<Exclude<Kind, 'seawall'>, Finish> = { beach: 'sand', mangrove: 'plain', bank: 'gravel', ramp: 'concrete', riprap: 'gravel' }
 const width = (p: XY, q: XY) => Math.hypot(q[0] - p[0], q[1] - p[1]) || 1
 
+/**
+ * How far out from its line the rock of a bank goes on, awash. The channel's bank of quarry stone lies 4 m wide before its strip in
+ * the photograph, of which the lidar, flown at a higher tide, had the upper part alone.
+ */
+const awash = (s: Stretch, wide: number) => (s.strip && s.rock === 'brown' ? Math.max(1.3, 4 - wide) : 0)
 /** The ground of a bank of rock: small stones and the dark between them, as its material draws them, with the large ones lying on it. */
 function bed(skin: Skin, s: Stretch, one: Slice, next: number, shares: number[]) {
   const rock = s.rock ?? 'gray'
@@ -790,7 +890,10 @@ function bed(skin: Skin, s: Stretch, one: Slice, next: number, shares: number[])
     const c = color(stones[Math.floor(chance(id, k, 11) * stones.length)]).lerp(dark, 0.3 + 0.15 * chance(id, k, 12))
     return c.lerp(wetted.clone().multiply(c), Math.max(0, 1 - Math.max(0, shares[k]) / sizes[rock].damp))
   }
-  const at = (p: XY, q: XY, t: number): P => [p[0] + (q[0] - p[0]) * t, t < 0 ? waterLevel - 0.5 : rise('riprap', t, one.berm, s.foot, s.rock), p[1] + (q[1] - p[1]) * t]
+  const wide = width(lerp(one.p0, one.p1, 0.5), lerp(one.q0, one.q1, 0.5))
+  const out = awash(s, wide)
+  if (out) shares = [-out / wide, (-out * 0.72) / wide, (-out * 0.3) / wide, ...shares.slice(1)]
+  const at = (p: XY, q: XY, t: number): P => [p[0] + (q[0] - p[0]) * t, t < 0 ? (out ? waterLevel + 0.05 - 0.4 * Math.max(0, (-t * wide) / out - 0.72) : waterLevel - 0.5) : Math.max(out ? waterLevel + 0.05 : -9, rise('riprap', t, one.berm, s.foot, s.rock)), p[1] + (q[1] - p[1]) * t]
   for (let i = 0; i + 1 < shares.length; i++) {
     const [t0, t1] = [shares[i], shares[i + 1]]
     skin.quad([at(one.p0, one.q0, t0), at(one.p1, one.q1, t0), at(one.p1, one.q1, t1), at(one.p0, one.q0, t1)], [tint(one.id, i), tint(next, i), tint(next, i + 1), tint(one.id, i + 1)], number('gravel'))
@@ -914,20 +1017,21 @@ function tumble(stones: Stone[], s: Stretch, one: Slice, blend?: Blend) {
   const wide = width(lerp(one.p0, one.p1, 0.5), lerp(one.q0, one.q1, 0.5))
   const long = width(one.p0, one.p1)
   // The first of them lie drowned, and here and there one that rolled farther comes up through the water.
-  const drowned = 1.3
+  const lies = awash(s, wide)
+  const drowned = lies || 1.3
   const rows = Math.ceil((wide + drowned + 0.1) / gap),
     each = Math.max(1, Math.round(long / gap))
   for (let j = 0; j < rows; j++)
     for (let i = 0; i < each; i++) {
       const r = (k: number) => chance(one.id * 7 + j, i, 40 + k)
       const u = -drowned + (j + 0.2 + 0.6 * r(1)) * gap
-      if (u < 0 && r(2) < 0.2 + 0.6 * (-u / drowned)) continue
+      if (u < 0 && r(2) < (lies ? 0.5 * (-u / drowned) ** 3 : 0.2 + 0.6 * (-u / drowned))) continue
       // The upper edge of a bank is no ruled line: some of the last stones are missing.
       if (u > wide - (s.foot ? 0.12 : 0.1) || (!s.foot && u > wide - gap && r(2) < 0.4)) continue
       const t = u / (wide || 1)
       const v = (i + 0.12 + 0.76 * r(3)) / each
       const p = lerp(lerp(one.p0, one.p1, v), lerp(one.q0, one.q1, v), t)
-      const ground = t < 0 ? waterLevel - 0.1 + 0.22 * u : rise('riprap', Math.min(1, t), one.berm, s.foot, rock)
+      const ground = t < 0 ? (lies ? waterLevel - 0.02 - 0.16 * (-u / drowned) ** 2 : waterLevel - 0.1 + 0.22 * u) : rise('riprap', Math.min(1, t), one.berm, s.foot, rock)
       stones.push(stone(blend && r(13) < blend.odds ? blend.rock : rock, p[0], p[1], ground, r, Math.max(0, Math.min(1, 1.1 - t / damp + 0.9 * (r(14) - 0.5)))))
     }
 }
@@ -1012,7 +1116,8 @@ function bottomed(film: Film, { tone }: Bottom, a: Bottom['parts'][number][numbe
     const i = Math.min(k, n - 1)
     const d = k < 0 ? -1.2 : k >= n ? Math.min(reaches[n - 1] * 1.45, reaches[n]) : reaches[k]
     const q = Math.max(0, i)
-    const short = n === far ? 1 : i === n - 1 ? 0.55 : i === n - 2 ? 0.85 : 1
+    const ends = p.ends ?? n
+    const short = Math.max(0, Math.min(1, (ends - i) / Math.min(3.4, Math.max(1, ends))))
     const [from, more] = k >= 0 && p.spots ? [p.spots[i], d - reaches[i]] : [p.at, d]
     return { at: [from[0] + p.out[0] * more, from[1] + p.out[1] * more], look: [color(p.tone ?? tone).multiplyScalar(shown * Math.max(0.72, Math.min(1.5, 0.55 + 0.9 * p.light[q]))), last ? 0 : Math.min(0.94, p.sand[q] * 1.05) * fade * short], weed: last ? 0 : p.weed[q] * fade * short }
   }
@@ -1038,6 +1143,23 @@ function bald(film: Film, ring: XY[], tone: T.Color) {
   const y = lawn + 0.024
   for (const [i, j, k] of T.ShapeUtils.triangulateShape(inner.map(([x, z]) => new T.Vector2(x, z)), [])) film.quad([inner[i], inner[j], inner[k], inner[k]], [[tone, 1], [tone, 1], [tone, 1], [tone, 1]], ragged, y)
   ring.forEach((p, i) => film.quad([inner[i], inner[(i + 1) % n], ring[(i + 1) % n], p], [[tone, 1], [tone, 1], [tone, 0], [tone, 0]], ragged, y))
+}
+
+/** A bed of seagrass on the bottom: thick in its middle, and lost in the sand toward its outline. */
+function meadow(film: Film, ring: XY[]) {
+  const n = ring.length
+  let [size, round] = [0, 0]
+  ring.forEach((p, i) => {
+    const q = ring[(i + 1) % n]
+    size += (p[0] * q[1] - q[0] * p[1]) / 2
+    round += width(p, q)
+  })
+  const by = Math.min(4.5, (1.1 * Math.abs(size)) / round) * Math.sign(size)
+  const inner = offsets(ring, true).map((o, i): XY => [ring[i][0] + o[0] * by, ring[i][1] + o[1] * by])
+  const tone = color('#2c3a2a')
+  const y = waterLevel + 0.014
+  for (const [i, j, k] of T.ShapeUtils.triangulateShape(inner.map(([x, z]) => new T.Vector2(x, z)), [])) film.quad([inner[i], inner[j], inner[k], inner[k]], [[tone, 0.34], [tone, 0.34], [tone, 0.34], [tone, 0.34]], 0.3, y)
+  ring.forEach((p, i) => film.quad([inner[i], inner[(i + 1) % n], ring[(i + 1) % n], p], [[tone, 0.34], [tone, 0.34], [tone, 0], [tone, 0]], [0.3, 0.3, 0, 0], y))
 }
 
 /** The film's own stuff: weed and drowned stones in clumps, thicker or thinner, over sand that is nearly even. */
@@ -1165,8 +1287,8 @@ function rocky(heap = false) {
     diffuseColor.rgb *= 0.84 + 0.2 * coarse + 0.12 * fineGrain;
     ${heap ? `// Stones and the dark between them, for as long as a pixel is smaller than one.
     float wide_ = max(length(dFdx(rockAt.xz)), length(dFdy(rockAt.xz)));
-    float lie = 0.55 * rockNoise(rockAt * vec3(1.6, 0.2, 1.6)) + 0.45 * rockNoise(rockAt * vec3(3.4, 0.2, 3.4) + 7.0);
-    diffuseColor.rgb *= mix(0.86, mix(0.4, 1.16, smoothstep(0.36, 0.56, lie)), 1.0 - smoothstep(0.3, 1.0, wide_));` : ''}
+    float lie = 0.4 * rockNoise(rockAt * vec3(2.3, 0.3, 2.3)) + 0.6 * rockNoise(rockAt * vec3(5.1, 0.4, 5.1) + 7.0);
+    diffuseColor.rgb *= mix(0.94, mix(0.62, 1.12, smoothstep(0.27, 0.6, lie)), 1.0 - smoothstep(0.16, 0.62, wide_));` : ''}
     float tide = 1.0 - smoothstep(${(waterLevel + 0.12).toFixed(2)}, ${(waterLevel + 0.52).toFixed(2)}, rockAt.y + 0.22 * (coarse - 0.5));
     diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.052, 0.05, 0.026) * (0.7 + 0.7 * fineGrain), tide * 0.86);
   }`,
@@ -1200,7 +1322,7 @@ export function shoreToday() {
   const green = color(earth.grass)
   for (const ring of rings) {
     const line = groundOf(ring)
-    for (const three of T.ShapeUtils.triangulateShape(line.map(([x, z]) => new T.Vector2(x, -z)), []))
+    for (const three of stout(line.map(([x, z]) => [x, -z] as XY)))
       for (const i of three) {
         places.push(line[i][0], lawn, line[i][1])
         uv.push(line[i][0] / every, line[i][1] / every)
@@ -1216,6 +1338,8 @@ export function shoreToday() {
   // The tone in the middle of the mottle the old land wears (geometry.ts), and not the mottle: the grass has light and dark enough of its own.
   const land = new T.Mesh(sheet, new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide, color: new T.Color(0.83, 0.838, 0.806) }))
   land.name = 'Land'
+  // Everything else on the island lies on it, much of it no more than a hand higher.
+  laidUnder(land.material, behind.land)
   land.receiveShadow = true
   land.renderOrder = 0.5
   group.add(land)
@@ -1314,11 +1438,12 @@ export function shoreToday() {
       })
       slices(ring, s, 7).forEach((one, i, all) => {
         const tone = (hex: string) => color(hex)
-        const at = (p: XY, q: XY, t: number): P => [p[0] + (q[0] - p[0]) * t, t < 0 ? under : rise(s.kind, t, one.berm, s.foot, s.rock), p[1] + (q[1] - p[1]) * t]
+        const at = (p: XY, q: XY, t: number): P => [p[0] + (q[0] - p[0]) * t, t < 0 ? (lies && t > -lies * 0.9 ? waterLevel + 0.05 : under) : rise(s.kind, t, one.berm, s.foot, s.rock), p[1] + (q[1] - p[1]) * t]
         const { stones } = rockTones[s.rock ?? 'gray']
         const mid = s.kind === 'riprap' ? tone(stones[0]).lerp(tone(stones[1]), chance(one.id, 1, 71)) : s.kind === 'beach' ? tone(sandTones.dry) : s.kind === 'ramp' ? tone('#bdb7a8') : tone(s.kind === 'mangrove' ? mud : '#857a5c')
         const low = s.kind === 'riprap' ? mid.clone().lerp(wetted.clone().multiply(mid), 0.8) : tone(s.kind === 'beach' ? sandTones.wet : '#4a443a')
-        const rows: [t: number, c: T.Color][] = [[-0.1, low], [s.kind === 'beach' ? 0.05 : 0.08, low], [s.kind === 'beach' ? 0.3 : s.kind === 'riprap' ? sizes[s.rock ?? 'gray'].damp : 0.26, mid], ...(one.berm > 0.3 || s.rock === 'cobble' ? [[0.52, mid] as [number, T.Color]] : []), [1, mid]]
+        const lies = s.kind === 'riprap' ? awash(s, width(one.p0, one.q0)) / width(one.p0, one.q0) : 0
+        const rows: [t: number, c: T.Color][] = [...(lies ? [[-lies, low], [-lies * 0.8, low]] as [number, T.Color][] : [[-0.1, low]] as [number, T.Color][]), [s.kind === 'beach' ? 0.05 : 0.08, low], [s.kind === 'beach' ? 0.3 : s.kind === 'riprap' ? sizes[s.rock ?? 'gray'].damp : 0.26, mid], ...(one.berm > 0.3 || s.rock === 'cobble' ? [[0.52, mid] as [number, T.Color]] : []), [1, mid]]
         for (let r = 0; r + 1 < rows.length; r++) {
           const [[a, ca], [b, cb]] = [rows[r], rows[r + 1]]
           ;(s.kind === 'riprap' ? banks : whole).quad([at(one.p0, one.q0, a), at(one.p1, one.q1, a), at(one.p1, one.q1, b), at(one.p0, one.q0, b)], [ca, ca, cb, cb], number(finishes[s.kind as 'beach']))
@@ -1335,6 +1460,12 @@ export function shoreToday() {
   for (const { p, c } of data.washed) {
     const ring = pairs(p, 10)
     bald(patches, ring, color('#' + c).multiply(worn))
+  }
+  // Seagrass off the shore, in the wide view and in the near one.
+  for (const flat of data.meadows ?? []) {
+    const ring = pairs(flat, 10)
+    meadow(around, ring)
+    give(...ring[0], ({ film }) => meadow(film, ring))
   }
   // The cap of a wall that goes on over the land, level with the lawn or nearly.
   for (const { p, w } of data.ledges) {
@@ -1473,7 +1604,7 @@ export function shoreToday() {
     const near = nearestTop(from, to)
     for (let i = 0; i + 1 < near.length; i++) {
       const [[a, ain], [b, bin]] = [near[i], near[i + 1]]
-      const tone = color('#a8a294').multiplyScalar(0.94 + 0.1 * chance(Math.round(a[0] * 10), Math.round(a[1] * 10), 91))
+      const tone = color('#e9e1d6').multiplyScalar(0.95 + 0.07 * chance(Math.round(a[0] * 10), Math.round(a[1] * 10), 91))
       give(...a, ({ skin }) => skin.quad([[a[0] + ain[0] * 0.65, lawn + 0.045, a[1] + ain[1] * 0.65], [b[0] + bin[0] * 0.65, lawn + 0.045, b[1] + bin[1] * 0.65], [b[0] + bin[0] * 1.9, lawn + 0.045, b[1] + bin[1] * 1.9], [a[0] + ain[0] * 1.9, lawn + 0.045, a[1] + ain[1] * 1.9]], [tone, tone, tone, tone], number('concrete')))
     }
   }
@@ -1574,8 +1705,11 @@ export function shoreToday() {
         }
       }
       far.visible = !close || waiting
-      const fewer = made > 0 || Math.abs(sharp - held) > held * 0.08 || !Number.isFinite(sharp)
-      if (fewer) held = sharp
+      // On the street a view has no scale, and all the stones are drawn: coming back from there is a change like any other.
+      const wide = sharp / pixels.pixels
+      const fewer = made > 0 || (wide !== held && !(Math.abs(wide / held - 1) <= 0.08))
+      // From afar no stone is counted, so the last count stands for the scale it was made at.
+      if (fewer && close) held = wide
       for (const { group: g, stones } of plots.values()) {
         if (!g) continue
         g.visible = close

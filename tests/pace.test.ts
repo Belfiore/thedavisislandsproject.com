@@ -113,11 +113,12 @@ test('the scene paces motion by the display and by nothing else', () => {
   // The rules of the loop are checked where they can be run (atlas-loop.test.ts, quality.test.ts). This reads the scene
   // itself, so that a timer for motion, a freeze or a rest cannot come back unnoticed.
   const scene = readFileSync(new URL('../src/atlas/scene.ts', import.meta.url), 'utf8')
-  // One timer is allowed: the look taken a few times a second while everything that moves is out of sight.
+  // Two timers are allowed: the look taken a few times a second while everything that moves is out of sight, and the four
+  // seconds a lost graphics card is given to come back before the page says so (`fail`). Neither paces motion.
   const timers = [...scene.matchAll(/(?:window\.)?setTimeout\(([^,)]*)/g)].map((m) => m[1].trim())
   assert.deepEqual(
     timers.filter((what) => what !== 'request' && what !== 'run'),
-    ['drift'],
+    ['drift', 'fail'],
     `timers in scene.ts: ${timers.join(', ')}`,
   )
   assert.match(scene, /glance = window\.setTimeout\(drift, lookEvery\)/)

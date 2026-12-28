@@ -6,7 +6,7 @@
 // had it when it saw to it that nobody is in its way.
 //
 // Pure: geometry only.
-import { nearest as nearestOn, trackOf, when, type Track } from '../paths'
+import { nearest as nearestOn, trackOf, turned, when, type Track } from '../paths'
 import { drive, driven, inLanes, gentle, joined, lay, mixAt, timed, type Edge, type Laid, type Leg, type Net } from './roads'
 import { footPace, routes, type Part, type Stop } from './routes'
 import type { Street } from './rigs'
@@ -106,8 +106,12 @@ export function tracksOf(net: Net, ways: WaysOf) {
   /** The boulevard's bicycle lanes, each way. */
   const lanes = [['boulevard-in', 'boulevard-between', 'boulevard-out'], ['boulevard-back']].map((names) => names.map(stretch).flatMap((edge) => (edge ? run(edge) : [])))
   let village: Track[] | undefined
-  /** On the Village's pavements: a track for each line people keep there. */
-  const pavement = () => (village ??= pavements().map(({ path }) => trackOf(path, { cruise: footPace, gain: 9, brake: 9, grip: 99, base: 0 })))
+  /**
+   * On the Village's pavements: a track for each line people keep there. They keep to the right of each other, so on the west walk
+   * those who go north walk on the side of the curb and on the east walk on the side of the shops. Left to choose, whoever
+   * came first sent all the others the same way, for there is no room to pass between a table and a tree.
+   */
+  const pavement = () => (village ??= pavements().map(({ side, line, path }) => trackOf(line === 0 === side < 0 ? turned(path) : path, { cruise: footPace, gain: 9, brake: 9, grip: 99, base: 0 })))
   const bay = (e: Edge) => !!e.name?.startsWith('bay-walk')
 
   /** The parts of stretches a way is made of, or undefined where one of them is not in this graph. */

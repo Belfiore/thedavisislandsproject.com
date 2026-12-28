@@ -163,9 +163,7 @@
    {"id": "tra-se-10859-12468", "line": [[-82.4469865, 27.9107859], [-82.446968, 27.910749], [-82.4469495, 27.9107121]], "width": 0.25, "mark": "tire", "strong": 0.6, "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"},
    {"id": "tra-se-10878-12465", "line": [[-82.4469657, 27.9107859], [-82.4469495, 27.9107531], [-82.446932, 27.9107162]], "width": 0.25, "mark": "tire", "strong": 0.55, "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"},
    {"id": "tra-se-5722-11335", "line": [[-82.4520264, 27.9118482], [-82.4521117, 27.9118518], [-82.4521828, 27.9118121], [-82.45226, 27.9117255], [-82.4523515, 27.911619]], "width": 4.4, "mark": "dust", "strong": 0.3, "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"},
-   {"id": "tra-se-5861-11133", "line": [[-82.4520264, 27.9118518], [-82.4520975, 27.9119024], [-82.4520731, 27.9119836], [-82.4519857, 27.9120774]], "width": 4.4, "mark": "dust", "strong": 0.3, "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"},
-   {"id": "tra-se-4243-13317", "line": [[-82.4535604, 27.9100164], [-82.4536153, 27.9100561], [-82.4536823, 27.9100218], [-82.4537534, 27.9099478], [-82.4538347, 27.909872]], "width": 4.2, "mark": "dust", "strong": 0.3, "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"},
-   {"id": "tra-se-4374-13139", "line": [[-82.4535604, 27.910029], [-82.453601, 27.9100922], [-82.4535645, 27.9101879], [-82.4534995, 27.9102637]], "width": 4.2, "mark": "dust", "strong": 0.3, "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"}
+   {"id": "tra-se-5861-11133", "line": [[-82.4520264, 27.9118518], [-82.4520975, 27.9119024], [-82.4520731, 27.9119836], [-82.4519857, 27.9120774]], "width": 4.4, "mark": "dust", "strong": 0.3, "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"}
   ],
   "misread": [
    {"id": "pav-11327-13587-d", "why": "grass and the shade of trees beside the road round the lot, read as slabs of concrete with stalls", "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"},
