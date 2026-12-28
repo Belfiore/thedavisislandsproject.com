@@ -1,12 +1,12 @@
 // Shared pieces of the D. P. Davis houses pages and map layer. Plain components, so the server pages
 // and the client map can both use them.
 import Link from 'next/link'
-import { ArrowUpRight } from 'lucide-react'
 import { Print } from '@/components/print'
+import { ViewSources } from '@/components/reveal'
 import {
   type House,
   type HouseMedia,
-  architectText,
+  type Source,
   costText,
   heroOf,
   houseHref,
@@ -18,22 +18,20 @@ import {
 } from '@/content/houses'
 import './parts.css'
 
-/** The evidence tier, as a badge. Only Tier 1 says "D. P. Davis house". */
-export function TierBadge({ house, long = false }: { house: House; long?: boolean }) {
+/** Whose house it is, as a badge. Only Tier 1 says "D. P. Davis house". */
+export function TierBadge({ house }: { house: House }) {
   return (
     <span className={'tierBadge ' + tierClass(house)} data-tier={house.tier}>
-      {long && house.tier !== 3 ? house.tier_label : tierBadge(house)}
+      {tierBadge(house)}
     </span>
   )
 }
 
-export function StatusPill({ house, detail = false }: { house: House; detail?: boolean }) {
-  const gone = isGone(house)
+export function StatusPill({ house }: { house: House }) {
   return (
-    <span className={'statusPill ' + (gone ? 'gone' : 'standing') + (house.status === 'demolished_unconfirmed' ? ' unsure' : '')}>
+    <span className={'statusPill ' + (isGone(house) ? 'gone' : 'standing')}>
       <i aria-hidden="true" />
       {statusText(house)}
-      {detail && house.demolition?.permit && <small> · permit {house.demolition.permit}</small>}
     </span>
   )
 }
@@ -75,7 +73,7 @@ export function HouseFigure({
   return (
     <figure className={'houseFigure ' + className} data-asset={item.asset_id} data-depicts={item.depicts}>
       <div className="houseImage">
-        <Print src={item.image_url} alt={item.title} eager={eager} missing="Preview unavailable · See the source record" />
+        <Print src={item.image_url} alt={item.title} eager={eager} missing="Photograph unavailable here" />
         {item.depicts === 'street' && <span className="streetTag">Street scene</span>}
       </div>
       {caption && (
@@ -89,29 +87,30 @@ export function HouseFigure({
 }
 
 /**
- * The architectural record as a title block, for a house with no photograph. Never a grey box.
+ * The house's year, address and what is known of its design as a title block, for a house with no
+ * photograph. Never a grey box, and never a row that says a fact is missing.
  */
 export function SpecPlate({ house, as = 'div' }: { house: House; as?: 'div' | 'header' }) {
   const Tag = as
+  const facts = [
+    ['Architect', house.architect],
+    ['Cost', costText(house)],
+    ['Style', house.style],
+  ].filter(([, value]) => value)
   return (
-    <Tag className={'specPlate ' + tierClass(house) + (isGone(house) ? ' gone' : '')} aria-label={'Architectural record of ' + house.address}>
+    <Tag className={'specPlate ' + tierClass(house) + (isGone(house) ? ' gone' : '')}>
       <span className="specYear">{house.year_built}</span>
       <span className="specAddress">{house.address}</span>
-      <dl>
-        <div>
-          <dt>Architect</dt>
-          <dd>{architectText(house)}</dd>
-        </div>
-        <div>
-          <dt>Cost</dt>
-          <dd>{costText(house)}</dd>
-        </div>
-        <div>
-          <dt>Style</dt>
-          <dd>{house.style ?? 'Not yet surveyed'}</dd>
-        </div>
-      </dl>
-      <span className="specNote">No archival photograph in the record</span>
+      {facts.length > 0 && (
+        <dl>
+          {facts.map(([label, value]) => (
+            <div key={label}>
+              <dt>{label}</dt>
+              <dd>{value}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
     </Tag>
   )
 }
@@ -126,7 +125,7 @@ export function HouseCard({ house }: { house: House }) {
       <Link href={houseHref(house)} className="houseCardLink">
         {hero ? (
           <div className="houseCardPicture">
-            <Print src={hero.image_url} alt={hero.title} missing="Preview unavailable · See the source record" />
+            <Print src={hero.image_url} alt={hero.title} missing="Photograph unavailable here" />
             {hero.depicts === 'street' && <span className="streetTag">Street scene</span>}
             {isGone(house) && <span className="lossRibbon">{statusText(house)}</span>}
           </div>
@@ -139,8 +138,8 @@ export function HouseCard({ house }: { house: House }) {
           <p className="houseCardName">{house.name}</p>
           <p className="houseCardFacts">
             <span>{house.year_built}</span>
-            <span>{architectText(house)}</span>
-            <span>{costText(house)}</span>
+            {house.architect && <span>{house.architect}</span>}
+            {costText(house) && <span>{costText(house)}</span>}
           </p>
         </div>
       </Link>
@@ -153,74 +152,40 @@ export function HouseCard({ house }: { house: House }) {
   )
 }
 
-/** Source ids as short links to the sources list at the foot of the page. */
-export function SourceRefs({ ids, label = 'Sources' }: { ids: string[]; label?: string }) {
-  const unique = [...new Set(ids)]
-  if (!unique.length) return null
+/** The records behind a section, folded under View sources. */
+export function HouseSources({
+  ids,
+  id,
+  children,
+}: {
+  ids: string[]
+  id?: string
+  children?: React.ReactNode
+}) {
   return (
-    <p className="houseCite">
-      <span>{label}</span>
-      {unique.map((id) => (
-        <a key={id} href={'#' + id}>
-          {shortTitle(id)}
-        </a>
-      ))}
-    </p>
-  )
-}
-/** "House at 116 West Davis Boulevard (National Register …)" reads "NRHP form, 116 W Davis Blvd". */
-export function shortTitle(id: string) {
-  const s = sourceOf(id)
-  if (!s) return id
-  const form = s.title.match(/^House at (.+) \(National Register/)
-  if (form)
-    return (
-      'NRHP form, ' +
-      form[1]
-        .replace('West ', 'W ')
-        .replace(/Avenue$/, 'Ave')
-        .replace(/Boulevard$/, 'Blvd')
-        .replace(/Street$/, 'St')
-        .replace(/Drive$/, 'Dr')
-        .replace(/Circle$/, 'Cir')
-    )
-  const known: Record<string, string> = {
-    'src-0011': 'NRHP Multiple Property form (1989)',
-    'src-0095': 'County parcel record, 2026',
-    'src-1213': 'County permit history',
-    'src-9420': 'Preservation Commission report, 2025',
-    'src-9421': 'City of Tampa building outlines',
-    'src-9422': 'Burgert Brothers collection',
-    'src-9423': 'Wikimedia Commons photographs',
-    'src-9424': 'City of Tampa designations, 2024',
-  }
-  return known[id] ?? s.title
-}
-
-/** The full source list, each entry an anchor the short links point at. */
-export function SourceList({ ids }: { ids: string[] }) {
-  return (
-    <ol className="houseSources">
-      {[...new Set(ids)].sort().map((id) => {
-        const s = sourceOf(id)
-        if (!s) return null
-        return (
-          <li key={id} id={id}>
-            <span className="sourceId">{id}</span>
-            {s.href ? (
-              <a href={s.href} rel="noreferrer">
-                {s.title}
-                <ArrowUpRight size={14} />
-              </a>
-            ) : (
-              s.title
-            )}
-            <small>
-              {[s.creator, s.repository, s.date, s.identifier].filter(Boolean).join(' · ')}
-            </small>
-          </li>
-        )
+    <ViewSources
+      id={id}
+      items={[...new Set(ids)].sort().flatMap((key) => {
+        const s = sourceOf(key)
+        return s ? [{ id: s.id, title: sourceTitle(s), href: s.href, detail: sourceDetail(s) }] : []
       })}
-    </ol>
+    >
+      {children}
+    </ViewSources>
   )
 }
+/** A source by the name a reader would know it by. */
+const plainTitles: Record<string, string> = {
+  'src-0011': 'Mediterranean Revival Style Buildings of Davis Islands, National Register form',
+  'src-0095': 'Hillsborough County parcel records, 2026',
+  'src-1213': 'Hillsborough County permit records',
+  'src-9420': 'Report on the Historic Preservation Commission meeting of July 15, 2025',
+  'src-9421': 'City of Tampa building outlines and addresses',
+  'src-9423': 'Photographs of the houses, 2007',
+  'src-9424': 'City of Tampa list of historic designations',
+}
+function sourceTitle(s: Source) {
+  const form = s.title.match(/^(House at .+) \(National Register/)
+  return plainTitles[s.id] ?? (form ? form[1] + ', National Register form' : s.title)
+}
+const sourceDetail = (s: Source) => [s.repository, s.date.slice(0, 4)].filter(Boolean).join(', ') || undefined

@@ -191,7 +191,7 @@ test('formatting and geometry helpers', () => {
   assert.equal(money(15_000_000), '$15.0M')
   assert.equal(money(850_000), '$850K')
   assert.equal(money(5502), '$5,502')
-  assert.equal(money(null), '—')
+  assert.equal(money(null), '')
   assert.equal(cagr(100, 200, 1)!.toFixed(0), '100')
   const square: [number, number][] = [
     [-82.45, 27.92],

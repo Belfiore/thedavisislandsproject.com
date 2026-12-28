@@ -169,7 +169,7 @@
 .pdRow {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto 72px 18px;
+  grid-template-columns: minmax(0, 1fr) 72px 18px;
   gap: 4px 18px;
   align-items: center;
   padding: 14px 0;
@@ -206,8 +206,7 @@
   font: 500 20px/1.25 var(--serif);
   color: var(--ink);
 }
-.pdLost,
-.pdUnknown {
+.pdLost {
   display: inline-block;
   margin-left: 10px;
   padding: 3px 8px;
@@ -216,14 +215,8 @@
   font: 650 11px/1 var(--sans);
   letter-spacing: 0.04em;
   text-transform: uppercase;
-}
-.pdLost {
   background: #f3e1d8;
   color: #8a3f26;
-}
-.pdUnknown {
-  background: var(--light);
-  color: var(--muted);
 }
 .pdAlias {
   font: italic 400 15px/1.35 var(--serif);
@@ -235,26 +228,6 @@
   gap: 2px 16px;
   font: 400 14px/1.4 var(--sans);
   color: var(--muted);
-}
-.pdEvidence {
-  justify-self: end;
-  padding: 4px 9px;
-  border-radius: 12px;
-  font: 600 12px/1.2 var(--sans);
-  white-space: nowrap;
-}
-.pdEvidence.strong {
-  background: #e2ece4;
-  color: #1f5a3e;
-}
-.pdEvidence.medium {
-  background: #ecebe0;
-  color: #4d5a4f;
-}
-.pdEvidence.weak {
-  background: transparent;
-  color: #6c6a5c;
-  box-shadow: inset 0 0 0 1px #cfcbb8;
 }
 .pdMap {
   position: relative;
@@ -300,14 +273,8 @@
     grid-template-columns: minmax(0, 1fr) auto;
     gap: 8px 12px;
   }
-  .pdEvidence {
-    grid-column: 1;
-    grid-row: 2;
-    justify-self: start;
-  }
   .pdMap {
     grid-column: 2;
-    grid-row: 1 / span 2;
   }
   .pdMap.none,
   .pdArrow {
@@ -341,59 +308,22 @@
   margin: 22px 0 26px;
   font: 400 clamp(20px, 1.8vw, 24px) / 1.45 var(--serif);
 }
-.placeRecordDir {
-  margin-top: 44px;
-}
-.placeRecordDir h2 {
-  margin: 0 0 14px;
-  font: 500 26px/1.2 var(--serif);
-}
-.placeRecordDir h3 {
-  margin: 28px 0 10px;
-  font: 600 15px/1.3 var(--sans);
-}
-.placeFacts {
-  display: grid;
-  margin: 0;
-  border-top: 1px solid var(--line);
-}
-.placeFacts > div {
-  display: grid;
-  grid-template-columns: 130px 1fr;
-  gap: 16px;
-  padding: 12px 0;
-  border-bottom: 1px solid var(--line);
-}
-.placeFacts dt {
-  font: 600 13px/1.5 var(--sans);
+.placeYears {
+  margin: -8px 0 26px;
+  font: 500 16px/1.5 var(--sans);
   color: var(--muted);
 }
-.placeFacts dd {
-  margin: 0;
-  font-size: 15px;
+.placeEntry .deck + .placeYears {
+  margin-top: -14px;
 }
-.placeFacts small {
-  display: block;
-  margin-top: 4px;
-  color: var(--muted);
+
+/* The five places with a page in two columns: what happened there, then what to read next. */
+.chronology > p {
+  max-width: 62ch;
+}
+.chronology > p + p {
+  margin-top: 14px;
 }
 .placeSources {
-  margin: 0;
-  padding-left: 20px;
-  font-size: 14px;
-  line-height: 1.5;
-}
-.placeSources li + li {
-  margin-top: 6px;
-}
-.placeSources a {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  text-decoration-color: #11493355;
-}
-@media (max-width: 740px) {
-  .placeFacts > div {
-    grid-template-columns: 1fr;
-    gap: 2px;
-  }
+  margin-top: 28px;
 }

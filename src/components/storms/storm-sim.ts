@@ -10,7 +10,7 @@
 //   outage    recorded   Hillsborough County reports to the Florida PSC; there is no island record
 //   permits   recorded   by issue date, which is not the day a house came down
 // Cloud and rain are drawn from the storm's distance and wind radii. They are not radar.
-import { record, peak, shareAt, feet, percent, type Layer } from '@/content/storms'
+import { record, peak, shareAt, feet, percent, overTide, tideWords, miles } from '@/content/storms'
 import {
   theatre,
   type StormKey,
@@ -210,25 +210,25 @@ export function skyAt(storm: StormKey, time: number) {
   }
   return { cloud: Math.max(0.1, cloud), rain, wet }
 }
-/** "west-north-west", from a compass bearing in degrees. */
+/** "west-northwest", from a compass bearing in degrees. */
 export function compass(degrees: number) {
   const names = [
     'north',
-    'north-north-east',
-    'north-east',
-    'east-north-east',
+    'north-northeast',
+    'northeast',
+    'east-northeast',
     'east',
-    'east-south-east',
-    'south-east',
-    'south-south-east',
+    'east-southeast',
+    'southeast',
+    'south-southeast',
     'south',
-    'south-south-west',
-    'south-west',
-    'west-south-west',
+    'south-southwest',
+    'southwest',
+    'west-southwest',
     'west',
-    'west-north-west',
-    'north-west',
-    'north-north-west',
+    'west-northwest',
+    'northwest',
+    'north-northwest',
   ]
   return names[Math.round((((degrees % 360) + 360) % 360) / 22.5) % 16]
 }
@@ -382,36 +382,31 @@ export function snapshot(storm: StormKey, position: number): Snapshot {
 
 // ── Chapters and views ───────────────────────────────────────────────────────
 export type ViewId = 'overview' | 'seawall' | 'tgh' | 'airport' | 'village'
-export const views: { id: ViewId; label: string; note: string; layer: Layer }[] = [
+export const views: { id: ViewId; label: string; note: string }[] = [
   {
     id: 'overview',
     label: 'Island Overview',
-    note: 'The whole island and Hillsborough Bay. Water over the land is the model: each 4 m cell fills when the gauge passes the level at which the bay can reach it.',
-    layer: 'modeled',
+    note: 'The whole island and Hillsborough Bay.',
   },
   {
     id: 'seawall',
     label: 'Seawall & Bayfront',
-    note: 'Low along the west shore. The bay’s height against the wall follows the East Bay gauge; where it comes over is the model’s answer, not a surveyed breach.',
-    layer: 'modeled',
+    note: 'The west shore from low down. Where the bay comes over the wall is an estimate.',
   },
   {
     id: 'tgh',
     label: 'Tampa General (AquaFence)',
-    note: 'The hospital put its AquaFence barrier round the main campus for both storms and reports that it kept the water out. The line drawn here is illustrative, not the surveyed barrier.',
-    layer: 'recorded',
+    note: 'The hospital put up its AquaFence barrier for both storms and reports that it kept the water out. The barrier’s line is drawn for illustration.',
   },
   {
     id: 'airport',
     label: 'Knight Airport',
-    note: 'The airport authority reported up to 4 ft of salt water over the whole airfield in Helene. The depth drawn is the model’s, which runs shallower.',
-    layer: 'recorded',
+    note: 'The airport authority reported up to 4 ft of salt water over the whole airfield in Helene. The replay draws it shallower.',
   },
   {
     id: 'village',
     label: 'The Village',
-    note: 'Davis Boulevard after dark. Lights dim with the county outage curve and go out where the model has water; no island outage record exists.',
-    layer: 'modeled',
+    note: 'Davis Boulevard after dark. Lights dim as power fails across the county and go out where the water reaches.',
   },
 ]
 export type Chapter = {
@@ -469,8 +464,7 @@ function build(): Record<StormKey, Chapter[]> {
   const topped = record.crossings.helene.find((c) => c.level === 5)!
   const worst = record.outages.milton
   const peakLevel = record.flood.levels.find((l) => Math.abs(l.level - top.max) < 0.01)!
-  const nm = (s: Snapshot) => Math.round(s.centre.nm) + ' nautical miles'
-  const where = (s: Snapshot) => `${nm(s)} to the ${compass(s.centre.bearing)}`
+  const where = (s: Snapshot) => `${miles(s.centre.nm)} miles to the ${compass(s.centre.bearing)}`
   const landfall = (storm: StormKey) =>
     Date.parse(theatre.tracks[storm].find((f) => f.landfall)!.time)
   const helene: Chapter[] = [
@@ -482,7 +476,7 @@ function build(): Record<StormKey, Chapter[]> {
       edt('2024-09-25 16:30'),
       'overview',
       (s) =>
-        `Helene is a hurricane ${where(s)}, in the Yucatán Channel. East Bay reads ${feet(s.level)} and the island is dry.`,
+        `Helene is a hurricane in the Yucatán Channel, ${where(s)}. The bay is ${tideWords(s.level)} and the island is dry.`,
     ),
     chapter(
       'helene',
@@ -492,7 +486,7 @@ function build(): Record<StormKey, Chapter[]> {
       Date.parse(topped.time),
       'seawall',
       (s) =>
-        `East Bay passes 5 ft above NAVD88. The model has the bay over the lowest ${percent(s.share)} of the island’s land. Helene is ${where(s)} and comes no closer than ${record.storms.find((x) => x.id === record.focus.helene)!.closestNm} nautical miles.`,
+        `The bay passes ${tideWords(s.level)} and covers the lowest ground, an estimated ${percent(s.share)} of the island. Helene is ${where(s)}. It never came closer than ${record.storms.find((x) => x.id === record.focus.helene)!.closestMi} miles.`,
     ),
     chapter(
       'helene',
@@ -501,8 +495,8 @@ function build(): Record<StormKey, Chapter[]> {
       edtClock(Date.parse(top.maxTime)),
       Date.parse(top.maxTime),
       'overview',
-      (s) =>
-        `East Bay peaks at ${feet(top.max)}. The model has water over ${percent(s.share)} of the island’s land, typically ${peakLevel.depth.p25.toFixed(1)} to ${peakLevel.depth.p75.toFixed(1)} ft deep across the middle half of the flooded ground, not 8 ft. The county’s last report had ${s.outage.last?.pct.toFixed(1)}% of accounts out; the next came ${Math.round(s.outage.gap)} hours later. The island was likely dark.`,
+      () =>
+        `The bay peaks at ${tideWords(top.max)}. By our estimate almost all of the island is under water, typically ${peakLevel.depth.p25.toFixed(1)} to ${peakLevel.depth.p75.toFixed(1)} ft deep. The island was likely dark.`,
     ),
     chapter(
       'helene',
@@ -512,7 +506,7 @@ function build(): Record<StormKey, Chapter[]> {
       edt('2024-09-27 07:20'),
       'overview',
       (s) =>
-        `Sunrise. East Bay is back to ${feet(s.level)} and the model has ${percent(s.share)} of the land still reached. Real water left more slowly than this, through the same drains and low walls it came in by.`,
+        `Sunrise. The bay is back to ${tideWords(s.level)}. Water on the ground took longer to drain than the replay shows.`,
     ),
   ]
   const end = snapshot('helene', 1)
@@ -523,7 +517,7 @@ function build(): Record<StormKey, Chapter[]> {
     when: 'Sep 2024 to Dec 2026',
     position: stormShare + 0.004,
     view: 'overview',
-    caption: `${end.permits.issued} lots have had a full-demolition permit issued since Helene. Each is marked on the day its permit was issued, which is not the day a house came down. About ${expectedAtSteadyRate} of the ${end.permits.issued} would be expected at the island’s 2015 to 2023 pace.`,
+    caption: `${end.permits.issued} lots have had a demolition permit since Helene. Each is marked on the day its permit was issued, not the day a house came down. About ${expectedAtSteadyRate} of the ${end.permits.issued} would be normal for the island at its 2015 to 2023 pace.`,
   })
   const milton: Chapter[] = [
     chapter(
@@ -534,17 +528,17 @@ function build(): Record<StormKey, Chapter[]> {
       edt('2024-10-09 17:00'),
       'overview',
       (s) =>
-        `Milton is ${where(s)}, ${((landfall('milton') - s.time) / HOUR).toFixed(1)} hours from landfall south of the bay. East Bay reads ${feet(s.level)}: the wind is already blowing the water out.`,
+        `Milton is ${where(s)}, ${((landfall('milton') - s.time) / HOUR).toFixed(1)} hours from landfall south of the bay. Its wind is already blowing the water out. The bay is ${tideWords(s.level)}.`,
     ),
     chapter(
       'milton',
       'drained',
       'Bay pulled out',
-      `${feet(low.min)}, ${edtClock(Date.parse(low.minTime))}`,
+      `${feet(overTide(low.min), 1)}, ${edtClock(Date.parse(low.minTime))}`,
       Date.parse(low.minTime),
       'seawall',
       () =>
-        `East Bay falls to ${feet(low.min)}, ${feet(Math.abs(low.minSurge), 1)} below the predicted tide. Milton did not flood Davis Islands from the bay. Its winds emptied the bay’s rim; the damage here was wind and rain. The bay bottom drawn is illustrative: the lidar has no depths.`,
+        `The bay falls to ${tideWords(low.min)}. Milton did not flood Davis Islands from the bay. The damage here came from wind and rain. The bay bottom shown is illustrative.`,
     ),
     chapter(
       'milton',
@@ -554,7 +548,7 @@ function build(): Record<StormKey, Chapter[]> {
       Date.parse(worst.time),
       'overview',
       (s) =>
-        `${worst.utility} reports ${worst.pctOut}% of ${worst.county} County accounts without power, the worst of the storm. East Bay is back to ${feet(s.level)}. There is no outage record for the island alone.`,
+        `${worst.utility} reports ${worst.pctOut}% of its ${worst.county} County customers without power, the most in the storm. The bay is back to ${tideWords(s.level)}.`,
     ),
   ]
   return { helene, milton }

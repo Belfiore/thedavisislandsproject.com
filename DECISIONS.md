@@ -1471,6 +1471,21 @@ The hospital card said Tampa Municipal Hospital opened with 186 beds. The regist
 
 The timeline uses the site's own phone breakpoint, 740 px, not the 700 px the brief suggested, so the header and the page change together. Its narrow layout is written as the exact complement of the wide one (`not all and (min-width: 1100px)`), and the phone rules add to it at 740 px and below, so a window whose width falls between two whole CSS pixels, as at 125 percent scaling, still gets exactly one layout. The scripts test the same `(min-width: 1100px)`.
 
+# Decisions · 2026-12-23
+
+## Pages say what is known, and sources open on request
+
+The owner reviewed `/houses`, `/values` and `/storms` and asked for plain wording across the site, except the stories. The pages had been written as a research report: evidence labels beside sentences, "unconfirmed" and "not yet verified" in running text, rows of counts, and method notes in the open. Outside the stories, a page now follows these rules.
+
+- **Say what is known.** If something is not known, leave it out. Do not announce the gap, and do not grade a sentence in the text ("unconfirmed", "probably", "corroborated").
+- **Never state more than the record supports.** Where accounts disagree, the page gives the part they share, or names who says it ("Library date: July 10, 1928"). The disagreement itself is kept, in full, under "View sources".
+- **Sources, methods and conflict notes open on a click.** `Reveal` and `ViewSources` in `src/components/reveal.tsx` are plain `<details>`, so they work without scripts, from the keyboard and from a link to something inside them.
+- **One strong number, in a sentence.** `BoldFacts` holds one or two whole sentences. No rows of statistics, and no count of zero.
+- **A heading says what the section is.** "Value by street", not a line of mood.
+- **No em dashes** in text a reader sees.
+
+The research files are unchanged. Plain wording lives beside the pages (`house-copy.ts`, `landmark-copy.ts`, `place-copy.ts`, `storm-copy.ts` and the timeline's own content files), so a correction in research still reaches the page through the compile scripts, and the evidence classes, claims and conflicts stay available to the "View sources" panels. The stories keep their own evidence labels and notes until the owner reviews them. (The disputes in their Sources & Evidence drawers took the timeline's plain words on 2026-12-28: see "The chapter drawers share the timeline's public wording".)
+
 # Decisions · 2026-12-22
 
 ## A prefetch fetches a page's data and code, not its pictures
@@ -2137,7 +2152,9 @@ An arc that the compiler draws round a traced outline reaches for no wall. Each 
 
 The Sources & Evidence drawers of the creation series and After the Boom printed the conflict register as written. Nine of the eleven chapters showed a note to the register's editors: "the current site" for this site's text removed on December 15, 2026 (cfl-0001, cfl-0014), statuses written as instructions ("Keep both", "Use 'grew up in Tampa'", "Do not publish 832 as a measured survey", "present all documented accounts with their sources"), and a batch label with asset ids (cfl-0012). The register belongs to the research work and stays as it is. The drawers now take public wording from the file the timeline already used, moved from `src/content/timeline/conflicts.json` to `src/content/conflict-wording.json`, so a dispute reads the same in a chapter and on a card, but for the research ids the timeline leaves out. All three compilers read the register and the wording through `scripts/conflict-wording.mjs`.
 
-An entry words a register entry field by field (title, sides, reason, status). It gives the reason it differs (`why`) and, under `replaces`, the register's own words for each field it words. Twelve entries have it: the timeline's eight; cfl-0007, cfl-0015 and cfl-1215, whose statuses are instructions; and cfl-9404, whose status names an acquisition item (A9401). cfl-9501 loses the register's bold marks in the drawers as it already had on the cards.
+An entry words a register entry field by field (title, sides, reason, status). It gives the reason it differs (`why`) and, under `replaces`, the register's own words for each field it words. Twenty-two entries have it: the nineteen the timeline words, and cfl-0007, cfl-0015 and cfl-1215, whose statuses are instructions.
+
+Pull request #108 had put the timeline's disputes in plain words, for "View sources", while this change was in review. Asked which words the drawers should print, the owner chose the plain ones (2026-12-28), so the fifteen disputes that a chapter and the timeline both word read the same in both places. The other disputes in the drawers, their claims and their evidence labels stay as they were. A status or a reason that the plain words leave out prints no label. Every side of a dispute is still given.
 
 The compile stops:
 

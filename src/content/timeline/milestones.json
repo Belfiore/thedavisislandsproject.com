@@ -11,7 +11,7 @@
       "precision": "range"
     },
     "title": "Two islands in the bay",
-    "text": "Hillsborough Bay held two small islands here, Depot Key and Grassy Island. Measured on charts from 1874 to 1879, they covered 129.7 acres.",
+    "text": "Before Davis Islands there were two small islands here, Depot Key and Grassy Island. On charts drawn between 1874 and 1879 they covered about 130 acres together.",
     "claim_refs": [
       "clm-9901",
       "clm-9906"
@@ -24,7 +24,9 @@
       "cfl-0001"
     ],
     "conflicts_waived": {},
-    "number_notes": {},
+    "number_notes": {
+      "130": "clm-9906 gives 129.7 acres."
+    },
     "photo_state": "photo",
     "photo": {
       "asset_ref": "ast-9901",
@@ -32,7 +34,7 @@
       "width": 960,
       "height": 744,
       "alt": "Depot Key and Grassy Island from the air, with Seddon Island, Bayshore and downtown Tampa beyond.",
-      "caption": "Depot Key and Grassy Island from the air. The print was received in December 1924, and no fill or bridge appears, so it was taken before the dredging.",
+      "caption": "Depot Key and Grassy Island from the air, taken before the dredging began.",
       "credit": {
         "creator": "U.S. War Department, Army Air Service, 4th Photo Section",
         "date": "December 1924",
@@ -41,7 +43,8 @@
         "licence_url": null,
         "page_url": "https://commons.wikimedia.org/wiki/File:Florida_-_Tampa_-_NARA_-_23936827.jpg",
         "title": null
-      }
+      },
+      "date_note": "The print is stamped as received in December 1924. It shows no bridge and no new land, so it was taken before October 1924."
     },
     "figure": null,
     "link_out": null,
@@ -65,7 +68,7 @@
       "precision": "day"
     },
     "title": "Tampa takes the deal",
-    "text": "The city accepted D. P. Davis's offer to build land in the bay. He had to wall the west side with a bulkhead and raise the fill at least seven feet above mean low tide.",
+    "text": "The city accepted D. P. Davis's offer to build new land in the bay. He had to put a wall along the west side and raise the land at least seven feet above average low tide.",
     "claim_refs": [
       "clm-0035",
       "clm-0036",
@@ -270,16 +273,17 @@
       "width": 711,
       "height": 563,
       "alt": "Houses and trees on the mainland in front, a long, low wooden bridge across the water, and the island's first large buildings on flat new land beyond.",
-      "caption": "The wooden bridge connecting Davis Islands to Bayshore Boulevard. Its date is under review: our catalogue says 1925, and the library record says November 27, 1926.",
+      "caption": "The wooden bridge connecting Davis Islands to Bayshore Boulevard.",
       "credit": {
         "creator": "Burgert Brothers",
-        "date": "1925",
+        "date": "1925 or 1926",
         "repository": "Tampa-Hillsborough County Public Library System",
         "licence": "Public domain (NoC-US)",
         "licence_url": null,
         "page_url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/4356",
         "title": null
-      }
+      },
+      "date_note": "Our catalog dates this photograph to 1925. The library's record gives November 27, 1926."
     },
     "figure": null,
     "link_out": null,
@@ -473,7 +477,7 @@
       "precision": "month"
     },
     "title": "The boom ends",
-    "text": "The Florida land boom collapsed, and prices shrank sharply. Many buyers stopped making payments, and the island's promised improvements were about a third done.",
+    "text": "The Florida land boom collapsed, and prices fell sharply. Many buyers stopped making payments, and only about a third of the promised work on the island was done.",
     "claim_refs": [
       "clm-9924"
     ],
@@ -582,7 +586,7 @@
       "either": true
     },
     "title": "D. P. Davis lost at sea",
-    "text": "Davis sailed from New York on the Majestic on October 9, 1926, with his son George. He was lost from the ship days later, and accounts of how still differ.",
+    "text": "Davis sailed from New York on the Majestic on October 9, 1926, with his son George. A few days later he went overboard, and how it happened was never settled.",
     "claim_refs": [
       "clm-8212",
       "clm-8213",
@@ -619,7 +623,8 @@
         "licence_url": null,
         "page_url": "https://commons.wikimedia.org/wiki/File:RMS_Majestic.jpg",
         "title": null
-      }
+      },
+      "date_note": "GG Archives dates this photograph to about 1925."
     },
     "figure": null,
     "link_out": null,
@@ -703,7 +708,7 @@
       "precision": "day"
     },
     "title": "The permanent bridge",
-    "text": "Mayor D. B. McKay dedicated the permanent Davis Islands Bridge.",
+    "text": "Mayor D. B. McKay dedicated the concrete bridge that replaced the wooden one.",
     "claim_refs": [
       "clm-9514",
       "clm-9922"
@@ -847,7 +852,8 @@
         "licence_url": null,
         "page_url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/19567",
         "title": null
-      }
+      },
+      "date_note": "Dated by the library's catalog."
     },
     "figure": null,
     "link_out": null,
@@ -898,7 +904,8 @@
         "licence_url": null,
         "page_url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/18260",
         "title": null
-      }
+      },
+      "date_note": "Dated by the library's catalog."
     },
     "figure": null,
     "link_out": null,
@@ -922,7 +929,7 @@
       "precision": "range"
     },
     "title": "The city auctions the park land",
-    "text": "A war memorial park planned near the airport was never built. The city auctioned 56 of its lots for $173,440.",
+    "text": "A Spanish-American War memorial park planned near the airport was never built. The city sold 56 lots of the land at auction for $173,440.",
     "claim_refs": [
       "clm-2272",
       "clm-2273",
@@ -960,7 +967,7 @@
       "precision": "day"
     },
     "title": "The island fills in",
-    "text": "A U.S. Department of Agriculture flight photographed Davis Islands. A computer reading of the photograph against today's parcel lines found a building on 1,311 of 1,986 parcels and could not tell on 393.",
+    "text": "An aerial photograph from March 23, 1957 shows buildings on about 1,300 of today's 1,986 parcels. Another 393 could not be made out.",
     "claim_refs": [
       "clm-4201",
       "clm-5202"
@@ -973,13 +980,15 @@
       "cfl-5202"
     ],
     "conflicts_waived": {},
-    "number_notes": {},
+    "number_notes": {
+      "1300": "clm-5202 reads 1311 parcels as built."
+    },
     "photo_state": "figure",
     "photo": null,
     "figure": {
       "kind": "buildout-1957",
-      "caption": "How the 1,986 parcels read in the March 23, 1957 photograph: 1,311 with a building, 393 unclear and 282 empty.",
-      "alt": "A bar divided into three parts: 1,311 parcels with a building, 393 unclear and 282 empty, out of 1,986."
+      "caption": "Today's 1,986 parcels in the March 23, 1957 photograph: 1,311 with a building, 282 empty and 393 that could not be made out.",
+      "alt": "A bar divided into three parts: 1,311 parcels with a building, 393 that could not be made out and 282 empty, out of 1,986."
     },
     "link_out": null,
     "links": {
@@ -1002,7 +1011,7 @@
       "precision": "year"
     },
     "title": "Twin bridges replace the 1928 bridge",
-    "text": "Two parallel spans between Bayshore Boulevard and Davis Islands took the place of the bridge dedicated in 1928.",
+    "text": "Two side-by-side spans from Bayshore Boulevard took the place of the old bridge.",
     "claim_refs": [
       "clm-9514"
     ],
@@ -1039,7 +1048,7 @@
       "precision": "day"
     },
     "title": "A jet falls on Geneva Place",
-    "text": "An Air Force F-4C Phantom II crashed on Davis Islands. The crash damaged five houses on Geneva Place near Jamaica Avenue.",
+    "text": "An Air Force F-4C Phantom II crashed on Davis Islands and damaged five houses on Geneva Place, near Jamaica Avenue.",
     "claim_refs": [
       "clm-11021",
       "clm-11033",
@@ -1117,7 +1126,8 @@
         "licence_url": "https://creativecommons.org/licenses/by/3.0/",
         "page_url": "https://digitalcommons.usf.edu/gandy_street/1054/",
         "title": "Davis Islands Coliseum Bowling Demolition, Tampa"
-      }
+      },
+      "date_note": "The year is approximate. The photograph shows the demolition after the fire."
     },
     "figure": null,
     "link_out": null,
@@ -1177,7 +1187,7 @@
       "precision": "day"
     },
     "title": "Helene floods the island",
-    "text": "Hurricane Helene passed about 123 miles to the west, and its surge still flooded the island. At 12:42 a.m. on September 27, 2024, the bay at the East Bay gauge stood 7.20 feet above the average daily high tide.",
+    "text": "Hurricane Helene passed about 123 miles to the west, and its surge still flooded the island. At 12:42 a.m. on September 27, 2024, the water in the bay was 7.2 feet above the average high tide.",
     "claim_refs": [
       "clm-1221",
       "clm-1246",
@@ -1208,7 +1218,7 @@
       "story": null,
       "page": {
         "href": "/storms#gauges",
-        "text": "The storm record"
+        "text": "Water levels during Helene"
       }
     }
   },
@@ -1224,8 +1234,8 @@
       "end": "2025-09",
       "precision": "month"
     },
-    "title": "The teardowns",
-    "text": "The city issued demolition permits for two houses D. P. Davis lived in, 32 Aegean Avenue in November 2024 and 116 West Davis Boulevard in August 2025. Both were gone by December 2026.",
+    "title": "Two Davis homes come down",
+    "text": "D. P. Davis lived at 32 Aegean Avenue and then at 116 West Davis Boulevard. The city issued demolition permits for the two houses in November 2024 and August 2025, and both are gone.",
     "claim_refs": [
       "clm-9409",
       "clm-9411",

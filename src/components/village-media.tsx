@@ -35,8 +35,8 @@ export const rightsText = (i: MediaItem) =>
   {
     credited_link: 'Rights held by the source',
     streetview_live: '',
-    aerial_crop_pending: 'Public domain · not served yet',
-    restricted_reference: 'Reuse terms pending · not shown',
+    aerial_crop_pending: 'Public domain',
+    restricted_reference: 'Not cleared to show here',
     open: '',
   }[i.display_class]
 
@@ -250,10 +250,10 @@ function Slide({ item, title }: { item: MediaItem; title: string }) {
         <span>{item.caption}</span>
         <small>
           {item.display_class === 'restricted_reference'
-            ? 'This aerial frame is not shown until its reuse terms are confirmed.'
+            ? 'We do not have permission to show this aerial photograph here.'
             : item.display_class === 'aerial_crop_pending'
-              ? 'This aerial will be shown when a crop of the lot is published.'
-              : 'Shown with credit at its source.'}
+              ? 'The full aerial photograph is in the collection linked below.'
+              : 'You can see this one at its source.'}
         </small>
         {item.url && (
           <a href={item.url} target="_blank" rel="noreferrer">
@@ -337,7 +337,7 @@ export function MediaGallery({ id, title, items, start, onClose }: { id?: string
               <>
                 {' · '}
                 <a className="sourceCard" href={item.url} target="_blank" rel="noreferrer">
-                  Shown with credit. See it at its source <ArrowUpRight size={13} />
+                  See it at its source <ArrowUpRight size={13} />
                 </a>
               </>
             )}
@@ -393,8 +393,7 @@ export function PhotoTimeline({ id, title, bare = false }: { id: string; title: 
     <Box aria-label={bare ? undefined : 'Photographs over time'} className="photoTimeline">
       {!bare && <h3>Photographs over time</h3>}
       <p className="summary">
-        Every photograph and street view on record for this building, oldest first. Pictures that are not
-        public domain are shown with credit and link to their source.
+        Every photograph and street view we have of this building, oldest first.
       </p>
       <button className="secondary viewAll" onClick={() => open()}>
         <Images size={16} aria-hidden /> View all photos / media · {items.length}
@@ -436,7 +435,7 @@ export function PhotoTimeline({ id, title, bare = false }: { id: string; title: 
 }
 
 /**
- * The photographs of one business on its card. Street views taken while it was on record are kept
+ * The photographs of one business on its card. Street views taken while it was here are kept
  * apart and worded as such: they show the address, not that the business is in the picture.
  */
 export function BusinessPhotos({ building, occupancy, title }: { building: string; occupancy: string; title: string }) {
@@ -532,7 +531,7 @@ export function CardPicture({ picture, name, address, eager }: { picture?: { ima
           <span className="photoDate">{picture.date}</span>
         </>
       ) : (
-        <span className="addressPlate titlePlate" role="img" aria-label={`${name} · ${address} · no archival photograph yet`}>
+        <span className="addressPlate titlePlate" role="img" aria-label={`${name} · ${address}`}>
           <b>{name}</b>
           <span>{address}</span>
         </span>

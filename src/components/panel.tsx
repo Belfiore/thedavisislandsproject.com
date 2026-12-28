@@ -5,23 +5,25 @@
 // - An event: its photographs (and those of the landmark it happened at), what happened in the
 //   catalog's own words with numbered sources, where the sources disagree, the stories told about
 //   it, and photographs held elsewhere as cards.
-// - A place: its dated photographs up to the map's year, its record for that year, what is still
-//   unknown, the landmark story told about it, and its sources.
+// - A place: its dated photographs up to the map's year, its history or what is dated to that year,
+//   the landmark story told about it, and its sources.
 // - A footprint the map draws but research has no record of: plainly that, and how it is drawn.
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import Link from 'next/link'
 import { Clock, Feather } from 'lucide-react'
-import { recordAt, bay, present, photos, type PhotoId, type Place } from '@/content/records'
-import { atPlace, collection } from '@/content/photographs'
+import { recordAt, bay, present, type PhotoId, type Place } from '@/content/records'
+import { atPlace, collection, photoDate } from '@/content/photographs'
 import type { View } from '@/atlas/scene'
 import { centre, heightOf, type Building } from '@/atlas/geo'
 import { facing } from '@/atlas/street/outline'
 import type { IslandBuilding } from '@/content/island'
 import { heightWords } from '@/content/heights'
 import { Invite } from '@/community/invite'
-import { entryBySlug, statusWords, type DirectoryEntry } from '@/content/directory'
+import { entryBySlug, precisionWords, statusWords, type DirectoryEntry } from '@/content/directory'
+import { placeHistory, placeInYear, type HistoryLine } from '@/content/place-copy'
+import { summaryOf, village as villageRecord, villageSource } from '@/content/village'
 import { entriesFor } from '@/content/old-tampa-photos'
-import { conflicts, disputes, group, type Dispute } from '@/content/evidence'
+import { claim, conflicts, disputes, group, type Dispute } from '@/content/evidence'
 import { eventDate, eventRecord, eventSource, type EventRecord } from '@/content/event-records'
 import { landmarkBySlug } from '@/content/landmark-catalog'
 import { loadStory } from '@/content/landmark-stories'
@@ -55,12 +57,7 @@ const rightsWords: Record<string, string> = {
 // The outline layers of the island's measured buildings, in plain words.
 const layers: Record<string, string> = {
   'city-footprints': 'City of Tampa building footprints',
-  osm: 'OpenStreetMap, where the City has no outline',
-}
-const precisionWords: Record<string, string> = {
-  parcel_centroid: 'the centre of the parcel, not a surveyed point',
-  faa_arp: 'the airport’s FAA reference point, not a surveyed point',
-  block_approximate: 'the block, approximately',
+  osm: 'OpenStreetMap',
 }
 
 /** A photograph of the reviewed library selection as the sidebar and the gallery show it. */
@@ -69,10 +66,9 @@ function libraryItem(p: (typeof collection)[number]): GalleryItem {
     id: p.assetId,
     src: p.image,
     alt: p.title,
-    date: photos[p.id][1],
+    date: photoDate(p.id),
     year: p.year,
     title: p.title,
-    note: p.assetId === 'ast-0036' ? 'Disputed catalog date' : undefined,
     credit: p.credit,
     rights: rightsWords[p.rights] ?? undefined,
     source: p.url,
@@ -167,7 +163,7 @@ function EventSheet({
   const ownCount = own.length
   const note =
     !ownCount && nearby.length
-      ? `No photograph of the ${/crash/i.test(e.name) ? 'crash' : 'event'} itself can be shown here. These are of ${nearby[0].note}, where it happened.`
+      ? `These photographs show ${nearby[0].note}, where it happened.`
       : undefined
   // The overview is the catalog's own account when it has one, else research's summary of the event.
   const lead: Passage[] = told.length
@@ -255,12 +251,11 @@ function EventSheet({
               rest={
                 extra
                   ? [
-                      more.length &&
-                        `${more.length} more ${more.length === 1 ? 'account' : 'accounts'}`,
-                      disputePassages.length && 'where the sources disagree',
+                      more.length && 'the rest of what happened',
+                      disputePassages.length && 'where the accounts differ',
                     ]
                       .filter(Boolean)
-                      .join(', ')
+                      .join(' and ')
                   : undefined
               }
             />
@@ -273,26 +268,23 @@ function EventSheet({
               </RecordSection>
             )}
             {full && (
-              <RecordSection id="event-facts" title="The record">
+              <RecordSection id="event-facts" title="Details">
                 <Facts
                   facts={[
                     { label: 'When', value: eventDate(e.date_label) },
                     {
                       label: 'Where',
                       value: e.address,
-                      note:
-                        'The pin stands at ' +
-                        (precisionWords[e.precision] ?? 'an approximate position') +
-                        '.',
+                      note: `The pin marks ${precisionWords[e.precision] ?? 'roughly where it happened'}.`,
                     },
                     {
                       label: 'Photographs',
                       value: ownCount
-                        ? `${ownCount} shown here from ${own[0].repository}`
-                        : 'None of the event can be shown here',
-                      note: elsewhere.length
-                        ? `${elsewhere.length} more held at Old Tampa Photos, linked above`
-                        : undefined,
+                        ? `${ownCount} here from ${own[0].repository}` +
+                          (elsewhere.length ? `, and ${elsewhere.length} at Old Tampa Photos` : '')
+                        : elsewhere.length
+                          ? `${elsewhere.length} at Old Tampa Photos`
+                          : undefined,
                     },
                   ]}
                 />
@@ -305,10 +297,10 @@ function EventSheet({
             )}
             <RecordLinks>
               <Memory slug={e.slug} />
-              {full && <ActionLink href={'/places/' + e.slug}>Open the record page</ActionLink>}
+              {full && <ActionLink href={'/places/' + e.slug}>More about this event</ActionLink>}
             </RecordLinks>
             <RecordFoot>
-              <SourceNotes />
+              <SourceNotes unchecked={[...lead, ...more].some((x) => x.unchecked)} />
             </RecordFoot>
             {children}
           </>
@@ -318,11 +310,18 @@ function EventSheet({
   )
 }
 
-/** The claim ids and disputes of a place's record for the year shown. */
-function placeStatements(p: Place, year: number) {
-  if (p === bay && year === 1952) return ['clm-0101']
-  if (p === bay && year === 1926) return ['cfl-0012']
-  return year === present ? p.sections : []
+/** The sources behind a line of a place's history: a claim's, or a Village building's or business's. */
+function lineSources(line: HistoryLine): string[] {
+  return line.records.flatMap((id) => {
+    if (id.startsWith('clm-')) return claim(id).source_refs
+    if (id.startsWith('bld-')) return summaryOf(id).sources
+    return villageRecord.occupancies.find((o) => o.id === id)?.sources ?? []
+  })
+}
+/** The disputes of a place's record for the year shown. */
+function placeDisputes(p: Place, year: number) {
+  const ids = p === bay && year === 1926 ? ['cfl-0012'] : year === present ? p.sections : []
+  return ids.filter((id) => id.startsWith('cfl-') && conflicts.some((c) => c.id === id))
 }
 
 /** A place: one of the site's own, or a neighbourhood directory entry shown at its cited point. */
@@ -358,32 +357,22 @@ function PlaceSheet({
     leadPhoto && year !== present && leadPhoto.year !== year
       ? `Photographed in ${leadPhoto.year}. The map is set to ${year}.`
       : undefined
-  const ids = placeStatements(p, year)
-  const told = ids
-    .filter((id) => id.startsWith('clm-'))
-    .flatMap((id) => group(id).map(claimPassage))
-  const argued = ids
-    .filter((id) => id.startsWith('cfl-') && conflicts.some((c) => c.id === id))
-    .map((id) => ({
-      id,
-      question: disputes[id as Dispute]?.heading ?? 'The sources disagree',
-      accounts: group(id).map(claimPassage),
-    }))
-  const own = !!p.sections.length || p === bay
+  const argued = placeDisputes(p, year).map((id) => ({
+    id,
+    question: disputes[id as Dispute]?.heading ?? 'Accounts differ',
+    accounts: group(id).map(claimPassage),
+  }))
+  const lines = (year === present ? placeHistory[p.slug] : placeInYear[p.slug]?.[year]) ?? []
+  const told: Passage[] = lines.map((line) => ({ key: line.text, text: line.text, cite: lineSources(line) }))
+  const own = !!placeHistory[p.slug]
   // A directory place's description is research's summary, cited to the entry's sources.
   const described: Passage[] =
     !own && record && entry?.description
       ? [{ key: entry.id, text: entry.description, cite: entry.sources.map((s) => s.id) }]
       : []
-  // In a year with no observation the record says so, plainly.
   const lead = told.length ? told.slice(0, 2) : described
   const more = told.slice(2)
-  const unknown =
-    !record || (!lead.length && !argued.length)
-      ? year === present || (record && p.since !== undefined)
-        ? p.gap
-        : 'Unknown · No cataloged observation for this place in the selected year.'
-      : undefined
+  const nothing = !lead.length && year !== present ? `Nothing we have on this place dates from ${year}.` : undefined
   const elsewhere = entriesFor({
     placeSlug: p.slug,
     gazetteerId: entry?.gazetteerId,
@@ -400,13 +389,17 @@ function PlaceSheet({
       ...more.map((x) => x.cite),
       ...argued.flatMap((d) => d.accounts.map((a) => a.cite)),
     ],
-    (id) => catalogNote(id) ?? entrySource(id),
+    (id) => {
+      const v = villageSource(id)
+      return catalogNote(id) ?? entrySource(id) ?? (v && asSource(v))
+    },
     entry?.sources.map((s) => s.id) ?? [],
   )
   // The Island Stories set at this place or telling of it (story-places.ts).
   const told_in = storiesFor({ place: p.slug, landmark: entry?.landmark })
   const status = entry && entry.status !== 'present' ? statusWords[entry.status] : undefined
-  const expandable = more.length > 0 || argued.length > 0 || told_in.length > 0 || !!(own && p.gap)
+  const question = own && year === present ? p.gap : ''
+  const expandable = more.length > 0 || argued.length > 0 || told_in.length > 0 || !!question
   return (
     <CitationScope prefix={'place-' + p.id + '-' + year} sources={sources}>
       <RecordDrawer
@@ -415,7 +408,7 @@ function PlaceSheet({
         where="explore"
         kind={p.kind}
         title={record?.name ?? p.name}
-        meta={[entry?.years, (year !== present ? 'Map reference · ' : '') + p.address, status]}
+        meta={[entry?.years, p.address, status]}
         notice={<YearNote year={year} />}
         back={back}
         onClose={close}
@@ -436,18 +429,11 @@ function PlaceSheet({
             />
             <div className="placeRecord" aria-live="polite">
               <Overview passages={lead} more={more} />
-              {!full &&
-                argued.map((d) => (
-                  <DisputeBlock key={d.id} id={d.id} question={d.question} accounts={d.accounts} />
-                ))}
-              {unknown && <p className="summary">{unknown}</p>}
+              {nothing && <p className="summary">{nothing}</p>}
               {p.id === 'P001' && year === present && (
                 <p className="caution">
-                  The pool outlines are mapped. Architecture and deck details are illustrative.
+                  The pool’s outline is mapped. The deck, towers and landscaping are illustrative.
                 </p>
-              )}
-              {p.district && (
-                <p className="caution">Building match approximate · Units unverified</p>
               )}
             </div>
             {expandable && <FullRecordButton />}
@@ -459,9 +445,9 @@ function PlaceSheet({
                 ))}
               </RecordSection>
             )}
-            {full && own && p.gap && !unknown && (
-              <RecordSection id="place-gap" title="Not known yet">
-                <p className="summary">{p.gap}</p>
+            {full && question && (
+              <RecordSection id="place-gap" title="Can you help?">
+                <p className="summary">{question}</p>
               </RecordSection>
             )}
             {(story || told_in.length > 0) && (
@@ -489,7 +475,7 @@ function PlaceSheet({
               </RecordSection>
             )}
             <RecordLinks>
-              <ActionLink href={'/places/' + p.slug}>Full place record</ActionLink>
+              <ActionLink href={'/places/' + p.slug}>More about this place</ActionLink>
               <Memory slug={p.slug} />
             </RecordLinks>
             <RecordFoot>
@@ -503,7 +489,7 @@ function PlaceSheet({
   )
 }
 
-/** How a measured building on the island map is drawn, and from what: height, outline, roof and what is weak. */
+/** How a measured building on the island map is drawn, and from what: height, outline and roof. */
 function Measured({ b }: { b: IslandBuilding }) {
   const height = heightWords(b)
   return (
@@ -522,18 +508,15 @@ function Measured({ b }: { b: IslandBuilding }) {
             {b.outline.date ? ', ' + b.outline.date : ''}
           </dd>
         </div>
-        <div>
-          <dt>Roof</dt>
-          <dd>
-            {b.roof.type === 'unknown'
-              ? 'Form not read'
-              : `${b.roof.type}, ${b.roof.confidence} confidence`}
-          </dd>
-        </div>
-        <div>
-          <dt>Overall</dt>
-          <dd>{b.confidence}</dd>
-        </div>
+        {b.roof.type !== 'unknown' && (
+          <div>
+            <dt>Roof shape</dt>
+            <dd>
+              {b.roof.type[0].toUpperCase() + b.roof.type.slice(1)},{' '}
+              {b.roof.confidence === 'low' ? 'our best reading of the laser survey' : 'read from the laser survey'}
+            </dd>
+          </div>
+        )}
       </dl>
       {b.flags.map((flag) => (
         <p className="caution" key={flag}>
@@ -544,7 +527,7 @@ function Measured({ b }: { b: IslandBuilding }) {
   )
 }
 
-/** A footprint the map draws, with no history on record: said plainly, with how it is drawn. */
+/** A footprint the map draws, with no history of its own: said plainly, with how it is drawn. */
 function FootprintSheet({
   b,
   measured,
@@ -559,11 +542,7 @@ function FootprintSheet({
   children?: ReactNode
 }) {
   const elevation = facing(b.id)
-  const kind = measured
-    ? heightWords(measured).state === 'measured'
-      ? 'Measured building'
-      : 'Surveyed outline'
-    : 'Mapped footprint'
+  const surveyed = !!measured && heightWords(measured).state === 'measured'
   const sources: RecordSource[] = [
     {
       id: 'osm-' + b.id,
@@ -578,9 +557,9 @@ function FootprintSheet({
         id="place-sheet"
         recordKey={'way-' + b.id}
         where="explore"
-        kind={kind}
+        kind="On today’s map"
         title="Building"
-        meta={['No history on record yet']}
+        meta={[]}
         back={back}
         onClose={close}
         closeLabel="Close details"
@@ -589,9 +568,13 @@ function FootprintSheet({
         data={{ 'data-way': String(b.id) }}
       >
         <p className="summary">
+          We have no history for this building yet.{' '}
           {elevation
-            ? 'Illustrative street elevation. The mapped outline is approximate. Individual unit boundaries are unverified.'
-            : 'No history is on record for this building yet: its construction date and use are unknown.'}
+            ? 'The street front you see is an illustration.'
+            : measured &&
+              (surveyed
+                ? 'Its outline and height come from surveys. Its colors come from photographs where we have them, and most of the windows are drawn for looks.'
+                : 'Its outline comes from a survey and its height is estimated. Its colors come from photographs where we have them, and most of the windows are drawn for looks.')}
         </p>
         <RecordFoot>
           <Disclosure summary="Measurements and map notes" technical>
@@ -607,32 +590,20 @@ function FootprintSheet({
               </div>
               {elevation ? (
                 <div>
-                  <dt>Approximate roof height</dt>
-                  <dd>{elevation.height.toFixed(1)} m · street model estimate</dd>
+                  <dt>Estimated roof height</dt>
+                  <dd>{elevation.height.toFixed(1)} m</dd>
                 </div>
               ) : !measured ? (
                 <div>
-                  <dt>Mapped height</dt>
+                  <dt>Estimated height</dt>
                   <dd>
-                    {heightOf(b).toFixed(1)} m ·{' '}
-                    {b.height
-                      ? 'from the map, unverified. Not drawn.'
-                      : 'illustrative estimate. Not drawn.'}
+                    {heightOf(b).toFixed(1)} m
+                    {b.height ? ', from OpenStreetMap' : ''}
                   </dd>
                 </div>
               ) : null}
             </dl>
-            {measured && !elevation && (
-              <>
-                <p className="caution">
-                  Drawn on its surveyed outline at its {heightWords(measured).state}{' '}
-                  height. Its roof, walls and colours are drawn as the lidar, the aerial and
-                  photographs show them where they could be read. What nothing shows, such as most
-                  windows, is an ordinary estimate.
-                </p>
-                <Measured b={measured} />
-              </>
-            )}
+            {measured && !elevation && <Measured b={measured} />}
           </Disclosure>
           <SourceNotes />
         </RecordFoot>

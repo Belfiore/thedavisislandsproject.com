@@ -111,28 +111,43 @@ test('each drawer prints a conflict in its public words, field by field, and oth
     const at = html.indexOf('>', attribute) + 1
     return said(html.slice(at, html.indexOf('</li>', at)))
   }
-  // The six entries the drawers printed with notes to the editors, and three more found with them.
-  assert.match(entry('creation/two-muddy-islands', 'cfl-0001'), /The City web page says Big Grassy Key and Little Grassy Key\./)
+  // The nine entries the drawers printed with notes to the editors. Six are in the timeline's plain words.
+  assert.match(entry('creation/two-muddy-islands', 'cfl-0001'), /The City’s web page says Big Grassy Key and Little Grassy Key\. .* Status\. We use the names on the charts\.$/)
   for (const page of ['creation/raising-an-island', 'interwar/finished-on-paper']) {
-    assert.match(entry(page, 'cfl-0005'), /Status\. Leaning to cubic yards \(interpretation\)\.$/)
+    assert.match(entry(page, 'cfl-0005'), /^cfl-0005 How much earth was pumped Sides\. .* Possible reason\. Cubic feet is almost certainly a slip\. .* by several feet\.$/)
     assert.match(entry(page, 'cfl-0007'), /Status\. Open\. No single figure is established as the measured area of the island\.$/)
   }
-  assert.match(entry('creation/stucco-arches-and-a-bridge', 'cfl-0012'), /Elliott's proposal may have been an unbuilt scheme\.$/)
+  assert.match(entry('creation/stucco-arches-and-a-bridge', 'cfl-0012'), /Photographs show the building in scaffolding on January 13, 1926 and complete on June 16, 1926, which fits the National Register dates\.$/)
   for (const page of ['interwar/the-downtown-airport', 'interwar/the-island-in-wartime']) {
     const airport = entry(page, 'cfl-0014')
-    assert.match(airport, /^cfl-0014 When the airport opened Sides\. Kite-Powell: begun June 1934, .* Covington: opened 1936\. Status\. Open\.$/)
-    assert.ok(!/coquina|Possible reason/.test(airport), airport)
+    assert.match(airport, /^cfl-0014 When the airport opened Sides\. Kite-Powell says work began in June 1934 .* Covington says it opened in 1936\.$/)
+    assert.ok(!/coquina/.test(airport), airport)
   }
   assert.match(entry('creation/the-promoter-and-the-machine', 'cfl-0015'), /Status\. Open\. On either account, he grew up in Tampa\.$/)
-  assert.match(entry('interwar/a-hospital-on-the-park', 'cfl-1211'), /Status\. Open\. The contemporary 1927 figure is preferred for the opening announcement, and the others are kept\.$/)
+  assert.match(entry('interwar/a-hospital-on-the-park', 'cfl-1211'), /Status\. The 1927 figure is the only one printed at the time\.$/)
   assert.match(entry('interwar/finished-on-paper', 'cfl-1215'), /Status\. Open\. 832 acres is the developer's announced figure, not a measured survey\.$/)
-  assert.match(entry('creation/one-third-built-and-gone-at-sea', 'cfl-9903'), /Status\. Open\. It cannot be resolved from surviving records\.$/)
+  assert.match(entry('creation/one-third-built-and-gone-at-sea', 'cfl-9903'), /Status\. Nothing that survives settles it\.$/)
   // The bridge's date, once printed with the register's bold marks, and the house count without A9401.
   for (const page of ['creation/stucco-arches-and-a-bridge', 'interwar/bridge-golf-and-the-pool'])
-    assert.match(entry(page, 'cfl-9501'), /Mayor D\.B\. McKay to 16 May 1928\./)
-  assert.match(entry('creation/stucco-arches-and-a-bridge', 'cfl-9404'), /Building Permit Ledgers\.$/)
+    assert.match(entry(page, 'cfl-9501'), /Mayor D\. B\. McKay at the dedication is dated May 16, 1928\./)
+  assert.match(entry('creation/stucco-arches-and-a-bridge', 'cfl-9404'), /The 64 permits would include apartments, shops and public buildings\.$/)
   // An entry without public words prints the register's own, which the drawers keep showing.
-  assert.match(entry('creation/raising-an-island', 'cfl-0008'), /Status\. Open \(6 versus 10 Oct\)\.$/)
+  assert.ok(!Object.hasOwn(wording, 'cfl-0004'))
+  assert.ok(entry('creation/one-third-built-and-gone-at-sea', 'cfl-0004').endsWith('Status. ' + register.get('cfl-0004').status))
+  // A reason or a status the public words leave out leaves no empty label behind.
+  let unsaid = 0
+  for (const [data, name] of [
+    [creationData, 'creation'],
+    [interwarData, 'interwar'],
+  ] as const)
+    for (const { page, html } of drawers.filter((d) => d.page.startsWith(name + '/')))
+      for (const c of data.conflicts.filter((c) => html.includes(`data-conflict-id="${c.id}"`))) {
+        const text = entry(page, c.id)
+        assert.equal(text.includes('Possible reason.'), c.reason !== '', `${page} ${c.id} reason`)
+        assert.equal(text.includes('Status.'), c.status !== '', `${page} ${c.id} status`)
+        if (!c.status) unsaid++
+      }
+  assert.ok(unsaid >= 10, String(unsaid))
   assert.ok(drawer('creation/two-muddy-islands').includes('Conflicts keep every side.'))
 })
 

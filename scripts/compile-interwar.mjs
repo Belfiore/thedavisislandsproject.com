@@ -125,7 +125,8 @@ const conflicts = conflictIds.map((id) => {
   const entry = register.get(id)
   assert.ok(entry, 'Missing register entry ' + id)
   const shown = publicConflict(entry, wording)
-  assert.ok(shown.title && shown.sides && shown.status, id)
+  // The register gives every dispute a status. The public wording may leave it out, and none is shown.
+  assert.ok(entry.status && shown.title && shown.sides, id)
   return { ...shown, members: entry.members }
 })
 assertNoEditorNotes(conflicts, 'an After the Boom chapter')

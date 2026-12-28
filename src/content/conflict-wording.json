@@ -1,17 +1,42 @@
 {
   "cfl-0001": {
-    "sides": "Primary maps (T177 1879; USGS 1921) and the 1924 Supreme Court opinion say Depot Key (large) and Grassy Island (small). Burgert captions say Big Island and Little Grassy Island. Covington and Kite-Powell say Big Grassy and Little Grassy. The City web page says Big Grassy Key and Little Grassy Key.",
+    "title": "What the two islands were called",
+    "sides": "The 1879 chart, the 1921 government map and the 1924 Supreme Court opinion call the larger one Depot Key and the smaller one Grassy Island. Burgert Brothers captions say Big Island and Little Grassy Island. Two historians, James Covington and Rodney Kite-Powell, say Big Grassy and Little Grassy. The City’s web page says Big Grassy Key and Little Grassy Key.",
+    "reason": "Charts and courts used one set of names and people in Tampa used another.",
+    "status": "We use the names on the charts.",
     "replaces": {
-      "sides": "Primary maps (T177 1879; USGS 1921) and the 1924 Supreme Court opinion say Depot Key (large) and Grassy Island (small). Burgert captions say Big Island and Little Grassy Island. Covington and Kite-Powell say Big Grassy and Little Grassy. The City web page, and the current site story that cites it, say Big Grassy Key and Little Grassy Key."
+      "title": "Names of the two islands",
+      "sides": "Primary maps (T177 1879; USGS 1921) and the 1924 Supreme Court opinion say Depot Key (large) and Grassy Island (small). Burgert captions say Big Island and Little Grassy Island. Covington and Kite-Powell say Big Grassy and Little Grassy. The City web page, and the current site story that cites it, say Big Grassy Key and Little Grassy Key.",
+      "reason": "Names drift between formal (charts, courts) and local use. 'Key' may be a blend of 'Depot Key' with 'Grassy'. Captions may be cataloger wording.",
+      "status": "Open. Working answer: Depot Key and Grassy Island in formal records; Big and Little Grassy Island in local use by the 1920s (caption evidence, needs period newspaper confirmation); 'Grassy Key' unattested."
     },
-    "why": "The register's \"current site story\" is this site's earlier text, removed on December 15, 2026, which said Big Grassy Key and Little Grassy Key. The site no longer does, and its creation series says no period record uses the name, so the sentence is no longer true."
+    "why": "The register words this for researchers. These are the same accounts in plain words. The register's \"current site story\" is this site's earlier text, removed on December 15, 2026, and its status names evidence still to look for."
   },
   "cfl-0005": {
-    "status": "Leaning to cubic yards (interpretation).",
+    "title": "How much earth was pumped",
+    "sides": "Two accounts, by Covington and Meyer, give about 9 million cubic yards for $2 million. The National Register form gives 8,000,000 cubic feet.",
+    "reason": "Cubic feet is almost certainly a slip. 8 million cubic feet is under 300,000 cubic yards, far too little to raise about 800 acres by several feet.",
+    "status": "",
     "replaces": {
+      "title": "Contract fill volume",
+      "sides": "Covington and Meyer: about 9 million cubic yards for $2 million. NRHP MPDF: 8,000,000 cubic feet.",
+      "reason": "Cubic feet is almost certainly a unit slip: 8 million cubic feet is under 300,000 cubic yards, far too little for about 800 acres raised several feet.",
       "status": "Leaning to cubic yards (interpretation). Keep both."
     },
-    "why": "The register's status ends \"Keep both.\", an instruction to the editors, not a finding."
+    "why": "The register words this for researchers. These are the same accounts in plain words. The register's status ends \"Keep both.\", an instruction to the editors, not a finding."
+  },
+  "cfl-0006": {
+    "title": "Who built the temporary bridge, and for how much",
+    "sides": "Covington says the Tampa Sand and Shell Company built it for $5,000 with a 20-foot roadway. Meyer, citing the Tampa Tribune of August 26, 1924, says it cost $25,000 and was 693 feet long, with a 28-foot roadway and a 5-foot walk.",
+    "reason": "They may be describing two bridges, one for construction and one for the public.",
+    "status": "",
+    "replaces": {
+      "title": "Temporary bridge builder, cost and size",
+      "sides": "Covington: Tampa Sand and Shell Co., $5,000, 20-foot roadway. Meyer citing Tribune 26 Aug 1924: $25,000, 693 feet, 28-foot roadway plus 5-foot walk.",
+      "reason": "Possibly different bridges (a construction trestle and the public bridge) or OCR error.",
+      "status": "Open."
+    },
+    "why": "The register words this for researchers. These are the same accounts in plain words."
   },
   "cfl-0007": {
     "status": "Open. No single figure is established as the measured area of the island.",
@@ -20,18 +45,50 @@
     },
     "why": "The register's status ends \"Do not publish a single area as measured.\", an instruction to the editors. The public status gives the finding behind it."
   },
-  "cfl-0012": {
-    "status": "Date part leaning resolved, architect still open. Kite-Powell's dicivic.org article 'Davis Islands in the 1950s' also names M. Leo Elliott as the Bay Isle architect. That is a second secondary source for Elliott, not primary evidence; it may repeat the same tradition. Burgert views show the building in scaffolding on 13 Jan 1926 and complete on 16 Jun 1926 (identification by massing, interpretation). That fits the NRHP (begun Aug 1925, ready Apr 1926) and not a 1925 completion. An earlier search found no primary evidence on the architect. Elliott's proposal may have been an unbuilt scheme.",
+  "cfl-0008": {
+    "title": "The day dredging began",
+    "sides": "Meyer says October 6, 1924. Covington says five dredges were at work from October 10. A 2001 text by Kite-Powell says 1925.",
+    "reason": "The first dredge may have started on October 6 and the rest by October 10. The year 1925 looks like a mistake.",
+    "status": "",
     "replaces": {
+      "title": "Date dredging began",
+      "sides": "Meyer: 6 Oct 1924. Covington: five dredges from 10 Oct 1924. Kite-Powell 2001 text: 1925.",
+      "reason": "First dredge versus full fleet. 1925 is likely an error.",
+      "status": "Open (6 versus 10 Oct)."
+    },
+    "why": "The register words this for researchers. These are the same accounts in plain words."
+  },
+  "cfl-0011": {
+    "title": "Whether the Davis Arms Hotel was built",
+    "sides": "The National Register form says it was, as the seven-story Mirasol, opened in 1926. Kite-Powell wrote in 2004 that the Davis Arms was never built.",
+    "reason": "The evidence points to two projects. Work on the Davis Arms started in 1925 and was abandoned, and a photograph from July 7, 1928 shows its site empty. The Mirasol is a separate building.",
+    "status": "",
+    "replaces": {
+      "title": "Was the Davis Arms Hotel built?",
+      "sides": "NRHP MPDF: yes, as the seven-story Mirasol, opened 1926. Kite-Powell 2004: the Hotel Section was named for the Davis Arms Hotel, 'which was never built'.",
+      "reason": "Possibly two hotel projects: the big planned Davis Arms in the Hotel Section and a smaller building that took the name and became the Mirasol.",
+      "status": "Leaning resolved (2026-12-15): two different projects. The Davis Arms was begun and abandoned; the Mirasol is a separate building. Kept open until a permit ledger or Tribune report confirms."
+    },
+    "why": "The register words this for researchers. These are the same accounts in plain words. The register's status lists records still to check."
+  },
+  "cfl-0012": {
+    "title": "Who designed the Bay Isle Building, and when it was finished",
+    "sides": "The 1989 National Register form names Martin L. Hampton, with Franklin O. Adams Jr. supervising, and says the building was begun in August 1925 and ready in April 1926. A 2024 Tampa Bay History Center article names M. Leo Elliott and says 1925, and an article by Kite-Powell also names Elliott. Covington says Elliott planned a $300,000 office building for the same corner.",
+    "reason": "Elliott’s larger building may have been announced and dropped before Hampton’s smaller one went up. Photographs show the building in scaffolding on January 13, 1926 and complete on June 16, 1926, which fits the National Register dates.",
+    "status": "",
+    "replaces": {
+      "title": "Bay Isle Commercial Building: architect and date",
+      "sides": "NRHP registration (1989): Martin L. Hampton, with Franklin O. Adams Jr. supervising; Grayburn H. Cooper contractor; $75,000; begun August 1925; ready April 1926; cites three Tribune issues. TBHC blog (2024): M. Leo Elliott, completed 1925. Covington: Elliott planned a $300,000 office building with 300 offices at the same corner.",
+      "reason": "Elliott's larger scheme may have been announced and dropped, then Hampton's smaller design built.",
       "status": "Date part leaning resolved, architect still open. Batch 3: Kite-Powell's dicivic.org article 'Davis Islands in the 1950s' also names M. Leo Elliott as the Bay Isle architect. That is a second secondary source for Elliott, not primary evidence; it may repeat the same tradition. Burgert views show the building in scaffolding on 13 Jan 1926 and complete on 16 Jun 1926 (ast-0037, ast-0038; identification by massing, interpretation). That fits the NRHP (begun Aug 1925, ready Apr 1926) and not a 1925 completion. No primary evidence on the architect was found in batch 2. Keep the Elliott proposal as a possible unbuilt scheme. The site's record 'D. P. Davis develops Bay Isle' should be reviewed."
     },
-    "why": "Leaves out the research batch labels and asset ids, words the instruction to keep Elliott's proposal as the finding it rests on, and drops a note asking for a review of a record this site does not have."
+    "why": "The register words this for researchers. These are the same accounts in plain words. Leaves out the research batch labels, asset ids and a request to review a record this site does not have."
   },
   "cfl-0014": {
     "title": "When the airport opened",
-    "sides": "Kite-Powell: begun June 1934, operating early 1937, terminal of Florida Keys limestone completed 1938. Covington: opened 1936.",
+    "sides": "Kite-Powell says work began in June 1934 and the airport was operating in early 1937. Covington says it opened in 1936.",
     "reason": "",
-    "status": "Open.",
+    "status": "",
     "replaces": {
       "title": "Airport opening and terminal material",
       "sides": "Kite-Powell: begun June 1934, operating early 1937, terminal of Florida Keys limestone completed 1938. Covington: opened 1936. The current site describes the terminal as coquina.",
@@ -48,18 +105,30 @@
     "why": "The register's status, \"Use 'grew up in Tampa'.\", tells the editors which words to use. The public status says what both accounts support, and keeps the dispute open, as the register does: it names birth or census records as the way to settle it."
   },
   "cfl-0040": {
-    "sides": "A group member comment recalls a bowling alley 'that burned to the ground. 50's to 60'' (original text kept). USF titles a 1967 Gandy photo 'Davis Islands Coliseum Bowling Demolition, Tampa'. The Coliseum building record said it burned in the 1970s (source since rechecked).",
+    "title": "Whether the Coliseum burned or was demolished",
+    "sides": "One resident remembers a bowling alley that burned to the ground. The University of South Florida titles a 1967 photograph “Davis Islands Coliseum Bowling Demolition, Tampa”.",
+    "reason": "Both are right. The Coliseum burned on January 26, 1967, and what was left was demolished later that year.",
+    "status": "",
     "replaces": {
-      "sides": "A group member comment recalls a bowling alley 'that burned to the ground. 50's to 60'' (original text kept; src-0188). USF titles a 1967 Gandy photo 'Davis Islands Coliseum Bowling Demolition, Tampa' (ast-0057; correct link https://digitalcommons.usf.edu/gandy_street/1054). The Coliseum building record said it burned in the 1970s (source since rechecked)."
+      "title": "Coliseum bowling: burned or demolished",
+      "sides": "A group member comment recalls a bowling alley 'that burned to the ground. 50's to 60'' (original text kept; src-0188). USF titles a 1967 Gandy photo 'Davis Islands Coliseum Bowling Demolition, Tampa' (ast-0057; correct link https://digitalcommons.usf.edu/gandy_street/1054). The Coliseum building record said it burned in the 1970s (source since rechecked).",
+      "reason": "",
+      "status": "Resolved (2026-12-16). One event: fire on 26 January 1967, then demolition of the remains in 1967. The recollection matches it. The date rests on corroborated secondary accounts; a newspaper report has not been read directly."
     },
-    "why": "Leaves out the research ids and a note that corrects a link in another research record."
+    "why": "The register words this for researchers. These are the same accounts in plain words. Leaves out the research ids and a note that corrects a link in another research record. It also leaves out this site's own earlier error, a fire in the 1970s, which has been corrected."
   },
   "cfl-1211": {
-    "status": "Open. The contemporary 1927 figure is preferred for the opening announcement, and the others are kept.",
+    "title": "How many beds the hospital opened with",
+    "sides": "Life on Davis Islands said 180 beds on November 2, 1927, about 90 of them private. Tampa General’s own timeline says 186. Kite-Powell and Wikipedia say 250.",
+    "reason": "Some of these may be the planned number, or a later one.",
+    "status": "The 1927 figure is the only one printed at the time.",
     "replaces": {
+      "title": "Tampa Municipal Hospital bed count at opening",
+      "sides": "Life on Davis Islands, 2 November 1927: 180 beds, about 90 private (clm-12010). TGH timeline: 186 beds (clm-12011, clm-9302). Kite-Powell and Wikipedia: 250 beds (clm-12035).",
+      "reason": "Design capacity, opening capacity, and later capacity may have been mixed.",
       "status": "Open. Prefer the 1927 contemporary figure for the opening announcement, and keep the others."
     },
-    "why": "The register words the preference as an instruction to the editors."
+    "why": "The register words this for researchers. These are the same accounts in plain words. The register words the preference as an instruction to the editors."
   },
   "cfl-1215": {
     "status": "Open. 832 acres is the developer's announced figure, not a measured survey.",
@@ -68,25 +137,134 @@
     },
     "why": "The register's status ends \"Do not publish 832 as a measured survey.\", an instruction to the editors. The public status gives the finding in the words of the register's possible reason: a developer's announcement."
   },
-  "cfl-9404": {
-    "status": "Likely reflects distinct scopes: 64 total 1925 permits (including commercial, apartments, and public buildings), 55 first-year single-family houses, and 60 cumulative houses ready for occupancy by end of 1926. Verifiable directly from the 1925-1926 City of Tampa Building Permit Ledgers.",
+  "cfl-2201": {
+    "title": "300 lots or 306",
+    "sides": "Covington, Kite-Powell and the National Register form say 300 lots, the number in the advertisement on the day. Meyer, citing the Tampa Tribune of October 5, 1924, says 306.",
+    "reason": "The advertisement also offered several tracts for apartment houses, and 306 may count those. It may also be a misprint.",
+    "status": "",
     "replaces": {
+      "title": "How many Hyde Park lots sold on 4 Oct 1924: 300 or 306",
+      "sides": "300 lots (Covington, NRHP MPDF, Kite-Powell 2001/2003/2004; Meyer quotes the sale-day ad as offering 300 \"highly restricted\" lots). 306 lots (Meyer, citing the Tribune of 5 Oct 1924, 4F; repeated by TampaPix).",
+      "reason": "The ad offered 300 residential lots plus \"several tracts suitable for ... apartment houses\"; 306 may count those tracts. Or a misprint.",
+      "status": "Open."
+    },
+    "why": "The register words this for researchers. These are the same accounts in plain words."
+  },
+  "cfl-2202": {
+    "title": "When the last lots sold",
+    "sides": "A 1934 court opinion says summer 1925. Covington says the last section sold by mail in 31 hours in early October 1925. Kite-Powell says October 15, 1925. The National Register form says October 24, 1925, with $18,138,000 in total sales.",
+    "reason": "They may be dating different steps: the mail sale, the end of the paperwork and the day the lots came off the market.",
+    "status": "",
+    "replaces": {
+      "title": "When the developer's lots sold out",
+      "sides": "Summer 1925 (Hurst v. D. P. Davis Properties, 1934, statement of facts). Early October 1925, last section sold out in 31 hours by mail (Covington, Tribune 3 Oct 1925). 15 Oct 1925 (Kite-Powell 2003 and dicivic.org). 24 Oct 1925, $18,138,000 total (NRHP MPDF; clm-0058).",
+      "reason": "Different events: the mail sale of the last section, the end of contract processing, and the formal withdrawal from the market. The court's \"summer\" is a loose summary.",
+      "status": "Open."
+    },
+    "why": "The register words this for researchers. These are the same accounts in plain words."
+  },
+  "cfl-2204": {
+    "title": "The address of the sales office",
+    "sides": "Library captions give 502 South Franklin Street and 502 North Franklin Street for the same photographs. Kite-Powell gives 502 North Franklin and 502 Franklin.",
+    "reason": "North or south may have been added by the people who cataloged the photographs. The corner, Franklin and Madison, is not in doubt.",
+    "status": "",
+    "replaces": {
+      "title": "Street address prefix of the sales office: 502 South, 502 North or 502 Franklin",
+      "sides": "\"502 South Franklin Street\" (HCPLC catalog titles for negatives 11659 and 12924). \"502 N Franklin St\" (USF catalog for the same negatives; Kite-Powell 2003). \"502 Franklin Street\" (HCPLC title for neg. 12956; Kite-Powell 2001; Lloyd Skinner 1926 caption). Related: HCPLC catalogs the First National Bank as both the \"southwest corner\" (PA 2344) and the \"northwest corner\" (PA 201) of Franklin and Madison.",
+      "reason": "Cataloger-supplied prefixes. In 1924 the street number alone may have been used. Covington puts the Davis office on the northwest corner; photo neg. 12946 shows the bank across Madison Street from it, so the bank's \"northwest corner\" caption is probably wrong (interpretation).",
+      "status": "Open (low stakes; the corner itself is not in doubt)."
+    },
+    "why": "The register words this for researchers. These are the same accounts in plain words. Leaves out the photograph negative numbers."
+  },
+  "cfl-4202": {
+    "title": "1926 or 1927 for the hospital",
+    "sides": "The 1931 Sanborn insurance map says “Built 1926”. The library catalog and Kite-Powell say it opened in 1927.",
+    "reason": "Both can be true. It was built in 1926 and opened in 1927.",
+    "status": "",
+    "replaces": {
+      "title": "Hospital: Sanborn \"Built 1926\" versus opening in 1927",
+      "sides": "Sanborn 1931 sheet 808: \"Built 1926\" (clm-4219). Catalog and Kite-Powell: opened 1927.",
+      "reason": "Both can be true: built in 1926, opened in 1927 (interpretation).",
+      "status": "Leaning to \"construction 1926, opening 1927\". Not a true contradiction unless a source gives a different opening."
+    },
+    "why": "The register words this for researchers. These are the same accounts in plain words."
+  },
+  "cfl-5202": {
+    "title": "How many buildings stood in 1957",
+    "sides": "A computer reading of the 1957 photograph found a building on 1,311 parcels and could not tell on 393. Kite-Powell counts 861 homes in 1956.",
+    "reason": "The two count different things. Homes may leave out apartments, the hospital and shops. The computer also counted some empty lots as built.",
+    "status": "Our estimate is between about 1,100 and 1,300 parcels with a building.",
+    "replaces": {
+      "title": "Built lots in March 1957 versus 861 homes in 1956",
+      "sides": "The aerial reading of frame BQF-4T-64 gives 1311 parcels built, plus 393 unclear (clm-5202). Kite-Powell gives 861 homes in 1956.",
+      "reason": "\"Homes\" may leave out apartments, the hospital, commercial lots and garage apartments. Building continued from 1956 into March 1957. A check of 24 model \"built\" parcels whose HCPA year is after 1960 found 16 clearly built, 4 wrong and 4 unclear, so the model over-counts a little. Some 1950s lots were later split.",
+      "status": "Open. Both kept. The true 1957 figure is likely between about 1,100 and 1,300 parcels with a building, but that is an estimate."
+    },
+    "why": "The register words this for researchers. These are the same accounts in plain words. Leaves out the photograph's frame number and the size of the spot check."
+  },
+  "cfl-8211": {
+    "title": "The day D. P. Davis was lost",
+    "sides": "Kite-Powell says October 12. Mark Chirnside says October 13. The Associated Press reported that it happened on a Wednesday morning, which was October 13.",
+    "reason": "",
+    "status": "October 13 has the better evidence.",
+    "replaces": {
+      "title": "Date of the loss of D. P. Davis",
+      "sides": "Kite-Powell gives October 12. Chirnside gives October 13. The Associated Press reports a Wednesday morning, supporting October 13.",
+      "reason": "",
+      "status": "October 13 better supported. Tampa publication date alone does not establish the date at sea."
+    },
+    "why": "The register words this for researchers. These are the same accounts in plain words."
+  },
+  "cfl-9404": {
+    "title": "How many houses went up in the first year",
+    "sides": "The National Register form counts 64 building permits by the end of 1925, 14 more in 1926, and 60 houses ready to live in by the end of 1926. The forms for 53 and 59 Aegean Avenue say 55 houses were built in the first year.",
+    "reason": "They seem to count different things. The 64 permits would include apartments, shops and public buildings.",
+    "status": "",
+    "replaces": {
+      "title": "First-year Davis Islands house count: 55 vs. 60 houses vs. 64 permits",
+      "sides": "NRHP MPS 64500118 (src-0011, Sec. E pp. 11, 13) reports 64 building permits issued by the end of 1925, 14 permits in all of 1926, and 60 houses ready for occupancy by the end of 1926. Individual NRHP nominations for 53 and 59 Aegean Ave (src-9407, src-9408) each state the house was \"one of the fifty-five houses built during the first year.\"",
+      "reason": "",
       "status": "Likely reflects distinct scopes: 64 total 1925 permits (including commercial, apartments, and public buildings), 55 first-year single-family houses, and 60 cumulative houses ready for occupancy by end of 1926. Verifiable directly from the 1925-1926 City of Tampa Building Permit Ledgers (A9401)."
     },
-    "why": "Leaves out A9401, the ledgers' number in the research acquisition queue, which readers cannot look up. The timeline already left it out; the chapter drawers printed it."
+    "why": "The register words this for researchers. These are the same accounts in plain words. The register's status names the permit ledgers still to be read. It gives their number in the research acquisition queue, A9401, which readers cannot look up."
   },
   "cfl-9501": {
-    "sides": "A primary-sourced catalog record and the HCPLC Burgert Brothers dedication photo date the permanent Davis Islands Bridge dedication by Mayor D.B. McKay to 16 May 1928. Rodney Kite-Powell's secondary essay on dicivic.org states \"dedicated in 1929.\"",
+    "title": "The year the permanent bridge was dedicated",
+    "sides": "The Burgert Brothers photograph of Mayor D. B. McKay at the dedication is dated May 16, 1928. An essay by Kite-Powell says 1929.",
+    "reason": "",
+    "status": "The photograph was made at the ceremony, so we use 1928.",
     "replaces": {
-      "sides": "Primary-sourced catalog record bld-0002 (src-0003) and HCPLC Burgert Brothers dedication photo (ast-9525) date the permanent Davis Islands Bridge dedication by Mayor D.B. McKay to 16 May 1928. Rodney Kite-Powell's secondary essay on dicivic.org (src-9508) states \"dedicated in 1929.\""
+      "title": "Permanent Davis Islands Bridge dedication year (1928 vs. 1929)",
+      "sides": "Primary-sourced catalog record bld-0002 (src-0003) and HCPLC Burgert Brothers dedication photo (ast-9525) date the permanent Davis Islands Bridge dedication by Mayor D.B. McKay to 16 May 1928. Rodney Kite-Powell's secondary essay on dicivic.org (src-9508) states \"dedicated in 1929.\"",
+      "reason": "",
+      "status": "Leaning 16 May 1928 (primary photographic and contemporary evidence), kept open until the 17 May 1928 Tampa Tribune coverage is transcribed."
     },
-    "why": "Leaves out the research ids, one of which (the catalog record's) is not in parentheses."
+    "why": "The register words this for researchers. These are the same accounts in plain words. Leaves out the research ids, one of which (the catalog record's) is not in parentheses."
+  },
+  "cfl-9502": {
+    "title": "When the Coliseum was sold, and its address",
+    "sides": "The Tampa Bay History Center says Harry J. Warner sold it in 1963 for $100,000 and gives the address as 90 Chesapeake Avenue. Old Tampa Photos says 1959. A 1932 photograph caption gives 412 Chesapeake Avenue.",
+    "reason": "The building filled a large block, so its entrances may have had different numbers. One of the dates may be a lease.",
+    "status": "",
+    "replaces": {
+      "title": "Davis Islands Coliseum sale year (1959 vs. 1963) and street address (90 vs. 412 Chesapeake Ave)",
+      "sides": "dicivic.org / TBHC (src-9504) gives Harry J. Warner's sale as 1963 for $100,000 and address as 90 Chesapeake Ave at Danube; Old Tampa Photos (src-9513) cites a 1959 sale; 1932 Burgert caption (ast-9509) gives 412 Chesapeake Ave for the Beecroft studio entrance.",
+      "reason": "The 40,000-sq-ft Coliseum occupied a large block spanning Chesapeake and Danube, so different entrances/renumberings produced 90 vs. 412 Chesapeake; sale dates may reflect lease vs. deed transfer.",
+      "status": "Open."
+    },
+    "why": "The register words this for researchers. These are the same accounts in plain words."
   },
   "cfl-9903": {
-    "status": "Open. It cannot be resolved from surviving records.",
+    "title": "When and how D. P. Davis died",
+    "sides": "Kite-Powell dates it to October 12, 1926. Mark Chirnside and an Associated Press report put the alarm at about 5 a.m. on October 13. Davis’s companion, Lucille Zehring, and his attorney, Le Roy Delaney, said he fell by accident through an open porthole. The ship’s commander sent word that he jumped. Newspapers also printed rumors of murder and of a staged disappearance.",
+    "reason": "It happened at night, and no one outside the suite saw it. His body was never found.",
+    "status": "Nothing that survives settles it.",
     "replaces": {
+      "title": "Date and cause of D. P. Davis's death aboard RMS Majestic",
+      "sides": "Date: Rodney Kite-Powell dates the loss to October 12, 1926; Mark Chirnside and the October 16, 1926 Associated Press report place the alarm at about 5 a.m. Wednesday, October 13, 1926 (ship's time). Cause: Companion Lucille Zehring (spelled Lucile Gehring in Chirnside's account) and attorney Le Roy Delaney described an accidental fall through the open porthole of sitting room D42; the ship's captain reportedly suspected suicide; contemporary press rumors also circulated foul play and a staged disappearance. His body was never recovered.",
+      "reason": "Nighttime disappearance across midnight (Tuesday night Oct. 12 into Wednesday morning Oct. 13) and absence of physical evidence or independent eyewitnesses outside suite D42.",
       "status": "Open (cannot be resolved from surviving records; present all documented accounts with their sources)."
     },
-    "why": "The rest of the register's status tells the editors to present every account with its sources, which the timeline's How we know and the chapter's accounts do."
+    "why": "The register words this for researchers. These are the same accounts in plain words. The rest of the register's status tells the editors to present every account with its sources, which View sources and the chapter's accounts do."
   }
 }
