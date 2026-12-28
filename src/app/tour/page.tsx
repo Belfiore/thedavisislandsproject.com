@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from 'next'
 import { Tour } from '@/components/tour/tour'
 import { distance, routeOf, wholeTime } from '@/content/tour'
+// The photo viewer's own rules, which come before the tour's.
+import '@/components/gallery/gallery.css'
 import './tour.css'
 
 const walk = routeOf('walk')

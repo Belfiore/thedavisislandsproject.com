@@ -99,14 +99,18 @@ function LargeMap({ scene, label, where, onClose }: { scene: Scene; label: strin
   }
   const fingers = useRef(new Map<number, { x: number; y: number }>())
   const last = useRef(0)
+  // Where a single finger came down, until it moves or a second one joins it. Only a still finger taps.
+  const tap = useRef<{ x: number; y: number } | null>(null)
   function down(e: Press) {
     if ((e.target as Element).closest('button, a')) return
     e.currentTarget.setPointerCapture(e.pointerId)
     fingers.current.set(e.pointerId, { x: e.clientX, y: e.clientY })
+    tap.current = fingers.current.size === 1 ? { x: e.clientX, y: e.clientY } : null
   }
   function move(e: Press) {
     const was = fingers.current.get(e.pointerId)
     if (!was) return
+    if (tap.current && Math.hypot(e.clientX - tap.current.x, e.clientY - tap.current.y) > 8) tap.current = null
     const others = [...fingers.current.entries()].filter(([id]) => id !== e.pointerId)
     fingers.current.set(e.pointerId, { x: e.clientX, y: e.clientY })
     if (!others.length) return pan(e.clientX - was.x, e.clientY - was.y)
@@ -120,6 +124,10 @@ function LargeMap({ scene, label, where, onClose }: { scene: Scene; label: strin
   function up(e: Press) {
     const was = fingers.current.delete(e.pointerId)
     if (!was || e.type === 'pointercancel') return
+    if (!tap.current) {
+      last.current = 0
+      return
+    }
     const box = frame.current!.getBoundingClientRect()
     if (e.pointerType === 'touch' && e.isPrimary && e.timeStamp - last.current < 300) zoom(1.8, e.clientX - box.left, e.clientY - box.top)
     last.current = e.timeStamp

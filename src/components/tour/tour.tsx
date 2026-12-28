@@ -3,7 +3,7 @@
 // every stop and every walk between them. Once this has started it shows one screen at a time, each
 // with its own address, so Back moves one screen and a reload comes back to the same one. Moving on
 // needs no network: the words and the maps come with the page.
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { ArrowLeft, ArrowRight, ChevronDown, Pause, Play, X } from 'lucide-react'
 import Link from 'next/link'
 import { distance, legFrom, legMinutes, legTo, minutes, routeOf, shotsOf, slugs, stopOf, type Mode, type StopSlug } from '@/content/tour'
@@ -37,6 +37,11 @@ function kept(): Kept {
   }
 }
 
+const never = () => () => {}
+
+/** The part of the whole page that is at the top of the window. */
+const under = () => [...document.querySelectorAll('.tourApp.whole > #overview, .tourApp.whole section[id]')].filter((e) => e.getBoundingClientRect().top < 120).at(-1)?.id
+
 /** The heading a reader has reached on the whole page, for a phone on which the script comes late. */
 function reached(part: Element) {
   if (-part.getBoundingClientRect().top < 160) return null
@@ -50,6 +55,8 @@ export function Tour() {
     [listing, setListing] = useState(false)
   const voice = useVoice(),
     where = useWhere()
+  // Whether the page itself came from the server, and not from a link on another page of the site, which leaves that page's scroll position behind.
+  const loaded = useSyncExternalStore(never, () => false, () => true)
   const route = routeOf(state.mode, state.skip)
   const { hush } = voice,
     { stop: quitLooking } = where
@@ -84,18 +91,21 @@ export function Tour() {
 
   // The first screen, and Back, Forward and plain links after it.
   useLayoutEffect(() => {
+    // Until now the page was the whole tour, and somebody on a slow connection may have begun to read it, or tapped a
+    // link in it whose address was lost as the page came to life. Where they are says which screen comes first.
+    const by = loaded && scrollY > 0 ? under() : undefined
     const was = kept(),
-      first = screenAt(location.hash),
+      first = screenAt(by && by !== 'overview' ? '#' + by : location.hash),
       page = () => location.pathname + location.search
-    let y = 0
+    // The line a reload or Back returns to: written as the page goes, or kept with the page's place in the history.
+    let y = (history.state as { tourLine?: number } | null)?.tourLine ?? 0
     try {
       const at = JSON.parse(sessionStorage.getItem(PLACE) ?? 'null') as { address: string; y: number } | null
       if (at?.address === addressOf(first)) y = at.y
     } catch {}
     setState(was)
-    // Until now the page was the whole tour, and somebody on a slow connection may have begun to read it.
     const part = document.getElementById(addressOf(first).slice(1) || 'overview')
-    show(first, y, first.at !== 'overview', y || !part ? null : reached(part))
+    show(first, y, first.at !== 'overview', y || !part || !loaded ? null : reached(part))
     const manner = history.scrollRestoration
     history.scrollRestoration = 'manual'
     // An old or a mistyped address is set right without adding to the history.
@@ -106,6 +116,8 @@ export function Tour() {
       if (location.hash.length > 1 && !addressOf(next)) return history.replaceState(null, '', page() + here.current)
       if (addressOf(next) === here.current) return
       left.current.set(here.current!, scrollY)
+      // Back from a stop of the cart loop to where a walker was gives the walk back.
+      setState((s) => (s.turned !== null && (s.turned === addressOf(next) || next.at === 'overview') ? { ...s, mode: 'walk', turned: null, last: s.turned || null } : s))
       show(next, left.current.get(addressOf(next)) ?? 0)
     }
     const leave = () => {
@@ -113,11 +125,18 @@ export function Tour() {
         sessionStorage.setItem(PLACE, JSON.stringify({ address: location.hash, y: scrollY }))
       } catch {}
     }
+    // A link to another page of the site does not unload this one, so the line is kept with this place in the history.
+    const away = (e: MouseEvent) => {
+      const a = (e.target as Element).closest?.('a[href]') as HTMLAnchorElement | null
+      if (a && a.origin === location.origin && a.pathname !== location.pathname) history.replaceState({ ...history.state, tourLine: scrollY }, '')
+    }
+    document.addEventListener('click', away, true)
     addEventListener('popstate', moved)
     addEventListener('hashchange', moved)
     addEventListener('pagehide', leave)
     return () => {
       history.scrollRestoration = manner
+      document.removeEventListener('click', away, true)
       removeEventListener('popstate', moved)
       removeEventListener('hashchange', moved)
       removeEventListener('pagehide', leave)
@@ -128,6 +147,8 @@ export function Tour() {
     if (!screen) return
     try {
       localStorage.setItem(KEY, JSON.stringify(state))
+      // Used once. Left here, it would open a later visit part of the way down.
+      sessionStorage.removeItem(PLACE)
     } catch {}
   }, [screen, state])
 
@@ -149,6 +170,15 @@ export function Tour() {
     const wait = window.setTimeout(() => setSettled(address), 350)
     return () => window.clearTimeout(wait)
   }, [address])
+
+  // When the voice fails, the message stays long enough to read and then leaves the page free.
+  const [told, setTold] = useState(false)
+  useEffect(() => {
+    setTold(false)
+    if (!voice.trouble) return
+    const wait = window.setTimeout(() => setTold(true), 8000)
+    return () => window.clearTimeout(wait)
+  }, [voice.trouble, voice.id])
 
   // The tab's name. The page's own arrives a little after the first screen and would replace it.
   useLayoutEffect(() => {
@@ -228,6 +258,8 @@ export function Tour() {
     <Overview
       {...shared}
       resume={screen ? resume : null}
+      // The same pause as below, but not on the first screen of a visit, which nobody has double tapped to reach.
+      early={settled !== null && settled !== address}
       again={() => {
         setState((s) => ({ ...fresh, mode: s.mode }))
         document.querySelector<HTMLElement>('.coverGo .tourMain')?.focus({ preventScroll: true })
@@ -278,7 +310,7 @@ export function Tour() {
     total = route.stops.length,
     gone = screen.at === 'finish' || !spot ? total : screen.at === 'stop' ? at : at - 0.5
   const leg = screen.at === 'walk' ? legTo(route, screen.to) : screen.at === 'stop' ? legFrom(route, screen.stop) : undefined
-  const clip = screen.at === 'stop' ? stopClip(screen.stop) : screen.at === 'walk' && leg ? legClip(leg) : null
+  const clip = screen.at === 'stop' ? stopClip(screen.stop) : screen.at === 'walk' && leg ? legClip(leg, route.mode) : null
   const playing = clip && voice.id === clip.id && voice.playing
   const rides = leg?.run.steps.some((s) => !s.foot),
     early = settled !== address
@@ -309,7 +341,7 @@ export function Tour() {
         <span className="barLine" aria-hidden="true">
           <i style={{ width: (gone / total) * 100 + '%' }} />
         </span>
-        {clip && voice.id === clip.id && voice.trouble && (
+        {clip && voice.id === clip.id && voice.trouble && !told && (
           <p className="barTrouble" role="alert">
             The voice could not start on this phone. Everything it says is also written on this page.
           </p>

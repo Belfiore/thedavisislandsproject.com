@@ -1,7 +1,7 @@
 'use client'
 // The tour's four kinds of screen. Each is plain text and pictures that read in order without any
 // script; tour.tsx shows them one at a time.
-import { useMemo, type ReactNode } from 'react'
+import { useMemo, type MouseEvent, type ReactNode } from 'react'
 import { ArrowRight, Car, Check, ChevronDown, CornerDownRight, ExternalLink, Footprints } from 'lucide-react'
 import Link from 'next/link'
 import { closing, cover, learn } from '@/content/tour/cover'
@@ -40,10 +40,13 @@ import { closeups, pictures } from '@/content/tour'
 export type Shared = { route: Route; voice: Voice; where: Where; seen: readonly StopSlug[]; alone: boolean; go: (address: string) => void }
 
 export const stopClip = (slug: StopSlug): Clip => ({ id: slug, title: stopOf(slug).title, words: stopOf(slug).audio, file: recordings[slug] })
-export const legClip = (leg: RouteLeg): Clip => {
-  const id = leg.from + '-to-' + leg.to
+/** Eleven walks share their two stops with a drive, and the words differ, so a recording for the cart loop has its own name. */
+export const legClip = (leg: RouteLeg, mode: Mode): Clip => {
+  const id = (mode === 'cart' ? 'cart-' : '') + leg.from + '-to-' + leg.to
   return { id, title: 'Directions', words: [leg.audio], file: recordings[id] }
 }
+/** A click that asks for a new tab or window, which the browser does by itself. */
+const elsewhere = (e: MouseEvent) => e.metaKey || e.ctrlKey || e.shiftKey
 const capital = (s: string) => s[0].toUpperCase() + s.slice(1)
 
 /** The screen's own heading takes the focus when the screen changes (tour.tsx). */
@@ -263,7 +266,7 @@ export function Walk({ leg, route, voice, where, alone }: Shared & { leg: RouteL
         <p className="arrive">
           <Check size={20} aria-hidden="true" /> {leg.arrive}
         </p>
-        <Listen voice={voice} clip={legClip(leg)} what="Hear the directions" />
+        <Listen voice={voice} clip={legClip(leg, route.mode)} what="Hear the directions" />
       </section>
       <p className="googleWay">
         <a href={directionsTo(parked ?? placeOf(leg.to), rides ? 'cart' : 'walk')} target="_blank" rel="noreferrer">
@@ -321,6 +324,7 @@ export function StopList({ route, seen, here, go, distances = true }: { route: R
               href={'#' + slug}
               aria-current={slug === here ? 'step' : undefined}
               onClick={(e) => {
+                if (elsewhere(e)) return
                 e.preventDefault()
                 go('#' + slug)
               }}
@@ -351,7 +355,7 @@ export function StopList({ route, seen, here, go, distances = true }: { route: R
   )
 }
 
-export function Overview({ route, seen, alone, go, setMode, resume, again, begin }: Shared & { setMode: (mode: Mode) => void; resume: { address: string; label: string; under: string } | null; again: () => void; begin: () => void }) {
+export function Overview({ route, seen, alone, go, setMode, resume, early, again, begin }: Shared & { early: boolean; setMode: (mode: Mode) => void; resume: { address: string; label: string; under: string } | null; again: () => void; begin: () => void }) {
   const cart = route.mode === 'cart',
     c = pictures[cover.shot.asset]
   const scene = useMemo(() => routeScene(route, seen), [route, seen])
@@ -403,7 +407,9 @@ export function Overview({ route, seen, alone, go, setMode, resume, again, begin
               className="tourMain"
               href={resume ? resume.address : '#walk-' + (last?.to ?? '')}
               onClick={(e) => {
+                if (elsewhere(e)) return
                 e.preventDefault()
+                if (early) return
                 if (resume) go(resume.address)
                 else begin()
               }}
@@ -414,7 +420,7 @@ export function Overview({ route, seen, alone, go, setMode, resume, again, begin
               </span>
               <ArrowRight size={22} aria-hidden="true" />
             </a>
-            {resume && (
+            {(resume || seen.length > 0) && (
               <button type="button" className="quiet" onClick={again}>
                 Start over
               </button>
@@ -429,7 +435,7 @@ export function Overview({ route, seen, alone, go, setMode, resume, again, begin
           <p>
             {cart
               ? 'All the way round the island, down to the airport and the yacht club. Some stretches at the north end are on foot.'
-              : `A loop through the north half of the island: ${walkingMinutes(route)} minutes of walking, on sidewalks and through the park, with a crosswalk wherever you cross the boulevard. Most of the side streets have none.`}
+              : `A loop through the north half of the island: ${walkingMinutes(route)} minutes of walking, on sidewalks and through the park, with a crosswalk wherever you cross the boulevard. Most of the side streets have no painted crosswalk, so look both ways there.`}
           </p>
           <TourMapFrame scene={scene} label="the whole route" className="routeMap" first={{ w: 358, h: 460 }} />
           <p className="getThere">
