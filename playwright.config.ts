@@ -14,6 +14,9 @@ if (!process.env.TEST_URL && !process.env.TEST_WORKER_INDEX) {
   process.env.RESIDENT_STORIES_FIXTURE = '1'
   process.env.RESIDENT_STORIES_FIXTURE_ADMINS = 'editor@example.test'
 }
+// GitHub's machines have no graphics card, so the processor draws every map and a page can answer nothing for ten
+// seconds and more while it does. There, and with SOFTWARE_GL=1, each wait and each test is allowed three times as long.
+const patience = process.env.CI || process.env.SOFTWARE_GL ? 3 : 1
 export default defineConfig({
   testDir: 'tests/browser',
   globalTeardown: './tests/browser/teardown.ts',
@@ -22,8 +25,8 @@ export default defineConfig({
   // shared between them. A test that needs the one before it must sit in a serial describe, which
   // is never divided. With one worker the tests still run one at a time, in file order.
   fullyParallel: true,
-  timeout: 45000,
-  expect: { timeout: 12000 },
+  timeout: 45000 * patience,
+  expect: { timeout: 12000 * patience },
   use: {
     baseURL,
     browserName: 'chromium',
