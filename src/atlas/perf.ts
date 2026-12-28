@@ -131,6 +131,9 @@ export function meter(renderer: T.WebGLRenderer, more: () => Record<string, unkn
   const parts = new Map<string, { sum: number; worst: number }>()
   let part = '',
     partAt = 0
+  // The last frames one by one, for finding what a single long frame was spent on (`window.__perf.frames()`).
+  const recent: { at: number; ms: number; sentMB: number; parts: Record<string, number> }[] = []
+  let own: Record<string, number> = {}
   function mark(name: string) {
     const now = performance.now()
     if (part) {
@@ -138,6 +141,7 @@ export function meter(renderer: T.WebGLRenderer, more: () => Record<string, unkn
       p.sum += now - partAt
       p.worst = Math.max(p.worst, now - partAt)
       parts.set(part, p)
+      own[part] = round((own[part] ?? 0) + now - partAt, 2)
     }
     part = name
     partAt = now
@@ -181,6 +185,9 @@ export function meter(renderer: T.WebGLRenderer, more: () => Record<string, unkn
       poll()
       frames++
       script.push(performance.now() - began)
+      recent.push({ at: round(began), ms: round(performance.now() - began), sentMB: round(sent / 1e6, 2), parts: own })
+      if (recent.length > 1500) recent.splice(0, 500)
+      own = {}
       draws.push(renderer.info.render.calls)
       triangles.push(renderer.info.render.triangles)
       mostSent = Math.max(mostSent, sent)
@@ -190,6 +197,8 @@ export function meter(renderer: T.WebGLRenderer, more: () => Record<string, unkn
       shadows++
     },
     reset,
+    /** The last frames, each with when it began on the page's clock, its script time, what it sent and its parts. */
+    frames: () => recent.slice(),
     /** Everything since the last reset. */
     stats() {
       const seconds = Math.max(0.001, (performance.now() - since) / 1000)
@@ -378,7 +387,7 @@ export function overlay(host: HTMLElement, m: Meter, stages: () => Stage[]) {
     if (navigator.clipboard?.writeText) navigator.clipboard.writeText(words).then(done, () => window.prompt('Copy the results:', words))
     else window.prompt('Copy the results:', words)
   })
-  const api = { run: test, stats: () => m.stats(), reset: () => m.reset(), results: () => results, report: () => report(results, where()) }
+  const api = { run: test, stats: () => m.stats(), reset: () => m.reset(), frames: () => m.frames(), results: () => results, report: () => report(results, where()) }
   ;(window as unknown as { __perf?: typeof api }).__perf = api
   show()
   return () => {

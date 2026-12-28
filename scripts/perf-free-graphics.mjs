@@ -13,7 +13,8 @@
 // Options: --url (default http://127.0.0.1:3131), --out (default .local/perf-free), --label,
 // --views overview,village,walk,marina,residential,past,storm (default all), --sizes desktop,phone
 // (default desktop), --query (more of the address), --real (draw for real: the processor's
-// timings, for ordering the parts of a frame by cost), --slow <ms> (a card that takes that long
+// timings, for ordering the parts of a frame by cost), --frames (every gap over 25 ms and the frames
+// on either side of it; with --perf, what their script was spent on), --slow <ms> (a card that takes that long
 // over each frame: the page is held that long after every drawn frame, as a slow card holds it),
 // --card "<name>" (another renderer name), --at <time> (default 2026-12-19T15:00, Tampa time:
 // a fixed afternoon, so the light and what moves are the same every run), --seconds <n> for each
@@ -53,6 +54,7 @@ const at = String(flag('at', '2026-12-19T15:00'))
 const seconds = Number(flag('seconds', 5))
 const perf = !!flag('perf', false)
 const profile = !!flag('profile', false)
+const slowFrames = !!flag('frames', false)
 mkdirSync(out, { recursive: true })
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 const log = (...a) => console.log(new Date().toISOString().slice(11, 19), ...a)
@@ -109,6 +111,8 @@ function probe(o) {
     // Clearing and copying whole buffers is the card's work too.
     proto.clear = function () {}
     proto.blitFramebuffer = function () {}
+    // And so is copying the picture into a texture: the map does it for a moving picture drawn with fewer pixels (src/atlas/fewer.ts).
+    proto.copyTexSubImage2D = function () {}
   }
   if (o.card)
     proto.getParameter = function (name) {
@@ -125,14 +129,32 @@ function probe(o) {
     const was = proto[name]
     proto[name] = function (...a) {
       const f = loose()
-      f.upload += bytesOf(a)
+      const bytes = bytesOf(a)
+      f.upload += bytes
       f.uploads++
+      // The largest thing sent in the frame, by name and size: a texture says its width and height.
+      if (bytes > (f.big?.[0] ?? 0)) {
+        const image = a.find((v) => v && typeof v === 'object' && 'width' in v)
+        f.big = [bytes, name + (image ? ` ${image.width}x${image.height}` : name.startsWith('tex') ? ` ${a.slice(1, 6).filter((v) => typeof v === 'number').join(',')}` : '')]
+      }
       return was.apply(this, a)
     }
   }
   const raf = window.requestAnimationFrame.bind(window)
-  window.requestAnimationFrame = (step) =>
-    raf((t) => {
+  // A page that has nothing to draw asks for no frame, and the time until it asks again is a rest it chose, not a frame
+  // it missed: each such time is kept (`rests`), so that the gap it leaves between two drawn frames is not counted as one.
+  let waiting = 0,
+    ended = 0
+  P.rests = []
+  window.requestAnimationFrame = (step) => {
+    const now = performance.now()
+    if (!waiting && ended && now - ended > 12) {
+      P.rests.push([ended, now])
+      if (P.rests.length > 4000) P.rests.splice(0, 1000)
+    }
+    waiting++
+    return raf((t) => {
+      waiting--
       const f = frame(t)
       const from = performance.now(),
         drawn = f.draws
@@ -145,8 +167,10 @@ function probe(o) {
           const until = performance.now() + o.slow
           while (performance.now() < until);
         }
+        ended = performance.now()
       }
     })
+  }
   try {
     new PerformanceObserver((list) => {
       for (const e of list.getEntries()) P.tasks.push([e.startTime, e.duration])
@@ -155,16 +179,30 @@ function probe(o) {
 }
 
 /** The figures of the drawn frames between two instants of the page's clock. */
-function figures({ frames, tasks }, from, to) {
+/**
+ * Whether the page rested between two drawn frames by its own choice: it asked for no frame for a while (`rests`), or ran
+ * one in which it had nothing to draw and little to do, and neither the frame before nor a long task kept it. The time
+ * between such frames is not a frame that was missed, and is not counted as one.
+ */
+const restedIn = ({ frames, tasks, rests = [] }) => (a, b) =>
+  b.t - a.t > 25 &&
+  (rests.some(([r0, r1]) => r0 >= a.at && r1 <= b.at + 1) || frames.some((f) => f.at > a.at && f.at < b.at && f.draws === 0 && f.t >= 0 && f.script < 6)) &&
+  a.script < 12 &&
+  !tasks.some(([s0, d]) => s0 + d > a.at && s0 < b.at)
+function figures(snap, from, to) {
+  const { frames, tasks } = snap
   const drawn = frames.filter((f) => f.at >= from && f.at <= to && f.draws > 0 && f.t >= 0)
-  const gaps = drawn.slice(1).map((f, i) => f.t - drawn[i].t).sort((a, b) => a - b)
-  const span = drawn.length > 1 ? drawn.at(-1).t - drawn[0].t : 0
+  const rested = restedIn(snap)
+  const pairs = drawn.slice(1).map((f, i) => [drawn[i], f])
+  const gaps = pairs.filter(([a, b]) => !rested(a, b)).map(([a, b]) => b.t - a.t).sort((a, b) => a - b)
+  const span = gaps.reduce((n, g) => n + g, 0)
   const mean = (list) => (list.length ? list.reduce((n, v) => n + v, 0) / list.length : 0)
   const r = (v, d = 1) => Math.round(v * 10 ** d) / 10 ** d
   const all = frames.filter((f) => f.at >= from && f.at <= to)
   return {
     frames: drawn.length,
-    fps: span ? r(((drawn.length - 1) * 1000) / span) : 0,
+    fps: span ? r((gaps.length * 1000) / span) : 0,
+    rests: pairs.length - gaps.length,
     p95: gaps.length ? r(gaps[Math.min(gaps.length - 1, Math.floor(gaps.length * 0.95))]) : 0,
     worst: gaps.length ? r(gaps.at(-1)) : 0,
     within20: gaps.length ? r((100 * gaps.filter((g) => g <= 20).length) / gaps.length) : 0,
@@ -184,7 +222,7 @@ if (process.env.SOFTWARE_GL) args.push('--use-angle=swiftshader')
 const browser = await chromium.launch({ args, channel: process.env.CHROME_CHANNEL || undefined, executablePath: process.env.CHROME_PATH || undefined })
 const results = []
 const clockOf = (page) => page.evaluate(() => performance.now())
-const snapshot = (page) => page.evaluate(() => ({ frames: window.__free.frames, tasks: window.__free.tasks }))
+const snapshot = (page) => page.evaluate(() => ({ frames: window.__free.frames, tasks: window.__free.tasks, rests: window.__free.rests }))
 
 /** Runs one stage: `act` moves the page for a while, and the frames drawn meanwhile are summed up. */
 async function stage(page, row, name, act) {
@@ -205,9 +243,32 @@ async function stage(page, row, name, act) {
   const parts = perf ? await page.evaluate(() => window.__perf?.stats().parts ?? {}) : {}
   const worst = Object.entries(parts).sort((a, b) => b[1][1] - a[1][1]).slice(0, 4)
   if (worst.length) f.parts = worst.map(([name, [mean, most]]) => `${name} ${most} (${mean})`).join(', ')
+  // With --frames (and --perf), every long gap of the stage: the frame it followed, and what that frame's script was spent on.
+  if (slowFrames) {
+    const snap = await snapshot(page)
+    const drawn = snap.frames.filter((x) => x.at >= from && x.at <= to && x.draws > 0 && x.t >= 0)
+    const own = perf ? await page.evaluate(() => window.__perf?.frames?.() ?? []) : []
+    const lines = []
+    let rests = 0
+    drawn.forEach((x, i) => {
+      if (!i || x.t - drawn[i - 1].t <= 25) return
+      const before = drawn[i - 1]
+      if (restedIn(snap)(before, x)) return void rests++
+      const told = (fr) => {
+        const o = own.find((p) => Math.abs(p.at - fr.at) < 3)
+        return `script ${fr.script.toFixed(1)}, ${fr.uploads} uploads ${(fr.upload / 1e6).toFixed(2)} MB${fr.big && fr.big[0] > 1e6 ? ` (largest ${fr.big[1]}, ${(fr.big[0] / 1e6).toFixed(1)} MB)` : ''}${o ? ', ' + Object.entries(o.parts).filter(([, v]) => v >= 1).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${v}`).join(', ') : ''}`
+      }
+      const between = snap.frames.filter((y) => y.at > before.at && y.at < x.at && y !== before && y !== x)
+      const tasks = snap.tasks.filter(([s0, d]) => s0 + d > before.at && s0 < x.at).map(([s0, d]) => `${Math.round(d)}@${Math.round(s0 - before.at)}`)
+      lines.push(`    gap ${(x.t - before.t).toFixed(0)} ms at ${((x.at - from) / 1000).toFixed(2)} s | before: ${told(before)} | after: ${told(x)}${between.length ? ` | ${between.length} undrawn between, script ${between.reduce((n, y) => n + y.script, 0).toFixed(1)}` : ''}${tasks.length ? ` | long tasks ${tasks.join(' ')}` : ''}`)
+    })
+    if (lines.length || rests) log(`  long gaps, ${row.view} ${name}${rests ? ` (and ${rests} rests the page chose, not counted)` : ''}:\n${lines.join('\n')}`)
+    if (slow.length) log(`  slow pieces, ${row.view} ${name}:\n${slow.map(([ms, what]) => `    ${ms} ms  ${what}`).join('\n')}`)
+  }
   const extra = await page.evaluate(() => {
     const c = document.querySelector('canvas[data-life], .theatre canvas, canvas')
-    return { level: c?.dataset.level ?? c?.dataset.quality ?? null, pixels: c ? c.width * c.height : 0 }
+    // The map draws a moving picture into a part of its canvas (src/atlas/fewer.ts) and says which part.
+    return { level: c?.dataset.level ?? c?.dataset.quality ?? null, pixels: c ? Math.round(c.width * c.height * Number(c.dataset.scale ?? 1) ** 2) : 0 }
   })
   results.push({ ...row, stage: name, ...f, ...extra })
   log(`${row.view} ${row.size} ${name}: ${f.fps} fps, p95 ${f.p95}, worst ${f.worst}, script ${f.script}/${f.scriptWorst}, ${f.draws} draws, ${f.triangles} tris, upload ${f.uploadMB} MB, task ${f.task}${f.parts ? `\n         parts, worst ms (mean): ${f.parts}` : ''}`)
@@ -250,6 +311,49 @@ async function hot(cdp, title) {
     if (!sources.has(f.scriptId)) sources.set(f.scriptId, await cdp.send('Debugger.getScriptSource', { scriptId: f.scriptId }).then((r) => r.scriptSource.split('\n'), () => []))
     const text = (sources.get(f.scriptId)[f.lineNumber] ?? '').slice(f.columnNumber, f.columnNumber + 150).replace(/\s+/g, ' ')
     lines.push(`    ${ms.toFixed(0).padStart(5)} ms  ${f.functionName || '(anonymous)'}  ${f.url.split('/').pop().slice(0, 28)}:${f.lineNumber}:${f.columnNumber}  ${text}`)
+  }
+  // The same for the long stretches alone: where the processor was busy for 20 ms or more without a pause, which is where
+  // a frame is missed. A function that is cheap over the whole stage and dear in one frame stands at the top of this list,
+  // and so does the collecting of garbage, which the list above leaves out.
+  const busy = p.samples.map((id) => byId.get(id).callFrame.functionName !== '(idle)')
+  const inBurst = new Array(p.samples.length).fill(false)
+  let bursts = 0
+  for (let i = 0; i < busy.length; ) {
+    if (!busy[i]) {
+      i++
+      continue
+    }
+    let j = i,
+      ms = 0
+    while (j < busy.length && busy[j]) ms += (step[j++] ?? 0) / 1000
+    if (ms >= 20) {
+      bursts++
+      for (let k = i; k < j; k++) inBurst[k] = true
+    }
+    i = j
+  }
+  const inside = new Map()
+  p.samples.forEach((id, i) => {
+    if (!inBurst[i]) return
+    const seen = new Set()
+    for (let at = id; at !== undefined; at = parent.get(at)) {
+      const f = byId.get(at).callFrame
+      const key = `${f.scriptId}:${f.lineNumber}:${f.columnNumber}:${f.functionName}`
+      if (seen.has(key)) continue
+      seen.add(key)
+      const had = inside.get(key) ?? { ms: 0, f }
+      had.ms += (step[i] ?? 0) / 1000
+      inside.set(key, had)
+    }
+  })
+  if (bursts) {
+    lines.push(`  in the ${bursts} stretches of 20 ms or more without a pause (with what they call):`)
+    for (const { ms, f } of [...inside.values()].filter(({ f }) => f.functionName !== '(root)').sort((a, b) => b.ms - a.ms).slice(0, 48)) {
+      if (ms < 8) continue
+      if (f.url && !sources.has(f.scriptId)) sources.set(f.scriptId, await cdp.send('Debugger.getScriptSource', { scriptId: f.scriptId }).then((r) => r.scriptSource.split('\n'), () => []))
+      const text = f.url ? (sources.get(f.scriptId)[f.lineNumber] ?? '').slice(f.columnNumber, f.columnNumber + 110).replace(/\s+/g, ' ') : ''
+      lines.push(`    ${ms.toFixed(0).padStart(5)} ms  ${f.functionName || '(anonymous)'}  ${f.url ? f.url.split('/').pop().slice(0, 28) + ':' + f.lineNumber + ':' + f.columnNumber : ''}  ${text}`)
+    }
   }
   log(lines.join('\n'))
   await cdp.detach().catch(() => {})
@@ -363,8 +467,11 @@ for (const size of sizes.filter((s) => onlySizes.split(',').includes(s.key))) {
           await stage(page, row, 'zoom', async () => {
             await page.mouse.move(cx, cy)
             const n = Math.round(seconds * 6)
+            // In, then out again. A view that is close already goes out first: at the limit of the zoom the wheel moves
+            // nothing, and frames drawn while nothing moves are not what this stage is to measure.
+            const way = Number(/[?&]cam=[^,]+,[^,]+,([\d.]+)/.exec(view.path)?.[1] ?? 1) >= 6 ? 1 : -1
             for (let i = 0; i < n; i++) {
-              await page.mouse.wheel(0, i < n / 2 ? -90 : 90)
+              await page.mouse.wheel(0, (i < n / 2 ? 90 : -90) * way)
               await sleep(1000 / 6)
             }
           })
