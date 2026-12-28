@@ -264,6 +264,77 @@ test('Skip to content stays on the screen, and Back then Forward keep the line',
   await expect.poll(() => page.evaluate(() => scrollY)).toBe(700)
 })
 
+test('a link in the page tapped before the script has started opens its screen, and does not lose it', async ({ page }) => {
+  await mockPhotos(page)
+  await page.setViewportSize(phone)
+  // A slow connection: the whole tour is on the page for a while before anything answers a tap.
+  let go = () => {}
+  const held = new Promise<void>((done) => (go = done))
+  await page.route(/\/_next\/static\/chunks\/.*\.js/, async (route) => {
+    await held
+    await route.continue()
+  })
+  await page.goto('/tour', { waitUntil: 'commit' })
+  await page.locator('.tourApp.whole .coverStops a[href="#mirasol"]').click()
+  await expect(page.locator('#mirasol')).toBeInViewport()
+  go()
+  await expect(screen(page, 'stop')).toBeVisible()
+  await expect(title(page)).toHaveText('The Mirasol')
+  await expect(page).toHaveURL(/#mirasol$/)
+})
+
+test('a link from the foot of another page opens the tour at its top, and Back from another page keeps the line', async ({ page }) => {
+  await mockPhotos(page)
+  await page.setViewportSize(phone)
+  await page.goto('/about')
+  await page.locator('footer').getByRole('link', { name: /tour/i }).first().click()
+  await expect(screen(page, 'overview')).toBeVisible()
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(0)
+
+  // On a phone the site's footer is on the overview only.
+  const last = page.locator('footer').getByRole('link', { name: 'About', exact: true }).first()
+  await last.scrollIntoViewIfNeeded()
+  const line = await page.evaluate(() => scrollY)
+  expect(line).toBeGreaterThan(500)
+  await last.click()
+  await expect(page).toHaveURL(/\/about$/)
+  await page.goBack()
+  await expect(screen(page, 'overview')).toBeVisible()
+  await expect.poll(async () => Math.abs((await page.evaluate(() => scrollY)) - line)).toBeLessThan(120)
+})
+
+test('Back from a stop of the cart loop gives the walk back', async ({ page }) => {
+  await mockPhotos(page)
+  await page.setViewportSize(phone)
+  await open(page, '#mirasol')
+  await page.evaluate(() => void (location.hash = '#airport'))
+  await expect(page.locator('.barStops')).toContainText('of 18')
+  await page.goBack()
+  await expect(page.locator('.barStops')).toContainText('Stop 8 of 14')
+  await page.goForward()
+  await expect(page.locator('.barStops')).toContainText('of 18')
+  await page.locator('.barStops').click()
+  await page.getByRole('button', { name: 'The overview and the whole map' }).click()
+  await expect(screen(page, 'overview')).toBeVisible()
+
+  await page.evaluate(() => localStorage.clear())
+  await open(page)
+  await page.evaluate(() => void (location.hash = '#airport'))
+  await expect(page.locator('.turned')).toBeVisible()
+  await page.goBack()
+  await expect(page.locator('.coverStops .stopList li')).toHaveCount(14)
+  await expect(page.getByRole('link', { name: 'Start the walk' })).toBeVisible()
+})
+
+test('where people live, the page asks to stay on the sidewalk', async ({ page }) => {
+  await mockPhotos(page)
+  await page.setViewportSize(phone)
+  await open(page, '#west-davis')
+  await expect(page.locator('.standNote')).toContainText('Look from the sidewalk')
+  await open(page, '#aegean-avenue')
+  await expect(page.locator('.standNote')).toContainText('Stay on the sidewalk')
+})
+
 test('a double tap does not skip the directions, and the tab has the name of the screen', async ({ page }) => {
   await mockPhotos(page)
   await page.setViewportSize(phone)
@@ -293,6 +364,35 @@ test('the end lists what was seen, and the overview then offers a fresh start', 
   await page.locator('.tourMain').click()
   await expect(page.getByRole('link', { name: 'Start the walk' })).toBeVisible()
   await expect(page.locator('.coverGo')).not.toContainText('Continue')
+  // What was visited is still ticked, and Start over clears it.
+  await expect(page.locator('.coverStops .listSeen')).toHaveCount(1)
+  await page.getByRole('button', { name: 'Start over' }).click()
+  await expect(page.locator('.coverStops .listSeen')).toHaveCount(0)
+})
+
+test('a double tap at the end stops at the overview, and a click for a new tab leaves the page alone', async ({ page, context }) => {
+  await mockPhotos(page)
+  await page.setViewportSize(phone)
+  await open(page, '#finish')
+  await expect(page.locator('.tourMain')).toBeEnabled()
+  await page.locator('.tourMain').click()
+  await page.locator('.coverGo .tourMain').dispatchEvent('click')
+  await page.waitForTimeout(500)
+  await expect(screen(page, 'overview')).toBeVisible()
+  const [tab] = await Promise.all([context.waitForEvent('page'), page.locator('.coverGo .tourMain').click({ modifiers: ['ControlOrMeta'] })])
+  await expect(tab).toHaveURL(/#walk-marjorie-park$/)
+  await expect(screen(page, 'overview')).toBeVisible()
+  await tab.close()
+})
+
+test('the start is told above the button on a short phone, with the browser’s bars showing', async ({ page }) => {
+  await mockPhotos(page)
+  // The window of an iPhone 14 in Safari, with the address bar in view.
+  await page.setViewportSize({ width: 390, height: 664 })
+  await open(page)
+  const [line, button] = [(await page.getByText(/Starts and ends at the parking lot/).boundingBox())!, (await page.locator('.coverGo .tourMain').boundingBox())!]
+  expect(line.y + line.height).toBeLessThanOrEqual(button.y)
+  await expect(page.locator('.coverGo .tourMain')).toBeInViewport({ ratio: 0.9 })
 })
 
 test('a photograph whose viewer cannot be fetched leaves the stop as it was', async ({ page, context }) => {
@@ -337,6 +437,35 @@ test('the map enlarges, zooms, drags and closes from the keyboard', async ({ pag
   await page.keyboard.press('Escape')
   await expect(large).toBeHidden()
   await expect(enlarge).toBeFocused()
+})
+
+test('a tap twice zooms the map in, and letting go of a pinch does not', async ({ page }) => {
+  await mockPhotos(page)
+  await page.setViewportSize(phone)
+  await open(page, '#mirasol')
+  await page.getByRole('button', { name: /Enlarge the map/ }).click()
+  const frame = page.locator('.mapLargeFrame'),
+    ground = () => frame.locator('svg > g').first().evaluate((g) => +/scale\(([\d.]+)/.exec(g.getAttribute('transform')!)![1])
+  await expect(frame).toBeVisible()
+  await page.waitForTimeout(300)
+  /** Fingers on the glass: what each does, in order. */
+  const fingers = (moves: [string, number, number, number][]) =>
+    frame.evaluate((el, moves) => {
+      const set = el.setPointerCapture
+      el.setPointerCapture = () => {}
+      for (const [type, pointerId, clientX, clientY] of moves) el.dispatchEvent(new PointerEvent(type, { pointerId, clientX, clientY, pointerType: 'touch', isPrimary: pointerId === 1, bubbles: true }))
+      el.setPointerCapture = set
+    }, moves)
+  await fingers([['pointerdown', 1, 150, 400], ['pointerdown', 2, 250, 400], ['pointermove', 2, 270, 400], ['pointerup', 1, 150, 400], ['pointerup', 2, 270, 400]])
+  await page.waitForTimeout(100)
+  const pinched = await ground()
+  // A second, quick pinch: no more than the fingers did.
+  await fingers([['pointerdown', 1, 150, 400], ['pointerdown', 2, 250, 400], ['pointerup', 2, 250, 400], ['pointerup', 1, 150, 400]])
+  await page.waitForTimeout(100)
+  expect(await ground()).toBeCloseTo(pinched, 3)
+  await page.waitForTimeout(400)
+  await fingers([['pointerdown', 1, 150, 400], ['pointerup', 1, 150, 400], ['pointerdown', 1, 150, 400], ['pointerup', 1, 150, 400]])
+  await expect.poll(ground).toBeGreaterThan(pinched * 1.5)
 })
 
 test('location is asked for only on request, stays on the phone, and can be refused', async ({ page, context }) => {
@@ -394,6 +523,35 @@ test('the voice reads the stop, goes on as the page scrolls, and stops with the 
   // The way there is its own short clip.
   await page.getByRole('button', { name: /^Listen/ }).first().click()
   expect((await spoken()).at(-1)).toContain('crosswalk')
+})
+
+test('a voice that fails says so and then leaves the title free', async ({ page }) => {
+  await mockPhotos(page)
+  await page.setViewportSize(phone)
+  await page.addInitScript(() => {
+    const synth = { speaking: false, paused: false, pending: false, getVoices: () => [], speak: (u: SpeechSynthesisUtterance) => u.onerror?.({ error: 'synthesis-failed' } as SpeechSynthesisErrorEvent), cancel() {}, pause() {}, resume() {}, addEventListener() {}, removeEventListener() {} }
+    Object.defineProperty(window, 'speechSynthesis', { configurable: true, value: synth })
+  })
+  await open(page, '#mirasol')
+  await page.getByRole('button', { name: /^Listen/ }).first().click()
+  await expect(page.locator('.barTrouble')).toBeVisible()
+  await expect(page.locator('.barTrouble')).toHaveCount(0, { timeout: 12_000 })
+})
+
+test('the large photograph fills the window and its close button can be reached', async ({ page }) => {
+  await mockPhotos(page)
+  await page.setViewportSize(phone)
+  await open(page, '#mirasol')
+  const photo = page.locator('.tourStrip .photoOpen').last()
+  await photo.scrollIntoViewIfNeeded()
+  await photo.click()
+  const large = page.locator('.zoomImage img').first()
+  await expect(large).toBeVisible()
+  await expect.poll(async () => (await large.boundingBox())?.height ?? 0).toBeGreaterThan(150)
+  const close = page.locator('.lightboxClose')
+  await expect(close).toBeInViewport({ ratio: 0.95 })
+  await close.click()
+  await expect(page.getByRole('dialog')).toBeHidden()
 })
 
 test('photographs open large, and one that does not load leaves its description and credit', async ({ page }) => {

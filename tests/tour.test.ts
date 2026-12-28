@@ -5,6 +5,7 @@ import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { fitted, Plan } from '../src/components/tour/plan'
 import { legScene, namedIn } from '../src/components/tour/scenes'
+import { legClip } from '../src/components/tour/screens'
 import { pickEnglishVoice, splitSentences } from '../src/components/tour/speech'
 import { AT_A_STOP, directionsTo, distance, legMinutes, pairOf, pictures, routeOf, shotsOf, slugs, start, stopOf, stops, tourMap, walkingMinutes, wasStop, wholeTime, type Flat, type RouteLeg, type StopSlug } from '../src/content/tour'
 import { closing, cover, learn } from '../src/content/tour/cover'
@@ -89,13 +90,17 @@ test('every stop says why, where to stand, which way to face and what to look fo
     assert.ok(words(s.leave) >= 8, s.slug + ' leave')
     // 60 to 90 seconds at the pace of a browser's voice.
     assert.ok(words(s.audio) >= 135 && words(s.audio) <= 225, `${s.slug} audio: ${words(s.audio)} words`)
-    assert.ok(s.more.address.length > 5 && s.more.history.length && s.more.sources.length, s.slug + ' more')
+    assert.ok(s.more.address.length > 10 && words(s.more.history) >= 80 && s.more.sources.length, s.slug + ' more')
   }
   assert.equal(whys.size, stops.length, 'no two stops give the same reason')
 })
 
-test('the notes about private homes are kept', () => {
-  for (const slug of ['villa-de-leon', 'aegean-avenue', 'west-davis'] as const) assert.match(stopOf(slug).stand.note ?? '', /sidewalk|street/i, slug)
+test('where people live, the page says so and keeps the reader on the public side', () => {
+  for (const slug of ['villa-de-leon', 'aegean-avenue', 'palace-of-florence', 'mirasol', 'west-davis', 'coliseum', 'country-club', 'palmerin'] as const) {
+    const note = stopOf(slug).stand.note ?? ''
+    assert.match(note, /private|people live here|assisted living/i, slug)
+    assert.match(note, /from the sidewalk|on the sidewalk|from across the street|from this corner|on your side of the boulevard/i, slug)
+  }
 })
 
 test('photographs carry a year, a credit and a source, and are described', () => {
@@ -111,7 +116,7 @@ test('photographs carry a year, a credit and a source, and are described', () =>
       if (shot.asset.startsWith('ast-')) {
         assert.match(p.source, /^https:\/\//, shot.asset)
         assert.match(p.src, /^https:\/\/|^\/stories\//, shot.asset)
-        assert.ok(p.rights, shot.asset)
+        assert.match(p.rights, /^(Public domain|No known copyright restrictions|CC0|CC BY(-SA)? \d\.\d)$/, shot.asset)
         assert.match(p.date, /^(?:(?:About|Before) )?(?:[A-Z][a-z]+ (?:\d{1,2}, )?)?\d{4}s?$|^Undated$/, shot.asset + ' prints its date as ' + p.date)
         // A Creative Commons license asks for the photographer's name.
         if (/^CC BY/.test(p.rights)) assert.ok(p.creator && !/contributor/i.test(p.creator), shot.asset + ' names nobody')
@@ -234,23 +239,125 @@ test('left and right in the directions agree with the line on the map', () => {
   assert.ok(turns >= 10 && sides >= 15, `${turns} turns and ${sides} sides checked`)
 })
 
-test('compass words in the copy agree with the coordinates', () => {
-  // "north" said of where a person faces or walks has to be within 45 degrees of the truth.
+const TURN = /(?:\b(?:[Tt]urn|then|and|[Gg]o)|,) (left|right)\b(?:(?: again)? (?:on|onto|into) ((?:[A-Z]\w+ ?)+))?/g
+type Turn = { side: string; street: string; at: number }
+const turnsIn = (text: string): Turn[] => [...text.matchAll(TURN)].map((m) => ({ side: m[1], street: (m[2] ?? '').trim(), at: m.index }))
+const same = (a: string, b: string) => !!a && !!b && (a.startsWith(b) || b.startsWith(a))
+/** Where a line crosses the middle of a street, as places in the line. */
+const crossings = (at: XY[]) =>
+  at.flatMap((p, i) => {
+    const q = at[i + 1]
+    if (!q) return []
+    const over = roads.some(({ line }) =>
+      line.slice(1).some((b, k) => {
+        const a = line[k],
+          s = (u: XY, v: XY, w: XY) => Math.sign((v[0] - u[0]) * (w[1] - u[1]) - (v[1] - u[1]) * (w[0] - u[0]))
+        return s(p, q, a) !== s(p, q, b) && s(a, b, p) !== s(a, b, q)
+      }),
+    )
+    return over ? [i] : []
+  })
+/** The first corner after a place in a line: how far it turns from the way the line ran there. */
+function cornerAfter(at: XY[], from: number, was = compass(at[from], at[Math.min(from + 2, at.length - 1)])) {
+  for (let i = from + 1; i < at.length - 4; i++) {
+    const by = turnFrom(was, compass(at[i], at[Math.min(i + 8, at.length - 1)]))
+    if (Math.abs(by) > 45 && Math.abs(by) < 150) return { by, i: i + 8 }
+  }
+  return null
+}
+// The line from a cart begins in the middle of the street, not on the sidewalk where the words begin.
+const NOT_MEASURED = ['cart, village to palmerin, step 3']
+
+test('a turn in the middle of a step is the corner that the words describe', () => {
+  let checked = 0
+  for (const one of everyLeg)
+    one.leg.steps.forEach((step, i) => {
+      if (NOT_MEASURED.includes(`${nameOf(one)}, step ${i + 1}`)) return
+      const { steps } = one.leg.run,
+        before = i ? sampled(pairs(steps[i - 1].line), 1).slice(-14) : [],
+        // A turn at the end of a step is the corner between it and the next one.
+        at = [...before, ...sampled(pairs(steps[i].line), 1), ...(steps[i + 1] ? sampled(pairs(steps[i + 1].line), 1).slice(1, 40) : [])]
+      const ends = before.length + sampled(pairs(steps[i].line), 1).length
+      let from = 0
+      for (const t of turnsIn(step.say)) {
+        const told = `${nameOf(one)}, step ${i + 1}: ${step.say}`
+        let corner: { by: number; i: number } | null = null
+        if (t.at === 0) corner = cornerAfter(at, Math.max(0, before.length - 12))
+        else if (/\b(cross|crosswalk|over)\b/i.test(step.say.slice(0, t.at))) {
+          // After a crossing: the first corner on the far side of the last street crossed before a turn.
+          for (const c of crossings(at).filter((c) => c >= from)) {
+            corner = cornerAfter(at, c)
+            if (corner) break
+          }
+        } else {
+          // Otherwise the next corner after which the line runs beside the street that is named. With no name it is the next corner, or the last one if the step ends with the turn. Turning around is not a corner.
+          const bends = at.map((_, c) => (c < 5 || c > at.length - 6 ? 0 : turnFrom(compass(at[Math.max(0, c - 8)], at[c]), compass(at[c], at[Math.min(at.length - 1, c + 8)])))),
+            found: { by: number; i: number }[] = []
+          bends.forEach((by, c) => {
+            if (Math.abs(by) < 45 || bends.some((b, u) => Math.abs(b) >= 150 && Math.abs(u - c) < 12)) return
+            const last = found.at(-1)
+            if (!last || c - last.i > 6 || Math.sign(by) !== Math.sign(last.by)) found.push({ by, i: c })
+            else if (Math.abs(by) > Math.abs(last.by)) Object.assign(last, { by, i: c })
+          })
+          const next = found.filter((c) => c.i >= from && (!t.street || roads.some((r) => same(r.name, t.street) && nearest(at[Math.min(at.length - 1, c.i + 14)], r.line).off < 16)))
+          corner = (step.say.length - t.at < 40 && !t.street ? next.filter((c) => c.i <= ends + 14).at(-1) : next[0]) ?? null
+        }
+        assert.ok(corner, `${told} (no corner found)`)
+        assert.equal(corner.by > 0 ? 'right' : 'left', t.side, `${told} (turns ${corner.by.toFixed(0)} degrees)`)
+        from = corner.i + 1
+        checked++
+      }
+    })
+  assert.ok(checked >= 40, `${checked} turns checked`)
+})
+
+/** Whether the spoken turns come in this order among the written ones, on the same streets to the same side. */
+const met = (spoken: Turn[], written: Turn[]) => {
+  let i = 0
+  return spoken.every((t) => {
+    while (i < written.length && !(written[i].side === t.side && (!t.street || same(written[i].street, t.street) || (!written[i].street && !written.some((w) => same(w.street, t.street)))))) i++
+    return i++ < written.length
+  })
+}
+
+test('the spoken directions turn the way the written ones do', () => {
+  let checked = 0
+  for (const one of everyLeg) {
+    const written = one.leg.steps.flatMap((s) => turnsIn(s.say)),
+      spoken = turnsIn(one.leg.audio)
+    // The clip may leave a turn out. It may not add one, or give another side or another order.
+    assert.ok(met(spoken, written), `${nameOf(one)}: ${one.leg.audio}\nwritten: ${written.map((t) => `${t.side} ${t.street}`).join(', ')}`)
+    checked += spoken.length
+  }
+  assert.ok(checked >= 35, `${checked} turns checked`)
+})
+
+test('compass words and sides in the copy agree with the coordinates', () => {
+  let checked = 0
   for (const s of stops) {
-    const said = [...`Face ${s.stand.facing}`.matchAll(/^Face (north|northeast|east|southeast|south|southwest|west|northwest)\b/gi)][0]?.[1]
-    if (said) {
-      const off = Math.abs(turnFrom(winds.indexOf(said.toLowerCase() as (typeof winds)[number]) * 45, tourMap.spots[s.slug].facing))
-      assert.ok(off <= 45, `${s.slug} says ${said}, and it is ${windOf(tourMap.spots[s.slug].facing)}`)
+    const stand = metres(places[s.slug].stand)
+    // "The east sidewalk of Davis Boulevard": the spot lies on that side of the street.
+    for (const [, wind, street] of [s.stand.say, ...s.audio].join(' ').matchAll(/\b[Tt]he (north|northeast|east|southeast|south|southwest|west|northwest) sidewalk of ((?:[A-Z]\w+ ?)+)/g)) {
+      const road = roads
+        .filter((r) => same(r.name, street.trim()))
+        .map((r) => nearest(stand, r.line))
+        .sort((a, b) => a.off - b.off)[0]
+      assert.ok(road, `${s.slug}: no street ${street}`)
+      const off = Math.abs(turnFrom(winds.indexOf(wind as (typeof winds)[number]) * 45, compass(road.at, stand)))
+      assert.ok(off <= 45, `${s.slug} says the ${wind} sidewalk of ${street}, and it is off by ${off.toFixed(0)} degrees`)
+      checked++
     }
     // The way to look at each cue is worked out; words of its own must not say otherwise.
     s.cues.forEach((c, i) => {
-      if (!c.toward) return
-      const where = tourMap.spots[s.slug].cues[i],
-        side = /(?:to|on|off to) your (left|right)/i.exec(c.text)?.[1]
-      if (side && /left|right/.test(where)) assert.ok(where.includes(side), `${s.slug}: "${c.text}" but the page says ${where}`)
+      const side = /\b(?:go|turn|look|to your|on your) (left|right)\b/i.exec(`${c.title} ${c.text}`)?.[1]
+      if (!c.toward || !side) return
+      const where = tourMap.spots[s.slug].cues[i]
+      assert.ok(where.includes(side.toLowerCase()), `${s.slug}: "${c.title} ${c.text}" but the page says ${where}`)
+      checked++
     })
     assert.ok(Math.abs(turnFrom(bearing(places[s.slug].stand, places[s.slug].face), tourMap.spots[s.slug].facing)) < 1)
   }
+  assert.ok(checked >= 10, `${checked} checked`)
 })
 
 test('the copy has no dashes, folio numbers or folder names', () => {
@@ -328,16 +435,38 @@ test('an initial or a short title is not read as the end of a sentence', () => {
 })
 
 const signed = (n: string) => n.replace('Boulevard', 'Blvd').replace('Avenue', 'Ave').replace('Street', 'St').replace('Drive', 'Dr').replace('Place', 'Pl')
-const NO_ROOM: Record<string, string[]> = { 'tampa-general': ['Arbor Place'], 'west-davis': ['Bering Street'] }
+/** Streets that are too short for their names at the scale of the map. Nothing else is let off. */
+const NO_ROOM: Record<string, string[]> = {
+  'walk, marjorie-park to tampa-general': ['Arbor Place'],
+  'short, marjorie-park to bridges': ['Arbor Place'],
+  'cart, coliseum to country-club': ['Itasca Avenue'],
+  'cart, country-club to airport': ['Itasca Avenue', 'Bosphorous Avenue'],
+  'cart, yacht-club to village': ['Chesapeake Avenue', 'Biscayne Avenue'],
+}
+const size = { w: 390, h: 367 }
+const drawnFor = (leg: RouteLeg) => {
+  const scene = legScene(leg)
+  return renderToStaticMarkup(createElement(Plan, { scene, view: fitted(scene, size), size }))
+}
 
-test('the map of a walk names the streets in its directions', () => {
-  const size = { w: 390, h: 367 }
-  for (const leg of routeOf('walk').legs) {
-    const scene = legScene(leg),
-      svg = renderToStaticMarkup(createElement(Plan, { scene, view: fitted(scene, size), size })),
-      drawn = new Set([...svg.matchAll(/<textPath[^>]*>([^<]+)</g)].map((m) => m[1]))
-    // Two side streets are too short at this scale for their names. They are listed above, and nothing else is let off.
-    const missing = namedIn(leg.steps.map((s) => s.say).join(' ')).filter((n) => !drawn.has(n) && !drawn.has(signed(n)))
-    assert.deepEqual(missing, NO_ROOM[leg.to] ?? [], `${leg.to}: ${missing.join(', ')} not on its map`)
+test('the map of a walk or a drive names the streets in its directions', () => {
+  for (const one of everyLeg) {
+    const drawn = new Set([...drawnFor(one.leg).matchAll(/<textPath[^>]*>([^<]+)</g)].map((m) => m[1])),
+      missing = namedIn(one.leg.steps.map((s) => s.say).join(' ')).filter((n) => !drawn.has(n) && !drawn.has(signed(n)))
+    assert.deepEqual(missing, NO_ROOM[nameOf(one)] ?? [], `${nameOf(one)}: ${missing.join(', ')} not on its map`)
   }
+})
+
+test('the map of a walk draws the building it leaves and the one it goes to', () => {
+  const shapeOf = (ring: Flat) => `M${ring[0]} ${ring[1]}`
+  for (const one of everyLeg) {
+    const svg = drawnFor(one.leg)
+    for (const spot of [one.leg.from, one.leg.to]) if (spot !== 'start' && spot !== 'bridges') for (const ring of tourMap.spots[spot].subject) assert.ok(svg.includes(shapeOf(ring)), `${nameOf(one)} leaves out ${spot}`)
+  }
+})
+
+test('a recording for the walk is not played on the cart loop', () => {
+  const ids = (mode: 'walk' | 'cart') => routeOf(mode).legs.map((leg) => legClip(leg, mode).id)
+  assert.deepEqual(ids('walk').filter((id) => ids('cart').includes(id)), [])
+  assert.equal(legClip(walk.legs[7], 'walk').id, 'palace-of-florence-to-mirasol')
 })
