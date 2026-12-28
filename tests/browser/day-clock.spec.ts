@@ -337,12 +337,16 @@ for (const [size, viewport] of [
   })
 
 test('Beside a panel drawn wide on a tablet the bar keeps a slider worth the name, and nothing covers a button', async ({ page }) => {
+  // With no graphics card, as on GitHub's machines, the processor draws the map, and the page can
+  // answer nothing for longer than the usual 12 s while it does. The first two waits can meet that.
+  test.setTimeout(180000)
+  const drawn = { timeout: 80000 }
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.setViewportSize({ width: 768, height: 1024 })
   await page.addInitScript(() => localStorage.setItem('dip:landmark-panel-width', '460'))
   await page.goto('/explore?atlaslevel=3&life=0&at=2026-12-19T19:00&landmark=davis-islands-coliseum')
-  await expect(page.getByRole('button', { name: 'Map help' })).toBeVisible()
-  await expect.poll(async () => (await page.locator('.mapWrap').boundingBox())!.width).toBeLessThan(320)
+  await expect(page.getByRole('button', { name: 'Map help' })).toBeVisible(drawn)
+  await expect.poll(async () => (await page.locator('.mapWrap').boundingBox())!.width, drawn).toBeLessThan(320)
   expect((await slider(page).boundingBox())!.width - 24).toBeGreaterThanOrEqual(80)
   // The way into the Village is shown here, close over it, and it has its own place.
   await expect(page.locator('.villageChip')).toBeVisible()

@@ -25,7 +25,7 @@ export const exploreLinks = [
   { title: 'The 3D map', href: '/explore', note: 'The island in 3D, from 1879 to today' },
   { title: 'The Village', href: '/village', note: 'The shops on East Davis Boulevard, from 1925 to today' },
   { title: 'Every place, as a list', href: '/places', note: 'All the places in one list' },
-  { title: 'Self-guided tour', href: '/tour', note: 'Eighteen historic stops on foot, by golf cart, or by car' },
+  { title: 'Self-guided tour', href: '/tour', note: 'Fourteen stops on foot, or eighteen by cart or car' },
 ] as const
 
 export const storyLinks = [

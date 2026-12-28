@@ -266,6 +266,7 @@ for (const file of [
   for (const cells of lines) {
     const row = Object.fromEntries(cols.map((h, i) => [h, cells[i] ?? '']))
     if (!row.asset_id) continue
+    if (!cleared(row.rights_status)) continue
     const source = row.source_url || row.page_url
     const rawImage = row.image_url || ''
     const image =

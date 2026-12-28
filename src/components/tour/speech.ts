@@ -9,7 +9,8 @@ export function splitSentences(text: string): string[] {
   return text
     .replace(/\s+/g, ' ')
     .trim()
-    .split(/(?<=[.!?])\s+/)
+    // An initial or a short title does not end a sentence: D. P. Davis, St. Petersburg.
+    .split(/(?<=[.!?])(?<!\b(?:[A-Z]|St|Mr|Mrs|Dr|Jr)\.)\s+/)
     .map((s) => s.trim())
     .filter(Boolean)
 }
