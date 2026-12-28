@@ -200,3 +200,28 @@ test('without WebGL the story and its photographs stay readable', async ({ page 
   await drawer.getByRole('button', { name: 'View all 28 photographs' }).click()
   await expect(page.locator('dialog.photoViewer')).toBeVisible()
 })
+
+for (const [name, viewport, deviceScaleFactor] of [
+  ['phone', { width: 390, height: 844 }, 3],
+  ['desktop', { width: 1440, height: 900 }, 2],
+] as const)
+  test.describe(name, () => {
+    test.use({ viewport, deviceScaleFactor })
+    test('a photograph that Wikimedia sends narrower than 1,200 still fills its frame', async ({ page }) => {
+      // Stand-ins of the width each address names: the Yacht Club's photograph comes at 500 and at 960.
+      await page.route(archives, (route) => {
+        const width = /\/(\d+)px-/.exec(route.request().url())?.[1] ?? 1200
+        return route.fulfill({
+          contentType: 'image/svg+xml',
+          body: `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${width}"/>`,
+        })
+      })
+      await page.goto('/explore?landmark=davis-island-yacht-club')
+      const frame = page.locator('[data-landmark-drawer="davis-island-yacht-club"] .pcLead .pcFrame')
+      const picture = frame.locator('img')
+      await expect(frame).not.toHaveClass(/pending/)
+      expect(await picture.evaluate((img: HTMLImageElement) => img.currentSrc)).toContain('/960px-')
+      const [held, shown] = await Promise.all([frame, picture].map((l) => l.boundingBox()))
+      expect(held!.width - shown!.width).toBeLessThan(2)
+    })
+  })
