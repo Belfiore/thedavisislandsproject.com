@@ -300,8 +300,10 @@ export function start(
     }
     warming = idle(warm)
   }
-  /** What is being put together for the whole map, one after the other: the leaves, the measured island, Bayshore, what moves. */
+  /** What is being put together for the whole map, one after the other: the leaves, the measured island, Bayshore. */
   const jobs: Steps[] = []
+  /** What moves. It comes when the view has all it waits for, or it would be drawn over and over in a picture that is still filling in. */
+  let rousing: Steps | undefined
   function put(job: Steps) {
     jobs.push(job)
     shop.wake()
@@ -319,6 +321,14 @@ export function start(
       jobs.shift()
       return 'made'
     }
+    const step = close()
+    if (step || !rousing) return step
+    if (!rousing.next().done) return 'more'
+    rousing = undefined
+    return 'made'
+  }
+  /** The next step of the detail that the view is near enough to show. */
+  function close(): Step {
     // An earlier year shows none of it.
     if (!town.visible) return
     const part = nearing[0]
@@ -554,11 +564,9 @@ export function start(
   function enliven() {
     making = 0
     if (life || rousing || !lifeWanted()) return
-    rousing = true
-    put(rouse())
+    rousing = rouse()
+    shop.wake()
   }
-  /** Whether what moves is being put together. */
-  let rousing = false
   function* rouse(): Steps {
     const shore = water.present,
       round = current.land.map((ring) => ring.map(local) as XY[])
@@ -601,7 +609,6 @@ export function start(
       spans,
       streets,
     )
-    rousing = false
     // Who is about is worked out a stream at a time while nothing else is wanted, for the first picture asks for hundreds of routes at once.
     const ready = () => {
       making = 0

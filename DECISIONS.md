@@ -2154,6 +2154,7 @@ A frame now says what its view wants, shows the plainer form of what is not ther
 
 - **One way of making each thing.** The builders are generators that stop after each step. A caller that must have the thing now, as the storm replay and the tests do, runs the same generator to its end (`finish`). There is no second version to drift from the first.
 - **12 ms, and a gap on a slow machine.** At 8 ms a machine without a graphics card drew so many half-finished pictures that the whole view took 25 s to settle, against 15 s before. While there is more to make, a machine whose frames take over 100 ms is now asked for one no more often than every four frames' time, 3 s at most, and it settles as soon as it did.
+- **What the view needs comes first, and what moves comes last.** The island's own data goes ahead of everything, then the detail of the view, then the cars and people. With the movers ahead of the detail, a scene in motion was drawn again and again while it filled in.
 - **A step is not always short.** One large yard, or one crowded sheet handed to the triangulator, is still a single piece. The turn ends after it and not inside it.
 
 Not moved to a worker: the builders share materials, textures and lookups with the page, and the data would have to be held twice.
