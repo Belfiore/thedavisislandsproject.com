@@ -1,7 +1,8 @@
 // Wikimedia Commons cuts a photograph only at sizes of its own, and rounds what is asked for up to the next.
 // When that is no smaller than the photograph it sends the untouched original, from a server that turns
 // requests away, and an original can be a camera's full file. So a page asks only for a size below the
-// photograph's own, which data/wikimedia-sizes.json holds for each file by its name.
+// photograph's own, which data/wikimedia-sizes.json holds for each file by its name. An address that
+// already names a cut, as research verified it, is left as it is.
 import { readFileSync } from 'node:fs'
 import { strict as assert } from 'node:assert'
 

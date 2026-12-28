@@ -23,6 +23,7 @@ import { poseOf, preset, presets } from '../src/atlas/landmarks'
 import { tiltRange } from '../src/atlas/controls'
 import { local } from '../src/atlas/geo'
 import { present } from '../src/content/records'
+import { shownAs } from './support/commons'
 
 const stories = JSON.parse(readFileSync('src/content/landmark-stories.generated.json', 'utf8')) as Record<string, LandmarkStory>
 const rawIndex = readFileSync('src/content/landmark-index.generated.json', 'utf8')
@@ -219,13 +220,14 @@ test('zero missing credit lines or record links, and every picture is a verified
       assert.match(new URL(m.image_url).hostname, allowedHosts, m.asset_id)
       const row = register.get(m.asset_id)
       if (row) {
-        // The picture and the record are research's verified addresses, to the letter.
-        assert.equal(m.image_url, row.image_url, m.asset_id)
+        // The picture and the record are research's verified addresses, to the letter. A Wikimedia original is
+        // shown as a cut of that same file. The Yacht Club's is 1,200 wide, so 960 is the widest that is not the original.
+        assert.equal(m.image_url, shownAs(row.image_url, m.asset_id === 'ast-9316' ? 960 : 1280), m.asset_id)
         assert.equal(m.source_url, row.source_url, m.asset_id)
         assert.equal(m.credit_line, row.credit_line, m.asset_id)
         // The smaller rendition is of the same library item, at a smaller width.
         const item = row.image_url.match(/p15391coll1:(\d+)\/full\/1200,/)?.[1]
-        assert.equal(m.thumb_url, item ? `https://digitalcollections.hcplc.org/iiif/2/p15391coll1:${item}/full/480,/0/default.jpg` : row.image_url, m.asset_id)
+        assert.equal(m.thumb_url, item ? `https://digitalcollections.hcplc.org/iiif/2/p15391coll1:${item}/full/480,/0/default.jpg` : shownAs(row.image_url, 500), m.asset_id)
       } else if (m.batch !== 'archive') assert.ok(earlier.get(m.asset_id), m.asset_id + ' is in neither register')
       if (m.licence.name.startsWith('CC')) assert.match(m.licence.href, /^https:\/\/creativecommons\.org\/licenses\//)
     }

@@ -3,7 +3,8 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
 // @ts-expect-error: a plain ES module without types
-import { cut } from '../scripts/wikimedia.mjs'
+import { cut, cuts } from '../scripts/wikimedia.mjs'
+import { sourceSet } from '../src/components/viewer/source-set'
 
 const read = (file: string) => JSON.parse(readFileSync(file, 'utf8'))
 const sizes: Record<string, [number, number]> = read('data/wikimedia-sizes.json')
@@ -19,7 +20,10 @@ test('no archive or landmark photograph asks Wikimedia for its untouched origina
       seen++
       const asked = /FilePath\/([^?]+)(?:\?width=(\d+))?$/.exec(url)
       if (!asked) {
-        if (!url.includes('/commons/thumb/')) faults.add(`${page}: ${url} is the original`)
+        const [, name, px] = /\/commons\/thumb\/.+\/([^/]+)\/(\d+)px-[^/]+$/.exec(url) ?? []
+        if (!name) faults.add(`${page}: ${url} is the original`)
+        // Research gave some cuts as they are, and not all of those files have been measured.
+        else if (sizes[named(name)]?.[0] <= Number(px)) faults.add(`${page}: ${url} is as wide as the original`)
         continue
       }
       // It rounds up to the next of its own sizes.
@@ -44,5 +48,10 @@ test('a photograph is cut below its own size, and other addresses are left alone
   assert.equal(cut(stored + yacht, 1200), `https://thumb.wikimedia.org/wikipedia/commons/thumb/${yacht}/960px-${yacht.slice(5)}`)
   assert.equal(cut(stored + yacht, 480), `https://thumb.wikimedia.org/wikipedia/commons/thumb/${yacht}/500px-${yacht.slice(5)}`)
   for (const other of ['https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e4/A.jpg/1280px-A.jpg', 'https://digitalcommons.usf.edu/gandy_street/2943/preview.jpg']) assert.equal(cut(other, 480), other)
+  // Each is offered to the browser at the width that is sent, not the one that was asked for.
+  for (const [ask, sent] of cuts) assert.equal(sourceSet('small', `${page}A.jpg?width=${ask}`), `small 480w, ${page}A.jpg?width=${ask} ${sent}w`)
+  const [thumb, whole] = [480, 1200].map((want) => cut(stored + yacht, want))
+  assert.equal(sourceSet(thumb, whole), `${thumb} 500w, ${whole} 960w`)
+  assert.equal(sourceSet(whole, whole), undefined)
   assert.throws(() => cut(page + 'Nobody_measured_this.jpg?width=1200', 1200), /has no size/)
 })

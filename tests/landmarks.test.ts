@@ -8,6 +8,7 @@ import { islandBuildings } from '../src/content/island'
 import { flightTime, poseOf, preset, presets } from '../src/atlas/landmarks'
 import { tiltRange } from '../src/atlas/controls'
 import { local } from '../src/atlas/geo'
+import { shownAs } from './support/commons'
 
 // Research's own register of what it checked: the only addresses the site may use.
 const cells = (line: string) => {
@@ -64,8 +65,9 @@ test('zero unverified addresses: every photograph is a row research checked, sho
     // The link is the verified record page, to the letter.
     assert.equal(p.href, row.page_url, p.asset_id)
     if (p.preview === 'verified') {
-      // The picture is the verified picture address, to the letter.
-      assert.equal(p.image, row.image_url, p.asset_id)
+      // The picture is the verified picture address, to the letter, or a cut of that same Wikimedia file.
+      // The Yacht Club's is 1,200 wide, so 960 is the widest cut that is not the original.
+      assert.equal(p.image, shownAs(row.image_url, p.asset_id === 'ast-9316' ? 960 : 1280), p.asset_id)
       assert.match(new URL(p.image).pathname, /\.(jpe?g|png|webp)$/i, p.asset_id)
     } else {
       // The verified address is the library's record of one item. The picture is the library's own
@@ -92,7 +94,8 @@ test('no archival picture is copied: nothing in public/ or in Git is one of thes
   const picture = /\.(jpe?g|png|webp|gif|avif|tiff?|heic|jp2|bmp)$/i
   const tracked = execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard'], { encoding: 'utf8' }).split('\n').filter(Boolean)
   // What a copy would be called: its asset id, its library item, or the file name at its repository.
-  const names = photos.flatMap((p) => [p.asset_id, decodeURIComponent(new URL(p.image).pathname.split('/').pop()!).replace(/\.\w+$/, ''), 'p15391coll1'])
+  const names = photos.flatMap((p) => [p.asset_id, decodeURIComponent(new URL(p.image).pathname.split('/').pop()!).replace(/^\d+px-|\.\w+$/g, ''), 'p15391coll1'])
+  assert.ok(names.includes('Tampageneral'), 'a cut hides the name of its file')
   const stems = names.filter((n) => n !== 'default' && n !== 'preview').map((n) => n.toLowerCase())
   for (const file of [...walk('public'), ...tracked.filter((f) => picture.test(f) && !f.startsWith('research/'))]) {
     for (const stem of stems) assert.ok(!file.toLowerCase().includes(stem), `${file} looks like a copy of ${stem}`)

@@ -3,6 +3,7 @@ import { useRef, useState, useTransition } from 'react'
 import dynamic from 'next/dynamic'
 import { ArrowUpRight, Images, Maximize2 } from 'lucide-react'
 import type { GalleryItem } from './types'
+import { sourceSet } from '../viewer/source-set'
 import './gallery.css'
 
 // The site's photo viewer is fetched the first time a photograph is opened, so the sidebar does not wait for it.
@@ -170,11 +171,7 @@ function Frame({ item, thumb = false, large = false }: { item: GalleryItem; thum
       <img
         key={src}
         src={src}
-        srcSet={
-          !thumb && item.thumb && item.thumb !== item.src
-            ? `${item.thumb} 480w, ${item.src} 1200w`
-            : undefined
-        }
+        srcSet={thumb ? undefined : sourceSet(item.thumb, item.src)}
         sizes={thumb ? undefined : large ? '(max-width: 740px) 100vw, 1040px' : '(max-width: 740px) 100vw, 460px'}
         alt={thumb ? '' : item.alt}
         loading="lazy"
