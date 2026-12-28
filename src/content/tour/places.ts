@@ -31,7 +31,7 @@ export const places: Record<StopSlug, Place> = {
   },
   'administration-building': {
     // A little up from the front door, where the oak across the street does not hide the round tower.
-    stand: [-82.45849, 27.93505],
+    stand: [-82.45851, 27.935034],
     face: [-82.45878, 27.93486],
     buildings: ['city-772077'],
   },

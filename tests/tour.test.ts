@@ -137,6 +137,16 @@ test('every standing spot is on dry land, off the road, clear of every building 
   }
 })
 
+test('no standing spot is on a private lot', () => {
+  const lots = JSON.parse(readFileSync('research/datasets/timeline/geometry/parcels-2026-wgs84.geojson', 'utf8')).features as { properties: { parcel_id: string; site_address: string }; geometry: { type: string; coordinates: XY[][] | XY[][][] } }[]
+  // A lot that is not a street, where the public may walk: the City's park, the hospital's garden and the walk in front of the airport terminal.
+  const open: Partial<Record<StopSlug, string>> = { 'marjorie-park': '1962850000', 'tampa-general': '1962850050', airport: '1693200000' }
+  for (const slug of slugs) {
+    const on = lots.filter((lot) => (lot.geometry.type === 'Polygon' ? [lot.geometry.coordinates as XY[][]] : (lot.geometry.coordinates as XY[][][])).some(([ring]) => inside(places[slug].stand as unknown as XY, ring)))
+    assert.deepEqual(on.map((lot) => lot.properties.parcel_id), open[slug] ? [open[slug]] : [], `${slug} is on the lot of ${on.map((lot) => lot.properties.site_address)}`)
+  }
+})
+
 test('each walk and drive runs from one standing spot to the next, and the distances add up', () => {
   for (const route of [walk, short, cart]) {
     let at: XY = metres(start)

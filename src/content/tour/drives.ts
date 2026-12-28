@@ -50,7 +50,7 @@ export const drives: readonly Leg[] = [
     from: 'villa-de-leon',
     to: 'aegean-avenue',
     steps: [
-      { say: 'Walk back to the cart, with the road on your right.', foot: true, to: [-82.45849, 27.93505] },
+      { say: 'Walk back to the cart, with the road on your right.', foot: true, to: [-82.45851, 27.935034] },
       { say: 'Drive on up Davis Boulevard and turn left on Aegean Avenue. Stop after a few houses.', via: [davis] },
     ],
     arrive: 'You are there when number 36 is on one side of the street, with an empty lot beside it.',
