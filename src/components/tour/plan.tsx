@@ -69,6 +69,9 @@ const drawn = {
   lanes: tourMap.roads.filter((r) => !r.name).map((r) => d(r.line)).join(''),
   buildings: tourMap.buildings.map((r) => d(r, true)).join(''),
 }
+/** The buildings of the stops. The compiler keeps them out of the others, because one of them is filled in on each map. The rest stand there too. */
+const landmarks = Object.entries(tourMap.spots).flatMap(([slug, s]) => (slug === 'bridges' || !s.subject.length ? [] : [s.subject]))
+
 /** The ground: the same for every map, so it is drawn once and only moved. `k` sets the least widths. */
 const Ground = memo(function Ground({ k, detail }: { k: number; detail: boolean }) {
   const wide = (m: number, px: number) => Math.max(m, px / k)
@@ -186,15 +189,28 @@ const sharp = (line: readonly XY[]) =>
       turn = Math.abs(Math.atan2(c[1] - b[1], c[0] - b[0]) - Math.atan2(b[1] - a[1], b[0] - a[0]))
     return Math.min(turn, 2 * Math.PI - turn) > 0.45 && Math.hypot(b[0] - a[0], b[1] - a[1]) > 1 && Math.hypot(c[0] - b[0], c[1] - b[1]) > 1
   })
-/** The same place, to one side of the street. */
-const shifted = (c: Choice, by: number): Choice => ({
-  ...c,
-  line: c.line.map((p, i): XY => {
-    const [a, b] = [c.line[Math.max(0, i - 1)], c.line[Math.min(c.line.length - 1, i + 1)]],
-      far = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1
-    return [p[0] - ((b[1] - a[1]) / far) * by, p[1] + ((b[0] - a[0]) / far) * by]
-  }),
-})
+/** The same place, to one side of the street, on one even curve: beside a street that wavers, the letters would run into each other. */
+const shifted = (c: Choice, by: number): Choice => {
+  const [a, b] = [c.line[0], c.line.at(-1)!],
+    far = [0]
+  for (let i = 1; i < c.line.length; i++) far.push(far[i - 1] + Math.hypot(c.line[i][0] - c.line[i - 1][0], c.line[i][1] - c.line[i - 1][1]))
+  const half = far.at(-1)! / 2,
+    i = Math.max(1, far.findIndex((f) => f >= half)),
+    t = (half - far[i - 1]) / (far[i] - far[i - 1] || 1),
+    // The curve from end to end that goes through the middle of the street's own line.
+    pull = [0, 1].map((n) => 2 * (c.line[i - 1][n] + (c.line[i][n] - c.line[i - 1][n]) * t) - (a[n] + b[n]) / 2)
+  return {
+    ...c,
+    line: Array.from({ length: 9 }, (_, n): XY => {
+      const u = n / 8,
+        [x, y] = [0, 1].map((m) => (1 - u) ** 2 * a[m] + 2 * u * (1 - u) * pull[m] + u ** 2 * b[m]),
+        [dx, dy] = [0, 1].map((m) => (1 - u) * (pull[m] - a[m]) + u * (b[m] - pull[m])),
+        long = Math.hypot(dx, dy) || 1
+      return [x - (dy / long) * by, y + (dx / long) * by]
+    }),
+  }
+}
+const lengthOf = (line: readonly XY[]) => line.slice(1).reduce((n, p, i) => n + Math.hypot(p[0] - line[i][0], p[1] - line[i][1]), 0)
 const middleOf = ({ line }: Named): XY => [(line[0][0] + line.at(-1)![0]) / 2, (line[0][1] + line.at(-1)![1]) / 2]
 /** Writes a name in the first place that is clear, and keeps later ones off it. */
 function put(choices: readonly Choice[], out: Named[], taken: Box[], way: readonly Box[], leaves?: (mine: Box[]) => boolean) {
@@ -311,18 +327,17 @@ export function Plan({ scene, view, size, me, detail = true }: { scene: Scene; v
     // The streets that the words name choose first: along a bend if they have to, shorter if they have to, and last of all over the line of the walk.
     const names: Named[] = [],
       pins = [...(stand ? [{ px: stand, label: 'Stand here', gap: 17 }] : []), ...marks.filter((m) => m.label && m.look !== 'along').map((m) => ({ px: m.px, label: m.label!, gap: 19 }))],
-      // Each pin still has a clear side for its own words.
-      leaves = (mine: Box[]) => {
-        const full = [...taken, ...mine]
-        return pins.every((p) => beside(p.px, p.label, p.gap, size, full, way, 13, true))
-      }
+      // A pin that has a clear side for its own words keeps one.
+      clear = (p: (typeof pins)[number], full: Box[]) => !!beside(p.px, p.label, p.gap, size, [...full], way, 13, true),
+      leaves = (mine: Box[]) => pins.every((p) => clear(p, [...taken, ...mine]) || !clear(p, taken))
     for (const name of scene.streets ?? []) {
       const pieces = streets.filter((s) => s.name === name),
         places = (text: string) => pieces.flatMap((s) => placesFor(s, view, size, 30, text)),
         [whole, brief] = [places(name), places(short(name))]
-      // On the street, on it and shorter, over the line of the walk, and last of all just beside the street.
-      const tries: [Choice[], Box[]][] = [[whole, way], [brief, way], [whole, []], [brief, []], ...[13, -13].map((by): [Choice[], Box[]] => [whole.map((c) => shifted(c, by)), way]), ...[13, -13].map((by): [Choice[], Box[]] => [brief.map((c) => shifted(c, by)), way])]
-      tries.some(([choices, clear]) => put(choices, names, taken, clear, leaves))
+      // On the street, on it and shorter, over the line of the walk, just beside the street, and last of all a little farther off.
+      const off = (by: number, over = way): [Choice[], Box[]][] => [whole, brief].flatMap((c) => [by, -by].map((b): [Choice[], Box[]] => [c.map((one) => shifted(one, b)).filter((one) => lengthOf(one.line) >= one.long - 4), over]))
+      const tries: [Choice[], Box[]][] = [[whole, way], [brief, way], [whole, []], [brief, []], ...off(13), ...off(19), ...off(19, [])]
+      tries.some(([choices, over]) => put(choices, names, taken, over, leaves))
     }
     for (const l of scene.lost ?? []) {
       const ring = pairs(l.ring).map(px),
@@ -388,6 +403,7 @@ export function Plan({ scene, view, size, me, detail = true }: { scene: Scene; v
       <rect width={w} height={h} className="mapBay" />
       <g transform={`translate(${w / 2 - view.x * k} ${h / 2 + view.y * k}) scale(${k} ${-k})`}>
         <Ground k={step} detail={detail} />
+        {detail && <path d={landmarks.flatMap((s) => (s === scene.subject ? [] : s.map((r) => d(r, true)))).join('')} className="mapHouse mapStops" strokeWidth={0.6 / k} />}
         {scene.ground && <path d={scene.ground.map((r) => d(r, true)).join('')} className="mapSite" strokeWidth={1.4 / k} />}
         {scene.subject && <path d={scene.subject.map((r) => d(r, true)).join('')} className="mapSubject" strokeWidth={1.4 / k} />}
         {scene.lost?.map((l) => <path key={l.label} d={d(l.ring, true)} className="mapLost" strokeWidth={1.8 / k} strokeDasharray={`${5 / k} ${3.5 / k}`} />)}
