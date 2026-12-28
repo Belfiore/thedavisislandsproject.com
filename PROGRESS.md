@@ -24,6 +24,8 @@ Branch `claude/magical-fermi-gq9gvv`, from main at `128d635`. Pull request [#115
 
 **Tests changed on purpose.** `tests/tour.test.ts` and `tests/browser/tour.spec.ts` held the old headline, pins, order, links and one photograph per stop, and are rewritten for the new page. The checks on facts, credits and dashes are kept and widened.
 
+**A test of the atlas, too.** On GitHub "Beside a panel drawn wide on a tablet" in `tests/browser/day-clock.spec.ts` failed once, at `342baf4`, after it had passed at `7992210`. Nothing in the atlas is changed here. With no graphics card the processor draws the map, and the page answers nothing for longer than the 12 seconds the test waited. Slowed three times, the old test fails here with the same message on the same line, and passes with the first two waits at 80 seconds. It makes the same checks. Pull request #114 does the same for the panel's own test, which failed on main at `1720959` for this reason.
+
 **Checks (2026-12-28).** `npm run typecheck` clean. `npm test` 1,241 of 1,241. `python3 -m unittest discover -s tests -p 'test_*.py'` 20 of 20. `npm run build` passes, 1,089 pages. `tour.spec.ts` on that production build, 31 of 31. The full Playwright suite runs on GitHub: 454 of 454 at `7992210`, before the third look's fixes. The pull request's checks have the result for its last commit. Every screen of the walk and the cart loop was looked at by eye at 390 x 844, and a sample at 1440 x 900 and 844 x 390.
 
 **Not done.**
