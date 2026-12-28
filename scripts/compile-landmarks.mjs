@@ -10,6 +10,7 @@
 // built by the rule scripts/compile-catalog.mjs already uses. `preview: 'derived'` marks those.
 import { readFileSync, writeFileSync } from 'node:fs'
 import { strict as assert } from 'node:assert'
+import { cut } from './wikimedia.mjs'
 
 const root = process.env.RESEARCH_ROOT ?? 'research/'
 const out = process.env.LANDMARKS_OUT ?? 'src/content/landmarks.generated.json'
@@ -97,7 +98,7 @@ const media = new Map(
       preview = 'derived'
     } else {
       assert.match(new URL(r.image_url).pathname, pictureFile, at + ' has no picture address')
-      image = safe(r.image_url, at)
+      image = cut(safe(r.image_url, at), 1200)
       preview = 'verified'
     }
     const library = /^HCPLC/.test(r.repository)

@@ -101,7 +101,7 @@ test('no archival picture is copied: nothing in public/ or in Git is one of thes
   // Every picture is served by its repository, never by this site.
   for (const p of photos) {
     assert.doesNotMatch(p.image, /^\/|davisislandsproject\.com|localhost/, p.asset_id)
-    assert.match(new URL(p.image).hostname, /^(digitalcollections\.hcplc\.org|upload\.wikimedia\.org|digitalcommons\.usf\.edu)$/, p.asset_id)
+    assert.match(new URL(p.image).hostname, /^(digitalcollections\.hcplc\.org|thumb\.wikimedia\.org|digitalcommons\.usf\.edu)$/, p.asset_id)
   }
 })
 
