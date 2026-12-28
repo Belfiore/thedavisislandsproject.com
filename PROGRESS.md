@@ -1,6 +1,6 @@
 # The walking tour, one screen at a time · December 28, 2026
 
-Branch `claude/magical-fermi-gq9gvv`, from main at `128d635`. Pull request [#115](https://github.com/Belfiore/thedavisislandsproject.com/pull/115). Not merged and not deployed. Nothing under `research/` was edited. The brief is `docs/prompts/walking-tour.md`.
+Branch `claude/magical-fermi-gq9gvv`, from main at `128d635`, with main at `0abcfd8` (#114) merged in. Pull request [#115](https://github.com/Belfiore/thedavisislandsproject.com/pull/115). The owner asked on December 28 for it to go to the live site. Nothing under `research/` was edited. The brief is `docs/prompts/walking-tour.md`.
 
 `/tour` was one long page that opened on the cart loop, with stop 1 about 1,460 pixels down, 18 pins at building centers on an invented outline of the island, and directions only at the end of each audio clip. It is now an overview, then a stop, the way to the next stop, and so on to a finish.
 
@@ -34,6 +34,18 @@ Branch `claude/magical-fermi-gq9gvv`, from main at `128d635`. Pull request [#115
 - Several cited sites could not be opened from here (dicivic.org, oldtampaphotos.com, tampa.gov, tgh.org, npgallery.nps.gov, tampabay.com), so their links have not been clicked. The Mirasol's status should be looked up again just before this goes live.
 - Two notes on one article disagree about the Coliseum's $100,000: the price of a sale in 1963, or what the owner later asked the City. The tour gives only the second, and the Coliseum's own page gives only the first.
 - The voice is the browser's, and many phones stop it when the screen locks. Recorded files can take its place.
+
+# The landmark panel's resize test waits for a slow map · December 28, 2026
+
+Branch `claude/compassionate-volta-g1fygo`, from main at `128d635`. Not merged and not deployed. Only `tests/browser/identity.spec.ts` changed: no page, style or data.
+
+**The fault.** The browser test that resizes the landmark panel on `/explore` failed once on main, at `1720959`, after the same files had passed on pull request #112. It waited 12 seconds for the resize handle to report the panel's width. With no graphics card the processor draws the map, and the page can answer nothing for longer than that. When the handle appeared, its width was right.
+
+**The repair.** The waits that can meet that freeze have 80 seconds, and the whole test 240 seconds in place of 45. It opens the map three times and took 41 seconds here at full speed with the map drawn on the processor, so the old limit had little to spare. It makes the same checks in the same order.
+
+**Checks (2026-12-28).** With the map drawn on the processor, and the processor slowed three times, the old test fails and the new one passes in 1.7 minutes. Slowed five times, the new one passes in 2.6 minutes. At full speed all four tests in the file pass. `npx tsc --noEmit` is clean. The pull request's own run covers the rest.
+
+**Not done.** The freeze itself. A reader whose computer has no graphics card and a slow processor waits through it too.
 
 # Chapter drawers in public words · December 28, 2026
 

@@ -59,16 +59,21 @@ test('a name pill is a button that opens the story, and stays on for the open la
 })
 
 test('the story panel resizes, remembers its width, goes full screen and Esc steps back', async ({ page }) => {
+  // This opens the map three times. With no graphics card, as on GitHub's machines, the processor
+  // draws it, and the page can answer nothing for longer than the usual 12 s while it does. So the
+  // waits that can meet that freeze are long ones.
+  test.setTimeout(240000)
+  const drawn = { timeout: 80000 }
   await offline(page)
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto('/explore?landmark=merry-makers-club')
   const drawer = page.locator('[data-landmark-drawer="merry-makers-club"]')
-  await expect(drawer).toBeVisible()
+  await expect(drawer).toBeVisible(drawn)
   const handle = page.getByRole('separator', { name: 'Resize the landmark panel' })
   // The handle reports the narrowest width until the panel has been measured, which on a busy
   // machine can come after the drawer is shown. Read the starting width once it is the panel's own.
   const panelWidth = async () => String(Math.round((await page.locator('.legend').boundingBox())!.width))
-  await expect.poll(async () => (await handle.getAttribute('aria-valuenow')) === (await panelWidth())).toBe(true)
+  await expect.poll(async () => (await handle.getAttribute('aria-valuenow')) === (await panelWidth()), drawn).toBe(true)
   const start = await handle.getAttribute('aria-valuenow')
   await handle.focus()
   await page.keyboard.press('End')
@@ -90,17 +95,17 @@ test('the story panel resizes, remembers its width, goes full screen and Esc ste
   await expect(page).not.toHaveURL(/view=full/)
   await expect(drawer).toHaveAttribute('data-view', 'side')
   await page.keyboard.press('Escape')
-  await expect(drawer).toHaveCount(0)
+  await expect(drawer).toHaveCount(0, drawn)
   // A full-screen link opens full screen, and X closes it at once.
   await page.goto('/explore?landmark=merry-makers-club&view=full')
-  await expect(drawer.getByRole('button', { name: 'Collapse the record to the side panel' })).toBeVisible()
+  await expect(drawer.getByRole('button', { name: 'Collapse the record to the side panel' })).toBeVisible(drawn)
   await drawer.getByRole('button', { name: 'Close landmark story' }).click()
-  await expect(drawer).toHaveCount(0)
+  await expect(drawer).toHaveCount(0, drawn)
   // A phone keeps the bottom sheet, with no handle.
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/explore?landmark=merry-makers-club')
-  await expect(drawer).toBeVisible()
-  await expect(page.locator('[data-lm-resize]')).toHaveCount(0)
+  await expect(drawer).toBeVisible(drawn)
+  await expect(page.locator('[data-lm-resize]')).toHaveCount(0, drawn)
 })
 
 test('Places counts each category, filters in the address and says when nothing matches', async ({ page }) => {
