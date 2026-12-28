@@ -89,14 +89,29 @@ export type Spot = { x: number; y: number; z: number }
 /** Returns false, and leaves the place as it was, where nothing measured lies under it. */
 export type Stand = (at: Spot) => boolean
 
-const inside = (x: number, z: number, ring: XZ[]) => {
-  let hit = false
-  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
-    const [ax, az] = ring[i],
-      [bx, bz] = ring[j]
-    if (az > z !== bz > z && x < ax + ((z - az) / (bz - az)) * (bx - ax)) hit = !hit
-  }
-  return hit
+/**
+ * Whether a place lies in one of a set of rings. The edges are sorted into bands ten meters deep first, so that a place is
+ * held against the few beside it and not against the whole shore: this is asked of every few meters of every street.
+ */
+export function within(rings: XZ[][], deep = 10) {
+  const bands = rings.map((ring) => {
+    const at = new Map<number, [XZ, XZ][]>()
+    for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+      const [a, b] = [ring[i], ring[j]]
+      for (let k = Math.floor(Math.min(a[1], b[1]) / deep); k <= Math.floor(Math.max(a[1], b[1]) / deep); k++) {
+        const band = at.get(k)
+        if (band) band.push([a, b])
+        else at.set(k, [[a, b]])
+      }
+    }
+    return at
+  })
+  return (x: number, z: number) =>
+    bands.some((at) => {
+      let hit = false
+      for (const [[ax, az], [bx, bz]] of at.get(Math.floor(z / deep)) ?? []) if (az > z !== bz > z && x < ax + ((z - az) / (bz - az)) * (bx - ax)) hit = !hit
+      return hit
+    })
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -604,7 +619,8 @@ const long = (line: XZ[]) => line.reduce((n, p, i) => (i ? n + Math.hypot(p[0] -
 export function network(data: AtlasData, kinds: RoadKind[], most = 90, dry?: (x: number, z: number) => boolean, bridges?: Bridges): Net {
   const land = data.land.map((ring) => ring.map(local) as XZ[])
   // `dry` is a quicker answer where the caller has one (the scene's shore field); the outline itself is the default.
-  const onLand = (p: XZ) => (dry ? dry(p[0], p[1]) : land.some((ring) => inside(p[0], p[1], ring)))
+  const ashore = dry ?? within(land)
+  const onLand = (p: XZ) => ashore(p[0], p[1])
   const instead = new Set(bridges?.instead)
   const ways = data.lines.filter((l) => (kinds as string[]).includes(l.kind) && !instead.has(l.id)).map((l) => ({ id: l.id, kind: l.kind as RoadKind, keys: l.p.map((q) => q[0].toFixed(7) + ',' + q[1].toFixed(7)), line: l.p.map(local) as XZ[] }))
   // How many times each point is used, and by how many ways it is an end.

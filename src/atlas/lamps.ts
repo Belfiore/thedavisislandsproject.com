@@ -82,7 +82,22 @@ void main() {
 /** How strong each pool is, from 0 to 1. Pools that lie over one another would each brighten what the others had, so lamps that stand close share the light of one. */
 export function shares(lamps: Lamp[]) {
   const over = (a: Lamp, b: Lamp) => (Math.abs(a.pool[1] - b.pool[1]) > 1.5 ? 0 : Math.max(0, 1 - ((a.pool[0] - b.pool[0]) ** 2 + (a.pool[2] - b.pool[2]) ** 2) / b.reach ** 2) ** 2)
-  return lamps.map((a) => (a.reach ? 1 / lamps.reduce((sum, b) => sum + (b === a ? 1 : b.reach ? over(a, b) : 0), 0) : 0))
+  // A lamp's light ends at its reach, so each is held against those in the cells round it and not against every lamp on the island.
+  const cell = Math.max(1, ...lamps.map((l) => l.reach))
+  const at = (l: Lamp) => [Math.floor(l.pool[0] / cell), Math.floor(l.pool[2] / cell)] as const
+  const cells = new Map<string, number[]>()
+  lamps.forEach((l, i) => {
+    if (!l.reach) return
+    const key = at(l).join()
+    cells.set(key, [...(cells.get(key) ?? []), i])
+  })
+  return lamps.map((a) => {
+    if (!a.reach) return 0
+    const [x, z] = at(a)
+    const near = [-1, 0, 1].flatMap((i) => [-1, 0, 1].flatMap((j) => cells.get([x + i, z + j].join()) ?? []))
+    // In the order of the list, so that the sum is the same to the last bit whatever cell a lamp fell in.
+    return 1 / near.sort((i, j) => i - j).reduce((sum, i) => sum + (lamps[i] === a ? 1 : over(a, lamps[i])), 0)
+  })
 }
 
 /** The glow of the surveyed lamps, as one mesh. `glow(share)` sets how strongly it shows: the light rig's `lamps`. */
