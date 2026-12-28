@@ -423,12 +423,15 @@ test('View sources quotes research without its research ids', () => {
   )
 })
 
-test('conflicts.json words a dispute for readers field by field, and a stale or malformed entry stops the build', () => {
+test('the shared public wording words a dispute for readers field by field, and a stale or malformed entry stops the build', () => {
   const wording = inputs.conflicts as Record<string, Record<string, unknown>>
   const register = parseRegister(inputs.register)
   const fields = ['title', 'sides', 'reason', 'status'] as const
   // A field the wording gives replaces the register's; the others are the register's, without ids.
-  for (const id of Object.keys(wording))
+  // The chapter drawers share the file, so some of its entries are on no card.
+  const onCards = Object.keys(wording).filter((id) => Object.hasOwn(timelineData.conflicts, id))
+  assert.ok(onCards.length >= 8, onCards.join(' '))
+  for (const id of onCards)
     for (const k of fields) {
       const words = Object.hasOwn(wording[id], k) ? wording[id][k] : register.get(id)[k]
       assert.equal(conflictById(id)[k], withoutIds(words), `${id} ${k}`)
@@ -440,30 +443,62 @@ test('conflicts.json words a dispute for readers field by field, and a stale or 
     conflictById('cfl-1211').sides,
     'Life on Davis Islands said 180 beds on November 2, 1927, about 90 of them private. Tampa General’s own timeline says 186. Kite-Powell and Wikipedia say 250.',
   )
-  // The why is for the editors: it never reaches the file, and a dispute has only the fields it had.
+  // The why and the register's words it replaces are for the editors: the why never reaches the
+  // file, and a dispute has only the fields it had.
   for (const w of Object.values(wording)) assert.ok(!JSON.stringify(timelineData).includes(String(w.why)))
   for (const c of Object.values(timelineData.conflicts))
     assert.deepEqual(Object.keys(c), ['id', 'title', 'sides', 'reason', 'status', 'open', 'members'], c.id)
 
   const compile = (conflicts: unknown) => () => compileTimeline({ ...inputs, conflicts })
   const entry = (id: string, words: unknown) => ({ ...wording, [id]: words })
-  // An entry words a dispute some card shows or waives: one no card uses, or one the register lacks,
-  // is stale.
-  assert.throws(compile(entry('cfl-0002', { status: 'Open.', why: 'A test.' })), /Timeline conflicts\.json: cfl-0002 is worded, but no card shows or waives it/)
-  assert.throws(compile(entry('cfl-9999', { status: 'Open.', why: 'A test.' })), /cfl-9999 is worded, but no card shows or waives it/)
-  // Only the four fields and why; why is words; each field is a string that keeps the copy rules.
+  // Public words for some fields of an entry, with the register's words they replace and a why.
+  const worded = (id: string, words: Record<string, unknown>) => ({
+    ...words,
+    replaces: Object.fromEntries(Object.keys(words).map((k) => [k, register.get(id)?.[k] ?? ''])),
+    why: 'A test.',
+  })
+  // An entry words a dispute the register has and some page shows: a card, or a chapter drawer of the
+  // two story series. cfl-0002 is on none of them.
+  assert.throws(compile(entry('cfl-0002', worded('cfl-0002', { status: 'Open.' }))), /src\/content\/conflict-wording\.json: cfl-0002 is worded, but no page shows it/)
+  assert.throws(compile(entry('cfl-9999', worded('cfl-9999', { status: 'Open.' }))), /cfl-9999 is worded, but the register has no such entry/)
+  // cfl-0007 is on no card but in two chapter drawers, so its entry is not stale.
+  assert.ok(!Object.hasOwn(timelineData.conflicts, 'cfl-0007') && Object.hasOwn(wording, 'cfl-0007'))
+  // Only the four fields, replaces and why; why is words; each field is a string that keeps the copy rules.
   assert.throws(compile(entry('cfl-0005', { ...wording['cfl-0005'], note: 'A test.' })), /cfl-0005 has unknown field note/)
   assert.throws(compile(entry('cfl-0005', { status: 'Open.' })), /cfl-0005 needs a why/)
   assert.throws(compile(entry('cfl-0005', { status: 'Open.', why: ' ' })), /cfl-0005 needs a why/)
-  assert.throws(compile(entry('cfl-0005', { status: 7, why: 'A test.' })), /cfl-0005 status must be a string/)
-  assert.throws(compile(entry('cfl-0005', { status: 'A pivotal reading.', why: 'A test.' })), /cfl-0005 status uses "pivotal"/)
-  assert.throws(compile(entry('cfl-0005', { sides: 'Cubic yards \u2014 or feet.', why: 'A test.' })), /cfl-0005 sides uses an em dash/)
-  assert.throws(compile(entry('cfl-0005', { title: 'Fill, 1924\u20131926', why: 'A test.' })), /cfl-0005 title uses an en dash/)
+  assert.throws(compile(entry('cfl-0005', worded('cfl-0005', { status: 7 }))), /cfl-0005 status must be a string/)
+  assert.throws(compile(entry('cfl-0005', worded('cfl-0005', { status: 'A pivotal reading.' }))), /cfl-0005 status uses "pivotal"/)
+  assert.throws(compile(entry('cfl-0005', worded('cfl-0005', { sides: 'Cubic yards \u2014 or feet.' }))), /cfl-0005 sides uses an em dash/)
+  assert.throws(compile(entry('cfl-0005', worded('cfl-0005', { title: 'Fill, 1924\u20131926' }))), /cfl-0005 title uses an en dash/)
   assert.throws(compile(entry('cfl-0005', 'Open.')), /cfl-0005 must be an object/)
   assert.throws(compile([]), /must be an object keyed by conflict id/)
-  // With no entry, a dispute reads as the register words it.
-  const rest = Object.fromEntries(Object.entries(wording).filter(([id]) => id !== 'cfl-0005'))
-  assert.equal(compileTimeline({ ...inputs, conflicts: rest }).generated.conflicts['cfl-0005'].status, register.get('cfl-0005').status)
+  // replaces holds the register's words for exactly the worded fields, as the register has them now.
+  assert.throws(compile(entry('cfl-0005', { status: 'Open.', why: 'A test.' })), /cfl-0005 needs replaces/)
+  assert.throws(compile(entry('cfl-0005', { ...wording['cfl-0005'], replaces: {} })), /cfl-0005 words title but does not give the register's title it replaces/)
+  assert.throws(
+    compile(entry('cfl-0007', { ...wording['cfl-0007'], replaces: { ...(wording['cfl-0007'].replaces as object), sides: 'x' } })),
+    /cfl-0007 replaces sides, which it does not word/,
+  )
+  assert.throws(compile(entry('cfl-0005', { replaces: {}, why: 'A test.' })), /cfl-0005 words no field/)
+  const changed = inputs.register.replace('(interpretation). Keep both.', '(interpretation). Keep both. Batch 9: a new reading.')
+  assert.notEqual(changed, inputs.register)
+  assert.throws(
+    () => compileTimeline({ ...inputs, register: changed }),
+    /the register's status of cfl-0005 has changed since it was worded\. Check the public words against it, then copy the register's words into replaces\. They now read: "Leaning to cubic yards \(interpretation\)\. Keep both\. Batch 9: a new reading\."$/,
+  )
+  // Public words never carry a note to the editors themselves.
+  assert.throws(compile(entry('cfl-0005', worded('cfl-0005', { status: 'Leaning to cubic yards. Keep both.' }))), /cfl-0005 status has the note to the editors "Keep both"/)
+  // With no entry, a dispute reads as the register words it, without ids: cfl-9404 drops only A9401.
+  const rest = Object.fromEntries(Object.entries(wording).filter(([id]) => id !== 'cfl-9404'))
+  assert.equal(compileTimeline({ ...inputs, conflicts: rest }).generated.conflicts['cfl-9404'].status, withoutIds(register.get('cfl-9404').status))
+  assert.equal(conflictById('cfl-9404').status, wording['cfl-9404'].status)
+  // ...and where the register's words are a note to the editors, the compile stops and says where.
+  const unworded = Object.fromEntries(Object.entries(wording).filter(([id]) => id !== 'cfl-0005'))
+  assert.throws(
+    () => compileTimeline({ ...inputs, conflicts: unworded }),
+    /The status of conflict cfl-0005, which the timeline shows, has the note to the editors "Keep both"\. Give the entry public wording in src\/content\/conflict-wording\.json\./,
+  )
 })
 
 test('claims.json and the titles in rows.json say research plainly, and add nothing to it', () => {
@@ -495,23 +530,33 @@ test('claims.json and the titles in rows.json say research plainly, and add noth
 
 test('whether a dispute is open comes from the register, never from its public wording', () => {
   // cfl-0014 is open and shown on the airport card; cfl-0040 is resolved and shown on the Coliseum
-  // fire card. Words that say the opposite change what a reader reads, not the flag or the mark.
-  const wording = inputs.conflicts as Record<string, Record<string, string>>
-  const turned = {
+  // fire card. Words that say the opposite stop the compile, so a reader never reads a dispute as
+  // settled that the register keeps open, or the reverse.
+  const wording = inputs.conflicts as Record<string, Record<string, unknown>>
+  const register = parseRegister(inputs.register)
+  const turned = (id: string, status: string) => ({
     ...wording,
-    'cfl-0014': { ...wording['cfl-0014'], status: 'Resolved.' },
-    'cfl-0040': { ...wording['cfl-0040'], status: 'Open.' },
-  }
-  const { generated } = compileTimeline({ ...inputs, conflicts: turned })
+    [id]: { ...wording[id], status, replaces: { ...(wording[id].replaces as object), status: register.get(id).status } },
+  })
+  assert.throws(
+    () => compileTimeline({ ...inputs, conflicts: turned('cfl-0014', 'Resolved.') }),
+    /cfl-0014 status reads as resolved, but the register holds the dispute open/,
+  )
+  assert.throws(
+    () => compileTimeline({ ...inputs, conflicts: turned('cfl-0040', 'Open.') }),
+    /cfl-0040 status reads as open, but the register resolved it/,
+  )
+  // Words that agree change what a reader reads, not the flag or the mark, which are the register's.
+  const agreeing = { ...turned('cfl-0014', 'Open. A test.'), 'cfl-0040': turned('cfl-0040', 'Resolved. A test.')['cfl-0040'] }
+  const { generated } = compileTimeline({ ...inputs, conflicts: agreeing })
   const card = (slug: string) => generated.milestones.find((m: { slug: string }) => m.slug === slug)
-  assert.equal(generated.conflicts['cfl-0014'].status, 'Resolved.')
+  assert.equal(generated.conflicts['cfl-0014'].status, 'Open. A test.')
   assert.equal(generated.conflicts['cfl-0014'].open, true)
   assert.equal(card('1934-06-airport').accountsDiffer, true)
-  assert.equal(generated.conflicts['cfl-0040'].status, 'Open.')
+  assert.equal(generated.conflicts['cfl-0040'].status, 'Resolved. A test.')
   assert.equal(generated.conflicts['cfl-0040'].open, false)
   assert.equal(card('1967-01-26-coliseum-burns').accountsDiffer, false)
   // In the real file every flag is the register's own.
-  const register = parseRegister(inputs.register)
   for (const c of Object.values(timelineData.conflicts)) assert.equal(c.open, register.get(c.id).open, c.id)
 })
 
@@ -520,7 +565,7 @@ test('the compile stops when a research id would reach the page, and names where
   const unworded = Object.fromEntries(Object.entries(inputs.conflicts).filter(([id]) => id !== 'cfl-9501'))
   assert.throws(
     () => compileTimeline({ ...inputs, conflicts: unworded }),
-    /Research id bld-0002 is in the sides of conflict cfl-9501, which the timeline shows\. Give the entry public wording in src\/content\/timeline\/conflicts\.json\./,
+    /Research id bld-0002 is in the sides of conflict cfl-9501, which the timeline shows\. Give the entry public wording in src\/content\/conflict-wording\.json\./,
   )
   // A claim whose words name an id outside a parenthetical (clm-12035 is a side of cfl-1211).
   const claims = new Map(inputs.research.claims as Map<string, { value: string }>)
@@ -1189,9 +1234,9 @@ test('the timeline copy follows the house rules', (t) => {
 
 test('View sources shows no research id and none of the register notes to its editors', () => {
   // Every form of research id, written out here rather than taken from the compiler, and the working
-  // notes the register's own words carried onto the page before conflicts.json.
+  // notes the register's own words carried onto the page before src/content/conflict-wording.json.
   const id = /\b(?:cfl|clm|evt|src|ast|bld|bst|unt|biz|occ|per|plc|org|par|lm|snap)-\d{4,}\b|\bA\d{4}\b/
-  const note = /current site|\bbatch \d|should be reviewed|keep both/i
+  const note = /current site|\bbatch \d|should be reviewed|keep both|keep the others|present all|prefer the|do not publish|the site should|site's record/i
   const check = (where: string, text: string | null | undefined, notes = true) => {
     if (!text) return
     assert.ok(!id.test(text), `${where} names ${text.match(id)?.[0]}: "${text}"`)

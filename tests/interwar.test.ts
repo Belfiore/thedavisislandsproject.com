@@ -100,7 +100,8 @@ test('every id a chapter cites exists, and every pack claim and asset is used', 
     }
     for (const id of refs.conflicts) {
       const conflict = seriesConflicts.find((x) => x.id === id)
-      assert.ok(conflict && conflict.sides && conflict.status, id)
+      // The public wording may leave the status out, and the drawer then prints none.
+      assert.ok(conflict && conflict.title && conflict.sides && typeof conflict.status === 'string', id)
     }
     for (const id of refs.events) assert.ok(timeline.some((e) => e.id === id), id)
     for (const id of refs.sources) assert.ok(seriesSources.some((s) => s.id === id && s.href), id)

@@ -1455,6 +1455,8 @@ Chrome can record a scroll in the history entry up to a second late, so Back tak
 
 ## How we know quotes the register in public words
 
+Superseded in part on 2026-12-28 by "The chapter drawers share the timeline's public wording", below: the wording moved to `src/content/conflict-wording.json`, and the chapter drawers print it too. Kept as it was decided.
+
 How we know quotes the conflict register's sides, possible reason and status as recorded, without the research ids that point researchers to their records (claims, sources, assets, buildings, aerial readings and acquisition items such as A9401): a parenthetical drops the pieces that name one, and a photograph's date note drops a sentence that names one. Where the register's words are a note to the editors, or say something about this site that is no longer true, the timeline shows public wording from `src/content/timeline/conflicts.json` instead, field by field, each entry with the reason it differs. Eight entries have it: cfl-0001 and cfl-0014 speak of this site's earlier text, removed on December 15, 2026, as "the current site"; cfl-0005, cfl-0012, cfl-1211 and cfl-9903 have statuses written as instructions or working notes; and cfl-0040 and cfl-9501 name ids the general rule cannot take out cleanly. Whether a dispute is open still comes from the register's own status, so wording can never open or close one, or add or drop a card's Accounts differ. The compile stops when wording names a dispute no card shows or waives, and when an id would still reach the page, so a new register entry with ids in its sentences needs wording before a card can show it. The register itself is unchanged, and the chapter drawers of the creation series and After the Boom still print it as written.
 
 ## The 1957 card reports the reading, not bounds
@@ -1482,7 +1484,7 @@ The owner reviewed `/houses`, `/values` and `/storms` and asked for plain wordin
 - **A heading says what the section is.** "Value by street", not a line of mood.
 - **No em dashes** in text a reader sees.
 
-The research files are unchanged. Plain wording lives beside the pages (`house-copy.ts`, `landmark-copy.ts`, `place-copy.ts`, `storm-copy.ts` and the timeline's own content files), so a correction in research still reaches the page through the compile scripts, and the evidence classes, claims and conflicts stay available to the "View sources" panels. The stories keep their own evidence labels and notes until the owner reviews them.
+The research files are unchanged. Plain wording lives beside the pages (`house-copy.ts`, `landmark-copy.ts`, `place-copy.ts`, `storm-copy.ts` and the timeline's own content files), so a correction in research still reaches the page through the compile scripts, and the evidence classes, claims and conflicts stay available to the "View sources" panels. The stories keep their own evidence labels and notes until the owner reviews them. (The disputes in their Sources & Evidence drawers took the timeline's plain words on 2026-12-28: see "The chapter drawers share the timeline's public wording".)
 
 # Decisions · 2026-12-22
 
@@ -2158,3 +2160,20 @@ A frame now says what its view wants, shows the plainer form of what is not ther
 - **A step is not always short.** One large yard, or one crowded sheet handed to the triangulator, is still a single piece. The turn ends after it and not inside it.
 
 Not moved to a worker: the builders share materials, textures and lookups with the page, and the data would have to be held twice.
+
+## The chapter drawers share the timeline's public wording (2026-12-28)
+
+The Sources & Evidence drawers of the creation series and After the Boom printed the conflict register as written. Nine of the eleven chapters showed a note to the register's editors: "the current site" for this site's text removed on December 15, 2026 (cfl-0001, cfl-0014), statuses written as instructions ("Keep both", "Use 'grew up in Tampa'", "Do not publish 832 as a measured survey", "present all documented accounts with their sources"), and a batch label with asset ids (cfl-0012). The register belongs to the research work and stays as it is. The drawers now take public wording from the file the timeline already used, moved from `src/content/timeline/conflicts.json` to `src/content/conflict-wording.json`, so a dispute reads the same in a chapter and on a card, but for the research ids the timeline leaves out. All three compilers read the register and the wording through `scripts/conflict-wording.mjs`.
+
+An entry words a register entry field by field (title, sides, reason, status). It gives the reason it differs (`why`) and, under `replaces`, the register's own words for each field it words. Twenty-two entries have it: the nineteen the timeline words, and cfl-0007, cfl-0015 and cfl-1215, whose statuses are instructions.
+
+Pull request #108 had put the timeline's disputes in plain words, for "View sources", while this change was in review. Asked which words the drawers should print, the owner chose the plain ones (2026-12-28), so the fifteen disputes that a chapter and the timeline both word read the same in both places. The other disputes in the drawers, their claims and their evidence labels stay as they were. A status or a reason that the plain words leave out prints no label. Every side of a dispute is still given.
+
+The compile stops:
+
+- when a chapter or the timeline would show a note to the editors in any field of a conflict. The notes are patterns in the module: this site called "the current site" or "the site", a file path, a batch, "should be reviewed", and a sentence or clause that opens with an instruction (keep, use, prefer, do not, present all and the like). A new register entry written that way needs wording before a page can show it. Notes in entries no page shows are left to the register.
+- when the register's words for a worded field change. Wording written against old words could hide a correction, so the change is read, the wording is checked against it, and the new words are copied into `replaces`.
+- when a worded status would call a dispute open that the register resolved, or the reverse. Whether a dispute is open still comes from the register.
+- when wording names a dispute that no page shows or the register lacks.
+
+Claims are still quoted as research recorded them, citations included, as the drawer says. One citation names a research batch (clm-9916) and three claims name repository files (clm-9906, clm-9914, clm-9930). They are with the research director in RESEARCH_FEEDBACK.md, with the register's notes.

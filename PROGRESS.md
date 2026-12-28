@@ -1,6 +1,6 @@
 # A click on the 3D map no longer waits for the map being built · December 28, 2026
 
-Branch `claude/sharp-mayer-nt02b8`, from main at `f94882c`. No pull request yet. Not merged and not deployed. The report was two readings of Chrome's interaction timing on the canvas of `/explore`: four slow interactions of 187 to 361 ms, of which 101 to 321 ms was input delay.
+Branch `claude/sharp-mayer-nt02b8`, from main at `f94882c`, with main at `128d635` merged in. Not merged and not deployed. The report was two readings of Chrome's interaction timing on the canvas of `/explore`: four slow interactions of 187 to 361 ms, of which 101 to 321 ms was input delay.
 
 - **The cause.** Input delay is the page being busy when the click arrives, and it was busy making the map's own geometry. A production build of main was driven through zooms, pans and clicks with WebGL's draw calls stubbed, so that only script was left: the worst interaction was 712 ms and the longest task 1,282 ms. The makers of roofs, yards, shore and bridges ran inside the frame that first wanted them. When a frame had been slow, all the waiting squares of roofs were made at once, and a stall in the script counted as a slow frame, so one stall brought on a longer one. The blocks round the Village, half a second of work, were made in one piece at the first look closer.
 - **The change.** No frame builds anything. It draws the plainer form of what is not there yet and wakes a scheduler, `src/atlas/workshop.ts`, which works 12 ms at a turn between frames. The builders in `street/mesh.ts`, `street/surround.ts`, `patches.ts`, `fences.ts`, `yards.ts`, `shore.ts`, `bayshore.ts` and `flora.ts` are generators that stop after each step. The arrival of the island's data, the bridges, the leaves and what moves goes through it too. DECISIONS.md, "A frame builds nothing", says why it is done so.
@@ -14,7 +14,41 @@ Branch `claude/sharp-mayer-nt02b8`, from main at `f94882c`. No pull request yet.
 - **Starting the map.** `start()` is still one task of about 750 ms in this container, before there is a map to click. It is a different piece of work.
 - **The reader's own machine.** All of this was measured in a container without a graphics card. The four interactions in the report have not been timed again on the computer they came from.
 
-**Checks (2026-12-28), on the branch.** `npm run typecheck` clean. `npm test` 1,226 of 1,226. The 20 Python tests pass. `npm run build` passes. `SOFTWARE_GL=1 npm run test:e2e` 418 of 418, in the eight shards CI uses, traces off. An earlier run failed one test in `map-life.spec.ts`: the movers were made ahead of the view's detail, so a scene in motion was drawn too often while it filled in (22 frames in four seconds, where 21 is the most). They are now made last. The test is unchanged. The latency script was run again after that, with 104 ms as the worst interaction. The nine views were compared before it. Main has moved on since `f94882c` and is not merged in.
+**Checks (2026-12-28), on the branch.** `npm run typecheck` clean. `npm test` 1,226 of 1,226. The 20 Python tests pass. `npm run build` passes. `SOFTWARE_GL=1 npm run test:e2e` 418 of 418, in the eight shards CI uses, traces off. An earlier run failed one test in `map-life.spec.ts`: the movers were made ahead of the view's detail, so a scene in motion was drawn too often while it filled in (22 frames in four seconds, where 21 is the most). They are now made last. The test is unchanged. The latency script was run again after that, with 104 ms as the worst interaction. The nine views were compared before it. With main at `128d635` merged in: `npm run typecheck` clean, `npm test` 1,230 of 1,230, the Python tests and the build pass. The browser suite on the merge is left to the pull request's own run.
+
+# Chapter drawers in public words · December 28, 2026
+
+Branch `claude/determined-thompson-nth8l0`, from main at `d877716`, with main at `6030ef1` (#106, #107 and #110) and then `1720959` (#108, #109, #111 and #112) merged in. Pull request #113. Not merged and not deployed. Nothing under `research/` was edited.
+
+The Sources & Evidence drawers of the creation series and After the Boom printed the conflict register word for word, notes to its editors included. Nine of the eleven chapters showed at least one: "the current site" (cfl-0001, cfl-0014), "Keep both" (cfl-0005), "Do not publish" (cfl-0007, cfl-1215), "Use 'grew up in Tampa'" (cfl-0015), batch labels, asset ids and "should be reviewed" (cfl-0012), "Prefer the 1927 contemporary figure for the opening announcement, and keep the others" (cfl-1211) and "present all documented accounts with their sources" (cfl-9903).
+
+**One wording for every page.** The timeline's public wording moved to `src/content/conflict-wording.json`, and the creation, After the Boom and timeline compilers all read it, with the register, through `scripts/conflict-wording.mjs`. It has twenty-two entries: the timeline's nineteen, in the plain words pull request #108 gave them, and three more whose statuses were instructions (cfl-0007, cfl-0015, cfl-1215). Each gives its reason and the register's words it replaces. The owner chose the plain words for the drawers on December 28, so fifteen of their 29 disputes now read as they do on the timeline. A status or reason the plain words leave out prints no label. The timeline compiles to the same bytes as on main.
+
+**The compile stops** when a chapter or the timeline would show a note to the editors in a conflict, when the register changes words that have public wording, and when wording would call a dispute open that the register resolved, or the reverse.
+
+**The test.** `tests/conflict-wording.test.ts` renders all eleven drawers and fails on the notes, checks each conflict against the register and the wording, and checks the wording against the register. Run against main's drawers it fails at the first chapter, on "current site".
+
+**Checks (2026-12-28).** Before main was merged in: `npm run typecheck` clean, `npm test` 1,207 of 1,207, `npm run build` passes (1,089 pages), and `npm run test:e2e` 415 of 415, run on this container's Chromium through `CHROME_PATH` since the build Playwright 1.66 expects is not installed here. After: `npm run typecheck` clean, `npm test` 1,208 of 1,208, `python3 -m unittest discover -s tests -p 'test_*.py'` 20 of 20, `npm run build` passes (1,089 pages). The pull request's CI runs the browser suite on the merge. The built pages hold none of the register's notes quoted above, and do hold their public wording.
+
+**Checks (2026-12-28), with the plain words from #108.** On the merge with main at `7cf2259`: `npm run typecheck` clean, all 1,223 unit tests pass, the build passes, and so do the 56 browser tests of the stories, their drawers and the journeys. The later merge brought in #109, #111 and #112, which change nothing the drawers read. The pull request's own run covers the final merge.
+
+**Not done.**
+
+- The register itself is unchanged. Its notes, and what would let the site print it as written, are in RESEARCH_FEEDBACK.md.
+- Claims are still quoted as research recorded them, as the drawer says. The drawer of Three Hours on Franklin Street prints clm-9916's citation, which ends "cross-referenced with batch 22xx", and three claims in three creation chapters name repository files (clm-9906, clm-9914, clm-9930).
+- The Downtown Airport says "Some later descriptions call the stone coquina" and cites cfl-0014, which in public words has no coquina side: the register's only one was this site's old text. src-10025 (Kite-Powell, dicivic.org) is recorded as describing a coquina terminal and is not cited there.
+
+# Search, the phone menu and the account menu stay open when tapped at once · December 28, 2026
+
+Branch `claude/stoic-lovelace-23yeu7`, from main at `d877716`, with main at `618ee5b` and then `f94882c` merged in on December 28. Pull request #112. Not merged and not deployed. `/timeline` is untouched. Nothing under `research/` was edited.
+
+**The fault.** The header closed its search and its phone menu when the route changed, and also once as the page loaded. A reader who tapped Search just as the page became interactive saw it open and shut again some 50 ms later, and the phone menu went the same way. It also made the archive's phone test fail now and then. The account menu, whose button shows between 1181 and 1500 pixels, had the same fault.
+
+**The repair.** The header keeps the last route and closes them only when the route differs from it. `/explore?view=village` is known to be the Village only once its query is read, just after loading, and learning that no longer counts as a change. Following a result or a menu link, Back and Forward still close both. The account menu (`resident-stories/account.tsx`) compares its route in the same way, and a press outside, Escape, a link in it and Back still close it.
+
+**Tests.** `navigation.spec.ts` taps Search and the menu straight after React's first commit, on `/archive` and `/explore?view=village`, with the library's pictures still loading. A picture that has already failed hides the fault, because React then runs its effects early. On the old build these four fail every time, 20 of 20. The account menu is tapped the same way on `/about` at 1280 pixels, and that fails 5 of 5 on the build before its repair.
+
+**Checks (2026-12-27).** `npm run typecheck` clean. `npm test` 1,203 of 1,203. `npm run build` passes. The archive's phone test 25 of 25 with `--repeat-each 25`. The browser specs that use the header's search or menu (`archive`, `breakpoints`, `journeys`, `navigation`, `resident-voices`, `timeline`) 143 of 143. After the account menu's repair (2026-12-28): typecheck, `npm test` and the build again, with the same results, and `navigation`, `resident-stories` and `resident-voices` 27 of 27. The rest of the browser suite was not run here. All of these were before main was merged in; after it only typecheck was run again, and the pull request's own run does the rest.
 
 # The timeline tests read the hosted server without draft mode · December 27, 2026
 
