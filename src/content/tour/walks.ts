@@ -56,7 +56,7 @@ export const walks: readonly Leg[] = [
       { say: 'Cross Davis Boulevard to the far sidewalk.', to: [-82.459823, 27.936684] },
       { say: 'Turn right and walk down Davis Boulevard, with the road on your right.' },
     ],
-    arrive: 'Stop just before the next crosswalk ends your side of the block, when the stucco building at number 16, with tile roofs that step down toward the corner, is across the street from you.',
+    arrive: 'Stop at the next crosswalk. The stucco building at number 16, with tile roofs that step down toward the corner, is across the street from you.',
     audio: 'Go back under the ramp and cross Davis Boulevard at the crosswalk. Turn right and walk down the boulevard, with the road on your right, until the stucco apartments with the stepped tile roofs are across the street.',
   },
   {

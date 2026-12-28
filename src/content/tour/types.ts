@@ -42,6 +42,8 @@ export type Place = {
   face: Point
   /** What the spot is on, where it is not a sidewalk or a path. */
   on?: string
+  /** How far off, in metres, the things to look for may be and still be on this map. Farther than usual only where the view is wide. */
+  reach?: number
   /** The name on the map, where it is not the stop's own. */
   label?: string
   /** Today's buildings to outline, by the ids of data/scene (city-…, bld-…, osm-…). */

@@ -7,7 +7,7 @@ export const yachtClub: TourStop = {
   short: 'the yacht club',
   route: 'cart',
   fate: 'Sailing since 1933, still a private club',
-  why: 'No bridge stands between these masts and the open bay. That is why the sailors are here.',
+  why: 'No bridge stands between these masts and the open bay. A tall boat can go straight out.',
   stand: {
     say: 'Where the public road ends and the sign says private. Step over to the sand on the basin side, where you can see past the bushes.',
     facing: 'the masts across the water.',
@@ -15,20 +15,22 @@ export const yachtClub: TourStop = {
   },
   cues: [
     {
-      title: 'Start with the masts.',
-      text: 'The club’s docks run out from the far shore, with sailboats down both sides. There are three. The club’s notice for 2026 says that one is being rebuilt after the storms of 2024, so you may see a gap.',
+      title: 'Count the docks under the masts.',
+      text: 'They are the club’s, and they run out from the far shore with sailboats down both sides. There should be three. As of December 2026 the club said that one was being rebuilt, after the storms of 2024, so you may find a gap.',
       toward: [-82.4498, 27.9088],
       shot: 'ast-9316',
     },
     {
       title: 'Look for a pale roof behind the trees.',
       text: 'That is the clubhouse, about three football fields away. It dates from 2004. The roof slopes down on every side, a shape that gives the wind little to push on.',
+      toward: [-82.45062, 27.90806],
     },
     {
       title: 'Then look the other way, over the rocks.',
       text: 'That is Hillsborough Bay, where they race. The wind crosses miles of open water to get here, which is what a sailor wants on most days. In September 2024 the bay came over this end of the island.',
       toward: [-82.4477, 27.9074],
       shot: 'ast-13297',
+      detail: [44, 12, 56, 60],
     },
   ],
   shots: [
@@ -44,17 +46,17 @@ export const yachtClub: TourStop = {
     },
     {
       asset: 'ast-4253',
-      caption: 'The same shore in 1953. Find the one short dock near the tip, with a few boats tied to it. The rest is sand and pines.',
-      alt: 'Aerial view of a curved arm of sand around a round basin, with scattered pine trees, a track along it and one small dock',
+      caption: 'The same shore in 1953. Find the one short dock near the tip, with a few boats tied to it. The rest is sand and trees.',
+      alt: 'Aerial view of a curved arm of sand around a round basin, with scattered trees, a track along it and one small dock',
     },
     {
       asset: 'ast-13675',
-      caption: 'By about 1980 the docks were long and full. You are far off at the upper right, about where the trees end and the pale beach begins.',
+      caption: 'By about 1980 the docks were long and full. The spot where you stand is far off at the upper right, about where the trees end and the pale beach begins.',
       alt: 'Aerial view of three docks lined with sailboats, a low clubhouse and parking lot at the right, and a large two-masted boat close to a beach in front',
     },
     {
       asset: 'ast-13679',
-      caption: 'A busy day on the dock. Look at the two people bent over the deck of the near boat, getting something to fit.',
+      caption: 'A busy day on the dock. Look at the two people bent over the deck of the near boat. A good part of sailing is this.',
       alt: 'People walking and talking on a wooden dock beside moored sailboats, with two people bent over the deck of the nearest boat',
     },
     {
@@ -65,16 +67,16 @@ export const yachtClub: TourStop = {
   ],
   story: [
     'D.P. Davis started a yacht club in 1925 and never built its clubhouse. The one that lasted began without him, in 1933, as the Tampa Sailing Squadron. It took the island’s name in 1941 and made its home in a harbor meant for seaplanes.',
-    'In September 2024 Hurricane Helene carried off ten boats belonging to the youth sailing program. People searched for days. Every boat was found in the end, but most were past saving. A year later the children were still sharing the ones that were left.',
+    'In September 2024 Hurricane Helene carried off ten boats belonging to the youth sailing program. People went out looking, and every boat was found in the end. Even so, much of the fleet was past saving, and a year later the children were still sharing what was left.',
     'In November 2026, with a dock still being rebuilt, the club held the world championships for a class of fast, light catamarans. About eighty sailors came.',
   ],
-  leave: 'Look over the gate for more masts, standing along the road. Those boats live on trailers. The club has three hoists to swing them into the water when it is time to race.',
+  leave: 'Over the gate you can see more masts, standing along the road. Those boats live on trailers. The club has three hoists to swing them into the water when it is time to race.',
   more: {
     address: '1315 Severn Avenue, Tampa, FL 33606',
     history: [
-      'The club is counted as Tampa’s longest-running sailboat racing club. It was founded in 1933 as the Tampa Sailing Squadron and renamed Davis Island Yacht Club in 1941. (The club writes Davis Island, without the s.) A separate club now called the Tampa Sailing Squadron, in Apollo Beach, traces its own story to the same years.',
+      'The club is counted as Tampa’s longest-running sailboat racing club. It was founded in 1933 as the Tampa Sailing Squadron and renamed Davis Island Yacht Club in 1941. (The club writes Davis Island, without the s.) A separate club now called the Tampa Sailing Squadron, in Apollo Beach, traces its own roots to the years before World War II.',
       'It stands at the tip of the arm of land that encloses the seaplane basin, south of the airport and open to Hillsborough Bay. Boats reach the bay without passing a bridge, a narrow canal or downtown traffic. We have not found the year the club moved here. One account says 1955. A 1953 aerial shows one short dock and no clubhouse.',
-      'For generations it has hosted Gulf Coast regattas, offshore races and youth sailing. The race to Egmont Key goes back to 1935 and is said to be the oldest still sailed on Florida’s west coast. The Labor Day race began in 1936. The A-Class Catamaran World Championship was held here in November 2026.',
+      'For generations it has hosted Gulf Coast regattas, offshore races and youth sailing. The race to Egmont Key goes back to 1935 and is said to be the oldest still sailed on Florida’s west coast. The Labor Day race to Sarasota began as a cruise in 1936 and became a race in 1948. The A-Class Catamaran World Championship was held here in November 2026.',
       'The clubhouse with the hipped roof was built in 2004 to stand up to southerly winds and waves off the bay. The grounds also have a boathouse, a marine railway, a pool and three hoists.',
       'Old Tampa Photos counts about 150 wet slips and 50 spaces for boats kept ashore, on four piers and in the yard. The club’s public pages speak of three docks and give no count of slips. As of December 2026 those pages said that one dock was being rebuilt and that visiting boats could not be given slips through the end of the year.',
       'Reports of the youth sailing program’s losses differ. Ten boats were swept away in Hurricane Helene, and the program later spoke of disposing of about twenty.',
@@ -94,7 +96,7 @@ export const yachtClub: TourStop = {
     'You are at the end of the public road, where the sign says private. Stand on the sand on the basin side and face the masts across the water.',
     'If there is any wind, listen for a moment. That tapping is rope against metal, on a lot of boats at once.',
     'Look behind the masts for a pale roof among the trees. That is the clubhouse of the Davis Island Yacht Club, about three football fields away. The club began in nineteen thirty-three. It ended up in this harbor, which had been made for seaplanes, and in the early fifties there was one short dock over there and a handful of boats.',
-    'Now look the other way, over the rocks, to the open bay. This is where they race. It is also where the trouble comes from. In September of twenty twenty-four, Hurricane Helene pushed the bay over this end of the island. It took ten boats from the youth sailing program, small ones that children learn in. People went looking for them for days.',
-    'They found them all, though most were too far gone to keep. The children shared what was left and went back out. If you see a line of little sails on the water this afternoon, that may be them.',
+    'Now look the other way, over the rocks, to the open bay. This is where they race. It is also where the trouble comes from. In September of twenty twenty-four, Hurricane Helene pushed the bay over this end of the island. It took ten boats from the youth sailing program, small ones that children learn in, and people went out looking for them.',
+    'They found every one, though much of the fleet was too far gone to keep. The children shared what was left and went back out. If you see a line of little sails on the water, that may be them.',
   ],
 }

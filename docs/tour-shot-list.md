@@ -106,7 +106,7 @@ The numbers are the walk's. Four stops are only on the cart loop.
 ### 3. The Davis Islands Bridges (`bridges`)
 
 - **Stand:** The sidewalk along the seawall, just past the concrete ramp. [27.93714, -82.46039](https://www.google.com/maps/search/?api=1&query=27.937135,-82.460393)
-- **Face:** west, 255 degrees. Morning, with the sun behind you.
+- **Face:** west, 290 degrees. Morning, with the sun behind you.
 - **Match:** [September 16, 1938](https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/17281), `ast-13354`. The page has no picture from this century.
 - **Take:**
   - `outbound`: the bridge that leaves the island, with Bayshore behind it.
@@ -119,7 +119,7 @@ The numbers are the walk's. Four stops are only on the cart loop.
 
 ### 4. Villa de Leon (`villa-de-leon`)
 
-- **Stand:** The sidewalk of Davis Boulevard, just before the crosswalk, across the street from the stucco apartment building at number 16. [27.93561, -82.45912](https://www.google.com/maps/search/?api=1&query=27.935615,-82.459122)
+- **Stand:** The sidewalk of Davis Boulevard, beside the crosswalk, across the street from the stucco apartment building at number 16. [27.93561, -82.45912](https://www.google.com/maps/search/?api=1&query=27.935615,-82.459122)
 - **Face:** west, 261 degrees. Morning, with the sun behind you.
 - **Match:** [April 21, 1931](https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/9047), `ast-13399`. The newest picture on the page is from 2020.
 - **Take:**
@@ -259,8 +259,8 @@ The numbers are the walk's. Four stops are only on the cart loop.
 
 ### The Lost Country Club (`country-club`)
 
-- **Stand:** The sidewalk at the corner of Bosphorous and Itasca avenues. [27.92079, -82.45506](https://www.google.com/maps/search/?api=1&query=27.920792,-82.455063)
-- **Face:** south, 191 degrees. An overcast day; the sun is never behind you here.
+- **Stand:** The sidewalk at the corner of Itasca and Luzon avenues. [27.92184, -82.45531](https://www.google.com/maps/search/?api=1&query=27.921835,-82.455310)
+- **Face:** west, 279 degrees. Morning, with the sun behind you.
 - **Match:** [1926](https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/4243/), `ast-9520`. The page has no picture from this century.
 - **Take:**
   - `site`: the houses where the clubhouse stood.
@@ -271,8 +271,8 @@ The numbers are the walk's. Four stops are only on the cart loop.
 
 ### Davis Island Yacht Club (`yacht-club`)
 
-- **Stand:** Where the public road ends and the sign says private. [27.90806, -82.44804](https://www.google.com/maps/search/?api=1&query=27.908060,-82.448035)
-- **Face:** west, 264 degrees. Morning, with the sun behind you.
+- **Stand:** Where the public road ends and the sign says private. [27.90822, -82.44793](https://www.google.com/maps/search/?api=1&query=27.908220,-82.447930)
+- **Face:** west, 275 degrees. Morning, with the sun behind you.
 - **Match:** [January 9, 2020](https://commons.wikimedia.org/wiki/File:Davis_Island_Yacht_Club_in_Tampa,_Florida_-_Eric_Statzer.jpg), `ast-9316`. The newest picture on the page is from 2020.
 - **Take:**
   - `docks`: the masts across the basin, as long a lens as the phone has.

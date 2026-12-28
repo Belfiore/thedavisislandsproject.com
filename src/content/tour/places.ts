@@ -21,7 +21,7 @@ export const places: Record<StopSlug, Place> = {
   bridges: {
     // The walk along the seawall, between the outbound span on the right and the inbound one on the left.
     stand: [-82.460393, 27.937135],
-    face: [-82.46115, 27.93695],
+    face: [-82.4612, 27.9374],
     ground: ['bridges'],
   },
   'villa-de-leon': {
@@ -71,24 +71,31 @@ export const places: Record<StopSlug, Place> = {
     ground: [[[-82.45438, 27.92395], [-82.4533, 27.92438], [-82.45305, 27.92385], [-82.45285, 27.92315], [-82.4536, 27.92325], [-82.45425, 27.92365]]],
   },
   'country-club': {
-    stand: [-82.455063, 27.920792],
-    face: [-82.45515, 27.9204],
+    // The corner of Itasca and Luzon avenues. The clubhouse stood across Itasca, placed from an aerial of June 1927.
+    stand: [-82.45531, 27.921835],
+    face: [-82.4558, 27.9219],
+    label: 'Where the clubhouse stood',
+    ground: ['parcel/1960380000', 'parcel/1960385550'],
   },
   'yacht-club': {
     // Where the public road ends. The road on to the club is private.
-    on: 'the shoulder, where the pavement has no sidewalk',
-    stand: [-82.448035, 27.90806],
-    face: [-82.45094, 27.90781],
+    on: 'the sand on the basin side of the road, where there is no sidewalk',
+    stand: [-82.44793, 27.90822],
+    face: [-82.4502, 27.9084],
+    reach: 320,
     buildings: ['city-272510'],
   },
   'seaplane-basin': {
     on: 'the shoulder on the water side, where there is no sidewalk',
     stand: [-82.447511, 27.91127],
     face: [-82.4488, 27.9102],
+    // The whole bowl, with the arm of land that closes it.
+    reach: 500,
   },
   airport: {
     stand: [-82.450615, 27.91245],
     face: [-82.4497, 27.9144],
+    reach: 200,
   },
   village: {
     label: 'Bay Isle Building',
