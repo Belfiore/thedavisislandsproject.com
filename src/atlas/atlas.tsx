@@ -1227,10 +1227,10 @@ export default function Atlas({ memories }: { memories?: AtlasMemories }) {
                   Today’s buildings use the City of Tampa’s outlines. Their heights and roofs, the shore
                   and the trees come from a 2025 laser survey. Roof colors, streets, pools and pavement
                   paint come from an aerial photograph of the winter of 2022 to 2023, and wall colors from
-                  photographs where we have them. The rest is illustration: most windows, the lights at
-                  night, and the cars, boats, people and aircraft that move. Earlier years stand on the
-                  maps of their time. “About {year === present ? 'today' : year}” in the list says which
-                  map, and how closely the shore is known.
+                  photographs where we have them. The rest is illustration: most windows, moving cars,
+                  boats and people, aircraft and the lights at night. Earlier years stand on the maps of
+                  their time. “About {year === present ? 'today' : year}” in the list says which map, and
+                  how closely the shore is known.
                 </p>
                 {phone && !walk && (
                   <div className="phoneMapActs">
