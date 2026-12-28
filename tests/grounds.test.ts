@@ -765,6 +765,11 @@ test('the shader of what lies flat knows every covering that is laid on the grou
   yard.dispose()
 })
 
+/** Makes the next square the last view wants, as the scene does between two frames (src/atlas/workshop.ts). */
+function turn(yard: ReturnType<typeof yards>) {
+  while (yard.work() === 'more');
+}
+
 test('a square of ground is made when a view first reaches it, and a view never lacks what belongs in it', () => {
   /** The triangles drawn of all that has a corner in the view, by a sum over their corners. */
   const within = (yard: ReturnType<typeof yards>, frame: Frame, at: T.Vector3) => {
@@ -792,8 +797,10 @@ test('a square of ground is made when a view first reaches it, and a view never 
     const [frame, at] = [{ across: 120, deep: 170, bearing, tilt: 50, sharp: 11 }, new T.Vector3(x, 0, z)]
     all.detail(true, 11, frame, at)
     let asked = 0
-    do early.detail(true, 11, frame, at)
-    while (early.waiting && ++asked < 40)
+    do {
+      turn(early)
+      early.detail(true, 11, frame, at)
+    } while (early.waiting && ++asked < 40)
     const [some, every] = [within(early, frame, at), within(all, frame, at)]
     assert.ok(every[0] > 2000, `${every[0]} triangles in view`)
     assert.deepEqual(some, every)
@@ -868,6 +875,7 @@ test('a view of tiled ground draws what the whole record draws, once its squares
     await new Promise((r) => setTimeout(r, 0))
     let asked = 0
     do {
+      turn(tiled)
       tiled.detail(close, sharp, frame, at)
       // Until the last of them is laid the sheet from afar lies under the lawn's gaps, or the streets would be missing on the way in.
       if (tiled.waiting) assert.ok(tiled.group.children.some((o) => o.name === 'ground from afar' && o.visible), 'bare lawn while the squares are being laid')
@@ -903,6 +911,7 @@ test('a square that does not come leaves the others drawn, and is asked for agai
   const settle = () => new Promise((r) => setImmediate(r))
   const look = async () => {
     for (let i = 0; i < 60; i++) {
+      turn(yard)
       yard.detail(true, 11, frame, at)
       await settle()
       if (!yard.waiting && i > 2) break

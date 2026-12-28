@@ -7,6 +7,7 @@
 // put in the same order and still fits.
 import * as T from 'three'
 import { shades, turnedFrom, type Frame } from './flora'
+import { finish, type Steps } from './workshop'
 
 /** The side of a patch in metres: small beside a close view, and large beside a house. */
 export const patchSize = 100
@@ -116,13 +117,19 @@ export function reordered<A extends T.TypedArray>(from: A, order: Uint32Array, p
  * Puts the triangles of `mesh` in the order of its patches and returns the patches, for the caller to show in
  * its place. `ids`, one a triangle, are put in the same order and kept with the whole mesh as `userData.ids`.
  */
-export function patched(mesh: T.Mesh, ids?: ArrayLike<number>, size = mesh.geometry.getAttribute('position').count < few * 3 ? Infinity : patchSize) {
+export function patched(mesh: T.Mesh, ids?: ArrayLike<number>, size?: number) {
+  return finish(patching(mesh, ids, size))
+}
+/** The same, a step at a time (workshop.ts). Until the last of them the mesh is not to be drawn. */
+export function* patching(mesh: T.Mesh, ids?: ArrayLike<number>, size = mesh.geometry.getAttribute('position').count < few * 3 ? Infinity : patchSize): Steps<T.Group> {
   const geometry = mesh.geometry
   // A pane lies in its wall, and the wall's shadow is its shadow.
   const glass = geometry.getAttribute('glow')?.array
   const { order, runs, broad, upto } = sorted(geometry.getAttribute('position').array, size, glass && ((i) => glass[i * 3] > 0))
-  for (const [name, a] of Object.entries(geometry.attributes) as [string, T.BufferAttribute][])
+  for (const [name, a] of Object.entries(geometry.attributes) as [string, T.BufferAttribute][]) {
+    yield
     geometry.setAttribute(name, new T.BufferAttribute(reordered(a.array as T.TypedArray, order, a.itemSize * 3), a.itemSize, a.normalized))
+  }
   if (ids) mesh.userData.ids = Array.from(order, (i) => ids[i])
   const patches = new T.Group()
   patches.name = mesh.name
@@ -132,6 +139,7 @@ export function patched(mesh: T.Mesh, ids?: ArrayLike<number>, size = mesh.geome
   const ranges: ((step: number) => void)[] = []
   let from = 0
   for (const [n, run] of runs.entries()) {
+    yield
     const part = new T.BufferGeometry()
     for (const [name, a] of Object.entries(geometry.attributes)) part.setAttribute(name, a)
     const first = from * 3

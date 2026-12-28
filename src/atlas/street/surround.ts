@@ -16,6 +16,7 @@ import { surveyed } from '../../content/streetscape'
 import { garages, hangars, mainComplex, wings as mappedWings } from '../../content/landmarks'
 import { local, type Building } from '../geo'
 import { atPool } from '../pool'
+import { finish, type Steps } from '../workshop'
 import { Tools, type Face, type Finish, type Model, type Provenance } from './parts'
 import { asRead, eaveDepth, edges, overhangs, pitchedFrom, planes, profile, raise, type Pergola, type Plane, type Unit, above, heightAt } from './roof'
 import { fixtures, pergola, stained } from './rooftop'
@@ -1533,6 +1534,15 @@ const owned = <B extends { id: string }, R>(model: Model, draw: (b: B) => R) => 
   for (const part of model.slice(from)) part.of = b.id
   return made
 }
+/** Draws the buildings of a list one after the other, a step for each. */
+function* each<B, R>(list: B[], draw: (b: B) => R): Steps<R[]> {
+  const made: R[] = []
+  for (const b of list) {
+    made.push(draw(b))
+    yield
+  }
+  return made
+}
 /**
  * The island beyond the Village blocks: one plain mass a building, as around the Village. A
  * part's id is the mapped OpenStreetMap way the building takes the place of, so a click on it
@@ -1543,9 +1553,13 @@ const owned = <B extends { id: string }, R>(model: Model, draw: (b: B) => R) => 
  * nothing is drawn.
  */
 export function island(model: Model, buildings: (SceneBuilding & { mapped?: number; part?: number })[], year: number, far: boolean, dressed = false): Around[] {
+  return finish(raising(model, buildings, year, far, dressed))
+}
+/** The same, a building at a time (../workshop.ts). */
+export function* raising(model: Model, buildings: (SceneBuilding & { mapped?: number; part?: number })[], year: number, far: boolean, dressed = false): Steps<Around[]> {
   if (!surveyed(year)) return []
   const others = dressed && !far ? crowd(buildings) : undefined
-  return buildings.map(owned(model, (b) => {
+  return yield* each(buildings, owned(model, (b): Around => {
     const opens = b.mapped ?? b.part ?? 0
     const t = new Tools(model, 'Building • ' + b.id, opens)
     t.part.from = sourceOf(b)
@@ -1580,10 +1594,14 @@ export type Around = { building: SceneBuilding; massing: Massing }
 export type Detail = 'near' | 'near, plain' | 'far, full' | 'far, plain' | 'all'
 /** Buildings around the Village and, with them, the tree crowns. */
 export function surroundings(model: Model, detail: Detail = 'all', dressed = false): Around[] {
+  return finish(surrounding(model, detail, dressed))
+}
+/** The same, a building at a time (../workshop.ts). */
+export function* surrounding(model: Model, detail: Detail = 'all', dressed = false): Steps<Around[]> {
   const mine = around.filter((b) => detail === 'all' || detail.startsWith('near') === (b.lod === 1))
   const bare = detail.endsWith('plain')
   const others = dressed && !bare ? crowd(around) : undefined
-  const shown = mine.map(owned(model, (b): Around => {
+  const shown = yield* each(mine, owned(model, (b): Around => {
     const t = new Tools(model, 'Building • ' + b.id)
     t.part.from = sourceOf(b)
     const far = bare

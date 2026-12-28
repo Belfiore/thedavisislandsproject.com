@@ -24,6 +24,7 @@ import { shopLamps } from './street/fronts'
 import { alight } from './street/hospital'
 import { present } from '../content/village'
 import { islandLife, type IslandLife } from './life'
+import { streetLife } from './life/traffic'
 import { simClock, stride as clockStride } from './life/schedule'
 import { waterLife, type FarWater } from './life/waterways'
 import { airLife } from './life/airways'
@@ -32,15 +33,15 @@ import { boatExits, portScene, type Port, type PortData } from './port'
 import type { FarData } from './far-city'
 import { farRings, farShore, farTop, type FarShore } from './far-shore'
 import { bridgeMesh } from './bridges'
-import { bayshoreMesh } from './bayshore'
+import { bayshoreSteps } from './bayshore'
 import { basins } from './street/basins'
 import { helipads } from './street/surround'
 import { governor, levels, paceFor, startLevel } from './quality'
 import { covers, extentFor, margin, type Cast } from './shadow-frame'
 import { bared, disposeSurfaces, grained, shared as surfaces, nowadays } from './surface'
-import { beside, breeze, clearOf, flora, grove, leavesNight, leavesReady } from './flora'
+import { beside, breeze, clearOf, flora, grove, leafJob, leavesAhead, leavesNight } from './flora'
 import { shoulderGLSL } from './tone'
-import { figureMesh, islandMesh, poolMesh, selectedMesh, signLight, streetMesh, surroundMesh } from './street/mesh'
+import { figureMesh, islandSteps, poolMesh, selectedMesh, signLight, streetMesh, surroundMesh } from './street/mesh'
 import { streetCamera } from './street/camera'
 import { world } from './street/route'
 import { isFront, facing, lotBlock, walls } from './street/outline'
@@ -63,6 +64,7 @@ import { atPool } from './pool'
 import { houseMarks, disposeMarks, type HouseMark } from './house-marks'
 import { centre, local, type AtlasData, type Building, type Point } from './geo'
 import { phoneQuery } from './phone'
+import { workshop, type Step, type Steps } from './workshop'
 import { places, pool, bay, inPeriod, release, recordAt, type Place } from '@/content/records'
 import { first } from '@/content/village'
 import { surveyed } from '@/content/streetscape'
@@ -161,6 +163,8 @@ export function start(
     seenPlain = false
   /** What is shown of the scene, for the renderer to make shaders ready for: it would do so for all that is hidden as well. */
   const insight = { traverse: (each: (o: T.Object3D) => void) => scene.traverseVisible(each), traverseVisible() {} }
+  // The leaves of the crowns come after it too, and between frames.
+  leavesAhead.value = true
   // The first picture is drawn without the atlas's surfaces: their shader is compiled after that picture, not in front of it.
   bared(true)
   grained(level.grain)
@@ -168,9 +172,13 @@ export function start(
   const pace = pacer(gl, () => {
     const first = !landed
     landed = true
+    if (first) {
+      const leaves = leafJob()
+      if (leaves) put(leaves)
+    }
     // What is made ready ahead of need waits for the first picture to be finished, and is not made beside it.
     if (!warmed && !warming && view && !view.walk) warming = idle(warm)
-    if (!life && !making && lifeWanted()) making = idle(enliven)
+    if (!life && !making && !rousing && lifeWanted()) making = idle(enliven)
     // The first frame is drawn plain, and the next adds the surfaces, the leaves of the crowns and the shading of
     // the street's corners: their shaders are not compiled in front of the first picture.
     if (first) bared(false)
@@ -229,7 +237,7 @@ export function start(
   const around = surroundMesh(true)
   town.add(around.group)
   // The rest of the island, today only, drawn the same way. Its data arrives after the first view.
-  let isle: ReturnType<typeof islandMesh> | undefined
+  let isle: ReturnType<ReturnType<typeof islandSteps>['next']>['value'] | undefined
   // And its trees, every one where the lidar found it, which arrive with the buildings, with the
   // shrubs and hedges against the walls and what lies on the ground between them.
   let trees: ReturnType<typeof flora> | undefined
@@ -267,8 +275,12 @@ export function start(
   function warm() {
     warming = 0
     if (warmed || !view || view.village || !town.visible) return
-    // One step a turn: first the leaves of the crowns, drawn once for every tree on the page.
-    if (leavesReady()) return void (warming = idle(warm))
+    // One step a turn: first what a first look closer needs of the whole island, and the blocks around the Village as they are seen close to.
+    if (yard?.prime()) return void (warming = idle(warm))
+    const from = performance.now()
+    let step = around.work()
+    while (step === 'more' && performance.now() - from < 6) step = around.work()
+    if (step) return void (warming = idle(warm))
     if (!street) {
       scene.add((street = streetMesh(data)).group)
       street.group.visible = false
@@ -288,6 +300,47 @@ export function start(
     }
     warming = idle(warm)
   }
+  /** What is being put together for the whole map, one after the other: the leaves, the measured island, Bayshore, what moves. */
+  const jobs: Steps[] = []
+  function put(job: Steps) {
+    jobs.push(job)
+    shop.wake()
+  }
+  /** Whether the view is near enough for the blocks around the Village to be drawn in full, and near enough to them for them to come first. */
+  let blocks: 'first' | 'last' | undefined
+  /** The bridges and Bayshore as they are seen close to: those the view is near, and those that are made. */
+  type Part = { prepare: () => boolean }
+  let nearing: Part[] = []
+  const prepared = new Set<Part>()
+  /** The next step of what the view waits for. It is made between frames and never in one, so a hand on the map does not wait for it (workshop.ts). */
+  function work(): Step {
+    if (jobs.length) {
+      if (!jobs[0].next().done) return 'more'
+      jobs.shift()
+      return 'made'
+    }
+    // An earlier year shows none of it.
+    if (!town.visible) return
+    const part = nearing[0]
+    return (
+      (blocks === 'first' && around.work()) ||
+      yard?.work() ||
+      isle?.work() ||
+      shore?.work() ||
+      (blocks && around.work()) ||
+      (part && (part.prepare() ? 'more' : (prepared.add(part), nearing.shift(), 'made'))) ||
+      undefined
+    )
+  }
+  const shop = workshop({
+    work,
+    made: request,
+    // A quick machine shows each thing as it is made. A slow one draws for no more than a fourth of the time.
+    gap: () => {
+      const cost = pace.recent().at(-1) ?? 0
+      return cost > 100 ? Math.min(3000, cost * 4) : 0
+    },
+  })
   const walker = streetCamera(canvas, request, stride)
   const mid = new T.Vector3(...world(173, 0))
   /** The middle of the water that the bridges to Bayshore cross. */
@@ -485,10 +538,9 @@ export function start(
     // The measured bridges, and Bayshore where they land, with its trees.
     spans: Bridges | undefined,
     decksOver: ReturnType<typeof bridgeMesh> | undefined,
-    landing: ReturnType<typeof bayshoreMesh> | undefined,
+    landing: ReturnType<typeof import('./bayshore').bayshoreMesh> | undefined,
     avenue: ReturnType<typeof flora> | undefined,
     founding = 0,
-    laying = 0,
     answered = false
   /** The city on the far shores is made while the page has nothing else to do, a few milliseconds at a time. */
   function buildFar() {
@@ -501,7 +553,13 @@ export function start(
   const lifeWanted = () => lively && timed && answered && town.visible && !!view && !view.walk
   function enliven() {
     making = 0
-    if (life || !lifeWanted()) return
+    if (life || rousing || !lifeWanted()) return
+    rousing = true
+    put(rouse())
+  }
+  /** Whether what moves is being put together. */
+  let rousing = false
+  function* rouse(): Steps {
     const shore = water.present,
       round = current.land.map((ring) => ring.map(local) as XY[])
     // The far shores as the boats need them, on a grid kept to the water round the island: its
@@ -520,23 +578,30 @@ export function start(
         east: Math.max(...xs) + around,
         south: Math.max(...zs) + around,
       })
+      yield
       farWater = { field, exits: boatExits(beyond), ships: beyond.line }
     }
     // A shadow from the air falls on the land where there is land under it, and on the water where there is not.
     const ground = (x: number, z: number) =>
       shore && shore.toLand(x, z) > 0 ? (farWater && farWater.field.toLand(x, z) <= 0 ? farTop + 0.05 : waterLevel + 0.05) : 0.72
+    const boats = shore && docks ? [waterLife(round, shore, docks.plan, farWater, spans)] : []
+    yield
+    const streets = streetLife(current, undefined, spans)
+    yield
     const made = islandLife(
       current,
       undefined,
       [
-        ...(shore && docks ? [waterLife(round, shore, docks.plan, farWater, spans)] : []),
+        ...boats,
         airLife(current, ground, () => roofPads),
         ...(beyond ? [shipLife(beyond)] : []),
         // Who stays at a place: on the courts and the fields, at the pool, at a table, on a dock.
         { streams: [], crowd: { from: 4.5, make: () => again(() => import('./life/places')).then((m) => (m ? (setTimeout(request), m.peopleInPlaces()) : Promise.reject(Error('No people')))) } },
       ],
       spans,
+      streets,
     )
+    rousing = false
     // Who is about is worked out a stream at a time while nothing else is wanted, for the first picture asks for hundreds of routes at once.
     const ready = () => {
       making = 0
@@ -785,25 +850,23 @@ export function start(
     // Leaves wait for the first picture to be finished: it is drawn with plain crowns, and the leaves and their shader come in the frame after.
     // After dark the leaf cards' cut-out edges catch the sky and speckle, so night keeps the plain crowns.
     const fine = level.leaves && landed && light.map.lamps < 0.45 && (!!walk || camera.zoom >= leafy)
+    blocks = around.group.visible && (walk || camera.zoom >= 3) ? (aim.distanceTo(mid) < span + 400 ? 'first' : 'last') : undefined
+    if (blocks) shop.wake()
     if (around.group.visible && around.detail(!walk && camera.zoom >= 3, fine, walk ? walker.camera.position : target, walk ? 240 : span, walk ? 'street' : true, frame)) fresh = true
-    // The island's roofs are built a square a frame: while some wait, another frame is asked for. Where a frame takes longer
-    // to draw than a square to build, all of them are built for the next one.
-    const cost = pace.recent().at(-1) ?? 0
-    if (isle?.group.visible && isle.detail(seenPlain && !walk && camera.zoom >= 3, target, span, cost > 200, false, frame)) {
-      fresh = true
-      request()
-    }
+    // The island's roofs, its yards and its shore are built between frames, a square at a time. Each asks for a frame when it is
+    // done, and until then the view shows the plainer form of it.
+    if (isle?.group.visible && isle.detail(seenPlain && !walk && camera.zoom >= 3, target, span, 'later', false, frame)) shop.wake()
     // From the street, what is farther than the haze lets through is not drawn.
     const about = walk ? { across: walker.reach + 20, deep: walker.reach + 20, bearing: 0, tilt: 0 } : camera.zoom >= 5 ? frame : undefined
     const eye = walk ? walker.camera.position : target
     // Squares of ground are fetched as soon as the view leaves the sheet drawn from afar, and made when the view first reaches them.
     if (town.visible && yard && (!!walk || camera.zoom >= 5 || (frame?.sharp ?? 0) >= afar)) yard.prefetch(about ?? frame, eye)
     // Fences and pool cages are drawn once they are wider than a hair, and each square of ground is made when the view first reaches it.
-    if (town.visible && yard?.detail(seenPlain && (!!walk || camera.zoom >= 5), seenPlain ? frame?.sharp : 0, about ?? frame, eye, cost)) fresh = true
+    if (town.visible && yard?.detail(seenPlain && (!!walk || camera.zoom >= 5), seenPlain ? frame?.sharp : 0, about ?? frame, eye)) fresh = true
     // Only while today is shown: in an earlier year nothing would ever make the squares that wait.
-    if (town.visible && yard?.waiting) request()
-    if (town.visible && shore?.detail(!!walk || camera.zoom >= 5, frame?.sharp, about ?? frame, eye, cost)) fresh = true
-    if (town.visible && shore?.waiting) request()
+    if (town.visible && yard?.waiting) shop.wake()
+    if (town.visible && shore?.detail(!!walk || camera.zoom >= 5, frame?.sharp, about ?? frame, eye)) fresh = true
+    if (town.visible && shore?.waiting) shop.wake()
     if (town.visible && pitches?.detail(seenPlain ? frame?.sharp : 0)) fresh = true
     if (town.visible && airfield.detail(seenPlain ? frame?.sharp : 0, seenPlain && (!!walk || camera.zoom >= 5))) fresh = true
     if (town.visible && south.detail(seenPlain ? frame?.sharp : 0, seenPlain && (!!walk || camera.zoom >= 5))) fresh = true
@@ -812,16 +875,15 @@ export function start(
     if (piles) piles.visible = !!walk || camera.zoom >= 2.5
     if (deck) deck.whole.visible = !(deck.near.visible = !!walk || camera.zoom >= 5)
     if (moored?.(about, eye)) fresh = true
-    // The bridges and Bayshore. Their close detail is made when a view first comes near them, a piece or two a picture.
+    // The bridges and Bayshore. Their close detail is made when a view first comes near them, a piece at a time between frames.
+    nearing = []
     for (const part of town.visible ? [decksOver, landing] : []) {
       if (!part) continue
       // The canal bridges are two kilometers from the bay, so the bridges say for themselves what is near.
       const nearby = part === decksOver ? decksOver.reaches(eye, walk ? 300 : span + 500) : !walk && Math.hypot(target.x - overBay.x, target.z - overBay.z) < span + 500
-      if (seenPlain && (walk || camera.zoom >= 3) && nearby) {
-        const from = performance.now()
-        let more = part.prepare()
-        while (more && performance.now() - from < Math.max(8, cost / 4)) more = part.prepare()
-        if (more) request()
+      if (seenPlain && (walk || camera.zoom >= 3) && nearby && !prepared.has(part)) {
+        nearing.push(part)
+        shop.wake()
       }
       if (part.detail(frame, eye)) fresh = true
     }
@@ -1623,42 +1685,59 @@ export function start(
     if (list.length) scene.add((selected = selectedMesh(list)))
   }
   /** The island's measured buildings and trees, once fetched. */
+  let come = false
   function island(buildings: IslandBuilding[], find: (way: number) => IslandBuilding[], grown?: Grove, grounds?: Grounds, tiles?: GroundTiles) {
-    if (isle) return
-    if (grounds) basins(grounds.pools.map((p) => p.r))
-    isle = islandMesh(buildings, true)
-    // What lies on the ground, cut back to today's shore, for all that is made of it below.
-    // The squares of close ground come cut back already (scripts/compile-tiles.ts).
-    if (trim && grounds && !tiles) grounds = landward(grounds, trim)
-    if (grounds) {
-      yard = yards({ ...grounds, cars: [...(grounds.cars ?? []), ...kerbside] }, grown, tiles && { ...tiles, ready: () => request() })
-      town.add(yard.group)
-      // The ball fields, the courts and the playground, which come a moment later with their own data.
-      town.add((pitches = fields(request)).group)
-      shownLamps = grounds.lamps ?? []
-      town.add((lines = poles(grounds)).group)
-      // The surveyed streets take the place of the mapped ones, and the lawns, paths and courts that of a park's one sheet.
-      // The sheets still answer a click: a court opens the landmark it belongs to.
-      ways.visible = !grounds.roads.length
-      greens.visible = !grounds.lawns
-      strips.visible = false
-      if (grounds.lawns) for (const land of shore ? [terrain, shore.land] : [terrain]) lawned(land, grounds.lawns, land !== terrain)
+    if (come) return
+    come = true
+    put(arrive())
+    // Each part of it takes the page a while to make, so they come one after the other.
+    function* arrive(): Steps {
+      if (grounds) basins(grounds.pools.map((p) => p.r))
+      const houses = yield* islandSteps(buildings, true)
+      yield
+      // What lies on the ground, cut back to today's shore, for all that is made of it below.
+      // The squares of close ground come cut back already (scripts/compile-tiles.ts).
+      if (trim && grounds && !tiles) grounds = landward(grounds, trim)
+      if (grounds) {
+        yard = yards({ ...grounds, cars: [...(grounds.cars ?? []), ...kerbside] }, grown, tiles && { ...tiles, ready: () => request() })
+        yield
+        yard.prime()
+        town.add(yard.group)
+        yield
+        // The ball fields, the courts and the playground, which come a moment later with their own data.
+        town.add((pitches = fields(request)).group)
+        shownLamps = grounds.lamps ?? []
+        town.add((lines = poles(grounds)).group)
+        // The surveyed streets take the place of the mapped ones, and the lawns, paths and courts that of a park's one sheet.
+        // The sheets still answer a click: a court opens the landmark it belongs to.
+        ways.visible = !grounds.roads.length
+        greens.visible = !grounds.lawns
+        strips.visible = false
+        if (grounds.lawns) for (const land of shore ? [terrain, shore.land] : [terrain]) lawned(land, grounds.lawns, land !== terrain)
+      }
+      yield
+      greenery = undergrowth(data, water.present, yard?.covered, grounds && [...rooted(beside(hedgerows(grounds.barriers, undefined, (x, z) => !!water.present && (water.present.toLand(x, z) > 0 || amongRocks(x, z))), grounds.barriers)), ...thicket().filter(({ x, z }) => !mown(x, z)), ...bedding(grounds.planting ?? { strips: [], shrubs: [] }), ...courtPlants])
+      town.add(greenery.group)
+      yield
+      if (grown) {
+        // Of the thousands of surveyed trees, those little over a pixel across are not drawn over the whole island.
+        let standing = grove(grown)
+        yield
+        if (grounds) standing = clearOf(standing, grounds.pools.map((p) => p.r), [...(grounds.cars ?? []), ...kerbside])
+        yield
+        standing = rooted(standing)
+        yield
+        trees = flora(standing, 0.5, 0.0032)
+        trees.group.name = 'Trees'
+        town.add(trees.group)
+      }
+      roofPads = helipads(buildings)
+      measured = find
+      town.add((isle = houses).group)
+      if (!view) return
+      isle.show(view.year)
+      pickOut()
     }
-    greenery = undergrowth(data, water.present, yard?.covered, grounds && [...rooted(beside(hedgerows(grounds.barriers, undefined, (x, z) => !!water.present && (water.present.toLand(x, z) > 0 || amongRocks(x, z))), grounds.barriers)), ...thicket().filter(({ x, z }) => !mown(x, z)), ...bedding(grounds.planting ?? { strips: [], shrubs: [] }), ...courtPlants])
-    town.add(greenery.group)
-    if (grown) {
-      // Of the thousands of surveyed trees, those little over a pixel across are not drawn over the whole island.
-      trees = flora(rooted(grounds ? clearOf(grove(grown), grounds.pools.map((p) => p.r), [...(grounds.cars ?? []), ...kerbside]) : grove(grown)), 0.5, 0.0032)
-      trees.group.name = 'Trees'
-      town.add(trees.group)
-    }
-    roofPads = helipads(buildings)
-    measured = find
-    town.add(isle.group)
-    if (!view) return
-    isle.show(view.year)
-    pickOut()
-    request()
   }
   /**
    * What lies beyond the island, once fetched: Harbour Island and the mainland and port shores, the
@@ -1675,26 +1754,19 @@ export function start(
     }
     spans = across ?? undefined
     if (across) {
-      // Each of them takes the page a good part of a second to make: one at a time, with the page's own turn between them.
-      const next = [
-        () => {
-          decksOver = bridgeMesh(across)
-          town.add(decksOver.group)
-          crossings.visible = false
-        },
-        () => void town.add((landing = bayshoreMesh(across)).group),
-        () => {
-          avenue = flora(landing!.trees, 0.5, 0.0032)
-          avenue.group.name = 'Bayshore trees'
-          town.add(avenue.group)
-        },
-      ]
-      const lay = () => {
-        next.shift()!()
-        laying = next.length ? idle(lay) : 0
-        request()
+      put(span(across))
+      function* span(across: Bridges): Steps {
+        decksOver = bridgeMesh(across)
+        town.add(decksOver.group)
+        crossings.visible = false
+        yield
+        landing = yield* bayshoreSteps(across)
+        town.add(landing.group)
+        yield
+        avenue = flora(landing.trees, 0.5, 0.0032)
+        avenue.group.name = 'Bayshore trees'
+        town.add(avenue.group)
       }
-      laying = idle(lay)
     }
     shores(city)
     request()
@@ -1870,6 +1942,7 @@ export function start(
       observer.disconnect()
       watcher.disconnect()
       loop.dispose()
+      shop.dispose()
       clearTimeout(flow)
       canvas.removeEventListener('pointerdown', onDown)
       canvas.removeEventListener('pointerup', onUp)
@@ -1910,12 +1983,12 @@ export function start(
       for (const glow of campusGlow) glow.dispose()
       if (making) settle(making)
       if (founding) settle(founding)
-      if (laying) settle(laying)
       lamps?.dispose()
       sun.shadow.dispose()
       shade?.dispose()
       disposeSurfaces()
       leavesNight.value = 0
+      leavesAhead.value = false
       packed.pixels = 1
       if (warming) settle(warming)
       warmed = true

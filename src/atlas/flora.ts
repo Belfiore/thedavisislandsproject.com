@@ -18,6 +18,7 @@ import * as T from 'three'
 import type { Grove } from '../content/scene'
 import { packed } from './patches'
 import { welded } from './weld'
+import { finish, type Steps } from './workshop'
 
 export type Kind = 'oak' | 'broadleaf' | 'sabal' | 'royal' | 'coconut' | 'queen' | 'date' | 'fan' | 'conifer' | 'crape' | 'mangrove' | 'flowering' | 'areca' | 'paradise' | 'shrub' | 'hedge'
 export type Plant = {
@@ -1871,13 +1872,26 @@ function leafSheet() {
 /** Draws the sheet if it has not been drawn. True when this call drew it. */
 export function leavesReady() {
   if (sheetDrawn || !sheetMap) return false
+  finish((drawing ??= leafSteps()))
+  return true
+}
+/** Whether the page draws the sheet by itself, between frames (`leafJob`). Until it has, a tree keeps the look of the first picture. */
+export const leavesAhead = { value: false }
+let drawing: Steps | undefined
+/** What draws the sheet a step at a time (workshop.ts), if it is still to be drawn. */
+export const leafJob = () => (sheetDrawn || !sheetMap ? undefined : (drawing ??= leafSteps()))
+function* leafSteps(): Steps {
+  if (!sheetMap) return
   const to = sheetMap.image.data as Uint8Array
-  for (const [half, { data }] of [leafBytes(), frondBytes()].entries())
+  for (const [half, bytes] of [leafBytes, frondBytes].entries()) {
+    const { data } = bytes()
     for (let j = 0; j < sheet; j++) to.set(data.subarray(j * sheet * 4, (j + 1) * sheet * 4), (j * 2 + half) * sheet * 4)
+    yield
+  }
   sheetMap.mipmaps = smaller(to)
   sheetMap.generateMipmaps = false
   sheetMap.needsUpdate = true
-  return (sheetDrawn = true)
+  sheetDrawn = true
 }
 /**
  * The sheet and its smaller copies, each half as wide as the last. The points of a frond are thinner than a pixel from any way off, and
@@ -2572,7 +2586,7 @@ export function flora(given: Plant[], ground = 0.5, least = 0) {
      */
     detail(on: boolean, centre: T.Vector3, radius: number, only: boolean | 'street' | Air = false, frame?: Frame) {
       // The first picture is not kept waiting for the leaves, and the next has them.
-      const leaved = (on || asked) && leavesReady()
+      const leaved = (on || asked) && !leavesAhead.value && leavesReady()
       asked = true
       if (typeof only === 'object') return aloft(on, centre, Math.min(900, radius * 1.15 + 40), only) || leaved
       aired = undefined

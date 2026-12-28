@@ -15,6 +15,7 @@ import { area, aside, clamp, Corners, distinct, fine, number, Sheet, wider, type
 import { bayAt, bayBytes, baysOf, surfaced } from './surface'
 import { waterLevel } from './water'
 import { inward, laidAs } from './yards'
+import { finish } from './workshop'
 
 /** From so many pixels to the metre the near form is drawn, and from the second the balusters one by one: under it two of them share a pixel. */
 export const [closeFrom, balustersFrom] = [1.1, 5.5]
@@ -1554,11 +1555,14 @@ function slabPicture() {
   return map
 }
 
-export function bayshoreMesh(data: Bridges) {
+export const bayshoreMesh = (data: Bridges) => finish(bayshoreSteps(data))
+/** The same, a step at a time (workshop.ts). */
+export function* bayshoreSteps(data: Bridges) {
+  const ground = groundOf(data)
+  yield
   const bay = data.bayshore
   const group = new T.Group()
   group.name = 'Bayshore'
-  const ground = groundOf(data)
   // Without the ground of the landing the plain far land lies over where the road is: all of it is then lifted clear.
   const lift = data.landing ? 0 : Math.max(0, farTop + 0.08 - Math.min(...bay.carriageways.flatMap((c) => c.rows.map((r) => Math.min(r[2], r[8], r[9])))))
   group.position.y = lift
@@ -1600,13 +1604,19 @@ export function bayshoreMesh(data: Bridges) {
     walk(noting, ground, bay, false)
     const laying = lay(ground, coarseCell, lawn, noting.pieces, false)
     let step = laying.next()
-    while (!step.done) step = laying.next()
+    while (!step.done) {
+      yield
+      step = laying.next()
+    }
+    yield
     // A path or a drive is no wider than a pixel from there.
     for (const p of pavedOf(data.landing, 500)) lies(lawn, step.value, ground, p, laidOver * 2)
+    yield
     seam(lying, ground)
     if (!data.landing) apron(lying, ground, lift)
     road(lying, ground, bay, false)
     walk(lying, ground, bay, false)
+    yield
     for (const m of bay.median) if (m.kind === 'planted') sheetOver(lying, plan(m.ring).filter((_, i, all) => i % 6 === 0 || all.length < 24), (x, z) => (ground.road(x, z) ?? ground.natural(x, z)) + 0.12, medianGreen)
     for (const _ of seawall(up, ground, false));
     // From up there the balustrade is one pale line.
@@ -1614,7 +1624,9 @@ export function bayshoreMesh(data: Bridges) {
       const line = footOf(b).filter((_, i, all) => i % 3 === 0 || i === all.length - 1)
       for (let i = 0; i + 1 < line.length; i++) beam(up, line[i], line[i + 1], 0.7, 0, b.height, mixed(b.color, cast, 0.8))
     }
+    yield
     for (const m of bay.massing) building(up, ground, m, false)
+    yield
     if (!lawn.empty) far.add(mesh('Bayshore lawns from afar', counted(lawn.geometry()), plain, { order: 0.3 }))
     far.add(mesh('Bayshore roads from afar', counted(lying.geometry()), plain), mesh('Bayshore walls from afar', counted(up.geometry()), plain, { casts: true, order: 0 }))
   }

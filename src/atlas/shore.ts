@@ -22,6 +22,7 @@ import { stuffs, type Finish } from './street/parts'
 import { behind, laidUnder, shadowed, surfaced } from './surface'
 import { stout } from './triangles'
 import { waterLevel, type XY } from './water'
+import { finish, type Step, type Steps } from './workshop'
 
 export const kinds = ['seawall', 'riprap', 'mangrove', 'beach', 'bank', 'ramp'] as const
 export type Kind = (typeof kinds)[number]
@@ -1301,8 +1302,6 @@ function rocky(heap = false) {
 
 /** The side of a square of shore, in meters. */
 const square = 120
-/** From how near a view the shore is drawn in full: the zoom of the map at which the yards and the docks are too. */
-const patience = 24
 /** A stone smaller than so many pixels is left to the pattern of the bed it lies on. */
 const seen = 4.6
 
@@ -1627,11 +1626,14 @@ export function shoreToday() {
   if (bare) group.add(washed(bare, bared))
   group.add(far)
 
-  /** Makes a square of the shore: its skin, and its stones, the largest first. */
-  function raise(plot: Plot) {
+  /** Makes a square of the shore, a step at a time: its skin, and its stones, the largest first. */
+  function* raise(plot: Plot): Steps {
     const made: Made = { skin: new Skin(), bank: new Skin(), stones: [], film: new Film() }
-    for (const piece of plot.pieces.splice(0)) piece(made)
-    const g = (plot.group = new T.Group())
+    for (const piece of plot.pieces.splice(0)) {
+      piece(made)
+      yield
+    }
+    const g = new T.Group()
     const m = new T.Mesh(made.skin.geometry(), matt)
     m.name = 'Shore'
     m.receiveShadow = true
@@ -1648,12 +1650,14 @@ export function shoreToday() {
     }
     const wash = made.film.geometry()
     if (wash) g.add(washed(wash))
-    plot.stones = []
+    yield
+    const stones: NonNullable<Plot['stones']> = []
     const [at, turn, scale, where] = [new T.Matrix4(), new T.Quaternion(), new T.Vector3(), new T.Vector3()]
     const euler = new T.Euler()
-    forms.forEach((form, shape) => {
+    for (const [shape, form] of forms.entries()) {
       const mine = made.stones.filter((s) => s.shape === shape).sort((a, b) => b.size - a.size)
-      if (!mine.length) return
+      if (!mine.length) continue
+      yield
       const mesh = new T.InstancedMesh(form, stony, mine.length)
       mine.forEach((s, i) => {
         turn.setFromEuler(euler.set(s.lean, s.turn, s.lean * 0.6, 'YXZ'))
@@ -1666,9 +1670,12 @@ export function shoreToday() {
       mesh.renderOrder = 0.4
       mesh.raycast = () => {}
       g.add(mesh)
-      plot.stones!.push({ mesh, sizes: Float32Array.from(mine, (s) => s.size) })
-    })
-    group.add(g)
+      stones.push({ mesh, sizes: Float32Array.from(mine, (s) => s.size) })
+    }
+    // All of it at once, for the next frame to show.
+    g.visible = false
+    plot.stones = stones
+    group.add((plot.group = g))
   }
   // What the stones are drawn with is known before the first is made, so that its shader is ready when a view comes close.
   const primer = new T.InstancedMesh(forms[0], stony, 1)
@@ -1676,35 +1683,40 @@ export function shoreToday() {
   primer.raycast = () => {}
   group.add(primer)
 
-  let waiting = false,
-    held = 0
+  let held = 0
+  /** The squares the last view still wants, the nearest first, the one being made, and whether one was made since the last frame. */
+  let queue: Plot[] = [],
+    making: Steps | undefined,
+    added = false
   return {
     group,
     land,
     far,
     /**
      * Draws the shore for a view: from afar as bands, and close to in full, where the squares it shows round `centre` are made
-     * if they were not yet, as many as a frame has time for. A stone smaller than `seen` pixels at `sharp` pixels to the
-     * meter is left out. While `waiting` says some squares are left, ask again.
+     * by `work`, if they were not yet: `waiting` says there are some. Without a frame all of them are made at once. A stone
+     * smaller than `seen` pixels at `sharp` pixels to the meter is left out.
      */
-    detail(close: boolean, sharp = Infinity, frame?: Frame, centre?: T.Vector3, cost = 0) {
-      waiting = false
-      const from = performance.now()
-      let made = 0
+    detail(close: boolean, sharp = Infinity, frame?: Frame, centre?: T.Vector3) {
       const wanted = (plot: Plot) => !frame || !centre || shades(frame, plot.x - centre.x, plot.z - centre.z, 3, square * 0.75)
-      if (close)
-        for (const plot of [...plots.values()].filter((p) => !p.group && wanted(p)).sort((a, b) => (centre ? Math.hypot(a.x - centre.x, a.z - centre.z) - Math.hypot(b.x - centre.x, b.z - centre.z) : 0))) {
-          if (made && frame && performance.now() - from > Math.max(patience, cost)) {
-            waiting = true
-            break
-          }
-          raise(plot)
-          made++
+      queue = !close
+        ? []
+        : [...plots.values()].filter((p) => !p.group && wanted(p)).sort((a, b) => (centre ? Math.hypot(a.x - centre.x, a.z - centre.z) - Math.hypot(b.x - centre.x, b.z - centre.z) : 0))
+      if (!frame) {
+        if (making) finish(making)
+        making = undefined
+        for (const plot of queue.splice(0)) {
+          if (plot.group) continue
+          finish(raise(plot))
+          added = true
         }
-      far.visible = !close || waiting
+      }
+      const fuller = close && added
+      if (close) added = false
+      far.visible = !close || !!making || queue.length > 0
       // On the street a view has no scale, and all the stones are drawn: coming back from there is a change like any other.
       const wide = sharp / pixels.pixels
-      const fewer = made > 0 || (wide !== held && !(Math.abs(wide / held - 1) <= 0.08))
+      const fewer = fuller || (wide !== held && !(Math.abs(wide / held - 1) <= 0.08))
       // From afar no stone is counted, so the last count stands for the scale it was made at.
       if (fewer && close) held = wide
       for (const { group: g, stones } of plots.values()) {
@@ -1722,11 +1734,24 @@ export function shoreToday() {
           mesh.visible = a > 0
         }
       }
-      return made > 0
+      return fuller
+    },
+    /** Takes the next step in making the squares the last view wants: `made` when one can be shown (workshop.ts). */
+    work(): Step {
+      if (!making) {
+        let plot = queue.shift()
+        while (plot?.group) plot = queue.shift()
+        if (!plot) return
+        making = raise(plot)
+      }
+      if (!making.next().done) return 'more'
+      making = undefined
+      added = true
+      return 'made'
     },
     /** Whether the view last asked for takes in squares that are still to be made. */
     get waiting() {
-      return waiting
+      return !!making || queue.length > 0
     },
     dispose() {
       group.traverse((o) => {

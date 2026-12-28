@@ -13,9 +13,10 @@
 // by a shader: each is thinner than a pixel from most of the views, and there it becomes the share of the panel it covers.
 import * as T from 'three'
 import { chance } from './flora'
-import { patched } from './patches'
+import { patching } from './patches'
 import { area, clamp, Corners, distinct, number, wider, type P, type Sheet, type XY } from './sheet'
 import { sheer } from './surface'
+import { finish, type Steps } from './workshop'
 
 export type Make = 'chain-link' | 'windscreen' | 'picket' | 'rails' | 'wood' | 'vinyl' | 'stucco' | 'block' | 'brick' | 'iron' | 'balustrade' | 'net'
 /** How a gate opens: one leaf, a pair, one that slides on a rail, one under a garden arch, a clear gap, or the pipe across the way into a park. */
@@ -151,12 +152,15 @@ export function woven() {
   return material
 }
 /** The meshes of a kit, in patches that are drawn only where a view reaches (patches.ts). `cast` takes those whose shadows the scene may limit to its view. */
-export function standing({ frame, panels }: Kit, solid: T.Material, seen: T.Material, cast: T.Group[] = []) {
+export const standing = (kit: Kit, solid: T.Material, seen: T.Material, cast: T.Group[] = []) => finish(erecting(kit, solid, seen, cast))
+/** The same, a step at a time (workshop.ts). */
+export function* erecting({ frame, panels }: Kit, solid: T.Material, seen: T.Material, cast: T.Group[] = []): Steps<T.Group> {
   const group = new T.Group()
   if (!frame.empty) {
     const m = new T.Mesh(frame.geometry(), solid)
     m.castShadow = m.receiveShadow = true
-    const pieces = patched(m)
+    yield
+    const pieces = yield* patching(m)
     cast.push(pieces)
     group.add(pieces)
   }
@@ -164,7 +168,8 @@ export function standing({ frame, panels }: Kit, solid: T.Material, seen: T.Mate
     const m = new T.Mesh(panels.geometry(), seen)
     // After everything solid, and after the cloth and glass of the buildings.
     m.renderOrder = 2
-    group.add(patched(m))
+    yield
+    group.add(yield* patching(m))
   }
   return group
 }
