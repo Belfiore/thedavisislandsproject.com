@@ -51,7 +51,8 @@ const timelineMoments = timelineIndex.map((entry) => {
 export function Header() {
   const pathname = usePathname()
   // The Village is a view of the map (`/village`, and `/explore?view=village`): there the header marks The Village.
-  const [view, setView] = useState<string | null>(null)
+  // Undefined until ViewOf has read the address.
+  const [view, setView] = useState<string | null | undefined>(undefined)
   const route = pathname === '/village' || (pathname === '/explore' && view === 'village') ? '/village' : pathname
   const [open, toggle] = useState(false),
     [term, set] = useState('')
@@ -109,9 +110,15 @@ export function Header() {
     dialog.current?.close()
     toggle(false)
   }
+  // A change of page closes the search and the phone menu. Only a change does: a page that closed them
+  // as it became interactive would shut a dialog the reader had just opened. Until `view` is read the
+  // route may be wrong, so finding that the map's page is the Village is not a change either.
+  const shown = useRef<string>(undefined)
   useEffect(() => {
-    close()
-  }, [route])
+    if (view === undefined) return
+    if (shown.current !== undefined && shown.current !== route) close()
+    shown.current = route
+  }, [route, view])
   // Escape closes the phone menu and puts focus back on its button.
   const menu = useRef<HTMLButtonElement>(null)
   useEffect(() => {

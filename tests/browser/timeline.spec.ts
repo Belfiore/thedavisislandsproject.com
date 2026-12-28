@@ -1,7 +1,5 @@
 import { test, expect, type BrowserContext, type Locator, type Page, type Request } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
-import { readFileSync } from 'node:fs'
-import { join } from 'node:path'
 import { CONSENT_VERSION } from '../../src/resident-stories/types'
 
 // The island timeline (/timeline) at a desktop and a phone size: the main events, the legend that
@@ -52,26 +50,12 @@ async function open(page: Page, size: Size, path = '/timeline') {
 }
 
 /**
- * Opens a page of the switched-off server as that server renders it. Both local test servers run
- * from one build folder, and Next keeps every page it regenerates there (.next/server/route-cache),
- * so a server meeting /timeline for the first time can answer with the copy the other server last
- * rendered: here, the local server's timeline with story sharing open. A draft-mode request, made
- * with the build's own bypass cookie, is rendered by the server that receives it, with its own
- * settings, and never comes from that shared cache. The cookie is cleared before the test leaves.
+ * Opens a page of the switched-off server, as open() does on the local one. Each test server
+ * serves its own copy of the build (playwright.config.ts), so the page is the one the build
+ * prerendered or one this server has rendered since, both without the local settings, and never
+ * one the local server rendered with story sharing open. caches.spec.ts checks the separation.
  */
-async function openOff(page: Page, size: Size, path: string) {
-  const manifest = JSON.parse(readFileSync(join(__dirname, '../../.next/prerender-manifest.json'), 'utf8')) as {
-    preview: { previewModeId: string }
-  }
-  await page.context().addCookies([{ name: '__prerender_bypass', value: manifest.preview.previewModeId, url: off }])
-  await page.setViewportSize({ width: size.width, height: size.height })
-  await pictures(page)
-  const answer = await page.goto(off + path)
-  expect(answer?.headers()['cache-control'], 'rendered just now by the switched-off server').toContain('no-store')
-  await ready(page)
-}
-/** Cookies are shared by every port of a host: the local server must not see the bypass cookie. */
-const leaveOff = (page: Page) => page.context().clearCookies({ name: '__prerender_bypass' })
+const openOff = (page: Page, size: Size, path: string) => open(page, size, off + path)
 
 const top = (target: Locator) => target.evaluate((el) => el.getBoundingClientRect().top)
 /** Waits until a jump (smooth, unless motion is reduced) has brought the target's top to the top of the window. */
@@ -566,7 +550,6 @@ for (const size of sizes)
     await expect(page.locator('[data-legend] input[name="show"]')).toHaveCount(kinds.length)
     await expect(page.locator('[data-row][data-category="memories"]')).toHaveCount(0)
     await closeLegend(page)
-    await leaveOff(page)
   })
 
 // ------------------------------------------------------------------------------------------------
@@ -705,7 +688,6 @@ test.describe('after review', () => {
       await openOff(page, size, '/timeline')
       await expect(page.locator('#main a[href^="/stories/write"]')).toHaveCount(0)
       await expect(page.locator('[data-closing]')).not.toContainText('Have a photograph or a memory we are missing?')
-      await leaveOff(page)
       // The local server, once the stories cache has been refreshed: sharing is open.
       await freshPage(page, '/timeline', async () => {
         await expect(page.locator('[data-closing] a[href="/stories/write"]')).toBeAttached({ timeout: 2000 })
