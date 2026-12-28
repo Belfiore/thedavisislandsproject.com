@@ -304,7 +304,7 @@ test('a photograph whose viewer cannot be fetched leaves the stop as it was', as
     window.setTimeout = ((f: TimerHandler, ms?: number, ...a: unknown[]) => (ms === 1200 ? 0 : wait(f, ms, ...a))) as typeof window.setTimeout
   })
   await open(page, '#mirasol')
-  await page.waitForLoadState('networkidle')
+  await page.waitForLoadState('load')
   await context.setOffline(true)
   const photo = page.locator('.tourStrip .photoOpen, .lookFor .photoOpen').first()
   await photo.scrollIntoViewIfNeeded()
@@ -422,7 +422,7 @@ test('once it has loaded, the walk goes on with no signal', async ({ page, conte
   await page.setViewportSize(phone)
   await open(page, '#mirasol')
   await expect(screen(page, 'stop')).toBeVisible()
-  await page.waitForLoadState('networkidle')
+  await page.waitForLoadState('load')
   await context.setOffline(true)
   await page.locator('.tourMain').click()
   await expect(screen(page, 'walk')).toBeVisible()
