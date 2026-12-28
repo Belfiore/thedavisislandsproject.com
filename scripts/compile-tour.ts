@@ -133,6 +133,9 @@ const map: TourMap = {
   water: features.filter((f) => f.shape === 'area' && (f.kind === 'pool' || f.kind === 'water') && near(middle(f.at), 200, stood)).map((f) => flat(f.at)),
   tarmac: features.filter((f) => f.shape === 'area' && (f.kind === 'runway' || f.kind === 'apron')).map((f) => flat(f.at, 0.5)),
   piers: features.filter((f) => f.kind === 'pier' && (near(f.at[0], 420, stood) || beside(f.at))).map((f) => flat(f.at)),
+  areas: features
+    .filter((f) => f.shape === 'area' && ((f.kind === 'parking' && f.tags.parking !== 'underground') || (f.kind === 'pitch' && f.tags.sport)) && beside(f.at))
+    .map((f) => ({ name: f.kind === 'parking' ? 'Parking' : f.tags.sport === 'tennis' ? 'Tennis' : 'Ball field', ring: flat(f.at) })),
   roads: features
     .filter((f) => f.kind === 'road' && f.shape === 'line' && (f.tags.highway !== 'service' || f.tags.name || near(f.at[0], 90, walked) || near(f.at[0], 150, stood)))
     .map((f) => ({ name: f.tags.name ?? '', big: /^(tertiary|secondary|primary)/.test(f.tags.highway ?? ''), line: flat(f.at, 0.5) })),
@@ -148,6 +151,7 @@ const map: TourMap = {
   walk,
   cart,
   shortcut: { ...cut, saves: between.reduce((n, l) => n + l.metres, 0) - cut.metres },
+  beyond: Object.fromEntries([['village', places.village.stand] as const, ...detours.map((d) => [d.slug, d.at] as const)].map(([name, at]) => [name, Math.round(way(onFoot, [start, at], 60).metres)])),
 }
 
 // The photographs the stops use, with the credit and rights of the reviewed archive.
@@ -218,7 +222,7 @@ function picture(asset: string): Picture {
     source: p.source_url,
   }
 }
-const pictures = Object.fromEntries([...new Set([cover.shot.asset, ...stops.flatMap((s) => s.shots.map((x) => x.asset)), ...detours.flatMap((d) => d.shot ?? [])])].map((id) => [id, picture(id)]))
+const pictures = Object.fromEntries([...new Set([cover.shot.asset, ...stops.flatMap((s) => s.shots.map((x) => x.asset)), ...detours.flatMap((d) => d.shot?.asset ?? [])])].map((id) => [id, picture(id)]))
 
 const closeups = Object.fromEntries(stops.filter((s) => s.cues.some((c) => c.detail)).map((s) => [s.slug, s.cues.map((c) => (c.shot && c.detail ? closeup(c.shot, c.detail) : null))]))
 

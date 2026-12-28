@@ -34,10 +34,25 @@ export function stopScene(slug: StopSlug): Scene {
     lost: spot.lost,
     // Where a building is gone, the label on its outline says what the place is.
     name: (spot.subject.length || spot.ground.length) && !spot.lost.length ? (places[slug].label ?? capital(stopOf(slug).short.replace(/^the /, ''))) : undefined,
+    streets: namedIn(stopOf(slug).stand.say),
     stand: { at: stand, facing: spot.facing },
     // The numbers of "Look for these", where the thing itself is near enough to be on this map.
     marks: stopOf(slug).cues.flatMap((cue, i): Mark[] => (cue.toward && Math.hypot(...minus(metres(cue.toward), stand)) < Math.max(reach, 130) ? [{ at: metres(cue.toward), text: String(i + 1), look: 'cue' }] : [])),
   }
+}
+
+const streetsOf = [...new Set(tourMap.roads.map((r) => r.name).filter(Boolean))].sort((a, b) => b.length - a.length)
+/** The streets that some words name, in the order they come up. "Barbados and Biscayne avenues" names two. */
+export function namedIn(text: string): string[] {
+  const found = new Map<string, number>()
+  let left = text.replace(/((?:[A-Z]\w+, )*[A-Z]\w+,?) and ([A-Z]\w+) avenues/g, (_, some: string, last: string) => [...some.split(/, ?/).filter(Boolean), last].map((n) => n + ' Avenue').join(', '))
+  for (const name of streetsOf) {
+    const at = left.indexOf(name)
+    if (at < 0) continue
+    found.set(name, at)
+    left = left.replaceAll(name, ' '.repeat(name.length))
+  }
+  return [...found].sort((a, b) => a[1] - b[1]).map(([name]) => name)
 }
 
 /** One walk: from here to there, along the measured line, with a number where each step begins. */
@@ -46,13 +61,17 @@ export function legScene(leg: RouteLeg): Scene {
     to = metres(placeOf(leg.to))
   const turns: Mark[] = leg.run.steps.slice(1).map((s, i) => ({ at: [s.line[0], s.line[1]], text: String(i + 2), look: 'turn' }))
   const spot = leg.to === 'start' ? null : tourMap.spots[leg.to]
+  // The near side of the building that says you have arrived.
+  const goal = [...(spot?.subject ?? []), ...(spot?.ground ?? [])].flatMap(pairs).filter((p) => Math.hypot(p[0] - to[0], p[1] - to[1]) < 60)
   return {
-    hold: [from, to, ...leg.run.steps.flatMap((s) => pairs(s.line))],
+    hold: [from, to, ...goal, ...leg.run.steps.flatMap((s) => pairs(s.line))],
     least: 110,
     route: leg.run.steps,
     subject: spot && spot.subject.every((r) => r.length < 120) ? spot.subject : undefined,
     ground: spot?.ground,
+    streets: namedIn([...leg.steps.map((s) => s.say), leg.arrive].join(' ')),
     marks: [
+      ...(leg.along ? [{ at: metres(leg.along.at), text: '', look: 'along' as const, label: leg.along.title }] : []),
       ...turns.filter((t) => Math.hypot(t.at[0] - from[0], t.at[1] - from[1]) > 6),
       { at: from, text: 'A', look: 'here', label: 'You are here' },
       { at: to, text: 'B', look: 'go', label: 'Go here' },

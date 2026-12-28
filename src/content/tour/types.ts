@@ -163,6 +163,8 @@ export type TourMap = {
   tarmac: readonly Flat[]
   /** Docks, as lines and as outlines. */
   piers: readonly Flat[]
+  /** Parking lots and playing courts beside the walk, by the word that goes on them. */
+  areas: readonly { name: string; ring: Flat }[]
   roads: readonly { name: string; big: boolean; line: Flat }[]
   paths: readonly Flat[]
   buildings: readonly Flat[]
@@ -184,6 +186,8 @@ export type TourMap = {
   cart: CompiledRoute
   /** The walk with the hospital left out: the one leg that replaces two, and the metres it saves. */
   shortcut: CompiledLeg & { saves: number }
+  /** Metres on foot from the parking lot to the places the last screen names. */
+  beyond: Record<string, number>
 }
 
 /** A photograph as the page shows it, in src/content/tour-photos.generated.json. */

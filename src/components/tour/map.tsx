@@ -66,7 +66,8 @@ export function TourMapFrame({ scene, label, where, className = '', first = { w:
 const LEAST = 0.12,
   MOST = 9
 function LargeMap({ scene, label, where, onClose }: { scene: Scene; label: string; where?: Where; onClose: () => void }) {
-  const dialog = useRef<HTMLDialogElement>(null)
+  const dialog = useRef<HTMLDialogElement>(null),
+    shut = useRef<HTMLButtonElement>(null)
   const [frame, size, ready] = useSize({ w: 390, h: 700 })
   const [moved, setMoved] = useState<View | null>(null)
   const view = moved ?? fitted(scene, size, 56)
@@ -75,6 +76,8 @@ function LargeMap({ scene, label, where, onClose }: { scene: Scene; label: strin
   useEffect(() => {
     const el = dialog.current
     if (el && !el.open) el.showModal()
+    // The first thing in it is the link to OpenStreetMap, where a second press of Enter would leave the page.
+    shut.current?.focus()
   }, [])
 
   // Zooms about a place in the window, so that what is under the fingers stays there.
@@ -154,7 +157,7 @@ function LargeMap({ scene, label, where, onClose }: { scene: Scene; label: strin
         {credit}
       </div>
       <div className="mapTools">
-        <button type="button" onClick={() => dialog.current?.close()} aria-label="Close the map">
+        <button ref={shut} type="button" onClick={() => dialog.current?.close()} aria-label="Close the map">
           <X size={22} aria-hidden="true" />
         </button>
         <button type="button" onClick={() => zoom(1.6)} aria-label="Zoom in">
