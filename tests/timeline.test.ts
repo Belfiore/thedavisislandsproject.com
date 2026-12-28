@@ -40,7 +40,9 @@ import { moments } from '../src/content/village'
 import { memoryEra, readTimelineMemories, type MemoryDeps } from '../src/components/timeline/memories'
 import type { StorySummary } from '../src/resident-stories/types'
 // @ts-expect-error: a plain ES module without types
-import { agreesWithEvent, attachedConflicts, bannedHits, checkMilestone, cleanTitle, compileTimeline, contextOf, dateNoteOf, isPrivateClaim, isPrivateSource, sentences, eventDate as compilerEventDate, evidenceText as compilerEvidenceText, isCleared, labelOf, loadInputs, numberTokens, parseRegister, placeholderDate, sortKey as compilerSortKey, withoutIds } from '../scripts/compile-timeline.mjs'
+import { agreesWithEvent, attachedConflicts, bannedHits, checkMilestone, cleanTitle, compileTimeline, contextOf, dateNoteOf, isPrivateClaim, isPrivateSource, sentences, evidenceText as compilerEvidenceText, isCleared, labelOf, loadInputs, numberTokens, parseRegister, placeholderDate, withoutIds } from '../scripts/compile-timeline.mjs'
+// @ts-expect-error: a plain ES module without types
+import { eventDate as compilerEventDate, sortKey as compilerSortKey } from '../scripts/dates.mjs'
 
 const json = (path: string) => JSON.parse(readFileSync(path, 'utf8'))
 const rules = json('src/content/timeline/copy-rules.json') as { banned: string[]; dashes: string[] }

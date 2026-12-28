@@ -25,7 +25,9 @@ import {
 } from '../src/content/houses'
 import { eventDate } from '../src/content/creation'
 // @ts-expect-error: a plain ES module without types
-import { csv, haversine, slugOf, firstOwners, eventDate as compilerEventDate } from '../scripts/compile-dp-davis-houses.mjs'
+import { csv, haversine, slugOf, firstOwners } from '../scripts/compile-dp-davis-houses.mjs'
+// @ts-expect-error: a plain ES module without types
+import { eventDate as compilerEventDate } from '../scripts/dates.mjs'
 
 const raw = readFileSync('src/content/dp-davis-houses-compiled.json', 'utf8')
 const research = 'research/datasets/dp-davis-houses/'
@@ -210,7 +212,7 @@ test('a timeline range ends with the last year, month or day it includes, as on 
   // Stored as 2015-09-02 to 2022: the last of the three demolitions was in 2021.
   assert.equal(label('evt-9412'), 'September 2, 2015 to 2021')
   for (const e of timeline) assert.equal(e.label, eventDate(e.start, e.end, e.precision), e.id)
-  // The compiler's copy of eventDate and the site's own, at each precision an end can have.
+  // The compilers' eventDate (scripts/dates.mjs) and the site's own, at each precision an end can have.
   for (const [start, end, precision, said] of [
     ['1927', '1930', 'range', '1927 to 1929'],
     ['2015-09-02', '2022', 'range', 'September 2, 2015 to 2021'],
