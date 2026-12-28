@@ -42,17 +42,22 @@ export const drives: readonly Leg[] = [
     arrive: 'You are there when the stucco building at number 16, with tile roofs that step down toward the corner, is across the street from you.',
     audio: 'Walk back over the crosswalk, around the corner, and across Columbia at the painted crosswalk to the cart. Drive back down Columbia, turn right on Arbor Place, right on Davis Boulevard, and left on Aegean Avenue. Park near number 36. Walk back up to the boulevard, follow the sidewalk around to the left, and take the crosswalk.',
   },
-  { ...onFoot(leg('villa-de-leon', 'administration-building')), audio: 'Leave the cart where it is. ' + leg('villa-de-leon', 'administration-building').audio },
+  {
+    // The walk's words say to keep on the same way. From the cart you came up the boulevard, and that would take you back to the bridge.
+    ...onFoot(leg('villa-de-leon', 'administration-building')),
+    steps: [{ say: 'Walk down Davis Boulevard, away from the bridge, with the road on your right. You stay on this side.', foot: true }],
+    audio: 'Leave the cart where it is. Walk down Davis Boulevard, away from the bridge, with the road on your right, until you are across from the low building with the round tower.',
+  },
   onFoot(leg('administration-building', 'aegean-avenue')),
   {
     from: 'aegean-avenue',
     to: 'palace-of-florence',
     steps: [
-      { say: 'Turn around and go back up Aegean Avenue to Davis Boulevard.', to: [-82.4590399, 27.9353424] },
+      { say: 'Back in the cart, turn around and drive up Aegean Avenue to Davis Boulevard.', to: [-82.4590399, 27.9353424] },
       { say: 'Turn right on Davis Boulevard. Go past Arbor Place and pull over on the right.' },
     ],
     arrive: 'You are there when the building with the notched roofline is across the boulevard.',
-    audio: 'Turn around, go back to Davis Boulevard and turn right. Pull over on the right, across from the building with the notched roofline.',
+    audio: 'Back in the cart, turn around, drive up to Davis Boulevard and turn right. Pull over on the right, across from the building with the notched roofline.',
   },
   {
     from: 'palace-of-florence',
