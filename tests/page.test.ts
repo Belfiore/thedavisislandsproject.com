@@ -121,8 +121,9 @@ test('no frame asks the page for its pins or measures its controls for itself', 
   assert.doesNotMatch(frame, /host\.querySelectorAll|host\.querySelector</)
   assert.doesNotMatch(frame, /getBoundingClientRect\(\)\n\s*return box\.width/)
   assert.doesNotMatch(scene, /function covered\(/)
-  // The bar under the map does not blur the canvas behind it.
+  // The bar under the map keeps its blur of the canvas behind it. Taking it off saved a card some work in every frame and
+  // let the roofs show through the bar as faint sharp shapes: the picture at rest changed, and that is not allowed.
   const css = readFileSync(new URL('../src/atlas/atlas.css', import.meta.url), 'utf8')
   const dock = css.slice(css.indexOf('\n.timeDock {'), css.indexOf('}', css.indexOf('\n.timeDock {')))
-  assert.doesNotMatch(dock, /backdrop-filter/)
+  assert.match(dock, /background: #f7f3e8f0;\n\s*backdrop-filter: blur\(10px\);/)
 })

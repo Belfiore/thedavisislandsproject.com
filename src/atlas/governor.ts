@@ -280,12 +280,14 @@ export function governor(options: { levels: number; start: number; pinned?: bool
 
 /**
  * The device pixels to draw for each CSS pixel: no more than the screen has or the level allows,
- * no more in all than the level's count of pixels, and then the scale's share. A large window on
- * a dense screen is held by the count, not by the ratio alone.
+ * and of that the scale's share. So it was before there was a governor, and so a picture whose
+ * view is at rest still has it, in a window of any size. Only while the view itself is `turning`
+ * (dragged, zoomed, turned, flown) is a large window on a dense screen held to the level's count
+ * of pixels as well.
  */
-export function ratioFor(width: number, height: number, device: number, limit: { pixelRatio: number; megapixels: number }, scale = 1) {
-  const most = Math.min(device, limit.pixelRatio, Math.sqrt((limit.megapixels * 1e6) / Math.max(1, width * height)))
-  return Math.max(0.35, most * scale)
+export function ratioFor(width: number, height: number, device: number, limit: { pixelRatio: number; megapixels: number }, scale = 1, turning = false) {
+  const sharp = Math.min(device, limit.pixelRatio) * scale
+  return Math.max(0.35, turning ? Math.min(sharp, Math.sqrt((limit.megapixels * 1e6) / Math.max(1, width * height))) : sharp)
 }
 
 /**

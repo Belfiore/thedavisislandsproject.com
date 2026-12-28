@@ -1530,8 +1530,10 @@ canvas:focus-visible {
   gap: 8px;
   height: var(--dock);
   padding: 0 10px;
-  /* No blur of the map behind it: the bar lies over a canvas that moves, and blurring that is paid for in every frame. */
+  /* The blur stays: without it the roofs behind show through the bar as faint sharp shapes, and the picture at rest is not to change. */
   background: #f7f3e8f0;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   border-top: 1px solid #10403b1f;
   box-shadow: 0 -3px 14px #20464018;
 }

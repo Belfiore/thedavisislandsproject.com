@@ -1377,7 +1377,7 @@ export function start(
     // fewer pixels, as many as this machine draws in time (governor.ts). A picture in which nothing moves is drawn whole.
     const ambient = flowing() || (astir() && nearby) || swimming()
     const motion: Motion | 'still' = lingering ? 'camera' : ambient ? 'ambient' : 'still'
-    const ratio = ratioFor(width, height, window.devicePixelRatio, level, quality.scale(motion))
+    const ratio = ratioFor(width, height, window.devicePixelRatio, level, quality.scale(motion), motion === 'camera')
     // The canvas keeps the size of the picture at rest, and a moving picture with fewer pixels is drawn into a part of it
     // (fewer.ts): a canvas made smaller for every move and larger after it made the first frame of each late. Only the
     // street's second picture, which is drawn in sheets of its own, still has the canvas made smaller.

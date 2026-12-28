@@ -3,15 +3,21 @@
 // One worker, started the first time a square is asked for. Where there is none to be had, or it
 // fails, `ask` answers with nothing and the map makes the roofs itself, a building at a time
 // within its frame's allowance (mesh.ts, budget.ts): slower to appear, and never wrong.
+import { basinsHeld } from './basins'
 import type { Remote, Roofs } from './mesh'
 
 type Told = { id: number; made?: Roofs; failed?: string }
 
-/** `wake` is called whenever an answer has come: the map then draws a frame, and makes the meshes in it. */
-export function roofsRemote(wake: () => void, start: () => Worker = () => new Worker(new URL('./roofs.worker.ts', import.meta.url))): Remote {
+/**
+ * `wake` is called whenever an answer has come: the map then draws a frame, and makes the meshes in it. What the page
+ * knows and a house is modelled by, the worker is told before it is asked for a square: the `pools` of the yards, which
+ * the steps at a back door stop short of (basins.ts). Without them its houses would not be the page's.
+ */
+export function roofsRemote(wake: () => void, start: () => Worker = () => new Worker(new URL('./roofs.worker.ts', import.meta.url)), pools = basinsHeld): Remote {
   let worker: Worker | undefined,
     dead = typeof Worker === 'undefined',
-    count = 0
+    count = 0,
+    sent = -1
   const waiting = new Map<number, (made: Roofs | undefined) => void>()
   /** Nothing more is asked of it: what was asked is answered with nothing, and made by the map. */
   function fail() {
@@ -46,6 +52,9 @@ export function roofsRemote(wake: () => void, start: () => Worker = () => new Wo
       const id = ++count
       waiting.set(id, done)
       try {
+        const { told, outlines } = pools()
+        if (told !== sent) worker.postMessage({ pools: outlines })
+        sent = told
         worker.postMessage({ id, list, dressed, pieces })
       } catch {
         fail()

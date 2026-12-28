@@ -1,5 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { defaults, governor, measureDisplay, ratioFor, scales, type Motion } from '../src/atlas/governor'
 
 /** A display: a frame that costs `ms` is shown at the first of its frames after that. */
@@ -169,17 +170,31 @@ test('a pinned governor never moves', () => {
   assert.equal(governor({ levels: 6, start: 9, pinned: true }).level, 5)
 })
 
-test('the pixels drawn are held by their count as well as by their ratio', () => {
+test('a picture at rest has the pixels it always had, in a window of any size; only a view that is turning is held by their count', () => {
   const level = { pixelRatio: 1.65, megapixels: 8.3 }
   // A laptop window: the ratio is the limit, as it always was.
   assert.equal(ratioFor(1440, 900, 2, level), 1.65)
   assert.equal(ratioFor(1440, 900, 1, level), 1)
   assert.equal(ratioFor(390, 844, 3, level), 1.65)
-  // A 2560x1440 window on a dense screen was ten million pixels: now no more than the count.
-  const large = ratioFor(2560, 1440, 2, level)
+  // A 2560x1440 window on a dense screen is ten million pixels. At rest, and with only the water moving, it has them
+  // all, as it had before: holding it to a count made the picture at rest softer on the largest screens.
+  assert.equal(ratioFor(2560, 1440, 2, level), 1.65)
+  assert.equal(ratioFor(2560, 1440, 2, level, 1, false), 1.65)
+  // While the view is dragged, zoomed or turned, no more than the count.
+  const large = ratioFor(2560, 1440, 2, level, 1, true)
   assert.ok(large < 1.65 && Math.abs(2560 * 1440 * large * large - 8.3e6) < 1e3, `ratio ${large}`)
-  // The scale is a share of that, each way.
+  // In a window the count does not reach, turning changes nothing.
+  assert.equal(ratioFor(1440, 900, 2, level, 1, true), 1.65)
+  // The scale is a share of the ratio, each way, and the count holds what is left if that is still more.
   assert.ok(Math.abs(ratioFor(1440, 900, 2, level, 0.5) - 0.825) < 1e-9)
+  assert.ok(Math.abs(ratioFor(2560, 1440, 2, level, 0.5, true) - 0.825) < 1e-9)
+  assert.equal(ratioFor(2560, 1440, 2, level, 0.95, true), large)
+  // The scenes ask for it so: at rest without the count, and with it only for a move of the view.
+  const read = (file: string) => readFileSync(new URL('../src/' + file, import.meta.url), 'utf8')
+  assert.match(read('atlas/scene.ts'), /const ratio = ratioFor\(width, height, window\.devicePixelRatio, level, quality\.scale\(motion\), motion === 'camera'\)/)
+  assert.match(read('atlas/scene.ts'), /const whole = ratioFor\(width, height, window\.devicePixelRatio, level\)\n/)
+  assert.match(read('components/storms/storm-scene.ts'), /const restRatio = \(\) => ratioFor\(width, height, window\.devicePixelRatio, pixels\(\)\)\n/)
+  assert.match(read('components/storms/storm-scene.ts'), /rescale\(forced === null \? governor\.scale\(motion\) : 1, forced === null && motion === 'camera'\)/)
 })
 
 test('the display is timed from its own empty frames, by the quickest of them', () => {

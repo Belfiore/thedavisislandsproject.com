@@ -1354,11 +1354,15 @@ export function start(
     renderer.getDrawingBufferSize(u.uViewport.value)
     poke()
   }
-  /** The device pixels to a CSS pixel of a picture at rest: what the level allows, by ratio and by count. */
-  const restRatio = () => ratioFor(width, height, window.devicePixelRatio, { pixelRatio: Math.min(levels[quality].pixelRatio, width < 700 ? 1.5 : 1.6), megapixels: levels[quality].megapixels })
-  /** Draws with a share of the picture's pixels: fewer while it moves on a machine that needs it, all of them at rest (governor.ts). */
-  function rescale(share: number) {
-    const ratio = Math.max(0.35, restRatio() * share)
+  const pixels = () => ({ pixelRatio: Math.min(levels[quality].pixelRatio, width < 700 ? 1.5 : 1.6), megapixels: levels[quality].megapixels })
+  /** The device pixels to a CSS pixel of a picture whose view is at rest: what the level allows, in a window of any size. */
+  const restRatio = () => ratioFor(width, height, window.devicePixelRatio, pixels())
+  /**
+   * Draws with a share of the picture's pixels: fewer while it moves on a machine that needs it, all of them at rest
+   * (governor.ts). While the view itself is `turning`, a large window is held to the level's count of pixels too.
+   */
+  function rescale(share: number, turning = false) {
+    const ratio = ratioFor(width, height, window.devicePixelRatio, pixels(), share, turning)
     if (Math.abs(ratio - renderer.getPixelRatio()) < 0.001) return
     renderer.setPixelRatio(ratio)
     renderer.getDrawingBufferSize(u.uViewport.value)
@@ -1610,7 +1614,7 @@ export function start(
     // A view that is turning may be drawn with fewer pixels, a replay that is only playing with a few fewer, and a still
     // picture is drawn whole (governor.ts). The frame in which the view comes to rest is already whole again.
     const motion: Motion | 'still' = moving || flight ? 'camera' : running ? 'ambient' : 'still'
-    rescale(forced === null ? governor.scale(motion) : 1)
+    rescale(forced === null ? governor.scale(motion) : 1, forced === null && motion === 'camera')
     following = motion === 'still' ? '' : motion
     dome.position.copy(camera.position)
     rainCamera.position.copy(camera.position)

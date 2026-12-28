@@ -6,8 +6,12 @@ import { readFileSync } from 'node:fs'
 import * as T from 'three'
 import { budget, unbounded } from '../src/atlas/budget'
 import { buffersOf, islandMesh, roofsOf, type Remote, type Roofs } from '../src/atlas/street/mesh'
+import { basins } from '../src/atlas/street/basins'
 import { roofsRemote } from '../src/atlas/street/roofs-remote'
+import { crownOf } from '../src/atlas/street/surround'
+import { grounds } from '../src/content/grounds'
 import { islandBuildings } from '../src/content/island'
+import villagePools from '../src/content/village-pools.generated.json'
 
 /** What a worker would do, in this thread: the buildings and the roofs go through a copy each way, as a message does. */
 const copied = (): Remote & { asked: number; answer: () => void } => {
@@ -191,4 +195,37 @@ test('the scene gives the island its worker, and the worker makes what the map w
   const worker = readFileSync('src/atlas/street/roofs.worker.ts', 'utf8')
   assert.match(worker, /roofsOf\(data\.list, data\.dressed, data\.pieces\)/)
   assert.match(worker, /buffersOf\(made\)/)
+  assert.match(worker, /if \('pools' in data\) return void basins\(data\.pools\)/)
+})
+
+test('the worker is told of the pools before it is asked for a square, and again when they change: its houses end their steps short of the water as the page\'s do', () => {
+  // What the page is told changes what a house beside a pool is made of, so a worker that was not told makes another house.
+  const pools = grounds.pools.map((p) => p.r)
+  const beside = islandBuildings.filter((b) => b.look && crownOf(b)).slice(0, 4000)
+  const count = (made: Roofs) => JSON.stringify(made, (_key, value) => (ArrayBuffer.isView(value) ? (value as unknown as { length: number }).length : value))
+  basins([])
+  const blind = beside.filter((_, i) => i % 40 === 0).map((b) => count(roofsOf([b], true, true)))
+  basins(pools)
+  const knowing = beside.filter((_, i) => i % 40 === 0).map((b) => count(roofsOf([b], true, true)))
+  assert.ok(blind.some((one, i) => one !== knowing[i]), 'no house of the sample is made differently beside a pool')
+  // The hand-over: the pools first, once, then the square, and the pools again only when the page has been told new ones.
+  const posted: Record<string, unknown>[] = []
+  const fake = { onmessage: null, onerror: null, onmessageerror: null, postMessage: (message: Record<string, unknown>) => void posted.push(message), terminate() {} }
+  const had = (globalThis as { Worker?: unknown }).Worker
+  ;(globalThis as { Worker?: unknown }).Worker = function () {}
+  try {
+    const live = roofsRemote(() => {}, () => fake as unknown as Worker)
+    live.ask(some.slice(0, 2), true, true, () => {})
+    live.ask(some.slice(2, 4), true, true, () => {})
+    assert.deepEqual(posted.map((m) => Object.keys(m).join()), ['pools', 'id,list,dressed,pieces', 'id,list,dressed,pieces'])
+    assert.equal((posted[0].pools as number[][]).length, pools.length)
+    basins(villagePools)
+    live.ask(some.slice(4, 6), true, true, () => {})
+    assert.deepEqual(posted.slice(3).map((m) => Object.keys(m).join()), ['pools', 'id,list,dressed,pieces'])
+    assert.equal((posted[3].pools as number[][]).length, villagePools.length)
+    live.dispose()
+  } finally {
+    ;(globalThis as { Worker?: unknown }).Worker = had
+    basins([])
+  }
 })

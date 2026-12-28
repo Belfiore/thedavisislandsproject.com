@@ -1,3 +1,32 @@
+# Smooth motion: main merged in, pull request 117 · December 28, 2026
+
+Branch `claude/stoic-cray-f7brhj` (also `claude/exciting-ride-l64ypx`). Pull request 117 to main. Nothing under `research/` was edited. The account, the tables and the pictures are in [docs/pull-requests/smooth-motion](docs/pull-requests/smooth-motion/README.md), step 8.
+
+**Still not measured on a real graphics card.** As below: the figures say the page's script keeps its frames, not that a card does.
+
+**What was merged.** Main up to pull request 115. Pull requests 104 to 114 changed the map's scene on the same lines this branch did: the far shores as a city, a lost graphics card that comes back, a canvas sized when it is drawn, bridges built after the first picture, ground squares that wait only for their own file, close forms made when first seen. The walking tour (115) does not touch the map.
+
+**How it was fitted.**
+1. What main made lazy (the blocks beside the Village, the close forms of the plants) is made ahead of the first close view, in idle moments.
+2. What main builds in idle moments (bridges, Bayshore, the far city) waits for the hand to leave the map.
+3. A frame that only builds leaves the canvas at its size.
+4. Ground squares keep main's rule inside the frame's 4 ms.
+5. Roofs with a demolition day are made on the page, not in the worker.
+6. The map says on its canvas while idle work is left, and the test script waits for it.
+
+**Figures, free graphics, main at 0abcfd8 against the merged branch, the same day.** Stages that meet the aim: desktop 24 of 26 (main: 9), phone 15 of 16 (main: 8). Three runs of the merged branch gave 25, 24 and 24 at desktop size and 15 each time on a phone; before the merge the branch had 25 and 26 of 26, and 16 of 16. Longest frame in a zoom of the whole island 50 ms (main: 1,633), of the residential street 33 ms (main: 650). Each miss is one frame of 50 ms.
+
+**Three faults found by comparing pictures pixel by pixel, all corrected.**
+1. The time dock had lost its blur in step 6. Roofs showed through the bar as faint sharp shapes. The blur is back. The earlier comparison counted only pixels more than 8 levels apart and missed it.
+2. The roofs worker did not know the pools, which main now gives the house modeller: back-door steps ran into the water. The page passes the pools on.
+3. The picture was held to 8.3 million pixels even at rest, which main never did: softer on the largest dense screens. The cap now holds only while the view itself moves.
+
+**What is new to say.** For some twenty seconds after a view opens, while the far shores are built, a frame at rest can be late (seen: four over 33 ms in five seconds, the longest 83). Moves are not affected. A view settles after about 21 seconds, where it was 12 to 13.
+
+**Pictures at rest, main at 49f2795 against the merged branch.** Twenty views, every pixel counted: nineteen identical. The street walk at desktop size differs by one or two levels in 5.4% of its pixels, as main does from its own second picture. In a 2880 by 1800 window the canvas has main's size and 76 of 20.7 million pixels differ.
+
+**Checks on the merged code.** `npm run typecheck` clean. `npm test` 1,299 of 1,299. `npm run build` passes. `npm run test:e2e` runs in the pull request's checks, eight shards; on the first merge commit (04025c6 and 011cfbb, before the three corrections) all eight passed.
+
 # Zooms keep their frames · December 28, 2026
 
 Branch `claude/exciting-ride-l64ypx` (also `claude/stoic-cray-f7brhj`), on top of the smooth-motion work below. Not merged, no pull request, not deployed. Nothing under `research/` was edited. The account, the tables and the pictures are in [docs/pull-requests/smooth-motion](docs/pull-requests/smooth-motion/README.md), step 7.
@@ -37,7 +66,7 @@ Branch `claude/exciting-ride-l64ypx` (also `claude/stoic-cray-f7brhj`), from mai
 3. One governor for both scenes: pixels given up within half a second while moving and restored at rest, then levels; total pixels capped; a level under the old lowest; shaders compiled ahead.
 4. A frame builds for 4 ms and no more. Roofs are worked out in a worker. Ground is made in steps and in the browser's idle moments. What cannot be cut finer is made ahead of need. Plants are chosen by chunk.
 5. Shadows are redrawn when they change. On the walk the shadow map is kept and corner shading is off while moving, which halves the draw calls and triangles.
-6. The page is measured when it changes, not in every frame. The time dock's blur is gone.
+6. The page is measured when it changes, not in every frame. The time dock's blur was taken off here and put back on December 28: it showed.
 7. On software rendering, where a drawn frame holds the page for a quarter of a second and more: a frame that only goes on building is not drawn, and what moves by itself (water, map life, the swimmer) stands still as it does for reduced motion. Only what the reader moves is drawn there. The owner chose this on December 28 over a map that kept moving. On any machine the making of map life waits until the reader's hand is off the map.
 
 **After, in the same test.** Desktop: 60 frames a second at rest in every map view, 54 to 59 in a drag, 44 to 59 in a zoom, the longest frame 200 ms where it was 1,900. Phone: 60 at rest and 57 to 60 in a drag, where it was 21 to 31. The storm replay held 60 before and after. 11 of 26 desktop stages meet the aim of 95% of frames within 20 ms and none over 33, where 5 did; on the phone 9 of 16, where 4 did. The zooms are the worst misses: 5 to 21 frames over 33 ms in five seconds. Opening a view is no smoother than it was: stalls of two to three seconds while the map is first made, before and after.
