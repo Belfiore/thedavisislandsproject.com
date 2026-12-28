@@ -1,3 +1,15 @@
+# The landmark panel's resize test waits for a slow map · December 28, 2026
+
+Branch `claude/compassionate-volta-g1fygo`, from main at `128d635`. Not merged and not deployed. Only `tests/browser/identity.spec.ts` changed: no page, style or data.
+
+**The fault.** The browser test that resizes the landmark panel on `/explore` failed once on main, at `1720959`, after the same files had passed on pull request #112. It waited 12 seconds for the resize handle to report the panel's width. With no graphics card the processor draws the map, and the page can answer nothing for longer than that. When the handle appeared, its width was right.
+
+**The repair.** The waits that can meet that freeze have 80 seconds, and the whole test 240 seconds in place of 45. It opens the map three times and took 41 seconds here at full speed with the map drawn on the processor, so the old limit had little to spare. It makes the same checks in the same order.
+
+**Checks (2026-12-28).** With the map drawn on the processor, and the processor slowed three times, the old test fails and the new one passes in 1.7 minutes. Slowed five times, the new one passes in 2.6 minutes. At full speed all four tests in the file pass. `npx tsc --noEmit` is clean. The pull request's own run covers the rest.
+
+**Not done.** The freeze itself. A reader whose computer has no graphics card and a slow processor waits through it too.
+
 # Chapter drawers in public words · December 28, 2026
 
 Branch `claude/determined-thompson-nth8l0`, from main at `d877716`, with main at `6030ef1` (#106, #107 and #110) and then `1720959` (#108, #109, #111 and #112) merged in. Pull request #113. Not merged and not deployed. Nothing under `research/` was edited.
