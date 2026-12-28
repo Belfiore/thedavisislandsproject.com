@@ -1,3 +1,13 @@
+# Three tour photographs at sizes Wikimedia cuts · December 28, 2026
+
+Branch `claude/magical-fermi-gq9gvv`, from main at `49f2795`, the merge of pull request #115. The owner asked for this fix and for it to go live.
+
+`/tour` asked Wikimedia for three small photographs at their own full width: D. P. Davis's residence (`ast-13702`), the Palace of Florence in 2013 (`ast-13707`) and the Yacht Club (`ast-9316`). Wikimedia cuts only sizes of its own and rounds up to the next. When that is no smaller than the picture it sends the untouched original, from a server that limits requests. That server refused the first two on every try from one shared address on December 28, and its message says to use the standard sizes. A reader who is refused sees the description in place of the photograph.
+
+`scripts/compile-tour.ts` now asks Wikimedia only for a width whose cut is smaller than the picture. The first and third come at 960 pixels at most, the second at 500, a little softer on a sharp phone than its own 720. No other photograph's address changed. A test in `tests/tour.test.ts` fails on the old addresses.
+
+**Not done.** The archive's own pages still ask for pictures from Wikimedia at one fixed width, so a small one there can meet the same refusal.
+
 # The walking tour, one screen at a time · December 28, 2026
 
 Branch `claude/magical-fermi-gq9gvv`, from main at `128d635`, with main at `0abcfd8` (#114) merged in. Pull request [#115](https://github.com/Belfiore/thedavisislandsproject.com/pull/115). The owner asked on December 28 for it to go to the live site. Nothing under `research/` was edited. The brief is `docs/prompts/walking-tour.md`.

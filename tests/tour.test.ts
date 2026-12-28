@@ -142,6 +142,19 @@ test('photographs carry a year, a credit and a source, and are described', () =>
   assert.ok(pictures[cover.shot.asset])
 })
 
+test('no picture asks Wikimedia for its untouched original', () => {
+  // Wikimedia cuts only its own sizes and rounds up. When the next one is no smaller than the picture it sends the original, from a server that turns requests away.
+  const cut = [500, 960, 1280]
+  let asked = 0
+  for (const p of Object.values(pictures))
+    for (const [, w] of `${p.src} ${p.srcSet ?? ''} ${p.thumb}`.matchAll(/Special:FilePath\S+width=(\d+)/g)) {
+      asked++
+      const sent = cut.find((c) => c >= Number(w)) ?? Infinity
+      assert.ok(sent < p.width, `${p.id} asks for ${w} and would be sent ${sent}, but is only ${p.width} wide`)
+    }
+  assert.ok(asked > 20)
+})
+
 test('every standing spot is on dry land, off the road, clear of every building and beside a walk', () => {
   for (const slug of slugs) {
     const at = metres(places[slug].stand)
