@@ -29,6 +29,7 @@
 //   script   the page's script inside the display's frame callbacks, ms (mean and worst)
 //   draws, triangles   to a drawn frame     upload   the most sent to the card in one frame, MB
 //   task     the longest stretch of script on the main thread, ms
+//   rests    long gaps before which the page had asked for no frame (they are counted all the same)
 import { chromium } from 'playwright'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -141,8 +142,8 @@ function probe(o) {
     }
   }
   const raf = window.requestAnimationFrame.bind(window)
-  // A page that has nothing to draw asks for no frame, and the time until it asks again is a rest it chose, not a frame
-  // it missed: each such time is kept (`rests`), so that the gap it leaves between two drawn frames is not counted as one.
+  // A page that has nothing to draw asks for no frame until it has. So does one that draws on a timer and not on the display's
+  // frames, and the two cannot be told apart from here: each such time is kept (`rests`) and reported, and every gap is counted.
   let waiting = 0,
     ended = 0
   P.rests = []
@@ -181,8 +182,9 @@ function probe(o) {
 /** The figures of the drawn frames between two instants of the page's clock. */
 /**
  * Whether the page rested between two drawn frames by its own choice: it asked for no frame for a while (`rests`), or ran
- * one in which it had nothing to draw and little to do, and neither the frame before nor a long task kept it. The time
- * between such frames is not a frame that was missed, and is not counted as one.
+ * one in which it had nothing to draw and little to do, and neither the frame before nor a long task kept it. Such a gap
+ * is counted like any other, for a page that draws on a timer rests between every two frames and would be let off all of
+ * them; how many there were is reported beside the figures (`rests`), and each is marked in the list of long gaps.
  */
 const restedIn = ({ frames, tasks, rests = [] }) => (a, b) =>
   b.t - a.t > 25 &&
@@ -194,7 +196,7 @@ function figures(snap, from, to) {
   const drawn = frames.filter((f) => f.at >= from && f.at <= to && f.draws > 0 && f.t >= 0)
   const rested = restedIn(snap)
   const pairs = drawn.slice(1).map((f, i) => [drawn[i], f])
-  const gaps = pairs.filter(([a, b]) => !rested(a, b)).map(([a, b]) => b.t - a.t).sort((a, b) => a - b)
+  const gaps = pairs.map(([a, b]) => b.t - a.t).sort((a, b) => a - b)
   const span = gaps.reduce((n, g) => n + g, 0)
   const mean = (list) => (list.length ? list.reduce((n, v) => n + v, 0) / list.length : 0)
   const r = (v, d = 1) => Math.round(v * 10 ** d) / 10 ** d
@@ -202,7 +204,7 @@ function figures(snap, from, to) {
   return {
     frames: drawn.length,
     fps: span ? r((gaps.length * 1000) / span) : 0,
-    rests: pairs.length - gaps.length,
+    rests: pairs.filter(([a, b]) => rested(a, b)).length,
     p95: gaps.length ? r(gaps[Math.min(gaps.length - 1, Math.floor(gaps.length * 0.95))]) : 0,
     worst: gaps.length ? r(gaps.at(-1)) : 0,
     within20: gaps.length ? r((100 * gaps.filter((g) => g <= 20).length) / gaps.length) : 0,
@@ -249,21 +251,20 @@ async function stage(page, row, name, act) {
     const drawn = snap.frames.filter((x) => x.at >= from && x.at <= to && x.draws > 0 && x.t >= 0)
     const own = perf ? await page.evaluate(() => window.__perf?.frames?.() ?? []) : []
     const lines = []
-    let rests = 0
     drawn.forEach((x, i) => {
       if (!i || x.t - drawn[i - 1].t <= 25) return
       const before = drawn[i - 1]
-      if (restedIn(snap)(before, x)) return void rests++
+      const rested = restedIn(snap)(before, x)
       const told = (fr) => {
         const o = own.find((p) => Math.abs(p.at - fr.at) < 3)
         return `script ${fr.script.toFixed(1)}, ${fr.uploads} uploads ${(fr.upload / 1e6).toFixed(2)} MB${fr.big && fr.big[0] > 1e6 ? ` (largest ${fr.big[1]}, ${(fr.big[0] / 1e6).toFixed(1)} MB)` : ''}${o ? ', ' + Object.entries(o.parts).filter(([, v]) => v >= 1).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${v}`).join(', ') : ''}`
       }
       const between = snap.frames.filter((y) => y.at > before.at && y.at < x.at && y !== before && y !== x)
       const tasks = snap.tasks.filter(([s0, d]) => s0 + d > before.at && s0 < x.at).map(([s0, d]) => `${Math.round(d)}@${Math.round(s0 - before.at)}`)
-      lines.push(`    gap ${(x.t - before.t).toFixed(0)} ms at ${((x.at - from) / 1000).toFixed(2)} s | before: ${told(before)} | after: ${told(x)}${between.length ? ` | ${between.length} undrawn between, script ${between.reduce((n, y) => n + y.script, 0).toFixed(1)}` : ''}${tasks.length ? ` | long tasks ${tasks.join(' ')}` : ''}`)
+      lines.push(`    gap ${(x.t - before.t).toFixed(0)} ms at ${((x.at - from) / 1000).toFixed(2)} s | before: ${told(before)} | after: ${told(x)}${between.length ? ` | ${between.length} undrawn between, script ${between.reduce((n, y) => n + y.script, 0).toFixed(1)}` : ''}${tasks.length ? ` | long tasks ${tasks.join(' ')}` : ''}${rested ? ' | the page had asked for no frame' : ''}`)
     })
-    if (lines.length || rests) log(`  long gaps, ${row.view} ${name}${rests ? ` (and ${rests} rests the page chose, not counted)` : ''}:\n${lines.join('\n')}`)
-    if (slow.length) log(`  slow pieces, ${row.view} ${name}:\n${slow.map(([ms, what]) => `    ${ms} ms  ${what}`).join('\n')}`)
+    // A page that draws on a timer has one at nearly every frame: the first forty say enough.
+    if (lines.length) log(`  long gaps, ${row.view} ${name}:\n${lines.slice(0, 40).join('\n')}${lines.length > 40 ? `\n    and ${lines.length - 40} more` : ''}`)
   }
   const extra = await page.evaluate(() => {
     const c = document.querySelector('canvas[data-life], .theatre canvas, canvas')
@@ -491,7 +492,7 @@ for (const size of sizes.filter((s) => onlySizes.split(',').includes(s.key))) {
 }
 await browser.close()
 
-const head = ['view', 'size', 'stage', 'fps', 'p95', 'worst', 'within20', 'over33', 'script', 'scriptWorst', 'draws', 'triangles', 'uploadMB', 'task', 'level', 'pixels']
+const head = ['view', 'size', 'stage', 'fps', 'p95', 'worst', 'within20', 'over33', 'script', 'scriptWorst', 'draws', 'triangles', 'uploadMB', 'task', 'level', 'pixels', 'rests']
 const table = ['| ' + head.join(' | ') + ' |', '|' + head.map(() => '---').join('|') + '|', ...results.filter((r) => r.stage !== 'failed').map((r) => '| ' + head.map((k) => r[k] ?? '').join(' | ') + ' |')].join('\n')
 writeFileSync(join(out, 'results.json'), JSON.stringify({ label, base, free: !real, card, slow, at, seconds, results }, null, 2))
 writeFileSync(join(out, 'results.md'), `# ${label}\n\n${real ? 'Drawn for real (software rendering here).' : 'Free graphics: draw calls are no-ops.'} Card reported: ${card}.${slow ? ` A card held to ${slow} ms a frame.` : ''}\n\n${table}\n`)

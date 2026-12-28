@@ -1,3 +1,28 @@
+# Zooms keep their frames · December 28, 2026
+
+Branch `claude/exciting-ride-l64ypx` (also `claude/stoic-cray-f7brhj`), on top of the smooth-motion work below. Not merged, no pull request, not deployed. Nothing under `research/` was edited. The account, the tables and the pictures are in [docs/pull-requests/smooth-motion](docs/pull-requests/smooth-motion/README.md), step 7.
+
+**Still not measured on a real graphics card.** The figures are from `scripts/perf-free-graphics.mjs`, where drawing costs nothing. They say the page's script keeps its frames through a zoom. They do not say a card does.
+
+**What was wrong.** After the six steps a zoom on the map still had frames of 50 to 100 ms: plants chosen whole every few frames, the canvas resized at the start and end of every move, a square of roofs sent to the card in one frame, and several things made in the frame that first showed them.
+
+**What changed.**
+1. Plants are chosen one kind to a frame while the view moves, with room round the view, and exactly as before once it rests (`src/atlas/flora.ts`).
+2. A moving picture with fewer pixels is drawn into a corner of the canvas and stretched. The canvas is not resized (`src/atlas/fewer.ts`).
+3. Roofs and what is made ahead go to the card before the frame that shows them, 4 MB a frame (`sender` in `src/atlas/street/mesh.ts`).
+4. The level tops round the Village, the close forms of the bridges and of Bayshore, and their shaders are made in idle moments.
+5. The people who stay at a place are made once the hand is off the map. A wheel notch counts as the hand for 0.4 seconds.
+6. A frame that is already heavy builds for less than 4 ms (`allowanceFor` in `src/atlas/budget.ts`).
+7. The measuring script lists each late frame with what the frame before it was spent on (`--frames`, `--profile`), zooms a close view out first, and reports gaps before which the page asked for no frame. Every gap is counted. A version that left those gaps out flattered main and was taken back the same day.
+
+**Figures, free graphics, three builds measured back to back.** Stages that meet the aim (95% of frames within 20 ms, none over 33.5): desktop 25 of 26 now, 21 after the six steps, 9 on main; phone 16 of 16, 14 and 6. A second run of this build met it in all 26 and 16. Longest frame in a zoom: overview 17 ms (100 after the six steps, 867 on main), Village 17 (50, 67), marina 33 (50, 300), residential street 33 (33, 450). Most sent to the card in one frame: 9 MB (23, 35).
+
+**What still misses.** Zooming out over the residential street misses four to seven single frames in five seconds (98% within 20 ms). Map life can take 20 ms in one frame; that was the one missed stage. Opening a view is unchanged.
+
+**Pictures at rest.** Twenty pictures held against those of the six steps: eighteen identical to the last pixel, two differing in under 0.03% of their pixels, by as much as main differs from itself between two takings. A view zoomed out and back on the graphics-card path rests on the same picture, pixel for pixel, as before this work.
+
+**Checks.** Typecheck clean. Unit tests 1,130 of 1,130. Build passes. Browser suite 411 of 412; `timeline.spec.ts:440` failed once under load and passed alone, on a page this work does not touch. New tests in `tests/zoom.test.ts` and `tests/roofs-remote.test.ts`, each seen to fail with its rule taken out.
+
 # Smooth motion on the map and the storm replay · December 27, 2026
 
 Branch `claude/exciting-ride-l64ypx` (also `claude/stoic-cray-f7brhj`), from main at 24247b7. Not merged, no pull request, not deployed. `/timeline` is untouched. Nothing under `research/` was edited. The full account, the table and the pictures are in [docs/pull-requests/smooth-motion](docs/pull-requests/smooth-motion/README.md).

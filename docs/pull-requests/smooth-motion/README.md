@@ -1,6 +1,6 @@
 # Smooth motion on the map and the storm replay
 
-Branch `claude/exciting-ride-l64ypx` (the same commits are on `claude/stoic-cray-f7brhj`), from main at 24247b7. Not merged, no pull request.
+Branch `claude/exciting-ride-l64ypx` (the same commits are on `claude/stoic-cray-f7brhj`), from main at 24247b7. Not merged, no pull request. The six steps were done on December 27; the zoom hitches that were left were worked on next, on December 28 (step 7 below).
 
 ## What this is measured with
 
@@ -12,7 +12,7 @@ node scripts/perf-free-graphics.mjs --url http://127.0.0.1:3000 --label after
 
 It opens each view in Chromium, reports the card as an Apple M2 so the page picks the level it would pick on a laptop, and turns every WebGL draw call into a count. What is left is everything except the pixels: the page's own script, the frame loop, building and uploading geometry, and the page around the canvas. A view that reaches 60 frames a second in this test is not held back by the script any more. Whether a real card then draws the pixels in time is what the last column of the table is for.
 
-`--perf` adds the time each part of a frame took. `--profile` samples the processor and names the functions the time went to. `--views overview,marina` and `--sizes phone` choose what is run.
+`--perf` adds the time each part of a frame took. `--frames` lists every frame that came late with what the frame before it was spent on. `--profile` samples the processor and names the functions the time went to. `--views overview,marina` and `--sizes phone` choose what is run. `node scripts/perf-free-compare.mjs` puts the results of two or more runs side by side, as in the table below.
 
 ## How to run the 30 second test on your computer
 
@@ -75,9 +75,18 @@ The panel is off unless the address has `perf=1`.
 
 **6. Page work** (commit e452367). Control positions, pins and label sizes are kept and read again only when the page changes. The map life's figures are written only when one changes. The time dock's blur over the moving canvas is gone.
 
+**7. Zoom hitches** (commits 9247979 and 26eb2ea, December 28, asked for after the six steps). After the six steps a zoom still had frames of 50 to 100 ms, and up to 200 when the container ran slower. Each late frame was traced to what the frame before it did (`--perf --frames`), and the causes were taken one at a time:
+- Plants were chosen whole every few frames, 13 to 24 ms and 2 to 9 MB each time. A moving view now keeps its plants while it is inside the ground they were chosen for, with room to move, and the next choice is made one kind of plant to a frame. Three tenths of a second after the last move the view gets exactly the plants it had before.
+- The canvas was resized at the first frame of every move and again at its end, 20 to 47 ms each. A moving picture with fewer pixels is now drawn into a corner of the canvas and stretched over it.
+- A square of roofs, and the roofs round the Village, were sent to the card in the frame that first drew them, 13 to 21 MB at once. They now go ahead of that frame, 4 MB a frame.
+- The level tops round the Village (25 ms), the close forms of the bridges and of Bayshore (5 to 20 ms a piece) and the shaders of everything made ahead are made in idle moments, before the zoom that shows them.
+- The people who stay at a place (50 ms) were made in the middle of a zoom in. They wait until the hand is off the map. A wheel notch counts as the hand for 0.4 seconds, even one that moves nothing.
+- A frame that is already heavy builds for less than 4 ms.
+
 ## Reverted or skipped, and why
 
-- **Nothing was reverted.**
+- **Nothing was reverted in the code.**
+- **One change to the test was taken back.** For a few hours on December 28 the script left out any gap before which the page had asked for no frame, as a rest the page chose. Main draws on a 30 ms timer and asks for no frame between any two, so it was let off nearly all of its slow frames: its drag read 60 frames a second where it is 44. Every gap is counted again. Such gaps are reported in a column of their own; this branch has none in any stage.
 - **Steps 4, 5 and 6 are one commit** (e452367), not three. They meet in the same lines of `src/atlas/scene.ts`, and cutting them apart would have meant three builds of code that was never run in that form. A further commit followed for software rendering, after the whole browser suite showed what the first one cost there.
 - **One choice was changed back by the owner.** The first version kept the map moving on software rendering, as the brief said. Held against what it cost there, the owner chose on December 28 to hold ambient motion still on such machines. See "Software rendering".
 - **One attempt was dropped.** Running the idle steps as background-priority tasks on software rendering filled a view in more slowly than before: the browser holds such tasks back while a page loads. They run at ordinary priority, ten milliseconds at a time.
@@ -87,86 +96,94 @@ The panel is off unless the address has `perf=1`.
 
 ## The table
 
-The free-graphics test, main at 24247b7 against this branch, both measured with the script as it now stands. Five seconds a stage, begun once the view has filled in and map life has been made. Each cell: frames a second, the time 95% of frames come within, the longest frame in milliseconds, and the count of frames over 33 ms. The aim is met when 95% of frames are within 20 ms and none is over 33.5. The last column is for the 30 second test on your computer.
+The free-graphics test on three builds, measured back to back on December 28 with the script as it now stands: main at 24247b7, this branch after the six steps (c0eccb0), and this branch now, with the zoom work. Five seconds a stage, begun once the view has filled in and map life has been made. Each cell: frames a second, the time 95% of frames come within, the longest frame in milliseconds, and the count of frames over 33 ms. The aim is met when 95% of frames are within 20 ms and none is over 33.5. The last column is for the 30 second test on your computer.
 
 ### Desktop, 1440 by 900
 
-| view | stage | before | after | aim met | your computer |
-|---|---|---|---|---|---|
-| overview | rest | 24.9 fps · p95 66.7 · worst 66.8 · 30 over 33 | 59.6 fps · p95 16.7 · worst 50 · 1 over 33 | no | |
-| overview | drag | 43.5 fps · p95 50 · worst 83.3 · 56 over 33 | 59.2 fps · p95 16.8 · worst 50 · 2 over 33 | no | |
-| overview | zoom | 13.2 fps · p95 150.1 · worst 1899.8 · 65 over 33 | 43.8 fps · p95 50 · worst 200 · 20 over 33 | no | |
-| overview | turn | 54.3 fps · p95 33.3 · worst 50.1 · 4 over 33 | 59.6 fps · p95 16.7 · worst 33.4 · 0 over 33 | yes | |
-| village | rest | 19.6 fps · p95 66.7 · worst 66.8 · 55 over 33 | 59.6 fps · p95 16.7 · worst 33.4 · 0 over 33 | yes | |
-| village | drag | 37.5 fps · p95 50 · worst 83.4 · 76 over 33 | 53.6 fps · p95 33.3 · worst 116.6 · 4 over 33 | no | |
-| village | zoom | 20.8 fps · p95 100.1 · worst 133.3 · 65 over 33 | 52.3 fps · p95 33.4 · worst 66.6 · 5 over 33 | no | |
-| village | turn | 26.9 fps · p95 83.3 · worst 133.3 · 69 over 33 | 56.4 fps · p95 33.3 · worst 33.4 · 0 over 33 | no | |
-| walk | rest | no frames | no frames |  | |
-| walk | walk | 32.5 fps · p95 50 · worst 116.8 · 19 over 33 | 59 fps · p95 16.8 · worst 83.3 · 1 over 33 | no | |
-| walk | look | 42.2 fps · p95 33.4 · worst 50.1 · 7 over 33 | 60 fps · p95 16.7 · worst 16.8 · 0 over 33 | yes | |
-| marina | rest | 20.3 fps · p95 66.7 · worst 66.8 · 49 over 33 | 60 fps · p95 16.7 · worst 16.8 · 0 over 33 | yes | |
-| marina | drag | 44.3 fps · p95 50 · worst 100.1 · 78 over 33 | 58.6 fps · p95 16.8 · worst 66.7 · 2 over 33 | no | |
-| marina | zoom | 22.2 fps · p95 116.6 · worst 633.3 · 62 over 33 | 52.5 fps · p95 33.3 · worst 100 · 6 over 33 | no | |
-| marina | turn | 28.8 fps · p95 83.3 · worst 566.7 · 64 over 33 | 54 fps · p95 33.3 · worst 50 · 4 over 33 | no | |
-| residential | rest | 21.4 fps · p95 66.7 · worst 83.3 · 45 over 33 | 60 fps · p95 16.8 · worst 16.8 · 0 over 33 | yes | |
-| residential | drag | 38.7 fps · p95 50 · worst 666.6 · 86 over 33 | 58.5 fps · p95 16.8 · worst 50.1 · 4 over 33 | no | |
-| residential | zoom | 13.4 fps · p95 150 · worst 833.3 · 66 over 33 | 44.6 fps · p95 50 · worst 149.9 · 21 over 33 | no | |
-| residential | turn | 45.1 fps · p95 50 · worst 216.6 · 19 over 33 | 46 fps · p95 33.4 · worst 100 · 14 over 33 | no | |
-| past | rest | 29.8 fps · p95 33.4 · worst 66.7 · 1 over 33 | 60 fps · p95 16.7 · worst 16.8 · 0 over 33 | yes | |
-| past | drag | 42.9 fps · p95 50 · worst 50.1 · 27 over 33 | 59.1 fps · p95 16.8 · worst 50 · 1 over 33 | no | |
-| past | zoom | 60 fps · p95 16.7 · worst 16.8 · 0 over 33 | 59.3 fps · p95 16.8 · worst 50 · 2 over 33 | no | |
-| past | turn | 59.4 fps · p95 16.8 · worst 50 · 1 over 33 | 60 fps · p95 16.8 · worst 16.8 · 0 over 33 | yes | |
-| storm | held | no frames | no frames |  | |
-| storm | held, turning | 60 fps · p95 16.8 · worst 16.8 · 0 over 33 | 60 fps · p95 16.8 · worst 16.8 · 0 over 33 | yes | |
-| storm | playing 1x | 60 fps · p95 16.7 · worst 16.8 · 0 over 33 | 60 fps · p95 16.7 · worst 16.8 · 0 over 33 | yes | |
-| storm | playing 4x | 60 fps · p95 16.8 · worst 16.8 · 0 over 33 | 60 fps · p95 16.8 · worst 16.8 · 0 over 33 | yes | |
-| storm | playing 4x, turning | 60 fps · p95 16.7 · worst 16.8 · 0 over 33 | 59.6 fps · p95 16.7 · worst 33.4 · 0 over 33 | yes | |
+| view | stage | main | after the six steps | now | aim met now | your computer |
+|---|---|---|---|---|---|---|
+| overview | rest | 30 fps · p95 33.4 · worst 33.4 · 0 over 33 | 60 fps · p95 16.7 · worst 16.8 · 0 over 33 | 60 fps · p95 16.7 · worst 16.8 · 0 over 33 | yes |  |
+| overview | drag | 44.5 fps · p95 50 · worst 50.1 · 22 over 33 | 59.4 fps · p95 16.7 · worst 33.4 · 0 over 33 | 60 fps · p95 16.8 · worst 16.8 · 0 over 33 | yes |  |
+| overview | zoom | 38.4 fps · p95 50 · worst 866.7 · 19 over 33 | 57.9 fps · p95 16.8 · worst 100 · 1 over 33 | 60 fps · p95 16.8 · worst 16.8 · 0 over 33 | yes |  |
+| overview | turn | 60 fps · p95 16.8 · worst 16.8 · 0 over 33 | 60 fps · p95 16.8 · worst 16.8 · 0 over 33 | 60 fps · p95 16.7 · worst 16.8 · 0 over 33 | yes |  |
+| village | rest | 26.9 fps · p95 66.7 · worst 66.8 · 16 over 33 | 60 fps · p95 16.7 · worst 16.8 · 0 over 33 | 60 fps · p95 16.8 · worst 16.8 · 0 over 33 | yes |  |
+| village | drag | 41.7 fps · p95 50 · worst 50.1 · 48 over 33 | 59.5 fps · p95 16.8 · worst 33.4 · 0 over 33 | 60 fps · p95 16.7 · worst 16.8 · 0 over 33 | yes |  |
+| village | zoom | 31 fps · p95 50.1 · worst 66.8 · 26 over 33 | 59.5 fps · p95 16.7 · worst 50 · 1 over 33 | 60 fps · p95 16.8 · worst 16.8 · 0 over 33 | yes |  |
+| village | turn | 38.5 fps · p95 50 · worst 50.1 · 52 over 33 | 59.6 fps · p95 16.7 · worst 33.4 · 0 over 33 | 60 fps · p95 16.7 · worst 16.8 · 0 over 33 | yes |  |
+| walk | rest | no frames | no frames | no frames |  |  |
+| walk | walk | 59.8 fps · p95 16.7 · worst 33.4 · 0 over 33 | 59.8 fps · p95 16.8 · worst 33.4 · 0 over 33 | 59.8 fps · p95 16.8 · worst 33.4 · 0 over 33 | yes |  |
+| walk | look | 60 fps · p95 16.7 · worst 16.8 · 0 over 33 | 60 fps · p95 16.7 · worst 16.8 · 0 over 33 | 60 fps · p95 16.8 · worst 16.8 · 0 over 33 | yes |  |
+| marina | rest | 28.3 fps · p95 66.6 · worst 66.7 · 9 over 33 | 60 fps · p95 16.7 · worst 16.8 · 0 over 33 | 60 fps · p95 16.8 · worst 16.8 · 0 over 33 | yes |  |
+| marina | drag | 41.6 fps · p95 50 · worst 50.1 · 47 over 33 | 59.4 fps · p95 16.8 · worst 33.3 · 0 over 33 | 59.6 fps · p95 16.8 · worst 49.9 · 1 over 33 | no |  |
+| marina | zoom | 33.1 fps · p95 50 · worst 300 · 24 over 33 | 59 fps · p95 16.8 · worst 50.1 · 1 over 33 | 59.8 fps · p95 16.7 · worst 33.3 · 0 over 33 | yes |  |
+| marina | turn | 37.9 fps · p95 50 · worst 250 · 51 over 33 | 58.7 fps · p95 16.8 · worst 83.3 · 2 over 33 | 59.8 fps · p95 16.8 · worst 33.4 · 0 over 33 | yes |  |
+| residential | rest | 28.4 fps · p95 50 · worst 66.8 · 9 over 33 | 60 fps · p95 16.7 · worst 16.8 · 0 over 33 | 60 fps · p95 16.8 · worst 16.8 · 0 over 33 | yes |  |
+| residential | drag | 38.7 fps · p95 50 · worst 349.9 · 49 over 33 | 59.5 fps · p95 16.7 · worst 33.3 · 0 over 33 | 60 fps · p95 16.7 · worst 16.8 · 0 over 33 | yes |  |
+| residential | zoom | 36.9 fps · p95 66.7 · worst 450 · 21 over 33 | 56.8 fps · p95 33.2 · worst 33.4 · 0 over 33 | 58.9 fps · p95 16.8 · worst 33.4 · 0 over 33 | yes |  |
+| residential | turn | 56.1 fps · p95 33.3 · worst 33.4 · 0 over 33 | 59.8 fps · p95 16.7 · worst 33.3 · 0 over 33 | 60 fps · p95 16.8 · worst 16.8 · 0 over 33 | yes |  |
+| past | rest | 30 fps · p95 33.4 · worst 33.4 · 0 over 33 | 60 fps · p95 16.7 · worst 16.8 · 0 over 33 | 60 fps · p95 16.7 · worst 16.8 · 0 over 33 | yes |  |
+| past | drag | 46.3 fps · p95 33.4 · worst 50 · 1 over 33 | 59.6 fps · p95 16.7 · worst 33.4 · 0 over 33 | 60 fps · p95 16.7 · worst 16.8 · 0 over 33 | yes |  |
+| past | zoom | 59.8 fps · p95 16.7 · worst 33.4 · 0 over 33 | 60 fps · p95 16.8 · worst 16.8 · 0 over 33 | 60 fps · p95 16.7 · worst 16.8 · 0 over 33 | yes |  |
+| past | turn | 60 fps · p95 16.7 · worst 16.8 · 0 over 33 | 60 fps · p95 16.7 · worst 16.8 · 0 over 33 | 60 fps · p95 16.7 · worst 16.8 · 0 over 33 | yes |  |
+| storm | held | no frames | no frames | no frames |  |  |
+| storm | held, turning | 60 fps · p95 16.7 · worst 16.8 · 0 over 33 | 60 fps · p95 16.7 · worst 16.8 · 0 over 33 | 60 fps · p95 16.7 · worst 16.8 · 0 over 33 | yes |  |
+| storm | playing 1x | 60 fps · p95 16.8 · worst 16.8 · 0 over 33 | 60 fps · p95 16.7 · worst 16.8 · 0 over 33 | 60 fps · p95 16.7 · worst 16.8 · 0 over 33 | yes |  |
+| storm | playing 4x | 60 fps · p95 16.8 · worst 16.8 · 0 over 33 | 60 fps · p95 16.8 · worst 16.8 · 0 over 33 | 60 fps · p95 16.7 · worst 16.8 · 0 over 33 | yes |  |
+| storm | playing 4x, turning | 60 fps · p95 16.7 · worst 16.8 · 0 over 33 | 60 fps · p95 16.8 · worst 16.8 · 0 over 33 | 60 fps · p95 16.7 · worst 16.8 · 0 over 33 | yes |  |
 
 ### Phone, 390 by 844
 
-| view | stage | before | after | aim met | your computer |
-|---|---|---|---|---|---|
-| overview | rest | 24.6 fps · p95 66.7 · worst 66.8 · 28 over 33 | 60 fps · p95 16.7 · worst 16.8 · 0 over 33 | yes | |
-| overview | drag | 22.3 fps · p95 50.1 · worst 66.6 · 159 over 33 | 59.7 fps · p95 16.8 · worst 50 · 1 over 33 | no | |
-| village | rest | 20.7 fps · p95 66.7 · worst 66.8 · 63 over 33 | 60 fps · p95 16.8 · worst 16.8 · 0 over 33 | yes | |
-| village | drag | 21.6 fps · p95 66.6 · worst 66.8 · 154 over 33 | 59.1 fps · p95 16.8 · worst 66.7 · 1 over 33 | no | |
-| walk | rest | no frames | no frames |  | |
-| walk | walk | 56.2 fps · p95 16.8 · worst 133.4 · 4 over 33 | 59 fps · p95 16.7 · worst 83.4 · 1 over 33 | no | |
-| walk | look | 58.7 fps · p95 16.8 · worst 50.1 · 1 over 33 | 59.4 fps · p95 16.8 · worst 50.1 · 1 over 33 | no | |
-| marina | rest | 20.7 fps · p95 66.7 · worst 66.7 · 48 over 33 | 60 fps · p95 16.7 · worst 16.8 · 0 over 33 | yes | |
-| marina | drag | 21.7 fps · p95 66.6 · worst 83.4 · 151 over 33 | 57.2 fps · p95 16.8 · worst 83.4 · 2 over 33 | no | |
-| residential | rest | 23.6 fps · p95 66.7 · worst 66.7 · 25 over 33 | 60 fps · p95 16.7 · worst 16.8 · 0 over 33 | yes | |
-| residential | drag | 21.6 fps · p95 66.6 · worst 66.7 · 153 over 33 | 58.3 fps · p95 16.8 · worst 66.6 · 4 over 33 | no | |
-| past | rest | 30 fps · p95 33.4 · worst 33.5 · 0 over 33 | 60 fps · p95 16.7 · worst 16.8 · 0 over 33 | yes | |
-| past | drag | 31.1 fps · p95 50 · worst 66.7 · 38 over 33 | 59.7 fps · p95 16.8 · worst 50 · 1 over 33 | no | |
-| storm | held | no frames | no frames |  | |
-| storm | held, turning | 60 fps · p95 16.7 · worst 16.8 · 0 over 33 | 60 fps · p95 16.7 · worst 16.8 · 0 over 33 | yes | |
-| storm | playing 1x | 60 fps · p95 16.8 · worst 16.8 · 0 over 33 | 59.8 fps · p95 16.8 · worst 33.3 · 0 over 33 | yes | |
-| storm | playing 4x | 59.8 fps · p95 16.7 · worst 33.4 · 0 over 33 | 59.8 fps · p95 16.7 · worst 33.3 · 0 over 33 | yes | |
-| storm | playing 4x, turning | 60 fps · p95 16.7 · worst 16.8 · 0 over 33 | 59.7 fps · p95 16.8 · worst 33.3 · 0 over 33 | yes | |
+| view | stage | main | after the six steps | now | aim met now | your computer |
+|---|---|---|---|---|---|---|
+| overview | rest | 30 fps · p95 33.4 · worst 33.4 · 0 over 33 | 60 fps · p95 16.8 · worst 16.8 · 0 over 33 | 60 fps · p95 16.8 · worst 16.8 · 0 over 33 | yes |  |
+| overview | drag | 24.3 fps · p95 66.6 · worst 66.7 · 123 over 33 | 59.7 fps · p95 16.8 · worst 33.3 · 0 over 33 | 60 fps · p95 16.8 · worst 16.8 · 0 over 33 | yes |  |
+| village | rest | 26.1 fps · p95 50.1 · worst 50.1 · 39 over 33 | 60 fps · p95 16.8 · worst 16.8 · 0 over 33 | 60 fps · p95 16.8 · worst 16.8 · 0 over 33 | yes |  |
+| village | drag | 21.8 fps · p95 50.1 · worst 66.6 · 158 over 33 | 59.7 fps · p95 16.7 · worst 50 · 1 over 33 | 59.9 fps · p95 16.7 · worst 33.4 · 0 over 33 | yes |  |
+| walk | rest | no frames | no frames | no frames |  |  |
+| walk | walk | 60 fps · p95 16.8 · worst 16.8 · 0 over 33 | 59.8 fps · p95 16.8 · worst 33.4 · 0 over 33 | 60 fps · p95 16.7 · worst 16.8 · 0 over 33 | yes |  |
+| walk | look | 60 fps · p95 16.8 · worst 16.8 · 0 over 33 | 60 fps · p95 16.7 · worst 16.8 · 0 over 33 | 60 fps · p95 16.8 · worst 16.8 · 0 over 33 | yes |  |
+| marina | rest | 27.5 fps · p95 66.7 · worst 66.8 · 14 over 33 | 60 fps · p95 16.7 · worst 16.8 · 0 over 33 | 60 fps · p95 16.7 · worst 16.8 · 0 over 33 | yes |  |
+| marina | drag | 21.5 fps · p95 50.1 · worst 66.7 · 159 over 33 | 59.7 fps · p95 16.7 · worst 49.9 · 1 over 33 | 60 fps · p95 16.7 · worst 16.8 · 0 over 33 | yes |  |
+| residential | rest | 28.6 fps · p95 50 · worst 66.7 · 8 over 33 | 60 fps · p95 16.7 · worst 16.8 · 0 over 33 | 60 fps · p95 16.8 · worst 16.8 · 0 over 33 | yes |  |
+| residential | drag | 21.9 fps · p95 50.1 · worst 66.7 · 149 over 33 | 59.8 fps · p95 16.8 · worst 33.3 · 0 over 33 | 60 fps · p95 16.7 · worst 16.8 · 0 over 33 | yes |  |
+| past | rest | 30 fps · p95 33.4 · worst 33.5 · 0 over 33 | 60 fps · p95 16.7 · worst 16.8 · 0 over 33 | 60 fps · p95 16.8 · worst 16.8 · 0 over 33 | yes |  |
+| past | drag | 31.7 fps · p95 33.3 · worst 50 · 4 over 33 | 59.7 fps · p95 16.7 · worst 33.3 · 0 over 33 | 60 fps · p95 16.8 · worst 16.8 · 0 over 33 | yes |  |
+| storm | held | no frames | no frames | no frames |  |  |
+| storm | held, turning | 60 fps · p95 16.7 · worst 16.8 · 0 over 33 | 60 fps · p95 16.8 · worst 16.8 · 0 over 33 | 60 fps · p95 16.7 · worst 16.8 · 0 over 33 | yes |  |
+| storm | playing 1x | 60 fps · p95 16.8 · worst 16.8 · 0 over 33 | 60 fps · p95 16.8 · worst 16.8 · 0 over 33 | 60 fps · p95 16.7 · worst 16.8 · 0 over 33 | yes |  |
+| storm | playing 4x | 60 fps · p95 16.8 · worst 16.8 · 0 over 33 | 60 fps · p95 16.8 · worst 16.8 · 0 over 33 | 60 fps · p95 16.7 · worst 16.8 · 0 over 33 | yes |  |
+| storm | playing 4x, turning | 60 fps · p95 16.8 · worst 16.8 · 0 over 33 | 60 fps · p95 16.7 · worst 16.8 · 0 over 33 | 60 fps · p95 16.7 · worst 16.8 · 0 over 33 | yes |  |
 
-On the walk, "rest" has no frames in either column: nothing moves there, so nothing is drawn. The same holds for the storm replay while it is held. On a phone the test drags and does not zoom or turn. The four full result files are beside this one. The tables were measured on the build before the last change (map life waits for the reader's hand), which does nothing in these stages; the Village and the marina were measured again after it and agree.
+On the walk, "rest" has no frames in any column: nothing moves there, so nothing is drawn. The same holds for the storm replay while it is held. On a phone the test drags and does not zoom or turn. A close view (the Village, the marina, the residential street) zooms out first and then back in; the others zoom in first. The full figures of each run (script time, draw calls, triangles, the most sent to the card in a frame) are beside this file: main at [desktop](free-graphics-before.md) and [phone](free-graphics-before-phone.md) size, after the six steps at [desktop](free-graphics-six-steps.md) and [phone](free-graphics-six-steps-phone.md) size, and now at [desktop](free-graphics-after.md) and [phone](free-graphics-after-phone.md) size.
+
+Each cell is one run of five seconds, and one run differs from the next by a frame in the busiest stages. The last column was measured twice: 25 of 26 desktop stages met the aim in the run shown and 26 of 26 in the next, and 16 of 16 phone stages in both.
+
+The container ran about twice as fast on December 28 as when the first tables were made: the middle column's overview zoom had a longest frame of 200 ms then and has 100 here. Only figures in the same table should be compared.
 
 ## Unproven without a real graphics card
 
 Everything below needs the 30 second test on a real card before it can be called done.
 
-- **60 frames a second on a laptop or a phone.** The free-graphics test shows the script holds 54 to 60 frames a second at rest, in a drag and on the walk, and 44 to 52 in a zoom. It says nothing of what the pixels cost.
+- **60 frames a second on a laptop or a phone.** The free-graphics test shows the script now holds 59 to 60 frames a second in every stage. It says nothing of what the pixels cost.
 - **The governor's steps.** That it gives up pixels within half a second and restores them at rest is tested on timings fed to it. How often it does so on a real card, and whether the change of sharpness is seen, is not known.
-- **Shader hitches.** The shaders of neighbouring levels are compiled ahead. Whether a real driver still stalls the first time a new one is drawn cannot be seen here: draw calls do nothing in the test.
-- **Uploads.** A square of roofs or ground is 2 to 16 MB of numbers sent to the card in one frame. Squares now arrive one at a time. What one such upload costs on a real card is not measured.
+- **Shader hitches.** The shaders of neighbouring levels, and of what is made ahead, are compiled ahead. Whether a real driver still stalls the first time a new one is drawn cannot be seen here: draw calls do nothing in the test. Three shaders were still first used inside a zoom in this container.
+- **Uploads.** No frame now sends more than 9 MB to the card at desktop size or 11 on a phone, where one sent 23 and 18. The largest left are the marina's boats and docks and the street's plants on the walk, which do not go ahead of their frame. What an upload costs on a real card is not measured. In the test it costs a copy in memory, one to two milliseconds a megabyte.
+- **The copy of a moving picture.** When the governor has lowered the pixels of a moving picture, the picture is drawn small, copied into a texture and drawn again stretched. On a real card that is one copy and one full-screen draw a frame. The canvas resize it replaces cost 20 to 47 ms twice a move here; what either costs on a real card is not known. A probe that draws for real showed the stretched picture correct at half size.
+- **Plants outside the picture.** While the map moves, plants are drawn for ground a quarter of the view's radius beyond its edges, six tenths while zooming out. The card works on those too. At rest it does not.
+- **Card memory.** What is made ahead of need is on the card before any view shows it: the roofs round the Village are some 20 MB. A reader who never comes close pays for them all the same.
 - **The storm replay's water and sky.** On software rendering the two water surfaces were about 55% of a frame and the sky 10%. With free graphics the replay holds 60 in every stage, so its script is not the cost. If a real card misses the aim there, the candidates are: a cheaper water shader on the open bay, the sky at half resolution, and no blur under the chips.
 - **Antialiasing on the map.** It is on at every level and cannot be switched without a new WebGL context. If the pixel count is what a phone cannot hold, starting weak cards without it is the next thing to try. It changes the picture on those cards.
 - **Corner shading at half resolution on the walk.** It is off while the walker moves. At rest it is as before, at full resolution and four samples.
-- **The worker.** Roofs come from a worker in Chromium here, with the same triangles as before (`tests/roofs-remote.test.ts`). Safari and Firefox were not run. Where a worker cannot start, the map makes the roofs itself, 4 ms a frame.
+- **The worker.** Roofs come from a worker in Chromium here, with the same triangles as before (`tests/roofs-remote.test.ts`). Safari and Firefox were not run. Where a worker cannot start, the map makes the roofs itself.
 
 ## What still misses the aim in the free-graphics test
 
-The aim while something moves is 95% of frames within 20 ms and none over 33 ms. A single missed display frame at 60 a second is a 33.3 ms frame and counts as met; two missed is 50 ms and does not. By that rule 11 of 26 desktop stages meet it where 5 did, and 9 of 16 phone stages where 4 did. The figures are noisy: this container has four processors and the browser's own work shares them. The same stage run twice differs by a frame or two over 33 ms.
+The aim while something moves is 95% of frames within 20 ms and none over 33 ms. A single missed display frame at 60 a second is a 33.3 ms frame and counts as met; two missed is 50 ms and does not. By that rule 25 of 26 desktop stages meet it (main: 9, after the six steps: 21) and 16 of 16 phone stages (main: 6, after the six steps: 14). A second run of the same build met it in all 26 and all 16.
 
-- **Zooming in**: 5 to 21 frames over 33 ms in five seconds, the longest 67 to 200 ms. Before: 62 to 66 frames over, the longest 133 to 1,900 ms. What is left is the frame in which a new square's numbers are sent to the card, choosing the plants for each new width of view (8 to 22 ms a time), and frames of 40 to 50 ms that no part of the scene's own work accounts for. Those were not traced to a cause. The browser collecting memory is a guess.
-- **Dragging and turning**: one to four frames of 50 to 117 ms in five seconds in most views. Turning over the residential street is the worst: 14 frames over 33 ms, 46 frames a second, no better than before.
-- **Walking**: one frame of 83 ms in five seconds.
+- **Zooming out from a close view is the busiest stage left.** Over the residential street 98% of frames are within 20 ms and four to seven single frames in five seconds are missed (33 ms), nearly all in the first second and a half, while ground, shore and plants for many times the area are made and sent. No one cause is left there: each of those frames has 15 to 30 ms of script made of a few milliseconds each of uploads, plants, ground and map life.
+- **Map life can take 20 ms in one frame.** Its routes are planned in the frame that needs them. That was the one missed stage in the table (the marina's drag, one frame of 50 ms) and it can fall in any stage.
+- **The first frame of a move from rest** chooses the plants of one sheet whole, about 5 ms, because a view at rest is given no room beyond its edges.
+- **The browser collecting memory** shows as a frame of 20 to 25 ms in a part of the scene that otherwise takes none. It was seen once in some ten runs.
 - **Opening a view is not smoother than it was.** While a page loads and the map is first made, the longest single stall is 2.2 to 3.1 seconds (before: 2.6 to 3.2), and there are 5 to 12 stalls over 0.2 seconds (before: 4 to 14). This was not in the six steps and was not worked on. Two parts stand out: the first picture, and the making of map life some seconds after it, 1.1 to 1.5 seconds in one piece.
 
 ## Software rendering
@@ -187,19 +204,32 @@ Six map views and four storm moments, desktop and phone, before and after, side 
 - The overview, the Village and the marina were taken 25 seconds after loading on both sides: map life (boats, cars) arrives after the twelfth second, and a picture with it cannot be compared to one without. The other views and the storm moments were taken at 12 seconds on main and 25 on this branch, and match all the same.
 - The island in 1952 is the same on both sizes. No other earlier year was pictured.
 - No choice was made that changes the picture at rest.
+- **After the zoom work the twenty were taken again** and held against those of the six steps. Eighteen are identical to the last pixel. The walk at desktop size differs in 0.017% of its pixels, as it did between main and the six steps. One storm moment on a phone differs in 0.026%; main, taken again the same hour, differs from its own earlier picture by exactly as much.
+- **A view that has been moved comes to rest on the same picture.** The pictures above are of views that were never moved, and the zoom work changes what happens during and after a move. So the residential street was pictured on the code path a graphics card takes (the card reported as a real one, the pixels drawn for real), then zoomed out six notches and pictured at rest, then zoomed back in and pictured again, on this branch before and after the zoom work. All three pictures are identical to the last pixel between the two.
 
 ## Checks
 
 On the final code, 2026-12-28, in this container (software rendering, four processors).
 
 - `npm run typecheck`: clean.
-- `npm test`: 1,118 of 1,118.
+- `npm test`: 1,130 of 1,130.
 - `npm run build`: passes.
-- `npm run test:e2e`, the whole browser suite: 411 of 412 passed, in 44 minutes. The one failure, `journeys.spec.ts:27`, fails on main too in this container (a click on the map lands on the help button) and was left alone.
+- `npm run test:e2e`, the whole browser suite: 411 of 412 passed, in 43 minutes. The one failure, `timeline.spec.ts:440` at desktop size (the legend's dock had not opened within 12 seconds), is on `/timeline`, which this branch does not touch, and passed when run by itself straight after. `journeys.spec.ts:27`, which failed in the earlier run and fails on main, passed this time.
+- The suite before the zoom work, on the six steps (c0eccb0): 411 of 412, in 44 minutes.
 - The same suite on the version that kept the map moving with no graphics card (commit 3f7bec9): 402 of 411, in 1.4 hours. Six of those nine failures were that version's own doing.
 - Tests rewritten and kept, none skipped or deleted:
   - `street.spec.ts:43` makes nine moves with the pointer and gives the slider the other 241 positions in one go. That is a harder test of the limit on address updates than the drag was, and it does not depend on how fast frames come.
   - `wainwright.spec.ts:9` and `:50` press her pin where it is while she swims, without waiting for it to stand still.
   - `place-layer.spec.ts:49` reads its forty boxes in one call.
   - `map-life.spec.ts` asks for motion with `atlasflow=1`, as it did on main, and has a new test that with no graphics card what moves by itself stands still, no frame is asked for, and the reader's own move is drawn.
-- After the last change the hardware path was measured again with pixels free on two views: map life was moving, and the figures were no worse than the tables'. The container ran about twice as fast at that hour for both builds (main's overview zoom: longest frame 867 ms where the table has 1,900; this branch: 50 ms where the table has 200), so the tables' absolute figures are on the slow side for both columns. Each pair in the tables was measured back to back.
+  - `tests/budget.test.ts` held a frame's allowance to exactly 4 ms. It now holds it to 4 ms at the most, less where the rest of the frame is heavy, and holds the plants' own millisecond and a half to being spent into the frame's allowance as well.
+  - `tests/atlas-loop.test.ts` held idle steps back while the view moved. It now holds them back after any press, wheel notch or key as well.
+- New tests for the zoom work, in `tests/zoom.test.ts` and `tests/roofs-remote.test.ts`. Each was run against the code with its rule taken out, and failed:
+  - a moving view keeps its plants while it is inside the ground they were chosen for;
+  - a choice made on the way is made a kind at a time and no tree in the frame is missing in any frame of it;
+  - a view come to rest has the plants, the order and the colours of one that never moved;
+  - a view that leaves what is drawn is chosen for whole in that frame;
+  - two plants within a millimetre in depth keep the order they always had;
+  - no frame hands more than 4 MB to the card ahead of time, each list goes once, and no square of roofs is shown before the card has all of it;
+  - the level tops round the Village are made ahead, and the frame that first shows them makes nothing;
+  - the scene's own lines for each of the above.
