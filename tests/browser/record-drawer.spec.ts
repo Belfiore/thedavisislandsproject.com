@@ -143,14 +143,15 @@ test('Bank OZK: its photograph before Street View, who is there, every business 
   ])
   expect(media[0]).toBeLessThan(media[1])
   await expect(drawer.locator('.villageNow')).toContainText('Bank OZK')
-  await expect(drawer.getByText(/A gap is not a vacancy/)).toBeVisible()
+  // Nothing is said of who is not known, but for one line that asks.
+  await expect(drawer.locator('.photoNote')).toContainText('Do you know who was here from')
+  await expect(drawer.getByText(/not verified|unverified|no business on record/i)).toHaveCount(0)
   // Every business in a readable card, with its period, its evidence and its sources by number.
   await expect(drawer.locator('.stayEntry')).toHaveCount(3)
   const bank = drawer.locator('.stayEntry').first()
   await expect(bank.locator('.entrySpan')).toHaveText(/2016/)
   await bank.locator('summary').click()
   await expect(bank.locator('.entrySources .rdCite a').first()).toBeVisible()
-  await expect(drawer.getByRole('heading', { name: 'Gaps in the record' })).toBeVisible()
   // No source chips: the record's sources are one numbered list.
   await expect(drawer.locator('.villageNow .sourceLinks, .stayEntry summary a')).toHaveCount(0)
   const ids = await drawer
@@ -172,7 +173,7 @@ test('a D. P. Davis house and a lost landmark share the drawer', async ({ page }
   await expect(house.getByRole('heading', { level: 2 })).toHaveText('116 W Davis Blvd')
   await expect(house).toContainText('Demolished 2025')
   await expect(house.locator('.rdOverview .rdCite').first()).toBeVisible()
-  await expect(house.locator('.rdSources summary')).toHaveText(/^Sources & references \(\d+\)$/)
+  await expect(house.locator('.rdSources summary')).toHaveText(/^View sources \(\d+\)$/)
   await expect(house.getByRole('button', { name: 'Copy link to this record' })).toBeVisible()
   // The Coliseum: lost, seen in the last year it stood, with its link-only photograph as a card.
   await page.goto('/explore?landmark=davis-islands-coliseum')

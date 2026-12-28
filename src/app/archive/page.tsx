@@ -1,14 +1,14 @@
 import Link from 'next/link'
 import { ArrowUpRight, ArrowDownWideNarrow } from 'lucide-react'
 import { Photo } from '@/components/archive'
-import { collection } from '@/content/photographs'
+import { collection, photoDate } from '@/content/photographs'
 import { photos } from '@/content/records'
 import { archivePhotoSubjects, photosForSubject } from '@/content/photo-archive'
 import { BrochurePages, MorePhotoGrid } from '@/components/archive-more'
 import './gallery.css'
 export const metadata = {
   title: 'Photo archive',
-  description: 'Burgert Brothers photographs of Davis Islands, by subject and by date, each with its catalog record.',
+  description: 'Old photographs of Davis Islands by the Burgert Brothers, by subject and by date.',
   alternates: { canonical: '/archive' },
 }
 export default async function Archive({
@@ -35,8 +35,8 @@ export default async function Archive({
       </p>
       <h1>Photo archive</h1>
       <p className="deck">
-        The reviewed Burgert Brothers selection is first. Below it are the other rights-cleared
-        photographs the catalogs hold, and the 1925 Life on Davis Islands booklet pages as links.
+        Old photographs of Davis Islands, starting with the Burgert Brothers of Tampa. Select one to
+        see it larger.
       </p>
       <div className="filterBar">
         <div className="subjects">
@@ -57,12 +57,11 @@ export default async function Archive({
         </Link>
       </div>
       <div className="printGrid reviewedPrints">
-        {matching.map(({ id, print, assetId }) => (
+        {matching.map(({ id, print }) => (
           <article key={id}>
             <Photo id={id} compact />
             <p className="eyebrow">
-              {assetId === 'ast-0036' ? 'Disputed date · ' : 'Catalog · '}
-              {photos[id][1]} <span>{print}</span>
+              {photoDate(id)} <span>{print}</span>
             </p>
             <h3>
               <Link href={'/archive/' + id}>
@@ -74,10 +73,9 @@ export default async function Archive({
         ))}
       </div>
       <section className="moreArchive" aria-labelledby="more-archive">
-        <h2 id="more-archive">More rights-cleared photographs</h2>
+        <h2 id="more-archive">More photographs</h2>
         <p>
-          Public-domain and openly licensed photographs from the county library, USF Digital Commons
-          and Wikimedia Commons. Each picture loads from the repository that holds it.
+          From the county library, the University of South Florida and Wikimedia Commons.
         </p>
         <div className="subjects moreSubjects">
           {archivePhotoSubjects.map((s) => (
@@ -90,9 +88,9 @@ export default async function Archive({
             </Link>
           ))}
         </div>
-        <MorePhotoGrid photos={photosForSubject(query.more && archivePhotoSubjects.includes(query.more) ? query.more : 'All photographs')} />
+        <MorePhotoGrid photos={photosForSubject(query.more && archivePhotoSubjects.includes(query.more) ? query.more : 'All photographs')} plain />
       </section>
-      <BrochurePages />
+      <BrochurePages plain />
     </section>
   )
 }

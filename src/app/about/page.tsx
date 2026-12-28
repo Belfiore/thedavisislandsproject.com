@@ -1,21 +1,22 @@
 import Link from 'next/link'
 import type { ReactNode } from 'react'
-import { ArrowRight, ArrowUpRight, Compass } from 'lucide-react'
+import { ArrowRight, Compass } from 'lucide-react'
 import { Photo } from '@/components/archive'
+import { archivePhotos } from '@/content/photo-archive'
 import { collection } from '@/content/photographs'
 import { directory } from '@/content/directory'
 import { Evidence, Observation } from '@/components/evidence'
+import { Reveal, ViewSources } from '@/components/reveal'
 import { claim, source } from '@/content/evidence'
 import { seriesClaim, seriesSource } from '@/content/creation'
 import { buildoutSources } from '@/content/buildout'
 import { stories } from '@/content/stories'
-import { illustrative } from '@/atlas/day-rhythm'
 import { brandHref } from '@/content/brand-identity'
 
 export const metadata = {
   title: 'About',
   description:
-    'Why we are gathering the photographs, places and stories of Davis Islands in Tampa, Florida.',
+    'The Davis Islands Project collects the history of Davis Islands in Tampa, Florida: photographs, maps, buildings and stories.',
   alternates: { canonical: '/about' },
 }
 
@@ -232,40 +233,36 @@ function Growing() {
   )
 }
 
-const losses = [
+const gathering = [
   [
     <Porch key="porch" />,
-    'People’s memories',
-    'Who lived on the corner? Where did everyone go to swim? A neighbor might remember details that never made it into a book. We want to give those memories a home.',
+    'Memories',
+    'People who grew up here know things nobody ever wrote down, like who lived on the corner and where everyone went to swim.',
   ],
   [
     <Snapshots key="snapshots" />,
     'Old photographs',
-    'Old photographs end up in drawers and shoeboxes. Some fade, and some are thrown out when a house is cleared. Without a name or a date on the back, even a saved picture can lose its story.',
+    'A lot of them are in drawers and shoeboxes, with no name or date on the back.',
   ],
   [
     <Books key="books" />,
-    'Scattered records',
-    'What has been saved is scattered. There’s some at the library, some in books, and a little more in clippings here and there. You have to know where to look, and then how it all fits.',
+    'Records',
+    'The rest is in libraries, old newspapers, building permits and property records.',
   ],
 ] as const
 
+const uses: [href: string, link: string, rest: string][] = [
+  ['/explore', 'See the island in 3D', ' and change the year to watch it get built.'],
+  ['/archive', 'Look through old photographs', ' of the hotels, houses and streets.'],
+  ['/houses', 'Find the first houses', ' and see which ones are still standing.'],
+  ['/values', 'Look up any address', ' to see what it is worth and what it has sold for.'],
+  ['/storms', 'See how high the water came', ' in Hurricanes Helene and Milton.'],
+  ['/stories', 'Read the stories', ' about the people and places behind it all.'],
+]
+
 // Each scene is drawn in a 120 × 84 box on the dark timeline band. Every line below restates what
-// the linked chapter or record says; the sources are listed at the foot of the page.
+// the linked chapter or record says; the sources open under the last moment.
 const creation = '/stories/creation-1924-1926/'
-// The first two moments also carry the catalog's own records: the court opinion that names both
-// islands, and the first sale.
-const records: Record<string, ReactNode> = {
-  'Two muddy islands': (
-    <>
-      <Evidence id="clm-0003" />
-      <Evidence id="clm-0008" />
-    </>
-  ),
-  'An island is sold before it is built': (
-    <Observation id="clm-0055">Hyde Park Section · About 300 lots sold in three hours</Observation>
-  ),
-}
 const moments: [date: string, title: string, text: string, link: [string, string], scene: ReactNode][] = [
   [
     'Before 1924',
@@ -384,7 +381,7 @@ const references = [
 const css = `
 .abHero { background: #f8f5e9; border-bottom: 1px solid var(--line); overflow: hidden; }
 .abHero > div { padding: clamp(40px, 4.6vw, 84px) var(--gutter) 0; }
-.abHero h1 { margin: 16px 0 0; max-width: 11em; }
+.abHero h1 { margin: 0; max-width: 11em; }
 .abHero .deck { max-width: 29em; margin: 22px 0 0; }
 .abScene { display: block; width: 100%; height: clamp(250px, 27vw, 480px); margin-top: clamp(4px, 1vw, 20px); }
 .abIdentity { padding: clamp(40px, 4.6vw, 80px) var(--gutter) 0; }
@@ -406,64 +403,69 @@ const css = `
 @media (max-width: 600px) { .abIdentityArt { grid-template-columns: minmax(0, 1fr); } .abIdentityArt .dark { display: none; } }
 .abWhy { padding-bottom: clamp(56px, 6vw, 104px); }
 .abWhy > h2 { max-width: 15em; }
+.abLead { max-width: 32em; margin-top: 18px; font: 400 21px/1.5 var(--serif); color: #253f39; text-wrap: pretty; }
 .abLosses { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 48px clamp(32px, 4.5vw, 84px); margin-top: clamp(34px, 3.6vw, 60px); }
 .abLosses svg { display: block; width: 100%; max-width: 340px; height: auto; margin-bottom: 22px; }
-.abLosses p, .abTogether p:not(.eyebrow), .abNext p { font-size: 18px; line-height: 1.6; color: #314d45; text-wrap: pretty; }
+.abLosses p, .abNext p { font-size: 18px; line-height: 1.6; color: #314d45; text-wrap: pretty; }
+.abUses { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.abUses li { padding: 14px 0; border-bottom: 1px solid var(--line); font-size: 18px; line-height: 1.5; color: #314d45; }
+.abUses a { font-weight: 600; color: var(--ink); }
 .abLosses h3 { margin-bottom: 12px; }
 .abTogether { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); gap: clamp(36px, 6vw, 110px); align-items: center; padding: 0 var(--gutter) clamp(60px, 7vw, 120px); }
 .abTogether h2 { margin-bottom: 22px; }
-.abTogether p + p, .abNext p + p { margin-top: 16px; }
-.abTogether p a, .abTime p a, .abNotes p a, .abNotes li a { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+.abNext p + p { margin-top: 16px; }
+.abUses a, .abTime p a { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
 .abTime { background: var(--ink); color: #fbf7ea; padding: clamp(56px, 6vw, 104px) var(--gutter); }
 .abTimeHead { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px clamp(36px, 6vw, 110px); align-items: start; }
 .abTimeHead p { font-size: 18px; line-height: 1.6; color: #dbe6da; max-width: 34em; text-wrap: pretty; }
 .abTime ol { list-style: none; margin: clamp(38px, 4vw, 66px) 0 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 48px 0; }
-.abTime li { padding-right: clamp(16px, 1.8vw, 34px); }
-.abTime li > svg { display: block; width: 120px; height: 84px; }
+.abTime ol li { padding-right: clamp(16px, 1.8vw, 34px); }
+.abTime ol li > svg { display: block; width: 120px; height: 84px; }
 .abTime .abDate { display: block; position: relative; border-top: 1px solid #5d827a; margin: 18px calc(-1 * clamp(16px, 1.8vw, 34px)) 10px 0; padding-top: 18px; font: 650 14px/1.4 var(--sans); color: #f0bd9c; }
 .abTime .abDate:before { content: ''; position: absolute; top: -5px; left: 0; width: 9px; height: 9px; border-radius: 50%; background: #f0bd9c; }
-.abTime li:last-child .abDate { margin-right: 0; }
+.abTime ol li:last-child .abDate { margin-right: 0; }
 .abTime h3 { font-size: 25px; margin-bottom: 9px; }
-.abTime li p { font-size: 15px; line-height: 1.55; color: #dbe6da; text-wrap: pretty; }
-.abTime .statement { padding: 0; border: 0; }
-.abTime .factText, .abTime li > div { font: 400 15px/1.55 var(--sans); color: #dbe6da; }
-.abTime li > div { display: grid; gap: 12px; justify-items: start; }
-.abTime li > div > p { margin: 0; }
-.abTime .sourceLinks { margin: 5px 0; gap: 4px 10px; }
-.abTime .sourceLinks a { color: #fbf7ea; }
-.abTime .claimKey { display: block; margin: 0 0 8px; color: #b7cec3; }
-.abTime .evidenceLabel { color: #f0bd9c; }
-.abTime li > div > a { display:inline-block; font-size:14px; text-decoration:underline; text-underline-offset:3px; color:#f0bd9c; }
-.abTime a:hover { color: #f0bd9c; }
+.abTime ol li p { font-size: 15px; line-height: 1.55; color: #dbe6da; text-wrap: pretty; }
+.abTime ol li > div { font: 400 15px/1.55 var(--sans); color: #dbe6da; }
+.abSources { margin-top: clamp(30px, 3vw, 48px); }
+.abSources > summary { color: #fbf7ea; border-color: #5d827a; }
+.abSources > summary:hover { background: #0c3a28; }
+.abSources .revealBody { padding: 22px 24px 26px; margin-top: 18px; background: #f8f5e9; border-radius: 14px; }
+.abRecords { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 20px 32px; margin-bottom: 18px; }
+.abRecords .statement { padding: 0; border: 0; }
+.abRecords .claimKey { display: none; }
+.abTime ol li > div { display: grid; gap: 12px; justify-items: start; }
+.abTime ol li > div > p { margin: 0; }
+.abTime ol li > div > a { display:inline-block; font-size:14px; text-decoration:underline; text-underline-offset:3px; color:#f0bd9c; }
+.abTime ol a:hover { color: #f0bd9c; }
 .abNext { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(36px, 6vw, 110px); align-items: center; background: #e6ecdf; padding: clamp(50px, 5.4vw, 96px) var(--gutter); }
 .abNext h2 { margin-bottom: 20px; }
 .abNext p { max-width: 34em; }
 .abGrowing { display: block; width: 100%; max-width: 560px; height: auto; margin-inline: auto; }
-.abNotes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px clamp(32px, 4.5vw, 84px); }
-.abNotes h2 { font-size: 25px; margin-bottom: 14px; }
-.abNotes p, .abNotes li { font-size: 15px; line-height: 1.6; color: var(--muted); }
-.abNotes p + p { margin-top: 12px; }
-.abNotes ul { list-style: none; margin: 0; padding: 0; }
-.abNotes li + li { margin-top: 9px; }
+.abNotes { padding-top: clamp(34px, 3.4vw, 60px); padding-bottom: clamp(48px, 5vw, 84px); }
+.abNotes .reveal + .reveal { margin-top: 12px; }
 #map { scroll-margin-top: 24px; }
 @media (max-width: 1180px) {
   .abTime ol { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .abTime li:nth-child(3) .abDate { margin-right: 0; }
+  .abTime ol li:nth-child(3) .abDate { margin-right: 0; }
 }
 @media (max-width: 780px) {
-  .abLosses, .abTogether, .abTimeHead, .abNext, .abNotes { grid-template-columns: minmax(0, 1fr); }
+  .abLosses, .abTogether, .abTimeHead, .abNext { grid-template-columns: minmax(0, 1fr); }
   .abHero h1 { font-size: clamp(46px, 13vw, 78px); }
   .abLosses { gap: 44px; }
   .abLosses svg { max-width: 290px; }
-  .abLosses p, .abTogether p:not(.eyebrow), .abNext p, .abTimeHead p { font-size: 17px; }
+  .abLosses p, .abUses li, .abNext p, .abTimeHead p { font-size: 17px; }
   .abTime ol { grid-template-columns: minmax(0, 1fr); gap: 0; }
-  .abTime li { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 0 20px; padding: 24px 0; border-top: 1px solid #3b655f; }
-  .abTime li > svg { width: 84px; height: 59px; grid-row: 1 / span 3; }
+  .abTime ol li { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 0 20px; padding: 24px 0; border-top: 1px solid #3b655f; }
+  .abTime ol li > svg { width: 84px; height: 59px; grid-row: 1 / span 3; }
   .abTime .abDate { border: 0; margin: 0 0 6px; padding: 0; }
   .abTime .abDate:before { display: none; }
   .abNext .abGrowing { order: 2; max-width: 360px; }
 }
 `
+
+// One photograph can be on record twice, so they are counted by the library page they come from.
+const pictures = new Set([...collection.map((p) => p.url), ...archivePhotos.map((p) => p.source_url)]).size
 
 export default function About() {
   return (
@@ -471,11 +473,10 @@ export default function About() {
       <style>{css}</style>
       <section className="abHero">
         <div>
-          <p className="eyebrow">About the project</p>
-          <h1>Before the stories slip away</h1>
+          <h1>About the project</h1>
           <p className="deck">
-            The history of Davis Islands is getting harder to find. We’re bringing it together in
-            one place, while we still can.
+            We’re collecting the history of Davis Islands in Tampa, Florida, and putting it in one
+            place where anyone can find it.
           </p>
         </div>
         <IslandScene />
@@ -484,11 +485,11 @@ export default function About() {
       <section className="abIdentity" id="identity" aria-labelledby="ab-identity">
         <Link className="abIdentityCard" href="/about/branding">
           <div className="abIdentityText">
-            <p className="eyebrow">Our logo, colours and type</p>
+            <p className="eyebrow">Our logo, colors and type</p>
             <h2 id="ab-identity">The Project’s Visual Identity</h2>
             <p>
-              Our logo is lettered after the way D. P. Davis Properties lettered the island’s name in
-              1924 and 1925. See where each part comes from, and download every logo and icon.
+              Our logo is based on the lettering D. P. Davis Properties used for the island’s name in
+              1924 and 1925. See where it comes from and download the logos and icons.
             </p>
             <span className="abIdentityGo">
               See the visual identity <ArrowRight size={18} aria-hidden />
@@ -511,9 +512,13 @@ export default function About() {
       </section>
 
       <section className="wrap abWhy">
-        <h2>A neighborhood can forget</h2>
+        <h2>What we’re collecting</h2>
+        <p className="abLead">
+          Davis Islands is about 100 years old, and its history is scattered. You have to know where
+          to look, and some of it is being lost.
+        </p>
         <div className="abLosses">
-          {losses.map(([drawing, title, text]) => (
+          {gathering.map(([drawing, title, text]) => (
             <div key={title}>
               {drawing}
               <h3>{title}</h3>
@@ -524,23 +529,17 @@ export default function About() {
       </section>
 
       <section className="abTogether">
-        <Photo id={2390} />
+        <Photo id={2390} plain />
         <div>
-          <h2>Photographs, maps and dates in one place</h2>
-          <p>
-            An old photograph is nice to look at on its own. Set it on a map, beside a date and the
-            building that stands there today, and you begin to see how the neighborhood came to be.
-          </p>
-          <p>
-            That’s what we’re making here. You can move around the island in the{' '}
-            <Link href="/explore">3D atlas</Link>, look closely at{' '}
-            <Link href="/archive">the photographs</Link> and read{' '}
-            <Link href="/stories">the stories</Link> behind them.
-          </p>
-          <p>
-            We hope it changes an ordinary walk down East Davis Boulevard. When you know what came
-            before, it’s easier to appreciate the island, and the community that grew up on it.
-          </p>
+          <h2>What you can do here</h2>
+          <ul className="abUses">
+            {uses.map(([href, link, rest]) => (
+              <li key={href}>
+                <Link href={href}>{link}</Link>
+                {rest}
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
@@ -557,26 +556,36 @@ export default function About() {
               <h3>{title}</h3>
               <div>
                 <p>{text}</p>
-                {records[title]}
                 <Link href={href}>{label}</Link>
               </div>
             </li>
           ))}
         </ol>
+        <ViewSources
+          className="abSources"
+          items={references.map(({ id, title, href }) => ({ id, title, href }))}
+        >
+          <div className="abRecords">
+            <Evidence id="clm-0003" plain />
+            <Evidence id="clm-0008" plain />
+            <Observation id="clm-0055">
+              Hyde Park Section · About 300 lots sold in three hours
+            </Observation>
+          </div>
+        </ViewSources>
       </section>
 
       <section className="abNext">
         <Growing />
         <div>
-          <h2>What’s here so far</h2>
+          <h2>We’re still adding to it</h2>
           <p>
-            There’s a lot more to come. Today you’ll find {collection.length} photographs,{' '}
-            {directory.length} places and {stories.length} stories. We’re adding to them as we track
-            down more pictures, addresses and dates.
+            So far there are more than {Math.floor(pictures / 100) * 100} photographs, {directory.length} places and{' '}
+            {stories.length} stories.
           </p>
           <p>
-            If your family has an album or a good island story, please hold on to it. We’d love to
-            make room for it here.
+            If your family has old photographs or a good island story, please hold on to them. We’d
+            like to add them.
           </p>
           <div className="actions">
             <Link className="primary" href="/explore">
@@ -590,96 +599,85 @@ export default function About() {
         </div>
       </section>
 
-      <section className="wrap abNotes">
-        <div>
-          <h2 id="map">Reading the map</h2>
+      <section className="wrap abNotes" aria-label="About the map, the drawings and the photographs">
+        <Reveal label="How the map and drawings are made">
+          <h3 id="map">The drawings</h3>
           <p>
-            The cover is an AI-assisted illustration based on the island outline. Its buildings,
-            boats and labels are artistic interpretations, and so are the drawings on this page. The{' '}
-            <Link href="/explore">3D atlas</Link> draws today’s buildings on City of Tampa outlines,
-            and where the City has none on outlines read from the 2025 USGS lidar survey or taken from
-            OpenStreetMap. The shore, the slopes and heights of the roofs, the docks, most fences and
-            hedges and the places of the trees are measured from the same lidar. Roof colours,
-            streets, drives, pools and the paint on courts and runways are read from Hillsborough
-            County’s aerial of the winter of 2022 to 2023, so anything finished since may be out of
-            date. Wall colours and windows are read from photographs
-            where a wall could be seen. Where nothing shows a detail, the atlas draws an ordinary
-            one and its records mark it as an estimate: most windows, many wall colours and the
-            kinds of most trees are such estimates. The boats at the private docks and
-            the City’s marina lie where the lidar has them in January 2025, and those at the yacht
-            club where the aerial has them on one winter day. No boat stands for a named vessel. What the waterfront
-            research found is on each{' '}
-            <Link href="/explore?landmark=tgh">landmark card</Link>.
+            The picture on the home page was made with AI help from the outline of the island. Its
+            buildings, boats and labels are an artist’s view. So are the drawings on this page.
+          </p>
+          <h3>The 3D map today</h3>
+          <p>
+            Buildings follow outlines from the City of Tampa. Where the City has none, the outline comes
+            from a 2025 laser survey by the U.S. Geological Survey or from OpenStreetMap. The same survey
+            gives the shore, the shape and height of the roofs, the docks, most fences and hedges, and
+            where the trees stand.
           </p>
           <p>
-            On today’s map the light follows the time of day in Tampa, or a time you choose. The
-            sun’s height and direction, sunrise and sunset are computed for the date. {illustrative}{' '}
-            Nothing that moves there is a real car, boat, aircraft or person, none is labelled, and
-            none is drawn for an earlier year. The one figure that moves in an earlier year is Helen
-            Wainwright, drawn swimming around the islands in 1926: an illustration, not her recorded
-            course. Aircraft and helicopters are drawn far more often than
-            they fly: an aircraft is always in the circuit at Peter O. Knight Airport, a helicopter
-            lands at Tampa General every few minutes, and helicopter tours circle the island toward
-            sunset. None follows a schedule or stands for any operator. The hospital’s two rooftop
-            pads are drawn where the lidar of January 2025 shows them; the aerial is older than they
-            are. That tours lift from a pad
-            painted by the airport’s ramp is the atlas’s own choice. Cruise ships
-            come up the ship channel east of the island in the early morning and sail in the
-            afternoon, each with a tug and a police boat, and a freighter, a tanker and a barge come
-            and go on the atlas’s own hours. None is a real ship or any line’s, and no sailing list
-            was read. The shores beyond the island and the channel the ships keep to are drawn from
-            NOAA’s nautical charts and are not for navigation. Seen from
-            far off, everything that moves is drawn larger than life so that it can be found. On a
-            device set to reduce motion it all stands still, and{' '}
-            <Link href="/explore?life=0">the map can be opened without it</Link>: the swimmer of
-            1926 is then drawn but does not move.{' '}
-            The street lamps that glow after dark stand where the City’s list, the Village survey
-            or the aerial has a lamp. How bright they are, and their warm light, are the atlas’s
-            own. A lit window is drawn by rule: it marks nobody’s lights, and on most houses not a
-            real window either. A berth left empty by day, a lit cabin and a masthead
-            lamp at a mooring are drawn by rule too, and say nothing about any real boat.
+            Roof colors, streets, driveways, pools and the paint on courts and runways come from
+            Hillsborough County’s aerial photograph of the winter of 2022 to 2023, so anything finished
+            since then may be missing. Wall colors and windows come from photographs where a wall could be
+            seen. Where nothing shows a detail, we draw an ordinary one. That goes for most windows, many
+            wall colors and the kinds of most trees. The sources for the hospital, the airport and the
+            rest of the waterfront are on each{' '}
+            <Link href="/explore?landmark=tgh">landmark’s card</Link>.
+          </p>
+          <h3>Earlier years</h3>
+          <p>
+            The first shorelines are traced roughly from old charts, and the{' '}
+            <Link href="/explore?year=1927">1927 plan</Link> from a small copy of the original. The years
+            from 1928 to 1941 use the 1942 map, without the pieces missing from the 1927 plan. Later years
+            use the last government map before them, from 1942, 1954, 1969, 1981 or 1995. The Village
+            always stands on today’s shoreline. The swimming pool is drawn from its outline, with the
+            details filled in.
+          </p>
+          <h3>Light and movement</h3>
+          <p>
+            The light follows the time of day in Tampa, or a time you pick, and sunrise and sunset are
+            worked out for the date. The cars, boats, planes and people that move are made up. None of
+            them is a real vehicle or person, and none follows a real schedule. Planes and helicopters
+            pass far more often than they do in life, and everything that moves is drawn larger than life
+            from far away so you can see it.
           </p>
           <p>
-            The earliest views use approximate chart traces. The{' '}
-            <Link href="/explore?year=1927">Young plan</Link> is an approximate outline based on a
-            preview. The years from 1928 to 1941 are drawn on the shoreline of the 1942 survey without what
-            the 1927 plan does not have, and later years on the last government map before them, of
-            1942, 1954, 1969, 1981 or 1995. Only today’s map, and the Village view in every year, stands on
-            today’s shore. The pool model is
-            illustrative.
+            The boats at the private docks and the City’s marina lie where the survey found boats in
+            January 2025, and those at the yacht club where the aerial photograph shows them. None of them
+            stands for a named boat. The hospital’s two rooftop helipads are where the survey shows them.
+            It was our choice to have the helicopter tours leave from the pad painted by the airport’s
+            ramp.
           </p>
-        </div>
-        <div>
-          <h2>Photographs and map data</h2>
           <p>
-            Our first collection comes from the{' '}
+            Nothing modern moves in an earlier year. In 1926 you can see Helen Wainwright swimming
+            around the islands; her path is our drawing, since her exact course is not known. After
+            dark, the street lamps stand where the City’s list, the Village survey or the aerial
+            photograph has one, and how bright they are is our choice. Lit windows and boat lights are
+            made up.
+          </p>
+          <p>
+            The far shores and the ship channel come from NOAA’s charts and are not for navigation. If
+            your device is set to reduce motion, everything stands still. You can also{' '}
+            <Link href="/explore?life=0">open the map without the movement</Link>.
+          </p>
+        </Reveal>
+        <Reveal label="Where the photographs and map come from">
+          <p>
+            Our first photographs come from the{' '}
             <a href="https://hcplc.org/research/burgert">
               Burgert Brothers Photographic Collection
-            </a>
-            . Select the credit under any photograph to see the library’s original record.
+            </a>{' '}
+            at the Tampa-Hillsborough County Public Library. Select the credit under any photograph to
+            see the library’s own record.
           </p>
           <p>
             Map data ©{' '}
             <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>. The{' '}
             <a href="/atlas.json" download>
-              adapted geographic dataset
+              map data we adapted from it
             </a>{' '}
             is available under the{' '}
             <a href="https://opendatacommons.org/licenses/odbl/1-0/">Open Database License</a>.
           </p>
-        </div>
-        <div>
-          <h2>Sources for the timeline</h2>
-          <ul>
-            {references.map(({ id, title, href }) => (
-              <li key={id}>
-                <a href={href} data-source-id={id}>
-                  {title} <ArrowUpRight size={14} />
-                </a>
-              </li>
-            ))}
-          </ul>
-        </div>
+        </Reveal>
       </section>
     </>
   )

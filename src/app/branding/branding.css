@@ -244,16 +244,10 @@ nav.brandHeroLinks {
   max-width: 760px;
   margin-bottom: clamp(36px, 4vw, 64px);
 }
-.chapterNumber {
-  font: 700 12px/1.5 var(--sans);
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--accent);
-}
 .chapterHead h2 {
-  margin: 14px 0 20px;
+  margin: 0 0 20px;
 }
-.chapterHead p:not(.chapterNumber) {
+.chapterHead p {
   font: 390 clamp(18px, 1.35vw, 22px) / 1.55 var(--serif);
   color: #2c4741;
   text-wrap: pretty;
@@ -313,11 +307,6 @@ nav.brandHeroLinks {
   text-transform: uppercase;
   color: var(--ink) !important;
   margin-bottom: 16px;
-}
-.interpretation {
-  font-size: 13.5px !important;
-  font-style: italic;
-  color: var(--muted) !important;
 }
 .wordmarks {
   display: flex;
@@ -637,19 +626,12 @@ nav.brandHeroLinks {
 }
 .colophon {
   margin: clamp(40px, 5vw, 80px) var(--gutter) 70px;
-  padding-top: 28px;
+  padding-top: 6px;
   border-top: 1px solid var(--line);
   max-width: 820px;
   font-size: 14.5px;
   line-height: 1.65;
   color: var(--muted);
-}
-.colophon a {
-  display: inline-flex;
-  gap: 6px;
-  align-items: center;
-  margin-top: 14px;
-  color: var(--ink);
 }
 
 /* ── The lightbox ────────────────────────────────────────────────────────── */
@@ -761,6 +743,10 @@ nav.brandHeroLinks {
 .viewerClaims li p {
   margin-top: 6px;
 }
+.viewerSources {
+  margin-top: 18px;
+  font-size: 14px;
+}
 .evidencePill,
 .rightsPill {
   display: inline-block;
@@ -779,15 +765,6 @@ nav.brandHeroLinks {
 .rightsPill.link_only {
   background: #f3e1d6;
   color: #8a3f22;
-}
-.viewerCaution {
-  margin: 0 0 22px;
-  padding: 12px 14px;
-  background: #f1ede0;
-  border-radius: 4px;
-  font-size: 13.5px;
-  line-height: 1.55;
-  color: #4b5a52;
 }
 .viewerFacts {
   display: grid;

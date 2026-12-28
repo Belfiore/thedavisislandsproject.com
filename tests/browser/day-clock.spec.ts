@@ -204,9 +204,9 @@ test('The bar is all there is: nothing to open, and none of what it used to hold
   }
   // Today's accuracy is in the sidebar still, and what moves is said to be an illustration in the map's help.
   await page.goto('/explore')
-  await expect(page.locator('.yearPanel')).toContainText('±5 m')
+  await expect(page.locator('.yearPanel')).toContainText('within about 5 m')
   await page.getByRole('button', { name: 'Map help' }).click()
-  await expect(page.locator('.guide')).toContainText('people and aircraft that move, and the lights at night, are illustrations too')
+  await expect(page.locator('.guide')).toContainText(/The rest is illustration:.*people, aircraft and the lights at night/)
 })
 
 test('A time inside a listed event names it, and a time outside it does not', async ({ page }) => {

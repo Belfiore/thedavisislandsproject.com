@@ -24,7 +24,7 @@ const site = new URL(process.env.TEST_URL ?? 'http://127.0.0.1:' + (process.env.
 const off = 'http://127.0.0.1:' + (Number(process.env.TEST_PORT ?? 3131) + 1)
 const ours = (url: URL) => url.hostname === site.hostname || url.hostname === '127.0.0.1' || url.hostname === 'localhost'
 
-/** The main events: the editorial list of 25 cards ("The island's story in 25 moments"). */
+/** The main events: the editorial list of 25 cards. */
 const MAIN = 25
 const eras = ['before', 'making', 'bust', 'filling', 'settled', 'storms']
 /** The legend's kinds that are always there. Neighbors' memories has a box only while stories can be read. */
@@ -124,6 +124,15 @@ async function tick(page: Page, wanted: string[] | 'every') {
 
 /** A WCAG 2.1 A and AA scan of the whole page with axe-core. */
 async function axe(page: Page, state: string) {
+  // A sheet fades in over 0.22 s. Text caught halfway has the contrast of neither state, so let it settle.
+  await page.evaluate(() =>
+    Promise.all(
+      document
+        .getAnimations()
+        .filter((a) => a.effect?.getComputedTiming().endTime !== Infinity)
+        .map((a) => a.finished.catch(() => {})),
+    ),
+  )
   const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()
   expect(
     violations.map((v) => v.id + ': ' + v.nodes.slice(0, 6).map((n) => n.target.join(' ')).join(' | ')),
@@ -255,16 +264,16 @@ test('the phone era sheet jumps to an era and marks it · phone', async ({ page 
   const sheet = page.getByRole('dialog', { name: 'Jump to an era' })
   await expect(sheet).toBeVisible()
   await expect(sheet.getByRole('link')).toHaveCount(eras.length)
-  await sheet.getByRole('link', { name: /^Filling in/ }).click()
+  await sheet.getByRole('link', { name: /^Postwar building/ }).click()
   await expect(sheet).toHaveCount(0)
   await expect(page.locator('#era-filling-title')).toBeFocused()
   await expect(page).toHaveURL(/\/timeline#era-filling$/)
   await landsNearTop(page.locator('#era-filling'), 120)
   // The bar names the era and the year of the card at the top, and the sheet marks the era.
-  await expect(button).toHaveText('1945 · Filling in')
+  await expect(button).toHaveText('1945 · Postwar building')
   await button.click()
   await expect(sheet.locator('a[aria-current="true"]')).toHaveCount(1)
-  await expect(sheet.locator('a[aria-current="true"]')).toHaveText(/^Filling in/)
+  await expect(sheet.locator('a[aria-current="true"]')).toHaveText(/^Postwar building/)
   await page.keyboard.press('Escape')
   await expect(sheet).toHaveCount(0)
   await expect(button).toBeFocused()
@@ -455,14 +464,14 @@ for (const size of sizes)
       await axe(page, 'era sheet open')
       await page.keyboard.press('Escape')
     }
-    // Every kind on, and every How we know opened.
+    // Every kind on, and every View sources opened.
     await page.goto('/timeline')
     await ready(page)
     await tick(page, 'every')
     await expect(shownRows(page).first()).toBeVisible()
     await page.locator('details[data-how-we-know]').evaluateAll((all) => all.forEach((d) => d.setAttribute('open', '')))
     await noSideScroll(page, size.width)
-    await axe(page, 'every kind on, How we know open')
+    await axe(page, 'every kind on, View sources open')
   })
 
 for (const size of sizes)
@@ -695,7 +704,6 @@ test.describe('after review', () => {
       test.skip(!!process.env.TEST_URL, 'Needs both local test servers and the Resident Stories fixture.')
       await openOff(page, size, '/timeline')
       await expect(page.locator('#main a[href^="/stories/write"]')).toHaveCount(0)
-      await expect(page.locator('[data-photo-state="wanted"]').first()).toContainText("We don't have a photograph of this yet.")
       await expect(page.locator('[data-closing]')).not.toContainText('Have a photograph or a memory we are missing?')
       await leaveOff(page)
       // The local server, once the stories cache has been refreshed: sharing is open.
@@ -703,10 +711,11 @@ test.describe('after review', () => {
         await expect(page.locator('[data-closing] a[href="/stories/write"]')).toBeAttached({ timeout: 2000 })
       })
       await ready(page)
-      const wanted = page.locator('[data-photo-state="wanted"]')
-      expect(await wanted.count()).toBeGreaterThan(0)
-      for (const panel of await wanted.all())
-        await expect(panel.getByRole('link', { name: "We don't have a photograph of this yet. Do you?", exact: true })).toHaveAttribute('href', '/stories/write')
+      // The one invitation is at the foot of the page. A card with no photograph starts at its date.
+      await expect(page.locator('#main a[href^="/stories/write"]')).toHaveCount(1)
+      const auction = card(page, '1954-08-10-park-auction')
+      await expect(auction.locator('.tmMedia')).toHaveCount(0)
+      await expect(auction.locator('.tmDateLine')).toBeVisible()
       await expect(page.locator('[data-closing]').getByRole('link', { name: 'Have a photograph or a memory we are missing?' })).toHaveAttribute('href', '/stories/write')
     })
 
@@ -1180,7 +1189,7 @@ test.describe('after the second review', () => {
       if (size === desktop) await page.getByRole('navigation', { name: 'Timeline eras' }).locator('a[data-era-link="filling"]').click()
       else {
         await page.locator('[data-phone-bar] button.tmBarEra').click()
-        await eraSheet(page).getByRole('link', { name: /^Filling in/ }).click()
+        await eraSheet(page).getByRole('link', { name: /^Postwar building/ }).click()
       }
       await expect(page).toHaveURL(/\/timeline#era-filling$/)
       await expect(row).toBeHidden()
@@ -1377,7 +1386,7 @@ test.describe('after the second review', () => {
     test(`the phone bar shows its whole year and era at ${width} px`, async ({ page }) => {
       await open(page, { name: 'phone', width, height: 740 })
       const button = page.locator('[data-phone-bar] button.tmBarEra')
-      for (const name of [/^Bust and the long wait/, /^Storms and rebuilding/]) {
+      for (const name of [/^After the bust/, /^Storms and rebuilding/]) {
         await button.click()
         await eraSheet(page).getByRole('link', { name }).click()
         await expect(button).toHaveText(/^\d{4} · /)
@@ -1803,10 +1812,10 @@ test.describe("Neighbors' memories", () => {
       await expect(row).toHaveAttribute('id', 'memory-' + slug)
       await expect(row).toHaveAttribute('data-category', 'memories')
       await expect(row.locator('.tmRowKind')).toHaveText("Neighbors' memories")
-      // The story's own date label, at its start date: About 1962 sits in Filling in, after 1957.
+      // The story's own date label, at its start date: About 1962 sits in Postwar building, after 1957.
       await expect(row.locator('time')).toHaveText('About 1962')
       await expect(row.locator('time')).toHaveAttribute('datetime', '1962-01-01')
-      await expect(row.locator('[data-evidence]')).toHaveText('Recollection')
+      await expect(row).toHaveAttribute('data-evidence', 'Recollection')
       await expect(row.locator('.tmRowBy')).toHaveText('By Tessa T.')
       await expect(page.locator('#era-filling').locator(`[data-story-slug="${slug}"]`)).toHaveCount(1)
       expect(

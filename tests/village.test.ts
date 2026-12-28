@@ -124,7 +124,7 @@ test('a lot appears from its recorded start, else the earlier of the county year
   }
   // 219: county 1953, first business 1954, so the lot appears in 1953 and nothing came before.
   assert.deepEqual(arrivalOf('bld-0026'), { year: 1953, built: 1953, basis: 'county' })
-  assert.equal(builtText('bld-0026'), 'Built about 1953 (county record)')
+  assert.equal(builtText('bld-0026'), 'Built about 1953')
   assert.equal(builtText('bld-0005'), undefined)
   // 201 has no business at all: the county year alone.
   assert.deepEqual(arrivalOf('bld-0018'), { year: 1952, built: 1952, basis: 'county' })
@@ -155,7 +155,7 @@ test('a business well before the county year shows an earlier building until the
     assert.equal(lotAt(id, until), 'standing', id)
     assert.equal(existence(id, until).status, 'standing', id)
     // The present building's date is only the county's, so it is never given as exact.
-    assert.equal(builtText(id), `Built about ${until} (county record)`)
+    assert.equal(builtText(id), `Built about ${until}`)
   }
 })
 
@@ -171,7 +171,7 @@ test('a business within two years of the county year starts the building, never 
     assert.equal(lotAt(id, business), 'standing', id)
     assert.equal(existence(id, business).status, 'standing', id)
     assert.match(existence(id, business).note, new RegExp(`year built, ${county}, is an estimate`))
-    assert.equal(builtText(id), `Built by ${business} (county record says ${county})`)
+    assert.equal(builtText(id), `Built by ${business}`)
     // No business shows before its building.
     for (const o of village.occupancies.filter((o) => o.building === id))
       if (yearOf(o.stay.start) !== undefined) assert.ok(yearOf(o.stay.start)! >= arrivalOf(id)!.year, o.id)
@@ -188,10 +188,11 @@ test('the list follows the year', () => {
   assert.equal(listHeader(1, 1, 1926, ''), '1 building in 1926, north to south')
   // A row names who was there in the year shown, and says "In 1960:" in place of "Now:".
   assert.deepEqual(rowBusiness('bld-0031', 1960), { label: 'In 1960:', names: ["Davis Island Supermarket (Pete's)"] })
-  assert.equal(rowBusiness('bld-0018', 1960).label, 'No business on record in 1960')
-  assert.match(rowBusiness('bld-0028', present).label, /^Now:|^Last recorded/)
-  // A plate's use is the trade on record, never a bare gap.
-  assert.equal(lotUse('bld-0018', 1960), 'Use not recorded')
+  // With no one to name, a row says nothing.
+  assert.deepEqual(rowBusiness('bld-0018', 1960), { label: '', names: [] })
+  assert.match(rowBusiness('bld-0028', present).label, /^Now:|^Last known, /)
+  // A plate's use is the trade known then, and nothing where there is none.
+  assert.equal(lotUse('bld-0018', 1960), '')
   assert.equal(lotUse('bld-0019', present), 'Bank')
 })
 
@@ -257,7 +258,7 @@ test('gaps are not vacancies and closings end the possible range', () => {
   const obs = (date: string, type = 'observed') => ({ date, type, evidence_class: 'verified_primary_fact' as const, source: null, asset: null })
   const o = made({ observations: [obs('1960'), obs('1970')] })
   assert.equal(presenceIn(o, 1965)?.presence, 'definite')
-  assert.match(presenceIn(o, 1965)!.why, /between observations is not verified/)
+  assert.equal(presenceIn(o, 1965)!.why, 'Seen here from 1960 to 1970.')
   assert.equal(presenceIn(o, 1970 + grace)?.presence, 'possible')
   assert.equal(presenceIn(o, 1970 + grace + 1), undefined)
   assert.equal(presenceIn(o, 1959), undefined, 'nothing is carried back before the first sighting')

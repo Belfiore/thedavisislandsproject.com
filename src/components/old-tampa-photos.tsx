@@ -1,5 +1,7 @@
+import { eventDate } from '@/content/event-records'
 import { ArrowUpRight } from 'lucide-react'
 import { entriesFor, eventsForLandmark, otpSource, type LocationKey, type OtpEntry } from '@/content/old-tampa-photos'
+import { otpNote } from '@/content/place-copy'
 import Link from 'next/link'
 
 function EntryList({ entries }: { entries: OtpEntry[] }) {
@@ -11,9 +13,9 @@ function EntryList({ entries }: { entries: OtpEntry[] }) {
             {e.title} <ArrowUpRight size={14} aria-hidden="true" />
           </a>
           <small>
-            {e.date_label} · {e.credit}
+            {eventDate(e.date_label)} · {e.credit}
           </small>
-          {e.note && <p>{e.note}</p>}
+          {e.note && <p>{otpNote(e)}</p>}
           {e.open_archive.length > 0 && (
             <ul className="otpArchive">
               {e.open_archive.map((p) => (
@@ -41,12 +43,12 @@ export function OldTampaPhotos({ heading = 'Old Tampa Photos', ...key }: Locatio
     <section className="otpBlock" aria-labelledby="otp-heading" data-otp-location>
       <h3 id="otp-heading">{heading}</h3>
       <p className="otpLead">
-        Linked from the Davis Islands index. The photographs stay on Old Tampa Photos; this site does not copy them.
+        These links open the photographs on the Old Tampa Photos site.
         {otpSource && (
           <>
             {' '}
             <a href={otpSource.index_url} target="_blank" rel="noreferrer">
-              Open the index <ArrowUpRight size={13} aria-hidden="true" />
+              See all their Davis Islands photographs <ArrowUpRight size={13} aria-hidden="true" />
             </a>
           </>
         )}
@@ -57,7 +59,7 @@ export function OldTampaPhotos({ heading = 'Old Tampa Photos', ...key }: Locatio
           {events.map((ev) => (
             <li key={ev.id}>
               <Link href={'/places/' + ev.slug}>
-                {ev.name} · {ev.date_label}
+                {ev.name} · {eventDate(ev.date_label)}
               </Link>
             </li>
           ))}

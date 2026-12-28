@@ -142,7 +142,7 @@ test('every record has the same bar, header and numbered sources', () => {
   // The list: folded, counted, numbered in reading order, each note reachable by its number.
   assert.match(
     html,
-    /<details class="lmDetails lmSources rdSources" data-sources="3"><summary>Sources &amp; references \(3\)<\/summary>/,
+    /<details class="lmDetails lmSources rdSources" data-sources="3"><summary>View sources \(3\)<\/summary>/,
   )
   const notes = [...html.matchAll(/<li id="t-ref-(\d)" tabindex="-1" data-source-id="(\w)"/g)].map(
     (m) => m[1] + m[2],
@@ -238,7 +238,7 @@ test('the F-4C drawer leads with its photographs, cites its overview and keeps t
   assert.equal(/data-photo-count="(\d+)"/.exec(html)![1], '3')
   assert.match(html.slice(overview, elsewhere), /<sup class="rdCite"/)
   assert.match(html, /View full record/)
-  assert.match(html, /Sources &amp; references \(\d+\)/)
+  assert.match(html, /View sources \(\d+\)/)
   // No source is listed twice.
   const ids = [...html.matchAll(/-ref-\d+" tabindex="-1" data-source-id="([^"]+)"/g)].map(
     (m) => m[1],

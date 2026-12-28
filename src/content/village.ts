@@ -1,9 +1,11 @@
 // The Village record: East Davis Boulevard, 200 to 340, compiled from research by
 // scripts/compile-village.mjs. This module owns every rule that turns a year into an answer.
-// Two rules hold throughout: nothing is carried back from a later date, and unknown stays unknown.
+// Two rules hold throughout: nothing is carried back from a later date, and what is not known is left
+// out. The words a reader sees are here and in village-copy.ts; research keeps its own.
 import data from './village.generated.json'
 import notes from './village-notes.json'
 import { displayTitle, mediaOf, otherNames } from './village-media'
+import { noteText, plainChange, plainName, plainNames, summaryText } from './village-copy'
 
 export type EvidenceClass =
   | 'verified_primary_fact'
@@ -270,7 +272,13 @@ export type Village = {
   sources: Source[]
 }
 
-export const village = data as unknown as Village
+const recorded = data as unknown as Village
+/** The Village record, its businesses and summaries in the reader's words (village-copy.ts). */
+export const village: Village = {
+  ...recorded,
+  businesses: recorded.businesses.map((b) => ({ ...b, name: plainName(b.name), alternates: plainNames(b.alternates) })),
+  summaries: recorded.summaries.map((s) => ({ ...s, text: summaryText[s.building] ?? s.text })),
+}
 export const first = 1925
 /** The Village view of the 3D map, on a building's record if one is given. /village is the same view. */
 export const villageHref = (building?: string) => '/explore?view=village' + (building ? '&building=' + encodeURIComponent(building) : '')
@@ -299,18 +307,6 @@ export const yearOf = (date: string | null | undefined) => {
 export const lastYearOf = (date: string | null | undefined) => {
   const all = (date ?? '').match(/\d{4}(?=-|\/|$)/g)
   return all ? Number(all[all.length - 1]) : undefined
-}
-
-// Fixed repository wording for each evidence class. Verified and corroborated read as fact.
-export const classLabel: Record<EvidenceClass, string> = {
-  verified_primary_fact: 'Verified',
-  corroborated_fact: 'Corroborated',
-  interpretation: 'Interpretation',
-  estimate: 'Approximate',
-  community_recollection: 'Recollection',
-  unverified_assertion: 'Unverified',
-  speculation: 'Unverified · Speculation',
-  unknown: 'Unknown',
 }
 
 // ── Does a building stand in a given year? ───────────────────────────────────
@@ -395,13 +391,13 @@ export function lotAt(id: string, year: number): 'none' | 'earlier' | 'standing'
   return year >= a.built ? 'standing' : 'earlier'
 }
 /**
- * "Built about 1953 (county record)" when the county's year is the only date, or "Built by 1949
- * (county record says 1950)" when a business on record is a year or two earlier. Never exact.
+ * "Built about 1953" when the county's year is the only date, or "Built by 1949" when a business is
+ * known a year or two before it. Never exact.
  */
 export function builtText(id: string) {
   const a = arrivalOf(id)
   if (a?.basis !== 'county') return undefined
-  return a.county ? `Built by ${a.built} (county record says ${a.county})` : `Built about ${a.built} (county record)`
+  return a.county ? `Built by ${a.built}` : `Built about ${a.built}`
 }
 /** The first building on the street, for the empty years before it. */
 export const firstOnStreet = () =>
@@ -429,7 +425,7 @@ export function existence(id: string, year: number): Existence {
       since: start?.year,
       assessor: !!start?.assessor,
       state: seenAbsent,
-      note: 'Open ground in the 1938 to 1939 aerial photograph.',
+      note: 'The lot was empty in an aerial photograph of 1938 to 1939.',
     }
   if (start && year >= start.year) {
     const state = states
@@ -442,10 +438,10 @@ export function existence(id: string, year: number): Existence {
       assessor: start.assessor,
       state,
       note: arrivalOf(id)?.county
-        ? `Standing from ${start.year}, when a business is first on record here. The assessor’s year built, ${arrivalOf(id)!.county}, is an estimate, not a construction date.`
+        ? `A business was here by ${start.year}. The county’s year built, ${arrivalOf(id)!.county}, is an estimate.`
         : start.assessor
-          ? `Standing by the assessor’s year built, ${start.year}. That year is an estimate, not a construction date.`
-          : `Recorded from ${start.year}.`,
+          ? `The county estimates that this building went up in ${start.year}.`
+          : `This building has stood since ${start.year}.`,
     }
   }
   const earlier = arrivalOf(id)?.earlier
@@ -456,7 +452,7 @@ export function existence(id: string, year: number): Existence {
       since: start?.year,
       assessor: !!start?.assessor,
       state: states.find((s) => s.exists === 'earlier'),
-      note: `A business is on record here from ${earlier.from}, before ${earlier.until}, the county’s year built for the present building. An earlier building stood on this site. When it was built and what it looked like are not established.`,
+      note: `A business was here by ${earlier.from}, before the present building went up about ${earlier.until}, so an earlier building stood on this lot. We have no picture of it.`,
     }
   return {
     status: 'unrecorded',
@@ -464,8 +460,8 @@ export function existence(id: string, year: number): Existence {
     since: start?.year,
     assessor: !!start?.assessor,
     note: start
-      ? `No building is recorded here before ${arrivalOf(id)!.year}${start.assessor && !earlier ? ' (assessor’s year, an estimate)' : ''}.`
-      : 'No building is recorded here for this year.',
+      ? `The first building we know of here dates from about ${arrivalOf(id)!.year}.`
+      : 'We know of no building here in this year.',
   }
 }
 
@@ -543,8 +539,8 @@ export function presenceIn(o: Occupancy, year: number): { presence: Presence; wh
       presence: 'definite',
       why:
         span.first === span.last
-          ? `Observed in ${span.first}.`
-          : `Observed from ${span.first} to ${span.last}. Presence between observations is not verified.`,
+          ? `Seen here in ${span.first}.`
+          : `Seen here from ${span.first} to ${span.last}.`,
     }
   // Reported opening and closing dates are claims, kept apart from observed dates. The outer
   // limits (earliest, latest) only clamp them: on their own they are the building's lifetime.
@@ -555,15 +551,15 @@ export function presenceIn(o: Occupancy, year: number): { presence: Presence; wh
   if (year < floor || year > ceiling) return undefined
   if (closed !== undefined && year > closed) return undefined
   if (opened !== undefined && year >= opened && (closed !== undefined || span) && year <= (closed ?? span!.last))
-    return { presence: 'possible', why: `Reported to have opened in ${opened}; not observed in ${year}.` }
+    return { presence: 'possible', why: `Reported to have opened in ${opened}.` }
   if (closed !== undefined && span && year > span.last)
-    return { presence: 'possible', why: `Last observed in ${span.last}; reported to have closed in ${closed}.` }
+    return { presence: 'possible', why: `Last seen here in ${span.last}. Reported to have closed in ${closed}.` }
   if (span && year > span.last && year <= span.last + grace)
-    return { presence: 'possible', why: `Last observed in ${span.last}. No closing is recorded.` }
+    return { presence: 'possible', why: `Last seen here in ${span.last}.` }
   const recalled = o.observations.some((obs) => obs.type === 'recollection' || obs.evidence_class === 'community_recollection')
   // A memory has no observation date: the date on file is the day it was posted.
   if (!span && recalled && opened !== undefined && closed !== undefined && opened <= year)
-    return { presence: 'possible', why: 'Recalled by a resident; no dated record.' }
+    return { presence: 'possible', why: 'Remembered by a resident.' }
   return undefined
 }
 
@@ -599,7 +595,7 @@ export type Moment = {
 const major = /^(construction|fire|demolition|earlier building|permit: (facade or exterior|demolition \(partial\)|storm repair))/
 const changeTitle = (c: Change, address: string) =>
   c.type === 'construction (assessor year)'
-    ? `${address}: assessor’s year built`
+    ? `${address}: built, by the county’s estimate`
     : c.type.startsWith('permit')
       ? `${address}: permit issued, ${c.type.slice(8)}`
       : `${address}: ${c.type}`
@@ -610,7 +606,7 @@ export const moments: Moment[] = [
     year: yearOf(s.start)!,
     date: s.start,
     kind: 'storm' as const,
-    title: s.name,
+    title: plainChange(s.name),
     evidence_class: s.effectsClass,
     sources: s.sources,
   })),
@@ -619,7 +615,7 @@ export const moments: Moment[] = [
     year: yearOf(s.start)!,
     date: s.start,
     kind: 'sale' as const,
-    title: s.title,
+    title: plainChange(s.title),
     evidence_class: s.evidence_class,
     sources: s.sources,
   })),
@@ -636,7 +632,7 @@ export const moments: Moment[] = [
               year,
               date: c.date,
               kind: 'building' as const,
-              title: c.text && !c.type.startsWith('construction (') ? `${address}: ${c.text}` : changeTitle(c, address),
+              title: c.text && !c.type.startsWith('construction (') ? `${address}: ${plainChange(c.text)}` : changeTitle(c, address),
               evidence_class: c.evidence_class,
               building: c.building,
               sources: c.sources,
@@ -673,19 +669,8 @@ export const openWalls = village.openWalls
 export const openWallsOf = (id: string) => openWalls.filter((w) => w.a === id || w.b === id)
 
 // ── A building's story: every business, in words the record supports ─────────
-/** Labels for the story panel, where every statement carries one, verified ones included. */
-export const evidenceLabel: Record<EvidenceClass, string> = {
-  verified_primary_fact: 'Verified',
-  corroborated_fact: 'Corroborated',
-  interpretation: 'Interpretation',
-  estimate: 'Estimate',
-  community_recollection: 'Recollection',
-  unverified_assertion: 'Unverified',
-  speculation: 'Unverified',
-  unknown: 'Unknown',
-}
 /** A note reviewed for publication. The research notes themselves stay in research/. */
-export const noteOf = (occupancy: string) => (notes as Record<string, string>)[occupancy]
+export const noteOf = (occupancy: string) => noteText[occupancy] ?? (notes as Record<string, string>)[occupancy]
 
 const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
 /** "2026-12-15" reads as "December 2026", or in full with `day`. A range reads "from to to". */
@@ -739,7 +724,6 @@ export function yearsOf(o: Occupancy) {
   const dates = recordedDates(o)
   return dates.length ? { first: yearOf(dates[0])!, last: Math.max(...dates.map((d) => lastYearOf(d)!)) } : undefined
 }
-const sentence = (text: string) => text[0].toUpperCase() + text.slice(1)
 /**
  * The years a business was here, short enough to lead its card. "By" marks a start that is only a
  * first record, "now" a business seen this year. `stayText` says how each end is known.
@@ -747,7 +731,7 @@ const sentence = (text: string) => text[0].toUpperCase() + text.slice(1)
 export function spanText(o: Occupancy): string {
   const { start, startType, end, endType } = o.stay
   if (!start && o.earliest && yearsOf(o)) return `${yearOf(o.earliest)} or later`
-  if (!start || (onlyRecalled(o) && yearOf(start) === present)) return 'Dates unknown'
+  if (!start || (onlyRecalled(o) && yearOf(start) === present)) return 'Undated'
   if (onlyRecalled(o)) return o.precision === 'decade' ? `Mid-${start.slice(0, 3)}0s` : `About ${yearOf(start)}`
   const from = yearOf(start)!
   // A memory posted this year does not show that a shop is open this year.
@@ -758,35 +742,37 @@ export function spanText(o: Occupancy): string {
 }
 /**
  * How the dates of a business are known, in words the evidence supports. The first sighting reads
- * "first observed", a paper record "first recorded", a last sighting "seen until". Only a reported
+ * "first seen", a paper record "first recorded", the last sighting "last seen". Only a reported
  * opening or closing is called one.
  */
 export function stayText(o: Occupancy): string {
   const { start, startType, end, endType } = o.stay
   if (onlyRecalled(o)) {
-    if (!start || yearOf(start) === present) return `Dates unknown · recalled in ${present}`
-    return o.precision === 'decade' ? `Recalled, mid-${start.slice(0, 3)}0s` : `Recalled, about ${yearOf(start)}`
+    if (!start || yearOf(start) === present) return 'Remembered by a resident'
+    return o.precision === 'decade'
+      ? `Remembered by a resident, mid-${start.slice(0, 3)}0s`
+      : `Remembered by a resident, about ${yearOf(start)}`
   }
-  if (!start) return 'Dates unknown' + (endType === 'assessor' ? ' · named in the county assessor’s record' : o.earliest ? ` · not before ${briefly(o.earliest)}` : '')
+  if (!start) return endType === 'assessor' ? 'Named in county records' : o.earliest ? `Not before ${briefly(o.earliest)}` : ''
   const listed = o.observations.every((obs) => obs.type === 'listing')
   if (listed) return `Listed online in ${briefly(start)}`
   const span = seen(o)
   const observed = !!span && yearOf(span.firstDate) === yearOf(start) && span.firstDate.slice(0, start.length) <= start
   const opening =
     startType === 'reported_opening'
-      ? `reported opening ${briefly(start)}`
-      : `first ${observed ? 'observed' : 'recorded'} ${briefly(start)}`
-  if (!end) return sentence(opening)
-  if (endType === 'reported_closing') return sentence(`${opening}, reported closing ${briefly(end)}`)
+      ? `Reported opening ${briefly(start)}`
+      : `First ${observed ? 'seen here' : 'recorded here'} ${briefly(start)}`
+  if (!end) return opening
+  if (endType === 'reported_closing') return `${opening}, reported closing ${briefly(end)}`
   if (endType === 'open') {
-    if (span && span.last === present) return sentence(`${opening}, seen as of ${briefly(span.lastDate)}`)
+    if (span && span.last === present) return `${opening}, still here ${briefly(span.lastDate)}`
     const last = recordedDates(o).at(-1)!
-    return sentence(last > start ? `${opening}, seen until ${briefly(last)}` : opening) + `. Recalled in ${present}`
+    return last > start ? `${opening}, last seen ${briefly(last)}` : opening
   }
-  if (startType === 'first_observed' && when(start) === when(end)) return (span ? 'Seen in ' : 'On record in ') + briefly(start)
-  return sentence(`${opening}, seen until ${briefly(end)}`)
+  if (startType === 'first_observed' && when(start) === when(end)) return (span ? 'Seen here in ' : 'Listed here in ') + briefly(start)
+  return `${opening}, last seen ${briefly(end)}`
 }
-/** Dated records that disagree with a reported opening or closing. Both are kept. */
+/** Dated records that disagree with a reported opening or closing. */
 export function dateConflicts(o: Occupancy): string[] {
   const span = seen(o)
   if (!span) return []
@@ -798,9 +784,9 @@ export function dateConflicts(o: Occupancy): string[] {
     return a.slice(0, n) < b.slice(0, n)
   }
   if (startType === 'reported_opening' && start && before(span.firstDate, start))
-    out.push(`A record from ${when(span.firstDate)} is earlier than the reported opening.`)
+    out.push(`A record from ${when(span.firstDate)} already shows it here, before the reported opening.`)
   if (endType === 'reported_closing' && end && before(end, span.lastDate))
-    out.push(`A record from ${when(span.lastDate)} is later than the reported closing.`)
+    out.push(`A record from ${when(span.lastDate)} still shows it here, after the reported closing.`)
   return out
 }
 /** Set when a business is dated well before the building that stands there now. */
@@ -809,7 +795,7 @@ export function beforeBuilding(o: Occupancy) {
   const start = startOf(o.building)
   // An assessor year is an estimate, so a year or two of difference says nothing.
   return first !== undefined && start && first < start.year - 2
-    ? `This is earlier than the present building, dated ${start.year}${start.assessor ? ' by the county assessor' : ''}.`
+    ? `It was here before the present building, which ${start.assessor ? 'the county dates to about' : 'dates from'} ${start.year}.`
     : undefined
 }
 /** Every business recorded in a building, newest first. Those with no known date come last. */
@@ -849,8 +835,8 @@ export function tally(id: string) {
     count,
     since,
     text: !count
-      ? 'No business on record'
-      : `${count} ${count === 1 ? 'business' : 'businesses'}${since ? (count === 1 ? ' on record, ' : ' since ') + since : ''}`,
+      ? ''
+      : `${count} ${count === 1 ? 'business' : 'businesses'}${since ? (count === 1 ? ', ' : ' since ') + since : ''}`,
   }
 }
 export type Latest = {
@@ -884,12 +870,12 @@ export function latest(id: string): Latest {
 export function occupantLine(id: string, year = present): { label: string; names: string[] } {
   if (year !== present) {
     const names = tenantsAt(id, year).filter((t) => t.presence === 'definite').map((t) => t.business.name)
-    return names.length ? { label: `In ${year}:`, names } : { label: `No dated sighting in ${year}`, names: [] }
+    return names.length ? { label: `In ${year}:`, names } : { label: '', names: [] }
   }
   const { current, asOf, stays } = latest(id)
-  if (!stays.length) return { label: 'Current business unknown', names: [] }
+  if (!stays.length) return { label: '', names: [] }
   const names = stays.map((s) => s.business.name)
-  return { label: current ? 'Now:' : `Last recorded ${when(asOf!)}:`, names }
+  return { label: current ? 'Now:' : `Last known, ${when(asOf!)}:`, names }
 }
 
 /** Photographs of a building taken by a given year, newest first. A later one is never offered. */
@@ -922,9 +908,9 @@ export function built(id: string) {
   return {
     text: assessor ? `Built about ${when(row.date)}` : `Built ${when(row.date)}`,
     basis: assessor
-      ? 'The county assessor’s year built, which is an estimate.'
+      ? 'The year this building went up is the county’s estimate.'
       : b.countyYear && b.countyYear !== yearOf(b.existence.start)
-        ? `The county assessor gives ${b.countyYear}.`
+        ? `The county gives ${b.countyYear} as the year this building went up.`
         : '',
     evidence_class: row.evidence_class,
     sources: row.sources,
@@ -946,14 +932,14 @@ export function buildingHistory(id: string) {
     text: c.type.startsWith('permit')
       ? `Permit issued: ${c.type.slice(8)}`
       : c.type === 'construction'
-        ? 'Construction began, and the building was ready by the later date'
+        ? 'The building went up'
         : c.type === 'construction (assessor year)'
-          ? 'Present building built, by the county assessor’s estimate'
+          ? 'The present building went up, by the county’s estimate'
           : c.type === 'site feature (assessor)'
-            ? `${features[c.text.replace(/ \(HCPA.*/, '')] ?? c.text}, listed by the county assessor`
+            ? `${features[c.text.replace(/ \(HCPA.*/, '')] ?? c.text}, listed by the county`
             : c.type === 'photo coverage'
-              ? `Street views exist from ${c.date.split('/').map((d) => when(d)).filter((d, i, all) => all.indexOf(d) === i).join(' to ')}`
-              : c.text.replace(/ \((?:NRHP|Burgert)\)/, ''),
+              ? `Street views from ${c.date.split('/').map((d) => when(d)).filter((d, i, all) => all.indexOf(d) === i).join(' to ')}`
+              : plainChange(c.text.replace(/ \((?:NRHP|Burgert)\)/, '')),
   }))
   const main = (c: Change) => c.physical || c.type === 'aerial observation' || c.type === 'photo'
   return { main: rows.filter(main), other: rows.filter((c) => !main(c)) }
@@ -962,8 +948,7 @@ export function buildingHistory(id: string) {
 export type Gap = { from: number; to: number; text: string }
 /**
  * Runs of years outside every business's first and last record, since the first building or
- * business here. Presence between two records of one business is not verified, so a year that is
- * not listed is not proven either.
+ * business here. A year between two records of one business counts as covered.
  */
 export function gapsOf(id: string): { runs: Gap[]; decades: number[]; since: number } {
   const since = Math.min(startOf(id)?.year ?? present, tally(id).since ?? present)
