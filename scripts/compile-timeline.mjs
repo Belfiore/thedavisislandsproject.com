@@ -29,6 +29,7 @@ import assert from 'node:assert/strict'
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
+import { dayText, eitherDate, eventDate, lastIncluded, nextUnit, PRECISIONS, sortKey } from './dates.mjs'
 import {
   assertNoEditorNotes,
   checkWording,
@@ -61,71 +62,7 @@ function everything(name) {
   return rows
 }
 
-// ---- Dates: a copy of src/content/dates.ts (tests/timeline.test.ts asserts the two agree) ----------
-const months = [
-  'January',
-  'February',
-  'March',
-  'April',
-  'May',
-  'June',
-  'July',
-  'August',
-  'September',
-  'October',
-  'November',
-  'December',
-]
-export function dayText(date) {
-  const [y, m, d] = date.split('-')
-  if (d) return `${months[+m - 1]} ${+d}, ${y}`
-  if (m) return `${months[+m - 1]} ${y}`
-  return y
-}
-export function lastIncluded(end) {
-  const parts = end.split('-').map(Number)
-  if (parts.length === 3) {
-    const d = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2] - 1))
-    return d.toISOString().slice(0, 10)
-  }
-  if (parts.length === 2) return parts[1] === 1 ? `${parts[0] - 1}-12` : `${parts[0]}-${String(parts[1] - 1).padStart(2, '0')}`
-  return String(parts[0] - 1)
-}
-export function eventDate(start, end, precision) {
-  if (precision === 'approximate') return 'About ' + dayText(start)
-  if (precision === 'decade') return 'The ' + start.slice(0, 3) + '0s'
-  if (!end || precision === 'unknown') return dayText(start)
-  const last = lastIncluded(end)
-  const n = Math.min(last.length, start.length)
-  if (last.slice(0, n) <= start.slice(0, n)) return dayText(start)
-  const [y1, m1, d1] = start.split('-')
-  const [y2, m2, d2] = last.split('-')
-  if (d1 && d2 && y1 === y2 && m1 === m2) return `${months[+m1 - 1]} ${+d1} to ${+d2}, ${y1}`
-  if (d1 && d2 && y1 === y2) return `${months[+m1 - 1]} ${+d1} to ${months[+m2 - 1]} ${+d2}, ${y1}`
-  if (m1 && m2 && !d1 && !d2 && y1 === y2) return `${months[+m1 - 1]} to ${months[+m2 - 1]} ${y1}`
-  return `${dayText(start)} to ${dayText(last)}`
-}
-/** A copy of eitherDate in src/content/dates.ts: a disputed day read as one of two days. */
-export function eitherDate(start, end) {
-  const last = lastIncluded(end)
-  const [y1, m1, d1] = start.split('-')
-  const [y2, m2, d2] = last.split('-')
-  if (y1 === y2 && m1 === m2) return `${months[+m1 - 1]} ${+d1} or ${+d2}, ${y1}`
-  if (y1 === y2) return `${months[+m1 - 1]} ${+d1} or ${months[+m2 - 1]} ${+d2}, ${y1}`
-  return `${dayText(start)} or ${dayText(last)}`
-}
-export function sortKey(start) {
-  const [y, m = '1', d = '1'] = start.slice(0, 10).split('-')
-  return `${y}-${m.padStart(2, '0')}-${d.padStart(2, '0')}`
-}
-/** The first day, month or year after a date at its own precision: "1926" → "1927", "1927-12" → "1928-01". */
-export function nextUnit(date) {
-  const parts = date.split('-').map(Number)
-  if (parts.length === 3) return new Date(Date.UTC(parts[0], parts[1] - 1, parts[2] + 1)).toISOString().slice(0, 10)
-  if (parts.length === 2) return parts[1] === 12 ? `${parts[0] + 1}-01` : `${parts[0]}-${String(parts[1] + 1).padStart(2, '0')}`
-  return String(parts[0] + 1)
-}
-export const PRECISIONS = ['day', 'month', 'year', 'range', 'approximate', 'decade', 'unknown']
+// ---- Dates (the helpers are scripts/dates.mjs, the compilers' copy of src/content/dates.ts) --------
 const ISO = /^\d{4}(?:-\d{2}(?:-\d{2})?)?$/
 const whenOf = (start, end, precision) => ({
   start,
