@@ -77,7 +77,7 @@ The numbers are the walk's. Four stops are only on the cart loop.
 
 ### 1. Marjorie Park (`marjorie-park`)
 
-- **Stand:** The end of the park lawn, past the tall palm, where the grass runs out at the water. [27.93477, -82.45587](https://www.google.com/maps/search/?api=1&query=27.934775,-82.455868)
+- **Stand:** The end of the park lawn, past the tall palm, where the grass ends at the shrubs along the water. [27.93477, -82.45587](https://www.google.com/maps/search/?api=1&query=27.934775,-82.455868)
 - **Face:** north, 0 degrees. Late morning to midday.
 - **Match:** [March 16, 1925](https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/6700), `ast-13554`. The page has no picture from this century.
 - **Take:**
@@ -132,7 +132,7 @@ The numbers are the walk's. Four stops are only on the cart loop.
 
 ### 5. The Davis Islands Sales Office (`administration-building`)
 
-- **Stand:** The sidewalk across Davis Boulevard from number 30, the Seaborn Day School, a few steps toward the bridge from its front door. [27.93505, -82.45849](https://www.google.com/maps/search/?api=1&query=27.935050,-82.458490)
+- **Stand:** The sidewalk across Davis Boulevard from number 30, the Seaborn Day School, a few steps toward the bridge from its front door. [27.93503, -82.45851](https://www.google.com/maps/search/?api=1&query=27.935034,-82.458510)
 - **Face:** southwest, 234 degrees. An overcast day; the sun is never behind you here.
 - **Match:** [November 17, 1926](https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/4352), `ast-13269`. The page has no picture from this century.
 - **Take:**
@@ -199,7 +199,7 @@ The numbers are the walk's. Four stops are only on the cart loop.
 
 ### 10. The Merry Makers Club (`merry-makers`)
 
-- **Stand:** The sidewalk across Danube Avenue from the front doors, before you get to Chippewa Avenue. [27.92820, -82.45572](https://www.google.com/maps/search/?api=1&query=27.928200,-82.455720)
+- **Stand:** The sidewalk across Danube Avenue from the front doors, before Chippewa Avenue comes in on the other side. [27.92820, -82.45572](https://www.google.com/maps/search/?api=1&query=27.928200,-82.455720)
 - **Face:** southwest, 212 degrees. An overcast day; the sun is never behind you here.
 - **Match:** [1926](https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/4323/), `ast-9501`. The page has no picture from this century.
 - **Take:**

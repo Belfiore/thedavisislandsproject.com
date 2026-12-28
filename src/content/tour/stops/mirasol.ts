@@ -7,7 +7,7 @@ export const mirasol: TourStop = {
   short: 'the Mirasol',
   route: 'both',
   fate: 'Standing at last report, future undecided',
-  why: 'It turned one hundred in 2026. That same fall, a wrecking company asked to take it down.',
+  why: 'It turned one hundred in 2026. That fall, a wrecking company asked to take it down.',
   stand: {
     say: 'The east sidewalk of Davis Boulevard, at the corner of Bering Street, straight across from the tower.',
     facing: 'the middle of the tower, where the front doors are.',
@@ -17,7 +17,8 @@ export const mirasol: TourStop = {
     {
       title: 'Count the pointed arches.',
       text: 'There were nine along this front in 1926: three at the doors, and three in the low arcade on each side of the tower. In the hotel’s first spring, tables were set out under them.',
-      shot: 'ast-13379',
+      shot: 'ast-13335',
+      detail: [30, 57, 40, 16],
     },
     {
       title: 'Go up to the top floor.',
@@ -42,7 +43,7 @@ export const mirasol: TourStop = {
     },
     {
       asset: 'ast-13379',
-      caption: 'An arcade set for a meal, with nobody there yet. Through the arches you see one of the wings and a good deal of sand.',
+      caption: 'An arcade set for a meal. Through the arches you see one of the wings and a good deal of sand.',
       alt: 'Tables with white cloths and flowers on a tiled floor under tall pointed arches, with part of the hotel and open sand outside',
     },
     {

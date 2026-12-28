@@ -51,10 +51,10 @@ export const drives: readonly Leg[] = [
     to: 'aegean-avenue',
     steps: [
       { say: 'Walk back to the cart, with the road on your right.', foot: true, to: [-82.45851, 27.935034] },
-      { say: 'Drive on up Davis Boulevard and turn left on Aegean Avenue. Stop after a few houses.', via: [davis] },
+      { say: 'Drive on up Davis Boulevard and turn left on Aegean Avenue. Number 36 is on your right, just past an empty lot. Pull over near it.', via: [davis] },
     ],
-    arrive: 'You are there when number 36 is on one side of the street, with an empty lot beside it.',
-    audio: 'Walk back to the cart. Drive on up Davis Boulevard, turn left on Aegean Avenue, and stop near number 36.',
+    arrive: 'The spot is on the sidewalk across the street from number 36.',
+    audio: 'Walk back to the cart. Drive on up Davis Boulevard, turn left on Aegean Avenue, and pull over near number 36, on your right, just past an empty lot.',
   },
   {
     from: 'aegean-avenue',
@@ -102,9 +102,9 @@ export const drives: readonly Leg[] = [
   {
     from: 'merry-makers',
     to: 'coliseum',
-    steps: [{ say: 'Stay on Danube Avenue, across Chippewa, Barbados and Biscayne avenues, to Chesapeake Avenue. Pull over before the corner.' }],
+    steps: [{ say: 'Stay on Danube Avenue, past Chippewa Avenue and across Barbados and Biscayne avenues, to Chesapeake Avenue. Pull over before the corner.' }],
     arrive: 'The spot is the corner on your left. Rows of townhouses are across the intersection.',
-    audio: 'Stay on Danube Avenue, across Chippewa, Barbados and Biscayne, and pull over just before Chesapeake Avenue.',
+    audio: 'Stay on Danube Avenue, across Barbados and Biscayne, and pull over just before Chesapeake Avenue.',
   },
   {
     from: 'coliseum',
@@ -121,9 +121,9 @@ export const drives: readonly Leg[] = [
     to: 'airport',
     steps: [
       { say: 'Turn left on Itasca Avenue and go down to Bosphorous Avenue.', to: [-82.45514, 27.92068] },
-      { say: 'Turn left on Bosphorous Avenue and follow it until it meets South Davis Boulevard. Turn right there.', to: [-82.4501927, 27.9183992] },
-      { say: 'Follow South Davis Boulevard down the west side of the airport and around its south end, where it becomes Severn Avenue.', to: [-82.453819, 27.909933] },
-      { say: 'Keep on Severn Avenue to the airport terminal, on your left.' },
+      { say: 'Turn left on Bosphorous Avenue and follow it to its end. Turn left on Hudson Avenue, then right on Danube Avenue, to South Davis Boulevard. Turn right there.', to: [-82.4501927, 27.9183992] },
+      { say: 'Follow South Davis Boulevard down the west side of the airport to the traffic circle. Take the third exit, Severn Avenue, with the airport on your left.', to: [-82.453819, 27.909933] },
+      { say: 'Keep on Severn Avenue to the airport terminal, on your left. Park where the signs allow it.' },
     ],
     arrive: 'You are there at the crossing in front of the terminal.',
     along: {
@@ -131,19 +131,19 @@ export const drives: readonly Leg[] = [
       text: 'On South Davis Boulevard, look left through the airport fence. In an aerial photograph from about 1938 there are streets out there, and a canal curving past them to the bay. In one from 1957 the canal is filled, the streets are gone, and a runway crosses both.',
       at: [-82.4526, 27.9151],
     },
-    audio: 'Turn left on Itasca Avenue, then left on Bosphorous Avenue, and follow it to South Davis Boulevard. Turn right and follow that around the south end of the airport, where it becomes Severn Avenue. The terminal is on your left.',
+    audio: 'Turn left on Itasca Avenue, then left on Bosphorous Avenue, and follow it to its end. Turn left on Hudson, right on Danube, and right on South Davis Boulevard. At the traffic circle, take the third exit, Severn Avenue, and keep the airport on your left until you come to the terminal.',
   },
   {
     from: 'airport',
     to: 'seaplane-basin',
-    steps: [{ say: 'Go on along Severn Avenue and follow it as it turns right along the water.' }],
+    steps: [{ say: 'Go on along Severn Avenue and follow it as it turns right along the water. Pull off the road where the signs allow it.' }],
     arrive: 'You are there when a patch of pale concrete crosses the road, with the round basin on your right.',
     audio: 'Go on along Severn Avenue and follow it as it turns right. Stop where a patch of pale concrete crosses the road, with the basin on your right.',
   },
   {
     from: 'seaplane-basin',
     to: 'yacht-club',
-    steps: [{ say: 'Stay on Severn Avenue around the basin until the public road ends.' }],
+    steps: [{ say: 'Stay on Severn Avenue around the basin until the public road ends. Pull off the road where the signs allow it.' }],
     arrive: 'You are there when the sign says private. The club is across the water of the basin.',
     audio: 'Stay on Severn Avenue around the basin until the public road ends.',
   },
@@ -151,17 +151,17 @@ export const drives: readonly Leg[] = [
     from: 'yacht-club',
     to: 'village',
     steps: [
-      { say: 'Turn around and take Severn Avenue back past the terminal.', to: [-82.453819, 27.909933] },
-      { say: 'Follow the road back up the west side of the airport on South Davis Boulevard.', to: [-82.449202, 27.9194372] },
-      { say: 'Keep on the boulevard as it bends left and becomes East Davis Boulevard. The shops begin after Chesapeake Avenue.' },
+      { say: 'Turn around and take Severn Avenue back past the terminal to the traffic circle.', to: [-82.4561417, 27.9108679] },
+      { say: 'Take the first exit, South Davis Boulevard, and follow it back up the west side of the airport.', to: [-82.449202, 27.9194372] },
+      { say: 'Keep on the boulevard as it bends left and becomes East Davis Boulevard. The shops begin after Chesapeake Avenue. Park in a marked space before Biscayne Avenue and cross it on foot.' },
     ],
-    arrive: 'You are there at the corner of Biscayne Avenue, when the two-story building with the small towers is on your left.',
+    arrive: 'You are there at the far corner of Biscayne Avenue, when the two-story building with the small towers is across the boulevard.',
     along: {
       title: 'The pickleball bank',
       text: 'Just past Chesapeake Avenue, number 337 on your right was a bank for 46 years. It began in 1975 as the Ellis National Bank of Davis Islands and closed in 2021 as a Bank of America. By December 2025 it was a private pickleball court.',
       at: [-82.452329, 27.925339],
     },
-    audio: 'Take Severn Avenue back past the terminal, then South Davis Boulevard up the west side of the airport. Keep on as it becomes East Davis Boulevard, to the shops at Biscayne Avenue.',
+    audio: 'Take Severn Avenue back past the terminal to the traffic circle. Take the first exit, South Davis Boulevard, up the west side of the airport. Keep on as it becomes East Davis Boulevard, park near the shops, and walk to the corner of Biscayne Avenue.',
   },
   {
     from: 'village',
@@ -180,10 +180,10 @@ export const drives: readonly Leg[] = [
     steps: [
       { say: 'Walk back to the cart on Bosphorous Avenue.', foot: true, to: bosphorous },
       { say: 'Turn around, cross East Davis Boulevard, and go one block to Columbia Drive.', to: [-82.4549122, 27.9298243] },
-      { say: 'Turn right on Columbia Drive.' },
+      { say: 'Turn right on Columbia Drive. Park where the signs allow it, then cross to the water side.' },
     ],
-    arrive: 'You are there when the pool is on your right and the marina is on your left.',
-    audio: 'Walk back to the cart. Cross East Davis Boulevard, go one block to Columbia Drive, and turn right. The pool is on your right.',
+    arrive: 'You are there when the pool building is across the street and the marina is behind you.',
+    audio: 'Walk back to the cart. Cross East Davis Boulevard, go one block to Columbia Drive, and turn right. The pool is on your right. Park, and cross to the water side.',
   },
   {
     from: 'roy-jenkins-pool',

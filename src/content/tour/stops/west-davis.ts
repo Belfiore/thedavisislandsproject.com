@@ -7,7 +7,7 @@ export const westDavis: TourStop = {
   short: 'Davis’s last house',
   route: 'both',
   fate: 'Taken down after the 2024 storms',
-  why: 'Davis’s last house on his own island stood on this corner. He had it for one summer.',
+  why: 'Davis built his last house on this corner. By most accounts he had it for one summer.',
   stand: {
     say: 'The east sidewalk of West Davis Boulevard, just south of Danube Avenue, across from the open corner lot at 116.',
     facing: 'the open lot across the boulevard, on the south side of Danube Avenue.',
@@ -15,7 +15,7 @@ export const westDavis: TourStop = {
   },
   cues: [
     {
-      title: 'Start with the lot.',
+      title: 'Look at the empty lot.',
       text: 'As of December 2026 the County lists it as vacant. A white house of two stories under a red tile roof filled the part nearest the corner, with its long side toward you.',
       shot: 'ast-13703',
     },
@@ -70,7 +70,7 @@ export const westDavis: TourStop = {
     'The ship’s captain reported that he had jumped. The people traveling with him said that it was an accident. The ship turned back to look, and he was never found.',
     'This house had been ready for him since May. The man who ran the island after him moved in next, and then a dairy owner. The storms of 2024 damaged it. In July 2025 the city’s Historic Preservation Commission voted four to nothing to let it go, and the demolition permit was issued that August.',
   ],
-  leave: 'His first wife, Marjorie, died in 1922, two years before he began the island. The park on the channel side of it is named for her.',
+  leave: 'Marjorie Park, where you started, is named for his first wife. She died in 1922, two years before he began the island.',
   more: {
     address: '116 West Davis Boulevard, Tampa, FL 33606',
     history: [
@@ -100,7 +100,7 @@ export const westDavis: TourStop = {
   },
   audio: [
     'You are on the east sidewalk of West Davis Boulevard, just south of Danube Avenue. Face the open lot across the boulevard.',
-    'A white house stood there, two stories high under a red tile roof. Put the door back first. It was toward the Danube corner, with an iron balcony over it and a tall chimney beside it. From there the wall ran on to your left, past three arches set close together.',
+    'A white house stood there, two stories high under a red tile roof. Picture the front door first. It was toward the Danube corner, with an iron balcony over it and a tall chimney beside it. From there the wall ran on to your left, past three arches set close together.',
     'It was built for David Paul Davis, who pumped this island up from the bay and sold it by the lot. It was ready in May of nineteen twenty-six. That October he boarded an ocean liner in New York with his son George, who was ten.',
     'Before dawn on the fifth day, Davis was lost overboard. The captain said one thing about how it happened, and the people with him said another. He was never found, and the question stayed open.',
     'The house had other owners for almost a hundred years, until the storms of twenty twenty-four.',

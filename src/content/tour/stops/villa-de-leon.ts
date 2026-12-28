@@ -18,6 +18,7 @@ export const villaDeLeon: TourStop = {
       title: 'See how plain this side is.',
       text: 'A flat top, a few windows, hardly any Spain. The building keeps its face for people coming off the bridge.',
       shot: 'ast-13399',
+      detail: [2, 34, 22, 34],
     },
     {
       title: 'Follow the roofs toward the corner.',
@@ -73,9 +74,9 @@ export const villaDeLeon: TourStop = {
   story: [
     'In March 1925 there was a billboard on this lot with a painting of the finished building on it, palm tree included. The building itself was about as high as the men laying the blocks.',
     'The billboard called it “Spanish type,” and “type” was fair. The architect, Martin L. Hampton of Miami, was hired to give the new island its look, and there was no old town here to take one from. So he drew one up. Each piece has its own roof, as if a family had been adding on for three hundred years. It took from March to August.',
-    'Under the stucco are plain blocks. They have worn well all the same. Of the twenty buildings Hampton drew for the islands, seventeen were still standing in 1989.',
+    'Hampton drew twenty buildings for the islands. Seventeen of them were still standing in 1989.',
   ],
-  leave: 'An old postcard of this street points out the Spanish Apartments on one side and the Palace of Florence on the other. On Davis Boulevard, Spain and Italy are about three minutes apart on foot.',
+  leave: 'When it was new this was called the Spanish Apartments. An old postcard of the street points it out on one side, and the Palace of Florence on the other. On Davis Boulevard, Spain and Italy are about three minutes apart on foot.',
   more: {
     address: '16 Davis Boulevard, Tampa, FL 33606',
     history: [

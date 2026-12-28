@@ -14,10 +14,10 @@ export const walks: readonly Leg[] = [
     steps: [
       { say: 'Walk to the back corner of the parking lot, the end farthest from Columbia Drive. Turn left on the paved path.', to: [-82.455955, 27.933995] },
       { say: 'Follow the path beside the long parking lot, with the cars on your left and the tennis courts on your right.', to: [-82.4562446, 27.9345223] },
-      { say: 'Where the lawn opens up, turn right and cross the grass to the water. Go past the tall palm.' },
+      { say: 'Where the lawn opens up, turn right and cross the grass toward the water. Go past the tall palm.' },
     ],
-    arrive: 'You are there when the grass runs out at the water and the tennis courts are behind you.',
-    audio: 'From the back corner of the parking lot, turn left on the paved path. Keep the long parking lot on your left. Where the lawn opens up, turn right and cross the grass to the water.',
+    arrive: 'You are there when the grass ends at the shrubs along the water and the tennis courts are behind you.',
+    audio: 'From the back corner of the parking lot, turn left on the paved path. Keep the long parking lot on your left. Where the lawn opens up, turn right and cross the grass toward the water, to the shrubs.',
   },
   {
     from: 'marjorie-park',
@@ -82,10 +82,10 @@ export const walks: readonly Leg[] = [
     to: 'palace-of-florence',
     steps: [
       { say: 'Walk back up Aegean Avenue, with the road on your left, to Davis Boulevard.', to: [-82.459029, 27.935028] },
-      { say: 'Turn right on Davis Boulevard, with the road on your left. You pass right in front of the Administration Building.' },
+      { say: 'Turn right on Davis Boulevard, with the road on your left. You pass right in front of the old sales office, the one with the round tower.' },
     ],
     arrive: 'You are there when the building with the notched roofline is across the boulevard.',
-    audio: 'Walk back up Aegean to Davis Boulevard and turn right. Pass in front of the Administration Building and keep going until the building with the notched roofline is across the street.',
+    audio: 'Walk back up Aegean to Davis Boulevard and turn right. Pass in front of the old sales office and keep going until the building with the notched roofline is across the street.',
   },
   {
     from: 'palace-of-florence',
@@ -121,14 +121,14 @@ export const walks: readonly Leg[] = [
       { say: 'Go back over Danube Avenue, the way you came, and turn right. Walk away from the boulevard, with the road on your right.', via: [[-82.457003, 27.928809]], to: [-82.456399, 27.928555] },
       { say: 'Cross Bosphorous Avenue and keep going on Danube, on the same side.' },
     ],
-    arrive: 'You are there when the clubhouse doors are straight across Danube Avenue, a little before Chippewa Avenue.',
+    arrive: 'You are there when the clubhouse doors are straight across Danube Avenue, a little before Chippewa Avenue comes in on that side.',
     audio: 'Go back over Danube Avenue, the way you came, and turn right. Walk down Danube with the road on your right, and cross Bosphorous Avenue. Stop when the clubhouse doors are across the street.',
   },
   {
     from: 'merry-makers',
     to: 'coliseum',
     steps: [
-      { say: 'Keep going down Danube Avenue the same way, with the road on your right. Cross Chippewa Avenue, then Barbados Avenue.', to: [-82.454281, 27.926545] },
+      { say: 'Keep going down Danube Avenue the same way, with the road on your right. Chippewa Avenue meets it on the other side. Stay on this side and cross Barbados Avenue.', to: [-82.454281, 27.926545] },
       { say: 'Stay on the same side. Cross Biscayne Avenue and go on to Chesapeake Avenue.' },
     ],
     arrive: 'You are there at the corner of Danube and Chesapeake, with rows of townhouses across the intersection.',
@@ -137,19 +137,19 @@ export const walks: readonly Leg[] = [
       text: 'Just before Barbados Avenue, 137 and 141 on your left are two small apartment buildings from 1948. In an aerial photograph from about 1938, this side of the street is open grass. So are both sides of the next two blocks, with street trees along the curbs and no houses.',
       at: [-82.454692, 27.927612],
     },
-    audio: 'Keep going down Danube Avenue on the same side, with the road on your right. Cross Chippewa, Barbados and Biscayne avenues. Stop at the corner of Chesapeake Avenue.',
+    audio: 'Keep going down Danube Avenue on the same side, with the road on your right. Cross Barbados and Biscayne avenues. Stop at the corner of Chesapeake Avenue.',
   },
   {
     from: 'coliseum',
     to: 'village',
     steps: [
-      { say: 'Turn onto Chesapeake Avenue and walk one short block, with the road on your right, to East Davis Boulevard.', to: [-82.452533, 27.924790] },
+      { say: 'Turn your back on the townhouses. Walk along Chesapeake Avenue for one short block, with the road on your right, to East Davis Boulevard.', to: [-82.452533, 27.924790] },
       { say: 'Take the crosswalk over East Davis Boulevard and turn left.', to: [-82.452292, 27.924891] },
       { say: 'Walk up the boulevard past the shops, with the road on your left, to Biscayne Avenue.', to: [-82.452927, 27.926103] },
       { say: 'Cross Biscayne Avenue and stop at the corner.' },
     ],
     arrive: 'You are there when the two-story building with the small towers is across the boulevard.',
-    audio: 'Turn onto Chesapeake Avenue and walk to East Davis Boulevard. Take the crosswalk and turn left. Walk up past the shops to Biscayne Avenue, cross it, and stop at the corner.',
+    audio: 'Turn your back on the townhouses and walk along Chesapeake Avenue to East Davis Boulevard. Take the crosswalk and turn left. Walk up past the shops to Biscayne Avenue, cross it, and stop at the corner.',
   },
   {
     from: 'village',
@@ -174,10 +174,10 @@ export const walks: readonly Leg[] = [
     steps: [
       { say: 'Go back across Bosphorous Avenue and over the same crosswalk to the other side of the boulevard.', via: [[-82.455833, 27.929299], [-82.455672, 27.929131], [-82.455544, 27.929031]], to: [-82.455347, 27.929190] },
       { say: 'Turn left, then right on Bosphorous Avenue. Walk one short block, with the road on your left, to Columbia Drive.', via: [[-82.455498, 27.929333]], to: [-82.454945, 27.929702] },
-      { say: 'Cross Columbia Drive to the water side and turn right.' },
+      { say: 'Cross Columbia Drive to the water side and turn right. We found no crosswalk marked here, so look both ways.' },
     ],
     arrive: 'You are there when the pool building is across the street and the marina is behind you.',
-    audio: 'Go back over Bosphorous Avenue and the same crosswalk. Turn left, then right on Bosphorous, and walk to Columbia Drive. Cross to the water side and turn right. The pool is across the street.',
+    audio: 'Go back over Bosphorous Avenue and the same crosswalk. Turn left, then right on Bosphorous, and walk to Columbia Drive. Look both ways, cross to the water side and turn right. The pool is across the street.',
   },
   {
     from: 'roy-jenkins-pool',
@@ -209,5 +209,6 @@ export const shortcut: Leg = {
     walks[2].steps[2],
   ],
   arrive: walks[2].arrive,
+  along: walks[1].along,
   audio: 'Go back past the parking lot to Columbia Drive and turn right. At Arbor Place, take the crosswalk to the far side and keep going up Columbia to the end. Go around the corner, take the crosswalk over Davis Boulevard, turn right, and follow the sidewalk under the ramp to the seawall.',
 }

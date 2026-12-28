@@ -15,7 +15,7 @@ export const countryClub: TourStop = {
   },
   cues: [
     {
-      title: 'Start with the houses across Itasca.',
+      title: 'Look at the houses across Itasca.',
       text: 'The clubhouse stood there, at this end of the block. The houses date from 1970 on, and nothing marks the spot. We placed it from an aerial of 1927, give or take a house.',
     },
     {
@@ -99,7 +99,7 @@ export const countryClub: TourStop = {
   audio: [
     'You are at the corner of Itasca and Luzon avenues. Face the houses across Itasca.',
     'The country club stood there. It had a square tower, a row of arches, and a roof over the dance floor that could be rolled back on a good night. The front looked out on Luzon Avenue, the street on your right. Nothing marks the place now. The houses went up from nineteen seventy on.',
-    'Turn left and look down Itasca Avenue to the far end. Behind the houses down there runs the Grand Canal, about a hundred feet wide. In nineteen twenty-eight it became a golf hazard. A famous designer, A. W. Tillinghast, laid out nine holes on this end of the island. On the second one, you hit your ball over that water or you lost it.',
+    'Turn left and look down Itasca Avenue to the far end. Behind the houses down there runs the Grand Canal, about a hundred feet wide. In nineteen twenty-eight it became a golf hazard. A famous designer named Tillinghast laid out nine holes on this end of the island. On the second one, you hit your ball over that water or you lost it.',
     'People played here until the last day of nineteen fifty-four. By the end of the next May there were survey stakes in the grass.',
     'The clubhouse held on a little longer. After the war it was a nightclub called the Copacabana. Later it was a ballet school. In the sixties a for sale sign went up on the lawn, suggesting a club, a church or a school. Nobody took it up. The building came down around nineteen sixty-six.',
   ],

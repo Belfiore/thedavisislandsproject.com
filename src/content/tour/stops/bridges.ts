@@ -21,7 +21,7 @@ export const bridges: TourStop = {
     {
       title: 'Find the bridge that leaves the island.',
       text: 'It follows the line of the bridge of 1928, which had lamp posts and a thick white railing all the way across. The first stretch sits on a solid bank instead of legs, as the old one did.',
-      toward: [-82.4622968, 27.9383173],
+      toward: [-82.460667, 27.937412],
       shot: 'ast-13354',
       detail: [8, 28, 64, 52],
     },
@@ -73,14 +73,14 @@ export const bridges: TourStop = {
   story: [
     'For five weeks there were people who had bought lots out here and had no road to them. The first sale was on October 4, 1924. The bridge opened on November 8, and a buyer could finally drive out and look for the lot.',
     'Whatever stood at this end was the first thing anybody saw. By 1926 that was the Venetian Apartments, with a tower next to the road and its back stairs in the bay.',
-    'A concrete bridge with lamp posts replaced the wooden one in 1928. By the 1950s it could not carry the hospital’s traffic. So the city took down the Venetian and built what you see, and the gate to the island became a place to merge.',
+    'A concrete bridge with lamp posts replaced the wooden one in 1928. By the 1950s it could not carry the hospital’s traffic. So the city took down the Venetian and built what you see.',
   ],
   leave: 'Find the ramp in the picture of the new bridge being built, the piece that stops in midair. That is the one you walked under.',
   more: {
     address: 'Davis Boulevard at Royal Palm Way and Bayshore Boulevard, Tampa, FL 33606',
     history: [
       'Before 1924 there was no bridge and no single piece of land here. Government charts and the Florida Supreme Court’s opinion of 1924 (State ex rel. Buford v. City of Tampa) describe two low islands in Hillsborough Bay, Grassy Island to the north and Depot Key to the south, with mud flats around them often under less than two feet of water.',
-      'David Paul Davis signed a contract with the City of Tampa early in 1924, and voters approved it on April 22, 1,128 to 59. He announced the names Davis Islands and Marjorie Park, the second for his wife, on September 24. On October 4, at 502 Franklin Street, buyers who had waited overnight took about 300 lots in three hours, two to a buyer and 20 percent down, for $1,683,582 in contracts. That is about $32.7 million in 2026 money.',
+      'David Paul Davis signed a contract with the City of Tampa early in 1924, and voters approved it on April 22, 1,128 to 59. He announced the names Davis Islands and Marjorie Park, the second for his late wife, on September 24. On October 4, at 502 Franklin Street, buyers who had waited overnight took about 300 lots in three hours, two to a buyer and 20 percent down, for $1,683,582 in contracts. That is about $32.7 million in 2026 money.',
       'The wooden bridge ran from De Leon Street and opened on November 8, 1924, while dredges were still pumping sand onto the flats. One account says that A. Y. Milam drove the first car across.',
       'The company’s newspaper of November 1927 described the permanent bridge, then under construction, as 837 feet long and 82 feet wide, with a roadway of 42 feet and sidewalks of 8. Mayor D. B. McKay dedicated it on May 16, 1928. One essay gives the year as 1929. Davis had died in October 1926 and never saw it.',
       'The Venetian Apartments stood at 2 Davis Boulevard: three stories, 17 apartments, built in 1925 to designs by Martin L. Hampton, with Franklin O. Adams Jr. supervising. In 1926 furnished apartments rented from $65 a month. The city paid $190,000 for the building in 1965, after a lawsuit, and demolished it.',
@@ -104,7 +104,7 @@ export const bridges: TourStop = {
   },
   audio: [
     'You are on the sidewalk by the seawall, just past the ramp. Face the water. There is a bridge on each side of you.',
-    'The far shore is Bayshore Boulevard. Until November of nineteen twenty-four, if you wanted to be on this side, you came by boat. About three hundred lots had already been sold out here, and there was no road to any of them.',
+    'The far shore is Bayshore Boulevard. Until November of nineteen twenty-four, if you wanted to be on this side, you came by boat. Hundreds of lots had already been sold out here, and there was no road to any of them.',
     'Now find the bridge on your right, the one that takes cars off the island. The first bridge was made of wood. In nineteen twenty-eight a concrete one took over, on the line this one follows. It had lamp posts, and a white railing just right for leaning on with a fishing rod.',
     'Look the other way, past the ramp, to where the second bridge comes ashore. An apartment house stood there, called the Venetian. It had a tower beside the road and stairs that went down into the bay. If you drove onto the island, it was the first building you met.',
     'The city bought it in nineteen sixty-five and pulled it down, to make room for the bridge that lands there now.',

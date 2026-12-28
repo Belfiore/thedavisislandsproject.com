@@ -9,14 +9,14 @@ export const merryMakers: TourStop = {
   fate: 'Standing since 1926, still a club',
   why: 'D.P. Davis gave one club a corner of his new island. The club is still on it.',
   stand: {
-    say: 'The sidewalk across Danube Avenue from the front doors, before you get to Chippewa Avenue.',
+    say: 'The sidewalk across Danube Avenue from the front doors, before Chippewa Avenue comes in on the other side.',
     facing: 'the front doors.',
     note: 'This is a private club. Look from the sidewalk and stay off the grounds.',
   },
   cues: [
     {
-      title: 'Start with the front doors.',
-      text: 'In 1939 they stood under a pair of pointed arches on thin columns, with stone urns along the roof above. See how many of those you can still find.',
+      title: 'Find the front doors.',
+      text: 'In 1939 they stood under a pair of pointed arches on thin columns, with stone urns along the roof above.',
       toward: [-82.455836, 27.928034],
       shot: 'ast-0068',
       detail: [16, 5, 46, 46],
@@ -30,7 +30,7 @@ export const merryMakers: TourStop = {
     },
     {
       title: 'Look up Danube Avenue.',
-      text: 'A photographer stood up that way in 1926 and aimed back at the clubhouse. Count the trees you can see now. There is not one in the picture.',
+      text: 'A photographer stood up that way in 1926 and aimed back at the clubhouse. There is not one tree in the picture. The trees you see now all came later.',
       toward: [-82.456097, 27.928389],
       shot: 'ast-9501',
     },
@@ -58,7 +58,7 @@ export const merryMakers: TourStop = {
     },
   ],
   story: [
-    'The plan for Davis Islands had room for one social club, and Davis gave it the land. The Merry Makers were a club for young adults, and what they did was dance. Their house was finished by June 1926. By August Davis had handed control of the islands to somebody else.',
+    'The Merry Makers were a club for young adults, and what they did was dance. The plan for Davis Islands had room for one social club, and this was it. Their house was finished by June 1926. By August Davis had handed control of the islands to somebody else.',
     'It was the small one. A few blocks down stood the Coliseum, which called itself the greatest dance hall in the world. The country club had a roof that opened so that you could dance under the stars.',
     'The country club was torn down about 1966, and the Coliseum burned in January 1967. The small one has outlasted them both.',
   ],
@@ -88,6 +88,6 @@ export const merryMakers: TourStop = {
     'Now go left to the end by the corner. It is two stories high, behind an oak. In June of nineteen twenty-six that end stood on bare white sand.',
     'Look up Danube Avenue, to your right. A photographer stood up there that June and aimed a camera back this way. The clubhouse was brand new. There was no lawn, there were no trees, and a length of wide pipe was lying in the sand.',
     'The club was for young adults, and they came to dance. The reception hall had dark beams across the ceiling, iron lamps hanging from them, and two ashtrays on stands. The lounge had wicker chairs with striped cushions.',
-    'There were grander places to dance, close by. A hall three blocks down called itself the greatest in the world. The country club had a roof that opened to the stars. Both are gone. This was the small one.',
+    'There were grander places to dance, close by. A hall three blocks down called itself the greatest in the world. The country club had a roof that opened to the stars. Both are gone.',
   ],
 }

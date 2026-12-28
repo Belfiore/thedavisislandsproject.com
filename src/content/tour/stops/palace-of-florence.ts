@@ -17,6 +17,8 @@ export const palaceOfFlorence: TourStop = {
     {
       title: 'Start at the roofline.',
       text: 'The notched edge is a battlement, the kind that shielded archers on a fortress wall. Here it guarded winter tenants.',
+      shot: 'ast-13301',
+      detail: [2, 18, 42, 28],
     },
     {
       title: 'Compare the two towers.',
@@ -73,7 +75,7 @@ export const palaceOfFlorence: TourStop = {
   story: [
     'The idea for this building came from an artist. Athos Menaboni was born in Italy, and he modeled the outside loosely on the Palazzo Vecchio, the old town hall of Florence, with its battlements and its watchtower. A Tampa architect, M. Leo Elliott, had the job of turning that into working drawings.',
     'It opened as the Palazzo Firenze, with 28 apartments for people who came down for the winter. In May 1926 photographers went through it room by room: a library, a hall hung with iron chandeliers, a bedroom made up and ready.',
-    'The boom that built it was over within the year. The palace kept its tenants. A century later it still does.',
+    'The boom that built it was over within the year. The building is still apartments, a century later.',
   ],
   leave: 'Look down the boulevard to your right for a taller tower. That is the Mirasol, the big hotel. You will be standing across from it before long.',
   more: {

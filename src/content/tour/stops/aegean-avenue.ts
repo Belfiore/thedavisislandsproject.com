@@ -15,7 +15,7 @@ export const aegeanAvenue: TourStop = {
   },
   cues: [
     {
-      title: 'Start with the holes in the wall.',
+      title: 'Find the holes in the wall.',
       text: 'Beside the front door is a grille of small round openings that let the air through. It is in the photograph of March 1926, and it was still there in 2007.',
       toward: [-82.459312, 27.934447],
       shot: 'ast-13495',
@@ -59,14 +59,14 @@ export const aegeanAvenue: TourStop = {
     },
     {
       asset: 'ast-13352',
-      caption: 'From the roof of the Spanish Apartments, looking over Aegean Avenue to the sales office with its round tower. Your sidewalk is the one on the far side of the street, toward the right edge.',
+      caption: 'From the roof of Villa de Leon, looking over Aegean Avenue to the sales office with its round tower. Your sidewalk is the one on the far side of the street, toward the right edge.',
       alt: 'A view over tiled roofs: a house in the foreground, a curving street, the sales office with a round tower beyond it, and the Palace of Florence and the Mirasol in the distance',
     },
   ],
   story: [
+    'The house on the empty lot stood for ninety-nine years. Then Hurricane Helene pushed the bay over nearly the whole island on the night of September 26, 2024. Eight weeks later there was a permit to take the house down. By this site’s own estimate, both of these lots had a little over two feet of water on them.',
+    'D.P. Davis was living in it with his two sons by August 1925. The National Register papers have him in a bigger house by the next May.',
     'The company wanted its officers to live on the island, and it used their houses as models to sell lots. Lauriston Moore, one of those officers, moved into number 36 in 1925 and stayed until 1944.',
-    'The neighbor was the boss. D.P. Davis was living next door with his two sons by August 1925, and he moved to a bigger house the next May. The one he left behind outlasted him by ninety-eight years.',
-    'Then Hurricane Helene pushed the bay over nearly the whole island on the night of September 26, 2024. Eight weeks later there was a permit to take Davis’s house down. By this site’s own estimate, both of these lots had a little over two feet of water on them.',
   ],
   leave: 'The Davis family has kept a photograph of the lost house. Somebody wrote “home” on the back of it.',
   more: {

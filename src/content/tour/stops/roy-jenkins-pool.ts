@@ -14,7 +14,7 @@ export const royJenkinsPool: TourStop = {
   },
   cues: [
     {
-      title: 'Start with the long wall.',
+      title: 'Look at the long wall.',
       text: 'You cannot see any water from here, because the deck is up on top of that wall. The changing rooms were underneath it. That upstairs deck has been there since 1929.',
       toward: [-82.45462, 27.92939],
       shot: 'ast-13274',
@@ -50,7 +50,7 @@ export const royJenkinsPool: TourStop = {
     },
     {
       asset: 'ast-13274',
-      caption: 'A June day after the war. Find the diver in mid-air. Nearly everybody else has found a spot on the deck.',
+      caption: 'A June day after the war. Find the diver in mid-air, then the crowd along the deck.',
       alt: 'People in bathing suits and summer clothes sit on the deck beside a crowded pool while a diver is in mid-air',
     },
     {
@@ -64,7 +64,7 @@ export const royJenkinsPool: TourStop = {
     'On the way to the deck you went through showers and a basin of running water. The basin was there to wash your feet and to discourage street shoes.',
     'It was the Davis Islands pool until 1965, when the city named it for Roy Jenkins. He had spent eleven years as an official at the Tampa Invitational Swim Meet. In 2023 the city counted 28,880 visits. The next year Hurricane Helene closed it for nine months.',
   ],
-  leave: 'Go along the wall to the far end and find the way in, between two small towers with tile roofs. They are the ones in the garden picture from 1932. Look for steel swimmers on the gates.',
+  leave: 'Look left along the wall to the far end. The way in is there, between two small towers with tile roofs, the ones in the garden picture from 1932. If you cross for a closer look, find the steel swimmers on the gates, and then come back to this side.',
   more: {
     address: '154 Columbia Drive, Tampa, FL 33606',
     history: [
@@ -91,7 +91,7 @@ export const royJenkinsPool: TourStop = {
   audio: [
     'Stand on the water side of Columbia Drive, with the marina behind you. Face the long wall across the street.',
     'That is a swimming pool, and you cannot see a drop of it. The deck is on the second floor. The changing rooms were at street level, underneath. It was built that way in 1929.',
-    'Look for the tile roof at the near end. It covers a strip of shade beside the pool. There is a photograph from that end, of a swim meet in February. The deck is packed, and nearly everybody is in a coat except the swimmers.',
+    'Look for the tile roof at the near end. It covers a strip of shade beside the pool. At a swim meet one February the deck was packed, and nearly everybody but the swimmers was in a coat.',
     'Now turn around, and look at how close the marina is. In September of 2024, Hurricane Helene pushed that water over the road and into the building. Having the deck upstairs did not help. The pumps, the filters and the elevator all had to be replaced.',
     'The repairs took nine months and more than six hundred thousand dollars. In July of 2025 people were back in the water. If the pool is open while you are here, listen. You may hear it from this side of the street.',
   ],

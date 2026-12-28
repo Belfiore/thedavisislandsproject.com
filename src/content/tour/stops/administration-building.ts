@@ -9,7 +9,7 @@ export const administrationBuilding: TourStop = {
   fate: 'Open by March 1925, now a preschool',
   why: 'The company that made and sold the island worked in this low building. Preschoolers have it now.',
   stand: {
-    say: 'The sidewalk across Davis Boulevard from number 30, the Seaborn Day School, a few steps toward the bridge from its front door. If an oak hides the round tower, keep going until you can see it.',
+    say: 'The sidewalk across Davis Boulevard from number 30, the Seaborn Day School, a few steps toward the bridge from its front door. If an oak hides the round tower, move a few steps toward the bridge until you can see it.',
     facing: 'the front of the low building, with the round tower at its corner.',
     note: 'This is a working school. Stay on this side of the street, and keep the children out of your pictures.',
   },
@@ -57,7 +57,7 @@ export const administrationBuilding: TourStop = {
     },
     {
       asset: 'ast-13260',
-      caption: 'The lounge, with desks along the glass doors and nobody at them.',
+      caption: 'The lounge, with desks along the glass doors.',
       alt: 'A large room with a beamed ceiling, wicker sofas and armchairs, a fireplace at the end, and a row of tall arched glass doors',
     },
     {
@@ -100,6 +100,6 @@ export const administrationBuilding: TourStop = {
     'Follow the front of the building away from the tower, along the round awnings. The lounge was most likely in there. The company put out wicker sofas, hung a row of chandeliers, and set desks beside the glass doors.',
     'At the back was a room with rows of folding chairs and a screen on the end wall.',
     'Now look at the ground by the corner. In the spring of nineteen twenty-six a newsreel crew stood there with a camera on three legs, filming the island to advertise it around the country. By the end of that summer another company was running the place.',
-    'A school moved in a few years later, and there is a school in it today. The people who go in on weekday mornings are a good deal shorter now, and nobody asks them for twenty percent down.',
+    'A school moved in a few years later, and there is a school in it today.',
   ],
 }

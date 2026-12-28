@@ -15,7 +15,7 @@ export const coliseum: TourStop = {
   },
   cues: [
     {
-      title: 'Start at the corner townhouse.',
+      title: 'Look at the corner townhouse.',
       text: 'The nearest corner of the Coliseum stood about where that house and its fence are now. The walls were rough stucco over a wooden frame. Nothing of it is left.',
       toward: [-82.45334, 27.92418],
     },
@@ -28,7 +28,7 @@ export const coliseum: TourStop = {
     },
     {
       title: 'Follow Chesapeake to the end of the houses.',
-      text: 'The side of the hall ran that way, to a stage at the far end. Count the front doors you can see. One hall took up about the same ground.',
+      text: 'The side of the hall ran that way, to a stage at the far end. One hall took up about the ground that all these houses share now.',
       toward: [-82.45425, 27.92402],
       shot: 'ast-13207',
     },
@@ -60,8 +60,8 @@ export const coliseum: TourStop = {
     },
     {
       asset: 'ast-13652',
-      caption: 'Bowling came last. About twenty women step up at once, and a man has walked out onto the lanes to face them. It looks like a lesson.',
-      alt: 'About twenty women in a row at a bowling alley, all stepping up to the lanes at once, with a man standing on the lanes in front of them',
+      caption: 'Bowling came last. About twenty women hold hands and pose as if they were all bowling at once, and a man has walked out onto the lanes to face them.',
+      alt: 'About twenty women in a row at a bowling alley, holding hands and posing as if bowling, with a man standing on the lanes in front of them',
       note: 'The collection files this under 1970. The lanes had closed by 1965 and the building burned in 1967, so it has to be earlier.',
     },
     {
@@ -73,7 +73,7 @@ export const coliseum: TourStop = {
   story: [
     'It had been burning for an hour before anybody noticed. That was a Thursday night, January 26, 1967. The hall had been empty for more than a year, and it was not insured. Twenty-three fire trucks came. So did about a thousand people, to watch.',
     'Embers came down all over the neighborhood. People stood in their yards with garden hoses and put them out. The Coliseum was lost, and not one other building was.',
-    'It had opened in 1925 with fireworks and three orchestras. When the boom ended it took whatever work it could get: auto shows, a movie studio, twenty years of roller skating, thirty-six lanes of bowling.',
+    'It had opened in 1925 with fireworks and three orchestras. When the boom ended it took whatever work it could get: auto shows, a movie studio, twenty years of roller skating and, last of all, bowling.',
   ],
   leave: 'Go back to the 1967 picture and follow the thin line that runs up from the street. It is a cable, and it is pulling a tower over with its little roof still on.',
   more: {
@@ -100,10 +100,10 @@ export const coliseum: TourStop = {
   },
   audio: [
     'Stand at the corner of Danube and Chesapeake and look diagonally across the intersection, at the townhouses.',
-    'Take the corner house first. The nearest corner of the Davis Islands Coliseum stood about there. Now look along Danube. That was the front: two towers with open tops, and a wide arch between them to walk in under.',
+    'Take the corner house first. The nearest corner of the Davis Islands Coliseum stood about there. Now look along Danube. That was the front: two towers with open tops, and a wide arch between them. You walked in under the arch.',
     'Then follow Chesapeake the other way, to the end of the houses. The building went about that far. Inside was one long dance floor, with a stage at the end.',
-    'There is a photograph of it from 1929, on the night of an American Legion ball. Hundreds of couples are on the floor, and the crowd goes all the way back to the stage. The insurance men noted that the hall had electric lights and no heat.',
+    'On the night of an American Legion ball in 1929, hundreds of couples were on that floor, all the way back to the stage. The insurance men noted that the hall had electric lights and no heat.',
     'Filling a room that size got harder when the boom was over. In 1932 a movie company rented the floor and put up sets on it, and never finished a feature. After that it was a roller rink, for more than twenty years. Then it was a bowling alley.',
-    'The lanes closed in 1965. The building was empty when it caught fire, one night in January of 1967. The fire marshal blamed vandals. You could see it burning from St. Petersburg.',
+    'The lanes closed in 1965. The building was empty when it caught fire, one night in January of 1967. The fire marshal blamed vandals. You could see it burning from Saint Petersburg, across the bay.',
   ],
 }

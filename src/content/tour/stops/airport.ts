@@ -40,6 +40,7 @@ export const airport: TourStop = {
       asset: 'ast-13285',
       caption: 'The old terminal from the road along the water. The rounded front looked back toward where you are. The striped cones in the grass carry lights.',
       alt: 'A white stepped terminal building with a glass control tower and a rounded front, seen across grass and a post fence, with parked cars and the bay at the right',
+      note: 'The library is not sure that the Burgert Brothers took this one.',
     },
     {
       asset: 'ast-13284',

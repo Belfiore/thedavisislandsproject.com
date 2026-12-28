@@ -7,7 +7,7 @@ export const tampaGeneral: TourStop = {
   short: 'Tampa General',
   route: 'both',
   fate: 'Open since 1927, still growing',
-  why: 'A big hospital on a made island, a few feet above the bay it has to keep out.',
+  why: 'This big hospital stands about six feet above the bay. When a hurricane comes, it puts up a wall.',
   stand: {
     say: 'The far edge of the little garden, with the garden behind you and the hospital across the driveway. Stay out of the driveway itself. Ambulances use it.',
     facing: 'the front of the hospital, across the driveway.',
@@ -16,7 +16,6 @@ export const tampaGeneral: TourStop = {
     {
       title: 'Look at the ground floor.',
       text: 'Nothing critical was put on it. This part of the hospital opened in 2007, with the emergency room one floor up and parking underneath. The ground here is about six feet above the bay.',
-      shot: 'ast-9310',
     },
     {
       title: 'Follow the ramp up.',
@@ -72,7 +71,7 @@ export const tampaGeneral: TourStop = {
     'In 2024 two hurricanes came thirteen days apart, and the hospital stayed open. Before each storm, crews stood up a temporary wall around the main buildings, about a thousand feet of it. Helene put the bay into the island’s streets. The hospital reported that the wall kept it out.',
     'They are still building. As of December 2026, a thirteen-story tower is going up at the tip, due to open in 2028.',
   ],
-  leave: 'A map of 1921 shows a small natural island about here, called Little Grassy. The city bought it for a park that year, after a vote that went 694 to 692.',
+  leave: 'A map of 1921 shows a small natural island about here. People called it Little Grassy. The city bought it for a park that year, after a vote that went 694 to 692.',
   more: {
     address: '1 Tampa General Circle, Tampa, FL 33606',
     history: [

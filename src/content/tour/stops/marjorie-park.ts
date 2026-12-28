@@ -7,11 +7,11 @@ export const marjoriePark: TourStop = {
   short: 'Marjorie Park',
   route: 'both',
   fate: 'City land since 1924, still a park',
-  why: 'In 1924 people stood in line overnight to buy this island. Most of it was still under water.',
+  why: 'You are standing on the bottom of the bay. Dredges pumped it up here after the lots were sold.',
   stand: {
-    say: 'The end of the park lawn, past the tall palm, where the grass runs out at the water. The tennis courts are behind you.',
+    say: 'The end of the park lawn, past the tall palm, where the grass ends at the shrubs along the water. The tennis courts are behind you.',
     facing: 'the water, with the towers of downtown behind it.',
-    note: 'Mind the edge. The seawall is just past the shrubs.',
+    note: 'Stay on the grass. The seawall is just past the shrubs.',
   },
   cues: [
     {
@@ -23,7 +23,7 @@ export const marjoriePark: TourStop = {
     },
     {
       title: 'Look at the channel in front of you.',
-      text: 'This is Seddon Channel, cut for ships through one of the two islands that were here first. Harbour Island is on the far side. The maps of 1879 and 1921 show water on your side too, right where the grass is.',
+      text: 'This is Seddon Channel, cut for ships through one of the two islands that were here first. Harbour Island is on the far side. The maps of 1879 and 1921 show water on this side too, right where the grass is.',
       shot: 'ast-13554',
     },
     {
@@ -72,17 +72,17 @@ export const marjoriePark: TourStop = {
     },
   ],
   story: [
-    'On Friday, October 3, 1924, a line formed on Franklin Street, downtown. It was still there in the morning. When the doors opened, D. P. Davis sold about 300 lots in three hours, no more than two to a customer, for $1,683,582.',
+    'D.P. Davis sold about 300 lots in three hours, no more than two to a customer, for $1,683,582. The line outside his office on Franklin Street, downtown, had formed the night before, on Friday, October 3, 1924.',
     'The lots were out here, on paper. What was really here was two low islands, some mud that showed at a very low tide, and the bay. The dredges had not started. One historian of the island wrote that every lot was still “under waters inhabited by mullet and catfish.”',
     'The buyers put down a fifth of the price and signed notes for the rest. Then the dredges came, and pumped the bottom of the bay into heaps until the lots were where the map said they were.',
   ],
-  leave: 'The park got its name while the ground you are on was still water. Davis announced it ten days before the sale, and called it after his wife, Marjorie.',
+  leave: 'Davis named the park for his wife, Marjorie, ten days before the first sale. The ground you are on was still water, and she had died two years earlier.',
   more: {
     address: '35 to 97 Columbia Drive, Tampa, FL 33606',
     history: [
       'Before 1924 there were two islands here, Little Grassy Island to the north and the larger Depot Key, also called Big Grassy, to the south. Local histories say that the ship channel was cut through the small one in the early 1900s, and that what was left on the far side became Seddon Island, now Harbour Island. In a lawsuit of 1924 the city and Davis swore that most of the area had less than two feet of water over it, and that the flats were almost bare at a very low tide. The place where you stand falls in open water on the chart of 1874 to 1879 and on the government map of 1921, though maps that old can be laid over today’s only to within about fifty yards.',
       'The first sale was held on Saturday, October 4, 1924, at 502 Franklin Street, at fixed prices, first come, first served, with a limit of two lots a buyer and 20 percent down. Some people were said to have waited forty hours. Accounts differ on the count: most say about 300 lots, and one says 306. The $1,683,582 was the face value of the contracts and not cash in the drawer. It is about $32.7 million in 2026 money. Some lots changed hands before their buyers had left the office. A dry goods merchant named Penn Dawson bought two and passed them on for a $1,000 bonus.',
-      'Davis announced the names Davis Islands and Marjorie Park on September 24, 1924. The park honors his wife, Marjorie Merritt Davis. It was planned at 55 acres and deeded to the city on December 18, 1924. The county’s record shows 17.07 acres today, along Columbia Drive and Seddon Channel.',
+      'Davis announced the names Davis Islands and Marjorie Park on September 24, 1924. The park honors his first wife, Marjorie Merritt Davis, who had died in 1922. It was planned at 55 acres and deeded to the city on December 18, 1924. The county’s record shows 17.07 acres today, along Columbia Drive and Seddon Channel.',
       'The basin at the south end was dredged in 1926 as the Marjorie Park Yacht Basin. It is the city’s Marjorie Park Marina now, with 32 monthly slips, dockage for visiting boats, fuel, and a dock master’s building from 2005. The county’s records put it at 97 Columbia Drive. Some boating guides say 115.',
       'The Sandra W. Freedman Tennis Complex, at 59 Columbia Drive, has eight clay courts. It descends from the Davis Islands Tennis Club, which opened in 1925 at 15 Columbia Drive, cost $50,000 and held the Dixie Cup tournament. The hospital’s growth in the 1980s pushed the courts into the park. They were renamed in 1995 for Tampa’s first woman mayor, a champion player herself.',
       'The Junior League of Tampa has its headquarters at 87 Columbia Drive, dedicated on March 8, 1964, on park land deeded in June 1959 under Mayor Nick Nuccio. The Davis Islands Garden Club, at 81, was organized in 1936 and built its clubhouse in 1957.',
@@ -106,11 +106,11 @@ export const marjoriePark: TourStop = {
     ],
   },
   audio: [
-    'You are in Marjorie Park, at the end of the lawn, where the grass runs out at the water. Face the towers of downtown.',
+    'You are in Marjorie Park, at the end of the lawn, by the shrubs along the water. Face the towers of downtown.',
     'In nineteen twenty-four the sales office for this island was over there, on Franklin Street. One night in October there was a line of people outside it, waiting for the doors to open in the morning.',
-    'Now bring your eyes down to the water. This is Seddon Channel, cut for ships. The lots were on your side of it, and your side was mostly bay as well. A lot of it was shallow enough to wade. On the old maps you are standing in water.',
+    'Now bring your eyes down to the water. This is Seddon Channel, cut for ships. The lots were on this side of it, and this side was mostly bay too. A lot of it was shallow enough to wade. On the old maps you are standing in water.',
     'About three hundred lots went in three hours anyway. The buyers put a fifth down and went home with a contract for a piece of the bay.',
     'Turn around and look at how flat the ground is. The lawn, the tennis courts and the streets behind them were the bottom of the bay. Dredges sucked up the sand and pushed it through pipes, the water ran off, and the sand that stayed is under the grass.',
-    'The man who sold it was D. P. Davis. He named the park for his wife, Marjorie.',
+    'The man who sold it was David Paul Davis. He named the park for his wife, Marjorie, who had died two years before.',
   ],
 }

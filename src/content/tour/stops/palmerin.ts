@@ -7,7 +7,7 @@ export const palmerin: TourStop = {
   short: 'the Palmerin',
   route: 'both',
   fate: 'Standing since 1926, now assisted living',
-  why: 'The island’s smaller hotel, which lasted by changing its name and its job whenever it had to.',
+  why: 'Auctioned in its second year, this hotel has gone by four names. Now it is assisted living.',
   stand: {
     say: 'The west sidewalk of East Davis Boulevard, a few steps up from Bosphorous Avenue. The pointed arches are across the boulevard.',
     facing: 'the three arches at the front door.',
@@ -15,7 +15,7 @@ export const palmerin: TourStop = {
   },
   cues: [
     {
-      title: 'Start with the three arches.',
+      title: 'Look at the three arches.',
       text: 'Each one comes to a point, like a candle flame, with a tuft of carved leaves on the tip. The hotel’s name was on the mat between the two middle columns.',
       toward: [-82.455705, 27.92965],
       shot: 'ast-13326',
@@ -24,11 +24,12 @@ export const palmerin: TourStop = {
       title: 'Look above them for the tower.',
       text: 'It has narrow pointed openings on each side. In the 1930s a big sign with the hotel’s name stood behind it. From here you would have read it backward, because it faced the other way.',
       toward: [-82.455638, 27.929802],
-      shot: 'ast-13402',
+      shot: 'ast-13428',
+      detail: [32, 25, 24, 28],
     },
     {
       title: 'Finish at the lower wing.',
-      text: 'Find three windows in a row with pointed caps. They are the shape of the front arches again, filled in with carving. The trim is there in 1928 and it is there in 2007.',
+      text: 'Find three windows in a row with pointed caps. They repeat the shape of the front arches, filled in with carving. The same trim is in the pictures of 1928 and 2007.',
       toward: [-82.45558, 27.92957],
       shot: 'ast-13428',
       detail: [52, 30, 46, 44],
@@ -73,7 +74,7 @@ export const palmerin: TourStop = {
     },
   ],
   story: [
-    'The lobby was furnished in March 1926. Not two years later, in February 1928, the Palmerin went to public auction. It brought $125,000, less than it had cost to build. The buyer, an investor from Pennsylvania, kept it open.',
+    'The Palmerin had not been open two years when it went to public auction, in February 1928. It brought $125,000, less than it had cost to build. The buyer, an investor from Pennsylvania, kept it open.',
     'After that the names came and went. It was the Mirasol Plaza, then Hudson Manor. In 1964 Bernie Little bought it. He owned the Miss Budweiser racing boat, and he made the place the Davis Islands Motor Hotel, with a bar called the Islands Club.',
     'The last tenants moved out in January 1990. By the end of August it was open again as a retirement home, under one of its old names. It is still Hudson Manor in 2026.',
   ],
@@ -106,7 +107,7 @@ export const palmerin: TourStop = {
     'Start with those arches. In 1926 you would have walked in between the columns, over a mat with the hotel’s name on it, and found a fountain in the court behind.',
     'Look up, above the arches, to the tower. In the thirties there was a big sign behind it that spelled out Palmerin. It faced away from you. From this sidewalk you got it backward.',
     'Now go down to the lower wing, and find three windows in a row with pointed caps. It is the shape of the arches once more, on a smaller scale.',
-    'In the old photographs the walls just look pale. When the building became a retirement home, in 1990, it was painted salmon pink. A newspaper wrote at the time that it had been that color to begin with. See what color it is for you.',
+    'In the old photographs the walls just look pale. When the building became a retirement home, in 1990, it was painted salmon pink. A newspaper wrote at the time that it had been that color to begin with. See what color it is today.',
     'It had been through a few names by then, and an auction when it was two years old. In the sixties it was a motor hotel, and the man who owned it also owned the Miss Budweiser, a racing boat.',
     'People live here now, so leave them out of your pictures.',
   ],
