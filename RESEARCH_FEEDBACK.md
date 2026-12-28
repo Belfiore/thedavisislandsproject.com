@@ -192,22 +192,27 @@ Found while every stop of `/tour` was rewritten and checked. Nothing under `rese
 | Record | What was seen | What would help |
 |---|---|---|
 | ast-9517 | Credited to "Wikimedia Commons contributor" under CC BY-SA 3.0. The Commons page (File:Spanish_apartments_davis_island.jpg) names Ebyabe and gives CC BY 2.5. | The photographer's name and the right license. |
-| ast-9308, ast-9310, ast-9316 | No creator. The Commons pages name FightingRaven531, DanTD and Eric Statzer. A Creative Commons license asks for the name. | The three names. |
+| ast-9308, ast-9310, ast-9316 | Listed twice in the archive, once without the photographer. waterfront-media.csv has the names (FightingRaven531, DanTD and Eric Statzer). A Creative Commons license asks for the name. | The two entries joined. |
 | ast-9522 | Dated 1925. The library's record for item 4286 says April 1, 1926, and the finished Palace of Florence stands behind the crew. | The library's date. |
 | ast-9523 | Labeled as Davis's Administration Building in 1925. It shows the 1938 terminal at Peter O. Knight Airport (library item 18827, January 9, 1938). | A new title, date and landmark. |
 | ast-9524 | Dated 1925. Tampa General, begun in March 1926, looks finished in it. | A date of late 1926 or 1927, marked as inferred. |
 | ast-13111 | Dated 1970. It shows the bridge finished in 1966 under construction. | A date of about 1965 or 1966. |
 | ast-13117, clm-13109 | Dated 1973. Other accounts have the country club for sale in 1964 and gone by 1966, and houses stand on the lots from 1970. | The date reviewed against cfl-1311. |
+| ast-9515 | The archive gives only the year. "November 16, 1926" is written on the negative. | The full date. |
+| ast-0013 | Dated February 4, 1925 on the archive page. The record's own date_assessment says that is the date of the copy negative. The view is from before October 1924. | The archive page to print the date of the view, not the date of the copy. |
 | ast-13650 to ast-13654 | Dated January 1, 1970. The bowling lanes closed by 1965 and the Coliseum burned on January 26, 1967. | "Before 1965", marked as inferred. |
 | ast-13693, ast-13773, ast-13675, ast-13679, ast-13742, ast-13649 | January 1 of a year stands for "year only". Pages that print the full date show a false one. | The year alone. |
 | ast-13644 | Titled as buildings on East Davis Boulevard and tagged to the Village. It shows the Palmerin and the Mirasol. | The landmark changed. |
 | ast-0060, ast-0062, ast-0063 | Titled Davis Islands Pharmacy. The building is reported to carry a Florida Electric Supply sign. | A second look at full size. |
 | ast-9504 | Members of the Merry Makers Club, May 23, 1931. Several of the men are reported to be in blackface. The tour does not use it. | The owner's decision on how the archive should present it. |
-| ast-9528, ast-9508 | Marked `credited_link`, while other items of the same collection and years are marked public domain. The tour does not use them. | A rights review, so that they match. |
+| ast-9528, ast-9508 | Marked `credited_link`, while other items of the same collection and years are marked public domain. The library's records for items 4612 and 7769 say public domain, no copyright in the United States. The tour does not use them. | A rights review, so that they match. |
 | ast-0057, ast-0058 and the other Gandy photographs | Recorded as CC BY 3.0. The library's page for ast-0057 is reported to show a noncommercial badge beside that text. | The library's own answer on which applies. |
 | The Merry Makers Club | The old tour put the clubhouse at Danube and Barbados avenues. City footprint city-317493 and the parcel put it at Danube and Chippewa, a block north. | Any record that repeats Barbados corrected. |
 | cfl-9502, clm-8251 and the Coliseum's landmark story | Two notes on the same article by Kite-Powell read its $100,000 differently. cfl-9502 has it as the price of a sale in 1963. clm-8251 has it as what Harry Warner later asked the City for the empty hall, which the City declined. Both may be right. The article could not be opened for this work, so the tour gives only the offer to the City. | The article read again, and the notes and the landmark story made to agree. |
 | 32 Aegean Avenue and 116 West Davis Boulevard | November 21, 2024 and August 15, 2025 are given as the days the houses came down. They are the dates of the permits (BDE-25-0443915 and BDE-25-0444493). A property record has the first signed off on January 6, 2025. | "Permit issued" and "demolished" kept apart. |
+| Tampa General from the bridges | The old tour had it to the northwest. It is to the northeast (city footprint city-392785). | Nothing in the records to change. |
+| lm-9508, gaz-040, gaz-048 | The country club's pin (27.92095, -82.45515) is about 140 m from where the clubhouse stood. The aerial of June 12, 1927 and lots 1960380000 and 1960385550 put it at the Luzon Avenue end of the block. | The point moved. |
+| lm-9303, gaz-012, gaz-043 | The yacht club's pin (27.9085, -82.4501) is about 110 m from the clubhouse (city-272510, bld-9306). | The point moved. |
 | The Mirasol's yacht basin | Described as east of the hotel, toward Seddon Channel. The 1926 and 1927 photographs and the plan put it behind the hotel, on the west. | The side corrected. |
 | The seaplane basin | Described as dredged in the 1930s. Aerials of February 1938, March 1939 and July 1939 (ast-4231, ast-4232, ast-4236) show open water there. The arm of sand is new in ast-4276, and the ground beside it is being filled in ast-4238 (July 2, 1941). | A date of about 1941 for the arm. |
 | Streets under the airfield | An aerial of about 1938 shows streets and a canal where the runways are, and one of 1957 does not. clm-12024 puts the filling of canals in the 1930s. | The filling dated from the frames between them. |

@@ -2,7 +2,7 @@
 
 December 28, 2026. For Seb, to take along on one walk. Two jobs at each stop: take the pictures, and check what the page says against what is there.
 
-**Nobody has stood on these spots for this page.** Every standing spot, crossing and direction was worked out from measured sidewalks, building outlines, the City's crossings and a laser survey from January 2025. Google Street View could not be opened from where the page was built. Treat the whole page as unproven until somebody has walked it once with the phone in hand.
+**Nobody has stood on these spots for this page.** Every standing spot, crossing and direction was worked out from measured sidewalks, building outlines, crossings from OpenStreetMap and the County's aerial photograph, and a laser survey from January 2025. Google Street View could not be opened from where the page was built. Treat the whole page as unproven until somebody has walked it once with the phone in hand.
 
 9 of the 18 stops have no photograph from this century. The rest have one from 2007 to 2024, and each is labeled with its year.
 
@@ -18,7 +18,7 @@ These matter more than any picture.
 
 ## Crossings to try
 
-Each was read from the City's crossing data, from OpenStreetMap or from the federal aerial photograph.
+The marked ones were read from OpenStreetMap, or from white bars seen in the laser survey of January 2025 and the County's aerial photograph of 2022 to 2023. For three we found no marked crosswalk, and the line simply goes straight over: Arbor Place at Columbia Drive, Danube Avenue at West Davis Boulevard, and Columbia Drive at Bosphorous Avenue.
 
 - Columbia Drive at Arbor Place, then across Arbor Place.
 - The two crosswalks at the top of Columbia Drive, with the small island between them. Is there a signal? Does hospital traffic stop?
@@ -62,7 +62,7 @@ These are looked for during the walks. An oak can hide any of them.
 
 Only `pair` two pictures that were taken from the same side. Each stop below gives the one to match. Without a caption the page writes a plain one, and without a credit it prints "Davis Islands Project".
 
-A recorded voice can replace the phone's own the same way: `public/tour/audio/mirasol.mp3` for a stop, and `public/tour/audio/palace-of-florence-to-mirasol.mp3` for a walk. The words to read are in `audio` in `src/content/tour/stops/` and `src/content/tour/walks.ts`.
+A recorded voice can replace the phone's own the same way: `public/tour/audio/mirasol.mp3` for a stop, and `public/tour/audio/palace-of-florence-to-mirasol.mp3` for a walk. The words to read are in `audio` in `src/content/tour/stops/` and `src/content/tour/walks.ts`. For the cart loop, put `cart-` in front: `cart-palace-of-florence-to-mirasol.mp3`. Its words are in `src/content/tour/drives.ts`.
 
 ## Taking them
 
