@@ -1,11 +1,16 @@
 // What a visitor needs before setting out. Everything here has a source; what has none is left out.
 // Checked December 28, 2026. Hours, repairs and restaurants change: look again when a date here is old.
-export type Tip = { title: string; text: string; source?: { title: string; href: string } }
+import type { Shot } from './types'
+
+type Source = { title: string; href: string }
+/** `cart` is what changes for the loop by cart or car. Null leaves the tip out of it. */
+export type Tip = { title: string; text: string; source?: Source; cart?: { text: string; source?: Source } | null }
 
 export const before: readonly Tip[] = [
   {
     title: 'Parking',
     text: 'The walk starts at the small public lot in Marjorie Park, on Columbia Drive beside the tennis courts. It holds about a dozen cars, and the long lot next to it is private.',
+    cart: { text: 'The loop starts at the small public lot in Marjorie Park, on Columbia Drive beside the tennis courts. It holds about a dozen cars, and the long lot next to it is private.' },
     source: { title: 'OpenStreetMap', href: 'https://www.openstreetmap.org/way/263659980' },
   },
   {
@@ -21,11 +26,16 @@ export const before: readonly Tip[] = [
   {
     title: 'By bus',
     text: 'As of August 2026, HART’s Route 5 goes to Tampa General Hospital, which is on the walk. Check the times before you leave.',
+    cart: null,
     source: { title: 'HART schedule book', href: 'https://gohart.org/Style%20Library/goHART/pdfs/service/HART_Schedule_Book_081626.pdf' },
   },
   {
     title: 'Restrooms',
-    text: 'Go before you come. The City lists a public restroom at Davis Islands Park, by the ball fields across Columbia Drive from the pool, but that is near the end of the walk and we found no hours for it.',
+    text: 'Use a restroom before you leave home. The City lists a public one at Davis Islands Park, by the ball fields across Columbia Drive from the pool, but that is near the end of the walk and we found no hours for it.',
+    cart: {
+      text: 'Use one before you leave home. OpenStreetMap shows restrooms by the seaplane basin, at stop 14, and the City lists one at Davis Islands Park, by the ball fields across Columbia Drive from the pool, near the end. We found no hours for either.',
+      source: { title: 'OpenStreetMap', href: 'https://www.openstreetmap.org/node/13938634001' },
+    },
     source: {
       title: 'City of Tampa facilities map',
       href: 'https://arcgis.tampagov.net/arcgis/rest/services/FacilitiesMunicipal/CityFacilities/FeatureServer/0',
@@ -34,15 +44,17 @@ export const before: readonly Tip[] = [
   {
     title: 'Water',
     text: 'Bring a bottle. We found no record of a drinking fountain on the walk, and the first shops are about three quarters of the way round.',
+    cart: { text: 'Bring a bottle. OpenStreetMap shows a drinking fountain by the seaplane basin, at stop 14. The shops are at stop 16, near the end.', source: { title: 'OpenStreetMap', href: 'https://www.openstreetmap.org/node/13938637201' } },
   },
   {
     title: 'Shade',
     text: 'About a third of the walk is under trees. There is almost none by the bridges, and not much between the Mirasol and Davis’s last house. Wear a hat.',
+    cart: null,
     source: { title: 'U.S. Geological Survey lidar, January 2025', href: 'https://www.usgs.gov/3d-elevation-program' },
   },
   {
     title: 'Weather',
-    text: 'From June through September, afternoon thunderstorms are common and the average high is about 90 degrees. Walk in the morning in those months.',
+    text: 'From June through September, afternoon thunderstorms are common and the average high is about 90 degrees. Go in the morning in those months.',
     source: { title: 'National Weather Service, Tampa Bay', href: 'https://www.weather.gov/tbw/RainySeason' },
   },
   {
@@ -53,11 +65,20 @@ export const before: readonly Tip[] = [
   {
     title: 'Strollers and wheelchairs',
     text: 'The first stop is across the grass in Marjorie Park, and the rest keeps to sidewalks, paths and street crossings. The City’s sidewalk records do not say which corners have ramps.',
+    cart: {
+      text: 'The first stop is across the grass in Marjorie Park. Some stretches at the north end are on foot, on sidewalks and paths. The seaplane basin and the yacht club have no sidewalk. The City’s records do not say which corners have ramps.',
+      source: { title: 'City of Tampa sidewalk map', href: 'https://arcgis.tampagov.net/arcgis/rest/services/Transportation/Sidewalks/FeatureServer/0' },
+    },
     source: { title: 'City of Tampa sidewalk map', href: 'https://arcgis.tampagov.net/arcgis/rest/services/Transportation/Sidewalks/FeatureServer/0' },
   },
   {
     title: 'Food',
     text: 'The restaurants are in the Village, on East Davis Boulevard, about three quarters of the way round. Bring a snack if that is too long to wait.',
+    cart: { text: 'The restaurants are in the Village, on East Davis Boulevard, at stop 16 of 18. Bring a snack if that is too long to wait.' },
+  },
+  {
+    title: 'Signal',
+    text: 'Open this page while you have a signal, and leave it open. The words, the maps and the directions then work without one. A photograph you have not reached yet may not load, and a reload needs a signal.',
   },
   {
     title: 'Closures',
@@ -105,7 +126,7 @@ export const carts: readonly Tip[] = [
 ]
 
 export const sit: { text: string; places?: readonly { name: string; text: string }[] } = {
-  text: 'The Village, on East Davis Boulevard, is the place to eat. These three were open at some point in 2026, but check the hours before you count on one.',
+  text: 'The Village, on East Davis Boulevard, is the place to eat. We found these three in business during 2026. Check the hours before you count on one.',
   places: [
     { name: 'DI Coffee Bar', text: '214 East Davis Boulevard. Coffee, with seats outside.' },
     { name: '220 East', text: '220 East Davis Boulevard. Lunch and dinner, with tables outside.' },
@@ -113,7 +134,7 @@ export const sit: { text: string; places?: readonly { name: string; text: string
   ],
 }
 
-export const detours: readonly { slug: string; title: string; address: string; note?: string; text: string; at: [number, number]; shot?: string }[] = [
+export const detours: readonly { slug: string; title: string; address: string; note?: string; text: string; at: [number, number]; shot?: Shot }[] = [
   {
     slug: 'milam',
     title: 'The vice president’s house',
@@ -129,13 +150,6 @@ export const detours: readonly { slug: string; title: string; address: string; n
     note: 'This is a working fire station. Keep the driveway clear.',
     text: 'The island’s firehouse was built in 1958, and one account has it opening in April 1959. Hurricane Helene put three feet of water in it in September 2024. Nearly a year later the crews were still working out of trailers, and the City was looking for $23 million to rebuild the station higher.',
     at: [-82.450059, 27.921617],
-    shot: 'ast-9532',
-  },
-  {
-    slug: 'baptist-church',
-    title: 'Davis Islands Baptist Church',
-    address: '211 Como Street, at Biscayne Avenue',
-    text: 'County records date this two-story church to 1973 and still use its old name. It is now the Davis Islands campus of South Tampa Fellowship. The walk passes it on Danube Avenue, just after Biscayne.',
-    at: [-82.454735, 27.925976],
+    shot: { asset: 'ast-9532', caption: 'The station in 1973, with the engines in their bays.', alt: 'A low fire station with two wide bays open and a fire engine standing in each' },
   },
 ]

@@ -41,7 +41,11 @@ export function useWhere(): Where {
           setOn(false)
           setFix(null)
           setTrouble('Your browser did not share your location. The map and the directions still work without it.')
-        } else setTrouble('No clear signal yet. The map and the directions still work without it.')
+        } else {
+          // An old dot would say that they are still there.
+          setFix(null)
+          setTrouble('No clear signal right now. The map and the directions still work without it.')
+        }
       },
       { enableHighAccuracy: true, maximumAge: 5000, timeout: 20000 },
     )
@@ -49,6 +53,9 @@ export function useWhere(): Where {
   useEffect(() => quit, [quit])
   return { on, fix, trouble, start, stop }
 }
+
+/** A fix worse than this, in metres, says which street at best. */
+const ROUGH = 60
 
 /** The button under a map, and how far there is still to go. */
 export function WhereAmI({ where, to, name }: { where: Where; to: Point; name: string }) {
@@ -66,7 +73,9 @@ export function WhereAmI({ where, to, name }: { where: Where; to: Point; name: s
             ? on
               ? 'Looking for you…'
               : ''
-            : left > 4000
+            : fix!.within > ROUGH && left < fix!.within + 1000
+              ? `Your phone can only place you to within ${distance(fix!.within)} right now, so go by the map and the directions.`
+              : left > 4000
               ? `You are about ${distance(left)} from here.`
               : left <= Math.max(12, Math.min(fix!.within, 30))
                 ? `You are at ${name}, or within a few steps of it.`

@@ -11,6 +11,7 @@ import {
   legMinutes,
   legTo,
   minutes,
+  pace,
   pairOf,
   recordings,
   shotsOf,
@@ -25,8 +26,10 @@ import {
 } from '@/content/tour'
 import { places } from '@/content/tour/places'
 import { before, carts, detours, sit, type Tip } from '@/content/tour/visit'
+import { metres } from '@/content/tour/ground'
 import { start } from '@/content/tour/walks'
 import { TourMapFrame } from './map'
+import { aside, pairs } from './plan'
 import { creditOf, Figure, Photo, Strip, useViewer } from './photos'
 import { legScene, nameOf, placeOf, routeScene, stopScene } from './scenes'
 import { Listen, type Clip, type Voice } from './voice'
@@ -199,6 +202,10 @@ export function Walk({ leg, route, voice, where, alone }: Shared & { leg: RouteL
   const to = capital(nameOf(leg.to)),
     back = leg.to === 'start',
     rides = leg.run.steps.some((s) => !s.foot),
+    // The place to leave the cart: the end of the last stretch that is driven, which may be short of the spot.
+    parked = [...leg.steps].filter((_, i) => !leg.run.steps[i].foot).at(-1)?.to,
+    // What there is to see on the way belongs with the step that passes it.
+    pass = leg.along ? passing(leg) : -1,
     time = legMinutes(leg),
     n = back ? 0 : route.stops.indexOf(leg.to as StopSlug) + 1
   return (
@@ -242,6 +249,14 @@ export function Walk({ leg, route, voice, where, alone }: Shared & { leg: RouteL
                 {route.mode === 'cart' && (leg.run.steps[i].foot ? 'On foot, ' : 'Drive, ')}
                 {distance(leg.run.steps[i].metres)}
               </small>
+              {i === pass && leg.along && (
+                <div className="along">
+                  <h3>
+                    <span>On the way</span> {leg.along.title}
+                  </h3>
+                  <p>{leg.along.text}</p>
+                </div>
+              )}
             </li>
           ))}
         </ol>
@@ -250,27 +265,30 @@ export function Walk({ leg, route, voice, where, alone }: Shared & { leg: RouteL
         </p>
         <Listen voice={voice} clip={legClip(leg)} what="Hear the directions" />
       </section>
-      {leg.along && (
-        <section className="along">
-          <h2>On the way</h2>
-          <h3>{leg.along.title}</h3>
-          <p>{leg.along.text}</p>
-        </section>
-      )}
       <p className="googleWay">
-        <a href={directionsTo(placeOf(leg.to), rides ? 'cart' : 'walk')} target="_blank" rel="noreferrer">
+        <a href={directionsTo(parked ?? placeOf(leg.to), rides ? 'cart' : 'walk')} target="_blank" rel="noreferrer">
           {rides ? 'Open driving directions' : 'Open walking directions'} <ExternalLink size={16} aria-hidden="true" />
         </a>
-        <span>In Google Maps, to the exact spot.</span>
+        <span>In Google Maps, {parked ? 'to where you park' : 'to the exact spot'}.</span>
       </p>
     </article>
   )
 }
 
-function Tips({ tips }: { tips: readonly Tip[] }) {
+/** The step of a walk that passes the thing to see on the way. */
+export function passing(leg: RouteLeg) {
+  const at = metres(leg.along!.at)
+  const off = leg.run.steps.map((s) => {
+    const line = pairs(s.line)
+    return Math.min(...line.slice(1).map((b, i) => aside(at, line[i], b)))
+  })
+  return off.indexOf(Math.min(...off))
+}
+
+function Tips({ tips, cart }: { tips: readonly Tip[]; cart: boolean }) {
   return (
     <dl className="tips">
-      {tips.map((t) => (
+      {(cart ? tips.filter((t) => t.cart !== null).map((t) => ({ ...t, ...t.cart })) : tips).map((t) => (
         <div key={t.title}>
           <dt>{t.title}</dt>
           <dd>
@@ -307,7 +325,8 @@ export function StopList({ route, seen, here, go, distances = true }: { route: R
                 go('#' + slug)
               }}
             >
-              <Photo shot={shotsOf(slug)[0]} sizes="90px" />
+              {/* The name follows, and the stop's own screen describes the picture. */}
+              <Photo shot={shotsOf(slug)[0]} sizes="90px" plain />
               <span className="listNo">{i + 1}</span>
               <span className="listWords">
                 <b>{stop.title}</b>
@@ -315,7 +334,7 @@ export function StopList({ route, seen, here, go, distances = true }: { route: R
                 {distances && (
                   <small>
                     {i ? `${distance(leg.run.metres)} from stop ${i}` : `${distance(leg.run.metres)} from the parking lot`}
-                    {slug === 'tampa-general' && route.mode === 'walk' ? ' · optional' : ''}
+                    {slug === 'tampa-general' && route.mode === 'walk' ? ', optional' : ''}
                   </small>
                 )}
               </span>
@@ -332,7 +351,7 @@ export function StopList({ route, seen, here, go, distances = true }: { route: R
   )
 }
 
-export function Overview({ route, seen, alone, go, setMode, resume, again }: Shared & { setMode: (mode: Mode) => void; resume: { address: string; label: string; under: string } | null; again: () => void }) {
+export function Overview({ route, seen, alone, go, setMode, resume, again, begin }: Shared & { setMode: (mode: Mode) => void; resume: { address: string; label: string; under: string } | null; again: () => void; begin: () => void }) {
   const cart = route.mode === 'cart',
     c = pictures[cover.shot.asset]
   const scene = useMemo(() => routeScene(route, seen), [route, seen])
@@ -363,14 +382,30 @@ export function Overview({ route, seen, alone, go, setMode, resume, again }: Sha
               <dd>start at any one</dd>
             </div>
           </dl>
-          <p className="coverEnds">Starts and ends at the parking lot in Marjorie Park.</p>
+          <p className="coverEnds">
+            Starts and ends at the parking lot in Marjorie Park.{' '}
+            {!cart && (
+              <a
+                href="#how"
+                onClick={(e) => {
+                  e.preventDefault()
+                  const how = document.getElementById('how')
+                  how?.scrollIntoView({ block: 'center' })
+                  how?.querySelector<HTMLElement>('[aria-pressed=false]')?.focus({ preventScroll: true })
+                }}
+              >
+                Coming by golf cart or car?
+              </a>
+            )}
+          </p>
           <div className="coverGo">
             <a
               className="tourMain"
               href={resume ? resume.address : '#walk-' + (last?.to ?? '')}
               onClick={(e) => {
                 e.preventDefault()
-                go(resume ? resume.address : '#walk-' + last!.to)
+                if (resume) go(resume.address)
+                else begin()
               }}
             >
               <span>
@@ -394,7 +429,7 @@ export function Overview({ route, seen, alone, go, setMode, resume, again }: Sha
           <p>
             {cart
               ? 'All the way round the island, down to the airport and the yacht club. Some stretches at the north end are on foot.'
-              : `A loop through the north half of the island: ${walkingMinutes(route)} minutes of walking, on sidewalks and marked crossings.`}
+              : `A loop through the north half of the island: ${walkingMinutes(route)} minutes of walking, on sidewalks and through the park, with a crosswalk wherever you cross the boulevard. Most of the side streets have none.`}
           </p>
           <TourMapFrame scene={scene} label="the whole route" className="routeMap" first={{ w: 358, h: 460 }} />
           <p className="getThere">
@@ -423,10 +458,10 @@ export function Overview({ route, seen, alone, go, setMode, resume, again }: Sha
 
         <section className="coverBefore">
           <h2>Before you go</h2>
-          <Tips tips={before} />
+          <Tips tips={before} cart={cart} />
         </section>
 
-        <section className="coverMode">
+        <section className="coverMode" id="how">
           <h2>{cart ? 'By cart or car' : 'On foot'}</h2>
           <p>
             {cart
@@ -443,7 +478,7 @@ export function Overview({ route, seen, alone, go, setMode, resume, again }: Sha
               </button>
             </div>
           )}
-          {cart && <Tips tips={carts} />}
+          {cart && <Tips tips={carts} cart />}
         </section>
 
         <p className="coverCredit">
@@ -462,7 +497,10 @@ export function Overview({ route, seen, alone, go, setMode, resume, again }: Sha
   )
 }
 
-export function Finish({ route, seen, alone }: Shared) {
+/** "0.8 miles from the lot, 17 min on foot": measured, like the walks. */
+const farOf = (name: string) => `${distance(tourMap.beyond[name])} from the lot, ${minutes(Math.round(tourMap.beyond[name] / pace.walk))} on foot`
+
+export function Finish({ route, seen, alone, go }: Shared) {
   const visited = route.stops.filter((s) => seen.includes(s)).length
   const cart = route.mode === 'cart'
   return (
@@ -481,22 +519,28 @@ export function Finish({ route, seen, alone }: Shared) {
         </div>
         <div>
           <dt>{distance(route.metres)}</dt>
-          <dd>{cart ? 'round the island' : 'if you walked it all'}</dd>
+          <dd>{cart ? 'if you drove it all' : 'if you walked it all'}</dd>
         </div>
       </dl>
+      <section className="sawThese">
+        <h2>What you saw</h2>
+        <StopList route={route} seen={seen} go={go} distances={false} />
+      </section>
       <section>
-        <h2>Your car</h2>
+        <h2>{cart ? 'Where you parked' : 'Your car'}</h2>
         <p>
-          The walk ends at the lot in Marjorie Park where it began. If you stopped somewhere else,{' '}
-          <a href={directionsTo(start)} target="_blank" rel="noreferrer">
-            get walking directions back to it
+          {cart ? 'The loop' : 'The walk'} ends at the lot in Marjorie Park where it began. If you stopped somewhere else,{' '}
+          <a href={directionsTo(start, route.mode)} target="_blank" rel="noreferrer">
+            get {cart ? 'driving' : 'walking'} directions back to it
           </a>
           .
         </p>
       </section>
       <section>
         <h2>Sit down</h2>
-        <p>{sit.text}</p>
+        <p>
+          {sit.text} The corner by Bay Isle is {farOf('village')}.
+        </p>
         {sit.places && sit.places.length > 0 && (
           <ul className="sitList">
             {sit.places.map((p) => (
@@ -514,16 +558,24 @@ export function Finish({ route, seen, alone }: Shared) {
       </section>
       {detours.length > 0 && (
         <section>
-          <h2>If you still have legs</h2>
+          <h2>More to see nearby</h2>
           <ul className="detours">
             {detours.map((d) => (
               <li key={d.slug}>
+                {d.shot && <Photo shot={d.shot} sizes="(max-width: 740px) 92vw, 420px" />}
                 <h3>{d.title}</h3>
-                <p className="moreAddress">{d.address}</p>
+                <p className="moreAddress">
+                  {d.address}, {farOf(d.slug)}
+                </p>
                 <p>{d.text}</p>
                 {d.note && <p className="standNote">{d.note}</p>}
-                <a href={directionsTo(d.at)} target="_blank" rel="noreferrer">
-                  Walking directions <ExternalLink size={15} aria-hidden="true" />
+                {d.shot && (
+                  <p className="photoCredit">
+                    The photograph: {pictures[d.shot.asset].date}, {creditOf(pictures[d.shot.asset])}
+                  </p>
+                )}
+                <a href={directionsTo(d.at, route.mode)} target="_blank" rel="noreferrer">
+                  {cart ? 'Driving' : 'Walking'} directions <ExternalLink size={15} aria-hidden="true" />
                 </a>
               </li>
             ))}

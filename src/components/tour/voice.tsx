@@ -183,7 +183,6 @@ export function Listen({ voice, clip, what }: { voice: Voice; clip: Clip; what: 
           <i style={{ width: `${Math.round(voice.done * 100)}%` }} />
         </span>
       )}
-      {mine && voice.trouble && <p className="listenNote">The voice could not start on this phone. Everything it says is also written on this page.</p>}
       {mine && voice.playing && <p className="listenNote">Keep this page open. The voice stops if the phone locks.</p>}
     </div>
   )

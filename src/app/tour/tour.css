@@ -2,10 +2,19 @@
    hand outdoors: 17 px and up for reading, 44 px and up for fingers, and one main button at the
    bottom. A wide window puts the map beside the words and keeps it in view. */
 .tourApp {
-  --go: 84px;
   font-size: 18px;
   line-height: 1.5;
   color: #17382c;
+}
+/* A control that takes the focus from a keyboard comes to rest between the two bars, and not behind one.
+   The bars' own buttons are left out: a margin on those would move the page under them. */
+.tourScreen :is(a, button, summary, [tabindex]),
+.tourCover :is(a, button, summary, [tabindex]),
+body:has(.tourApp) .siteFooter a {
+  scroll-margin: 64px 0 124px;
+}
+.tourCover .coverGo :is(a, button) {
+  scroll-margin: 0;
 }
 .tourApp :is(h1, h2, h3) {
   color: var(--ink);
@@ -88,6 +97,40 @@
   transition: width 0.35s ease-out;
 }
 
+.barTrouble {
+  position: absolute;
+  inset: 100% 0 auto;
+  padding: 10px 20px 12px;
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+  font-size: 17px;
+  line-height: 1.4;
+}
+.turned {
+  margin: 0;
+  padding: 12px 20px 4px;
+  font-size: 17px;
+}
+.turned button {
+  min-height: 44px;
+  font-weight: 650;
+  text-decoration: underline;
+  text-decoration-color: #a6503280;
+  text-underline-offset: 3px;
+}
+.photoStuck {
+  position: fixed;
+  inset: auto 16px 104px;
+  z-index: 30;
+  max-width: 420px;
+  margin-inline: auto;
+  padding: 13px 18px;
+  border-radius: 14px;
+  background: #17382c;
+  color: #fffdf5;
+  text-align: center;
+}
+
 /* The bar at the bottom. */
 .tourGo,
 .coverGo {
@@ -122,6 +165,12 @@
 .tourMain:hover {
   background: #0b3625;
   color: #fff;
+}
+/* For a moment after a screen opens. It must not look any different. */
+.tourMain:disabled {
+  background: var(--ink);
+  color: #fffdf5;
+  opacity: 1;
 }
 .tourMain small {
   display: block;
@@ -183,8 +232,7 @@
 .thenNow > p,
 .theStory p,
 .beforeLeave p,
-.tourFinish section > p,
-.along p {
+.tourFinish section > p {
   margin-top: 10px;
 }
 .standHere strong {
@@ -193,7 +241,10 @@
 .standNote,
 .fewer,
 .photoNote {
-  font-size: 16px;
+  font-size: 17px;
+}
+.fewer,
+.photoNote {
   color: var(--muted);
 }
 
@@ -296,6 +347,31 @@
 .mapTarmac {
   fill: #e0dbcd;
 }
+.mapLot {
+  fill: #e3dcc9;
+}
+.mapCourt {
+  fill: #c3d2ad;
+  stroke: #fdfaf1;
+}
+.mapArea {
+  font-weight: 560;
+  fill: #55604a;
+}
+.mapAlong {
+  font-weight: 600;
+  font-size: 12px;
+  fill: #23473a;
+  stroke: #fffdf7;
+  stroke-width: 4px;
+  paint-order: stroke;
+  stroke-linejoin: round;
+}
+.mapMark.along circle {
+  fill: #d9a441;
+  stroke: #fffdf7;
+  stroke-width: 2px;
+}
 .mapPier {
   stroke: #b9ad92;
 }
@@ -346,7 +422,8 @@
   stroke-linejoin: round;
 }
 .mapWaterName {
-  font: italic 500 15px var(--serif);
+  /* The serif's own italic is a large file, and this would be its only use here. */
+  font: italic 500 15px Georgia, serif;
   letter-spacing: 0.03em;
   fill: #3f6673;
 }
@@ -531,7 +608,7 @@ html:has(dialog:is(.mapLarge, .tourList)[open]) {
   font-size: 17px;
 }
 .whereAmI p {
-  font-size: 16px;
+  font-size: 17px;
   color: var(--muted);
 }
 .whereAmI p:empty {
@@ -569,8 +646,8 @@ html:has(dialog:is(.mapLarge, .tourList)[open]) {
 }
 .lookFor .cueWhere {
   font-weight: 600;
-  font-size: 16px;
-  color: var(--accent);
+  font-size: 17px;
+  color: #8c3b1f;
 }
 .lookFor li {
   display: flow-root;
@@ -631,6 +708,14 @@ html:has(dialog:is(.mapLarge, .tourList)[open]) {
 }
 .photoNote {
   margin-top: 5px;
+}
+.photoNote summary {
+  min-height: 44px;
+  padding: 10px 0 8px;
+  text-decoration: underline;
+  text-decoration-color: #a6503280;
+  text-underline-offset: 3px;
+  cursor: pointer;
 }
 .photoCredit {
   margin-top: 5px;
@@ -750,7 +835,7 @@ html:has(dialog:is(.mapLarge, .tourList)[open]) {
   display: flex;
   align-items: center;
   gap: 9px;
-  font-size: 16px;
+  font-size: 17px;
   color: var(--muted);
 }
 .fromTo dt i {
@@ -801,8 +886,8 @@ html:has(dialog:is(.mapLarge, .tourList)[open]) {
 .steps li small {
   display: block;
   margin-top: 3px;
-  font-size: 16px;
-  color: var(--muted);
+  font-size: 17px;
+  color: #17382c;
 }
 .steps .arrive {
   display: grid;
@@ -817,14 +902,20 @@ html:has(dialog:is(.mapLarge, .tourList)[open]) {
   margin: 3px 0 0 3px;
   color: var(--accent);
 }
-.along {
-  padding-top: 20px;
-  border-top: 2px solid var(--accent);
+/* What there is to see on the way, in the step that passes it. */
+.steps .along {
+  margin-top: 14px;
+  padding: 14px 16px 16px;
+  border-radius: 14px;
+  background: #ece8d6;
 }
-.along h3 {
-  margin-top: 10px;
+.steps .along h3 span {
+  display: block;
+  font-weight: 560;
+  font-size: 16px;
+  color: #8c3b1f;
 }
-.along p {
+.steps .along p {
   margin-top: 4px;
 }
 .googleWay {
@@ -1025,6 +1116,13 @@ html:has(dialog:is(.mapLarge, .tourList)[open]) {
 }
 
 /* The end. */
+.tourFinish {
+  max-width: 720px;
+}
+.detours .tourPhoto {
+  max-width: 300px;
+  margin-bottom: 14px;
+}
 .tourFinish .coverFacts {
   justify-content: start;
   gap: 18px 40px;
@@ -1136,8 +1234,16 @@ html:has(dialog:is(.mapLarge, .tourList)[open]) {
     padding: 10px 14px max(12px, env(safe-area-inset-bottom));
     background: linear-gradient(#f7f3e800, var(--paper) 14px);
   }
+  /* The footer is outside .tourApp, and its last line stays clear of the button. */
   body:has(.tourCover) .siteFooter {
-    padding-bottom: calc(var(--go) + env(safe-area-inset-bottom));
+    padding-bottom: calc(144px + env(safe-area-inset-bottom));
+  }
+}
+
+/* A phone on its side: the page's own two bars are enough, and the button is in sight from the start. */
+@media (max-height: 500px) and (min-width: 741px) {
+  body:has(.tourApp[data-screen]:not([data-screen='overview'])) :is(.header, .siteFooter) {
+    display: none;
   }
 }
 
@@ -1265,5 +1371,33 @@ html:has(dialog:is(.mapLarge, .tourList)[open]) {
     from {
       opacity: 0;
     }
+  }
+}
+@media (max-height: 500px) and (min-width: 741px) {
+  .tourApp .tourTitle,
+  .tourCover .tourTitle {
+    font-size: 32px;
+  }
+  .tourScreen {
+    padding-top: 18px;
+  }
+  .tourCover .coverPhoto {
+    height: 30svh;
+    min-height: 0;
+  }
+  .tourCover .coverGo {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 15;
+    align-items: center;
+    margin: 0;
+    padding: 8px max(var(--gutter), env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom));
+    background: linear-gradient(#f7f3e800, var(--paper) 14px);
+  }
+  body:has(.tourCover) .siteFooter {
+    padding-bottom: 100px;
+  }
+  .tourApp .tourMain {
+    min-height: 50px;
   }
 }

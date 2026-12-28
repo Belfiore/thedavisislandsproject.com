@@ -6,18 +6,20 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, ChevronDown, Pause, Play, X } from 'lucide-react'
 import Link from 'next/link'
-import { distance, legFrom, legMinutes, legTo, minutes, routeOf, shotsOf, slugs, stopOf, type Mode, type Spot, type StopSlug } from '@/content/tour'
-import { addressOf, modeFor, screenAt, type Screen } from '@/content/tour/screens'
+import { distance, legFrom, legMinutes, legTo, minutes, routeOf, shotsOf, slugs, stopOf, type Mode, type StopSlug } from '@/content/tour'
+import { addressOf, modeFor, onRoute, screenAt, spotOf, type Screen } from '@/content/tour/screens'
 import { fetchAhead, readyViewer } from './photos'
 import { nameOf } from './scenes'
 import { Finish, legClip, Overview, Stop, stopClip, StopList, Walk, type Shared } from './screens'
 import { clipTime, useVoice } from './voice'
 import { useWhere } from './where'
 
-type Kept = { mode: Mode; skip: boolean; seen: StopSlug[]; last: string | null }
+/** `last` is the screen to come back to. `turned` is where a walker was when a link to a cart stop changed the route. */
+type Kept = { mode: Mode; skip: boolean; seen: StopSlug[]; last: string | null; turned: string | null }
 const KEY = 'davis-islands-tour',
   PLACE = 'davis-islands-tour-place',
-  fresh: Kept = { mode: 'walk', skip: false, seen: [], last: null }
+  NAME = 'Walking tour · The Davis Islands Project',
+  fresh: Kept = { mode: 'walk', skip: false, seen: [], last: null, turned: null }
 
 function kept(): Kept {
   try {
@@ -28,10 +30,18 @@ function kept(): Kept {
       skip: was.skip === true,
       seen: Array.isArray(was.seen) ? was.seen.filter((s) => slugs.includes(s)) : [],
       last: typeof was.last === 'string' ? was.last : null,
+      turned: typeof was.turned === 'string' ? was.turned : null,
     }
   } catch {
     return fresh
   }
+}
+
+/** The heading a reader has reached on the whole page, for a phone on which the script comes late. */
+function reached(part: Element) {
+  if (-part.getBoundingClientRect().top < 160) return null
+  const passed = [...part.querySelectorAll('h1, h2, h3')].filter((h) => h.getBoundingClientRect().top < innerHeight / 2).at(-1)
+  return passed ? { text: passed.textContent, top: passed.getBoundingClientRect().top } : null
 }
 
 export function Tour() {
@@ -41,40 +51,61 @@ export function Tour() {
   const voice = useVoice(),
     where = useWhere()
   const route = routeOf(state.mode, state.skip)
-  const { hush } = voice
+  const { hush } = voice,
+    { stop: quitLooking } = where
 
-  // Where each screen was left, so that Back returns to the same line and not to the top.
+  // Where each screen was left, so that Back and Forward return to the same line and not to the top.
   const left = useRef(new Map<string, number>()),
-    arrive = useRef<{ y: number; focus: boolean } | null>(null)
+    here = useRef<string | null>(null),
+    arrive = useRef<{ y: number; focus: boolean; at?: ReturnType<typeof reached> } | null>(null)
 
   const show = useCallback(
-    (next: Screen, y: number, focus = true) => {
+    (next: Screen, y: number, focus = true, at: ReturnType<typeof reached> = null) => {
       hush()
       setListing(false)
-      arrive.current = { y, focus }
-      setState((s) => ({ ...s, mode: modeFor(next, s.mode), skip: next.at !== 'overview' && 'stop' in next && next.stop === 'tampa-general' ? false : s.skip, last: next.at === 'overview' || next.at === 'finish' ? s.last : addressOf(next) }))
+      // Two screens have no map to show the reader on, so the phone stops looking.
+      if (!spotOf(next)) quitLooking()
+      arrive.current = { y, focus, at }
+      here.current = addressOf(next)
+      setState((s) => {
+        const mode = modeFor(next, s.mode)
+        return {
+          ...s,
+          mode,
+          skip: spotOf(next) === 'tampa-general' ? false : s.skip,
+          last: next.at === 'overview' ? s.last : next.at === 'finish' ? null : addressOf(next),
+          turned: mode === s.mode ? s.turned : (s.last ?? ''),
+        }
+      })
       setScreen(next)
     },
-    [hush],
+    [hush, quitLooking],
   )
 
   // The first screen, and Back, Forward and plain links after it.
   useLayoutEffect(() => {
     const was = kept(),
-      first = screenAt(location.hash)
+      first = screenAt(location.hash),
+      page = () => location.pathname + location.search
     let y = 0
     try {
       const at = JSON.parse(sessionStorage.getItem(PLACE) ?? 'null') as { address: string; y: number } | null
       if (at?.address === addressOf(first)) y = at.y
     } catch {}
-    setState({ ...was, mode: modeFor(first, was.mode) })
-    show(first, y, first.at !== 'overview')
+    setState(was)
+    // Until now the page was the whole tour, and somebody on a slow connection may have begun to read it.
+    const part = document.getElementById(addressOf(first).slice(1) || 'overview')
+    show(first, y, first.at !== 'overview', y || !part ? null : reached(part))
     const manner = history.scrollRestoration
     history.scrollRestoration = 'manual'
     // An old or a mistyped address is set right without adding to the history.
-    if (location.hash !== addressOf(first)) history.replaceState(null, '', location.pathname + location.search + addressOf(first))
+    if (location.hash !== addressOf(first)) history.replaceState(null, '', page() + addressOf(first))
     const moved = () => {
       const next = screenAt(location.hash)
+      // A link to a part of the page, like "Skip to content", is not a screen of the tour.
+      if (location.hash.length > 1 && !addressOf(next)) return history.replaceState(null, '', page() + here.current)
+      if (addressOf(next) === here.current) return
+      left.current.set(here.current!, scrollY)
       show(next, left.current.get(addressOf(next)) ?? 0)
     }
     const leave = () => {
@@ -107,15 +138,30 @@ export function Tour() {
     const at = arrive.current
     arrive.current = null
     if (!at) return
-    window.scrollTo({ top: at.y, behavior: 'instant' })
+    const same = at.at && [...document.querySelectorAll('.tourApp :is(h1, h2, h3)')].find((h) => h.textContent === at.at!.text)
+    window.scrollTo({ top: same ? scrollY + same.getBoundingClientRect().top - at.at!.top : at.y, behavior: 'instant' })
     if (at.focus) document.querySelector<HTMLElement>('.tourApp [data-title]')?.focus({ preventScroll: true })
   }, [address])
-  const plain = useRef('')
+
+  // The main button comes to life a moment after its screen, so that a double tap does not skip the directions.
+  const [settled, setSettled] = useState<string | null>(null)
   useEffect(() => {
+    const wait = window.setTimeout(() => setSettled(address), 350)
+    return () => window.clearTimeout(wait)
+  }, [address])
+
+  // The tab's name. The page's own arrives a little after the first screen and would replace it.
+  useLayoutEffect(() => {
     if (!screen) return
-    plain.current ||= document.title
-    const name = screen.at === 'stop' ? stopOf(screen.stop).title : screen.at === 'walk' ? `The way to ${nameOf(screen.to)}` : screen.at === 'finish' ? 'The end of the walk' : ''
-    document.title = name ? `${name} · ${plain.current}` : plain.current
+    const name = screen.at === 'stop' ? stopOf(screen.stop).title : screen.at === 'walk' ? `The way to ${nameOf(screen.to)}` : screen.at === 'finish' ? 'The end of the tour' : '',
+      full = name ? `${name} · ${NAME}` : NAME
+    const say = () => {
+      if (document.title !== full) document.title = full
+    }
+    say()
+    const watch = new MutationObserver(say)
+    watch.observe(document.head, { childList: true, subtree: true, characterData: true })
+    return () => watch.disconnect()
   }, [screen])
 
   const next = useMemo(() => {
@@ -136,7 +182,8 @@ export function Tour() {
 
   const to = useCallback(
     (hash: string) => {
-      if (hash === location.hash) return setListing(false)
+      // Closed as its own button closes it, so that the focus goes back to where it was.
+      if (hash === location.hash) return document.querySelector<HTMLDialogElement>('dialog.tourList')?.close()
       left.current.set(location.hash, scrollY)
       left.current.delete(hash)
       history.pushState(null, '', location.pathname + location.search + hash)
@@ -167,7 +214,8 @@ export function Tour() {
     if (!state.last) return null
     const was = screenAt(state.last)
     if (was.at === 'overview' || was.at === 'finish') return null
-    const spot: Spot = was.at === 'stop' ? was.stop : was.to
+    const spot = spotOf(was)!
+    if (!onRoute(route, was)) return null
     if (was.at === 'walk' && spot === route.stops[0] && !state.seen.length) return null
     const n = spot === 'start' ? 0 : route.stops.indexOf(spot) + 1
     return {
@@ -182,15 +230,21 @@ export function Tour() {
       resume={screen ? resume : null}
       again={() => {
         setState((s) => ({ ...fresh, mode: s.mode }))
+        document.querySelector<HTMLElement>('.coverGo .tourMain')?.focus({ preventScroll: true })
       }}
-      setMode={(mode) => setState((s) => ({ ...s, mode, last: null, seen: s.seen }))}
+      begin={() => {
+        // Setting out a second time, after the whole of it, starts with a clean list.
+        if (route.stops.every((s) => state.seen.includes(s))) setState((s) => ({ ...s, seen: [] }))
+        to('#walk-' + route.stops[0])
+      }}
+      setMode={(mode) => setState((s) => ({ ...s, mode, turned: null }))}
     />
   )
 
   if (!screen)
     return (
       <div className="tourApp whole">
-        {overview}
+        <div id="overview">{overview}</div>
         {route.legs.map((leg) => (
           <div key={leg.to} className="tourSheet">
             <section id={leg.to === 'start' ? 'walk-back' : 'walk-' + leg.to}>
@@ -226,7 +280,8 @@ export function Tour() {
   const leg = screen.at === 'walk' ? legTo(route, screen.to) : screen.at === 'stop' ? legFrom(route, screen.stop) : undefined
   const clip = screen.at === 'stop' ? stopClip(screen.stop) : screen.at === 'walk' && leg ? legClip(leg) : null
   const playing = clip && voice.id === clip.id && voice.playing
-  const rides = leg?.run.steps.some((s) => !s.foot)
+  const rides = leg?.run.steps.some((s) => !s.foot),
+    early = settled !== address
   const before =
     screen.at === 'stop'
       ? legTo(route, screen.stop) && { hash: addressOf({ at: 'walk', to: screen.stop }), name: 'the directions to this stop' }
@@ -254,7 +309,28 @@ export function Tour() {
         <span className="barLine" aria-hidden="true">
           <i style={{ width: (gone / total) * 100 + '%' }} />
         </span>
+        {clip && voice.id === clip.id && voice.trouble && (
+          <p className="barTrouble" role="alert">
+            The voice could not start on this phone. Everything it says is also written on this page.
+          </p>
+        )}
       </div>
+
+      {state.turned !== null && spot && stopOf(spot).route === 'cart' && (
+        <p className="turned">
+          Only the loop by cart or car comes here, so the tour has changed to it.{' '}
+          <button
+            type="button"
+            onClick={() => {
+              const back = state.turned!
+              setState((s) => ({ ...s, mode: 'walk', turned: null, last: back || null }))
+              to(back)
+            }}
+          >
+            Go back to the walk
+          </button>
+        </p>
+      )}
 
       <div className="tourScreen" key={address}>
         {screen.at === 'stop' && <Stop {...shared} slug={screen.stop} />}
@@ -269,9 +345,9 @@ export function Tour() {
           </button>
         )}
         {screen.at === 'stop' && leg && (
-          <button type="button" className="tourMain" onClick={() => onward(screen.stop, leg.to === 'start' ? '#walk-back' : '#walk-' + leg.to)}>
+          <button type="button" className="tourMain" disabled={early} onClick={() => onward(screen.stop, leg.to === 'start' ? '#walk-back' : '#walk-' + leg.to)}>
             <span>
-              {leg.to === 'start' ? 'Walk back to the car' : `${rides ? 'Go' : 'Walk'} to ${nameOf(leg.to)}`}
+              {leg.to === 'start' ? (rides ? 'Go back to the parking lot' : 'Walk back to the car') : `${rides ? 'Go' : 'Walk'} to ${nameOf(leg.to)}`}
               <small>
                 {minutes(legMinutes(leg))}, {distance(leg.run.metres)}
               </small>
@@ -280,13 +356,13 @@ export function Tour() {
           </button>
         )}
         {screen.at === 'walk' && (
-          <button type="button" className="tourMain" onClick={() => onward(null, screen.to === 'start' ? '#finish' : '#' + screen.to)}>
+          <button type="button" className="tourMain" disabled={early} onClick={() => onward(null, screen.to === 'start' ? '#finish' : '#' + screen.to)}>
             <span>I’m here</span>
             <ArrowRight size={22} aria-hidden="true" />
           </button>
         )}
         {screen.at === 'finish' && (
-          <button type="button" className="tourMain" onClick={() => go('')}>
+          <button type="button" className="tourMain" disabled={early} onClick={() => go('')}>
             <span>Back to the overview</span>
             <ArrowRight size={22} aria-hidden="true" />
           </button>

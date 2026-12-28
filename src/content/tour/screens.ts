@@ -1,6 +1,6 @@
 // One screen at a time, each with an address of its own: /tour, /tour#mirasol, /tour#walk-mirasol,
 // /tour#finish. An old address, /tour#stop-7, still opens the place that it named.
-import { isStop, stopOf, wasStop, type Mode, type Spot, type StopSlug } from './index'
+import { isStop, stopOf, wasStop, type Mode, type Route, type Spot, type StopSlug } from './index'
 
 export type Screen = { at: 'overview' } | { at: 'stop'; stop: StopSlug } | { at: 'walk'; to: Spot } | { at: 'finish' }
 
@@ -21,9 +21,15 @@ export function screenAt(hash: string): Screen {
   return to && isStop(to) ? { at: 'walk', to } : { at: 'overview' }
 }
 
+/** The stop, or the parking lot, that a screen is about. The overview and the finish are about none. */
+export const spotOf = (screen: Screen): Spot | null => (screen.at === 'stop' ? screen.stop : screen.at === 'walk' ? screen.to : null)
+export const onRoute = (route: Route, screen: Screen) => {
+  const spot = spotOf(screen)
+  return spot === null || spot === 'start' || route.stops.includes(spot)
+}
+
 /** The mode a screen needs: four stops are only on the cart loop. */
 export function modeFor(screen: Screen, mode: Mode): Mode {
-  const stop = screen.at === 'stop' ? screen.stop : screen.at === 'walk' && screen.to !== 'start' ? screen.to : null
-  return stop && stopOf(stop).route === 'cart' ? 'cart' : mode
+  const spot = spotOf(screen)
+  return spot && spot !== 'start' && stopOf(spot).route === 'cart' ? 'cart' : mode
 }
-export const same = (a: Screen, b: Screen) => addressOf(a) === addressOf(b)
