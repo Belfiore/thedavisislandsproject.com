@@ -1,3 +1,15 @@
+# Three tour photographs at sizes Wikimedia cuts · December 28, 2026
+
+Branch `claude/magical-fermi-gq9gvv`, from main at `49f2795`, the merge of pull request #115. The owner asked for this fix and for it to go live.
+
+`/tour` asked Wikimedia for three small photographs at their own full width: D. P. Davis's residence (`ast-13702`), the Palace of Florence in 2013 (`ast-13707`) and the Yacht Club (`ast-9316`). Wikimedia cuts only sizes of its own and rounds up to the next. When that is no smaller than the picture it sends the untouched original, from a server that limits requests. That server refused the first two on every try from one shared address on December 28, and its message says to use the standard sizes. A reader who is refused sees the description in place of the photograph.
+
+`scripts/compile-tour.ts` now asks Wikimedia only for a width whose cut is smaller than the picture. The first and third come at 960 pixels at most, the second at 500, a little softer on a sharp phone than its own 720. No other photograph's address changed. A test in `tests/tour.test.ts` fails on the old addresses.
+
+**The browser tests wait longer where there is no graphics card.** Two tests this change does not touch failed on GitHub at `36f9006`: "a storefront shows how it is drawn and who was there" ran out of its 45 seconds, and "the gallery steps through a landmark's photographs" did not see the atlas panel in 12. Two like them failed on December 28 before this, at `1720959` and `342baf4`, and were mended one at a time. GitHub's machines draw the map with the processor, and the page answers nothing while they do. Here, drawn the same way, the panel comes after 9.5 seconds, and after 12.6 with the processor slowed three times. `playwright.config.ts` now allows three times as long on GitHub and with `SOFTWARE_GL=1`. On the slowed processor both tests failed here with the same messages before, and pass now. No check inside any test changed, and on a computer with a graphics card nothing did.
+
+**Not done.** The archive's own pages still ask for pictures from Wikimedia at one fixed width, so a small one there can meet the same refusal. And a reader whose computer has no graphics card still waits about ten seconds for the atlas to answer.
+
 # The walking tour, one screen at a time · December 28, 2026
 
 Branch `claude/magical-fermi-gq9gvv`, from main at `128d635`, with main at `0abcfd8` (#114) merged in. Pull request [#115](https://github.com/Belfiore/thedavisislandsproject.com/pull/115). The owner asked on December 28 for it to go to the live site. Nothing under `research/` was edited. The brief is `docs/prompts/walking-tour.md`.

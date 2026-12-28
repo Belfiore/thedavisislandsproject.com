@@ -179,14 +179,20 @@ const credited = (line: string) =>
     .replace('HCPLC Digital Collections (p15391coll1)', 'Tampa-Hillsborough County Public Library System')
     .replace(/\s*\((?:NoC-US|CC [^)]*)\)/, '')
     .replace(/\.$/, '')
-// The County library's server and Wikimedia's cut any width that is asked for, and the library's any
-// part of a picture. The library's refuses one much wider than its own scan, so none is asked for that is.
+// The County library's server cuts any width that is asked for, and any part of a picture.
+// It refuses one much wider than its own scan, so none is asked for that is.
 const library = (url: string) => /\/iiif\/2\//.test(url)
+// Wikimedia cuts its own sizes and rounds up to the next. When that is no smaller than the picture it sends the untouched
+// original, from a server that turns requests away, so a picture is asked for only at the widths that it cuts.
+const wikimedia: [asked: number, sent: number][] = [[480, 500], [800, 960], [1200, 1280]]
 function sources(url: string, most: number, part = 'full') {
-  const at = (w: number) => (library(url) ? url.replace(/\/full\/[^/]+\//, `/${part}/${w},/`) : /Special:FilePath/.test(url) ? url.replace(/width=\d+/, 'width=' + w) : null),
-    widest = Math.min(1200, most),
-    widths = [...[480, 800].filter((w) => w < widest), widest]
-  return { src: at(widest) ?? url, ...(at(widest) && { srcSet: widths.map((w) => `${at(w)} ${w}w`).join(', ') }) }
+  const commons = /Special:FilePath/.test(url),
+    at = (w: number) => (library(url) ? url.replace(/\/full\/[^/]+\//, `/${part}/${w},/`) : url.replace(/width=\d+/, 'width=' + w)),
+    full = Math.min(1200, most),
+    widths = commons ? wikimedia.filter(([, sent]) => sent < most).map(([asked]) => asked) : [...[480, 800].filter((w) => w < full), full]
+  if (!commons && !library(url)) return { src: url }
+  assert(widths.length, `${url} is too small for any of Wikimedia's sizes`)
+  return { src: at(widths.at(-1)!), srcSet: widths.map((w) => `${at(w)} ${w}w`).join(', ') }
 }
 /** The part of a photograph that a cue is about. */
 function closeup(asset: string, [x, y, w, h]: NonNullable<Cue['detail']>): Closeup {
