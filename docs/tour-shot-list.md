@@ -18,7 +18,7 @@ These matter more than any picture.
 
 ## Crossings to try
 
-The marked ones were read from OpenStreetMap, or from white bars seen in the laser survey of January 2025 and the County's aerial photograph of 2022 to 2023. For three we found no marked crosswalk, and the line simply goes straight over: Arbor Place at Columbia Drive, Danube Avenue at West Davis Boulevard, and Columbia Drive at Bosphorous Avenue.
+The marked ones were read from OpenStreetMap, or from white bars seen in the laser survey of January 2025 and the County's aerial photograph of 2022 to 2023. For three of these we found no marked crosswalk, and the line simply goes straight over: Arbor Place at Columbia Drive, Danube Avenue at West Davis Boulevard, and Columbia Drive at Bosphorous Avenue. Five side streets that are not in this list have none either: Bering Street at Davis Boulevard, Aegean Avenue near Davis Boulevard, and Bosphorous, Barbados and Biscayne avenues where the walk crosses them along Danube Avenue.
 
 - Columbia Drive at Arbor Place, then across Arbor Place.
 - The two crosswalks at the top of Columbia Drive, with the small island between them. Is there a signal? Does hospital traffic stop?

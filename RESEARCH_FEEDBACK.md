@@ -198,7 +198,7 @@ Found while every stop of `/tour` was rewritten and checked. Nothing under `rese
 | ast-9524 | Dated 1925. Tampa General, begun in March 1926, looks finished in it. | A date of late 1926 or 1927, marked as inferred. |
 | ast-13111 | Dated 1970. It shows the bridge finished in 1966 under construction. | A date of about 1965 or 1966. |
 | ast-13117, clm-13109 | Dated 1973. Other accounts have the country club for sale in 1964 and gone by 1966, and houses stand on the lots from 1970. | The date reviewed against cfl-1311. |
-| ast-9515 | The archive gives only the year. "November 16, 1926" is written on the negative. | The full date. |
+| ast-9515 | The archive page prints only 1926, because it takes the year column of landmarks-media.csv. The catalog (`research/landmarks/catalog/assets.json`) already has November 16, 1926, and the date is written on the negative. | The full date in landmarks-media.csv too. |
 | ast-0013 | Dated February 4, 1925 on the archive page. The record's own date_assessment says that is the date of the copy negative. The view is from before October 1924. | The archive page to print the date of the view, not the date of the copy. |
 | ast-13650 to ast-13654 | Dated January 1, 1970. The bowling lanes closed by 1965 and the Coliseum burned on January 26, 1967. | "Before 1965", marked as inferred. |
 | ast-13693, ast-13773, ast-13675, ast-13679, ast-13742, ast-13649 | January 1 of a year stands for "year only". Pages that print the full date show a false one. | The year alone. |

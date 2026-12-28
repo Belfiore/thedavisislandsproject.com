@@ -8,7 +8,7 @@
     "rightsHref": "https://creativecommons.org/licenses/by/2.5",
     "why": "The Wikimedia Commons page names Ebyabe and gives CC BY 2.5, not CC BY-SA 3.0."
   },
-  "ast-9515": { "date": "November 16, 1926", "year": 1926, "why": "Written on the negative by the photographers. The archive gives only the year." },
+  "ast-9515": { "date": "November 16, 1926", "year": 1926, "why": "Written on the negative by the photographers, and in the research catalog. The archive page takes the year column of landmarks-media.csv, which has only 1926." },
   "ast-9522": { "date": "April 1, 1926", "year": 1926, "why": "The library's record for item 4286. The archive says 1925, but the finished Palace of Florence is in the background." },
   "ast-9524": { "date": "About 1927", "year": 1927, "why": "The archive says 1925. The hospital, begun in March 1926, looks finished in it." },
   "ast-13111": { "date": "About 1966", "year": 1966, "why": "The archive says 1970. It shows the bridge that was finished in 1966 still being built." },

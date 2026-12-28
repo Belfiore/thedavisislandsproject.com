@@ -210,6 +210,7 @@ function picture(asset: string): Picture {
     credit = credited(p.credit_line),
     rights = mended[asset]?.rights ?? p.licence.name
   assert(credit, asset + ' has no credit line')
+  assert(/^(Public domain|No known copyright restrictions|CC0|CC BY(-SA)? \d\.\d)$/.test(rights), `${asset} is ${rights}, not cleared`)
   // A Creative Commons license asks for the photographer's name.
   assert(!/^CC BY/.test(rights) || (creator && !/contributor/i.test(creator)), `${asset} is ${rights} and names nobody`)
   return {

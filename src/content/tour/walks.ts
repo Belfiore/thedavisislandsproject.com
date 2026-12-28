@@ -1,7 +1,7 @@
 // The walks between the stops, as somebody would give them. Every `to` and `via` is a place on the
 // ground (longitude, latitude); scripts/compile-tour.ts runs the line between them over measured
-// sidewalks and mapped or painted crossings and works out the distances. The tests check the words
-// (left, right, north, "with the road on your left") against that line.
+// sidewalks and mapped or painted crossings and works out the distances. The tests check the turns
+// and "with the road on your left" against that line. Compass words here are not checked.
 import type { Leg, Point } from './types'
 
 /** The inside corner of the small public lot at Marjorie Park, where the tour begins and ends. OpenStreetMap way 263659980, access=yes. */

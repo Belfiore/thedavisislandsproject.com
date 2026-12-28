@@ -101,6 +101,13 @@ test('where people live, the page says so and keeps the reader on the public sid
     assert.match(note, /private|people live here|assisted living/i, slug)
     assert.match(note, /from the sidewalk|on the sidewalk|from across the street|from this corner|on your side of the boulevard/i, slug)
   }
+  // The school and the two clubs, where nobody lives.
+  for (const [slug, says] of [
+    ['administration-building', /working school.*Stay on this side/],
+    ['merry-makers', /private club.*from the sidewalk/],
+    ['yacht-club', /private.*Look from here/],
+  ] as const)
+    assert.match(stopOf(slug).stand.note ?? '', says, slug)
 })
 
 test('photographs carry a year, a credit and a source, and are described', () => {
@@ -118,6 +125,8 @@ test('photographs carry a year, a credit and a source, and are described', () =>
         assert.match(p.src, /^https:\/\/|^\/stories\//, shot.asset)
         assert.match(p.rights, /^(Public domain|No known copyright restrictions|CC0|CC BY(-SA)? \d\.\d)$/, shot.asset)
         assert.match(p.date, /^(?:(?:About|Before) )?(?:[A-Z][a-z]+ (?:\d{1,2}, )?)?\d{4}s?$|^Undated$/, shot.asset + ' prints its date as ' + p.date)
+        // The link is to the license that is named, and what is free of copyright has none.
+        assert.equal(p.rightsHref.replace(/\/$/, ''), /^CC BY/.test(p.rights) ? 'https://creativecommons.org/licenses/' + p.rights.slice(3).toLowerCase().replace(' ', '/') : '', shot.asset)
         // A Creative Commons license asks for the photographer's name.
         if (/^CC BY/.test(p.rights)) assert.ok(p.creator && !/contributor/i.test(p.creator), shot.asset + ' names nobody')
         assert.doesNotMatch(p.credit, /HCPLC|p15391coll1|NoC-US|\(CC/, shot.asset)
@@ -239,7 +248,7 @@ test('left and right in the directions agree with the line on the map', () => {
   assert.ok(turns >= 10 && sides >= 15, `${turns} turns and ${sides} sides checked`)
 })
 
-const TURN = /(?:\b(?:[Tt]urn|then|and|[Gg]o)|,) (left|right)\b(?:(?: again)? (?:on|onto|into) ((?:[A-Z]\w+ ?)+))?/g
+const TURN = /(?:\b(?:[Tt]urn|then|and|[Gg]o)|,) (left|right)\b(?:(?: again)? (?:on|onto|into) (?:the )?((?:[A-Z]\w+ ?)+))?/g
 type Turn = { side: string; street: string; at: number }
 const turnsIn = (text: string): Turn[] => [...text.matchAll(TURN)].map((m) => ({ side: m[1], street: (m[2] ?? '').trim(), at: m.index }))
 const same = (a: string, b: string) => !!a && !!b && (a.startsWith(b) || b.startsWith(a))
@@ -304,6 +313,8 @@ test('a turn in the middle of a step is the corner that the words describe', () 
         }
         assert.ok(corner, `${told} (no corner found)`)
         assert.equal(corner.by > 0 ? 'right' : 'left', t.side, `${told} (turns ${corner.by.toFixed(0)} degrees)`)
+        const onto = at[Math.min(at.length - 1, corner.i + 25)]
+        if (t.street) assert.ok(roads.some((r) => r.name === t.street && nearest(onto, r.line).off < 16), `${told} (the line does not turn onto ${t.street})`)
         from = corner.i + 1
         checked++
       }

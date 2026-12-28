@@ -40,7 +40,7 @@ import { closeups, pictures } from '@/content/tour'
 export type Shared = { route: Route; voice: Voice; where: Where; seen: readonly StopSlug[]; alone: boolean; go: (address: string) => void }
 
 export const stopClip = (slug: StopSlug): Clip => ({ id: slug, title: stopOf(slug).title, words: stopOf(slug).audio, file: recordings[slug] })
-/** Eleven walks share their two stops with a drive, and the words differ, so a recording for the cart loop has its own name. */
+/** Fourteen walks share their two stops with a drive, and in all but one the words differ, so a recording for the cart loop has its own name. */
 export const legClip = (leg: RouteLeg, mode: Mode): Clip => {
   const id = (mode === 'cart' ? 'cart-' : '') + leg.from + '-to-' + leg.to
   return { id, title: 'Directions', words: [leg.audio], file: recordings[id] }
