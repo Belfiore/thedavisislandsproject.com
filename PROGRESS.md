@@ -1,3 +1,34 @@
+# The walking tour, one screen at a time · December 28, 2026
+
+Branch `claude/magical-fermi-gq9gvv`, from main at `128d635`. Pull request [#115](https://github.com/Belfiore/thedavisislandsproject.com/pull/115). Not merged and not deployed. Nothing under `research/` was edited. The brief is `docs/prompts/walking-tour.md`.
+
+`/tour` was one long page that opened on the cart loop, with stop 1 about 1,460 pixels down, 18 pins at building centers on an invented outline of the island, and directions only at the end of each audio clip. It is now an overview, then a stop, the way to the next stop, and so on to a finish.
+
+**The route.** The walk is the default: 14 stops, 3 miles, about 2 hours, from the lot at Marjorie Park and back to it. The cart loop has all 18 stops and 8.2 miles, with the same screens. Stops are addressed by name (`/tour#mirasol`, `/tour#walk-mirasol`), and `#stop-1` to `#stop-18` still open the places they did. The stops are in `src/content/tour/stops/`, the standing spots in `places.ts`, the directions in `walks.ts` and `drives.ts`.
+
+**The compiler.** `scripts/compile-tour.ts` runs at the end of `npm run catalog`. It routes every leg on foot along the measured sidewalks and the City's crossings (`src/content/tour/ways.ts`) or by cart along the streets, measures each step, and writes the base map and the photographs. No distance or time on the page is typed by hand. It stops when a photograph's rights are not settled, when a step cannot be routed, or when a credit is missing.
+
+**The maps** are SVG from the site's own land, streets, sidewalks and footprints: a pin on the spot, a cone for the way to face, the subject filled in, numbers for the things to look for, and on a walk A, B, the line and its steps. They pan and zoom without a library or a key. Every street in a leg's directions is named on that leg's map, but for Arbor Place and Bering Street, which have no room on a phone; a test holds it to that.
+
+**The photographs.** 102, three to six or more at a stop, each looked at. Six dates and four credits that the archive has wrong are mended for the tour in `data/tour/photo-corrections.json`, each with its reason.
+
+**The owner's pictures** go in `public/tour/` and appear at their stop on the next `npm run catalog`. `docs/tour-shot-list.md` lists what to take and what to check at each stop.
+
+**Facts corrected.** The hospital's direction from the bridges, the Mirasol's yacht basin, the corners of the Merry Makers Club and the country club, the yacht club's place, permit dates that were given as demolition dates, the seaplane basin's decade, and the Coliseum's $100,000, which was an asking price. They are listed with their records in RESEARCH_FEEDBACK.md under "The walking tour".
+
+**The review.** Six readers went over the finished tour (moving around, the words, the facts, the directions, the look, reading and access) and two more tried to knock down what they found. 82 findings, many of them the same thing twice. The ones that held up are fixed: Back twice after leaving out the hospital gave an empty screen, the photograph viewer opened to nothing without a signal, focus was lost after closing it, a double tap jumped a screen, streets named in the directions were not on the map, Chippewa Avenue was crossed in the words but not on the ground, the airport drive went the long way, and some twenty lines of copy said more than their sources. Each fault that a browser can show has a test. Two findings were turned down after a second look at the pictures.
+
+**Tests changed on purpose.** `tests/tour.test.ts` and `tests/browser/tour.spec.ts` held the old headline, pins, order, links and one photograph per stop, and are rewritten for the new page. The checks on facts, credits and dashes are kept and widened.
+
+**Checks (2026-12-28).** `npm run typecheck` clean. `npm test` 1,236 of 1,236. `python3 -m unittest discover -s tests -p 'test_*.py'` 20 of 20. `npm run build` passes, 1,089 pages. The full Playwright suite on the production build, in two halves: 443 of 445. The two that failed were new tour tests that waited for the network to go quiet, which it never does here because the header leaves the body of its status request unread. They now wait for the page to load, and `tour.spec.ts` passes on the same build, 22 of 22. Every screen of the walk and the cart loop was looked at by eye at 390 x 844, and a sample at 1440 x 900 and 844 x 390.
+
+**Not done.**
+
+- Nobody has walked it. Every spot, crossing and sightline comes from data, and the lot at Marjorie Park is called public on the word of OpenStreetMap.
+- Several cited sites could not be opened from here (dicivic.org, oldtampaphotos.com, tampa.gov, tgh.org, npgallery.nps.gov, tampabay.com), so their links have not been clicked. The Mirasol's status should be looked up again just before this goes live.
+- The Coliseum's own page still says that it was sold for $100,000.
+- The voice is the browser's, and many phones stop it when the screen locks. Recorded files can take its place.
+
 # Chapter drawers in public words · December 28, 2026
 
 Branch `claude/determined-thompson-nth8l0`, from main at `d877716`, with main at `6030ef1` (#106, #107 and #110) and then `1720959` (#108, #109, #111 and #112) merged in. Pull request #113. Not merged and not deployed. Nothing under `research/` was edited.
@@ -167,6 +198,8 @@ Branch `claude/atlas-fidelity-2-phase-7`, from `claude/atlas-fidelity-2-phase-6`
 **Still wrong.** The boats ashore are those of a day in December when many were out: another photograph, of January, has a boat on nearly every trailer. The bay walk and the bridge are thinner of people than the brief wants. No sign carries words that no source shows. The pavement of the airfield has soft clouds where the real one has cracks.
 
 # Self-guided historic tour · December 25, 2026
+
+Replaced on December 28, 2026. See "The walking tour, one screen at a time" above.
 
 Branch `cursor/self-guided-historic-tour-ee98`, from main. Not merged and not deployed. `/timeline` is untouched. Nothing under `research/` was edited.
 
