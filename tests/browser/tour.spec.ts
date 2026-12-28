@@ -301,6 +301,21 @@ test('a link from the foot of another page opens the tour at its top, and Back f
   await page.goBack()
   await expect(screen(page, 'overview')).toBeVisible()
   await expect.poll(async () => Math.abs((await page.evaluate(() => scrollY)) - line)).toBeLessThan(120)
+
+  // The line is the overview's. After a slow reload, somebody who has gone on to a stop by the time the script starts is at the top of that stop.
+  let go = () => {}
+  const held = new Promise<void>((done) => (go = done))
+  await page.route(/\/_next\/static\/chunks\/.*\.js/, async (route) => {
+    await held
+    await route.continue()
+  })
+  await page.reload({ waitUntil: 'commit' })
+  await expect(page.locator('.tourApp.whole')).toBeVisible()
+  await expect.poll(() => page.evaluate(() => { document.getElementById('mirasol')!.scrollIntoView(); return Math.round(document.getElementById('mirasol')!.getBoundingClientRect().top) })).toBeLessThan(120)
+  go()
+  await expect(screen(page, 'stop')).toBeVisible()
+  await expect(title(page)).toHaveText('The Mirasol')
+  expect(await page.evaluate(() => scrollY)).toBeLessThan(200)
 })
 
 test('Back from a stop of the cart loop gives the walk back', async ({ page }) => {
