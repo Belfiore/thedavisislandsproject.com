@@ -45,8 +45,6 @@ test('/village opens the view and keeps its building, year and walk', async ({ p
 })
 
 test('a chip over East Davis opens the view, and the whole island is one step back', async ({ page }) => {
-  // Thirty steps on a map that keeps moving: with no graphics card each is answered a frame later, half a second.
-  test.slow()
   await offline(page)
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto('/explore')

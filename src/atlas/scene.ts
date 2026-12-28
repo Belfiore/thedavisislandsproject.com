@@ -140,7 +140,7 @@ export function start(
   geography?: Geography,
   /**
    * Debug: `level` holds one level of the quality ladder (`?atlaslevel=N`), for measuring it.
-   * `flow` (`?atlasflow=1`) once kept what moves moving on a slow machine; nothing is stilled for slowness now, and it changes nothing.
+   * `flow` (`?atlasflow=1`) draws what moves by itself moving on a machine with no graphics card, which holds it still otherwise (`calm`).
    * `minute` is told the instant whenever a frame drawn for a time of day shows another minute
    * from the last, and whether the clock is following the real time: the time beside the slider.
    * `perf` shows the measurements over the map (`?perf=1`, perf.ts).
@@ -544,6 +544,12 @@ export function start(
    */
   const page = pageCache(host)
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+  // Where WebGL is drawn on the processor a picture takes a quarter of a second and more, and the page can answer
+  // nothing meanwhile. There what moves by itself (the water and the leaves on its clock, map life, the swimmer) stands where the time
+  // puts it, as it does for a reader who asked for less motion, and only what the reader moves is drawn. No card is
+  // ever stilled for being slow: this is told from the card's name before the first frame, not from how frames go.
+  // `?atlasflow=1` draws it moving all the same, for checking the rules of motion where there is no card.
+  const calm = () => reduced.matches || (software && !options.flow)
   let width = 0,
     height = 0,
     zoom = 1
@@ -720,9 +726,9 @@ export function start(
     if (seen) drift()
   })
   watcher.observe(canvas)
-  /** True when there is water in the view that may move: on the map, in sight, without reduced motion. */
+  /** True when there is water in the view that may move: on the map, in sight, and not held still (`calm`). */
   function afloat() {
-    if (!view || view.walk || reduced.matches || document.hidden || !seen) return false
+    if (!view || view.walk || calm() || document.hidden || !seen) return false
     // Close in over the middle of the island there is no water in the view to move.
     const p = controls.pose
     const span = Math.hypot(half * (width / height), half / Math.max(0.2, Math.cos(p.tilt))) / p.zoom
@@ -738,14 +744,14 @@ export function start(
     // The pool and the basins lie inside the shore: anything within the view's reach of water counts.
     return coast.toWater(p.x, p.z) < span * 1.15 + 30
   }
-  /** True when something on the map is moving and may be seen to: map life is on and about, the page is in sight, and motion is not reduced. */
-  const astir = () => stirring && !!view && !view.walk && !reduced.matches && !document.hidden && seen
+  /** True when something on the map is moving and may be seen to: map life is on and about, the page is in sight, and nothing holds it still (`calm`). */
+  const astir = () => stirring && !!view && !view.walk && !calm() && !document.hidden && seen
   /** True when the 1926 swimmer is on the map. */
   const swimWanted = () =>
     !!swimmer && !!swimPath && !!view && swimShown(view.year, view.stories !== false) && !view.village && !view.walk
-  /** True when she may be seen to swim: on the map, in sight, without reduced motion or `life=0`. */
-  const swimming = () => swimWanted() && lively && !reduced.matches && !document.hidden && seen
-  /** True when the water should be drawn moving: there is some in the view to move. However slowly the machine draws, it is never stilled. */
+  /** True when she may be seen to swim: on the map, in sight, not held still (`calm`) and without `life=0`. */
+  const swimming = () => swimWanted() && lively && !calm() && !document.hidden && seen
+  /** True when the water should be drawn moving: there is some in the view to move. However slowly a card draws, it is never stilled. */
   const flowing = () => afloat()
   function drift() {
     glance = 0
@@ -795,8 +801,8 @@ export function start(
       tell(life && lively ? 'idle' : lively ? 'unmade' : 'off')
       return dock(timed ? at : undefined, false)
     }
-    // Things move in a frame the same way the water does: where the page is in sight and motion is not reduced.
-    const moving = !reduced.matches && !document.hidden && seen
+    // Things move in a frame the same way the water does: where the page is in sight and nothing holds them still.
+    const moving = !calm() && !document.hidden && seen
     // Nothing in or near the view on the last look: a slow frame must not leave a held hour behind,
     // or what comes into the view is met late. The stride still holds while anything is in sight.
     const sim = motion.step(at, hours.live, moving, time, nearby ? clockStride : Infinity)
@@ -830,7 +836,7 @@ export function start(
   /**
    * Stands the 1926 swimmer for a frame. Her place is a function of `swimRun` alone. The run
    * advances only while she may move, on the frames the one loop already draws, and stays put
-   * under reduced motion. No timer of her own.
+   * under reduced motion and where there is no graphics card. No timer of her own.
    */
   function swim(time: number) {
     if (!swimmer || !swimPath) return

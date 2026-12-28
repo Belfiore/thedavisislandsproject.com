@@ -494,3 +494,20 @@ test('map life is not made while the hand moves the view', () => {
   assert.match(scene, /if \(made\.warm\(hours\.time\(\)\)\) return void \(making = idle\(ready, false, true\)\)/)
   assert.match(scene, /if \(entry\[1\]\.heavy && !software\) continue/)
 })
+
+test('with no graphics card what moves by itself is held still, by the card’s name and not by how frames go', () => {
+  const scene = readFileSync(new URL('../src/atlas/scene.ts', import.meta.url), 'utf8')
+  // One rule for reduced motion and for a machine that draws on its processor, unless the address asks for motion.
+  assert.match(scene, /const calm = \(\) => reduced\.matches \|\| \(software && !options\.flow\)\n/)
+  // What a machine is, it is from its card's name, before the first frame: no frame time can still a card.
+  assert.match(scene, /const software = tier === 'software'\n/)
+  assert.doesNotMatch(scene, /labouring|let software\b|software = (?!tier === 'software')/)
+  // The water, map life and the swimmer all go by it.
+  assert.match(scene, /function afloat\(\) \{\n    if \(!view \|\| view\.walk \|\| calm\(\) \|\| document\.hidden \|\| !seen\) return false/)
+  assert.match(scene, /const astir = \(\) => stirring && !!view && !view\.walk && !calm\(\) && !document\.hidden && seen/)
+  assert.match(scene, /const swimming = \(\) => swimWanted\(\) && lively && !calm\(\) && !document\.hidden && seen/)
+  assert.match(scene, /const moving = !calm\(\) && !document\.hidden && seen/)
+  // What the reader moves is eased as before on such a machine: only reduced motion makes the camera jump.
+  assert.match(scene, /controls\.step\(time, reduced\.matches\)/)
+  assert.match(scene, /walker\.pose\(width, height, time, reduced\.matches\)/)
+})

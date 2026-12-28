@@ -62,8 +62,8 @@ test('A long slider drag stays within Safari’s limit on address updates', asyn
   const { x, y, width, height } = (await slider.boundingBox())!
   await page.mouse.move(x + width * 0.12, y + height / 2)
   await page.mouse.down()
-  // The pointer takes the slider with it. Each move is answered in a frame, and the map does not stop moving to
-  // let more of them through, so the hand's part is short.
+  // The pointer takes the slider with it. Each move is answered in a frame, and a frame of the walk takes a second
+  // where there is no graphics card, so the hand's part is short.
   for (let i = 0; i <= 8; i++) await page.mouse.move(x + width * (0.1 + (0.8 * i) / 8), y + height / 2)
   // The view follows the pointer before the address is saved.
   expect(Number(await slider.inputValue())).toBeGreaterThan(250)

@@ -2003,8 +2003,18 @@ On software rendering a drawn frame is a quarter to a full second during which t
 - **The steps that wait for an idle moment are run as tasks between the frames**, ten milliseconds at a time, where the browser has the means (`scheduler.postTask`). A frame still gives them a third as long again as it took, 60 ms at most, when nothing else has for 0.4 s.
 - **Measured here**: a close view at the top level was whole 23 seconds after it was opened, where main took 26; the Merry Makers Club's view 21 seconds, where the first attempt took over 40. Once it is whole the pictures at rest match main's.
 - **Map life is made when the hand is off the map**, on any machine. Its first routes and the first frame that draws them are over a second of work in two pieces, which could land three seconds into a drag. They are not made shorter: a view still stalls once, at rest, some seconds after it opens.
-- **What it costs.** For the few seconds a view fills in, the water and the boats on such a machine move once a second and not twice. And once the map is whole, what moves is drawn frame after frame, as the owner asked, so a script or a press is answered a frame later than on main, which had stopped moving by then, and the year ruler runs slower. Six browser tests that passed on main only because the map stood still were rewritten: a pin that swims is pressed where it is, a dense slider drag is given to the slider directly, and three long tests have three times their 45 seconds. The map's browser tests take about a third longer where there is no graphics card.
-- **Not chosen: holding ambient motion still on software rendering**, as reduced motion does. It would keep the page as quick as on main and is the better picture for a reader with no graphics card. It is also a pause, which the owner ruled out, so it is theirs to choose.
+- **What it cost, before the next section**: once the map was whole, what moved was drawn frame after frame, so a script or a press was answered a frame later than on main and the year ruler ran slower. Six browser tests ran out of time and the map's tests took about a third longer.
+
+## With no graphics card, what moves by itself stands still (2026-12-28)
+
+The owner's decision, after seeing what the section above cost. The brief had said no pause on any machine.
+
+- **On software rendering the water, map life and the swimmer are held where the time puts them**, exactly as for a reader who asked for less motion (`calm` in `src/atlas/scene.ts`). Only what the reader moves is drawn: a drag, a zoom, a turn, the walk, a change of year or of hour. Those are drawn one frame in flight with nothing waited for, as before.
+- **This is not the old freeze.** It is decided from the card's name before the first frame. No frame time can still anything, and a slow card is never stilled: it is given a plainer picture. The tests that hold that are unchanged.
+- **`?atlasflow=1` draws it moving all the same** on such a machine. The browser tests of motion use it, because the machines that run them have no card. Nothing in the atlas links to it.
+- **The storm replay is not touched**: it moves only when the reader plays it.
+- **What it gives**: the page answers as quickly as on main. The six browser tests pass again; three of them are back to main's text. The pressing of a swimming pin and the dense slider drag keep their rewritten form, which does not depend on the pace of frames.
+- **What it leaves**: a reader with no graphics card sees a still map, as on main once it had frozen, and without the two seconds of motion main showed first.
 
 ## Shadows and corner shading while walking (2026-12-27)
 

@@ -62,9 +62,9 @@ export function pinnedLevel(search: string) {
 }
 
 /**
- * `?atlasflow=1` once kept the water and map life moving on a machine too slow for them, which
- * the scene would otherwise still. Nothing is stilled for slowness any more, so the address
- * changes nothing; it is still read, so that old links and checks keep working.
+ * `?atlasflow=1` draws the water and map life moving on a machine with no graphics card, where
+ * the scene holds them still as it does for reduced motion (scene.ts, `calm`). It is for checking
+ * the rules of motion on such a machine. Nothing in the atlas links to it.
  */
 export const pinnedFlow = (search: string) => new URLSearchParams(search).get('atlasflow') === '1'
 

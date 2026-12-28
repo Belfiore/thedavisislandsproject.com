@@ -74,7 +74,7 @@ test('quality: a page address can hold one level, and nothing else in it can', (
   assert.equal(pinnedLevel('?atlaslevel=high'), undefined)
 })
 
-test('quality: the address that once kept things moving on a slow machine is still read, and nothing is stilled without it', () => {
+test('quality: the address that draws things moving where there is no graphics card is read only when it says 1', () => {
   assert.equal(pinnedFlow(''), false)
   assert.equal(pinnedFlow('?atlaslevel=0'), false)
   assert.equal(pinnedFlow('?atlasflow=0'), false)

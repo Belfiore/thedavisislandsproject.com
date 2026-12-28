@@ -7,18 +7,19 @@ import { toRecord } from './timeline'
 // frame is asked for when nothing may move, and that the address (`life=0`), the year and the fixed sun
 // are obeyed. There is no switch for it on the page: on today's island it is always on.
 //
-// The suite draws with no graphics card. The atlas once stilled whatever moved on such a machine
-// after two slow frames, and waited on a timer between frames; it does neither now. What moves is
-// drawn on the display's own frames at every level and on every card, and a slow card is given a
-// plainer picture, never a pause (the last tests here hold it to that). `atlaslevel=2` holds one
-// level so that the rest of these tests do not depend on how fast this machine is. Nothing in the
-// atlas links to it.
+// The suite draws with no graphics card. On such a machine the atlas holds what moves by itself
+// still, as it does for reduced motion, so that the page can answer (one test here holds it to
+// that). `atlasflow=1` draws it moving all the same, as a card would, and that is how the rest of
+// these tests hold the rules of motion: what moves is drawn on the display's own frames, on no
+// timer, and a slow card is given a plainer picture, never a pause. `atlaslevel=2` holds one
+// level so that the tests do not depend on how fast this machine is. Nothing in the atlas links
+// to either.
 
 /** Over the middle of the island, close in: no water is in sight, so with nothing astir no frame is asked for. */
 const inland = 'cam=240,-290,12,0,35'
 /** A Monday at five in the afternoon, in Tampa: the evening's traffic. */
 const monday = '2026-12-21T17:00'
-const flow = 'atlaslevel=2&pins=0&events=0'
+const flow = 'atlaslevel=2&atlasflow=1&pins=0&events=0'
 const moving = `/explore?${flow}&${inland}&at=${monday}`
 
 type Frames = { tally: { run: number; twice: number; timed: number; longest: number }; recurring: (least: number) => number; counts: () => number[]; reset: () => void; hide: (on: boolean) => void }
@@ -274,6 +275,37 @@ test('With reduced motion the movers stand where the time puts them, and the sam
   expect(await twice(page)).toBe(0)
 })
 
+test('With no graphics card what moves by itself stands still, the page is left alone, and the reader’s own move is drawn', async ({ page }) => {
+  test.setTimeout(180000)
+  await page.setViewportSize({ width: 900, height: 600 })
+  await watch(page)
+  // The address a reader has: no level held and nothing that asks for motion. This machine draws on its processor,
+  // where a picture takes a quarter of a second and more and the page can answer nothing meanwhile.
+  await page.goto(`/explore?pins=0&events=0&${inland}&at=${monday}`)
+  await expect.poll(() => state(page), { timeout: 60000 }).toBe('still')
+  await rests(page)
+  const first = await life(page)
+  expect(first.run).toBe(0)
+  expect(first.second).toBe(Date.UTC(2026, 11, 21, 22, 0) / 1000)
+  expect(first.total).toBeGreaterThan(30)
+  await page.waitForTimeout(1500)
+  expect(await life(page)).toEqual(first)
+  // The whole island, with its water in sight: that stands still too, and once the map is whole no frame is asked for.
+  await page.goto(`/explore?pins=0&events=0&at=${monday}`)
+  await expect.poll(() => state(page), { timeout: 60000 }).toMatch(/still|idle/)
+  await rests(page)
+  // What the reader moves is drawn all the same, and the map rests again after it.
+  const before = await run(page)
+  const box = (await canvas(page).boundingBox())!
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+  await page.mouse.down()
+  await page.mouse.move(box.x + box.width / 2 + 60, box.y + box.height / 2 + 20, { steps: 4 })
+  await page.mouse.up()
+  expect((await run(page)) - before).toBeGreaterThan(0)
+  await rests(page)
+  expect(await twice(page)).toBe(0)
+})
+
 test('A hidden page and a map out of sight ask for no frames, and shown again things move on', async ({ page }) => {
   test.setTimeout(120000)
   await page.setViewportSize({ width: 900, height: 600 })
@@ -417,8 +449,9 @@ test('What moves is drawn on the display\'s own frames: no timer stands between 
   test.setTimeout(120000)
   await page.setViewportSize({ width: 520, height: 400 })
   await watch(page)
-  // No level is held here: this is the address a reader has, on a machine with no graphics card.
-  await page.goto(`/explore?pins=0&events=0&${inland}&at=${monday}`)
+  // No level is held here: this is the picture a reader with a card has. `atlasflow=1` stands in for the card this
+  // machine lacks, and without it nothing here would move.
+  await page.goto(`/explore?atlasflow=1&pins=0&events=0&${inland}&at=${monday}`)
   await moves(page)
   await page.evaluate(() => (window as unknown as { __frames: Frames }).__frames.reset())
   const from = await run(page)
@@ -436,7 +469,8 @@ test('A slow card is given a plainer picture and never a pause: the movers go on
   test.setTimeout(180000)
   await page.setViewportSize({ width: 520, height: 400 })
   await watch(page)
-  await page.goto(`/explore?pins=0&events=0&${inland}&at=${monday}`)
+  // `atlasflow=1` has this machine draw what moves as a card would, and no level is held.
+  await page.goto(`/explore?atlasflow=1&pins=0&events=0&${inland}&at=${monday}`)
   await moves(page)
   // This machine has no card, so every frame is a slow one. Twenty seconds is long past the two slow
   // frames after which the atlas used to stop for four seconds and more, and past the rest it took
