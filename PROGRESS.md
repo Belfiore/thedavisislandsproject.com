@@ -1,3 +1,23 @@
+# Chapter drawers in public words · December 28, 2026
+
+Branch `claude/determined-thompson-nth8l0`, from main at d877716. Not merged and not deployed. Nothing under `research/` was edited.
+
+The Sources & Evidence drawers of the creation series and After the Boom printed the conflict register word for word, notes to its editors included. Nine of the eleven chapters showed at least one: "the current site" (cfl-0001, cfl-0014), "Keep both" (cfl-0005), "Do not publish" (cfl-0007, cfl-1215), "Use 'grew up in Tampa'" (cfl-0015), batch labels, asset ids and "should be reviewed" (cfl-0012), "Prefer the 1927 contemporary figure for the opening announcement, and keep the others" (cfl-1211) and "present all documented accounts with their sources" (cfl-9903).
+
+**One wording for every page.** The timeline's public wording moved to `src/content/conflict-wording.json`, and the creation, After the Boom and timeline compilers all read it, with the register, through `scripts/conflict-wording.mjs`. It has twelve entries: the timeline's eight, three more whose statuses were instructions (cfl-0007, cfl-0015, cfl-1215), and cfl-9404, whose status named an acquisition item (A9401). Each gives its reason and the register's words it replaces. cfl-9501 also loses the register's bold marks in the drawers. The timeline compiles to the same bytes as before.
+
+**The compile stops** when a chapter or the timeline would show a note to the editors in a conflict, when the register changes words that have public wording, and when wording would call a dispute open that the register resolved, or the reverse.
+
+**The test.** `tests/conflict-wording.test.ts` renders all eleven drawers and fails on the notes, checks each conflict against the register and the wording, and checks the wording against the register. Run against main's drawers it fails at the first chapter, on "current site".
+
+**Checks (2026-12-28).** `npm run typecheck` clean. `npm test` and `npm run build` are running again on the final code; just before its last small edits they gave 1,207 of 1,207 and a passing build of 1,089 pages. `npm run test:e2e`: not yet run.
+
+**Not done.**
+
+- The register itself is unchanged. Its notes, and what would let the site print it as written, are in RESEARCH_FEEDBACK.md.
+- Claims are still quoted as research recorded them, as the drawer says. The drawer of Three Hours on Franklin Street prints clm-9916's citation, which ends "cross-referenced with batch 22xx", and three claims in three creation chapters name repository files (clm-9906, clm-9914, clm-9930).
+- The Downtown Airport says "Some later descriptions call the stone coquina" and cites cfl-0014, which in public words has no coquina side: the register's only one was this site's old text. src-10025 (Kite-Powell, dicivic.org) is recorded as describing a coquina terminal and is not cited there.
+
 # The second audit, every pool, and the far shores · December 27, 2026
 
 Branch `claude/atlas-fidelity-2-phase-8`, from main with phases 5, 6 and 7 in it. Not merged and not deployed. `/timeline` is untouched. Nothing under `research/` was edited. Phase 8 of [docs/atlas-fidelity-2-prompt.md](docs/atlas-fidelity-2-prompt.md), section 6: the second audit pass, its repairs, and speed. Item by item in [the checklist](docs/pull-requests/atlas-fidelity-2/checklist.md), finding by finding in [the audit](docs/pull-requests/atlas-fidelity-2/audit.md).
