@@ -20,6 +20,18 @@
  */
 export const allowance = 4
 
+/**
+ * What a frame may spend on building when the rest of it takes `other` milliseconds.
+ *
+ * Four milliseconds are a quarter of a frame, and no more than that where the rest of the frame is light: three or four
+ * milliseconds over the whole island. Over a street close to, with three hundred things to draw and what was built in the
+ * last frame to send to the card, the rest is ten, and four on top of it missed the display's frame time after time: a zoom
+ * out over ground not yet made ran at thirty a second while it built. So the allowance is what is left of `whole`
+ * milliseconds of the frame once the rest is paid for, and never under `least`: the ground is then a little longer in
+ * the making, and the frames keep their time.
+ */
+export const allowanceFor = (other: number, most = allowance, whole = 11, least = 1) => Math.max(least, Math.min(most, whole - other))
+
 export type Budget = {
   /** Whether another piece may be started in this frame. */
   readonly open: boolean

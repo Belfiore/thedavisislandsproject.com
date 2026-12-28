@@ -55,7 +55,7 @@ test('a scene that draws once and not frame after frame builds everything at onc
   assert.equal(unbounded.open, true)
 })
 
-test('no builder keeps a time of its own, or is given more after a slow frame', () => {
+test('no builder but the plants keeps a time of its own, and none is given more after a slow frame', () => {
   const read = (file: string) => readFileSync(new URL('../src/atlas/' + file, import.meta.url), 'utf8')
   for (const file of ['yards.ts', 'shore.ts', 'scene.ts', 'street/mesh.ts', 'bridges.ts', 'bayshore.ts']) {
     const source = read(file)
@@ -64,14 +64,22 @@ test('no builder keeps a time of its own, or is given more after a slow frame', 
     assert.doesNotMatch(source, /Math\.max\(8, cost \/ 4\)/, file + ' grows its time with the last frame')
   }
   const scene = read('scene.ts')
-  // The frame has one allowance of the fixed four milliseconds, begun once a frame with nothing said of its length, and hands it to each builder.
+  // The frame has one allowance, begun once a frame, and hands it to each builder. A drawn frame's is four milliseconds
+  // at the most, and less where the rest of the frame is heavy (`allowanceFor`, tests/zoom.test.ts): never more.
   assert.equal(scene.match(/const building = budget\(\)/g)?.length, 1)
   const frame = scene.slice(scene.indexOf('function paint('), scene.indexOf('function resize()'))
-  assert.equal(frame.match(/building\.begin\(\)/g)?.length, 1)
-  // The one frame that says how long its allowance is, is one that is not drawn: a machine with no graphics card
-  // builds in the frames it does not draw (scene.ts), twelve milliseconds to each, and a drawn frame never does.
-  assert.deepEqual(frame.match(/\.begin\([^)][^\n]*/g), ['.begin(unshown)'])
-  assert.match(frame, /if \(undrawn\) building\.begin\(unshown\)\n\s*else building\.begin\(\)/)
+  assert.equal(frame.match(/building\.begin\(/g)?.length, 2)
+  // The one frame that is given more is one that is not drawn: a machine with no graphics card builds in the frames it
+  // does not draw (scene.ts), twelve milliseconds to each, and a drawn frame never does.
+  assert.match(frame, /if \(undrawn\) building\.begin\(unshown\)\n\s*else building\.begin\(software \? allowance : allowanceFor\(unbuilding, allowance, allowanceWhole\)\)/)
+  assert.match(scene, /unbuilding \+= \(Math\.min\(performance\.now\(\) - began - building\.spent, 2 \* allowanceWhole\) - unbuilding\) \* 0\.3/, 'what the rest of a frame takes is the mean of the last few, and one long frame counts for no more than two')
+  // The plants' choice is the one builder with a time of its own: a millisecond and a half, begun once a frame with nothing
+  // said of its length, spent into the frame's allowance as well, and used only where that one is spent.
+  assert.equal(scene.match(/ = budget\(/g)?.length, 4, 'the frame, the idle moments, what is made ahead, and the plants')
+  assert.match(scene, /const greening = budget\(1\.5\)/)
+  assert.equal(frame.match(/greening\.begin\(\)/g)?.length, 1)
+  assert.match(scene, /return greening\.open \|\| building\.open/)
+  assert.match(scene, /greening\.spend\(ms\)\n\s*building\.spend\(ms\)/)
   assert.match(scene, /const unshown = 12\n/)
   assert.match(scene, /if \(software && landed && \(!wanted \|\| /, 'only a machine that draws on the processor leaves a frame undrawn')
   for (const builder of ['around.detail(', 'isle.detail(', 'yard?.detail(', 'shore?.detail(']) {

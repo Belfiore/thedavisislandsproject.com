@@ -16,6 +16,7 @@
 // cards are lit as clumps of one crown, light on the side of the sky and dark in the valleys between the boughs.
 import * as T from 'three'
 import type { Grove } from '../content/scene'
+import type { Budget } from './budget'
 import { packed } from './patches'
 import { welded } from './weld'
 
@@ -1292,6 +1293,37 @@ export type Frame = {
  * from it, and whether it is `still` or on its way somewhere.
  */
 export type Air = { eye: T.Vector3; sharp: number; still?: boolean }
+/**
+ * How the map has its plants chosen. Choosing them for a view costs several milliseconds and sends megabytes to the card,
+ * and a zoom asked for it every few frames: frames were missed for it. So on the map:
+ *
+ * - a view that is `moving` is given plants for more ground than it shows (`room`), keeps them for as long as it is inside
+ *   that ground, and has the next choice begun `early`, while it still is;
+ * - a choice begun while the last one still covers the view is made a kind of plant at a time, in the frames that follow,
+ *   for as long as each frame has time (`budget`), and for `pressed` milliseconds a frame whatever the time once the view
+ *   is close to the edge of what is drawn, so that it is finished before the view leaves it;
+ * - a view that is `still` has its plants chosen for it exactly, as it always had, a kind at a time too.
+ *
+ * A view that has left what is drawn (a jump to another place, a fast pan) is chosen for at once, whole, as before.
+ */
+export type Spread = { pace: 'still' | 'moving'; budget: Budget }
+/** How much ground beyond its frame a moving view is given plants for, as a share of its width; and the share of it gone at which the next choice is begun. */
+const [room, early] = [0.25, 0.4]
+/** The same for a view that is growing, a zoom out: it goes on growing, and what comes into it is small. */
+const roomOut = 0.6
+/** The share of its room gone at which a choice under way no longer waits for a frame with time to spare, and how long it then takes of each frame, in milliseconds. */
+const [late, pressed] = [0.75, 2]
+/**
+ * How far a view has gone beyond the one its plants were chosen for, in metres: how far it has `moved`, how much wider or
+ * deeper it has grown, how far its corners have swung round, how much farther a low view leans back, and how much longer
+ * the shadows of the tallest thing run. Within the room a choice was given, every plant of the view is drawn.
+ */
+export function beyond(now: Frame, then: Frame, moved: number, tallest = 30) {
+  const lean = (tilt: number) => Math.min(120, 24 * Math.tan((Math.min(85, tilt) * Math.PI) / 180))
+  const swung = (Math.abs(((now.bearing - then.bearing + 540) % 360) - 180) * Math.PI) / 180
+  const fall = Math.hypot((now.fall?.[0] ?? 0) - (then.fall?.[0] ?? 0), (now.fall?.[1] ?? 0) - (then.fall?.[1] ?? 0))
+  return moved + Math.max(0, now.across - then.across, now.deep - then.deep) * 1.05 + swung * Math.hypot(now.across, now.deep) * 1.05 + Math.max(0, lean(now.tilt) - lean(then.tilt)) + fall * tallest
+}
 /** From the air, a tree narrower than this many pixels is one mass, and a shrub narrower than the second is left out: what `farOff` and `shrubsOff` come to on the map. Since the low planting of the gardens was measured there are twice as many shrubs, and at three pixels they were a quarter of what a frame draws. */
 const [massFrom, shrubFrom] = [10, 4]
 /** On the map, a tree narrower than this many pixels is one mass where none are detailed. A wider mass looks like a boulder. */
@@ -2312,7 +2344,9 @@ export function flora(given: Plant[], ground = 0.5, least = 0) {
    * What choosing a set's plants for a view works in, made once: the plants by chunk of ground, so that a close view asks
    * only those of the chunks it can reach, and the lists a choice is made in, so that a drag makes no new ones.
    */
-  type Work = { cells: { x: number; z: number; list: Int32Array }[]; tallest: number; tall: Float64Array; across: Float64Array; wide: Float64Array; picks: Int32Array; other: Int32Array; rank: Float64Array; place: Int32Array; is: Uint8Array }
+  type Work = { cells: { x: number; z: number; list: Int32Array }[]; tallest: number; tall: Float64Array; across: Float64Array; wide: Float64Array; picks: Int32Array; other: Int32Array; rank: Float64Array; keys: Float64Array; place: Int32Array; is: Uint8Array }
+  /** More than the plants of any one form: a plant's place in a list, kept beside its depth in one number (`fill`). */
+  const spots = 262144
   /** The side of a chunk of plants, in metres. */
   const chunk = 128
   // How wide and how tall each plant is, is worked out once and kept beside it in a list of numbers: a view asks it of
@@ -2341,7 +2375,7 @@ export function flora(given: Plant[], ground = 0.5, least = 0) {
       const [i, j] = key.split(':').map(Number)
       return { x: (i + 0.5) * chunk, z: (j + 0.5) * chunk, list: Int32Array.from(list) }
     })
-    return (set.work = { cells, tallest, tall, across, wide, picks: new Int32Array(n), other: new Int32Array(n), rank: new Float64Array(n), place: new Int32Array(n), is: new Uint8Array(n) })
+    return (set.work = { cells, tallest, tall, across, wide, picks: new Int32Array(n), other: new Int32Array(n), rank: new Float64Array(n), keys: new Float64Array(n), place: new Int32Array(n), is: new Uint8Array(n) })
   }
   const sets: Set[] = []
   /** Which of a kind's single masses are drawn: every one, none, or those a rule picks. */
@@ -2476,6 +2510,32 @@ export function flora(given: Plant[], ground = 0.5, least = 0) {
   let reach = 0,
     drawn = 0,
     held: Frame | undefined
+  /** How far the view may go beyond the one the plants were chosen for (`beyond`) and still be covered by them; and whether they were chosen for a view on its way. */
+  let slack = 0,
+    loose = false
+  /** A choice under way (`Spread`): the pieces still to be done, what it is for, and what is to be noted when the last is done. */
+  let job: { pieces: (() => void)[]; settle: () => void; centre: T.Vector3; frame: Frame; slack: number } | undefined
+  /** Does pieces of the choice under way for as long as the frame has time, or without asking when the view is `near` the edge of what is drawn. True when any was done. */
+  const work = ({ budget }: Spread, near: boolean) => {
+    const from = performance.now()
+    let done = false
+    while (job) {
+      const piece = job.pieces[0]
+      if (near && performance.now() - from < pressed) {
+        const began = performance.now()
+        piece()
+        budget.spend(performance.now() - began)
+      } else if (!budget.take(piece)) break
+      done = true
+      job.pieces.shift()
+      if (job.pieces.length) continue
+      job.settle()
+      job = undefined
+    }
+    return done
+  }
+  /** The tallest plant of the sheet, for how far a shadow can reach into a view. */
+  let loftiest: number | undefined
   /** True once a frame has been asked for: the sheet is drawn for the one after it. */
   let asked = false
   /** Hands a mesh the plants it is to draw. With `depth`, the nearest go first: a crown behind another is then hidden before it is shaded. */
@@ -2536,8 +2596,27 @@ export function flora(given: Plant[], ground = 0.5, least = 0) {
       picks.set(other.subarray(0, casting), 0)
       picks.set(place.subarray(0, rest), casting)
     }
-    if (depth) {
-      // The nearest first; of two as near as each other, the one that came first stays first.
+    if (depth && n < spots) {
+      // The nearest first; of two as near as each other, the one that came first stays first. Each is one number, its
+      // depth to the millimetre and then its place, and the numbers are put in order as numbers: asking a rule of every
+      // pair took most of the time of a choice.
+      const keys = work.keys
+      for (let k = 0; k < n; k++) {
+        const far = (rank[picks[k]] = depth(picks[k]))
+        keys[k] = Math.round((far + 2e5) * 1000) * spots + k
+      }
+      keys.subarray(0, n).sort()
+      other.set(picks.subarray(0, n))
+      for (let k = 0; k < n; k++) picks[k] = other[keys[k] % spots]
+      // Two within a millimetre of each other may stand the wrong way round: each is moved past the few before it that are
+      // farther, so the order is exactly the one the rule gave, and the picture is the same to the last pixel.
+      for (let k = 1; k < n; k++) {
+        const i = picks[k]
+        let j = k
+        for (; j > 0 && rank[picks[j - 1]] > rank[i]; j--) picks[j] = picks[j - 1]
+        picks[j] = i
+      }
+    } else if (depth) {
       for (let k = 0; k < n; k++) {
         const i = picks[k]
         rank[i] = depth(i)
@@ -2549,11 +2628,14 @@ export function flora(given: Plant[], ground = 0.5, least = 0) {
     const to = mesh.instanceMatrix.array as Float32Array,
       colours = mesh.instanceColor!.array as Float32Array,
       stands = stand.array as Float32Array
+    // Number by number: a view of each plant's numbers, made to be copied from, was three things to throw away for every plant.
+    const { matrices, tints } = set,
+      stood = set.stands
     for (let k = 0; k < n; k++) {
       const i = picks[k]
-      to.set(set.matrices.subarray(i * 16, i * 16 + 16), k * 16)
-      colours.set(set.tints.subarray(i * 3, i * 3 + 3), k * 3)
-      stands.set(set.stands.subarray(i * 4, i * 4 + 4), k * 4)
+      for (let c = 0, a = i * 16, b = k * 16; c < 16; c++) to[b + c] = matrices[a + c]
+      for (let c = 0, a = i * 3, b = k * 3; c < 3; c++) colours[b + c] = tints[a + c]
+      for (let c = 0, a = i * 4, b = k * 4; c < 4; c++) stands[b + c] = stood[a + c]
     }
     mesh.count = shown
     mesh.userData.casts = casting < 0 ? n : casting
@@ -2637,19 +2719,24 @@ export function flora(given: Plant[], ground = 0.5, least = 0) {
      * the screen is worth, as far as the horizon. With `frame`, detail stops at the edges of the view.
      * Returns true when plants changed hands, so the caller can redraw its shadows.
      */
-    detail(on: boolean, centre: T.Vector3, radius: number, only: boolean | 'street' | Air = false, frame?: Frame) {
+    detail(on: boolean, at: T.Vector3, radius: number, only: boolean | 'street' | Air = false, frame?: Frame, spread?: Spread) {
       // The first picture is not kept waiting for the leaves, and the next has them.
       const leaved = (on || asked) && leavesReady()
       asked = true
-      if (typeof only === 'object') return aloft(on, centre, Math.min(900, radius * 1.15 + 40), only) || leaved
+      if (typeof only === 'object') {
+        job = undefined
+        return aloft(on, at, Math.min(900, radius * 1.15 + 40), only) || leaved
+      }
       aired = undefined
       // Detailed plants reach a little past the view, and no farther than a detailed plant can be told from a plain one.
       const wanted = on ? Math.min(900, radius * 1.15 + 40) : 0
       // What stands outside the view still throws its shade into it, so the drawn ground is wider than the view.
       const needed = only === true ? radius * 1.1 + 50 : Infinity
       const next = on ? 'near' : only === true && radius > farOff ? 'dot' : only === true && radius > shrubsOff ? 'trees' : 'far'
-      const moved = last.distanceTo(centre)
-      const fits = needed === Infinity ? drawn === Infinity : needed + moved <= drawn && drawn < needed * 2.4 + 200
+      const moved = last.distanceTo(at)
+      // What is drawn reaches as far as the view needs, and not so much farther that most of it is out of sight.
+      const reaches = needed === Infinity ? drawn === Infinity : needed + moved <= drawn
+      const fits = reaches && (needed === Infinity || drawn < needed * 2.4 + 200)
       const turned = !!frame && !!held && turnedFrom(frame, held)
       // A view told by its frame is chosen for that frame, with room to pan before it is chosen again: from afar more room, for a pan
       // goes farther there, and as the whole island is three views long half of its trees are out of the picture all the same.
@@ -2657,8 +2744,22 @@ export function flora(given: Plant[], ground = 0.5, least = 0) {
         whole = next === 'dot'
       const step = whole ? radius * 0.1 : fitted && !on ? Math.max(14, radius * 0.06) : 14
       const by = moved < (frame || only === 'street' ? step : wanted * 0.12) && Math.abs(radius - reach) < reach * (frame ? 0.05 : 0.15)
-      if (next === state && fits && (!on && !fitted ? true : !turned && !fitted === !held && by)) return leaved
-      held = fitted
+      const stays = next === state && fits && (!on && !fitted ? true : !turned && !fitted === !held && by)
+      // The map says how its choices may be made (`Spread`). What is drawn is good for the view for as long as the view has not
+      // left the ground it was chosen for (`beyond`): until then a new choice can be made a kind at a time, and none is missed.
+      const mapped = !!spread && only === true && !!fitted
+      const lofty = mapped ? (loftiest ??= Math.max(0, ...sets.map((set) => workOf(set).tallest))) : 0
+      const far = mapped && !!held && state !== '' ? beyond(fitted!, held, moved, lofty) : Infinity
+      const covered = reaches && far <= slack
+      const onWay = mapped && spread!.pace === 'moving'
+      // A choice broken off leaves some kinds chosen for a view that was left: the next is made whole, at once.
+      let broken = false
+      if (job) {
+        // One under way is finished, as long as the view is still inside what is drawn and inside what is being chosen.
+        if (covered && beyond(fitted!, job.frame, job.centre.distanceTo(at), lofty) <= job.slack) return work(spread!, far > slack * late) || leaved
+        job = undefined
+        broken = true
+      } else if (onWay ? covered && fits && next === state && far <= slack * early && radius > reach * 0.6 : stays && !loose) return leaved
       // A phone packs its pixels closer than the eye tells apart: how many leaves tell goes mostly by the size they are seen at.
       const told = (frame?.sharp ?? Infinity) / packed.pixels ** 0.7
       share = leafShare(told)
@@ -2666,25 +2767,37 @@ export function flora(given: Plant[], ground = 0.5, least = 0) {
       // Beside detailed crowns the plain ones are those too small on the screen to tell, whatever the view: half their cards and the wide ones inside fill them.
       plainShare = only !== true ? 1 : on ? 0.5 : Math.min(1, Math.max(0.36, told / 13)) * (leavesNight.value < 0.45 ? 1 : 0.6)
       trimmed()
-      state = next
-      last.copy(centre)
-      reach = radius
-      drawn = only === true ? needed * 1.35 + 60 : Infinity
+      // What is chosen now may be drawn in a later frame, when the view has gone on: where it was is kept.
+      const centre = at.clone()
+      // A view on its way is given the ground it will reach before the next choice is made, and the choice after it is begun early.
+      const more = onWay ? radius * (state !== '' && radius > reach * 1.02 ? roomOut : room) : 0
+      // How far out a view with no frame of its own has its plants drawn; one given room has it there as well, or a zoom out would be
+      // told that what is drawn does not reach, with half its room still before it.
+      const out = only === true ? needed * 1.35 + 60 + more * 1.3 : Infinity
+      const settle = () => {
+        state = next
+        last.copy(centre)
+        reach = radius
+        drawn = out
+        held = fitted
+        loose = onWay
+        slack = step + more
+      }
       // An eye on the street has the whole island before it, most of it behind the first houses.
       const street = only === 'street'
-      const room = Math.max(24, step + 10 + (whole ? radius * 0.05 : 0))
-      const inFrame = (f: Frame, p: Plant) => framed(f, p.x - centre.x, p.z - centre.z, room)
-      const castsIn = (f: Frame, p: Plant, tall: number) => shades(f, p.x - centre.x, p.z - centre.z, tall, room)
+      const spare = Math.max(24, step + 10 + (whole ? radius * 0.05 : 0)) + more
+      const inFrame = (f: Frame, p: Plant) => framed(f, p.x - centre.x, p.z - centre.z, spare)
+      const castsIn = (f: Frame, p: Plant, tall: number) => shades(f, p.x - centre.x, p.z - centre.z, tall, spare)
       /** Where no plant is detailed (a wider view, night, a slow machine), a tree too narrow on the screen for its plain form to tell is one mass. */
       const massed = (p: Plant, across: number) => !on && !!fitted && !street && p.kind !== 'shrub' && p.kind !== 'hedge' && across * (fitted.sharp ?? Infinity) < boulder
-      for (const set of sets) {
+      const pieces: (() => void)[] = sets.map((set) => () => {
         const away = (i: number) => Math.hypot(set.of[i].x - centre.x, set.of[i].z - centre.z)
         // In a close view a plain plant is drawn where the frame reaches, and one whose shade falls into it from outside is there for its shadow alone.
-        const seen = (i: number) => (fitted ? inFrame(fitted, set.of[i]) : drawn === Infinity || away(i) < drawn)
+        const seen = (i: number) => (fitted ? inFrame(fitted, set.of[i]) : out === Infinity || away(i) < out)
         // No plant beyond the reach of the view, or of the tallest shadow into it, is asked at all (`workOf`).
         const { tall, tallest, across, wide } = workOf(set)
-        const within = { x: centre.x, z: centre.z, reach: fitted ? reachOf(fitted, tallest, room) : drawn }
-        const kept = (i: number) => seen(i) || (!!fitted && shades(fitted, set.of[i].x - centre.x, set.of[i].z - centre.z, tall[i], room))
+        const within = { x: centre.x, z: centre.z, reach: fitted ? reachOf(fitted, tallest, spare) : out }
+        const kept = (i: number) => seen(i) || (!!fitted && shades(fitted, set.of[i].x - centre.x, set.of[i].z - centre.z, tall[i], spare))
         const worth = (i: number) => {
           const sharp = street ? eyeful / Math.max(4, away(i)) : told
           return !measured(set.of[i]) || !set.far || wide[i] * sharp >= fineFrom(set.of[i])
@@ -2699,9 +2812,27 @@ export function flora(given: Plant[], ground = 0.5, least = 0) {
         const depth = frame && ((i: number) => set.of[i].x * Math.sin(turn) - set.of[i].z * Math.cos(turn))
         fill(set.near, set, close, { depth, cast: about, within })
         fill(set.far, set, (i) => next !== 'dot' && !(next === 'trees' && set.kind === 'shrub') && measured(set.of[i]) && !massed(set.of[i], across[i]) && kept(i) && !close(i) && !(street && away(i) > massOff), { depth: fitted ? (i) => (seen(i) ? 0 : 1e6) + depth!(i) : undefined, seen, cast: about, within })
+      })
+      const massing = () => {
+        for (const show of masses) show(whole ? (fitted || least ? (p, across, tall) => (!least || across >= least * radius) && (!fitted || inFrame(fitted, p) || castsIn(fitted, p, tall)) : 'all') : street ? (p) => Math.hypot(p.x - centre.x, p.z - centre.z) > Math.max(massOff, wanted) && Math.hypot(p.x - centre.x, p.z - centre.z) < lostOff : fitted ? (p, across, tall) => massed(p, across) && (inFrame(fitted, p) || castsIn(fitted, p, tall)) : 'none', !whole)
       }
-      for (const show of masses) show(whole ? (fitted || least ? (p, across, tall) => (!least || across >= least * radius) && (!fitted || inFrame(fitted, p) || castsIn(fitted, p, tall)) : 'all') : street ? (p) => Math.hypot(p.x - centre.x, p.z - centre.z) > Math.max(massOff, wanted) && Math.hypot(p.x - centre.x, p.z - centre.z) < lostOff : fitted ? (p, across, tall) => massed(p, across) && (inFrame(fitted, p) || castsIn(fitted, p, tall)) : 'none', !whole)
+      // The single masses of a wider view are set down before its trees are taken up, and taken up after a closer view's trees
+      // are set down: in the frames between, a tree is drawn twice over and never left out.
+      if (whole) pieces.unshift(massing)
+      else pieces.push(massing)
+      if (mapped && covered && !broken) {
+        // What is drawn stands until the last of the new is, and until then it is judged by the view it was chosen for.
+        job = { pieces, settle, centre, frame: fitted!, slack: step + more }
+        work(spread!, far > slack * late)
+        return true
+      }
+      for (const piece of pieces) piece()
+      settle()
       return true
+    },
+    /** True while the view is owed a choice of plants: one is under way, or what is drawn was chosen for a view on its way. */
+    get owing() {
+      return loose || !!job
     },
     /**
      * Sends every form to the card from the first frame, with or without a plant to draw. A scene

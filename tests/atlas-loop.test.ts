@@ -487,8 +487,14 @@ test('the scene does not draw, on a processor, a frame that only goes on buildin
 
 test('map life is not made while the hand moves the view', () => {
   const scene = readFileSync(new URL('../src/atlas/scene.ts', import.meta.url), 'utf8')
-  // A step that waits does so for as long as the hand is on the view, not for three seconds.
-  assert.match(scene, /const handsOff = \(step: \{ began: number; waits: boolean \}, now = performance\.now\(\)\) => now - movedAt < linger && \(step\.waits \|\| now - step\.began < 3000\)/)
+  // A step that waits does so for as long as the hand is on the view, not for three seconds. The hand is on the view
+  // while the view moves, and for a moment after every press, notch of the wheel and key, whether or not the view moved
+  // for it: the end of a zoom is a notch that moves nothing, and a step begun there took the frames of the way back.
+  assert.match(
+    scene,
+    /const handsOff = \(step: \{ began: number; waits: boolean \}, now = performance\.now\(\)\) => \(now - movedAt < linger \|\| now - heldAt < holdFor\) && \(step\.waits \|\| now - step\.began < 3000\)/,
+  )
+  assert.match(scene, /const holdFor = 400\n/)
   assert.match(scene, /function idle\(run: \(\) => void, heavy = false, waits = heavy\) \{/)
   // The making of map life waits, and is still given a frame's time: only a heavy step is kept out of a frame.
   assert.match(scene, /if \(made\.warm\(hours\.time\(\)\)\) return void \(making = idle\(ready, false, true\)\)/)

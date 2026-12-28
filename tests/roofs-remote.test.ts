@@ -29,12 +29,12 @@ const copied = (): Remote & { asked: number; answer: () => void } => {
   }
   return self
 }
-/** Every mesh under an object with what it draws: its name, its numbers, its range and its flags. */
-const drawn = (root: T.Object3D) => {
+/** Every mesh under an object with what it draws: its name, its numbers, its range and its flags. `but` is left out: the mesh that hands numbers to the card ahead of time, and draws nothing. */
+const drawn = (root: T.Object3D, but?: T.Object3D) => {
   const all: unknown[] = []
   root.traverse((o) => {
     const m = o as T.Mesh
-    if (!m.isMesh) return
+    if (!m.isMesh || m === but) return
     const g = m.geometry
     all.push({
       name: m.name,
@@ -57,6 +57,8 @@ test('roofs worked out away from the frames are the roofs the map makes itself: 
   assert.ok(some.length > 150, `${some.length} buildings`)
   const here = islandMesh(some, true)
   here.detail(true, close, 1e6, true, true)
+  assert.equal(here.finished, here.squares, 'a scene that asks once has every square in that one call')
+  assert.equal(here.handing.mesh.parent, null, 'and nothing in its picture that hands numbers over ahead of time')
   const remote = copied()
   const there = islandMesh(some, true, true, remote)
   const building = budget(1e9)
@@ -68,7 +70,7 @@ test('roofs worked out away from the frames are the roofs the map makes itself: 
   }
   assert.equal(there.finished, there.squares, 'every square was made')
   assert.ok(remote.asked >= there.squares, 'and each was asked of the worker')
-  const [a, b] = [drawn(here.group), drawn(there.group)]
+  const [a, b] = [drawn(here.group), drawn(there.group, there.handing.mesh)]
   assert.equal(b.length, a.length)
   // The squares are made in another order (the nearest first), so they are told apart by what they hold.
   const key = (one: unknown) => JSON.stringify(one)
@@ -91,6 +93,54 @@ test('no more than two squares are being worked out at a time, and a frame waits
   remote.answer()
   building.begin()
   assert.equal(isle.detail(true, close, 1e6, false, true, undefined, building), true, 'with roofs handed over, their meshes are still to make')
+})
+
+test('what a square is made of goes to the card ahead of it, four megabytes to a frame, and the square is shown when the last has gone', () => {
+  const remote = copied()
+  const isle = islandMesh(some, true, true, remote)
+  // All the time a frame could want, so that nothing but the handing over keeps a square.
+  const building = budget(1e9)
+  const post = isle.handing
+  const sent = new Set<T.BufferAttribute>()
+  const known = new Set<T.Object3D>()
+  let most = 0,
+    total = 0,
+    frames = 0,
+    shown = 0
+  for (let turn = 0; turn < 2000 && isle.finished < isle.squares; turn++) {
+    building.begin()
+    const before = new Set(sent)
+    isle.detail(true, close, 1e6, false, true, undefined, building)
+    // What this frame hands over: never more than four megabytes, unless it is one list that is longer by itself.
+    const parts = Object.values(post.mesh.geometry.attributes) as T.BufferAttribute[]
+    assert.ok(post.bytes <= 4e6 || parts.length === 1, `${post.bytes} bytes in ${parts.length} lists`)
+    most = Math.max(most, post.bytes)
+    total += post.bytes
+    if (post.bytes) frames++
+    for (const part of parts) {
+      assert.ok(!sent.has(part), 'a list is handed over once')
+      sent.add(part)
+    }
+    // A square shown in this frame was handed over, all of it, in the frames before.
+    isle.group.traverse((o) => {
+      if (!(o instanceof T.Mesh) || o === post.mesh || known.has(o)) return
+      known.add(o)
+      if (turn === 0) return
+      shown++
+      for (const a of Object.values(o.geometry.attributes)) assert.ok(before.has(a as T.BufferAttribute), `${o.name} was shown before the card had it`)
+    })
+    remote.answer()
+  }
+  assert.equal(isle.finished, isle.squares)
+  assert.equal(post.mesh.parent, isle.group, 'the mesh that hands them over is in the picture, and draws nothing')
+  assert.equal((post.mesh.material as T.Material).visible, false)
+  assert.ok(shown > isle.squares, `${shown} meshes`)
+  // The squares hold some megabytes each: they went over many frames, where each used to go in the one that first drew it.
+  assert.ok(total > 8e6 && frames >= total / 4e6 && most < total / 2, `${total} bytes in ${frames} frames, ${most} at the most`)
+  // The next frame lets go of the last of it.
+  building.begin()
+  isle.detail(true, close, 1e6, false, true, undefined, building)
+  assert.equal(Object.keys(post.mesh.geometry.attributes).length, 0)
 })
 
 test('where there is no worker, or it fails, the map makes the roofs itself within its allowance', async () => {

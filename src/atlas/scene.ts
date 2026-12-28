@@ -10,7 +10,8 @@ import { flightTime, poseOf } from './landmarks'
 import { slugOfWay } from './landmark-ways'
 import { catalog, placeOf, type LandmarkView } from '@/content/landmark-catalog'
 import { occlusion } from './occlusion'
-import { budget } from './budget'
+import { allowance, allowanceFor, budget, type Budget } from './budget'
+import { fewer } from './fewer'
 import { roofsRemote } from './street/roofs-remote'
 import { pageCache, type Box } from './page'
 import { mayDraw, pacer } from './pace'
@@ -42,7 +43,7 @@ import { covers, extentAfoot, extentFor, margin, serves, type Cast, type Trodden
 import { bared, disposeSurfaces, grained, shared as surfaces, nowadays } from './surface'
 import { beside, breeze, flora, grove, leavesNight, leavesReady } from './flora'
 import { shoulderGLSL } from './tone'
-import { figureMesh, islandMesh, poolMesh, selectedMesh, signLight, streetMesh, surroundMesh } from './street/mesh'
+import { figureMesh, islandMesh, poolMesh, selectedMesh, sender, signLight, streetMesh, surroundMesh } from './street/mesh'
 import { streetCamera } from './street/camera'
 import { world } from './street/route'
 import { isFront, facing, lotBlock, walls } from './street/outline'
@@ -161,9 +162,12 @@ export function start(
   // The measurements, only when the address asks for them (perf.ts).
   /** The time a frame may spend building what a view has newly come to: one allowance for all of it (budget.ts). */
   const building = budget()
-  const perf = options.perf ? meter(renderer, () => ({ built: building.told, level: quality.level, scale: renderer.getPixelRatio() / restRatio, pixelRatio: Math.round(renderer.getPixelRatio() * 100) / 100, antialias: renderer.getContextAttributes()?.antialias ?? null, aim: Math.round(quality.aim('camera') * 10) / 10 })) : undefined
+  const perf = options.perf ? meter(renderer, () => ({ built: building.told, level: quality.level, scale: drawnRatio / restRatio, pixelRatio: Math.round(drawnRatio * 100) / 100, antialias: renderer.getContextAttributes()?.antialias ?? null, aim: Math.round(quality.aim('camera') * 10) / 10 })) : undefined
   /** The device pixels to a CSS pixel that a picture at rest is drawn with: what the level allows, by ratio and by count. What is drawn in detail goes by this, so a picture drawn smaller while it moves keeps every plant and every line. */
   let restRatio = 1
+  /** The device pixels to the CSS pixel the last picture was drawn with, which is fewer than the canvas has while the picture moves on a slow card. */
+  let drawnRatio = 1
+  const lesser = fewer(renderer)
   /** True once the card has finished a frame. */
   let landed = false,
     readied = 0,
@@ -308,7 +312,10 @@ export function start(
     pumping = true
     post(pump)
   }
-  const handsOff = (step: { began: number; waits: boolean }, now = performance.now()) => now - movedAt < linger && (step.waits || now - step.began < 3000)
+  // A wheel turned at the end of the zoom moves nothing, and the hand is on the map all the same: a step of a twentieth of
+  // a second that ran between two notches made the first frame of the way back late. So the hand counts as on the map for
+  // a moment after every press, notch and key (`heldAt`), whether or not the view moved for it.
+  const handsOff = (step: { began: number; waits: boolean }, now = performance.now()) => (now - movedAt < linger || now - heldAt < holdFor) && (step.waits || now - step.began < 3000)
   function idle(run: () => void, heavy = false, waits = heavy) {
     const token = ++stepped
     const turn = (moment?: IdleDeadline) => {
@@ -364,9 +371,45 @@ export function start(
     readying = 0
     if (readiedAhead || !view || view.village || view.walk || !town.visible) return
     forth.begin()
-    const more = (around.group.visible && around.ahead(forth)) || !!yard?.ahead()
+    // And the close form of the bridges and of Bayshore, a piece to a moment: a zoom in from the whole island came to them
+    // unmade, and made them in its own frames, pieces of ten and twenty milliseconds each.
+    const span = () => [decksOver, landing].some((part) => !!part?.waiting && (part.prepare(), true))
+    const more = (around.group.visible && around.ahead(forth)) || !!yard?.ahead() || span()
     if (more) readying = idle(readyAhead, true)
-    else readiedAhead = true
+    else {
+      readiedAhead = true
+      // And the shaders of what was made: a thing drawn for the first time with a shader not yet compiled waits for it in
+      // its frame, twenty to fifty milliseconds for each, and a zoom in from the whole island met eight of them. They are
+      // compiled here, off the frames where the card can, so that the view that first shows these things finds them made.
+      for (const made of [around.group, yard?.group, shore?.group, decksOver?.group, landing?.group]) if (made) void renderer.compileAsync(made, camera, scene).catch(() => {})
+      // And what they are made of: the card is sent a thing's numbers in the frame that first draws it, all at once, and the
+      // roofs round the Village are twenty megabytes of them. They go ahead of that frame, a few megabytes to each (`handOver`).
+      if (!software) for (const made of [around.group, yard?.group, decksOver?.group, landing?.group]) if (made) handAhead(made)
+    }
+  }
+  /** Hands numbers to the card ahead of the frame that first draws them (street/mesh.ts, `sender`). A machine with no card has none to hand them to. */
+  const handing = sender()
+  scene.add(handing.mesh)
+  let posting: { of: T.Object3D; part: T.BufferAttribute }[] = []
+  function handAhead(made: T.Object3D) {
+    const known = new Set(posting.map(({ part }) => part))
+    made.traverse((o) => {
+      if (!(o instanceof T.Mesh)) return
+      for (const part of Object.values(o.geometry.attributes)) if (part instanceof T.BufferAttribute && !known.has(part)) posting.push((known.add(part), { of: o, part }))
+    })
+    if (posting.length) pending()
+  }
+  /** A frame's share of what waits to be handed over. What has left the scene since it was listed is let go. */
+  function handOver() {
+    handing.begin()
+    while (posting.length) {
+      const { of, part } = posting[0]
+      let top: T.Object3D = of
+      while (top.parent) top = top.parent
+      if (top === scene && !handing.take(part)) break
+      posting.shift()
+    }
+    if (posting.length) pending()
   }
   // The ground and the shore a view has newly come to are made in the frames, four milliseconds to each (budget.ts). Where
   // the browser has a moment to spare between two frames they are gone on with in it, for as long as it says the moment
@@ -582,7 +625,10 @@ export function start(
     limits,
     { x: 0, z: 0, y: 0, zoom: 1, ...toward(new T.Vector3(4900, 4100, 3200)) },
     glide,
-    () => (flight = undefined),
+    () => {
+      flight = undefined
+      heldAt = performance.now()
+    },
   )
   const target = new T.Vector3()
   let heads = NaN,
@@ -638,6 +684,38 @@ export function start(
     movedAt = -Infinity
   /** How long after the camera's last move the picture is still drawn as for a moving one, in milliseconds: a hand that stops for a moment does not change the picture's size twice. */
   const linger = 150
+  /** When the reader last pressed, turned the wheel or struck a key on the map, and for how long after it a step that waits for the hand goes on waiting, in milliseconds. */
+  let heldAt = -Infinity
+  const holdFor = 400
+  /** How long after the camera's last move the plants of the view are chosen for it as it stands, in milliseconds: longer than one notch of a wheel is from the next. */
+  const settling = 300
+  let greenFirst = 0
+  /** What the last drawn frames took apart from their building, in milliseconds; and what a frame is taken to have for all of it. */
+  let unbuilding = 0
+  const allowanceWhole = 11
+  /**
+   * The plants' own time in a frame, in milliseconds. A choice of plants under way is a piece of work like the ground and the
+   * roofs, and takes of their allowance while there is some (budget.ts). But they come before it in the frame, and a zoom out
+   * over ground not yet made leaves it nothing frame after frame, while the view nears the edge of the plants drawn: so it has
+   * a little time that is its own.
+   */
+  const greening = budget(1.5)
+  const greenTime: Budget = {
+    get open() {
+      return greening.open || building.open
+    },
+    spend(ms) {
+      greening.spend(ms)
+      building.spend(ms)
+    },
+    take(piece) {
+      if (!greenTime.open) return false
+      const from = performance.now()
+      piece()
+      greenTime.spend(performance.now() - from)
+      return true
+    },
+  }
   // Map life (life/index.ts): everything that moves on today's island. It is made once, after the
   // first picture, and drawn only for today's island at a time of day, on the map. It has no loop
   // and no timer of its own: it is stood for each frame the one loop draws, and it keeps the loop
@@ -698,7 +776,9 @@ export function start(
         airLife(current, ground, () => roofPads),
         ...(beyond ? [shipLife(beyond)] : []),
         // Who stays at a place: on the courts and the fields, at the pool, at a table, on a dock.
-        { streams: [], crowd: { from: 4.5, make: () => import('./life/places').then((m) => (setTimeout(request), m.peopleInPlaces())) } },
+        // They are a twentieth of a second to make, and the view that first wants them is a zoom in: they are made once the
+        // hand is off the map, in a moment between frames, and not in the turn their code happened to arrive in.
+        { streams: [], crowd: { from: 4.5, make: () => import('./life/places').then((m) => new Promise<ReturnType<typeof m.peopleInPlaces>>((made) => void idle(() => (setTimeout(request), made(m.peopleInPlaces())), true))) } },
       ],
       spans,
     )
@@ -941,6 +1021,7 @@ export function start(
   function picture(time: number, at: number, undrawn = false) {
     const walk = view.walk
     unbuilt = false
+    const began = performance.now()
     perf?.part('camera and life')
     if (flight) {
       const ratio = T.MathUtils.clamp((time - flight.start) / flight.duration, 0, 1)
@@ -1013,7 +1094,7 @@ export function start(
     // A frame that is drawn builds for four milliseconds. One that is not (a processor's, above) has no picture to
     // be late with, and builds for twelve: still short enough for a press or a key to be answered in the next frame.
     if (undrawn) building.begin(unshown)
-    else building.begin()
+    else building.begin(software ? allowance : allowanceFor(unbuilding, allowance, allowanceWhole))
     if (around.group.visible && around.detail(!walk && camera.zoom >= 3, fine, walk ? walker.camera.position : target, walk ? 240 : span, walk ? 'street' : true, frame, building)) fresh = true
     if (around.group.visible && around.waiting) pending()
     // Whatever this frame builds, it builds within one allowance (budget.ts): the island's roofs a building at a time, then the
@@ -1067,7 +1148,20 @@ export function start(
       if (part.detail(frame, eye)) fresh = true
     }
     perf?.part('plants')
-    for (const green of town.visible ? [greenery, trees, avenue] : []) if (green?.detail(fine, walk ? walker.camera.position : target, walk ? 240 : span, walk ? 'street' : true, planted)) fresh = true
+    // On the map the plants of a view are chosen a kind at a time, in the frames that have time for it, while what is drawn
+    // still covers the view; and a view on its way is given more ground than it shows, so that it is seldom chosen for
+    // (flora.ts, `Spread`). Come to rest, the view is chosen for exactly, as it always was. The three sheets take turns to
+    // be first in a frame, and frames are asked for until none is owed a choice.
+    const settled = time - movedAt >= settling
+    greenFirst = (greenFirst + 1) % 3
+    greening.begin()
+    const greens = town.visible ? [greenery, trees, avenue] : []
+    const spread = walk ? undefined : { pace: settled ? ('still' as const) : ('moving' as const), budget: greenTime }
+    for (let k = 0; k < greens.length; k++) {
+      const green = greens[(k + greenFirst) % greens.length]
+      if (green?.detail(fine, walk ? walker.camera.position : target, walk ? 240 : span, walk ? 'street' : true, planted, spread)) fresh = true
+    }
+    if (!walk && greens.some((green) => green?.owing)) pending()
     perf?.part('street and lamps')
     // The water is not drawn at all where none can be seen.
     water.mesh.visible = wet()
@@ -1216,20 +1310,34 @@ export function start(
       else ready()
     }
     perf?.part('render')
+    if (posting.length || handing.bytes) handOver()
     // The water or a mover in the view keeps the picture moving. While it moves, or the camera does, it may be drawn with
     // fewer pixels, as many as this machine draws in time (governor.ts). A picture in which nothing moves is drawn whole.
     const ambient = flowing() || (astir() && nearby) || swimming()
     const motion: Motion | 'still' = lingering ? 'camera' : ambient ? 'ambient' : 'still'
     const ratio = ratioFor(width, height, window.devicePixelRatio, level, quality.scale(motion))
-    if (Math.abs(ratio - renderer.getPixelRatio()) > 0.001) {
-      renderer.setPixelRatio(ratio)
-      shade?.resize(width, height, ratio)
+    // The canvas keeps the size of the picture at rest, and a moving picture with fewer pixels is drawn into a part of it
+    // (fewer.ts): a canvas made smaller for every move and larger after it made the first frame of each late. Only the
+    // street's second picture, which is drawn in sheets of its own, still has the canvas made smaller.
+    const whole = ratioFor(width, height, window.devicePixelRatio, level)
+    const sized = shaded ? ratio : whole
+    if (Math.abs(sized - renderer.getPixelRatio()) > 0.001) {
+      renderer.setPixelRatio(sized)
+      shade?.resize(width, height, sized)
     }
+    drawnRatio = ratio
+    // For the measurements and the tests: the share of the canvas's pixels, each way, that the picture is drawn with.
+    const share = shaded ? '1' : Math.min(1, ratio / whole).toFixed(2)
+    if (canvas.dataset.scale !== share) canvas.dataset.scale = share
     // The shading of corners is drawn from a second picture of the whole street: while the eye walks or turns it is left
     // out, and it is there again in the frame the eye comes to rest in.
     if (shaded) shade!.render(!striding)
-    else renderer.render(scene, walk ? walker.camera : camera)
+    else if (ratio > whole * 0.999) renderer.render(scene, walk ? walker.camera : camera)
+    else lesser.draw(scene, walk ? walker.camera : camera, ratio / whole)
     pace.drawn()
+    // What this frame took apart from what it built, which is what the next may count on having to pay (budget.ts,
+    // `allowanceFor`): the mean of the last few, and no single long frame counts for more than two.
+    unbuilding += (Math.min(performance.now() - began - building.spent, 2 * allowanceWhole) - unbuilding) * 0.3
     perf?.part('page')
     if (gliding && !easing && !flight) {
       // The map has come to rest: if its shadows were drawn wide for the move, they are drawn once more, tight.
@@ -1950,6 +2058,8 @@ export function start(
       spans = across
       decksOver = bridgeMesh(across)
       landing = bayshoreMesh(across)
+      // Their close forms are made ahead of need too.
+      readiedAhead = false
       avenue = flora(landing.trees, 0.5, 0.0032)
       avenue.group.name = 'Bayshore trees'
       town.add(decksOver.group, landing.group, avenue.group)
@@ -2176,6 +2286,10 @@ export function start(
       roofing?.dispose()
       warmed = true
       pace.dispose()
+      lesser.dispose()
+      posting = []
+      handing.begin()
+      handing.mesh.geometry.dispose()
       renderer.dispose()
     },
   }
