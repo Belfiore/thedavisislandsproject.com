@@ -102,9 +102,11 @@ export function Tour() {
 
   const address = screen && addressOf(screen)
   useLayoutEffect(() => {
+    // Until there is a screen, the place to go to waits: the browser has already jumped to the address's part of the whole page.
+    if (address === null) return
     const at = arrive.current
     arrive.current = null
-    if (address === null || !at) return
+    if (!at) return
     window.scrollTo({ top: at.y, behavior: 'instant' })
     if (at.focus) document.querySelector<HTMLElement>('.tourApp [data-title]')?.focus({ preventScroll: true })
   }, [address])

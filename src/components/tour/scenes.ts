@@ -14,9 +14,10 @@ export const placeOf = (spot: Spot) => (spot === 'start' ? start : places[spot].
 export function stopScene(slug: StopSlug): Scene {
   const spot = tourMap.spots[slug],
     stand = metres(places[slug].stand),
-    face = metres(places[slug].face)
+    face = metres(places[slug].face),
+    reach = places[slug].reach ?? 110
   const shapes = [...spot.subject, ...spot.ground, ...spot.lost.map((l) => l.ring)].flatMap(pairs)
-  const cues = stopOf(slug).cues.flatMap((c) => (c.toward ? [metres(c.toward)] : [])).filter((p) => Math.hypot(...minus(p, stand)) < 110)
+  const cues = stopOf(slug).cues.flatMap((c) => (c.toward ? [metres(c.toward)] : [])).filter((p) => Math.hypot(...minus(p, stand)) < reach)
   // A subject as big as a park or a bridge is not held in full: the near part of it is enough.
   const near = shapes.filter((p) => Math.hypot(p[0] - stand[0], p[1] - stand[1]) < 130)
   const ahead: XY = [stand[0] + (face[0] - stand[0]) * 0.6, stand[1] + (face[1] - stand[1]) * 0.6]
@@ -35,7 +36,7 @@ export function stopScene(slug: StopSlug): Scene {
     name: (spot.subject.length || spot.ground.length) && !spot.lost.length ? (places[slug].label ?? capital(stopOf(slug).short.replace(/^the /, ''))) : undefined,
     stand: { at: stand, facing: spot.facing },
     // The numbers of "Look for these", where the thing itself is near enough to be on this map.
-    marks: stopOf(slug).cues.flatMap((cue, i): Mark[] => (cue.toward && Math.hypot(...minus(metres(cue.toward), stand)) < 130 ? [{ at: metres(cue.toward), text: String(i + 1), look: 'cue' }] : [])),
+    marks: stopOf(slug).cues.flatMap((cue, i): Mark[] => (cue.toward && Math.hypot(...minus(metres(cue.toward), stand)) < Math.max(reach, 130) ? [{ at: metres(cue.toward), text: String(i + 1), look: 'cue' }] : [])),
   }
 }
 

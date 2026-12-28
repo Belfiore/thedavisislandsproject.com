@@ -43,7 +43,14 @@ export function fitted(scene: Scene, { w, h }: Size, edge = 38): View {
     south = Math.min(...ys),
     north = Math.max(...ys)
   const k = Math.min((w - 2 * edge) / Math.max(east - west, 1), (h - 2 * edge) / Math.max(north - south, 1), Math.min(w, h * 1.4) / scene.least)
-  return { x: (west + east) / 2, y: (south + north) / 2, k: Math.max(k, 0.03) }
+  const view = { x: (west + east) / 2, y: (south + north) / 2, k: Math.max(k, 0.03) }
+  if (scene.stand) {
+    // The pin stays out of the bottom third, which a phone's main button can cover, as long as the rest stays in the window.
+    const low = h / 2 + (view.y - scene.stand.at[1]) * view.k - h * 0.67,
+      room = h / 2 - (north - view.y) * view.k - 16
+    view.y -= Math.max(0, Math.min(low, room)) / view.k
+  }
+  return view
 }
 
 const drawn = {
@@ -166,7 +173,9 @@ function beside([x, y]: XY, text: string, gap: number, { w, h }: Size, taken: Bo
     const middle = t.anchor === 'start' ? t.x + wide / 2 : t.anchor === 'end' ? t.x - wide / 2 : t.x
     return middle - wide / 2 > 4 && middle + wide / 2 < w - 4 && t.y > 14 && t.y < h - 8
   }
-  const good = tries.find((t) => inside(t) && !box(t).some((m) => taken.some((b) => Math.hypot(b.x - m.x, b.y - m.y) < b.r + m.r))) ?? tries.find(inside)
+  // Its own pin is not in its way.
+  const others = taken.filter((b) => b.x !== x || b.y !== y)
+  const good = tries.find((t) => inside(t) && !box(t).some((m) => others.some((b) => Math.hypot(b.x - m.x, b.y - m.y) < b.r + m.r))) ?? tries.find(inside)
   if (good) taken.push(...box(good))
   return good
 }

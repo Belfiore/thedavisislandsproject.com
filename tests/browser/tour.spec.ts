@@ -123,6 +123,16 @@ test('Back moves one screen and returns to the same line, and a reload stays', a
   await page.reload()
   await expect(page.locator('.barStops')).toContainText('Stop 1 of 14')
 
+  // A reload comes back to the line it was on. A link from outside opens at the top, where the pin is,
+  // and not partway down at the same stop's place in the whole page.
+  await page.evaluate(() => window.scrollTo(0, 640))
+  await page.reload()
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(640)
+  await open(page, '#mirasol')
+  await expect(page.locator('.mapFrame').first()).toBeInViewport()
+  expect(await page.evaluate(() => scrollY)).toBe(0)
+  await open(page, '#marjorie-park')
+
   // The way back on the page itself, for a phone without a back button.
   await page.getByRole('button', { name: 'Back to the directions to this stop' }).click()
   await expect(screen(page, 'walk')).toBeVisible()

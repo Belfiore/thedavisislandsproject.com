@@ -2,7 +2,7 @@
 // The tour's four kinds of screen. Each is plain text and pictures that read in order without any
 // script; tour.tsx shows them one at a time.
 import { useMemo, type ReactNode } from 'react'
-import { ArrowRight, Check, ChevronDown, CornerDownRight, ExternalLink, Footprints } from 'lucide-react'
+import { ArrowRight, Car, Check, ChevronDown, CornerDownRight, ExternalLink, Footprints } from 'lucide-react'
 import Link from 'next/link'
 import { closing, cover, learn } from '@/content/tour/cover'
 import {
@@ -209,7 +209,7 @@ export function Walk({ leg, route, voice, where, alone }: Shared & { leg: RouteL
           {rides ? 'Go' : 'Walk'} to {nameOf(leg.to)}
         </Title>
         <p className="legSum">
-          <Footprints size={20} aria-hidden="true" /> <b>{minutes(time)}</b> {distance(leg.run.metres)}
+          {rides ? <Car size={20} aria-hidden="true" /> : <Footprints size={20} aria-hidden="true" />} <b>{minutes(time)}</b> {distance(leg.run.metres)}
         </p>
       </header>
       <dl className="fromTo">
