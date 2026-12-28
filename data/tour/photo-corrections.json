@@ -1,0 +1,20 @@
+{
+  "ast-9308": { "creator": "FightingRaven531", "why": "Named in waterfront-media.csv and on the Commons page. The archive lists the picture twice, and the entry used here has no name." },
+  "ast-9310": { "creator": "DanTD", "why": "Named in waterfront-media.csv and on the Commons page. The archive lists the picture twice, and the entry used here has no name." },
+  "ast-9316": { "creator": "Eric Statzer", "why": "Named in waterfront-media.csv and on the Commons page. The archive lists the picture twice, and the entry used here has no name." },
+  "ast-9517": {
+    "creator": "Ebyabe",
+    "rights": "CC BY 2.5",
+    "rightsHref": "https://creativecommons.org/licenses/by/2.5",
+    "why": "The Wikimedia Commons page names Ebyabe and gives CC BY 2.5, not CC BY-SA 3.0."
+  },
+  "ast-9515": { "date": "November 16, 1926", "year": 1926, "why": "Written on the negative by the photographers, and in the research catalog. The archive page takes the year column of landmarks-media.csv, which has only 1926." },
+  "ast-9522": { "date": "April 1, 1926", "year": 1926, "why": "The library's record for item 4286. The archive says 1925, but the finished Palace of Florence is in the background." },
+  "ast-9524": { "date": "About 1927", "year": 1927, "why": "The archive says 1925. The hospital, begun in March 1926, looks finished in it." },
+  "ast-13111": { "date": "About 1966", "year": 1966, "why": "The archive says 1970. It shows the bridge that was finished in 1966 still being built." },
+  "ast-13652": { "date": "Before 1965", "year": 1964, "why": "The archive says January 1, 1970. The bowling lanes had closed by 1965 and the building burned in 1967." },
+  "ast-13117": { "date": "About 1964", "year": 1964, "why": "The archive says 1973. Old Tampa Photos has the building for sale in 1964 and gone in 1966, and houses are on the lots from 1970 (cfl-1311, still open)." },
+  "ast-13693": { "date": "1960s", "year": 1962, "why": "The archive says January 1, 1960, which is only a year. The hotel became the Mirasol Apartments of the title in 1962." },
+  "ast-0058": { "date": "1960s", "year": 1960, "why": "The University of South Florida gives 1960 and 'circa 1960s', so the year is approximate." },
+  "ast-0013": { "date": "Before October 1924", "year": 1924, "why": "The archive says February 4, 1925, the date of a copy negative. The view is from before the dredging that began in October 1924." }
+}

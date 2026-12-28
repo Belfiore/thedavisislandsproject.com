@@ -1,0 +1,389 @@
+{
+ "note": "Crosswalks that are painted on the street but are not mapped as crossings, or are mapped as a point only. Found among the paint of data/scene/streets-2026.json.",
+ "source": "usgs-lidar-2025+county-aerial-2023",
+ "date": "2025-01",
+ "crossings": [
+  {
+   "id": "ladder-1",
+   "line": [
+    [
+     -82.4598337,
+     27.9367718
+    ],
+    [
+     -82.4598383,
+     27.9367827
+    ],
+    [
+     -82.459879,
+     27.9368298
+    ],
+    [
+     -82.4598883,
+     27.936831
+    ]
+   ],
+   "note": "White bars across the street, read from the lidar and the County aerial (data/scene/streets-2026.json, paint), carried on to the walk at each end."
+  },
+  {
+   "id": "ladder-2",
+   "line": [
+    [
+     -82.4598233,
+     27.936684
+    ],
+    [
+     -82.459863,
+     27.9366757
+    ],
+    [
+     -82.4598993,
+     27.9366613
+    ],
+    [
+     -82.4599188,
+     27.9366547
+    ]
+   ],
+   "note": "White bars across the street, read from the lidar and the County aerial (data/scene/streets-2026.json, paint), carried on to the walk at each end."
+  },
+  {
+   "id": "ladder-3",
+   "line": [
+    [
+     -82.4572455,
+     27.9350518
+    ],
+    [
+     -82.4572761,
+     27.9350193
+    ],
+    [
+     -82.4573554,
+     27.9349488
+    ],
+    [
+     -82.4573825,
+     27.9349136
+    ]
+   ],
+   "note": "White bars across the street, read from the lidar and the County aerial (data/scene/streets-2026.json, paint), carried on to the walk at each end."
+  },
+  {
+   "id": "ladder-4",
+   "line": [
+    [
+     -82.4577995,
+     27.9343348
+    ],
+    [
+     -82.4578473,
+     27.9343005
+    ],
+    [
+     -82.4579524,
+     27.9342271
+    ],
+    [
+     -82.4580185,
+     27.9341808
+    ]
+   ],
+   "note": "White bars across the street, read from the lidar and the County aerial (data/scene/streets-2026.json, paint), carried on to the walk at each end."
+  },
+  {
+   "id": "ladder-5",
+   "line": [
+    [
+     -82.4563082,
+     27.9302409
+    ],
+    [
+     -82.4563519,
+     27.9302281
+    ],
+    [
+     -82.456383,
+     27.9302204
+    ],
+    [
+     -82.4563927,
+     27.9302119
+    ]
+   ],
+   "note": "White bars across the street, read from the lidar and the County aerial (data/scene/streets-2026.json, paint), carried on to the walk at each end."
+  },
+  {
+   "id": "ladder-6",
+   "line": [
+    [
+     -82.4562144,
+     27.9302764
+    ],
+    [
+     -82.4562248,
+     27.930272
+    ],
+    [
+     -82.4562528,
+     27.9302616
+    ],
+    [
+     -82.4562713,
+     27.9302533
+    ]
+   ],
+   "note": "White bars across the street, read from the lidar and the County aerial (data/scene/streets-2026.json, paint), carried on to the walk at each end."
+  },
+  {
+   "id": "ladder-7",
+   "line": [
+    [
+     -82.4556589,
+     27.929113
+    ],
+    [
+     -82.4556993,
+     27.9291682
+    ],
+    [
+     -82.4557822,
+     27.9292574
+    ],
+    [
+     -82.4558322,
+     27.9292964
+    ]
+   ],
+   "note": "White bars across the street, read from the lidar and the County aerial (data/scene/streets-2026.json, paint), carried on to the walk at each end."
+  },
+  {
+   "id": "ladder-8",
+   "line": [
+    [
+     -82.4554981,
+     27.9293333
+    ],
+    [
+     -82.4555314,
+     27.9293804
+    ],
+    [
+     -82.4555515,
+     27.9294151
+    ],
+    [
+     -82.4555653,
+     27.9294263
+    ]
+   ],
+   "note": "White bars across the street, read from the lidar and the County aerial (data/scene/streets-2026.json, paint), carried on to the walk at each end."
+  },
+  {
+   "id": "ladder-9",
+   "line": [
+    [
+     -82.4553935,
+     27.9096569
+    ],
+    [
+     -82.4553997,
+     27.9096538
+    ],
+    [
+     -82.455446,
+     27.9095822
+    ],
+    [
+     -82.4554617,
+     27.909562
+    ]
+   ],
+   "note": "White bars across the street, read from the lidar and the County aerial (data/scene/streets-2026.json, paint), carried on to the walk at each end."
+  },
+  {
+   "id": "ladder-10",
+   "line": [
+    [
+     -82.4529641,
+     27.9279128
+    ],
+    [
+     -82.4530515,
+     27.9278805
+    ],
+    [
+     -82.4530874,
+     27.9278699
+    ],
+    [
+     -82.4531115,
+     27.9278525
+    ]
+   ],
+   "note": "White bars across the street, read from the lidar and the County aerial (data/scene/streets-2026.json, paint), carried on to the walk at each end."
+  },
+  {
+   "id": "ladder-11",
+   "line": [
+    [
+     -82.4531115,
+     27.9278525
+    ],
+    [
+     -82.4531233,
+     27.9278761
+    ],
+    [
+     -82.453165,
+     27.9279499
+    ],
+    [
+     -82.4531742,
+     27.9279724
+    ]
+   ],
+   "note": "White bars across the street, read from the lidar and the County aerial (data/scene/streets-2026.json, paint), carried on to the walk at each end."
+  },
+  {
+   "id": "ladder-12",
+   "line": [
+    [
+     -82.4530342,
+     27.9280315
+    ],
+    [
+     -82.4530637,
+     27.9280177
+    ],
+    [
+     -82.4531305,
+     27.9279898
+    ],
+    [
+     -82.4531742,
+     27.9279724
+    ]
+   ],
+   "note": "White bars across the street, read from the lidar and the County aerial (data/scene/streets-2026.json, paint), carried on to the walk at each end."
+  },
+  {
+   "id": "ladder-13",
+   "line": [
+    [
+     -82.4529641,
+     27.9279128
+    ],
+    [
+     -82.4529916,
+     27.9279559
+    ],
+    [
+     -82.4530227,
+     27.9280061
+    ],
+    [
+     -82.4530342,
+     27.9280315
+    ]
+   ],
+   "note": "White bars across the street, read from the lidar and the County aerial (data/scene/streets-2026.json, paint), carried on to the walk at each end."
+  },
+  {
+   "id": "ladder-14",
+   "line": [
+    [
+     -82.4506623,
+     27.9124291
+    ],
+    [
+     -82.450669,
+     27.9124216
+    ],
+    [
+     -82.4507015,
+     27.9124031
+    ],
+    [
+     -82.450772,
+     27.9123651
+    ]
+   ],
+   "note": "White bars across the street, read from the lidar and the County aerial (data/scene/streets-2026.json, paint), carried on to the walk at each end."
+  },
+  {
+   "id": "ladder-15",
+   "line": [
+    [
+     -82.4489683,
+     27.9198357
+    ],
+    [
+     -82.4489781,
+     27.9198519
+    ],
+    [
+     -82.4490069,
+     27.9198945
+    ],
+    [
+     -82.4490264,
+     27.9199206
+    ]
+   ],
+   "note": "White bars across the street, read from the lidar and the County aerial (data/scene/streets-2026.json, paint), carried on to the walk at each end."
+  },
+  {
+   "id": "ladder-16",
+   "line": [
+    [
+     -82.4593561,
+     27.9354717
+    ],
+    [
+     -82.4593065,
+     27.935512
+    ],
+    [
+     -82.459199,
+     27.9355998
+    ],
+    [
+     -82.4591512,
+     27.9356389
+    ]
+   ],
+   "note": "White bars across the street, read from the lidar and the County aerial (data/scene/streets-2026.json, paint), carried on to the walk at each end."
+  },
+  {
+   "id": "ladder-17",
+   "line": [
+    [
+     -82.4555442,
+     27.9290309
+    ],
+    [
+     -82.4553466,
+     27.9291897
+    ]
+   ],
+   "note": "Two runs of white bars across East Davis Boulevard, on the south side of Bosphorous Avenue, with the yellow center lines between them (data/scene/streets-2026.json, paint), carried on to the walk at each end by eye."
+  }
+ ],
+ "lawns": [
+  {
+   "id": "lawn-marjorie-park",
+   "line": [
+    [
+     -82.4562446,
+     27.9345223
+    ],
+    [
+     -82.455868,
+     27.934775
+    ]
+   ],
+   "note": "Open grass in Marjorie Park, from the walk beside the parking to the water. No fence is mapped or measured across it."
+  }
+ ]
+}

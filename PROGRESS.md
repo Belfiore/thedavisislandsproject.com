@@ -1,3 +1,40 @@
+# The walking tour, one screen at a time · December 28, 2026
+
+Branch `claude/magical-fermi-gq9gvv`, from main at `128d635`, with main at `0abcfd8` (#114) merged in. Pull request [#115](https://github.com/Belfiore/thedavisislandsproject.com/pull/115). The owner asked on December 28 for it to go to the live site. Nothing under `research/` was edited. The brief is `docs/prompts/walking-tour.md`.
+
+`/tour` was one long page that opened on the cart loop, with stop 1 about 1,460 pixels down, 18 pins at building centers on an invented outline of the island, and directions only at the end of each audio clip. It is now an overview, then a stop, the way to the next stop, and so on to a finish.
+
+**The route.** The walk is the default: 14 stops, 3 miles, about 2 hours, from the lot at Marjorie Park and back to it. The cart loop has all 18 stops and 8.4 miles, with the same screens. Stops are addressed by name (`/tour#mirasol`, `/tour#walk-mirasol`), and `#stop-1` to `#stop-18` still open the places they did. The stops are in `src/content/tour/stops/`, the standing spots in `places.ts`, the directions in `walks.ts` and `drives.ts`.
+
+**The compiler.** `scripts/compile-tour.ts` runs at the end of `npm run catalog`. It routes every leg on foot along the measured sidewalks, the crossings of OpenStreetMap and those seen painted on the street (`src/content/tour/ways.ts`) or by cart along the streets, measures each step, and writes the base map and the photographs. No distance or time on the page is typed by hand. It stops when a photograph's license is not one of the few on its list, when a step cannot be routed, or when a Creative Commons picture names no photographer.
+
+**The maps** are SVG from the site's own land, streets, sidewalks and footprints: a pin on the spot, a cone for the way to face, the subject filled in, numbers for the things to look for, and on a walk A, B, the line and its steps. They pan and zoom without a library or a key. Every street in a leg's directions is named on that leg's map on a phone, with these left out for want of room: Arbor Place on the way to the hospital or straight to the bridges, and on the cart loop Itasca Avenue, Bosphorous Avenue on the drive to the airport, and East Davis Boulevard on the long drive back to the Village. The note about the Garden Club on the way back also names Bering Street, which is not on that map. A test holds all three routes to that list.
+
+**The photographs.** 102: four to six at a stop, and one each for the cover and the fire station, each looked at. Nine dates and four credits are mended for the tour in `data/tour/photo-corrections.json`, each with its reason.
+
+**The owner's pictures** go in `public/tour/` and appear at their stop on the next `npm run catalog`. `docs/tour-shot-list.md` lists what to take and what to check at each stop.
+
+**Facts corrected.** The hospital's direction from the bridges, the Mirasol's yacht basin, the corners of the Merry Makers Club and the country club, the yacht club's place, permit dates that were given as demolition dates, and the seaplane basin's decade. They are listed with their records in RESEARCH_FEEDBACK.md under "The walking tour".
+
+**The review.** Six readers went over the finished tour (moving around, the words, the facts, the directions, the look, reading and access) and two more tried to knock down what they found. 82 findings, many of them the same thing twice. The ones that held up are fixed: Back twice after leaving out the hospital gave an empty screen, the photograph viewer opened to nothing without a signal, focus was lost after closing it, a double tap jumped a screen, streets named in the directions were not on the map, Chippewa Avenue was crossed in the words but not on the ground, the airport drive went the long way, and some twenty lines of copy said more than their sources. Each fault that a browser can show has a test. Two findings were turned down after a second look at the pictures.
+
+**The second review.** After the pull request was open, five more readers went over it (a visitor's walk, the behavior, the facts, the directions, the claims in the pull request) and five others tried to knock their findings down. All 39 held and are fixed. The worst: the photograph viewer never loaded its stylesheet on `/tour`, so it opened with no picture and no close button in reach. The cart loop told drivers to stop in a moving lane of Davis Boulevard for two stops; the cart now waits on Aegean Avenue and those three stops are one short walk. The walk to the hospital from the cart left out a crossing. Landmarks were missing from every map but their own. A tap before the script had started was lost, a pinch on the large map jumped when it was let go, and Back from a cart stop kept the walker on the cart loop. Four facts were tightened. The tests that were said to check left and right and compass words let most reversals pass. Reversing any one of the 40 turns in the written directions now fails them.
+
+**The third look.** Three more readers took only what the second round had changed and found 18 faults, all fixed: the cart loop's words from Villa de Leon sent people back toward the bridge, a double tap on the last screen could wipe what was visited, a pinch followed one finger of the two, street names on the long drives could lie along the next street, and the tests did not always hold a turn to its street. The first screen now also shows where the walk starts above the button on the shortest phones.
+
+**Tests changed on purpose.** `tests/tour.test.ts` and `tests/browser/tour.spec.ts` held the old headline, pins, order, links and one photograph per stop, and are rewritten for the new page. The checks on facts, credits and dashes are kept and widened.
+
+**A test of the atlas, too.** On GitHub "Beside a panel drawn wide on a tablet" in `tests/browser/day-clock.spec.ts` failed once, at `342baf4`, after it had passed at `7992210`. Nothing in the atlas is changed here. With no graphics card the processor draws the map, and the page answers nothing for longer than the 12 seconds the test waited. Slowed three times, the old test fails here with the same message on the same line, and passes with the first two waits at 80 seconds. It makes the same checks. Pull request #114 does the same for the panel's own test, which failed on main at `1720959` for this reason.
+
+**Checks (2026-12-28).** `npm run typecheck` clean. `npm test` 1,241 of 1,241. `python3 -m unittest discover -s tests -p 'test_*.py'` 20 of 20. `npm run build` passes, 1,089 pages. `tour.spec.ts` on that production build, 31 of 31. The full Playwright suite runs on GitHub: 454 of 454 at `7992210`, before the third look's fixes. The pull request's checks have the result for its last commit. Every screen of the walk and the cart loop was looked at by eye at 390 x 844, and a sample at 1440 x 900 and 844 x 390.
+
+**Not done.**
+
+- Nobody has walked it. Every spot, crossing and sightline comes from data, and the lot at Marjorie Park is called public on the word of OpenStreetMap.
+- Several cited sites could not be opened from here (dicivic.org, oldtampaphotos.com, tampa.gov, tgh.org, npgallery.nps.gov, tampabay.com), so their links have not been clicked. The Mirasol's status should be looked up again just before this goes live.
+- Two notes on one article disagree about the Coliseum's $100,000: the price of a sale in 1963, or what the owner later asked the City. The tour gives only the second, and the Coliseum's own page gives only the first.
+- The voice is the browser's, and many phones stop it when the screen locks. Recorded files can take its place.
+
 # The landmark panel's resize test waits for a slow map · December 28, 2026
 
 Branch `claude/compassionate-volta-g1fygo`, from main at `128d635`. Not merged and not deployed. Only `tests/browser/identity.spec.ts` changed: no page, style or data.
@@ -179,6 +216,8 @@ Branch `claude/atlas-fidelity-2-phase-7`, from `claude/atlas-fidelity-2-phase-6`
 **Still wrong.** The boats ashore are those of a day in December when many were out: another photograph, of January, has a boat on nearly every trailer. The bay walk and the bridge are thinner of people than the brief wants. No sign carries words that no source shows. The pavement of the airfield has soft clouds where the real one has cracks.
 
 # Self-guided historic tour · December 25, 2026
+
+Replaced on December 28, 2026. See "The walking tour, one screen at a time" above.
 
 Branch `cursor/self-guided-historic-tour-ee98`, from main. Not merged and not deployed. `/timeline` is untouched. Nothing under `research/` was edited.
 
