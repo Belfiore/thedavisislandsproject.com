@@ -22,13 +22,13 @@ export const palaceOfFlorence: TourStop = {
     },
     {
       title: 'Compare the two towers.',
-      text: 'They do not match, and they were never meant to. This one is tall and closed, held out over the street on heavy brackets. The one at the other end is low and open, like a porch on the roof.',
+      text: 'They do not match, and they were never meant to. The one on the left is tall and closed, held out over the street on heavy brackets. The one on the right is low and open, like a porch on the roof.',
       toward: [-82.4578, 27.9345],
       shot: 'ast-13707',
     },
     {
       title: 'Finish at the stairs.',
-      text: 'The two halves of the building stand apart so that you can see them. They climb from a small courtyard to a balcony with five arches. Going home was meant to be a performance.',
+      text: 'The two halves of the building stand apart so that you can see the stairs between them. The stairs climb from a small courtyard to a balcony with five arches. Going home was meant to be a performance.',
       toward: [-82.45766, 27.93431],
       shot: 'ast-13425',
       detail: [20, 28, 62, 48],

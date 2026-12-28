@@ -76,11 +76,12 @@ export const villaDeLeon: TourStop = {
     'The billboard called it “Spanish type,” and “type” was fair. The architect, Martin L. Hampton of Miami, was hired to give the new island its look, and there was no old town here to take one from. So he drew one up. Each piece has its own roof, as if a family had been adding on for three hundred years. It took from March to August.',
     'Hampton drew twenty buildings for the islands. Seventeen of them were still standing in 1989.',
   ],
-  leave: 'When it was new this was called the Spanish Apartments. An old postcard of the street points it out on one side, and the Palace of Florence on the other. On Davis Boulevard, Spain and Italy are about three minutes apart on foot.',
+  leave: 'The front is worth a few extra steps. Take the crosswalk beside you, turn right, and follow the sidewalk to the corner. The white gates are about 150 feet along. Look through them from the sidewalk, then come back over the crosswalk.',
   more: {
     address: '16 Davis Boulevard, Tampa, FL 33606',
     history: [
       'It was built in 1925 as the Spanish Apartments, to designs by Martin L. Hampton of Miami, with Grayburn H. Cooper. One informal guide online also calls it the Ponce de Leon Apartments. The county’s record gives it 12,622 square feet and 21 apartments. The middle part is four stories tall.',
+      'An old postcard of the street points out the Spanish Apartments on one side and the Palace of Florence on the other. On Davis Boulevard, Spain and Italy are about three minutes apart on foot.',
       'Photographs date the work closely. The first courses of block were being laid on March 18, 1925. The walls were up on May 8, and the outside was stuccoed by August 17. The billboard put the cost at $135,000. Furnished rooms, with wicker chairs and a breakfast nook, were photographed on January 18, 1926.',
       'Hampton signed on in November 1924 to design the company’s first buildings in the Mediterranean Revival style. The nomination of 1989 to the National Register counts twenty by him on the islands, with seventeen still standing.',
       'The building was half of a pair. The Venetian Apartments, also by Hampton, stood closer to the bridge at 2 Davis Boulevard, and together they made the entrance to the island. The Venetian came second: it was still unfinished in November 1925. It was torn down in 1965 for the new bridge.',

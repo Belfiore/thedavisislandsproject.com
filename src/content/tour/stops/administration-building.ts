@@ -71,7 +71,7 @@ export const administrationBuilding: TourStop = {
     'The trouble was the money that stayed. A buyer paid a fifth of the price in cash and signed notes for the rest. When the next payments came due in 1926, Davis expected about four million dollars. By one historian’s account, less than thirty thousand came in.',
     'The offices moved out in 1930, and a school moved into the lounge, the dining room and the auditorium. As of December 2026 it is the Seaborn Day School.',
   ],
-  leave: 'The back of the building, on the Aegean Avenue side, swells out in a half circle. That was the end wall of the auditorium, where the screen hung.',
+  leave: 'You will pass the back of this building soon, when you go down Aegean Avenue. Look for the wall that swells out in a half circle. It was the end wall of the auditorium, where the screen hung.',
   more: {
     address: '30 Davis Boulevard, Tampa, FL 33606 (number 32 in the 1920s)',
     history: [

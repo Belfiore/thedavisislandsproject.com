@@ -69,16 +69,16 @@ export const village: TourStop = {
   ],
   story: [
     'Bay Isle was ready in April 1926, with six shops downstairs and offices above. It was the first business block on the island. Then the boom ended. An aerial photograph from the winter of 1938 to 1939 shows it still alone on these blocks.',
-    'Most of the houses came after the war, and then the shops did. The pharmacy up the block says it started in 1949, soda fountain included. By 1952 there was a supermarket under the arches here. By 1956 there were twenty-six business addresses along the boulevard, and two of them were gas stations.',
+    'Most of the houses came after the war, and then the shops did. By 1952 there was a supermarket under the arches here. By 1956 there were twenty-six business addresses along the boulevard, and two of them were gas stations.',
   ],
-  leave: 'This is a good corner to sit down and eat something. DI Coffee Bar (214), 220 East and Grecian Island (223) are up the boulevard, on the way to the next stop. Check their hours. Before you go, look across Biscayne at the store on the other corner. In 1931 a mapmaker drew a building with arches there, marked “From Plans.” As far as we can tell, nobody ever built it.',
+  leave: 'This block is a good place to sit down and eat something. Up the boulevard, DI Coffee Bar is at 214, and a restaurant called 220 East is at 220, both across the street. Grecian Island is at 223, on your side. Check their hours. Before you go, look across Biscayne at the store on the other corner. In 1931 a mapmaker drew a building with arches there, marked “From Plans.” As far as we can tell, nobody ever built it.',
   more: {
     address: '200 to 340 East Davis Boulevard, Tampa, FL 33606. The Bay Isle Building is number 238.',
     history: [
       'The island’s shops were kept to East Davis Boulevard, so that people could get groceries, prescriptions and mail without going back over the bridge. This site has cataloged 18 commercial buildings in the 200 and 300 blocks. Nearly all of them are low, and the whole stretch can be walked in a few minutes.',
       'The Bay Isle Commercial Building was begun in August 1925 and finished in April 1926. The National Register papers give the cost as $75,000, and Chip Weiner gives $150,000. It had six storefronts on the ground floor and offices on the second. Grayburn H. Cooper built it.',
       'Sources name two architects. The National Register papers say Martin L. Hampton, with Franklin O. Adams Jr. supervising. The Tampa Bay History Center and one article by Rodney Kite-Powell say M. Leo Elliott.',
-      'Stone & Webster, the firm that took over the development in August 1926, had offices upstairs by 1928. D.P. Davis Properties left the Administration Building near the bridge and moved its offices into the same floor in 1930.',
+      'Stone & Webster, the firm that took over the development in August 1926, had offices upstairs by 1928. The development’s offices in the Administration Building near the bridge moved here in 1930.',
       'The island filled in slowly. It had 92 homes in 1931, 175 in 1941 and 1,375 in 1961. County records and maps show the next buildings on Bay Isle’s side of the block, numbers 230 and 232, going up in 1950 and 1951.',
       'The pharmacy at 232 gives its founding as 1949, with a soda fountain and a post office counter, and was open as of December 2026. Over the years the street has also had grocers, pubs and restaurants. A supermarket at number 304 opened in 1955 and lasted until 2002.',
       'The arcaded building drawn on the southeast corner appears on the 1931 Sanborn insurance map. The lot was later a gas station. The store there now dates from 1996.',

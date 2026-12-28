@@ -70,7 +70,7 @@ export const westDavis: TourStop = {
     'The ship’s captain reported that he had jumped. The people traveling with him said that it was an accident. The ship turned back to look, and he was never found.',
     'This house had been ready for him since May. The man who ran the island after him moved in next, and then a dairy owner. The storms of 2024 damaged it. In July 2025 the city’s Historic Preservation Commission voted four to nothing to let it go, and the demolition permit was issued that August.',
   ],
-  leave: 'Marjorie Park, where you started, is named for his first wife. She died in 1922, two years before he began the island.',
+  leave: 'On the way here you passed number 100, on your right. It began in 1925 as two houses that did not sell. In 1927 they were joined into one, and in 1935 it was voted the Tampa Tribune’s House of the Year.',
   more: {
     address: '116 West Davis Boulevard, Tampa, FL 33606',
     history: [
@@ -79,7 +79,7 @@ export const westDavis: TourStop = {
       'The Majestic, a White Star liner, left New York on October 9, 1926. Newspapers of October 13 and 14 put the death at about five in the morning on October 13. Some later accounts say October 12. The captain’s wireless message said that he had jumped through a cabin port. Lucille Zehring, who was traveling with him, and his attorney, Le Roy Delaney, described an accident. George was asleep in the next room.',
       'Howard G. Philbrook, president of Davis Islands, Inc., lived in the house from 1926 to 1930, and Augustus Van Eepoel Jr. from 1930 to 1947. It was listed in the National Register of Historic Places on August 3, 1989 (number 89000973).',
       'It was badly damaged in the hurricanes of 2024. On July 15, 2025 the Historic Preservation Commission voted 4 to 0 to allow demolition on the ground of economic hardship. The permit for full demolition is dated August 15, 2025 (BDE-25-0444493). As of December 2026 the County lists about half an acre of vacant land.',
-      'Two houses near here show what became of the ones that did not sell. Number 100, to the north, began in 1925 as two houses at $8,000 each. They were joined into one in 1927, and in 1935 it was voted the Tampa Tribune’s House of the Year. Number 131, to the south, was also two houses at $8,000 each, joined by 1929 for Thomas J. Hanlon, an executive of Stone and Webster. Both were standing in December 2026.',
+      'Number 100, to the north, was not the only pair of houses that went unsold and became one. Number 131, to the south, was also two houses at $8,000 each, joined by 1929 for Thomas J. Hanlon, an executive of Stone and Webster. Both were standing in December 2026.',
       'The house at 301 Caspian Street, about a third of a mile to the south, is one Adams designed for Arthur Y. Milam, vice president of Davis’s company. It cost $40,000 too. It is still standing and is listed in the National Register. All of these are private homes.',
     ],
     sources: [

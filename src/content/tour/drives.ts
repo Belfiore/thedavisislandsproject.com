@@ -10,6 +10,7 @@ const onFoot = (l: Leg): Leg => ({ ...l, steps: l.steps.map((s) => ({ ...s, foot
 /** Columbia Drive, short of the hospital's lanes. */
 const hospital: Point = [-82.4588759, 27.9364462],
   davis: Point = [-82.458551, 27.9348933],
+  aegean: Point = [-82.45914, 27.9343],
   bering: Point = [-82.4562, 27.9314835],
   danube: Point = [-82.45687, 27.9286],
   bosphorous: Point = [-82.4558, 27.92917]
@@ -22,40 +23,27 @@ export const drives: readonly Leg[] = [
     steps: [
       { say: 'Walk back across the lawn and down the path to the parking lot.', foot: true, via: [[-82.4562446, 27.9345223]], to: start },
       { say: 'Turn right out of the lot onto Columbia Drive. Go past Arbor Place and look for a legal place to park before the hospital’s lanes begin.', to: hospital },
-      { say: 'Walk to the end of the Columbia Drive sidewalk and take the two crosswalks toward the hospital. Follow the path around the little garden to its far edge.', foot: true, via: [[-82.459627, 27.936819], [-82.459834, 27.936772], [-82.45977, 27.936983]] },
+      { say: 'Walk to the painted crosswalk, cross Columbia Drive to the far sidewalk, and turn right. At the end of that sidewalk, take the two crosswalks toward the hospital, then follow the path around the little garden to its far edge.', foot: true, via: [[-82.459627, 27.936819], [-82.459834, 27.936772], [-82.45977, 27.936983]] },
     ],
     arrive: leg('marjorie-park', 'tampa-general').arrive,
-    audio: 'Walk back to the lot. Turn right onto Columbia Drive, go past Arbor Place, and park before the hospital lanes begin. Then walk to the end of the sidewalk, take the two crosswalks, and follow the path around the little garden.',
+    audio: 'Walk back to the lot. Turn right onto Columbia Drive, go past Arbor Place, and park before the hospital lanes begin. Then cross Columbia at the painted crosswalk, turn right, and walk to the end of the sidewalk. Take the two crosswalks, and follow the path around the little garden.',
   },
   { ...onFoot(leg('tampa-general', 'bridges')), audio: 'Leave the cart where it is. ' + leg('tampa-general', 'bridges').audio },
   {
+    // Davis Boulevard has two lanes against the curb here and Arbor Place three, with no room to stop. Aegean Avenue is the first street where a cart can stand, so these three stops are one short walk from it.
     from: 'bridges',
-    to: 'administration-building',
-    steps: [
-      { say: 'Walk back under the ramp and over the crosswalk. Turn left and follow the sidewalk around the corner to the cart on Columbia Drive.', foot: true, via: [[-82.459959, 27.936648], [-82.459823, 27.936684], [-82.459627, 27.936819]], to: hospital },
-      { say: 'Drive back down Columbia Drive and turn right on Arbor Place.', via: [[-82.4573834, 27.9350147]], to: [-82.458066, 27.93443] },
-      { say: 'Turn right on Davis Boulevard. Pull over on the right before Aegean Avenue.' },
-    ],
-    arrive: 'You are there when a low building with a round tower is across the street from you.',
-    audio: 'Walk back over the crosswalk and around the corner to the cart. Drive back down Columbia, turn right on Arbor Place, then right on Davis Boulevard. Pull over on the right, across from the low building with the round tower.',
-  },
-  {
-    from: 'administration-building',
     to: 'villa-de-leon',
-    steps: [{ say: 'Leave the cart and walk up Davis Boulevard, with the road on your left, to just before the crosswalk.', foot: true }],
-    arrive: 'You are there when the stucco building at number 16, with tile roofs that step down toward the corner, is across the street from you.',
-    audio: 'Leave the cart and walk up Davis Boulevard, with the road on your left, until the stucco apartments with the stepped tile roofs are across the street.',
-  },
-  {
-    from: 'villa-de-leon',
-    to: 'aegean-avenue',
     steps: [
-      { say: 'Walk back to the cart, with the road on your right.', foot: true, to: [-82.45851, 27.935034] },
-      { say: 'Drive on up Davis Boulevard and turn left on Aegean Avenue. Number 36 is on your right, just past an empty lot. Pull over near it.', via: [davis] },
+      { say: 'Walk back under the ramp and over the crosswalk. Turn left and follow the sidewalk around the corner. Cross Columbia Drive at the painted crosswalk to the cart.', foot: true, via: [[-82.459959, 27.936648], [-82.459823, 27.936684], [-82.459627, 27.936819]], to: hospital },
+      { say: 'Drive back down Columbia Drive and turn right on Arbor Place.', via: [[-82.4573834, 27.9350147]], to: [-82.458066, 27.93443] },
+      { say: 'Turn right on Davis Boulevard, then left on Aegean Avenue. Park near number 36, on your right just past an empty lot, where the signs allow it.', via: [davis], to: aegean },
+      { say: 'Walk back up Aegean Avenue, with the road on your right. Follow the sidewalk around to the left and take the crosswalk over Davis Boulevard.', foot: true },
     ],
-    arrive: 'The spot is on the sidewalk across the street from number 36.',
-    audio: 'Walk back to the cart. Drive on up Davis Boulevard, turn left on Aegean Avenue, and pull over near number 36, on your right, just past an empty lot.',
+    arrive: 'You are there when the stucco building at number 16, with tile roofs that step down toward the corner, is across the street from you.',
+    audio: 'Walk back over the crosswalk, around the corner, and across Columbia at the painted crosswalk to the cart. Drive back down Columbia, turn right on Arbor Place, right on Davis Boulevard, and left on Aegean Avenue. Park near number 36. Walk back up to the boulevard, follow the sidewalk around to the left, and take the crosswalk.',
   },
+  { ...onFoot(leg('villa-de-leon', 'administration-building')), audio: 'Leave the cart where it is. ' + leg('villa-de-leon', 'administration-building').audio },
+  onFoot(leg('administration-building', 'aegean-avenue')),
   {
     from: 'aegean-avenue',
     to: 'palace-of-florence',
@@ -72,10 +60,10 @@ export const drives: readonly Leg[] = [
     steps: [
       { say: 'Drive on down Davis Boulevard toward the tall tower.', to: [-82.4566292, 27.9314474] },
       { say: 'Turn left on Bering Street and park where the signs allow it.', to: bering },
-      { say: 'Walk back to the corner of the boulevard.', foot: true },
+      { say: 'Walk back to the boulevard, to the corner on the north side of Bering Street. If you parked on the right, cross Bering first.', foot: true },
     ],
     arrive: 'You are there when the tower is straight across the boulevard.',
-    audio: 'Drive on down Davis Boulevard toward the tall tower. Turn left on Bering Street, park, and walk back to the corner.',
+    audio: 'Drive on down Davis Boulevard toward the tall tower. Turn left on Bering Street, park, and walk back to the corner on the north side of Bering.',
   },
   {
     from: 'mirasol',
@@ -158,10 +146,10 @@ export const drives: readonly Leg[] = [
     arrive: 'You are there at the far corner of Biscayne Avenue, when the two-story building with the small towers is across the boulevard.',
     along: {
       title: 'The pickleball bank',
-      text: 'Just past Chesapeake Avenue, number 337 on your right was a bank for 46 years. It began in 1975 as the Ellis National Bank of Davis Islands and closed in 2021 as a Bank of America. By December 2025 it was a private pickleball court.',
+      text: 'Just past Chesapeake Avenue, number 337 on your right was a bank until 2021. The bank was at this address for 46 years. It began in 1975 as the Ellis National Bank of Davis Islands and closed as a Bank of America. The county dates the present building to 1981. By December 2025 it was a private pickleball court.',
       at: [-82.452329, 27.925339],
     },
-    audio: 'Take Severn Avenue back past the terminal to the traffic circle. Take the first exit, South Davis Boulevard, up the west side of the airport. Keep on as it becomes East Davis Boulevard, park near the shops, and walk to the corner of Biscayne Avenue.',
+    audio: 'Take Severn Avenue back past the terminal to the traffic circle. Take the first exit, South Davis Boulevard, up the west side of the airport. Keep on as it becomes East Davis Boulevard, and park near the shops before Biscayne Avenue. Cross Biscayne on foot and stop at the corner.',
   },
   {
     from: 'village',

@@ -78,7 +78,7 @@ export const palmerin: TourStop = {
     'After that the names came and went. It was the Mirasol Plaza, then Hudson Manor. In 1964 Bernie Little bought it. He owned the Miss Budweiser racing boat, and he made the place the Davis Islands Motor Hotel, with a bar called the Islands Club.',
     'The last tenants moved out in January 1990. By the end of August it was open again as a retirement home, under one of its old names. It is still Hudson Manor in 2026.',
   ],
-  leave: 'Look at the bottom edge of the picture from November 1926. That dark shape on the sidewalk looks like the photographer’s own shadow. They were standing about where you are.',
+  leave: 'Go back to the picture of November 16, 1926, with the cars along the curb, and look at its bottom edge. That dark shape on the sidewalk looks like the photographer’s own shadow. They were standing about where you are.',
   more: {
     address: '115 East Davis Boulevard, Tampa, FL 33606',
     history: [

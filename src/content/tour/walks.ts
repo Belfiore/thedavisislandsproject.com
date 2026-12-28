@@ -97,7 +97,7 @@ export const walks: readonly Leg[] = [
     arrive: 'You are there just before the corner of Bering Street, when the tower is straight across the boulevard.',
     along: {
       title: 'The empty apartments',
-      text: 'Across the boulevard on your right, number 58 is a three-story building with its narrow end to the street. It opened in 1926 as the Boulevard Apartments, just as the boom was ending. In 1927, the historian Rodney Kite-Powell writes, it was entirely vacant. It is still apartments.',
+      text: 'Across the boulevard on your right, number 58 is a three-story building with its narrow end to the street. It was built as the Boulevard Apartments, and builders were still finishing it in November 1926, after the boom had broken. In 1927, the historian Rodney Kite-Powell writes, it was entirely vacant. It is still apartments.',
       at: [-82.45762, 27.933386],
     },
     audio: 'Take the crosswalk over Davis Boulevard and turn right. Walk down the boulevard with the road on your right. Stop just before Bering Street, across from the tower.',
