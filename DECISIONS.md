@@ -435,7 +435,7 @@ Dragging toward the Village stood still for a tenth of a second when the surveye
 - **Every frame of a close view copied the surveyed fronts again** to ask whether the street had changed (`today()` copied each look through JSON). The answer for a look never changes, so it is kept, as is the street's key for a year, and `show()` does nothing when the year and the town are as they were.
 - **Geometry was gathered in growing lists and then copied into the buffers.** `triangles()` now counts the model and writes each corner once, with the face's normal beside it.
 
-The island's roofs are built one square a frame, the nearest first, and the others keep their plain form for a frame more. After the change the same pans measure 45 to 55 ms at the Village, 35 to 55 ms at the marina and 28 to 34 ms on the residential street. The whole-island view pays for it once: a garbage collection of about 20 ms after the street is made ready, where the base build's longest piece there was 3 ms. That is under the 50 ms a browser counts as a long task, and it is said here because it is worse than it was.
+The island's roofs are built one square a frame, the nearest first, and the others keep their plain form for a frame more. (Since December 28, 2026 no frame builds any: see "A frame builds nothing" at the end.) After the change the same pans measure 45 to 55 ms at the Village, 35 to 55 ms at the marina and 28 to 34 ms on the residential street. The whole-island view pays for it once: a garbage collection of about 20 ms after the street is made ready, where the base build's longest piece there was 3 ms. That is under the 50 ms a browser counts as a long task, and it is said here because it is worse than it was.
 
 ## A moving map keeps its shadows, and draws them again when it stops
 
@@ -2145,3 +2145,15 @@ A roof was painted in the light of the photograph where the lidar has its planes
 Paving that was read green under a tree lost the green and became as pale as concrete, asphalt too. Now only concrete is lifted to the tone of concrete in the shade. Six pieces that this touched were no asphalt at all but scraps of lawn, and are gone.
 
 An arc that the compiler draws round a traced outline reaches for no wall. Each of its points had looked for one by itself, one came to lie past the next, and a brick walk folded over itself.
+
+## A frame builds nothing (2026-12-28)
+
+A click or a key waits for whatever the page is doing when it arrives. The map made its close detail inside the frame that first wanted it, so the wait was as long as the making. It got worse where the page was already behind: when the last frame had taken over 200 ms, every waiting square of roofs was built at once, on the reasoning that a slow graphics card makes one frame more dear than one square more. But the time of a frame is read by the page, from a fence it polls, so a stall in the page's own script looked like a slow card, and the answer to one stall was a longer one.
+
+A frame now says what its view wants, shows the plainer form of what is not there, and wakes the workshop (`src/atlas/workshop.ts`). That works between frames, 12 ms at a turn, with the browser's own turn after each. The roofs, the yards, the shore, the blocks round the Village, the bridges, Bayshore, the leaves and what moves are all made there, and so is the island when its data arrives.
+
+- **One way of making each thing.** The builders are generators that stop after each step. A caller that must have the thing now, as the storm replay and the tests do, runs the same generator to its end (`finish`). There is no second version to drift from the first.
+- **12 ms, and a gap on a slow machine.** At 8 ms a machine without a graphics card drew so many half-finished pictures that the whole view took 25 s to settle, against 15 s before. While there is more to make, a machine whose frames take over 100 ms is now asked for one no more often than every four frames' time, 3 s at most, and it settles as soon as it did.
+- **A step is not always short.** One large yard, or one crowded sheet handed to the triangulator, is still a single piece. The turn ends after it and not inside it.
+
+Not moved to a worker: the builders share materials, textures and lookups with the page, and the data would have to be held twice.

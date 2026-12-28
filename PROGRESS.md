@@ -1,3 +1,21 @@
+# A click on the 3D map no longer waits for the map being built · December 28, 2026
+
+Branch `claude/sharp-mayer-nt02b8`, from main at `f94882c`. No pull request yet. Not merged and not deployed. The report was two readings of Chrome's interaction timing on the canvas of `/explore`: four slow interactions of 187 to 361 ms, of which 101 to 321 ms was input delay.
+
+- **The cause.** Input delay is the page being busy when the click arrives, and it was busy making the map's own geometry. A production build of main was driven through zooms, pans and clicks with WebGL's draw calls stubbed, so that only script was left: the worst interaction was 712 ms and the longest task 1,282 ms. The makers of roofs, yards, shore and bridges ran inside the frame that first wanted them. When a frame had been slow, all the waiting squares of roofs were made at once, and a stall in the script counted as a slow frame, so one stall brought on a longer one. The blocks round the Village, half a second of work, were made in one piece at the first look closer.
+- **The change.** No frame builds anything. It draws the plainer form of what is not there yet and wakes a scheduler, `src/atlas/workshop.ts`, which works 12 ms at a turn between frames. The builders in `street/mesh.ts`, `street/surround.ts`, `patches.ts`, `fences.ts`, `yards.ts`, `shore.ts`, `bayshore.ts` and `flora.ts` are generators that stop after each step. The arrival of the island's data, the bridges, the leaves and what moves goes through it too. DECISIONS.md, "A frame builds nothing", says why it is done so.
+- **Two slow lookups.** The side streets' test for a point on the island goes through the ring's edges by band (`life/roads.ts`), and the street lamps' shares through a grid (`lamps.ts`). Their results are the same.
+- **After.** The same script on this branch: the worst interaction is 104 and 120 ms in two runs, and the time lost to long tasks fell from 5.5 s to between 1.9 and 2.1 s. The longest task once the map is up is about 240 ms, at the first picture, and after that about 180 ms.
+- **The picture is the same.** The island's mesh is identical to main's by digest. Nine views at 800 by 560 (the island, the Village, the marina, a residential street, the bridges, the wide view, night, the street, 1952) have no pixel that differs from main once they have settled. Before that, a close view shows plain roofs and yards a little longer than it did, and fills in from the middle.
+- **The tests.** `tests/workshop.test.ts` is new. `tests/grounds.test.ts` and `tests/shore.test.ts` let the workshop take its turns where they asked for another frame before. Every assertion in them is kept.
+
+### Not done, and why
+
+- **Starting the map.** `start()` is still one task of about 750 ms in this container, before there is a map to click. It is a different piece of work.
+- **The reader's own machine.** All of this was measured in a container without a graphics card. The four interactions in the report have not been timed again on the computer they came from.
+
+**Checks (2026-12-28), on the branch.** `npm run typecheck` clean. `npm test` 1,226 of 1,226. The 20 Python tests pass. `npm run build` passes. The browser suite was still running when this was written, and its result is not in yet.
+
 # The timeline tests read the hosted server without draft mode · December 27, 2026
 
 Branch `claude/brave-clarke-dp2ffm`, from main at `d877716`, with main at `618ee5b` and then `24f4915` merged in on December 28. Pull request #111. Not merged and not deployed. Only `tests/browser/timeline.spec.ts` and this file changed; the site is unchanged.
