@@ -2,23 +2,25 @@
 // joined to the research records behind them.
 //
 // Reads, never writes: every research catalog (claims, events, sources, assets), the conflict
-// register research/reports/conflicts.md, the editorial inputs in src/content/timeline/
-// (milestones.json, eras.json and conflicts.json from the editors, rows.json and copy-rules.json) and
-// the compiled content of the other pages (see loadInputs). Writes only
-// src/content/timeline.generated.json and src/content/timeline-index.generated.json. Runs last in
-// `npm run catalog`.
+// register research/reports/conflicts.md and its public wording src/content/conflict-wording.json,
+// the editorial inputs in src/content/timeline/ (milestones.json and eras.json from the editors,
+// rows.json and copy-rules.json) and the compiled content of the other pages (see loadInputs). Writes
+// only src/content/timeline.generated.json and src/content/timeline-index.generated.json. Runs after
+// every page it reads in `npm run catalog`.
 //
 // How we know quotes research to readers, so the register's working notes and research ids stay
-// behind: conflicts.json words an entry for readers where the register's words are notes to the
-// researchers, and withoutIds takes the ids out of the rest.
+// behind: the public wording, which the chapter drawers of the two story series share
+// (scripts/conflict-wording.mjs), words an entry for readers where the register's words are notes to
+// the researchers, and withoutIds takes the ids out of the rest.
 //
 // It stops the build, naming the record, when a card cites a missing or regraded claim, dates itself
 // differently from its first event, sits in the wrong era, shows a photograph whose rights are not
 // cleared, breaks the copy rules, states a number that no cited record gives, leaves an open conflict
 // unmentioned or links to something that does not exist; when a published event is neither a card, a
-// suppression with a reason, nor a row in exactly one category; when conflicts.json words a dispute
-// no card shows or waives; and when a research id is left in any text the page shows. Resident
-// Stories never enter this file: Neighbors' memories are read at request time by
+// suppression with a reason, nor a row in exactly one category; when the public wording words a
+// dispute no page shows, no longer matches the register or breaks the copy rules; when a note to the
+// editors is left in a dispute the page shows; and when a research id is left in any text the page
+// shows. Resident Stories never enter this file: Neighbors' memories are read at request time by
 // src/components/timeline/memories.ts.
 //
 // compileTimeline() is pure (parsed inputs in, both files out) so tests/timeline.test.ts can run it
@@ -27,6 +29,17 @@ import assert from 'node:assert/strict'
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
+import {
+  assertNoEditorNotes,
+  checkWording,
+  parseRegister,
+  publicConflict,
+  REGISTER,
+  WORDED,
+  WORDING,
+} from './conflict-wording.mjs'
+
+export { parseRegister }
 
 // ---- Research loader (the same as scripts/compile-creation.mjs) ------------------------------------
 const read = (path) => JSON.parse(readFileSync(path, 'utf8'))
@@ -243,7 +256,7 @@ export function cleanTitle(title) {
  * nothing goes, with the space before it. A comma inside a number ("$1,683,582") parts nothing. An id
  * that labels the whole text goes with its colon. Text with no id is returned as it is, and an id
  * anywhere else stays for assertNoResearchIds to name: a sentence built around an id needs new words
- * (src/content/timeline/conflicts.json for a register entry), not a cut.
+ * (src/content/conflict-wording.json for a register entry), not a cut.
  */
 export function withoutIds(text) {
   const s = String(text ?? '')
@@ -267,43 +280,6 @@ export function withoutIds(text) {
     .replace(ID_LABEL, '')
 }
 
-// ---- Conflict register (field parser as in scripts/compile-creation.mjs) ---------------------------
-// Most entries are "## cfl-NNNN Title" with Sides and Claims lines. The waterfront batch writes
-// "### cfl-NNNN, a dash, then the title" with "Position A (...)" and "Position B (...)" lines in place
-// of Sides and no Claims line. An entry's fields end at the next heading of any level.
-const entryHeading = (id) => new RegExp('\\n#{2,3} ' + id + '\\b')
-/** Register text without its markdown: code ticks and bold markers go, the words stay. */
-const unmark = (text) => String(text).replace(/`/g, '').replace(/\*\*([^*]+)\*\*/g, '$1').trim()
-
-function section(register, id) {
-  const parts = register.split(entryHeading(id))
-  assert.ok(parts.length >= 2, 'Missing register entry ' + id)
-  const body = parts.slice(1).find((p) => /\n- /.test(p))
-  assert.ok(body, 'Register entry ' + id + ' has no fields')
-  const [title, ...rest] = body.split(/\n#{1,6} /)[0].split('\n')
-  const text = rest.join('\n')
-  const field = (name) =>
-    unmark(text.match(new RegExp('^- (?:\\*\\*)?' + name + ':(?:\\*\\*)? ?(.*)$', 'm'))?.[1] ?? '')
-  const positions = [...text.matchAll(/^- (?:\*\*)?(Position [A-Z](?: \([^)]*\))?):(?:\*\*)? ?(.*)$/gm)].map(
-    (m) => `${m[1]}: ${unmark(m[2])}`,
-  )
-  const listed = (name) => (field(name).match(/(?:clm|occ)-\d+/g) ?? []).filter((m) => m.startsWith('clm-'))
-  const status = field('Status') || field('Working status')
-  return {
-    id,
-    // The title, without the dash some headings put between the id and the title.
-    title: title.replace(/^\s*(?:[\u2013\u2014-]\s+)?/, '').trim(),
-    sides: field('Sides') || field('What conflicts') || positions.join(' '),
-    reason: field('Possible reason'),
-    status,
-    // The register's header: "leaning" is a reasoned preference, still open. Only "Resolved" closes.
-    open: !/^resolved/i.test(status.replace(/^[*_\s]+/, '')),
-    // The claims the entry lists: its Claims line and its "Story pack claims (...)" line. A "Related
-    // claim kept outside the register group" stays outside, as the register says. contextOf adds every
-    // claim whose own conflict_refs name the entry.
-    members: [...new Set([...listed('Claims'), ...listed('Story pack claims[^:]*')])],
-  }
-}
 // ---- What the site never publishes ------------------------------------------------------------------
 /**
  * A source the site never publishes: an internal project message, or a message or recollection from the
@@ -332,10 +308,6 @@ function assertNothingPrivate(generated, ctx) {
     if (isPrivateClaim(c, ctx)) assert.ok(!c.value || !serial.includes(String(c.value)), `The words of private claim ${id} reached the timeline`)
 }
 
-export function parseRegister(register) {
-  const ids = [...new Set([...register.matchAll(/\n#{2,3} (cfl-\d+)\b/g)].map((m) => m[1]))]
-  return new Map(ids.map((id) => [id, section(register, id)]))
-}
 /** Every conflict attached to these claims: their own conflict_refs and register entries that list them. */
 export function attachedConflicts(claimIds, ctx) {
   const out = new Set()
@@ -345,37 +317,6 @@ export function attachedConflicts(claimIds, ctx) {
   }
   for (const id of out) assert.ok(ctx.conflicts.has(id), 'Missing register entry ' + id + ' (attached to a cited claim)')
   return [...out].sort()
-}
-
-// ---- Public wording of register entries ------------------------------------------------------------
-/** The fields of a register entry that a reader sees and that conflicts.json can word. */
-const WORDED = ['title', 'sides', 'reason', 'status']
-/**
- * The editors' public wording (src/content/timeline/conflicts.json): for an entry a card shows or
- * waives, the words a reader sees in place of the register's own, field by field, and why. An empty
- * string shows nothing. Stops on an entry no card shows or waives (stale wording would otherwise sit
- * unread until a card cites the entry again, by then perhaps untrue), on a field other than these
- * and why, on a missing why, and on words that break the copy rules.
- */
-function checkWording(wording, conflictIds, rules) {
-  const fail = (message) => {
-    throw new Error('Timeline conflicts.json: ' + message)
-  }
-  if (!wording || typeof wording !== 'object' || Array.isArray(wording)) fail('must be an object keyed by conflict id')
-  for (const [id, entry] of Object.entries(wording)) {
-    if (!conflictIds.includes(id)) fail(`${id} is worded, but no card shows or waives it; remove the stale entry`)
-    if (!entry || typeof entry !== 'object' || Array.isArray(entry)) fail(`${id} must be an object`)
-    for (const k of Object.keys(entry))
-      if (!WORDED.includes(k) && k !== 'why') fail(`${id} has unknown field ${k} (title, sides, reason, status and why only)`)
-    if (typeof entry.why !== 'string' || !entry.why.trim()) fail(`${id} needs a why: the reason readers do not see the register's own words`)
-    for (const k of WORDED) {
-      if (!Object.hasOwn(entry, k)) continue
-      if (typeof entry[k] !== 'string') fail(`${id} ${k} must be a string (an empty string shows none)`)
-      const hits = bannedHits(entry[k], rules)
-      if (hits.length) fail(`${id} ${k} uses ${hits.join(', ')}`)
-    }
-  }
-  return wording
 }
 
 // ---- Dates against events --------------------------------------------------------------------------
@@ -1399,7 +1340,7 @@ function assertNoResearchIds(generated) {
   for (const [where, text] of shownText(generated)) {
     const id = RESEARCH_ID.exec(text)?.[0]
     if (!id) continue
-    const fix = where.includes(' of conflict ') ? ' Give the entry public wording in src/content/timeline/conflicts.json.' : ''
+    const fix = where.includes(' of conflict ') ? ` Give the entry public wording in ${WORDING}.` : ''
     throw new Error(`Research id ${id} is in the ${where}, which the timeline shows.${fix}`)
   }
 }
@@ -1437,17 +1378,27 @@ export function compileTimeline(inputs) {
     const value = withoutIds(String(c.value ?? ''))
     claims[id] = { id, value, evidence_class: c.evidence_class, evidence: evidenceText[c.evidence_class], sources }
   }
-  // A dispute in the editors' public wording where conflicts.json gives one, field by field, else in
-  // the register's words; either way without research ids. Whether it is open stays the register's
-  // own: section() read that from the entry's status before any wording, so new words can never open
-  // or close a dispute, nor add or drop a card's Accounts differ.
-  const wording = checkWording(inputs.conflicts, conflictIds, ctx.rules)
+  // A dispute in the editors' public wording where it gives one, field by field, else in the
+  // register's words; either way without research ids. Whether it is open stays the register's own:
+  // section() read that from the entry's status before any wording, so new words can never open or
+  // close a dispute, nor add or drop a card's Accounts differ, and checkWording stops on a worded
+  // status that reads the other way. The wording is shared with the chapter drawers of the two story
+  // series, so an entry is stale only when neither the cards nor a chapter shows it.
+  const shownAnywhere = new Set([
+    ...conflictIds,
+    ...inputs.compiled.creation.conflicts.map((c) => c.id),
+    ...inputs.compiled.interwar.conflicts.map((c) => c.id),
+  ])
+  const wording = checkWording(inputs.conflicts, {
+    register: ctx.conflicts,
+    shown: shownAnywhere,
+    hits: (text) => bannedHits(text, ctx.rules),
+  })
   const conflicts = Object.fromEntries(
     conflictIds.map((id) => {
       const c = ctx.conflicts.get(id)
-      const words = Object.hasOwn(wording, id) ? wording[id] : {}
-      const say = (k) => withoutIds(Object.hasOwn(words, k) ? words[k] : c[k])
-      const shown = { title: say('title'), sides: say('sides'), reason: say('reason'), status: say('status') }
+      const words = publicConflict(c, wording)
+      const shown = Object.fromEntries(WORDED.map((k) => [k, withoutIds(words[k])]))
       return [id, { id, ...shown, open: c.open, members: c.members.filter((m) => claimIds.has(m)) }]
     }),
   )
@@ -1518,6 +1469,7 @@ export function compileTimeline(inputs) {
   assertNoResidentStories(generated)
   assertNothingPrivate(generated, ctx)
   assertNoResearchIds(generated)
+  assertNoEditorNotes(Object.values(generated.conflicts), 'the timeline')
   const index = milestones.map((m) => ({
     slug: m.slug,
     title: m.title,
@@ -1546,15 +1498,16 @@ export function loadInputs() {
     eras: read('src/content/timeline/eras.json'),
     rows: read('src/content/timeline/rows.json'),
     copyRules: read('src/content/timeline/copy-rules.json'),
-    // The public wording of register entries (checkWording); the register itself is `register`.
-    conflicts: read('src/content/timeline/conflicts.json'),
+    // The public wording of register entries (checkWording), shared with the chapter drawers; the
+    // register itself is `register`.
+    conflicts: read(WORDING),
     research: {
       claims: everything('claims'),
       events: everything('events'),
       sources: everything('sources'),
       assets: everything('assets'),
     },
-    register: readFileSync('research/reports/conflicts.md', 'utf8'),
+    register: readFileSync(REGISTER, 'utf8'),
     compiled: {
       creation: read('src/content/creation.generated.json'),
       interwar: read('src/content/interwar.generated.json'),

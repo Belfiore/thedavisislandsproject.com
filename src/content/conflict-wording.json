@@ -1,0 +1,92 @@
+{
+  "cfl-0001": {
+    "sides": "Primary maps (T177 1879; USGS 1921) and the 1924 Supreme Court opinion say Depot Key (large) and Grassy Island (small). Burgert captions say Big Island and Little Grassy Island. Covington and Kite-Powell say Big Grassy and Little Grassy. The City web page says Big Grassy Key and Little Grassy Key.",
+    "replaces": {
+      "sides": "Primary maps (T177 1879; USGS 1921) and the 1924 Supreme Court opinion say Depot Key (large) and Grassy Island (small). Burgert captions say Big Island and Little Grassy Island. Covington and Kite-Powell say Big Grassy and Little Grassy. The City web page, and the current site story that cites it, say Big Grassy Key and Little Grassy Key."
+    },
+    "why": "The register's \"current site story\" is this site's earlier text, removed on December 15, 2026, which said Big Grassy Key and Little Grassy Key. The site no longer does, and its creation series says no period record uses the name, so the sentence is no longer true."
+  },
+  "cfl-0005": {
+    "status": "Leaning to cubic yards (interpretation).",
+    "replaces": {
+      "status": "Leaning to cubic yards (interpretation). Keep both."
+    },
+    "why": "The register's status ends \"Keep both.\", an instruction to the editors, not a finding."
+  },
+  "cfl-0007": {
+    "status": "Open. No single figure is established as the measured area of the island.",
+    "replaces": {
+      "status": "Open. Do not publish a single area as measured."
+    },
+    "why": "The register's status ends \"Do not publish a single area as measured.\", an instruction to the editors. The public status gives the finding behind it."
+  },
+  "cfl-0012": {
+    "status": "Date part leaning resolved, architect still open. Kite-Powell's dicivic.org article 'Davis Islands in the 1950s' also names M. Leo Elliott as the Bay Isle architect. That is a second secondary source for Elliott, not primary evidence; it may repeat the same tradition. Burgert views show the building in scaffolding on 13 Jan 1926 and complete on 16 Jun 1926 (identification by massing, interpretation). That fits the NRHP (begun Aug 1925, ready Apr 1926) and not a 1925 completion. An earlier search found no primary evidence on the architect. Elliott's proposal may have been an unbuilt scheme.",
+    "replaces": {
+      "status": "Date part leaning resolved, architect still open. Batch 3: Kite-Powell's dicivic.org article 'Davis Islands in the 1950s' also names M. Leo Elliott as the Bay Isle architect. That is a second secondary source for Elliott, not primary evidence; it may repeat the same tradition. Burgert views show the building in scaffolding on 13 Jan 1926 and complete on 16 Jun 1926 (ast-0037, ast-0038; identification by massing, interpretation). That fits the NRHP (begun Aug 1925, ready Apr 1926) and not a 1925 completion. No primary evidence on the architect was found in batch 2. Keep the Elliott proposal as a possible unbuilt scheme. The site's record 'D. P. Davis develops Bay Isle' should be reviewed."
+    },
+    "why": "Leaves out the research batch labels and asset ids, words the instruction to keep Elliott's proposal as the finding it rests on, and drops a note asking for a review of a record this site does not have."
+  },
+  "cfl-0014": {
+    "title": "When the airport opened",
+    "sides": "Kite-Powell: begun June 1934, operating early 1937, terminal of Florida Keys limestone completed 1938. Covington: opened 1936.",
+    "reason": "",
+    "status": "Open.",
+    "replaces": {
+      "title": "Airport opening and terminal material",
+      "sides": "Kite-Powell: begun June 1934, operating early 1937, terminal of Florida Keys limestone completed 1938. Covington: opened 1936. The current site describes the terminal as coquina.",
+      "reason": "Coquina versus keystone (Florida Keys coral limestone) are often confused.",
+      "status": "Open on opening date. Material: the site should not say coquina without a source."
+    },
+    "why": "The register's second question, the terminal's stone, sets Kite-Powell's limestone against this site's earlier text, removed on December 15, 2026, which called the terminal coquina. That text is not a source, and the status is a note to the editors. The timeline's airport card now says limestone, as Kite-Powell does, and the airport chapter quotes his account. Among the register's sources only the opening date is in dispute. The gazetteer catalog records a dicivic.org page (src-10025) that describes a coquina terminal; the register does not cite it, and RESEARCH_FEEDBACK.md asks the researchers whether it should."
+  },
+  "cfl-0015": {
+    "status": "Open. On either account, he grew up in Tampa.",
+    "replaces": {
+      "status": "Use 'grew up in Tampa'."
+    },
+    "why": "The register's status, \"Use 'grew up in Tampa'.\", tells the editors which words to use. The public status says what both accounts support, and keeps the dispute open, as the register does: it names birth or census records as the way to settle it."
+  },
+  "cfl-0040": {
+    "sides": "A group member comment recalls a bowling alley 'that burned to the ground. 50's to 60'' (original text kept). USF titles a 1967 Gandy photo 'Davis Islands Coliseum Bowling Demolition, Tampa'. The Coliseum building record said it burned in the 1970s (source since rechecked).",
+    "replaces": {
+      "sides": "A group member comment recalls a bowling alley 'that burned to the ground. 50's to 60'' (original text kept; src-0188). USF titles a 1967 Gandy photo 'Davis Islands Coliseum Bowling Demolition, Tampa' (ast-0057; correct link https://digitalcommons.usf.edu/gandy_street/1054). The Coliseum building record said it burned in the 1970s (source since rechecked)."
+    },
+    "why": "Leaves out the research ids and a note that corrects a link in another research record."
+  },
+  "cfl-1211": {
+    "status": "Open. The contemporary 1927 figure is preferred for the opening announcement, and the others are kept.",
+    "replaces": {
+      "status": "Open. Prefer the 1927 contemporary figure for the opening announcement, and keep the others."
+    },
+    "why": "The register words the preference as an instruction to the editors."
+  },
+  "cfl-1215": {
+    "status": "Open. 832 acres is the developer's announced figure, not a measured survey.",
+    "replaces": {
+      "status": "Open. Do not publish 832 as a measured survey."
+    },
+    "why": "The register's status ends \"Do not publish 832 as a measured survey.\", an instruction to the editors. The public status gives the finding in the words of the register's possible reason: a developer's announcement."
+  },
+  "cfl-9404": {
+    "status": "Likely reflects distinct scopes: 64 total 1925 permits (including commercial, apartments, and public buildings), 55 first-year single-family houses, and 60 cumulative houses ready for occupancy by end of 1926. Verifiable directly from the 1925-1926 City of Tampa Building Permit Ledgers.",
+    "replaces": {
+      "status": "Likely reflects distinct scopes: 64 total 1925 permits (including commercial, apartments, and public buildings), 55 first-year single-family houses, and 60 cumulative houses ready for occupancy by end of 1926. Verifiable directly from the 1925-1926 City of Tampa Building Permit Ledgers (A9401)."
+    },
+    "why": "Leaves out A9401, the ledgers' number in the research acquisition queue, which readers cannot look up. The timeline already left it out; the chapter drawers printed it."
+  },
+  "cfl-9501": {
+    "sides": "A primary-sourced catalog record and the HCPLC Burgert Brothers dedication photo date the permanent Davis Islands Bridge dedication by Mayor D.B. McKay to 16 May 1928. Rodney Kite-Powell's secondary essay on dicivic.org states \"dedicated in 1929.\"",
+    "replaces": {
+      "sides": "Primary-sourced catalog record bld-0002 (src-0003) and HCPLC Burgert Brothers dedication photo (ast-9525) date the permanent Davis Islands Bridge dedication by Mayor D.B. McKay to 16 May 1928. Rodney Kite-Powell's secondary essay on dicivic.org (src-9508) states \"dedicated in 1929.\""
+    },
+    "why": "Leaves out the research ids, one of which (the catalog record's) is not in parentheses."
+  },
+  "cfl-9903": {
+    "status": "Open. It cannot be resolved from surviving records.",
+    "replaces": {
+      "status": "Open (cannot be resolved from surviving records; present all documented accounts with their sources)."
+    },
+    "why": "The rest of the register's status tells the editors to present every account with its sources, which the timeline's How we know and the chapter's accounts do."
+  }
+}

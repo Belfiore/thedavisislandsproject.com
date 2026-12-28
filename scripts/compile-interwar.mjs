@@ -4,9 +4,14 @@
 //
 // Promotion is explicit, as in compile-creation.mjs: a claim, conflict, photograph or link appears
 // on the site only if it is named below. A record added to research later does not publish itself.
+//
+// A conflict is printed from the register in the public wording the timeline shares
+// (scripts/conflict-wording.mjs): where the register's words are a note to its editors, readers see
+// src/content/conflict-wording.json instead, and a note left in an entry a chapter shows stops here.
 import { readFileSync, writeFileSync, existsSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { strict as assert } from 'node:assert'
+import { assertNoEditorNotes, checkWording, publicConflict, readRegister, readWording } from './conflict-wording.mjs'
 
 const PACK = 'research/stories/interwar-1927-1945/'
 const read = (path) => JSON.parse(readFileSync(path, 'utf8'))
@@ -45,7 +50,8 @@ const pack = {
   events: read(PACK + 'catalog/events.json'),
 }
 const readme = readFileSync(PACK + 'README.md', 'utf8')
-const register = readFileSync('research/reports/conflicts.md', 'utf8')
+const register = readRegister()
+const wording = checkWording(readWording(), { register })
 
 const labels = {
   verified_primary_fact: 'Verified primary record',
@@ -115,32 +121,14 @@ const claims = claimIds.map((id) => {
   }
 })
 
-function section(id) {
-  const parts = register.split('\n## ' + id + ' ')
-  assert.ok(parts.length >= 2, 'Missing register entry ' + id)
-  const body = parts.slice(1).find((p) => /\n- /.test(p))
-  assert.ok(body, id)
-  const [title, ...rest] = body.split('\n## ')[0].split('\n')
-  const text = rest.join('\n')
-  const field = (name) =>
-    text
-      .match(new RegExp('^- (?:\\*\\*)?' + name + ':(?:\\*\\*)? ?(.*)$', 'm'))?.[1]
-      ?.replace(/`/g, '')
-      .trim() ?? ''
-  return {
-    id,
-    title: title.trim(),
-    sides: field('Sides') || field('What conflicts'),
-    reason: field('Possible reason'),
-    status: field('Status') || field('Working status'),
-    members: (field('Claims').match(/(?:clm|occ)-\d+/g) ?? []).filter((m) => m.startsWith('clm-')),
-  }
-}
 const conflicts = conflictIds.map((id) => {
-  const entry = section(id)
-  assert.ok(entry.title && entry.sides && entry.status, id)
-  return entry
+  const entry = register.get(id)
+  assert.ok(entry, 'Missing register entry ' + id)
+  const shown = publicConflict(entry, wording)
+  assert.ok(shown.title && shown.sides && shown.status, id)
+  return { ...shown, members: entry.members }
 })
+assertNoEditorNotes(conflicts, 'an After the Boom chapter')
 
 for (const s of pack.sources) assert.match(s.id, /^src-120(0[1-9]|1\d|20)$/, s.id)
 assert.equal(pack.sources.length, 20)
