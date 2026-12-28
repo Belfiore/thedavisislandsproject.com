@@ -1,6 +1,6 @@
 # Chapter drawers in public words · December 28, 2026
 
-Branch `claude/determined-thompson-nth8l0`, from main at d877716. Not merged and not deployed. Nothing under `research/` was edited.
+Branch `claude/determined-thompson-nth8l0`, from main at `d877716`, with main at `6030ef1` (#106, #107 and #110) merged in. Not merged and not deployed. Nothing under `research/` was edited.
 
 The Sources & Evidence drawers of the creation series and After the Boom printed the conflict register word for word, notes to its editors included. Nine of the eleven chapters showed at least one: "the current site" (cfl-0001, cfl-0014), "Keep both" (cfl-0005), "Do not publish" (cfl-0007, cfl-1215), "Use 'grew up in Tampa'" (cfl-0015), batch labels, asset ids and "should be reviewed" (cfl-0012), "Prefer the 1927 contemporary figure for the opening announcement, and keep the others" (cfl-1211) and "present all documented accounts with their sources" (cfl-9903).
 
@@ -10,7 +10,7 @@ The Sources & Evidence drawers of the creation series and After the Boom printed
 
 **The test.** `tests/conflict-wording.test.ts` renders all eleven drawers and fails on the notes, checks each conflict against the register and the wording, and checks the wording against the register. Run against main's drawers it fails at the first chapter, on "current site".
 
-**Checks (2026-12-28).** `npm run typecheck` clean. `npm test` and `npm run build` are running again on the final code; just before its last small edits they gave 1,207 of 1,207 and a passing build of 1,089 pages. `npm run test:e2e`: not yet run.
+**Checks (2026-12-28).** Before main was merged in: `npm run typecheck` clean, `npm test` 1,207 of 1,207, `npm run build` passes (1,089 pages), and `npm run test:e2e` 415 of 415, run on this container's Chromium through `CHROME_PATH` since the build Playwright 1.66 expects is not installed here. After: `npm run typecheck` clean, `npm test` 1,208 of 1,208, `python3 -m unittest discover -s tests -p 'test_*.py'` 20 of 20, `npm run build` passes (1,089 pages). The pull request's CI runs the browser suite on the merge. The built pages hold none of the register's notes quoted above, and do hold their public wording.
 
 **Not done.**
 
