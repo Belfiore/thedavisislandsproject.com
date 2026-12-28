@@ -204,7 +204,7 @@ test('every island height is the lidar median, or says what else it is', () => {
         // Neither a roof that is a default nor its height is passed off as seen.
         assert.equal(b.roof.confidence, { measured: 'high', interpreted: 'medium', estimated: 'low' }[b.height.confidence], b.id)
       }
-      assert.equal(heightWords(b).note.startsWith('Median roof return'), b.height.method === 'lidar-median', b.id)
+      assert.equal(heightWords(b).note.startsWith('The middle height of the roof above the ground beside it, from'), b.height.method === 'lidar-median', b.id)
       // Measured, or marked as less: a shed whose returns are mostly leaves, or a house added by hand whose record says it is
       // not measured (its walls stood without a roof, or the lidar has only parts of it). The mark and the reason are the record's.
       if (b.height.confidence !== 'measured') {

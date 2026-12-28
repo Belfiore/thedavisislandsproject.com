@@ -1,8 +1,10 @@
-import { Evidence, SourceLinks } from '@/components/evidence'
+import { Evidence } from '@/components/evidence'
+import { ViewSources } from '@/components/reveal'
+import { source } from '@/content/evidence'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import { ArrowLeft, ArrowRight, ArrowUpRight, Compass } from 'lucide-react'
-import { collection } from '@/content/photographs'
+import { collection, photoDate } from '@/content/photographs'
 import { places, photos, archiveUrl, mapUrl, yearStops, recordAt } from '@/content/records'
 import { stories } from '@/content/stories'
 import { archivePhotos, photoByAsset } from '@/content/photo-archive'
@@ -69,13 +71,11 @@ export default async function ArchiveItem(props: Props) {
             </figcaption>
           </figure>
           <div>
-            <p className="eyebrow">Catalog date · {extra.date || 'as cataloged'}</p>
+            {extra.date && <p className="eyebrow">{extra.date}</p>}
             <h1>{extra.title}</h1>
             <dl>
               <dt>Subject</dt>
               <dd>{extra.subject}</dd>
-              <dt>Record</dt>
-              <dd>{extra.asset_id}</dd>
               <dt>Rights</dt>
               <dd>
                 {extra.licence.href ? (
@@ -86,7 +86,7 @@ export default async function ArchiveItem(props: Props) {
                   extra.licence.name
                 )}
               </dd>
-              <dt>Repository</dt>
+              <dt>From</dt>
               <dd>{extra.repository}</dd>
             </dl>
             <div className="printLinks">
@@ -111,7 +111,7 @@ export default async function ArchiveItem(props: Props) {
   }
   const item = await get(props),
     index = collection.indexOf(item)
-  const [title, date] = photos[item.id]
+  const [title] = photos[item.id]
   const place = places.find((p) => p.id === item.placeId),
     story = stories.find((s) => s.id === item.storyId)
   const { year } = item
@@ -150,21 +150,14 @@ export default async function ArchiveItem(props: Props) {
         </figure>
         <div>
           <p className="eyebrow">
-            {item.assetId === 'ast-0036' ? 'Disputed catalog date' : 'Catalog date'} · {date}
+            {photoDate(item.id)}
           </p>
           <h1>{title}</h1>
-          <SourceLinks ids={item.sources} />
           <dl>
-            <dt>Collection</dt>
+            <dt>Taken by</dt>
             <dd>Burgert Brothers</dd>
-            <dt>Record</dt>
-            <dd>{item.assetId}</dd>
-            <dt>Rights</dt>
-            <dd>{item.rights.replaceAll('_', ' ')}</dd>
-            <dt>Print</dt>
+            <dt>Library number</dt>
             <dd>{item.print}</dd>
-            <dt>Negative</dt>
-            <dd>{item.negative}</dd>
           </dl>
           <div className="printLinks">
             {place && (
@@ -195,9 +188,19 @@ export default async function ArchiveItem(props: Props) {
           </div>
         </div>
       </div>
-      <section className="storyEvidence">
-        <h2>Related evidence</h2>
+      <ViewSources
+        className="archiveSources"
+        items={item.sources.map((id) => {
+          const s = source(id)
+          return { id, title: s.title, href: s.href, detail: [s.creator, s.date, s.repository].filter(Boolean).join(' · ') }
+        })}
+      >
+        <p>
+          Negative {item.negative}. Rights: {item.rights.replaceAll('_', ' ')}. Our record number:{' '}
+          {item.assetId}.
+        </p>
         <Evidence
+          plain
           id={
             item.claimId === 'clm-0099' || item.claimId === 'clm-0106'
               ? 'cfl-0011'
@@ -206,7 +209,7 @@ export default async function ArchiveItem(props: Props) {
                 : item.claimId
           }
         />
-      </section>
+      </ViewSources>
     </article>
   )
 }

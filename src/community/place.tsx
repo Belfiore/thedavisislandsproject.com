@@ -1,28 +1,29 @@
 'use client'
+import type { ReactNode } from 'react'
 import Link from 'next/link'
 import { ArrowUpRight, Feather, MessageCircle, History } from 'lucide-react'
 import { places, mapUrl, bay } from '@/content/records'
-import { EvidenceList } from '@/components/evidence'
 import type { PublicMemory } from './types'
 import { useCollection, useLocalEdition } from './client'
 import './community.css'
 
-export function PlaceHistory({ placeId }: { placeId: string }) {
+/** A place's history in a few sentences, and its sources (`children`, a closed View sources). */
+export function PlaceHistory({ placeId, history, children }: { placeId: string; history: string[]; children?: ReactNode }) {
   const p = places.find((p) => p.id === placeId)!
   const local = useLocalEdition()
   return (
     <>
       <section className="chronology">
-        <h2>Research record</h2>
-        <EvidenceList ids={p.sections} />
-        {!p.sections.length && (
-          <p>Unknown · No historical claims have been released for this location.</p>
-        )}
+        {history.length > 0 && <h2>History</h2>}
+        {history.map((sentence) => (
+          <p key={sentence}>{sentence}</p>
+        ))}
         {p === bay && (
           <Link className="more textlink" href={mapUrl(p, 1952)}>
-            View the 1952 record in the atlas <ArrowUpRight size={15} />
+            See 1952 on the map <ArrowUpRight size={15} />
           </Link>
         )}
+        {children}
         {local && (
           <Link className="secondary" href={'/community?place=' + p.slug + '&kind=correction'}>
             <History size={17} />
@@ -63,7 +64,7 @@ function Memories({ p }: { p: (typeof places)[number] }) {
               <figure key={m.id}>
                 <p className="eyebrow">
                   <MessageCircle size={15} />
-                  Personal recollection · Unverified
+                  Personal memory
                 </p>
                 <blockquote>{m.body}</blockquote>
                 <figcaption>

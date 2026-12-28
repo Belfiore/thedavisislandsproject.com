@@ -1,6 +1,6 @@
 'use client'
 // The places on /explore: the 24 landmarks' pins over the 3D map, a small dot for every other place
-// of the neighbourhood directory that has a sourced point (PlaceDots), and the one list that gives
+// of the neighbourhood directory that has a point (PlaceDots), and the one list that gives
 // them all with the events (event-layer.tsx), with or without the map. Its categories and search are
 // those of /places. Pins and dots are placed by the scene (scene.ts, placeLandmarks and placeDots)
 // each time the view moves; this file only says what each is. The list's category and search choose
@@ -98,7 +98,7 @@ export function LandmarkPins({
         const set = tales?.(l.slug) ?? []
         const label = state === 'lost' ? l.name.replace(/^Davis Islands /, '') + ' · lost' : l.short_label.replace(/\s*\(\d{4}[–-]\d{2}\)$/, '')
         // The visible label leads the accessible name wherever the name does not already contain it (WCAG 2.5.3).
-        const name = `${l.name}, ${l.era_label}, ${stateWord[state]} in ${year}`
+        const name = `${l.name}, ${l.era_label}, ${state === 'unbuilt' && l.year_built === null ? 'on the map today only' : `${stateWord[state]} in ${year}`}`
         const spoken = name.toLowerCase().includes(label.toLowerCase()) ? name : `${label}. ${name}`
         return (
           <button
@@ -456,7 +456,8 @@ export function LandmarkDirectory({
                     <span className="lmRowText">
                       <b>{l.name}</b>
                       <small>
-                        {state === 'unbuilt' ? `Not yet built in ${year} · ${l.era_label}` : l.era_label}
+                        {/* Where no source gives a first year, the row claims none. */}
+                        {state === 'unbuilt' && l.year_built !== null ? `Not yet built in ${year} · ${l.era_label}` : l.era_label}
                         {storiesAt(l, memories) > 0 && <span className="lmRowStories"> · {storyWords(storiesAt(l, memories))}</span>}
                       </small>
                     </span>
@@ -518,8 +519,8 @@ export function LandmarkDirectory({
           {unplaced.length > 0 && (
             <details className="lmUnplaced" open={searching(filter) || filter.group !== 'all' ? true : undefined}>
               <summary>
-                No sourced position · {unplaced.length}
-                <small>Listed on their own pages, not on the map</small>
+                Without a map pin · {unplaced.length}
+                <small>Each has a page of its own</small>
               </summary>
               <ul className="lmRows" data-places="unplaced">
                 {unplaced.map(row)}

@@ -17,6 +17,7 @@ import { useSearchParams } from 'next/navigation'
 import { ArrowUpRight, Check, Link2 } from 'lucide-react'
 import { Lightbox, StagePlain, ZoomImage } from '@/components/viewer/lightbox'
 import { fullResolution } from '@/components/viewer/full-resolution'
+import { Reveal } from '@/components/reveal'
 import { hostOf, itemById, itemHref, items, type BrandItem } from '@/content/branding'
 
 type Exhibit = {
@@ -184,8 +185,17 @@ function Stage({ item }: { item: BrandItem }) {
   )
 }
 
-/** The scholarly detail beside the picture. */
+/** How a statement about a piece was made, in the words a visitor would use. */
+const basisWords: Record<BrandItem['claims'][number]['evidence'], string> = {
+  verified_primary_fact: 'Read on the piece itself',
+  unverified_assertion: 'From another website',
+  interpretation: 'Our reading',
+}
+
+/** The detail beside the picture. What it rests on opens on request. */
 function Detail({ item }: { item: BrandItem }) {
+  // Research's note sometimes only repeats the title above it.
+  const notes = item.visual_notes?.replace(/\.$/, '') === item.short_title ? null : item.visual_notes
   return (
     <div className="viewerDetail">
       <p className="viewerKind">
@@ -197,37 +207,23 @@ function Detail({ item }: { item: BrandItem }) {
           <blockquote>{item.copy}</blockquote>
           <figcaption>
             {item.copy_source
-              ? 'Printed copy · ' + item.copy_source
-              : 'Printed copy, as read on the original'}
+              ? 'Printed words · ' + item.copy_source
+              : 'Printed words'}
           </figcaption>
         </figure>
       )}
-      {item.visual_notes && (
+      {notes && (
         <section>
-          <h3>On the piece</h3>
-          <p>{item.visual_notes}</p>
+          <h3>What it shows</h3>
+          <p>{notes}</p>
         </section>
       )}
       {item.type_notes && (
         <section>
-          <h3>Colour, type and print</h3>
+          <h3>About the print</h3>
           <p>{item.type_notes}</p>
         </section>
       )}
-      {item.claims.length > 0 && (
-        <section>
-          <h3>On the record</h3>
-          <ul className="viewerClaims">
-            {item.claims.map((c) => (
-              <li key={c.id}>
-                <span className={'evidencePill ' + c.evidence}>{c.evidence_label}</span>
-                <p>{c.value}</p>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-      {item.caution && <p className="viewerCaution">{item.caution}</p>}
       <dl className="viewerFacts">
         {item.creator && (
           <>
@@ -255,7 +251,20 @@ function Detail({ item }: { item: BrandItem }) {
         </a>
         <CopyLink id={item.id} />
       </div>
-      <p className="viewerId">{item.id}</p>
+      <Reveal label="View sources" className="viewerSources">
+        {item.claims.length > 0 && (
+          <ul className="viewerClaims">
+            {item.claims.map((c) => (
+              <li key={c.id}>
+                <span className={'evidencePill ' + c.evidence}>{basisWords[c.evidence]}</span>
+                <p>{c.value}</p>
+              </li>
+            ))}
+          </ul>
+        )}
+        {item.caution && <p>{item.caution}</p>}
+        <p className="viewerId">Our record number: {item.id}</p>
+      </Reveal>
     </div>
   )
 }

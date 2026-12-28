@@ -2,6 +2,8 @@
 // island timeline. Research dates are ISO strings at their precision: "1924", "1924-10" or
 // "1924-10-04". An interval includes its start and excludes its end, so an end is the first day,
 // month or year after the event. This file imports nothing, so client components may use it.
+// The compilers, which run in plain Node, use scripts/dates.mjs, a copy without the types: change
+// both together, as tests/dates.test.ts requires.
 
 export const months = [
   'January',
