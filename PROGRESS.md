@@ -1,3 +1,25 @@
+# Chapter drawers in public words · December 28, 2026
+
+Branch `claude/determined-thompson-nth8l0`, from main at `d877716`, with main at `6030ef1` (#106, #107 and #110) and then `1720959` (#108, #109, #111 and #112) merged in. Pull request #113. Not merged and not deployed. Nothing under `research/` was edited.
+
+The Sources & Evidence drawers of the creation series and After the Boom printed the conflict register word for word, notes to its editors included. Nine of the eleven chapters showed at least one: "the current site" (cfl-0001, cfl-0014), "Keep both" (cfl-0005), "Do not publish" (cfl-0007, cfl-1215), "Use 'grew up in Tampa'" (cfl-0015), batch labels, asset ids and "should be reviewed" (cfl-0012), "Prefer the 1927 contemporary figure for the opening announcement, and keep the others" (cfl-1211) and "present all documented accounts with their sources" (cfl-9903).
+
+**One wording for every page.** The timeline's public wording moved to `src/content/conflict-wording.json`, and the creation, After the Boom and timeline compilers all read it, with the register, through `scripts/conflict-wording.mjs`. It has twenty-two entries: the timeline's nineteen, in the plain words pull request #108 gave them, and three more whose statuses were instructions (cfl-0007, cfl-0015, cfl-1215). Each gives its reason and the register's words it replaces. The owner chose the plain words for the drawers on December 28, so fifteen of their 29 disputes now read as they do on the timeline. A status or reason the plain words leave out prints no label. The timeline compiles to the same bytes as on main.
+
+**The compile stops** when a chapter or the timeline would show a note to the editors in a conflict, when the register changes words that have public wording, and when wording would call a dispute open that the register resolved, or the reverse.
+
+**The test.** `tests/conflict-wording.test.ts` renders all eleven drawers and fails on the notes, checks each conflict against the register and the wording, and checks the wording against the register. Run against main's drawers it fails at the first chapter, on "current site".
+
+**Checks (2026-12-28).** Before main was merged in: `npm run typecheck` clean, `npm test` 1,207 of 1,207, `npm run build` passes (1,089 pages), and `npm run test:e2e` 415 of 415, run on this container's Chromium through `CHROME_PATH` since the build Playwright 1.66 expects is not installed here. After: `npm run typecheck` clean, `npm test` 1,208 of 1,208, `python3 -m unittest discover -s tests -p 'test_*.py'` 20 of 20, `npm run build` passes (1,089 pages). The pull request's CI runs the browser suite on the merge. The built pages hold none of the register's notes quoted above, and do hold their public wording.
+
+**Checks (2026-12-28), with the plain words from #108.** On the merge with main at `7cf2259`: `npm run typecheck` clean, all 1,223 unit tests pass, the build passes, and so do the 56 browser tests of the stories, their drawers and the journeys. The later merge brought in #109, #111 and #112, which change nothing the drawers read. The pull request's own run covers the final merge.
+
+**Not done.**
+
+- The register itself is unchanged. Its notes, and what would let the site print it as written, are in RESEARCH_FEEDBACK.md.
+- Claims are still quoted as research recorded them, as the drawer says. The drawer of Three Hours on Franklin Street prints clm-9916's citation, which ends "cross-referenced with batch 22xx", and three claims in three creation chapters name repository files (clm-9906, clm-9914, clm-9930).
+- The Downtown Airport says "Some later descriptions call the stone coquina" and cites cfl-0014, which in public words has no coquina side: the register's only one was this site's old text. src-10025 (Kite-Powell, dicivic.org) is recorded as describing a coquina terminal and is not cited there.
+
 # Search, the phone menu and the account menu stay open when tapped at once · December 28, 2026
 
 Branch `claude/stoic-lovelace-23yeu7`, from main at `d877716`, with main at `618ee5b` and then `f94882c` merged in on December 28. Pull request #112. Not merged and not deployed. `/timeline` is untouched. Nothing under `research/` was edited.

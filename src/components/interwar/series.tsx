@@ -369,9 +369,11 @@ export function SourcesDrawer({ chapter }: { chapter: Chapter }) {
                         <b>Possible reason.</b> {c.reason}
                       </span>
                     )}
-                    <span className="drawerCitation">
-                      <b>Status.</b> {c.status}
-                    </span>
+                    {c.status && (
+                      <span className="drawerCitation">
+                        <b>Status.</b> {c.status}
+                      </span>
+                    )}
                   </li>
                 )
               })}
