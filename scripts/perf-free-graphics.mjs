@@ -30,6 +30,12 @@
 //   draws, triangles   to a drawn frame     upload   the most sent to the card in one frame, MB
 //   task     the longest stretch of script on the main thread, ms
 //   rests    long gaps before which the page had asked for no frame (they are counted all the same)
+//   shadowed the share of drawn frames that also drew into a buffer off the screen (the shadow map again), percent
+//   input, inputP95, inputWorst   how long a move of the pointer or a notch of the wheel waited for its picture, ms:
+//            from the browser's time for the event to the end of the script of the next drawn frame
+//
+// At desktop size a map view is rested, dragged, zoomed with the wheel and turned. On a phone it is rested, dragged
+// with one finger and pinched with two: in twice and out twice (a close view out first).
 import { chromium } from 'playwright'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -177,6 +183,14 @@ function probe(o) {
       for (const e of list.getEntries()) P.tasks.push([e.startTime, e.duration])
     }).observe({ entryTypes: ['longtask'] })
   } catch {}
+  // Every move of a pointer and every notch of a wheel: when the browser made the event, and when the page was given it.
+  // The time from the first to the end of the next drawn frame is what a hand waits for the map to answer (`figures`).
+  P.inputs = []
+  const felt = (e) => {
+    P.inputs.push([e.timeStamp, performance.now()])
+    if (P.inputs.length > 20000) P.inputs.splice(0, 5000)
+  }
+  for (const type of ['pointermove', 'wheel']) window.addEventListener(type, felt, { capture: true, passive: true })
 }
 
 /** The figures of the drawn frames between two instants of the page's clock. */
@@ -201,7 +215,19 @@ function figures(snap, from, to) {
   const mean = (list) => (list.length ? list.reduce((n, v) => n + v, 0) / list.length : 0)
   const r = (v, d = 1) => Math.round(v * 10 ** d) / 10 ** d
   const all = frames.filter((f) => f.at >= from && f.at <= to)
+  // How long a move of the hand waits for its picture: from the browser's own time for the event to the end of the script
+  // of the first frame drawn after the page was given it. A frame at sixty a second answers within 17 ms or so.
+  const waits = []
+  let next = 0
+  for (const [made, given] of (snap.inputs ?? []).filter(([, given]) => given >= from && given <= to)) {
+    while (next < drawn.length && drawn[next].at < given) next++
+    if (next < drawn.length) waits.push(drawn[next].at + drawn[next].script - made)
+  }
+  waits.sort((a, b) => a - b)
   return {
+    input: waits.length ? r(waits[Math.floor(waits.length / 2)]) : '',
+    inputP95: waits.length ? r(waits[Math.min(waits.length - 1, Math.floor(waits.length * 0.95))]) : '',
+    inputWorst: waits.length ? r(waits.at(-1)) : '',
     frames: drawn.length,
     fps: span ? r((gaps.length * 1000) / span) : 0,
     rests: pairs.filter(([a, b]) => rested(a, b)).length,
@@ -213,6 +239,7 @@ function figures(snap, from, to) {
     scriptWorst: r(Math.max(0, ...all.map((f) => f.script))),
     draws: Math.round(mean(drawn.map((f) => f.draws))),
     offscreen: Math.round(mean(drawn.map((f) => f.off))),
+    shadowed: drawn.length ? r((100 * drawn.filter((f) => f.off > 0).length) / drawn.length) : 0,
     triangles: Math.round(mean(drawn.map((f) => f.tris))),
     uploadMB: r(Math.max(0, ...all.map((f) => f.upload)) / 1e6, 2),
     task: r(Math.max(0, ...tasks.filter(([s]) => s >= from && s <= to).map(([, d]) => d))),
@@ -224,7 +251,7 @@ if (process.env.SOFTWARE_GL) args.push('--use-angle=swiftshader')
 const browser = await chromium.launch({ args, channel: process.env.CHROME_CHANNEL || undefined, executablePath: process.env.CHROME_PATH || undefined })
 const results = []
 const clockOf = (page) => page.evaluate(() => performance.now())
-const snapshot = (page) => page.evaluate(() => ({ frames: window.__free.frames, tasks: window.__free.tasks, rests: window.__free.rests }))
+const snapshot = (page) => page.evaluate(() => ({ frames: window.__free.frames, tasks: window.__free.tasks, rests: window.__free.rests, inputs: window.__free.inputs }))
 
 /** Runs one stage: `act` moves the page for a while, and the frames drawn meanwhile are summed up. */
 async function stage(page, row, name, act) {
@@ -467,6 +494,38 @@ for (const size of sizes.filter((s) => onlySizes.split(',').includes(s.key))) {
             }
             await touch('touchEnd', cx, cy)
           })
+          await sleep(1200)
+          // Two fingers: pinches that zoom in about the middle of the map, then pinches that zoom out again, each a little
+          // under a second with a lift between them, as a hand does it. A view that is close already goes out first, like
+          // the wheel at desktop size. The fingers lie on a slant, so that a narrow screen has room for them.
+          const pair = (type, gap) =>
+            client.send('Input.dispatchTouchEvent', {
+              type,
+              touchPoints: type === 'touchEnd' ? [] : [-1, 1].map((side, id) => ({ id, x: cx + side * gap * 0.25, y: cy + side * gap * 0.433 })),
+            })
+          const close = Number(/[?&]cam=[^,]+,[^,]+,([\d.]+)/.exec(view.path)?.[1] ?? 1) >= 6
+          await stage(page, row, 'pinch', async () => {
+            const each = (seconds * 1000) / 4
+            for (let g = 0; g < 4; g++) {
+              const began = Date.now()
+              // Apart to zoom in, together to zoom out.
+              const [from, to] = g < 2 !== close ? [90, 330] : [330, 90]
+              await pair('touchStart', from)
+              const long = each * 0.72,
+                n = steps(long)
+              for (let i = 1; i <= n; i++) {
+                // Eased at both ends, as fingers are.
+                const u = i / n
+                await pair('touchMove', from + (to - from) * (u * u * (3 - 2 * u)))
+                // Kept to the clock: a move the browser was slow to take is not made up for with a longer pinch.
+                const due = began + (long * i) / n
+                if (Date.now() < due) await sleep(due - Date.now())
+              }
+              await pair('touchEnd', to)
+              const rest = began + each - Date.now()
+              if (rest > 0) await sleep(rest)
+            }
+          })
         } else {
           await stage(page, row, 'drag', async () => {
             await drag(page, cx, cy, -320, 140, seconds * 500)
@@ -500,7 +559,7 @@ for (const size of sizes.filter((s) => onlySizes.split(',').includes(s.key))) {
 }
 await browser.close()
 
-const head = ['view', 'size', 'stage', 'fps', 'p95', 'worst', 'within20', 'over33', 'script', 'scriptWorst', 'draws', 'triangles', 'uploadMB', 'task', 'level', 'pixels', 'rests']
+const head = ['view', 'size', 'stage', 'fps', 'p95', 'worst', 'within20', 'over33', 'script', 'scriptWorst', 'draws', 'triangles', 'uploadMB', 'task', 'level', 'pixels', 'rests', 'shadowed', 'input', 'inputP95', 'inputWorst']
 const table = ['| ' + head.join(' | ') + ' |', '|' + head.map(() => '---').join('|') + '|', ...results.filter((r) => r.stage !== 'failed').map((r) => '| ' + head.map((k) => r[k] ?? '').join(' | ') + ' |')].join('\n')
 writeFileSync(join(out, 'results.json'), JSON.stringify({ label, base, free: !real, card, slow, at, seconds, results }, null, 2))
 writeFileSync(join(out, 'results.md'), `# ${label}\n\n${real ? 'Drawn for real (software rendering here).' : 'Free graphics: draw calls are no-ops.'} Card reported: ${card}.${slow ? ` A card held to ${slow} ms a frame.` : ''}\n\n${table}\n`)
