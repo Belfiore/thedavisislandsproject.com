@@ -16,7 +16,7 @@ import {
 
 /**
  * The card whose photograph stands for each era, shown whole with its full credit. The storms era
- * has no cleared photograph yet, so it is a typographic tile, as is any era whose card loses its
+ * has no cleared photograph yet, so its mat says so, as does that of any era whose card loses its
  * photograph.
  */
 const eraCards: Record<EraKey, string | null> = {
@@ -103,6 +103,7 @@ export function HomeTimeline() {
                   </div>
                 </>
               )}
+              {!photo && <p className="homeTimelineBlank">No cleared photograph yet</p>}
             </li>
           )
         })}
