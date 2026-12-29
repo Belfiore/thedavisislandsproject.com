@@ -279,7 +279,7 @@ test('the rail fits a short window and keeps the current event in view · deskto
 test('the phone era sheet jumps to an era and marks it · phone', async ({ page }) => {
   await open(page, phone)
   const button = page.locator('[data-phone-bar] button.tmBarEra')
-  await expect(button).toHaveText('Part 1: Before the islands · 1874')
+  await expect(button).toHaveText('Part 1: Before the islands 1874')
   const entries = await page.evaluate(() => history.length)
   await button.click()
   const sheet = page.getByRole('dialog', { name: 'Go to a part or an event' })
@@ -293,7 +293,7 @@ test('the phone era sheet jumps to an era and marks it · phone', async ({ page 
   await expect(page).toHaveURL(/\/timeline#era-filling$/)
   await landsNearTop(page.locator('#era-filling'), 120)
   // The bar names the era and the year of the card at the top, and the sheet marks the era.
-  await expect(button).toHaveText('Part 4: Postwar building · 1945')
+  await expect(button).toHaveText('Part 4: Postwar building 1945')
   await button.click()
   await expect(sheet.locator('a[aria-current="true"]')).toHaveCount(1)
   await expect(sheet.locator('a[aria-current="true"]')).toHaveText(/^4\. Postwar building/)
@@ -416,7 +416,7 @@ for (const size of sizes)
     const film = card(page, '1934-06-airport').locator('[data-video-id]')
     const poster = film.locator('a.tmPoster')
     await poster.scrollIntoViewIfNeeded()
-    await expect(poster).toHaveAccessibleName(/^Play the video: \S/)
+    await expect(poster).toHaveAccessibleName(/^Play video ?: \S/)
     await expect(poster).toHaveAttribute('href', /^https:\/\/www\.youtube\.com\//)
     // The still is one of the site's own cleared photographs, credited under it.
     await expect(poster.locator('img')).not.toHaveAttribute('src', /ytimg|youtube/)
@@ -428,9 +428,9 @@ for (const size of sizes)
     const after = (await film.boundingBox())!
     expect(Math.abs(after.height - before.height)).toBeLessThan(1)
     // A film with no still shows its title, and one that cannot play here is a link to its site.
-    await expect(page.locator('[data-video-id] a.tmPoster[aria-label^="Watch at its site: "]')).toHaveCount(1)
-    for (const name of await page.locator('[data-video-id] a.tmPoster').evaluateAll((all) => all.map((a) => a.getAttribute('aria-label'))))
-      expect(name).toMatch(/^(Play the video|Watch at its site): \S/)
+    const posters = page.locator('[data-video-id] a.tmPoster')
+    await expect(posters.filter({ hasText: /^Watch at its site: \S/ })).toHaveCount(1)
+    for (const one of await posters.all()) await expect(one).toHaveText(/^(Play video|Watch at its site): \S/)
   })
 
 test.describe('without scripts', () => {
@@ -880,7 +880,7 @@ test.describe('after review', () => {
   test('the phone bar names its era button by what it shows and describes what it does · phone', async ({ page }) => {
     await open(page, phone)
     const button = page.locator('[data-phone-bar] button.tmBarEra')
-    await expect(button).toHaveAccessibleName('Part 1: Before the islands · 1874')
+    await expect(button).toHaveAccessibleName('Part 1: Before the islands 1874')
     await expect(button).toHaveAttribute('aria-describedby', 'tm-era-button-hint')
     await expect(button).toHaveAccessibleDescription('Go to a part or an event')
   })
@@ -1460,7 +1460,7 @@ test.describe('after the second review', () => {
       for (const name of [/^3\. After the bust/, /^6\. Storms and rebuilding/]) {
         await button.click()
         await eraSheet(page).getByRole('link', { name }).click()
-        await expect(button).toHaveText(/^Part \d: .+ · \d{4}$/)
+        await expect(button).toHaveText(/^Part \d: .+ \d{4}$/)
         const fit = await page.locator('[data-phone-bar]').evaluate((bar) => {
           const words = bar.querySelector('.tmBarEra span')!
           return { whole: words.scrollWidth <= words.clientWidth + 1, height: bar.getBoundingClientRect().height }

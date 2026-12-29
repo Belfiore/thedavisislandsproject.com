@@ -482,8 +482,8 @@ test('the shared public wording words a dispute for readers field by field, and 
   // two story series. cfl-0013 is on none of them.
   assert.throws(compile(entry('cfl-0013', worded('cfl-0013', { status: 'Open.' }))), /src\/content\/conflict-wording\.json: cfl-0013 is worded, but no page shows it/)
   assert.throws(compile(entry('cfl-9999', worded('cfl-9999', { status: 'Open.' }))), /cfl-9999 is worded, but the register has no such entry/)
-  // cfl-0007 is on no card but in two chapter drawers, so its entry is not stale.
-  assert.ok(!Object.hasOwn(timelineData.conflicts, 'cfl-0007') && Object.hasOwn(wording, 'cfl-0007'))
+  // cfl-0015 is on no card but in a chapter drawer, so its entry is not stale.
+  assert.ok(!Object.hasOwn(timelineData.conflicts, 'cfl-0015') && Object.hasOwn(wording, 'cfl-0015'))
   // Only the four fields, replaces and why; why is words; each field is a string that keeps the copy rules.
   assert.throws(compile(entry('cfl-0005', { ...wording['cfl-0005'], note: 'A test.' })), /cfl-0005 has unknown field note/)
   assert.throws(compile(entry('cfl-0005', { status: 'Open.' })), /cfl-0005 needs a why/)
