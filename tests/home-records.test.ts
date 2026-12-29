@@ -64,7 +64,9 @@ test('the server reads the records for them: no file that does is a Client Compo
 test('what the home page fetches later waits for the reader', () => {
   // A file fetched as soon as the page runs is downloaded on every visit, like the script the HTML
   // names. The landmark's drawer is fetched when a pin or a card is first pressed, and it does read
-  // the catalog. The invitation is drawn on the owner's computer only (the local edition).
+  // the catalog. The invitation is drawn on the owner's computer only (the local edition), where it
+  // is fetched once the page is running and brings the catalog for its photograph. A hosted site
+  // never fetches it, and tests/browser/home-load.spec.ts asks the site as a host serves it.
   const later = new Set<string>()
   for (const component of drawn)
     for (const file of [component, ...reach(component).files])
