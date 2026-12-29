@@ -1,3 +1,50 @@
+# The link that stands in for a menu's button is not prefetched · December 29, 2026
+
+Branch `claude/brave-bohr-a9mvpo`, from main at `37bedd8`. `tests/browser/prefetch.spec.ts`, "the footer's links prefetch nothing · desktop", failed once in a full run of the browser suite on a machine with no graphics card, with `/explore` among the routes prefetched, and passed every time it was run again. Nothing under `research/` was edited and no package was added. The reasoning is in DECISIONS.md, "A link that stands in for a button is not prefetched".
+
+**The cause, confirmed.** The header's Explore and Stories are buttons. Until scripts run each is a link to its group's first address, and once they run that link lasts one render (`src/components/site-nav.tsx`). Next watches every link it may prefetch, and at a desk's width the stand-in is in view. Where the browser drew a frame and reported the link in view before the button took its place, Next asked for `/explore` from the header. The footer never did.
+
+**How often.** `/no-such-page` loaded in a fresh browser each time, on a build of main at `37bedd8` and on this branch's build, with the processor slowed through Chrome's `Emulation.setCPUThrottlingRate`. The figure is the loads in which a request with `rsc: 1` went to `/explore`.
+
+| Size and processor | Before | After |
+|---|---|---|
+| 1440 by 900, as it is | 1 of 50 | 0 of 50 |
+| 1.5 times slower | 40 of 40 | 0 of 40 |
+| 2 times | 28 of 30 | 0 of 30 |
+| 3 times | 30 of 30 | 0 of 30 |
+| 4 times | 10 of 10 | 0 of 10 |
+| 6 times | 30 of 30 | 0 of 30 |
+| 10 times | 20 of 20 | 0 of 20 |
+| 20 times | 8 of 10 | 0 of 10 |
+| 40 times | 20 of 20 | 0 of 20 |
+| 390 by 844, as it is, 4 times and 20 times | 0 of 60 | 0 of 60 |
+
+At the machine's own speed the button replaced the link 10 to 16 ms after React's first commit, and the observer's report did not come in that time. Slowed four times it took 74 to 100 ms and the report came after 27 to 33.
+
+**What it fetched.** Less than was feared. No load of the 240 at a desk's width fetched a script under `/chunks/app/explore/`, and where requests were recorded by kind (210 loads) the one request was for the route's tree, 305 bytes: Next cancels a link's prefetch when the link is removed. `/stories` was never asked for, because its stand-in was gone before its turn among Next's four requests at a time. The request was still one the page should not make, and nothing but timing kept it from going on to Explore's data and script.
+
+**What changed.**
+
+1. `src/components/site-nav.tsx`: `prefetch={false}` on the link that stands in for a group's button. Without scripts it is the link it was. The lists' own links still prefetch while their list is shown.
+2. `tests/browser/prefetch.spec.ts`: a new test at both sizes, "on a slow machine a closed menu prefetches nothing, and an open one its links". With the processor slowed four times it requires that none of the six pages only the two lists link to is asked for, that none of Explore's script is fetched, that the stand-in is never handed to an IntersectionObserver while the logo is, and that an opened list prefetches its links. The footer's test is as it was.
+
+**Before and after, by the tests.** Against the two builds, each test 20 times at each size:
+
+| | Main at `37bedd8` | This branch |
+|---|---|---|
+| The new test | 40 of 40 fail | 40 of 40 pass |
+| The footer's test, processor slowed four times by a line added for the run and taken out again | 17 of 40 fail, and 16 of 40 in a second run, all 16 at desktop size | 40 of 40 pass |
+| The whole of `prefetch.spec.ts`, five times | not run | 35 of 35 pass |
+
+On main's build the new test fails at desktop size on the request to `/explore`. At phone size the stand-in is not displayed (below 1181 px the header's row gives way to the menu) and no request can be made, so there it fails on the observer alone.
+
+**Checks.** `npm run typecheck` is clean. `npm test`: 1,309 of 1,309 pass. `npm run build` passes. `SOFTWARE_GL=1 npm run test:e2e` on one worker, 1.2 hours: 528 of 528 pass, the footer's test and the new one at both sizes among them. It was run with `--trace off`, and with `CHROME_PATH` naming the Chrome already on the machine (159), because the build Playwright asks for (160) was not there. Since that build was made, only comments in the two source files, DECISIONS.md and this file have changed.
+
+**Not done.**
+
+1. **The footer's test does not slow the processor itself.** It was left exactly as it was. The new test beside it does, and holds the cause at any speed.
+2. **No other link was changed.** A search of `src/` found no other link that an effect replaces after the first render.
+
 # Three layout faults · December 28, 2026
 
 Branch `claude/clever-pascal-0nkbcj`.
