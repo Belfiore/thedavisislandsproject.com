@@ -8,6 +8,7 @@ import { ArrowUpRight } from 'lucide-react'
 import { Lightbox, ZoomImage } from '@/components/viewer/lightbox'
 import { fullResolution } from '@/components/viewer/full-resolution'
 import type { GalleryItem } from './types'
+import { yearWord } from './year-word'
 
 export default function PhotoViewer({
   title,
@@ -100,7 +101,8 @@ export default function PhotoViewer({
                       // A thumbnail that cannot load leaves its year on a plain tile.
                       onError={(e) => (e.currentTarget.style.visibility = 'hidden')}
                     />
-                    <span aria-hidden="true">{p.date.match(/\d{4}/)?.[0] ?? ''}</span>
+                    {/* The year as the date writes it, a decade as a decade, so it is a whole word of the name above. */}
+                    <span aria-hidden="true">{yearWord(p.date) ?? ''}</span>
                   </button>
                 </li>
               ))}

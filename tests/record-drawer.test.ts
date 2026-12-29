@@ -20,6 +20,8 @@ import {
 import { CitationScope, Cite, SourceNotes } from '../src/components/record/citations'
 import { RecordDrawer } from '../src/components/record/drawer'
 import { ExternalPhotos, RecordMedia } from '../src/components/record/media'
+import PhotoViewer from '../src/components/gallery/photo-viewer'
+import { yearWord } from '../src/components/gallery/year-word'
 import { Overview } from '../src/components/record/parts'
 import { otpCard } from '../src/components/record/catalog'
 import { eventDate, eventRecord } from '../src/content/event-records'
@@ -210,6 +212,57 @@ test('a button that opens a photograph is named by what it holds, and takes no a
     /<span class="pcMore"><span class="srOnly"> · <\/span>\+2<span class="srOnly"> more photographs<\/span><\/span>$/,
   )
   for (const [, id, inside] of buttons.slice(0, 3)) assert.doesNotMatch(inside, /pcMore/, id)
+})
+
+test('a thumbnail of the opened gallery shows the year as its date writes it, a decade as a decade', () => {
+  // The year of a date, with whatever is written on to it. "1970" alone would be the year 1970, which a record
+  // dated to a decade does not say, and it is no word of a name that says "1970s" (WCAG 2.5.3).
+  const written: [string, string | undefined][] = [
+    ['1970s', '1970s'],
+    ['circa mid-1960s', '1960s'],
+    ['About 1930s', '1930s'],
+    ['c. 1920s', '1920s'],
+    ['1926', '1926'],
+    ['May 26, 1966', '1966'],
+    ['November 1926', '1926'],
+    ['c. 1925–26', '1925'],
+    ['1926–1927', '1926'],
+    ['1926?', '1926'],
+    ['1926 (catalog date)', '1926'],
+    ['Undated', undefined],
+    ['', undefined],
+  ]
+  for (const [date, word] of written) assert.equal(yearWord(date), word, date)
+
+  const dates = ['1970s', 'June 24, 1941', 'circa mid-1960s', '1926', 'Undated']
+  const items = dates.map((date, n) => ({
+    id: 'p' + (n + 1),
+    src: 'https://archive.example/' + (n + 1) + '.jpg',
+    alt: 'What photograph ' + (n + 1) + ' shows',
+    date,
+    year: Number(date.match(/\d{4}/)?.[0] ?? 0),
+    title: 'View ' + (n + 1),
+    credit: 'An archive',
+  }))
+  const html = renderToStaticMarkup(
+    h(PhotoViewer, { title: 'A place', items, index: 0, onIndex() {}, onClose() {} }),
+  )
+  const thumbs = [
+    ...html.matchAll(
+      /<button type="button"[^>]*aria-label="([^"]*)"[^>]*data-strip="(p\d)"[^>]*>[\s\S]*?<span aria-hidden="true">([^<]*)<\/span><\/button>/g,
+    ),
+  ].map(([, name, id, shown]) => ({ name, id, shown }))
+  assert.deepEqual(
+    thumbs.map((t) => t.shown),
+    ['1970s', '1941', '1960s', '1926', ''],
+  )
+  const words = (text: string): string[] => text.match(/[\p{L}\p{N}]+/gu) ?? []
+  thumbs.forEach(({ name, id, shown }, n) => {
+    // Named by where it stands, what it is of and its date as the record writes it.
+    assert.equal(name, `Photograph ${n + 1} of 5: View ${n + 1}, ${dates[n]}`, id)
+    // What its corner shows is a word of that name, whole. "1970" is no word of "1970s".
+    if (shown) assert.ok(words(name).includes(shown), `"${shown}" in "${name}"`)
+  })
 })
 
 test('a record with nothing to show draws no empty frame', () => {

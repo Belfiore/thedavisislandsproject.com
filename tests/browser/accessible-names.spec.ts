@@ -13,7 +13,8 @@ import { openTime, record, toRecord } from './timeline'
 // The audit's sweep opens no drawer, so it missed three more of the same kind, which the second half of this file
 // holds: the numbered source links, the buttons of a photo collection and the handle of a sheet on a phone.
 //
-// The last part holds one that is in no drawer: the marks of the year ruler under the map.
+// The last part holds two that are in no drawer: the marks of the year ruler under the map, and the thumbnails
+// under a photograph in the opened gallery.
 
 const sizes = [
   ['desktop', { width: 1440, height: 900 }],
@@ -319,6 +320,11 @@ async function shownWords(control: Locator) {
   })
   return text.match(/[\p{L}\p{N}]+/gu) ?? []
 }
+/**
+ * The year of a date as the date writes it, a decade as a decade: what a thumbnail and a preview's panel show of it
+ * (src/components/gallery/year-word.ts).
+ */
+const yearWord = (date: string) => date.match(/[\p{L}\p{N}]*\d{4}[\p{L}\p{N}]*/u)?.[0]
 /** A name that holds those words, each one whole and in the order they are shown, whatever else it says. */
 const holding = (words: string[]) =>
   new RegExp(
@@ -445,8 +451,9 @@ for (const { what, path, pin, drawer: selector, sheet, counted } of drawers)
           ),
         )
 
-        // The previews: each with the date printed under it. A panel shows the year alone, so its name says first
-        // what the large panel shows. The last carries the count of the photographs that are not previewed.
+        // The previews: each with the date printed under it. A panel shows the year alone, as the date writes it
+        // ("1970s" for a decade), so its name says first what the large panel shows. The last carries the count of
+        // the photographs that are not previewed.
         const shown = await previews.count()
         const more = count - 1 - shown
         expect(more > 0).toBe(counted)
@@ -463,8 +470,7 @@ for (const { what, path, pin, drawer: selector, sheet, counted } of drawers)
                 '\\S.*, ' +
                 literal(date) +
                 (pictures === 'refused'
-                  ? ' · Photograph unavailable here · ' +
-                    (date.match(/\d{4}/)?.[0] ?? literal(date))
+                  ? ' · Photograph unavailable here · ' + literal(yearWord(date) ?? date)
                   : '') +
                 (last ? ' · \\+' + more + ' more photographs' : '') +
                 '$',
@@ -599,3 +605,91 @@ for (const [name, size] of sizes)
     expect(oneLine(await marks.textContent())).toBe('')
     expect(await mismatches(page)).toEqual([])
   })
+
+// The strip of thumbnails under a photograph in the opened gallery (components/gallery/photo-viewer.tsx), for a set
+// of three or more. Each thumbnail is named by where it stands, what it is of and its date, and shows the year of
+// that date in its corner. For a date that is a decade it showed the four figures, "1970", and the name said
+// "1970s", which does not hold "1970" as a word. It shows the year as the date writes it, "1970s".
+
+/**
+ * Reads the strip of the gallery that is open: every thumbnail's name and what its corner shows, then each
+ * thumbnail with a decade for a date, opened, against the caption that prints its date and its description.
+ */
+async function strip(page: Page) {
+  const viewer = page.locator('dialog.photoViewer')
+  await expect(viewer).toBeVisible()
+  const thumbs = viewer.locator('.pvStrip button')
+  await expect(thumbs.first()).toBeVisible()
+  const count = await thumbs.count()
+  expect(count).toBeGreaterThan(2)
+  const decades: number[] = []
+  for (let n = 0; n < count; n++) {
+    const thumb = thumbs.nth(n)
+    await expect(thumb).toHaveAccessibleName(
+      new RegExp('^Photograph ' + (n + 1) + ' of ' + count + ': \\S.*, \\S'),
+    )
+    // What the corner shows is a word of the name, whole.
+    const shown = oneLine(await thumb.locator('span').textContent())
+    if (shown) await expect(thumb).toHaveAccessibleName(holding([shown]))
+    if (/^\d{4}s$/.test(shown)) decades.push(n)
+  }
+  expect(decades.length).toBeGreaterThan(0)
+  for (const n of decades) {
+    const thumb = thumbs.nth(n)
+    await thumb.click()
+    await expect(thumb).toHaveAttribute('aria-current', 'true')
+    await expect(viewer.locator('.lightboxCount')).toHaveText(n + 1 + ' of ' + count)
+    // The caption prints the date as the record writes it, and the description.
+    const date = oneLine(
+      await viewer.locator('.pvDate').evaluate((line) => line.firstChild!.textContent),
+    )
+    const title = oneLine(await viewer.locator('.pvText').textContent())
+    expect(yearWord(date)).toMatch(/^\d{4}s$/)
+    await expect(thumb.locator('span')).toHaveText(yearWord(date)!)
+    await expect(thumb).toHaveAccessibleName(`Photograph ${n + 1} of ${count}: ${title}, ${date}`)
+    // The decade is a figure longer than a year. It still stands in its corner, inside the thumbnail.
+    await thumb.scrollIntoViewIfNeeded()
+    const [box, word] = [(await thumb.boundingBox())!, (await thumb.locator('span').boundingBox())!]
+    expect(word.x).toBeGreaterThanOrEqual(box.x + 2)
+    expect(word.x + word.width).toBeLessThanOrEqual(box.x + box.width - 2)
+    expect(word.y).toBeGreaterThanOrEqual(box.y + 2)
+    expect(word.y + word.height).toBeLessThanOrEqual(box.y + box.height - 1)
+    // The scan, with the gallery opened on a photograph with a decade for a date.
+    expect(await mismatches(page), 'opened on photograph ' + (n + 1)).toEqual([])
+  }
+}
+
+const galleries: { what: string; path: string; open: (page: Page) => Promise<void> }[] = [
+  {
+    what: 'a building of the Village',
+    path: '/village?building=bld-0005',
+    open: (page) =>
+      page.locator('.recordDrawer[data-building="bld-0005"] .pcSet [data-photo-all]').click(),
+  },
+  // The tour opens the same viewer from a stop's photographs. Two stops have a photograph dated to a decade.
+  ...['village', 'mirasol'].map((stop) => ({
+    what: 'the tour at ' + stop,
+    path: '/tour#' + stop,
+    async open(page: Page) {
+      await expect(page.locator('.tourApp[data-screen="stop"]')).toBeVisible()
+      const photo = page.locator('.photoOpen').first()
+      await photo.scrollIntoViewIfNeeded()
+      await photo.click()
+    },
+  })),
+]
+
+for (const { what, path, open } of galleries)
+  for (const pictures of states)
+    for (const [name, size] of sizes)
+      test(`what is shown is in the name · the thumbnails of the opened gallery · ${what} · pictures ${pictures} · ${name}`, async ({
+        page,
+        baseURL,
+      }) => {
+        await outside(page, baseURL!, pictures)
+        await page.emulateMedia({ reducedMotion: 'reduce' })
+        await page.setViewportSize(size)
+        await page.goto(path)
+        await open(page)
+        await strip(page)
+      })
