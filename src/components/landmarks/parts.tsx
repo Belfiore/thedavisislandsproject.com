@@ -1,7 +1,10 @@
 'use client'
 import { useState } from 'react'
 import './landmarks.css'
-import { isLost, statusLabel, type CatalogLandmark, type LandmarkStatus } from '@/content/landmark-catalog'
+// Only the types of the catalog: this file is drawn on the home page, and what it imports from the
+// catalog would bring the landmark index to the browser with it (landmark-status.ts).
+import type { CatalogLandmark } from '@/content/landmark-catalog'
+import { isLost, statusLabel, type LandmarkStatus } from '@/content/landmark-status'
 import { sourceSet } from '../viewer/source-set'
 
 /** "Standing", "Transformed" or "Lost · Demolished 1967", in its own colour. */

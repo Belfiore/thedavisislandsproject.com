@@ -7,8 +7,11 @@ import data from './landmark-index.generated.json'
 import { eraLabel, pinSummary } from './landmark-copy'
 import { places, present, type Place } from './records'
 import { preset, type LandmarkId, type Preset } from '@/atlas/landmarks'
+import type { LandmarkStatus } from './landmark-status'
+// How a landmark's status reads holds no records, so it has a file of its own that the home page's
+// pins and cards can use without this one (landmark-status.ts).
+export { isLost, lifespan, statusLabel, type LandmarkStatus } from './landmark-status'
 
-export type LandmarkStatus = 'standing' | 'transformed' | 'demolished'
 export type LandmarkGroup = 'lost' | 'hotels' | 'social' | 'waterfront' | 'civic'
 export type Nearby = { slug: string; name: string; short_label: string; status: LandmarkStatus; distance_m: number; distance_mi: number }
 export type Cover = { asset_id: string; thumb_url: string; image_url: string; caption: string; year: number; credit_line: string; source_url: string }
@@ -84,13 +87,6 @@ export function stateAt(l: CatalogLandmark, year: number): Shown {
   if (l.year_demolished !== null && year >= l.year_demolished) return 'lost'
   return 'standing'
 }
-export const isLost = (l: Pick<CatalogLandmark, 'status'>) => l.status === 'demolished'
-/** "Standing", "Transformed" or "Lost · Demolished 1967". */
-export const statusLabel = (l: Pick<CatalogLandmark, 'status' | 'year_demolished'>) =>
-  l.status === 'demolished' ? `Lost · Demolished ${l.year_demolished}` : l.status === 'transformed' ? 'Transformed' : 'Standing'
-/** "1925–67" for a lost landmark. */
-export const lifespan = (l: CatalogLandmark) =>
-  l.year_built && l.year_demolished ? `${l.year_built}–${String(l.year_demolished).slice(2)}` : ''
 
 export const groups: { id: LandmarkGroup | 'all'; label: string }[] = [
   { id: 'all', label: 'All' },
