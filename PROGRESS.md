@@ -1,6 +1,6 @@
 # A timeline test that looked at the legend too soon · December 29, 2026
 
-Branch `claude/lucid-maxwell-mf9py4`, from main at `cd1e3b2`, the merge of pull request #120, with main at `46c1d51` (#122) merged in. A pull request to main, not merged. Only `tests/browser/timeline.spec.ts`, `DECISIONS.md` and this file changed: no page, no package, nothing under `research/`.
+Branch `claude/lucid-maxwell-mf9py4`, from main at `cd1e3b2`, the merge of pull request #120, with main at `46c1d51` (#122) and then at `37bedd8` (#121, #123) merged in. Pull request 125 to main, not merged. Only `tests/browser/timeline.spec.ts`, `DECISIONS.md` and this file changed: no page, no package, nothing under `research/`.
 
 **What failed.** "Reset with an era's last row near the top keeps the next era's heading in view · desktop" ran out of its 135 seconds with no graphics card: 5 runs in 40 as reported on main at `ad5dc19`, 2 in 40 here on the same commit. At phone size it did not.
 
@@ -33,6 +33,8 @@ The second may well be the failure noted on December 28 as `timeline.spec.ts:440
 **Checks, with `SOFTWARE_GL=1`, before #122 was merged in.** `npm run typecheck` clean. `npm test` 1,302 of 1,302. `npm run build` passes. `npm run test:e2e`: 459 of 460 in one hour, the whole of `timeline.spec.ts` among them.
 
 **With #122 merged in.** `npm run typecheck` clean. `npm test` 1,308 of 1,308. `npm run build` passes. `npm run test:e2e`: 464 of 464 in 55 minutes, the footer test below among them. On GitHub the pull request's checks passed at `b82aea5`: `verify` and all eight shards of the browser tests.
+
+**With #121 and #123 merged in as well.** Another session merged main at `37bedd8` into this branch on GitHub at 18:39 UTC. That merge was kept, not overwritten. Neither pull request touches the timeline or its tests. On that tree: `npm run build` passes, the reported test 100 of 100 at desktop size, and the whole of `timeline.spec.ts` 105 of 105. The type check, the unit tests and the whole browser suite were not run here again after it: GitHub's checks run them on the pull request.
 
 **The one failure, before the merge, is not from this change.** `prefetch.spec.ts:99`, "the footer's links prefetch nothing · desktop", which runs before the timeline spec, found `/explore` prefetched. It then passed 20 times of 20 alone and 25 of 25 with its file, and it passes on GitHub for main at `cd1e3b2`. A likely cause, not confirmed: until its scripts run, the header's Explore button is a plain link to `/explore` (`NavGroup` in `site-nav.tsx`), and on a slow machine Next can see that link before it becomes a button. Every other route in the failing run is one a passing run prefetches too. It is left for a change of its own.
 
