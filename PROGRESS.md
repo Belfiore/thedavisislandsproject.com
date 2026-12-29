@@ -89,6 +89,14 @@ The comparison was made again after main was merged in, between #122 with main a
 5. **On the computer that runs the local edition the home page still fetches the catalog**, once it is running and before anything is pressed. There the page draws the invitation to share a memory (`src/community/invite.tsx`, fetched apart so that a built page carries no trace of it), and the invitation's photograph is drawn by the archive's component, which reads the catalog: 134.2 kB in one more script. A hosted site never fetches the invitation, so no reader pays for it. Handing the invitation its photograph from the server would put a trace of it in the built page, which that file is written to avoid, so it was left.
 6. Carried from #122: a compiled index for the search, and the timeline test that runs out of time.
 
+# Three layout faults · December 28, 2026
+
+Branch `claude/clever-pascal-0nkbcj`.
+
+1. Home timeline: tile headings were aligned to the bottom, so a two-line span lifted its era name above the others. They now align to the top. The storms era has a mat that reads "No cleared photograph yet" in place of a tall panel.
+2. Home Village strip: card titles touched their pictures. They now have 14 px above them.
+3. An open header menu was painted under the tour's sticky bar. The header now rises above it while a menu is open.
+
 # The catalog leaves every page's first load · December 29, 2026
 
 Branch `claude/exciting-heisenberg-6590vh`, from main at `ad5dc19`, the merge of pull request #119. This is finding 2 of the audit in pull request #121, which is still open: the header's search put the whole catalog in every page's first load. Nothing under `research/` was edited, nothing in `/timeline`, and no package was added.
@@ -158,14 +166,6 @@ So what a page must have before it answers fell by two thirds, and what a visit 
 2. **A compiled index for the search.** Everything the search reads and prints is 89 rows: 20.6 kB, 7.0 gzipped. An index of that, made by the catalog, would replace the 207 to 444 kB the first use fetches now. It needs a second form of the search kept equal to the first, so it was left (see DECISIONS.md).
 3. **The logo's prefetch** was left as it is. Turning it off would save the home page's script on every other page and make the way home slower. That is the owner's choice.
 4. **The timeline test that runs out of time** (the first of the two under Checks) is left for a change that may touch `/timeline`'s tests.
-
-# Three layout faults · December 28, 2026
-
-Branch `claude/clever-pascal-0nkbcj`.
-
-1. Home timeline: tile headings were aligned to the bottom, so a two-line span lifted its era name above the others. They now align to the top. The storms era has a mat that reads "No cleared photograph yet" in place of a tall panel.
-2. Home Village strip: card titles touched their pictures. They now have 14 px above them.
-3. An open header menu was painted under the tour's sticky bar. The header now rises above it while a menu is open.
 
 # Archive photographs at sizes Wikimedia cuts · December 28, 2026
 
