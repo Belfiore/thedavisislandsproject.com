@@ -2275,3 +2275,17 @@ Main moved by twelve pull requests while the smooth-motion work was on its branc
 - **The cap on pixels is for a moving view only** (see "One governor", above): found while looking into the same comparison, by reading the canvas's size in a 2880 by 1800 window.
 - **Tests brought in line, none skipped.** Main's test that ground squares come one after another now asks as the map asks, with a frame's allowance. This branch's test that stepped ground equals ground made at once allows for the sheet from afar, which main keeps up while squares are laid, and checks that it is put away after. The rule that the scene has one timer allows a second: the four seconds a lost graphics card is given to come back.
 
+
+## A control is named by what it shows (2026-12-29)
+
+- **The rule.** The words a link or a button shows are in its name, in the order they are shown, so that they can be said to voice control (WCAG 2.5.3). A name may say more than is shown, before or after. It may not leave out or reword what is shown.
+- **A control that wraps a picture takes no `aria-label`.** A picture from a library can fail, and words then stand in its place, drawn by a component further down. An `aria-label` on the wrapper cannot know that, and hides those words from the name. The wrapper is named by its content: what it does, in a span that is not shown (`.srOnly`, or `.vSr` on `/values`), and then the picture's description or the stand-in. The stand-in carries the words it shows in its own name. Where the control itself knows that its picture failed, an `aria-label` is kept and the words are added to it.
+- **Words that are not shown sit inside their control.** They are placed out of the flow, so the link or button is made their box (`position: relative`). Left to the page, they escape any scrolling box around the control and can widen the page.
+- **A heading that is shortened on a phone is named by the short word.** "Sort by Water" names the button that shows "Water". The full word is the column's heading at a desk, and the table's caption gives it in full for the column the table is sorted by.
+- **Not applied to the numbered source links.** "15–17" is shown and "Sources 15 to 17" is the name, so that the range is read aloud as a range. axe-core counts it as a mismatch. It was left as it is, and noted in `PROGRESS.md`.
+
+## A box takes a tab stop only while it scrolls (2026-12-29)
+
+- **First, do not scroll.** A table or a key that can be made to fit is made to fit: cells fold, a key wraps. A box that scrolls sideways hides what is in it from anyone who does not think to drag it, and in Safari from anyone without a pointer.
+- **If it may still scroll, or has to, `ScrollRegion` holds it** (`components/scroll-region.tsx`). The tables under the charts of `/storms` and `/values` are wider than a phone and cannot be folded, and the hourly readings are a tall list in a short box. It measures the box, and while its content is wider or taller than it, gives it `tabindex="0"`, the role of a group and a name. When the content fits, all three go. A stop that does nothing is a cost to every keyboard user, at every width, for the sake of a state that may never come.
+- **A group, not a region.** A region is a landmark, and a landmark that comes and goes with the width of the window would change the outline of the page.
