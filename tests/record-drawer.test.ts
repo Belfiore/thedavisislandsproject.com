@@ -167,6 +167,51 @@ test('every record has the same bar, header and numbered sources', () => {
   assert.deepEqual(notes, ['1a', '2b', '3c'])
 })
 
+test('a button that opens a photograph is named by what it holds, and takes no aria-label', () => {
+  const photo = (n: number) => ({
+    id: 'p' + n,
+    src: 'https://archive.example/' + n + '.jpg',
+    alt: 'What photograph ' + n + ' shows',
+    date: 'May ' + n + ', 1930',
+    year: 1930,
+    title: 'View ' + n,
+    credit: 'An archive',
+  })
+  // Six photographs: one leads, three are previewed, and the last preview carries the count of the other two.
+  const html = record(
+    h(RecordMedia, { title: 'A place', items: [1, 2, 3, 4, 5, 6].map(photo) }),
+    [],
+  )
+  const buttons = [
+    ...html.matchAll(/<button[^>]*data-photo-open="(p\d)"[^>]*>([\s\S]*?)<\/button>/g),
+  ]
+  assert.deepEqual(
+    buttons.map((m) => m[1]),
+    ['p1', 'p2', 'p3', 'p4'],
+  )
+  for (const [tag, id, inside] of buttons) {
+    // An aria-label would stand in for everything in the button, and so leave out any words it shows (WCAG 2.5.3).
+    assert.doesNotMatch(tag.slice(0, tag.indexOf('>')), /aria-label/, id)
+    // What the button does, where its photograph stands in the set, what it is of and when: first, and not shown.
+    const n = Number(id.slice(1))
+    assert.ok(
+      inside.startsWith(
+        `<span class="srOnly">Open photograph ${n} of 6: View ${n}, May ${n}, 1930</span>`,
+      ),
+      id,
+    )
+    // The picture adds nothing to that name, and nothing in the button is kept from it.
+    assert.match(inside, /<img [^>]*alt=""/, id)
+    assert.doesNotMatch(inside, /aria-hidden="true"[^>]*>[^<]*[0-9A-Za-z]/, id)
+  }
+  // The count is read with the words that say what it counts.
+  assert.match(
+    buttons[3][2],
+    /<span class="pcMore"><span class="srOnly"> · <\/span>\+2<span class="srOnly"> more photographs<\/span><\/span>$/,
+  )
+  for (const [, id, inside] of buttons.slice(0, 3)) assert.doesNotMatch(inside, /pcMore/, id)
+})
+
 test('a record with nothing to show draws no empty frame', () => {
   assert.equal(
     record(h(RecordMedia, { title: 'Nothing', items: [] }), []).includes('rdMedia'),
