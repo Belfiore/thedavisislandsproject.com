@@ -117,6 +117,11 @@ footer {
   z-index: 6;
   background: var(--paper);
 }
+/* An open header menu covers a page's own sticky bar (the tour's sits at 20). Only while open, so
+   the header never rides over a page's sheets and panels otherwise. */
+.header:has(.accountMenu, .navGroup[data-open]) {
+  z-index: 30;
+}
 /* The island identity's primary horizontal logo, sized by height so its proportions hold. The
    island's point sits optically high, so the logo is nudged down a pixel to centre on the links. */
 .brand {
@@ -1884,6 +1889,7 @@ dialog::backdrop {
   min-width: 0;
 }
 .carousel h3 {
+  margin-top: 14px;
   font-size: 27px;
 }
 .carousel .turn {
@@ -2376,7 +2382,7 @@ nav.crumbs a {
 }
 .homeTimelineLink {
   display: grid;
-  align-content: end;
+  align-content: start;
   gap: 3px;
   padding-bottom: 12px;
 }
@@ -2443,25 +2449,18 @@ nav.crumbs a {
 .homeTimelineCaption {
   color: var(--ink);
 }
-/* An era with no cleared photograph: its name and years, set on the mat in place of one. The panel
-   is the link itself. */
-.homeTimelineType .homeTimelineLink {
-  grid-row: 1 / span 2;
-  align-content: center;
-  gap: 6px;
-  padding: 18px;
+/* An era with no cleared photograph: a mat of the same shape says so, level with the others. */
+.homeTimelineBlank {
+  aspect-ratio: 5 / 4;
+  display: grid;
+  place-items: center;
+  padding: 12px;
   background: var(--light);
   border-radius: 4px;
-}
-.homeTimelineType .homeTimelineLink:after {
-  content: none;
-}
-.homeTimelineType .homeTimelineLink:focus-visible {
-  outline: 3px solid #cb6239;
-  outline-offset: 4px;
-}
-.homeTimelineType .homeTimelineSpan {
-  font-size: clamp(24px, 2.1vw, 36px);
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--muted);
+  text-align: center;
 }
 @media (max-width: 1100px) {
   .homeTimelineEras {

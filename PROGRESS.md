@@ -1,3 +1,11 @@
+# Three layout faults · December 28, 2026
+
+Branch `claude/clever-pascal-0nkbcj`.
+
+1. Home timeline: tile headings were aligned to the bottom, so a two-line span lifted its era name above the others. They now align to the top. The storms era has a mat that reads "No cleared photograph yet" in place of a tall panel.
+2. Home Village strip: card titles touched their pictures. They now have 14 px above them.
+3. An open header menu was painted under the tour's sticky bar. The header now rises above it while a menu is open.
+
 # Names that hold what is shown, and no box a keyboard cannot scroll · December 29, 2026
 
 Branch `claude/zealous-hawking-bj78iy`, from main at `ad5dc19`, the merge of pull request #119. Findings 5 and 6 of the audit in pull request #121, which is still open. Its `scripts/site-sweep.mjs` was run from its branch at `2a5074f` and is not part of this branch. Nothing under `research/` and nothing of the timeline was edited. No new package.
