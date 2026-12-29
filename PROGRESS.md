@@ -15,6 +15,16 @@ A key pressed every 250 ms for the first 25 s of `/explore`, production build, C
 
 The longest wait did not fall, and was higher in these runs. It comes after the first 2.5 s, while the map draws and compiles its shaders, which this machine does on the processor. Not measured on a graphics card.
 
+# The last nine photographs at sizes Wikimedia cuts · December 29, 2026
+
+Branch `claude/magical-fermi-gq9gvv`, with main at `37bedd8` merged in. The owner asked for the nine photographs that #119 left, and gave the sizes of eight, which Wikimedia would not give to this machine.
+
+The eight Commons photographs of the Creation series, `ast-9901` to `ast-9908`, and one of 36 Columbia Dr, `ast-9415`, were linked to the untouched original. The liner Majestic leaving Southampton is 8,592 pixels wide and 6.8 MB. The eight now come at 1,280 and the house at 500, since its original is 640. Zooming brings the original. No other address in the compiled data changed.
+
+`tests/wikimedia.test.ts` now reads every JSON file under `src/content`, not a list of them. On the data before this change it failed on these nine and on nothing else. The check for copied house pictures knows a file by its own name, without the size before it.
+
+**Not done.** Four photographs are still in the archive twice: `ast-9308`, `ast-9309`, `ast-9310` and `ast-9316`.
+
 # Three layout faults · December 28, 2026
 
 Branch `claude/clever-pascal-0nkbcj`.
@@ -172,7 +182,7 @@ Two things in the gallery followed. It named every large picture 1,200 wide, so 
 
 **Softer than before.** Two that are 800 pixels wide, `ast-13119` and `ast-13010`, and one that is 720, `ast-13707`, now come at 500. Three come at 960: Davis's residence, `ast-13702`, from 1,096, the airport, `ast-13715`, from 1,125, and the Yacht Club, `ast-9316`, from 1,200. The Majestic is only 500 wide and comes at 330. In a landmark's gallery, zooming brings the original.
 
-**Not done.** Eight photographs in `src/content/creation.generated.json` and one in `src/content/dp-davis-houses-compiled.json` still load originals. Four photographs are in the archive twice, under one number each: `ast-9308`, `ast-9309`, `ast-9310` and `ast-9316`.
+**Not done.** Eight photographs in `src/content/creation.generated.json` and one in `src/content/dp-davis-houses-compiled.json` still loaded originals; the entry of December 29 mends those. Four photographs are in the archive twice, under one number each: `ast-9308`, `ast-9309`, `ast-9310` and `ast-9316`.
 
 # Smooth motion: main merged in, pull request 117 · December 28, 2026
 
