@@ -8,6 +8,7 @@ import '@/components/viewer/viewer.css'
 import '@/components/resident-stories/resident-stories.css'
 import '@/components/old-tampa-photos.css'
 import { Header } from '@/components/header'
+import { searchCatalog } from '@/components/header-search'
 import type { Metadata, Viewport } from 'next'
 import { Brand } from '@/components/brand'
 import { FooterInvite } from '@/community/invite'
@@ -26,6 +27,10 @@ export const metadata: Metadata = {
   twitter: { card: 'summary_large_image' },
 }
 export const viewport: Viewport = { themeColor: '#114933' }
+// What the header's search lists before anything is typed: every place and every Island Story.
+// Worked out here, on the server, because the header is in every page's first load and the catalog
+// must not be. The header fetches the catalog's search itself when Search is first used.
+const unsearched = searchCatalog('')
 // The footer's three groups. The share link (local edition only) and the map credit sit under them.
 // The links are not prefetched. Otherwise the footer coming into view would fetch each one's page
 // data and code, Explore's included, on any page read to the end; they load when followed instead.
@@ -69,7 +74,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           Skip to content
         </a>
         <FragmentHistory />
-        <Header />
+        <Header unsearched={unsearched} />
         <main id="main" tabIndex={-1}>
           {children}
         </main>
