@@ -5,6 +5,7 @@
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
 import { strict as assert } from 'node:assert'
+import { cut } from './wikimedia.mjs'
 
 const root = process.env.RESEARCH_ROOT ?? 'research/'
 const out = process.env.PHOTO_ARCHIVE_OUT ?? 'src/content/photo-archive.generated.json'
@@ -224,8 +225,8 @@ for (const path of catalogs()) {
       rights_status: asset.rights_status,
       licence: licenceOf(asset.rights_status, asset.rights_statement),
       credit_line: String(credit).trim(),
-      image_url: href,
-      thumb_url: thumbOf(href),
+      image_url: cut(href, 1200),
+      thumb_url: cut(thumbOf(href), 480),
       source_url: source,
       subject: subjectOf(title),
       landmark_slugs: landmarksOf(title),
@@ -300,8 +301,8 @@ for (const file of [
       rights_status: row.rights_status,
       licence: licenceOf(row.rights_status, credit),
       credit_line: credit,
-      image_url: href,
-      thumb_url: thumbOf(href),
+      image_url: cut(href, 1200),
+      thumb_url: cut(thumbOf(href), 480),
       source_url: record,
       subject: subjectOf(title),
       landmark_slugs: landmarksOf(title),

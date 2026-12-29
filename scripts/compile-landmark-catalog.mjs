@@ -12,6 +12,7 @@
 // from the library's own IIIF rendition of that same verified item at a smaller width.
 import { readFileSync, writeFileSync } from 'node:fs'
 import { strict as assert } from 'node:assert'
+import { cut } from './wikimedia.mjs'
 import waterfront, { dateLabel } from './compile-landmarks.mjs'
 
 const root = process.env.RESEARCH_ROOT ?? 'research/'
@@ -161,8 +162,8 @@ for (const r of rows) {
     rights_status: licence.status,
     licence: { name: licence.name, href: licence.href },
     credit_line: r.credit_line.trim(),
-    image_url: image,
-    thumb_url: library ? rendition(library[1], 480) : image,
+    image_url: cut(image, 1200),
+    thumb_url: library ? rendition(library[1], 480) : cut(image, 480),
     source_url: source,
     batch: '95xx',
   })
@@ -199,7 +200,8 @@ function merged(id, at) {
       licence: { name: old.name, href: old.href },
       credit_line: before.credit,
       image_url: before.image,
-      thumb_url: before.image,
+      // The register has the address as research verified it; `before` may hold one cut for a page.
+      thumb_url: before.preview === 'verified' ? cut(row.image_url, 480) : before.image,
       source_url: before.href,
       batch: '93xx',
     }

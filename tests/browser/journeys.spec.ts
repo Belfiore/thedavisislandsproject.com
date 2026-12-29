@@ -24,7 +24,7 @@ test('find a known address, restore a historical link and inspect the place reco
   await page.getByRole('link', { name: /Open 1952/ }).click()
   await expect(page.getByRole('button', { name: '1952', exact: true })).toHaveAttribute('aria-pressed', 'true')
 })
-test('orbit, zoom and select from the live WebGL scene', async ({ page }) => {
+test('orbit, zoom and select from the live WebGL scene', async ({ page }, info) => {
   await page.goto('/explore')
   const stage = page.locator('canvas')
   // The airport is a landmark now: its pin opens the landmark's story rather than the place panel.
@@ -44,7 +44,6 @@ test('orbit, zoom and select from the live WebGL scene', async ({ page }) => {
   await expect(stage).toBeVisible()
   await page.goto('/village')
   await expect(page.getByRole('button', { name: 'Zoom in' })).toBeVisible()
-  const box = (await stage.boundingBox())!
   const chosen = page.getByText(/On today’s map|Village building/)
   // Sample a short transect across the mapped Village blocks.
   for (const [x, y] of [
@@ -57,10 +56,12 @@ test('orbit, zoom and select from the live WebGL scene', async ({ page }) => {
     [0.75, 0.46],
     [0.38, 0.51],
   ]) {
+    const box = (await stage.boundingBox())!
     await stage.click({ position: { x: x * box.width, y: y * box.height } })
     // The record opens a moment after the click, and its panel narrows the map, so the next
-    // point of the transect is tried only once this one is known to have chosen nothing.
-    const opened = await chosen.waitFor({ timeout: 1500 }).then(
+    // point of the transect is tried only once this one is known to have chosen nothing. With no
+    // graphics card that moment is seconds, so the wait is a share of the time the test is allowed.
+    const opened = await chosen.waitFor({ timeout: info.timeout / 10 }).then(
       () => true,
       () => false,
     )

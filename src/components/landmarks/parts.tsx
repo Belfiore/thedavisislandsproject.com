@@ -2,6 +2,7 @@
 import { useState } from 'react'
 import './landmarks.css'
 import { isLost, statusLabel, type CatalogLandmark, type LandmarkStatus } from '@/content/landmark-catalog'
+import { sourceSet } from '../viewer/source-set'
 
 /** "Standing", "Transformed" or "Lost · Demolished 1967", in its own colour. */
 export function StatusPill({ landmark, small = false }: { landmark: Pick<CatalogLandmark, 'status' | 'year_demolished'>; small?: boolean }) {
@@ -96,5 +97,5 @@ export function Photo({
   )
 }
 /** A srcset for a picture that has a smaller rendition of the same item. */
-export const setOf = (p: { thumb_url: string; image_url: string }) => (p.thumb_url !== p.image_url ? `${p.thumb_url} 480w, ${p.image_url} 1200w` : undefined)
+export const setOf = (p: { thumb_url: string; image_url: string }) => sourceSet(p.thumb_url, p.image_url)
 export const lostWords = (l: CatalogLandmark) => (isLost(l) ? 'Lost landmark' : '')

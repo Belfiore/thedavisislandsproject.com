@@ -161,6 +161,11 @@ test('fullResolution upgrades only to a larger size of the same file', () => {
     ),
     'https://upload.wikimedia.org/wikipedia/commons/a/ab/Davis_Islands_1926.jpg',
   )
+  assert.equal(
+    fullResolution('https://commons.wikimedia.org/wiki/Special:FilePath/TPF_6-16-08_N80KW_(2669430112).jpg?width=480'),
+    'https://commons.wikimedia.org/wiki/Special:FilePath/TPF_6-16-08_N80KW_(2669430112).jpg',
+  )
+  assert.equal(fullResolution('https://commons.wikimedia.org/wiki/Special:FilePath/TPF_6-16-08_N80KW_(2669430112).jpg'), null)
   // Previews with no documented larger size, and anything unknown, stay as they are.
   assert.equal(fullResolution('https://digitalcommons.usf.edu/dunn_postcards/3927/preview.jpg'), null)
   assert.equal(fullResolution('https://ark.digitalcommonwealth.org/ark:/50959/41687p72h/large_image'), null)

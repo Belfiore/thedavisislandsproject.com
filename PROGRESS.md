@@ -6,6 +6,22 @@ Branch `claude/clever-pascal-0nkbcj`.
 2. Home Village strip: card titles touched their pictures. They now have 14 px above them.
 3. An open header menu was painted under the tour's sticky bar. The header now rises above it while a menu is open.
 
+# Archive photographs at sizes Wikimedia cuts · December 28, 2026
+
+Branch `claude/magical-fermi-gq9gvv`, from main at `d916ca0`, the merge of pull request #117. The owner asked for the archive to be mended the way the tour was in #118, and gave the sizes of 29 photographs, which Wikimedia would not give to this machine.
+
+Eleven photographs in the archive could be refused. Five were linked to the untouched original, as their own thumbnails too, and one more, the Yacht Club, both that way and at its full width: Tampa General Hospital twice, its helicopter, the dining saloon of the Majestic and Helen Wainwright. Five were asked for at 1,200 pixels, which is more than they have, so the original came: Davis's residence, two of the Palace of Florence, a plane at the airport and the airport in Eric Statzer's picture. The landmark pages share eight of these, and two were covers on the home page, Tampa General at 5,152 pixels wide.
+
+`scripts/wikimedia.mjs` now gives the archive, the landmarks and the covers a size below the photograph's own, from `data/wikimedia-sizes.json`, and the catalog stops when it has to cut a photograph whose size is not there. Eight that research gave as cuts already are left as they were. No other photograph's address changed, and the tour's data is the same as before. `tests/wikimedia.test.ts` reads every address those pages publish, and fails on the old ones.
+
+Two things in the gallery followed. It named every large picture 1,200 wide, so the Yacht Club's, now 960, left 38 pixels of its frame empty on a phone; `source-set.ts` gives the true width, and `gallery.spec.ts` measures the frame. And zooming now fetches the original of any Wikimedia photograph, which it did only for some. The landmark tests held a picture to research's address to the letter. They now hold it to a cut of that same file, and still know a copy of it by its name.
+
+**A browser test that main was failing.** `journeys.spec.ts:27` failed on main at `d916ca0`, and then here, at the same line. It gave a building's record 1.5 seconds to open after a click on the map. With no graphics card it can take longer. The record then opened, the map moved and narrowed, and the next click, measured on the old map, fell on the Map help button until the time ran out. The record was open and right in the picture the test took. It failed in the same way here, on one core, and now waits a tenth of the time the test is allowed and measures the map before each click.
+
+**Softer than before.** Two that are 800 pixels wide, `ast-13119` and `ast-13010`, and one that is 720, `ast-13707`, now come at 500. Three come at 960: Davis's residence, `ast-13702`, from 1,096, the airport, `ast-13715`, from 1,125, and the Yacht Club, `ast-9316`, from 1,200. The Majestic is only 500 wide and comes at 330. In a landmark's gallery, zooming brings the original.
+
+**Not done.** Eight photographs in `src/content/creation.generated.json` and one in `src/content/dp-davis-houses-compiled.json` still load originals. Four photographs are in the archive twice, under one number each: `ast-9308`, `ast-9309`, `ast-9310` and `ast-9316`.
+
 # Smooth motion: main merged in, pull request 117 · December 28, 2026
 
 Branch `claude/stoic-cray-f7brhj` (also `claude/exciting-ride-l64ypx`). Pull request 117 to main. Nothing under `research/` was edited. The account, the tables and the pictures are in [docs/pull-requests/smooth-motion](docs/pull-requests/smooth-motion/README.md), step 8.
@@ -97,7 +113,7 @@ Branch `claude/magical-fermi-gq9gvv`, from main at `49f2795`, the merge of pull 
 
 **The browser tests wait longer where there is no graphics card.** Two tests this change does not touch failed on GitHub at `36f9006`: "a storefront shows how it is drawn and who was there" ran out of its 45 seconds, and "the gallery steps through a landmark's photographs" did not see the atlas panel in 12. Two like them failed on December 28 before this, at `1720959` and `342baf4`, and were mended one at a time. GitHub's machines draw the map with the processor, and the page answers nothing while they do. Here, drawn the same way, the panel comes after 9.5 seconds, and after 12.6 with the processor slowed three times. `playwright.config.ts` now allows three times as long on GitHub and with `SOFTWARE_GL=1`. On the slowed processor both tests failed here with the same messages before, and pass now. No check inside any test changed, and on a computer with a graphics card nothing did.
 
-**Not done.** The archive's own pages still ask for pictures from Wikimedia at one fixed width, so a small one there can meet the same refusal. And a reader whose computer has no graphics card still waits about ten seconds for the atlas to answer.
+**Not done.** The archive's own pages still asked for pictures from Wikimedia at one fixed width; the entry above mends that. A reader whose computer has no graphics card still waits about ten seconds for the atlas to answer.
 
 
 # The walking tour, one screen at a time · December 28, 2026
