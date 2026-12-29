@@ -1,3 +1,11 @@
+# Three layout faults · December 28, 2026
+
+Branch `claude/clever-pascal-0nkbcj`.
+
+1. Home timeline: tile headings were aligned to the bottom, so a two-line span lifted its era name above the others. They now align to the top. The storms era has a mat that reads "No cleared photograph yet" in place of a tall panel.
+2. Home Village strip: card titles touched their pictures. They now have 14 px above them.
+3. An open header menu was painted under the tour's sticky bar. The header now rises above it while a menu is open.
+
 # Bug and performance audit · December 28, 2026
 
 Branch `claude/lucid-hypatia-ovcjhp`. The audit was made on main at `d916ca0` (pull requests 114, 115, 117 and 118 merged) and the branch was then carried onto main at `ad5dc19`, after pull request 119 was merged. Nothing under `research/` was edited, nothing in `/timeline`, and none of the Wikimedia sizing files. No package was added. The account, the tables and the ranked findings are in [docs/pull-requests/bug-perf-audit-2026-12-28](docs/pull-requests/bug-perf-audit-2026-12-28/README.md).
