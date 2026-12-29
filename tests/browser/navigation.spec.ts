@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test'
+import { tapAsInteractive } from './interactive'
 
 // The header's Explore and Stories groups: disclosure buttons on a wide screen, labelled lists in
 // the phone menu. Library pictures are refused so nothing waits on them.
@@ -213,35 +214,6 @@ for (const width of [390, 320]) {
     await page.getByRole('button', { name: 'Open navigation' }).click()
     await expect(nav.locator('a[href="/stories/residents"]')).toHaveAttribute('aria-current', 'page')
   })
-}
-
-/**
- * Taps one of the header's buttons once, as the page becomes interactive: straight after React's
- * first commit, when the buttons answer, and before the effects that follow it. React names that
- * moment only to its developer tools, so this stands in for them. If it ever stops being named,
- * nothing is tapped and the tests below fail.
- *
- * Library pictures are left loading, as on a slow connection. One that has already failed makes
- * React run the effects within the commit, and then no tap can come before them.
- */
-async function tapAsInteractive(page: Page, button: string) {
-  await page.route(/digitalcollections\.hcplc\.org|wikimedia\.org|digitalcommons\.usf\.edu|archive\.org/, () => {})
-  await page.addInitScript((button) => {
-    let tapped = false
-    const tap = () => document.querySelector<HTMLElement>(button)!.click()
-    Object.assign(window, {
-      __REACT_DEVTOOLS_GLOBAL_HOOK__: {
-        supportsFiber: true,
-        inject: () => 1,
-        onCommitFiberUnmount() {},
-        onCommitFiberRoot() {
-          if (tapped) return
-          tapped = true
-          queueMicrotask(tap)
-        },
-      },
-    })
-  }, button)
 }
 
 // The archive is where this was found. The Village by its older address is the one page whose
