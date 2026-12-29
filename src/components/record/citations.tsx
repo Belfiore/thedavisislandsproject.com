@@ -122,9 +122,12 @@ export function Cite({ ids }: { ids?: readonly string[] | null }) {
       {text}
     </a>
   )
+  // A range is one link, and both what it shows and what it is called are written from the same numbers, so the
+  // name always holds the figures on screen: "15–17" is called "Sources 15–17".
+  const range = (a: number, b: number) => numbers.filter((n) => n >= a && n <= b)
   const parts = runs(numbers).flatMap(([a, b]) =>
     b - a >= 2
-      ? [link(a, `${a}–${b}`, citeLabel(numbers.filter((n) => n >= a && n <= b)))]
+      ? [link(a, citeText(range(a, b)), citeLabel(range(a, b)))]
       : (a === b ? [a] : [a, b]).map((n) =>
           link(n, String(n), `Source ${n}`, plainTitle(scope.sources[n - 1]?.title ?? '')),
         ),

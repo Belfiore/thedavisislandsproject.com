@@ -9,6 +9,19 @@ import './gallery.css'
 // The site's photo viewer is fetched the first time a photograph is opened, so the sidebar does not wait for it.
 const PhotoViewer = dynamic(() => import('./photo-viewer'))
 
+/**
+ * What a button that opens a photograph is called, before anything it shows: where the photograph stands in the set,
+ * what it is of and when. The buttons take no aria-label. These words are in a span that is not shown, and whatever
+ * the button does show follows them in its name: the words that stand in for a photograph that did not load, and the
+ * count of the photographs that are not previewed. An aria-label would name the button without them, and words on a
+ * control that are not in its name cannot be said to voice control (WCAG 2.5.3).
+ */
+const openWords = (item: GalleryItem, at: number, of: number) =>
+  `Open photograph ${at + 1} of ${of}: ${item.title}, ${item.date}`
+
+/** What stands in for the large photograph when it did not load. */
+const unavailable = 'Photograph unavailable here'
+
 /** The archive credit without its rights tag, for the short line under the previews. */
 const shortCredit = (credit: string) =>
   credit.replace(/\s*\((?:NoC-US|CC [^)]+)\)\.?$/, '').replace(/\.$/, '')
@@ -71,9 +84,9 @@ export function PhotoCollection({
         <button
           className="pcLeadButton"
           onClick={(e) => show(leadIndex, e.currentTarget)}
-          aria-label={`Open photograph ${leadIndex + 1} of ${items.length}: ${lead.title}, ${lead.date}`}
           data-photo-open={lead.id}
         >
+          <span className="srOnly">{openWords(lead, leadIndex, items.length)}</span>
           <Frame item={lead} large={large} />
           <span className="pcEnlarge" aria-hidden="true">
             <Maximize2 size={18} />
@@ -109,15 +122,14 @@ export function PhotoCollection({
               const last = n === shown.length - 1 && more > 0
               return (
                 <li key={p.id} data-asset={p.id}>
-                  <button
-                    onClick={(e) => show(i, e.currentTarget)}
-                    aria-label={`Open photograph ${i + 1} of ${items.length}: ${p.title}, ${p.date}`}
-                    data-photo-open={p.id}
-                  >
+                  <button onClick={(e) => show(i, e.currentTarget)} data-photo-open={p.id}>
+                    <span className="srOnly">{openWords(p, i, items.length)}</span>
                     <Frame item={p} thumb />
                     {last && (
-                      <span className="pcMore" aria-hidden="true">
-                        +{more}
+                      // Read, not hidden: the count is on the button, so it is in the button's name.
+                      <span className="pcMore">
+                        <span className="srOnly"> · </span>+{more}
+                        <span className="srOnly"> more photographs</span>
                       </span>
                     )}
                   </button>
@@ -145,6 +157,10 @@ export function PhotoCollection({
 /**
  * The picture in its own proportions, once they are known. If it cannot load, a quiet panel with
  * its year stands in, and the caption and record beside it stay.
+ *
+ * It is drawn only inside a button that says what the photograph is (openWords), so the picture is given no
+ * description of its own, and the panel is read as it stands: it has no role and no name to put in place of its
+ * words. A preview's panel shows a year and nothing else, so it says first, unseen, what the large one shows.
  */
 function Frame({ item, thumb = false, large = false }: { item: GalleryItem; thumb?: boolean; large?: boolean }) {
   const [failed, setFailed] = useState<string>()
@@ -152,8 +168,9 @@ function Frame({ item, thumb = false, large = false }: { item: GalleryItem; thum
   const src = thumb ? (item.thumb ?? item.src) : item.src
   if (failed === src)
     return (
-      <span className={'pcMissing' + (thumb ? ' thumb' : '')} role="img" aria-label={item.alt}>
-        {!thumb && <span>Photograph unavailable here</span>}
+      <span className={'pcMissing' + (thumb ? ' thumb' : '')}>
+        <span className="srOnly"> · {thumb && unavailable + ' · '}</span>
+        {!thumb && <span>{unavailable}</span>}
         <small>
           {thumb
             ? (item.date.match(/\d{4}/)?.[0] ?? item.date)
@@ -173,7 +190,7 @@ function Frame({ item, thumb = false, large = false }: { item: GalleryItem; thum
         src={src}
         srcSet={thumb ? undefined : sourceSet(item.thumb, item.src)}
         sizes={thumb ? undefined : large ? '(max-width: 740px) 100vw, 1040px' : '(max-width: 740px) 100vw, 460px'}
-        alt={thumb ? '' : item.alt}
+        alt=""
         loading="lazy"
         decoding="async"
         referrerPolicy="no-referrer"

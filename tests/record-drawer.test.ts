@@ -54,7 +54,7 @@ test('sources are numbered once, in the order a reader meets them', () => {
   assert.deepEqual(citeNumbers(['f', 'c', 'c', 'zz'], numbers), [1, 3])
 })
 
-test('citations read as short runs and are named for screen readers', () => {
+test('citations read as short runs, and are named by the figures they show', () => {
   assert.deepEqual(runs([1, 2, 3, 5, 7, 8]), [
     [1, 3],
     [5, 5],
@@ -63,8 +63,25 @@ test('citations read as short runs and are named for screen readers', () => {
   assert.equal(citeText([1, 2, 3, 5, 7, 8]), '1–3, 5, 7, 8')
   assert.equal(citeText([4]), '4')
   assert.equal(citeLabel([2]), 'Source 2')
-  assert.equal(citeLabel([1, 2, 3, 4]), 'Sources 1 to 4')
+  // A range is in the name as it is written on the page, dash and all (WCAG 2.5.3). "Sources 1 to 4" named a link
+  // that shows "1–4", and a name may not reword what is shown.
+  assert.equal(citeLabel([1, 2, 3, 4]), 'Sources 1–4')
   assert.match(citeLabel([1, 3]), /^Sources 1 and 3$/)
+  assert.equal(citeLabel([1, 2, 3, 5, 7, 8]), 'Sources 1–3, 5, 7 and 8')
+  // Whatever the numbers, each piece that is shown is a piece of the name, whole and in the same order.
+  const words = (text: string) => text.split(/[^0-9A-Za-z–]+/).filter(Boolean)
+  for (const numbers of [
+    [7],
+    [1, 2],
+    [1, 2, 3],
+    [8, 9, 10],
+    [1, 3, 4, 5, 9],
+    [2, 3, 4, 6, 7, 8, 9, 12],
+  ]) {
+    const shown = words(citeText(numbers))
+    const named = words(citeLabel(numbers)).filter((word) => word !== 'and')
+    assert.deepEqual(named.slice(1), shown, citeLabel(numbers))
+  }
 })
 
 test('dates are written at the precision the record gives', () => {
@@ -136,7 +153,7 @@ test('every record has the same bar, header and numbered sources', () => {
   // Citations: a run of three is one range; a source cited twice keeps its number.
   assert.match(
     html,
-    /First\.<sup class="rdCite" data-cite-text="1–3"><a href="#t-ref-1"[^>]*aria-label="Sources 1 to 3"/,
+    /First\.<sup class="rdCite" data-cite-text="1–3"><a href="#t-ref-1"[^>]*aria-label="Sources 1–3"[^>]*>1–3<\/a>/,
   )
   assert.match(html, /Second\.<sup class="rdCite" data-cite-text="2"><a href="#t-ref-2"/)
   // The list: folded, counted, numbered in reading order, each note reachable by its number.
@@ -148,6 +165,51 @@ test('every record has the same bar, header and numbered sources', () => {
     (m) => m[1] + m[2],
   )
   assert.deepEqual(notes, ['1a', '2b', '3c'])
+})
+
+test('a button that opens a photograph is named by what it holds, and takes no aria-label', () => {
+  const photo = (n: number) => ({
+    id: 'p' + n,
+    src: 'https://archive.example/' + n + '.jpg',
+    alt: 'What photograph ' + n + ' shows',
+    date: 'May ' + n + ', 1930',
+    year: 1930,
+    title: 'View ' + n,
+    credit: 'An archive',
+  })
+  // Six photographs: one leads, three are previewed, and the last preview carries the count of the other two.
+  const html = record(
+    h(RecordMedia, { title: 'A place', items: [1, 2, 3, 4, 5, 6].map(photo) }),
+    [],
+  )
+  const buttons = [
+    ...html.matchAll(/<button[^>]*data-photo-open="(p\d)"[^>]*>([\s\S]*?)<\/button>/g),
+  ]
+  assert.deepEqual(
+    buttons.map((m) => m[1]),
+    ['p1', 'p2', 'p3', 'p4'],
+  )
+  for (const [tag, id, inside] of buttons) {
+    // An aria-label would stand in for everything in the button, and so leave out any words it shows (WCAG 2.5.3).
+    assert.doesNotMatch(tag.slice(0, tag.indexOf('>')), /aria-label/, id)
+    // What the button does, where its photograph stands in the set, what it is of and when: first, and not shown.
+    const n = Number(id.slice(1))
+    assert.ok(
+      inside.startsWith(
+        `<span class="srOnly">Open photograph ${n} of 6: View ${n}, May ${n}, 1930</span>`,
+      ),
+      id,
+    )
+    // The picture adds nothing to that name, and nothing in the button is kept from it.
+    assert.match(inside, /<img [^>]*alt=""/, id)
+    assert.doesNotMatch(inside, /aria-hidden="true"[^>]*>[^<]*[0-9A-Za-z]/, id)
+  }
+  // The count is read with the words that say what it counts.
+  assert.match(
+    buttons[3][2],
+    /<span class="pcMore"><span class="srOnly"> · <\/span>\+2<span class="srOnly"> more photographs<\/span><\/span>$/,
+  )
+  for (const [, id, inside] of buttons.slice(0, 3)) assert.doesNotMatch(inside, /pcMore/, id)
 })
 
 test('a record with nothing to show draws no empty frame', () => {
