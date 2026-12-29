@@ -42,14 +42,21 @@ export function VideoPoster({
       href={href}
       target="_blank"
       rel="noreferrer"
-      aria-label={(youtubeId ? 'Play the video: ' : 'Watch at its site: ') + title}
       onClick={(e) => {
         if (!youtubeId || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
         e.preventDefault()
         setPlaying(true)
       }}
     >
-      {still ? (
+      {/* Named by what it shows: the button's words, then the film's title. Over a still, the title
+          is in the caption under it, so here it is only read out. */}
+      <span className="tmPosterPlay">
+        <Play size={18} fill="currentColor" aria-hidden />
+        {youtubeId ? 'Play video' : 'Watch at its site'}
+      </span>
+      <span className="srOnly">: </span>
+      <span className={still ? 'srOnly' : 'tmPosterTitle'}>{title}</span>
+      {still && (
         // eslint-disable-next-line @next/next/no-img-element
         <img
           src={still.src}
@@ -60,15 +67,7 @@ export function VideoPoster({
           decoding="async"
           referrerPolicy="no-referrer"
         />
-      ) : (
-        <span className="tmPosterTitle" aria-hidden>
-          {title}
-        </span>
       )}
-      <span className="tmPosterPlay" aria-hidden>
-        <Play size={18} fill="currentColor" />
-        {youtubeId ? 'Play video' : 'Watch at its site'}
-      </span>
     </a>
   )
 }

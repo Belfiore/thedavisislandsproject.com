@@ -550,7 +550,10 @@ export function PhoneBar({ eras }: { eras: EraLabel[] }) {
           aria-describedby="tm-era-button-hint"
           onClick={() => uiStore.set({ sheet: open ? null : 'eras' })}
         >
-          <span>{`Part ${eras.indexOf(era) + 1}: ${era.title}` + (year ? ' · ' + year : '')}</span>
+          <span>
+            {`Part ${eras.indexOf(era) + 1}: ${era.title} `}
+            {year && <small>{year}</small>}
+          </span>
           <ChevronDown size={17} aria-hidden />
         </button>
         <span id="tm-era-button-hint" hidden>

@@ -243,7 +243,7 @@ function Demolitions({ figure }: { figure: DemolitionsFigure }) {
   const step = 100 / years.length
   const bottom = TOP + HEIGHT
   return (
-    <svg className="tmChart" width="100%" height={bottom + 44} role="img" aria-label={figure.alt}>
+    <svg className="tmChart" width="100%" height={bottom + 48} role="img" aria-label={figure.alt}>
       <line x1="0" x2="100%" y1={bottom} y2={bottom} className="tmChartGrid" />
       {years.map((d, i) => {
         const h = (d.parcels / most) * HEIGHT
@@ -267,11 +267,12 @@ function Demolitions({ figure }: { figure: DemolitionsFigure }) {
                 {d.parcels}
               </text>
             )}
-            {(i % 6 === 0 || d.year === 2025) && (
+            {/* 2025, the tall one, is named rather than the year beside it: a phone has no room for both. */}
+            {((i % 6 === 0 && d.year !== 2024) || d.year === 2025) && (
               <text
-                x={pct((i + 0.5) * step)}
+                x={i ? pct((i + 0.5) * step) : 0}
                 y={bottom + 18}
-                textAnchor="middle"
+                textAnchor={i ? 'middle' : 'start'}
                 className="tmChartTick"
               >
                 {d.year}
@@ -295,7 +296,8 @@ function Prices({ figure }: { figure: PricesFigure }) {
   const HIGH = 3_000_000
   const from = years[0].year
   const span = years[years.length - 1].year - from
-  const x = (year: number) => 1 + ((year - from) / span) * 95
+  // Room at the right for the last point's price, beside its dot.
+  const x = (year: number) => 1 + ((year - from) / span) * 82
   const y = (v: number) => TOP + (1 - v / HIGH) * HEIGHT
   const top = years.reduce((a, b) => (b.median > a.median ? b : a))
   const named = [years[0], top, years[years.length - 1]]
@@ -347,8 +349,9 @@ function Prices({ figure }: { figure: PricesFigure }) {
           <circle cx={pct(x(p.year))} cy={y(p.median)} r="4.5" className="tmChartPeak" />
           <text
             x={pct(x(p.year))}
-            y={y(p.median) - (i === 0 ? 14 : 12)}
-            textAnchor={i === 0 ? 'start' : i === 1 ? 'end' : 'middle'}
+            dx={i === 2 ? 9 : undefined}
+            y={y(p.median) + (i === 0 ? -14 : i === 1 ? -12 : 4)}
+            textAnchor={i === 1 ? 'end' : 'start'}
             className="tmChartNote"
           >
             {i === 1 ? `${price(p.median)} in ${p.year}` : price(p.median)}
@@ -357,12 +360,12 @@ function Prices({ figure }: { figure: PricesFigure }) {
       ))}
       {years
         .filter((p) => p.year % 10 === 0)
-        .map((p) => (
+        .map((p, i) => (
           <text
             key={p.year}
-            x={pct(x(p.year))}
+            x={i ? pct(x(p.year)) : 0}
             y={TOP + HEIGHT + 20}
-            textAnchor="middle"
+            textAnchor={i ? 'middle' : 'start'}
             className="tmChartTick"
           >
             {p.year}
