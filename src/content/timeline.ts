@@ -10,6 +10,7 @@ import { chapterHref, chapters } from './creation'
 import { chapterHref as interwarHref, chapters as interwarChapters } from './interwar'
 import { chapterHref as afterHref, chapters as afterChapters } from './after-1945'
 import { sortKey } from './dates'
+import { allLinkedVideos, type LinkedVideo } from './linked-videos'
 import { stories } from './stories'
 
 export type EvidenceClass =
@@ -23,14 +24,31 @@ export type EvidenceClass =
   | 'unknown'
 export type Precision = 'day' | 'month' | 'year' | 'range' | 'approximate' | 'decade' | 'unknown'
 export type EraKey = 'before' | 'making' | 'bust' | 'filling' | 'settled' | 'storms'
-export type CategoryKey = 'storms' | 'landmarks' | 'village' | 'davis' | 'sky' | 'law' | 'maps' | 'memories'
+export type CategoryKey =
+  'storms' | 'landmarks' | 'village' | 'davis' | 'sky' | 'law' | 'maps' | 'memories'
 export type RowCategory = Exclude<CategoryKey, 'memories'>
-export type Mark = 'dot' | 'ring' | 'square-ink' | 'square-gold' | 'diamond' | 'triangle' | 'line' | 'circle' | 'dot-hollow'
+export type Mark =
+  | 'dot'
+  | 'ring'
+  | 'square-ink'
+  | 'square-gold'
+  | 'diamond'
+  | 'triangle'
+  | 'line'
+  | 'circle'
+  | 'dot-hollow'
 /**
  * A date as stored (inclusive start, exclusive end), as a reader says it, and padded for sorting.
  * `either` marks a card whose day the accounts dispute: its text reads "October 6 or 10, 1924".
  */
-export type When = { start: string; end: string | null; precision: Precision; text: string; sortKey: string; either?: true }
+export type When = {
+  start: string
+  end: string | null
+  precision: Precision
+  text: string
+  sortKey: string
+  either?: true
+}
 
 export type TimelineEra = {
   key: EraKey
@@ -38,7 +56,10 @@ export type TimelineEra = {
   span: string
   start: string | null
   end: string | null
+  /** One sentence. */
   sentence: string
+  /** Two to four sentences under the era's name on /timeline. */
+  intro: string
   /** The start year of the era's first card, or null if it has none. */
   firstYear: number | null
 }
@@ -70,17 +91,42 @@ export type MilestonePhoto = {
   /** The research note on the photograph's date, when there is more to say than the catalog date. */
   dateNote: string | null
 }
-export type BuildoutFigure = {
-  kind: 'buildout-1957'
+type FigureOf<Kind extends string, Data> = {
+  kind: Kind
+  /** What the chart shows, as a sentence. */
+  title: string
   caption: string
   alt: string
-  data: { total: number; built: number; unclear: number; vacant: number; notRead: number; claim: string }
+  data: Data
 }
-export type GaugeFigure = {
-  kind: 'gauge-helene'
-  caption: string
-  alt: string
-  data: {
+/** A point in metres from the scene's origin, x east and y south. */
+export type MapPoint = [number, number]
+export type IslandsFigure = FigureOf<
+  'islands',
+  {
+    islands: { name: string; acres: number; ring: MapPoint[] }[]
+    today: MapPoint[][]
+    claim: string
+  }
+>
+export type BuildoutFigure = FigureOf<
+  'buildout',
+  {
+    total: number
+    readings: {
+      year: number
+      label: string
+      built: number
+      unclear: number
+      vacant: number
+      total: number
+      claim: string
+    }[]
+  }
+>
+export type GaugeFigure = FigureOf<
+  'gauge-helene',
+  {
     station: string
     unit: 'ft MHHW'
     /** Hourly readings, ISO time in UTC and feet above MHHW to 2 decimals. */
@@ -88,14 +134,54 @@ export type GaugeFigure = {
     peak: { time: string; value: number; navd88: number }
     claim: string
   }
-}
+>
+export type StormLevelsFigure = FigureOf<
+  'storm-levels',
+  {
+    station: string
+    unit: 'ft MHHW'
+    levels: { storm: string; month: string; high: number; low: number }[]
+  }
+>
+export type DemolitionsFigure = FigureOf<
+  'demolitions',
+  {
+    years: { year: number; parcels: number }[]
+    /** The year whose count is not complete. */ partial: number
+  }
+>
+export type PricesFigure = FigureOf<
+  'prices',
+  { years: { year: number; median: number; sales: number }[]; dollars: number }
+>
+export type Figure =
+  | IslandsFigure
+  | BuildoutFigure
+  | GaugeFigure
+  | StormLevelsFigure
+  | DemolitionsFigure
+  | PricesFigure
+/** One thing an event shows, in the order the page shows them. */
+export type MediaItem =
+  | ({ type: 'photo' } & MilestonePhoto)
+  | ({ type: 'figure' } & Figure)
+  /** A video from linked-videos.ts, with one of the site's own photographs as its still, if any. */
+  | { type: 'video'; video: string; still: MilestonePhoto | null }
+  | { type: 'link'; href: string; holder: string }
 export type Milestone = {
   slug: string
   era: EraKey
   events: string[]
   when: When
+  /** What happened, in one line: who did what. */
   title: string
+  /** The name the list beside the timeline shows. */
+  short: string
+  /** The whole text, its paragraphs joined by spaces. */
   text: string
+  paragraphs: string[]
+  /** The first sentence, which the header search uses. */
+  summary: string
   claims: string[]
   evidence_class: EvidenceClass
   /** The evidence word, from the most cautious cited claim. Kept as data; the card does not print it. */
@@ -105,10 +191,9 @@ export type Milestone = {
   /** The conflicts the card shows in View sources, in order. */
   conflicts: string[]
   waived: { id: string; reason: string }[]
-  photoState: 'photo' | 'figure' | 'link_out' | 'wanted'
+  media: MediaItem[]
+  /** The event's first photograph, for pages that show one picture of it (the homepage). */
   photo: MilestonePhoto | null
-  figure: BuildoutFigure | GaugeFigure | null
-  linkOut: { href: string; holder: string } | null
   links: {
     /** '/explore?...' or '/explore'. */
     map: string
@@ -144,7 +229,13 @@ export type TimelineRow = {
   events: string[]
   thumb: null | { src: string; width: number; height: number; alt: string; credit: string }
 }
-export type TimelineClaim = { id: string; value: string; evidence_class: EvidenceClass; evidence: string; sources: string[] }
+export type TimelineClaim = {
+  id: string
+  value: string
+  evidence_class: EvidenceClass
+  evidence: string
+  sources: string[]
+}
 export type TimelineConflict = {
   id: string
   title: string
@@ -184,7 +275,16 @@ export const rows = timelineData.rows
 export const timelineEras = timelineData.eras
 export const categories = timelineData.categories
 /** The legend's order, which is also the order of rows that share a date. */
-export const categoryOrder: CategoryKey[] = ['storms', 'landmarks', 'village', 'davis', 'sky', 'law', 'maps', 'memories']
+export const categoryOrder: CategoryKey[] = [
+  'storms',
+  'landmarks',
+  'village',
+  'davis',
+  'sky',
+  'law',
+  'maps',
+  'memories',
+]
 
 function required<T>(map: Record<string, T>, id: string, kind: string): T {
   const value = map[id]
@@ -211,7 +311,8 @@ export const plainSourceNames: Record<string, string> = {
   'src-0095': 'Hillsborough County parcel records, 2026',
   'src-0099': 'Gandy Photograph Collection',
   'src-0188': 'Raised on Davis Island, a public Facebook group',
-  'src-0196': 'Davis Islands Coliseum Bowling Demolition, Tampa, photograph, University of South Florida',
+  'src-0196':
+    'Davis Islands Coliseum Bowling Demolition, Tampa, photograph, University of South Florida',
   'src-11001': 'Davis Islands Vintage Photos, Old Tampa Photos',
   'src-11022': 'Crash of McDonnell Douglas F-4C Phantom II on Davis Islands, Old Tampa Photos',
   'src-11033': 'McDonnell Douglas F-4C Phantom II crash on Davis Islands, Old Tampa Photos',
@@ -244,7 +345,8 @@ export const plainSourceNames: Record<string, string> = {
   'src-9501': 'Palace of Florence Apartments, National Register form',
   'src-9504': 'The Davis Islands Coliseum, Tampa Bay History Center essay',
   'src-9506': 'The Davis Islands Swimming Pool, Tampa Bay History Center essay',
-  'src-9508': 'The Davis Islands Bridge, the Mirasol and the Tennis Courts, Davis Islands Civic Association',
+  'src-9508':
+    'The Davis Islands Bridge, the Mirasol and the Tennis Courts, Davis Islands Civic Association',
   'src-9513': 'The Coliseum and the Tennis Club, Old Tampa Photos',
   'src-9514': 'Burgert Brothers photographs of Davis Islands landmarks',
   'src-9515': 'Hillsborough County parcel records, 2026',
@@ -264,12 +366,22 @@ export function sourceName(id: string): string {
   if (house) return house[1] + ', National Register form'
   return plainSourceNames[id] ?? title.replace(/\s+[\u2013\u2014]\s+/g, ': ')
 }
+/** The linked video an event shows. A missing one stops the build. */
+export function videoById(id: string): LinkedVideo {
+  const video = allLinkedVideos.find((v) => v.id === id)
+  if (!video) throw new Error('The timeline shows the unknown video ' + id)
+  return video
+}
+for (const m of milestones)
+  for (const item of m.media) if (item.type === 'video') videoById(item.video)
+
 export const milestoneBySlug = (slug: string) => milestones.find((m) => m.slug === slug)
 
 /** The era a padded date falls in: start inclusive, end exclusive. */
 export function eraOfSortKey(key: string): EraKey {
   const era = timelineEras.find(
-    (e) => (e.start === null || sortKey(e.start) <= key) && (e.end === null || key < sortKey(e.end)),
+    (e) =>
+      (e.start === null || sortKey(e.start) <= key) && (e.end === null || key < sortKey(e.end)),
   )
   if (!era) throw new Error('No timeline era for ' + key)
   return era.key
@@ -278,9 +390,20 @@ export function eraOfSortKey(key: string): EraKey {
 /** The Island Stories series whose chapters a card can link to, by the series' slug. */
 export type ChapterSeries = 'creation-1924-1926' | 'interwar-1927-1945' | 'after-1945'
 /** Each series' chapters, as a card's story link names them: slug, title and page. */
-export const seriesChapters: Record<ChapterSeries, { slug: string; title: string; href: string }[]> = {
-  'creation-1924-1926': chapters.map((c) => ({ slug: c.slug, title: c.title, href: chapterHref(c) })),
-  'interwar-1927-1945': interwarChapters.map((c) => ({ slug: c.slug, title: c.title, href: interwarHref(c) })),
+export const seriesChapters: Record<
+  ChapterSeries,
+  { slug: string; title: string; href: string }[]
+> = {
+  'creation-1924-1926': chapters.map((c) => ({
+    slug: c.slug,
+    title: c.title,
+    href: chapterHref(c),
+  })),
+  'interwar-1927-1945': interwarChapters.map((c) => ({
+    slug: c.slug,
+    title: c.title,
+    href: interwarHref(c),
+  })),
   'after-1945': afterChapters.map((c) => ({ slug: c.slug, title: c.title, href: afterHref(c) })),
 }
 
@@ -304,7 +427,10 @@ export function storyLink(m: Milestone): { href: string; title: string } | null 
   if (!link) return null
   if (link.kind === 'chapter') {
     const chapter = seriesChapters[link.series]?.find((c) => c.slug === link.slug)
-    if (!chapter) throw new Error(`Timeline card ${m.slug} links to unknown chapter ${link.series}/${link.slug}`)
+    if (!chapter)
+      throw new Error(
+        `Timeline card ${m.slug} links to unknown chapter ${link.series}/${link.slug}`,
+      )
     return { href: chapter.href, title: chapter.title }
   }
   const story = stories.find((s) => s.slug === link.slug)

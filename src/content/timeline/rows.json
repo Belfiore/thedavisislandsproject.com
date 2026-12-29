@@ -14,6 +14,11 @@
       "id": "snap-1957",
       "card": "1957-03-23-island-fills-in",
       "reason": "Shown as the figure on the 1957 photograph card"
+    },
+    {
+      "id": "evt-9510",
+      "card": "1954-12-31-golf-course-closes",
+      "reason": "The same closing and plat, in one event. Covered by the golf course card"
     }
   ],
   "suppressed": [
@@ -96,11 +101,18 @@
     {
       "id": "evt-12011",
       "reason": "Repeats the airport card"
+    },
+    {
+      "id": "wf-tgh-1986",
+      "reason": "Covered by the trauma center card"
+    },
+    {
+      "id": "wf-tgh-2007",
+      "reason": "Covered by the Bayshore Pavilion card"
     }
   ],
   "categories": {
     "storms": [
-      "evt-1201",
       "evt-1202",
       "evt-1203",
       "evt-1204",
@@ -109,7 +121,6 @@
       "evt-1207",
       "evt-1208",
       "evt-1209",
-      "evt-1210",
       "evt-1211",
       "evt-1212",
       "evt-1213",
@@ -119,9 +130,7 @@
       "evt-1217",
       "evt-1218",
       "evt-1219",
-      "evt-1220",
-      "evt-1221",
-      "evt-1223"
+      "evt-1221"
     ],
     "landmarks": [
       "evt-0021",
@@ -158,11 +167,8 @@
     "law": [
       "evt-0002",
       "evt-0003",
-      "evt-9901",
       "evt-9902",
-      "evt-0006",
       "evt-9903",
-      "evt-0007",
       "evt-9904",
       "evt-0008",
       "evt-0010",
@@ -259,23 +265,9 @@
         "category": "landmarks"
       },
       {
-        "id": "wf-tgh-1986",
-        "events": [
-          "evt-9308"
-        ],
-        "category": "landmarks"
-      },
-      {
         "id": "wf-tgh-1992",
         "events": [
           "evt-9309"
-        ],
-        "category": "landmarks"
-      },
-      {
-        "id": "wf-tgh-2007",
-        "events": [
-          "evt-9310"
         ],
         "category": "landmarks"
       },
@@ -372,10 +364,6 @@
       "reason": "Its claim, clm-9407, is about the 1985 to 1986 survey, not the listing. Held until research gives the listing a claim."
     },
     {
-      "id": "evt-9517",
-      "reason": "No claim yet. Held until research gives it one."
-    },
-    {
       "id": "evt-9512",
       "reason": "No claim yet. Held until research gives it one."
     },
@@ -383,10 +371,6 @@
       "id": "evt-9514",
       "title": "Davis Islands Country Club clubhouse demolished",
       "reason": "This half of the event has no claim yet. The twin bridges card covers the other half."
-    },
-    {
-      "id": "evt-9510",
-      "reason": "No claim yet. Held until research gives it one."
     }
   ],
   "intake": {
@@ -421,12 +405,9 @@
   "titles": {
     "evt-0002": "William Whitaker buys the southern tip of Depot Key",
     "evt-0003": "The Brown family and others buy land on the two islands",
-    "evt-9901": "Florida gives Tampa the submerged land inside its limits in Hillsborough Bay",
     "evt-0004": "A ship channel is cut through Little Grassy Island",
     "evt-9902": "Florida gives Tampa the right to fill shallows in the bay for 1,000 years",
-    "evt-0006": "Tampa votes 694 to 692 to buy Little Grassy Island for a park",
     "evt-9903": "Florida confirms that waterfront owners can fill submerged land",
-    "evt-0007": "The city buys Little Grassy Island for $25,000",
     "evt-9904": "Tampa and D. P. Davis sign the contract to build the islands",
     "evt-0008": "Bayshore residents protest, then withdraw when promised 700 feet of open water",
     "evt-0010": "Tampa voters approve the Davis contract, 1,128 to 59",
@@ -474,13 +455,10 @@
     "vlg-bld-0006-1967-demolition": "What was left of the Coliseum is torn down",
     "vlg-bld-0032-1972-earlier-building": "A Shell station at 311 E Davis Blvd, as a resident remembers it",
     "evt-11002": "A Tampa police helicopter crashes at the airport",
-    "wf-tgh-1986": "Tampa General opens its West Pavilion and becomes a Level I trauma center",
     "wf-tgh-1992": "Tampa General opens a children's medical center",
-    "wf-tgh-2007": "Tampa General opens its Bayshore Pavilion",
     "wf-airport-2011": "The airport's runways are renumbered 4/22 and 18/36",
     "evt-9412": "Three National Register houses are torn down, at 84 Adalia Ave, 124 Baltic Cir and 202 Blanca Ave",
     "wf-tgh-2024": "Tampa General adds rooftop helipads and starts building the Taneja Tower",
-    "evt-1223": "Hurricane Milton (2024)",
     "evt-9415": "The city permits the demolition of 418 Blanca Ave after storm damage"
   }
 }

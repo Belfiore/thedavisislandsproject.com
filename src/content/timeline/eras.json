@@ -5,7 +5,8 @@
     "span": "To 1923",
     "start": null,
     "end": "1924",
-    "sentence": "Two small islands sat here in Hillsborough Bay."
+    "sentence": "Two small islands sat here in Hillsborough Bay.",
+    "intro": "Before 1924 there was no Davis Islands, only two small natural islands in shallow water. Florida gave Tampa the bay bottom around them in 1899, and in 1921 the city bought the smaller one for a park. Later that year a hurricane covered both."
   },
   {
     "key": "making",
@@ -13,7 +14,8 @@
     "span": "1924 to spring 1926",
     "start": "1924",
     "end": "1926-06",
-    "sentence": "D. P. Davis won Tampa's approval, sold the lots and began pumping the land up from the bay."
+    "sentence": "D. P. Davis won Tampa's approval, sold the lots and began pumping the land up from the bay.",
+    "intro": "In less than two years, D. P. Davis made a deal with the city, sold every lot and started pumping new land up from the bay. The first buyers paid for lots that were still underwater. A wooden bridge, hotels and a dance hall followed."
   },
   {
     "key": "bust",
@@ -21,7 +23,8 @@
     "span": "Summer 1926 to 1944",
     "start": "1926-06",
     "end": "1945",
-    "sentence": "The land boom collapsed in 1926, and other owners finished the island."
+    "sentence": "The land boom collapsed in 1926, and other owners finished the island.",
+    "intro": "The land boom collapsed in the summer of 1926, and Davis was lost at sea that October. Stone & Webster, a larger firm, finished the islands in 1927. A hospital, a concrete bridge, a pool and an airport came next."
   },
   {
     "key": "filling",
@@ -29,7 +32,8 @@
     "span": "1945 to 1965",
     "start": "1945",
     "end": "1966",
-    "sentence": "New owners bought Davis Islands, Inc. in 1945, and by 1957 most lots had a building."
+    "sentence": "New owners bought Davis Islands, Inc. in 1945, and by 1957 most lots had a building.",
+    "intro": "When new owners bought the development company in 1945, much of the land was still empty. Over the next twenty years the city auctioned lots, the golf course was divided into lots, and houses filled most of the island."
   },
   {
     "key": "settled",
@@ -37,7 +41,8 @@
     "span": "1966 to 2003",
     "start": "1966",
     "end": "2004",
-    "sentence": "Twin bridges replaced the 1928 bridge in 1966, and the Coliseum burned in 1967."
+    "sentence": "Twin bridges replaced the 1928 bridge in 1966, and the Coliseum burned in 1967.",
+    "intro": "With most lots built on, the big changes were to what already stood here. Two new bridges replaced the old one, the Coliseum burned, the hospital grew, and three buildings from the 1920s joined the National Register."
   },
   {
     "key": "storms",
@@ -45,6 +50,7 @@
     "span": "2004 to today",
     "start": "2004",
     "end": null,
-    "sentence": "Hurricane Helene's surge flooded the island in 2024, and repairs and demolitions followed."
+    "sentence": "Hurricane Helene's surge flooded the island in 2024, and repairs and demolitions followed.",
+    "intro": "This part runs up to today, and storms take up much of it. Hurricane Idalia flooded streets in 2023, Helene flooded the island in 2024, and Milton followed thirteen days later. Since then homes have been torn down, rebuilt and sold, and the hospital has kept building."
   }
 ]

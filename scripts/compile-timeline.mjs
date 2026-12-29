@@ -352,6 +352,9 @@ export function contextOf(inputs) {
     archiveIds: new Set(compiled.catalog.assets.map((a) => String(a.id))),
     snapshots: new Map(compiled.buildout.snapshots.map((s) => [s.id, s])),
     storms: compiled.storms,
+    prices: compiled.prices,
+    naturalIslands: compiled.naturalIslands,
+    land: compiled.atlas.land,
   }
 }
 
@@ -393,6 +396,198 @@ export function mapHref(map) {
 }
 const GAUGE_CLAIM = /^([\d.]+) ft above MHHW = ([\d.]+) ft NAVD88 at (\d{4}-\d{2}-\d{2}T\d{2}:\d{2})Z/
 const round2 = (n) => Math.round(n * 100) / 100
+const round1 = (n) => Math.round(n * 10) / 10
+
+// ---- Charts ----------------------------------------------------------------------------------------
+// Each chart's numbers come from the compiled records the other pages draw, never from the event's own
+// file, and are checked against the claims the event cites. src/components/timeline/figures.tsx draws
+// them on the server.
+const FIGURES = {
+  /** The two natural islands as charted 1874 to 1879, over today's shoreline, in metres. */
+  islands({ ctx, claims, need }) {
+    const id = 'clm-9906'
+    need(claims.includes(id), `the islands map needs ${id}`)
+    const words = String(ctx.claims.get(id).value)
+    // Metres from the scene's origin, x east and y south, as SVG draws; a small island is flat enough.
+    const metres = ([lon, lat]) => [
+      Math.round((lon + 82.458) * 111320 * Math.cos((27.922 * Math.PI) / 180)),
+      Math.round((27.922 - lat) * 110790),
+    ]
+    const islands = ['depot-key-1879', 'grassy-island-1879'].map((key) => {
+      const f = ctx.naturalIslands.features.find((x) => x.id === key)
+      need(!!f, `${key} is missing from natural-islands.geojson`)
+      const name = key.startsWith('depot') ? 'Depot Key' : 'Grassy Island'
+      const acres = new RegExp(name + ' ([\\d.]+) acres').exec(words)?.[1]
+      need(!!acres && Math.abs(Number(acres) - f.properties.area_acres) < 0.2, `${id} and the outline disagree on ${name}'s acres`)
+      return { name, acres: Number(acres), ring: f.geometry.coordinates[0].map(metres) }
+    })
+    // Today's outline is drawn as an outline only and labelled as today's (never backdated).
+    const today = ctx.land.map((ring) => ring.map(metres))
+    return { islands, today, claim: id }
+  },
+  /** Today's lots with a building, read from seven aerial photographs. */
+  buildout({ ctx, claims, need }) {
+    const readings = [...ctx.snapshots.values()].map((snap) => {
+      const c = snap.counts
+      const total = c.built + c.vacant + c.unclear
+      need(claims.includes(snap.claim.id), `the figure's claim ${snap.claim.id} is not cited`)
+      need(snap.claim.value.includes(`of ${total} parcels`), `the figure's total ${total} is not in ${snap.claim.id}`)
+      return { year: snap.years.at(-1), label: snap.id === 'snap-1938-39' ? '1938-39' : String(snap.years.at(-1)), built: c.built, unclear: c.unclear, vacant: c.vacant, total, claim: snap.claim.id }
+    })
+    need(readings.length > 1 && readings.every((r) => r.total === readings[0].total), 'the buildout readings do not share one total')
+    return { total: readings[0].total, readings }
+  },
+  'gauge-helene'({ ctx, claims, need }) {
+    const storms = ctx.storms
+    const station = storms.stations.find((s) => s.id === storms.islandGauge)
+    need(!!station, 'the island gauge is missing from storms-compiled.json')
+    const claimId = claims.find((id) => GAUGE_CLAIM.test(String(ctx.claims.get(id).value)))
+    need(!!claimId, 'the Helene figure needs a cited claim giving the peak in ft above MHHW and ft NAVD88')
+    const [, value, navd88, time] = GAUGE_CLAIM.exec(String(ctx.claims.get(claimId).value))
+    const peak = storms.peaks.find((p) => p.storm === 'helene' && p.station === station.id)
+    need(!!peak, 'the Helene peak at the island gauge is missing from storms-compiled.json')
+    need(
+      Math.abs(peak.max - Number(navd88)) < 0.01 && peak.maxTime === time + ':00Z',
+      `${claimId} (${navd88} ft NAVD88 at ${time}Z) disagrees with the gauge record (${peak.max} at ${peak.maxTime})`,
+    )
+    // Three days of Eastern time, September 26 to 28, 2024 (EDT is UTC minus 4 hours).
+    const from = Date.parse('2024-09-26T04:00:00Z')
+    const to = Date.parse('2024-09-29T04:00:00Z')
+    const hours = storms.hourly.helene
+    const level = hours.series[station.id].level
+    const points = hours.times
+      .map((t, i) => [t, level[i]])
+      .filter(([t, v]) => v != null && Date.parse(t) >= from && Date.parse(t) < to)
+      .map(([t, v]) => [t, round2(v - station.offset)])
+    need(points.length > 0, 'no hourly readings for the Helene figure')
+    return {
+      station: station.name,
+      unit: 'ft MHHW',
+      points,
+      peak: { time: time + ':00Z', value: Number(value), navd88: Number(navd88) },
+      claim: claimId,
+    }
+  },
+  /** The highest and lowest water at one gauge in each storm it has recorded since 2022, to a tenth of a foot. */
+  'storm-levels'({ ctx, need }) {
+    const storms = ctx.storms
+    const station = storms.stations.find((s) => s.id === storms.islandGauge)
+    need(!!station, 'the island gauge is missing from storms-compiled.json')
+    const names = { ian: 'Ian', idalia: 'Idalia', debby: 'Debby', helene: 'Helene', milton: 'Milton' }
+    const levels = storms.peaks
+      .filter((p) => p.station === station.id)
+      .map((p) => {
+        need(!!names[p.storm], `no name for the storm ${p.storm}`)
+        const at = p.maxTime < p.minTime ? p.maxTime : p.minTime
+        return { storm: names[p.storm], month: dayText(at.slice(0, 7)), at, high: round1(p.max - station.offset), low: round1(p.min - station.offset) }
+      })
+      .sort((a, b) => (a.at < b.at ? -1 : 1))
+      .map(({ at, ...level }) => level)
+    need(levels.length === Object.keys(names).length, 'a storm is missing from the gauge record')
+    return { station: station.name, unit: 'ft MHHW', levels }
+  },
+  /** Parcels given a full demolition permit, by year. 2005 is left out: its permit history is thin. */
+  demolitions({ ctx, need }) {
+    const years = ctx.storms.demolitions.byYear.filter((y) => y.year >= 2006).map((y) => ({ year: y.year, parcels: y.parcels }))
+    need(years.length > 10, 'the demolition permits by year are missing from storms-compiled.json')
+    return { years, partial: Number(ctx.storms.asOf.slice(0, 4)) }
+  },
+  /** The median price of a house sold each year, in 2026 dollars, for years with 20 or more sales. */
+  prices({ ctx, need }) {
+    const years = ctx.prices.annual
+      .filter((y) => y.sfSales >= 20 && y.medianReal)
+      .map((y) => ({ year: y.year, median: Math.round(y.medianReal), sales: y.sfSales }))
+    need(years.length > 20, 'the yearly prices are missing from the property insights')
+    return { years, dollars: 2026 }
+  },
+}
+/** A chart with its numbers. Its title says what it shows, and every number in its words is one of its own. */
+function checkFigure(f, { ctx, claims, need, fail }) {
+  if (!Object.hasOwn(FIGURES, f.kind)) fail(`unknown figure kind ${f.kind}`)
+  for (const k of ['title', 'caption', 'alt'])
+    need(typeof f[k] === 'string' && f[k].trim() !== '', `figure ${f.kind} needs a ${k}`)
+  const data = FIGURES[f.kind]({ ctx, claims, need })
+  const known = new Set(allNumbers(JSON.stringify(data)))
+  for (const id of claims) for (const t of allNumbers(String(ctx.claims.get(id).value))) known.add(t)
+  for (const t of numberTokens([f.title, f.caption, f.alt].join(' ')))
+    need(
+      known.has(t) || known.has(String(Number(t))) || Object.hasOwn(f.number_notes ?? {}, t),
+      `the number ${t} in the words of figure ${f.kind} is not in its data or a cited claim (its number_notes can explain it)`,
+    )
+  return { kind: f.kind, title: f.title, caption: f.caption, alt: f.alt, data }
+}
+
+/** The kinds of picture, chart, film and link an event can show, in the order its media list gives. */
+const MEDIA_TYPES = ['photo', 'figure', 'video', 'link']
+// 7 and 8. A photograph is cleared, credited and described. Also used for the still on a video.
+function checkPhoto(p, ctx, need) {
+  need(typeof p.asset_ref === 'string' && ctx.assets.has(p.asset_ref), `unknown asset ${p.asset_ref}`)
+  const asset = ctx.assets.get(p.asset_ref)
+  const status = asset.rights_status
+  const credit = p.credit ?? {}
+  need(isCleared(status), `photo ${p.asset_ref} has rights "${status}", which are not cleared for display`)
+  if (isCC(status)) {
+    need(credit.licence === status, `photo credit licence "${credit.licence}" is not the asset's "${status}"`)
+    need(!!credit.licence_url, `photo ${p.asset_ref} is ${status} and needs credit.licence_url`)
+    need(!!credit.title, `photo ${p.asset_ref} is ${status} and needs credit.title`)
+    need(!!credit.page_url, `photo ${p.asset_ref} is ${status} and needs credit.page_url`)
+  } else if (isPublicDomain(status))
+    need(/^Public domain/.test(credit.licence ?? ''), `photo credit licence must start "Public domain"`)
+  else need(!!credit.licence, `photo ${p.asset_ref} needs a credit licence`)
+  // The credit under every photograph: creator, date as catalogued, repository, licence, record page.
+  for (const k of ['creator', 'date', 'repository', 'page_url'])
+    need(typeof credit[k] === 'string' && credit[k].trim() !== '', `photo ${p.asset_ref} needs credit.${k}`)
+  need(/^https:\/\//.test(credit.page_url), `photo ${p.asset_ref} credit.page_url must be an https address`)
+  need(typeof p.alt === 'string' && p.alt.trim() !== '', 'photo has no alt text')
+  need(typeof p.caption === 'string' && p.caption.trim() !== '', 'photo has no caption')
+  const placeholder = placeholderDate(asset)
+  if (placeholder) {
+    // A placeholder catalogue date is never shown: "Postcard, undated" or the period the research gives.
+    if (placeholder.date)
+      for (const [what, text] of [['credit.date', credit.date], ['caption', p.caption], ['alt', p.alt]])
+        need(
+          !showsDate(text, placeholder.date),
+          `photo ${p.asset_ref} has the placeholder catalogue date ${placeholder.date}, which its ${what} must not show`,
+        )
+    const period = placeholder.period
+    need(
+      /\bundated\b/i.test(credit.date) || (!!period && credit.date.toLowerCase().includes(period.toLowerCase())),
+      `photo ${p.asset_ref} has a placeholder catalogue date: credit.date must say "Postcard, undated"` +
+        (period ? ` or give the period "${period}"` : ''),
+    )
+  } else if (ISO.test(asset.date_as_cataloged ?? ''))
+    need(
+      credit.date.includes(dayText(asset.date_as_cataloged)),
+      `photo ${p.asset_ref} credit.date "${credit.date}" does not give the date as catalogued, ${dayText(asset.date_as_cataloged)}`,
+    )
+  need(!/^(?:photo|image|picture) of/i.test(p.alt.trim()), 'photo alt starts with "Photo of", "Image of" or "Picture of"')
+  need(
+    Number.isInteger(p.width) && p.width > 0 && Number.isInteger(p.height) && p.height > 0,
+    'photo width and height must be positive integers',
+  )
+  need(typeof p.src === 'string' && p.src !== '', 'photo has no src')
+  const library = hcplcId(p.src) ?? hcplcId(credit.page_url)
+  return {
+    asset: p.asset_ref,
+    src: p.src,
+    width: p.width,
+    height: p.height,
+    alt: p.alt,
+    caption: p.caption,
+    credit: {
+      creator: credit.creator,
+      date: credit.date,
+      repository: credit.repository,
+      licence: credit.licence,
+      licenceUrl: credit.licence_url ?? null,
+      pageUrl: credit.page_url,
+      title: credit.title ?? null,
+    },
+    archive: library && ctx.archiveIds.has(library) ? '/archive/' + library : null,
+    // The editors' plain words for the photograph's date, else the research note.
+    dateNote: p.date_note ?? dateNoteOf(asset),
+  }
+}
 
 /** Checks one card against the research and returns it as the page will read it. Throws on a problem. */
 export function checkMilestone(m, ctx) {
@@ -418,7 +613,6 @@ export function checkMilestone(m, ctx) {
     need(!isPrivateClaim(ctx.claims.get(id), ctx), `cites ${id}, which rests on a private source (an owner or internal project message)`)
   for (const id of [...refs, ...Object.keys(waivers)])
     need(ctx.conflicts.has(id), `unknown conflict ${id} (no entry in research/reports/conflicts.md)`)
-  if (m.photo) need(ctx.assets.has(m.photo.asset_ref), `unknown asset ${m.photo.asset_ref}`)
 
   // 2. Each cited claim is graded as the card expects, and every expectation is cited.
   for (const id of claims) {
@@ -473,102 +667,60 @@ export function checkMilestone(m, ctx) {
   const era = eraOf(when.sortKey, ctx.eras)
   need(era?.key === m.era, `is dated ${d.start}, which falls in era ${era?.key}, not ${m.era}`)
 
-  // 6. The media panel has exactly what its state says.
-  const state = m.photo_state
-  need(['photo', 'figure', 'link_out', 'wanted'].includes(state), `unknown photo_state ${state}`)
-  need((state === 'photo') === !!m.photo, `photo_state ${state} does not match its photo`)
-  need((state === 'figure') === !!m.figure, `photo_state ${state} does not match its figure`)
-  need((state === 'link_out') === !!m.link_out, `photo_state ${state} does not match its link_out`)
-
-  // 7 and 8. A photograph is cleared, credited and described.
-  let photo = null
-  if (m.photo) {
-    const p = m.photo
-    const asset = ctx.assets.get(p.asset_ref)
-    const status = asset.rights_status
-    const credit = p.credit ?? {}
-    need(isCleared(status), `photo ${p.asset_ref} has rights "${status}", which are not cleared for display`)
-    if (isCC(status)) {
-      need(credit.licence === status, `photo credit licence "${credit.licence}" is not the asset's "${status}"`)
-      need(!!credit.licence_url, `photo ${p.asset_ref} is ${status} and needs credit.licence_url`)
-      need(!!credit.title, `photo ${p.asset_ref} is ${status} and needs credit.title`)
-      need(!!credit.page_url, `photo ${p.asset_ref} is ${status} and needs credit.page_url`)
-    } else if (isPublicDomain(status))
-      need(/^Public domain/.test(credit.licence ?? ''), `photo credit licence must start "Public domain"`)
-    else need(!!credit.licence, `photo ${p.asset_ref} needs a credit licence`)
-    // The credit under every photograph: creator, date as catalogued, repository, licence, record page.
-    for (const k of ['creator', 'date', 'repository', 'page_url'])
-      need(typeof credit[k] === 'string' && credit[k].trim() !== '', `photo ${p.asset_ref} needs credit.${k}`)
-    need(/^https:\/\//.test(credit.page_url), `photo ${p.asset_ref} credit.page_url must be an https address`)
-    need(typeof p.alt === 'string' && p.alt.trim() !== '', 'photo has no alt text')
-    need(typeof p.caption === 'string' && p.caption.trim() !== '', 'photo has no caption')
-    const placeholder = placeholderDate(asset)
-    if (placeholder) {
-      // A placeholder catalogue date is never shown: "Postcard, undated" or the period the research gives.
-      if (placeholder.date)
-        for (const [what, text] of [['credit.date', credit.date], ['caption', p.caption], ['alt', p.alt]])
-          need(
-            !showsDate(text, placeholder.date),
-            `photo ${p.asset_ref} has the placeholder catalogue date ${placeholder.date}, which its ${what} must not show`,
-          )
-      const period = placeholder.period
-      need(
-        /\bundated\b/i.test(credit.date) || (!!period && credit.date.toLowerCase().includes(period.toLowerCase())),
-        `photo ${p.asset_ref} has a placeholder catalogue date: credit.date must say "Postcard, undated"` +
-          (period ? ` or give the period "${period}"` : ''),
-      )
-    } else if (ISO.test(asset.date_as_cataloged ?? ''))
-      need(
-        credit.date.includes(dayText(asset.date_as_cataloged)),
-        `photo ${p.asset_ref} credit.date "${credit.date}" does not give the date as catalogued, ${dayText(asset.date_as_cataloged)}`,
-      )
-    need(!/^(?:photo|image|picture) of/i.test(p.alt.trim()), 'photo alt starts with "Photo of", "Image of" or "Picture of"')
-    need(
-      Number.isInteger(p.width) && p.width > 0 && Number.isInteger(p.height) && p.height > 0,
-      'photo width and height must be positive integers',
-    )
-    need(typeof p.src === 'string' && p.src !== '', 'photo has no src')
-    const library = hcplcId(p.src) ?? hcplcId(credit.page_url)
-    photo = {
-      asset: p.asset_ref,
-      src: p.src,
-      width: p.width,
-      height: p.height,
-      alt: p.alt,
-      caption: p.caption,
-      credit: {
-        creator: credit.creator,
-        date: credit.date,
-        repository: credit.repository,
-        licence: credit.licence,
-        licenceUrl: credit.licence_url ?? null,
-        pageUrl: credit.page_url,
-        title: credit.title ?? null,
-      },
-      archive: library && ctx.archiveIds.has(library) ? '/archive/' + library : null,
-      // The editors' plain words for the photograph's date, else the research note.
-      dateNote: p.date_note ?? dateNoteOf(asset),
+  // 6. The media list: photographs, charts, videos and links, in the order the page shows them. An
+  // event with nothing to show has an empty list.
+  need(Array.isArray(m.media), 'needs a media list (empty when there is nothing to show)')
+  const seenMedia = new Set()
+  const media = m.media.map((item) => {
+    need(MEDIA_TYPES.includes(item.type), `unknown media type ${item.type}`)
+    const id = item.asset_ref ?? item.kind ?? item.video ?? item.href
+    need(!!id && !seenMedia.has(id), `shows ${id} twice, or an item with no asset, chart, video or address`)
+    seenMedia.add(id)
+    if (item.type === 'photo') return { type: 'photo', ...checkPhoto(item, ctx, need) }
+    if (item.type === 'figure') return { type: 'figure', ...checkFigure(item, { ctx, claims, need, fail }) }
+    if (item.type === 'video') {
+      // The video itself is looked up in src/content/linked-videos.ts when the page is built
+      // (timeline.ts). Its still is one of the site's own cleared photographs, never YouTube's.
+      need(/^[a-z0-9-]+$/.test(item.video ?? ''), `bad video ${item.video}`)
+      return { type: 'video', video: item.video, still: item.still ? checkPhoto(item.still, ctx, need) : null }
     }
-  }
+    need(/^https:\/\//.test(item.href ?? ''), 'a link needs an https href')
+    need(typeof item.holder === 'string' && item.holder.trim() !== '', 'a link needs a holder')
+    return { type: 'link', href: item.href, holder: item.holder }
+  })
 
-  // 9. Copy: title and text length, punctuation, dashes and banned phrases.
+  // 9. Copy: title and text length, punctuation, dashes and banned phrases. The title says what
+  // happened; the short name is what the list beside the timeline shows.
   const titleWords = words(m.title ?? '').length
-  need(titleWords >= 2 && titleWords <= 6, `title has ${titleWords} words (2 to 6)`)
+  need(titleWords >= 4 && titleWords <= 14, `title has ${titleWords} words (4 to 14)`)
   need(!/[:?!]/.test(m.title), 'title contains a colon, question mark or exclamation mark')
-  const textWords = words(m.text ?? '').length
-  need(textWords > 0 && textWords <= 45, `text has ${textWords} words (45 at most)`)
-  const textSentences = sentences(m.text)
-  need(textSentences >= 1 && textSentences <= 2, `text has ${textSentences} sentences (one or two)`)
+  need(!/\.$/.test(m.title), 'title ends with a period')
+  const short = m.short ?? ''
+  need(short.trim() !== '' && short.length <= 32, `short name "${short}" must be 1 to 32 characters`)
+  need(!/[:?!.]$/.test(short), 'short name ends with punctuation')
+  const paragraphs = m.text
+  need(
+    Array.isArray(paragraphs) && paragraphs.length >= 1 && paragraphs.length <= 3 && paragraphs.every((p) => typeof p === 'string' && p.trim() === p && p !== ''),
+    'text must be a list of one to three paragraphs',
+  )
+  const text = paragraphs.join(' ')
+  const textWords = words(text).length
+  need(textWords >= 40 && textWords <= 140, `text has ${textWords} words (40 to 140)`)
+  // The search index carries only the first sentence, so it says what happened by itself.
+  const summary = sentenceList(paragraphs[0])[0]
+  need(words(summary).length <= 40, `the first sentence has ${words(summary).length} words (40 at most)`)
   const page = m.links?.page ?? null
   const copy = [
     ['title', m.title],
-    ['text', m.text],
-    ['photo alt', m.photo?.alt],
-    ['photo caption', m.photo?.caption],
-    ['photo date_note', m.photo?.date_note],
-    ['figure caption', m.figure?.caption],
-    ['figure alt', m.figure?.alt],
-    ['link-out holder', m.link_out?.holder],
+    ['short name', short],
+    ['text', text],
+    ...m.media.flatMap((item) => [
+      ['photo alt', item.alt ?? item.still?.alt],
+      ['photo caption', item.caption ?? item.still?.caption],
+      ['photo date_note', item.date_note ?? item.still?.date_note],
+      ['figure title', item.title],
+      ['link holder', item.holder],
+    ]),
     ['page link text', page?.text],
     ...Object.entries(waivers).map(([id, reason]) => ['waiver of ' + id, reason]),
   ]
@@ -589,7 +741,7 @@ export function checkMilestone(m, ctx) {
   for (const id of claims) learn(ctx.claims.get(id).value)
   for (const id of events) learn(ctx.events.get(id).title)
   learn(when.text)
-  for (const t of numberTokens(m.title + ' ' + m.text)) {
+  for (const t of numberTokens(m.title + ' ' + text)) {
     const found = known.has(t) || (t.includes('.') && known.has(String(Number(t))))
     need(
       found || Object.hasOwn(notes, t),
@@ -636,67 +788,6 @@ export function checkMilestone(m, ctx) {
     need(typeof page.href === 'string' && page.href.startsWith('/'), `page link ${page.href} must be a site path`)
     need(typeof page.text === 'string' && page.text.trim() !== '', 'page link has no text')
   }
-  if (m.link_out) {
-    need(/^https:\/\//.test(m.link_out.href ?? ''), 'link_out needs an https href')
-    need(typeof m.link_out.holder === 'string' && m.link_out.holder.trim() !== '', 'link_out needs a holder')
-  }
-
-  // Figures, from the compiled records the other pages draw.
-  let figure = null
-  if (m.figure) {
-    const f = m.figure
-    need(!!f.caption && !!f.alt, 'figure needs a caption and alt text')
-    if (f.kind === 'buildout-1957') {
-      const snap = ctx.snapshots.get('snap-1957')
-      need(!!snap, 'the 1957 buildout reading is missing from buildout.generated.json')
-      const c = snap.counts
-      const total = c.built + c.vacant + c.unclear
-      need(claims.includes(snap.claim.id), `the figure's claim ${snap.claim.id} is not cited`)
-      need(snap.claim.value.includes(`of ${total} parcels`), `the figure's total ${total} is not in ${snap.claim.id}`)
-      figure = {
-        kind: f.kind,
-        caption: f.caption,
-        alt: f.alt,
-        data: { total, built: c.built, unclear: c.unclear, vacant: c.vacant, notRead: c.notRead, claim: snap.claim.id },
-      }
-    } else if (f.kind === 'gauge-helene') {
-      const storms = ctx.storms
-      const station = storms.stations.find((s) => s.id === storms.islandGauge)
-      need(!!station, 'the island gauge is missing from storms-compiled.json')
-      const claimId = claims.find((id) => GAUGE_CLAIM.test(String(ctx.claims.get(id).value)))
-      need(!!claimId, 'the Helene figure needs a cited claim giving the peak in ft above MHHW and ft NAVD88')
-      const [, value, navd88, time] = GAUGE_CLAIM.exec(String(ctx.claims.get(claimId).value))
-      const peak = storms.peaks.find((p) => p.storm === 'helene' && p.station === station.id)
-      need(!!peak, 'the Helene peak at the island gauge is missing from storms-compiled.json')
-      need(
-        Math.abs(peak.max - Number(navd88)) < 0.01 && peak.maxTime === time + ':00Z',
-        `${claimId} (${navd88} ft NAVD88 at ${time}Z) disagrees with the gauge record (${peak.max} at ${peak.maxTime})`,
-      )
-      // Three days of Eastern time, September 26 to 28, 2024 (EDT is UTC minus 4 hours).
-      const from = Date.parse('2024-09-26T04:00:00Z')
-      const to = Date.parse('2024-09-29T04:00:00Z')
-      const hours = storms.hourly.helene
-      const level = hours.series[station.id].level
-      const points = hours.times
-        .map((t, i) => [t, level[i]])
-        .filter(([t, v]) => v != null && Date.parse(t) >= from && Date.parse(t) < to)
-        .map(([t, v]) => [t, round2(v - station.offset)])
-      need(points.length > 0, 'no hourly readings for the Helene figure')
-      figure = {
-        kind: f.kind,
-        caption: f.caption,
-        alt: f.alt,
-        data: {
-          station: station.name,
-          unit: 'ft MHHW',
-          points,
-          peak: { time: time + ':00Z', value: Number(value), navd88: Number(navd88) },
-          claim: claimId,
-        },
-      }
-    } else fail(`unknown figure kind ${f.kind}`)
-  }
-
   const evidenceClass = labelOf(
     claims.map((id) => ctx.claims.get(id).evidence_class),
     'Timeline card ' + m.slug,
@@ -707,17 +798,19 @@ export function checkMilestone(m, ctx) {
     events,
     when,
     title: m.title,
-    text: m.text,
+    short,
+    text,
+    paragraphs,
+    summary,
     claims,
     evidence_class: evidenceClass,
     evidence: evidenceText[evidenceClass],
     accountsDiffer: refs.some((id) => ctx.conflicts.get(id).open),
     conflicts: refs,
     waived: Object.entries(waivers).map(([id, reason]) => ({ id, reason })),
-    photoState: state,
-    photo,
-    figure,
-    linkOut: m.link_out ? { href: m.link_out.href, holder: m.link_out.holder } : null,
+    media,
+    // The event's first photograph, for the pages that show one picture of it (the homepage).
+    photo: media.find((item) => item.type === 'photo') ?? null,
     links: { map: mapHref(map), story: storyLink, page: page ? { href: page.href, text: page.text } : null },
   }
 }
@@ -733,7 +826,7 @@ function checkEras(eras, rules) {
   eras.forEach((e, i) => {
     if (i === 0) assert.equal(e.start, null, 'The first era must start open')
     else assert.equal(e.start, eras[i - 1].end, `Era ${e.key} must start where ${eras[i - 1].key} ends`)
-    for (const field of ['title', 'span', 'sentence']) {
+    for (const field of ['title', 'span', 'sentence', 'intro']) {
       assert.ok(typeof e[field] === 'string' && e[field].trim(), `Era ${e.key} has no ${field}`)
       const hits = bannedHits(e[field], rules)
       assert.ok(!hits.length, `Era ${e.key} ${field} uses ${hits.join(', ')}`)
@@ -741,10 +834,21 @@ function checkEras(eras, rules) {
   })
   assert.equal(eras.at(-1).end, null, 'The last era must run to today')
 }
+/** An era's introduction sums up its own events: at least three of them, and no number they do not give. */
+function checkEraIntros(eras, milestones) {
+  for (const e of eras) {
+    const own = milestones.filter((m) => m.era === e.key)
+    assert.ok(own.length >= 3, `Era ${e.key} has ${own.length} events; every era needs at least three`)
+    const n = sentenceList(e.intro).length
+    assert.ok(n >= 2 && n <= 4, `Era ${e.key} intro has ${n} sentences (2 to 4)`)
+    const known = new Set(own.flatMap((m) => allNumbers([m.when.text, m.title, m.text].join(' '))))
+    for (const t of numberTokens(e.intro)) assert.ok(known.has(t), `Era ${e.key} intro gives ${t}, which none of its events says`)
+  }
+}
 function checkList(milestones) {
   assert.ok(
-    milestones.length >= 20 && milestones.length <= 30,
-    `The timeline has ${milestones.length} cards; keep it between 20 and 30`,
+    milestones.length >= 30 && milestones.length <= 45,
+    `The timeline has ${milestones.length} cards; keep it between 30 and 45`,
   )
   const seen = new Set()
   milestones.forEach((m, i) => {
@@ -1309,15 +1413,18 @@ function shownText(generated) {
     const card = `card ${m.slug}`
     add(`title of ${card}`, m.title)
     add(`text of ${card}`, m.text)
-    if (m.photo) {
-      add(`photograph alt text of ${card}`, m.photo.alt)
-      add(`photograph caption of ${card}`, m.photo.caption)
-      add(`photograph date note of ${card} (from ${m.photo.asset})`, m.photo.dateNote)
-      for (const k of ['creator', 'date', 'repository', 'licence', 'title']) add(`photograph credit ${k} of ${card}`, m.photo.credit[k])
+    add(`short name of ${card}`, m.short)
+    for (const item of m.media) {
+      const photo = item.type === 'photo' ? item : item.type === 'video' ? item.still : null
+      if (photo) {
+        add(`photograph alt text of ${card}`, photo.alt)
+        add(`photograph caption of ${card}`, photo.caption)
+        add(`photograph date note of ${card} (from ${photo.asset})`, photo.dateNote)
+        for (const k of ['creator', 'date', 'repository', 'licence', 'title']) add(`photograph credit ${k} of ${card}`, photo.credit[k])
+      }
+      if (item.type === 'figure') for (const k of ['title', 'caption', 'alt']) add(`figure ${k} of ${card}`, item[k])
+      if (item.type === 'link') add(`photograph holder of ${card}`, item.holder)
     }
-    add(`figure caption of ${card}`, m.figure?.caption)
-    add(`figure alt text of ${card}`, m.figure?.alt)
-    add(`photograph holder of ${card}`, m.linkOut?.holder)
     add(`page link of ${card}`, m.links.page?.text)
     for (const w of m.waived) add(`waiver of ${w.id} on ${card}`, w.reason)
   }
@@ -1330,7 +1437,7 @@ function shownText(generated) {
     add(`thumbnail alt text of row ${r.id}`, r.thumb?.alt)
     add(`thumbnail credit of row ${r.id}`, r.thumb?.credit)
   }
-  for (const e of generated.eras) for (const k of ['title', 'span', 'sentence']) add(`${k} of era ${e.key}`, e[k])
+  for (const e of generated.eras) for (const k of ['title', 'span', 'sentence', 'intro']) add(`${k} of era ${e.key}`, e[k])
   return out
 }
 /**
@@ -1353,6 +1460,7 @@ export function compileTimeline(inputs) {
   checkEras(inputs.eras, ctx.rules)
   const milestones = inputs.milestones.map((m) => checkMilestone(m, ctx))
   checkList(milestones)
+  checkEraIntros(inputs.eras, milestones)
   const { rows, suppressed, held, intake, thumbs } = buildRows(inputs, ctx, milestones)
   if (rows.some((r) => r.category === 'memories')) throw new Error('Timeline rows: memories are never compiled')
 
@@ -1422,8 +1530,8 @@ export function compileTimeline(inputs) {
 
   const firstYear = Number(milestones[0].when.start.slice(0, 4))
   const intro = {
-    h1: `Davis Islands, ${firstYear} to today`,
-    lede: `The ${milestones.length} main events on the island, from the two small islands that were here first to the repairs after Hurricane Helene.`,
+    h1: `The history of Davis Islands, ${firstYear} to today`,
+    lede: `${milestones.length} events in six parts, from the two small islands that were here first to the repairs after Hurricane Helene.`,
   }
   for (const text of Object.values(intro)) {
     const hits = bannedHits(text, ctx.rules)
@@ -1438,6 +1546,7 @@ export function compileTimeline(inputs) {
       start: e.start,
       end: e.end,
       sentence: e.sentence,
+      intro: e.intro,
       firstYear: first ? Number(first.when.start.slice(0, 4)) : null,
     }
   })
@@ -1483,9 +1592,9 @@ export function compileTimeline(inputs) {
     text: m.when.text,
     era: m.era,
     sortKey: m.when.sortKey,
-    // The card's own sentences, so the header search finds "Phantom" or "Majestic" as it finds a
-    // story by its deck.
-    summary: m.text,
+    // The card's first sentence, which says what happened: the header search finds "Phantom" or
+    // "Majestic" by it, and the longer text stays out of every page's scripts.
+    summary: m.summary,
   }))
   const summary =
     `Timeline compiled · ${milestones.length} cards · ${rows.length} rows (` +
@@ -1526,6 +1635,10 @@ export function loadInputs() {
       landmarkStories: read('src/content/landmark-stories.generated.json'),
       buildout: read('src/content/buildout.generated.json'),
       catalog: read('src/content/catalog.generated.json'),
+      // For the timeline's own charts: yearly prices, the charted natural islands and today's shoreline.
+      prices: read('public/data/property/insights.json'),
+      naturalIslands: read('research/geography/predevelopment/natural-islands.geojson'),
+      atlas: read('public/atlas.json'),
     },
   }
 }
