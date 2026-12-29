@@ -1,7 +1,9 @@
 // Server only. The island timeline (/timeline): the page's whole body, rendered on the server so it
 // reads and filters without scripts.
 //
-// One column of main cards on a spine, in six eras. The legend adds compact rows between them, by
+// Six numbered parts (eras), each a band with its name, its dates and a short introduction, and inside
+// each its main events in one column on a spine. The list of the parts, with the events of the part
+// being read inside it, is the page's one menu. The legend adds compact rows between them, by
 // kind, through CSS: each kind's checkbox shows its rows (.timeline:has(#show-storms:checked) ...),
 // and a short inline script sets the boxes from ?show= before the first paint. The client islands
 // (controls.tsx, viewer.tsx, and the Share and Save buttons) add the rest. Neighbors' memories arrive
@@ -22,7 +24,7 @@ import {
   type CategoryKey,
   type EraKey,
 } from '@/content/timeline'
-import { Card, ViewerCaption } from './card'
+import { Card, photoKey, photosOf, ViewerCaption } from './card'
 import { EraRail, LegendDock, PhoneBar, type EraLabel } from './controls'
 import { memoryEra, type Memories } from './memories'
 import { MarkShape, MemoryItem, ResearchRow } from './rows'
@@ -42,20 +44,21 @@ const applyShow = `(function(){try{var l=document.querySelector('[data-legend]')
 // Until the page's scripts run (LegendDock marks the root data-js), the phone bar's buttons work
 // through this small stand-in, so a tap is never lost, and a phone still has its legend if the
 // scripts never arrive. Show opens the legend as its sheet and Done, Escape or a tap beside the sheet
-// closes it; the era button goes to the list of eras at the top. It stops the tap there, so React
+// closes it; the era button shows the list of parts (#eras, the rail) at the top of the page. It stops the tap there, so React
 // never replays it. While the sheet is open the rest of the page is inert, as its aria-modal says and
 // as behaviour.ts inertBeside does later: each sibling of the sheet and of its ancestors, marked
 // data-tm-inert so that closing, or LegendDock taking over, gives back only these. The era button is
 // inert with the rest, so a tap on it lands beside the sheet and only closes it; in a browser without
-// inert the tap reaches the button, which closes the sheet before it goes to the list. From data-js
+// inert the tap reaches the button, which closes the sheet before it shows the list. From data-js
 // on it does nothing, and LegendDock keeps a sheet it opened (or, on a window grown wide in the
 // meantime, closes it).
-const standIn = `(function(){var r=document.querySelector('[data-timeline]'),d=r&&r.querySelector('.tmDock'),s=r&&r.querySelector('[data-show-button]');if(!d||!s)return;var a={'data-sheet':'open',role:'dialog','aria-modal':'true','aria-labelledby':'tm-legend-title'};function early(){return r.isConnected&&!r.hasAttribute('data-js')}function set(o){for(var k in a)o?d.setAttribute(k,a[k]):d.removeAttribute(k);s.setAttribute('aria-expanded',o?'true':'false');for(var m=document.querySelectorAll('[data-tm-inert]'),j=0;j<m.length;j++){m[j].removeAttribute('inert');m[j].removeAttribute('data-tm-inert')}if(o)for(var p=d;p.parentElement&&p!==document.body;p=p.parentElement)for(var c=p.parentElement.firstElementChild;c;c=c.nextElementSibling)if(c!==p&&!c.hasAttribute('inert')&&!/^(SCRIPT|STYLE|NOSCRIPT|TEMPLATE|LINK|META)$/.test(c.tagName)){c.setAttribute('inert','');c.setAttribute('data-tm-inert','')}}function close(){set(false);s.focus()}addEventListener('click',function(e){var t=e.target;if(!early()||!(t instanceof Element))return;var o=d.hasAttribute('data-sheet');if(t.closest('[data-show-button]')){e.stopPropagation();if(o)close();else{set(true);var i=d.querySelector('input');i&&i.focus()}}else if(t.closest('.tmBarEra')){e.stopPropagation();o&&set(false);var n=document.getElementById('eras'),l=n&&n.querySelector('a');n&&n.scrollIntoView();l&&l.focus({preventScroll:true})}else if(o&&(t.closest('.tmDone')||!d.contains(t))){e.stopPropagation();e.preventDefault();close()}},true);addEventListener('keydown',function(e){if(early()&&e.key==='Escape'&&d.hasAttribute('data-sheet')){e.preventDefault();close()}},true)})()`
+const standIn = `(function(){var r=document.querySelector('[data-timeline]'),d=r&&r.querySelector('.tmDock'),s=r&&r.querySelector('[data-show-button]');if(!d||!s)return;var a={'data-sheet':'open',role:'dialog','aria-modal':'true','aria-labelledby':'tm-legend-title'};function early(){return r.isConnected&&!r.hasAttribute('data-js')}function set(o){for(var k in a)o?d.setAttribute(k,a[k]):d.removeAttribute(k);s.setAttribute('aria-expanded',o?'true':'false');for(var m=document.querySelectorAll('[data-tm-inert]'),j=0;j<m.length;j++){m[j].removeAttribute('inert');m[j].removeAttribute('data-tm-inert')}if(o)for(var p=d;p.parentElement&&p!==document.body;p=p.parentElement)for(var c=p.parentElement.firstElementChild;c;c=c.nextElementSibling)if(c!==p&&!c.hasAttribute('inert')&&!/^(SCRIPT|STYLE|NOSCRIPT|TEMPLATE|LINK|META)$/.test(c.tagName)){c.setAttribute('inert','');c.setAttribute('data-tm-inert','')}}function close(){set(false);s.focus()}addEventListener('click',function(e){var t=e.target;if(!early()||!(t instanceof Element))return;var o=d.hasAttribute('data-sheet');if(t.closest('[data-show-button]')){e.stopPropagation();if(o)close();else{set(true);var i=d.querySelector('input');i&&i.focus()}}else if(t.closest('.tmBarEra')){e.stopPropagation();o&&set(false);var n=document.getElementById('eras'),l=n&&n.querySelector('a');n&&(n.setAttribute('data-early',''),n.scrollIntoView());l&&l.focus({preventScroll:true})}else if(o&&(t.closest('.tmDone')||!d.contains(t))){e.stopPropagation();e.preventDefault();close()}},true);addEventListener('keydown',function(e){if(early()&&e.key==='Escape'&&d.hasAttribute('data-sheet')){e.preventDefault();close()}},true)})()`
 
 // Without scripts there is no phone bar, no pill and no sheet: the legend sits in the page, above the
-// first era on a phone or tablet and at the top right of the column on a wide window.
-const noScript = `.tmPhoneBar,.tmPill,.tmDone,.tmScrim{display:none!important}
-@media not all and (min-width:1100px){.tmDock{position:static!important;transform:none!important;visibility:visible!important;max-height:none!important;overflow:visible!important;box-shadow:none!important;border-radius:0!important;padding:0!important;margin:0 0 4vh!important;background:none!important}.tmLegendBox{border:1px solid var(--line);border-radius:12px;padding:16px 18px}}`
+// first part on a phone or tablet and at the top right of the column on a wide window. The list of
+// parts shows every event, since nothing can tell it which part is being read.
+const noScript = `.tmPhoneBar,.tmPill,.tmDone,.tmScrim{display:none!important}.tmRail .tmRailEvents{display:block!important}
+@media not all and (min-width:1100px){.tmRail{display:block!important}.tmDock{position:static!important;transform:none!important;visibility:visible!important;max-height:none!important;overflow:visible!important;box-shadow:none!important;border-radius:0!important;padding:0!important;margin:0 0 4vh!important;background:none!important}.tmLegendBox{border:1px solid var(--line);border-radius:12px;padding:16px 18px}}`
 
 function Legend({ memories }: { memories: Memories }) {
   const counts = (key: CategoryKey) =>
@@ -63,7 +66,7 @@ function Legend({ memories }: { memories: Memories }) {
   const main = category('main')
   return (
     <fieldset data-legend className="tmLegend">
-      <legend id="tm-legend-title">Show</legend>
+      <legend id="tm-legend-title">Show more events</legend>
       <ul className="tmKinds">
         <li className="tmKind tmKindMain">
           <span className="tmKindBox" aria-hidden="true" />
@@ -133,18 +136,19 @@ function itemsByEra(memories: Memories) {
   const byEra = new Map<EraKey, Item[]>(timelineEras.map((e) => [e.key, []]))
   const add = (era: EraKey, item: Item) => byEra.get(era)?.push(item)
   const rank = (key: CategoryKey) => 1 + categoryOrder.indexOf(key)
-  milestones.forEach((m, i) =>
+  milestones.forEach((m) => {
+    const own = milestones.filter((x) => x.era === m.era)
     add(m.era, {
       // U+FFFF sorts after every date.
       sort: m.slug === CLOSING_CARD ? '\uffff' : m.when.sortKey,
       rank: 0,
       node: (
         <li key={m.slug} className="tmCardItem">
-          <Card m={m} first={i === 0} />
+          <Card m={m} place={own.indexOf(m) + 1} of={own.length} />
         </li>
       ),
-    }),
-  )
+    })
+  })
   for (const r of rows) {
     const c = category(r.category)
     add(r.era, {
@@ -174,21 +178,20 @@ export function Timeline({ memories }: { memories: Memories }) {
     title: e.title,
     span: e.span,
     firstYear: e.firstYear,
+    events: milestones
+      .filter((m) => m.era === e.key)
+      .map((m) => ({ slug: m.slug, year: m.when.start.slice(0, 4), short: m.short })),
   }))
   const photos: ViewerPhoto[] = [
     ...milestones.flatMap((m) =>
-      m.photo
-        ? [
-            {
-              key: m.slug,
-              src: m.photo.src,
-              full: fullResolution(m.photo.src),
-              alt: m.photo.alt,
-              label: m.title,
-              caption: <ViewerCaption photo={m.photo} />,
-            },
-          ]
-        : [],
+      photosOf(m).map((photo, i) => ({
+        key: photoKey(m.slug, i),
+        src: photo.src,
+        full: fullResolution(photo.src),
+        alt: photo.alt,
+        label: m.title,
+        caption: <ViewerCaption photo={photo} />,
+      })),
     ),
     ...rows.flatMap((r) =>
       r.thumb
@@ -213,25 +216,13 @@ export function Timeline({ memories }: { memories: Memories }) {
   ]
   return (
     <div className="timeline" data-timeline>
-      {/* Past the era list, the legend and the rail, to the first era's heading. */}
+      {/* Past the legend and the list of parts, to the first part's heading. Shown on keyboard focus. */}
       <a href={'#era-' + timelineEras[0].key} data-skip-era className="tmSkip">
-        Skip to era
+        Skip to the first part
       </a>
       <header className="tmHead">
         <h1>{intro.h1}</h1>
         <p className="tmLede">{intro.lede}</p>
-        <nav aria-label="Jump to an era" id="eras" className="tmJump">
-          <ol>
-            {timelineEras.map((e) => (
-              <li key={e.key}>
-                <a href={'#era-' + e.key}>
-                  <span className="tmJumpTitle">{e.title}</span>{' '}
-                  <span className="tmJumpSpan">{e.span}</span>
-                </a>
-              </li>
-            ))}
-          </ol>
-        </nav>
       </header>
       <PhoneBar eras={eraLabels} />
       <div className="tmBody">
@@ -241,7 +232,7 @@ export function Timeline({ memories }: { memories: Memories }) {
         <script dangerouslySetInnerHTML={{ __html: applyShow + ';' + standIn }} />
         <EraRail eras={eraLabels} />
         <div className="tmEras">
-          {timelineEras.map((era) => (
+          {timelineEras.map((era, n) => (
             <section
               key={era.key}
               id={'era-' + era.key}
@@ -250,11 +241,16 @@ export function Timeline({ memories }: { memories: Memories }) {
               className="tmEra"
             >
               <header className="tmEraHead">
+                <p className="tmEraPart">
+                  Part {n + 1} of {timelineEras.length}
+                </p>
                 <h2 id={'era-' + era.key + '-title'} tabIndex={-1}>
                   {era.title}
                 </h2>
-                <p className="tmEraSpan">{era.span}</p>
-                <p className="tmEraSentence">{era.sentence}</p>
+                <p className="tmEraSpan">
+                  {era.span} · {eraLabels[n].events.length} events
+                </p>
+                <p className="tmEraIntro">{era.intro}</p>
               </header>
               <ol className="tmList">{byEra.get(era.key)?.map((item) => item.node)}</ol>
             </section>
