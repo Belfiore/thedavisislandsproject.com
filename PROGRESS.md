@@ -1,3 +1,20 @@
+# A click waited for the map to be built · December 29, 2026
+
+Branch `claude/amazing-babbage-713kp3`. A reported INP of 595 ms on a header link to the 3D map, 594 ms of it input delay: the main thread was busy, not the link's handler.
+
+`start()` in `src/atlas/scene.ts` made the shore, ground, docks, south end and Village surroundings in one task, and `island()` made the island's buildings, yards and plants in another. The first is now `prepare()`, which runs before `start()` and ends its task between pieces (`src/atlas/breathe.ts`). `island()` does the same, and attaches what it made only when all of it is made.
+
+A key pressed every 250 ms for the first 25 s of `/explore`, production build, Chromium drawing WebGL on the processor, three runs each. Times are how long a press waited.
+
+| | Before | After |
+|---|---|---|
+| Longest wait in the first 2.5 s | 801 to 1,032 ms | 114 to 133 ms |
+| 90th percentile | 389 to 529 ms | 201 to 263 ms |
+| Presses that waited over 500 ms | 8 to 11 | 5 to 7 |
+| Longest wait in 25 s | 891 to 1,084 ms | 1,126 to 1,264 ms |
+
+The longest wait did not fall, and was higher in these runs. It comes after the first 2.5 s, while the map draws and compiles its shaders, which this machine does on the processor. Not measured on a graphics card.
+
 # Three layout faults · December 28, 2026
 
 Branch `claude/clever-pascal-0nkbcj`.

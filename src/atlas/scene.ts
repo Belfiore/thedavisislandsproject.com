@@ -54,6 +54,7 @@ import { front, frontOfWay, record, type Front } from './street/record'
 import { appearance } from './street/looks'
 import { earlierHeight, nominal } from './street/fronts'
 import type { Walk } from './street/stops'
+import { breathe } from './breathe'
 import { geometry, dispose, details, poolModel, undergrowth } from './geometry'
 import { unpaved } from './mainstreet'
 import { afar, bedding, hedgerows, lawned, yards, type GroundTiles } from './yards'
@@ -128,9 +129,65 @@ const sunStep = 0.2
 const leafy = 7
 /** The middle of the houses layer: between the Aegean Avenue houses and 418 Blanca Avenue. */
 const housesCentre: Point = [-82.4593, 27.9283]
+/**
+ * What the scene is made from that needs no canvas: the shore, the ground, the docks, the south end
+ * and the Village's surroundings. It is made before `start`, a piece to a task (breathe.ts), so that
+ * the page answers a press between two pieces. Nothing is returned once `live` says the page has gone.
+ */
+export async function prepare(data: AtlasData, live: () => boolean) {
+  const made: (() => void)[] = []
+  /** Ends the task. False, with what was made let go, where the page has gone meanwhile. */
+  const next = async () => {
+    await breathe()
+    if (live()) return true
+    for (const letGo of made) letGo()
+    return false
+  }
+  if (!(await next())) return
+  const shoreline = data.land.map((ring) => ring.map(local) as XY[])
+  // Today the island is drawn on its measured shore; earlier years, and the Village in them, keep the old outline (shore.ts).
+  const water = baySurface(shoreline, sunward, presentShore)
+  made.push(() => water.dispose())
+  if (!(await next())) return
+  const shore = shoreToday()
+  if (shore) made.push(() => shore.dispose())
+  if (!(await next())) return
+  const current = shore ? { ...data, land: presentLand } : data
+  const trim = shore && water.present ? trimmer(water.present) : undefined
+  const ground = geometry(data, trim)
+  made.push(() => {
+    dispose(ground.terrain)
+    dispose(ground.town)
+  })
+  if (!(await next())) return
+  // The waterfront, today only: the mapped piers, and docks and boats for atmosphere.
+  const docks = water.present ? marina(current, water.present) : undefined
+  if (docks) made.push(() => docks.dispose())
+  if (!(await next())) return
+  // And what is painted or laid on the ground there: runway markings, court lines, sand, the basin's walk.
+  // What it lays along the shore line goes by the old one: today's has its own.
+  const shoreside = waterfront(shore ? { ...data, land: [] } : data, false)
+  made.push(() => {
+    dispose(shoreside.ground)
+    dispose(shoreside.paint)
+  })
+  // What stands and lies about at the south end, from the boat ramp to the yard of the yacht club: today only, with the rest of the town.
+  const south = southEnd()
+  made.push(() => south.dispose())
+  if (!(await next())) return
+  // Around the Village, today only: City outlines at their lidar heights, and the lidar's tree crowns.
+  // Its houses are built once, before the pools of the island have arrived, so the few beside them come first.
+  basins(villagePools)
+  const around = surroundMesh(true)
+  made.push(() => around.dispose())
+  if (!(await next())) return
+  return { shoreline, water, shore, current, trim, ground, docks, shoreside, south, around }
+}
+
 export function start(
   canvas: HTMLCanvasElement,
   data: AtlasData,
+  prepared: NonNullable<Awaited<ReturnType<typeof prepare>>>,
   select: (b: Building | Place) => void,
   fail: () => void,
   /** Called with the Village building under the pointer, or nothing when there is none. */
@@ -203,15 +260,8 @@ export function start(
     if ((first || next) && view) request()
   })
   const scene = new T.Scene()
-  const shoreline = data.land.map((ring) => ring.map(local) as XY[])
-  // Today the island is drawn on its measured shore; earlier years, and the Village in them, keep the old outline (shore.ts).
-  const water = baySurface(shoreline, sunward, presentShore)
-  const shore = shoreToday()
-  const current = shore ? { ...data, land: presentLand } : data
-  const trim = shore && water.present ? trimmer(water.present) : undefined
-  const { terrain, town, ground, strips, greens, ways, crossings, poolOverview, streetOverview } = geometry(data, trim)
-  // The waterfront, today only: the mapped piers, and docks and boats for atmosphere.
-  const docks = water.present ? marina(current, water.present) : undefined
+  const { shoreline, water, shore, current, trim, docks, shoreside, south, around } = prepared
+  const { terrain, town, ground, strips, greens, ways, crossings, poolOverview, streetOverview } = prepared.ground
   if (shore) town.add(shore.group)
   if (docks) town.add(docks.group)
   /** The piles of every dock on the island, of which a close view draws only its own. */
@@ -226,20 +276,11 @@ export function start(
   const harbour = docks as (typeof docks & Harbour) | undefined
   let lamps: ReturnType<typeof lampGlow> | undefined
   let shopGlow: ReturnType<typeof lampGlow> | undefined
-  // And what is painted or laid on the ground there: runway markings, court lines, sand, the basin's walk.
-  // What it lays along the shore line goes by the old one: today's has its own.
-  const shoreside = waterfront(shore ? { ...data, land: [] } : data, false)
   town.add(shoreside.ground, shoreside.paint)
-  // What stands and lies about at the south end, from the boat ramp to the yard of the yacht club: today only, with the rest of the town.
-  const south = southEnd()
   town.add(south.group)
   // The airfield, whose ground and paint come a moment later with their own data.
   const airfield = airport(request)
   town.add(airfield.group)
-  // Around the Village, today only: City outlines at their lidar heights, and the lidar's tree crowns.
-  // Its houses are built once, before the pools of the island have arrived, so the few beside them come first.
-  basins(villagePools)
-  const around = surroundMesh(true)
   town.add(around.group)
   // The rest of the island, today only, drawn the same way. Its data arrives after the first view.
   let isle: ReturnType<typeof islandMesh> | undefined
@@ -2080,23 +2121,56 @@ export function start(
     const list = measured?.(b.id) ?? []
     if (list.length) scene.add((selected = selectedMesh(list)))
   }
-  /** The island's measured buildings and trees, once fetched. */
-  function island(buildings: IslandBuilding[], find: (way: number) => IslandBuilding[], grown?: Grove, grounds?: Grounds, tiles?: GroundTiles) {
-    if (isle) return
+  let arriving = false,
+    gone = false
+  /**
+   * The island's measured buildings and trees, once fetched. Made a piece to a task (breathe.ts) and
+   * held aside until all of it is made, so that no frame draws half an island.
+   */
+  async function island(buildings: IslandBuilding[], find: (way: number) => IslandBuilding[], grown?: Grove, grounds?: Grounds, tiles?: GroundTiles) {
+    if (arriving) return
+    arriving = true
+    const made: (() => void)[] = []
+    /** Ends the task. False, with what was made let go, where the map has gone meanwhile. */
+    const next = async () => {
+      await breathe()
+      if (!gone) return true
+      for (const letGo of made) letGo()
+      return false
+    }
+    if (!(await next())) return
     if (grounds) basins(grounds.pools.map((p) => p.r))
-    isle = islandMesh(buildings, true, true, undefined, (roofing = roofsRemote(() => pending())))
-    // The ground arrives with it: what is made ahead of need now has that to make.
-    readiedAhead = false
+    // Its worker is let go with the rest of the scene (`destroy`).
+    const mesh = islandMesh(buildings, true, true, undefined, (roofing = roofsRemote(() => pending())))
+    made.push(() => dispose(mesh.group))
+    if (!(await next())) return
     // What lies on the ground, cut back to today's shore, for all that is made of it below.
     // The squares of close ground come cut back already (scripts/compile-tiles.ts).
     if (trim && grounds && !tiles) grounds = landward(grounds, trim)
-    if (grounds) {
-      yard = yards({ ...grounds, cars: [...(grounds.cars ?? []), ...kerbside] }, grown, tiles && { ...tiles, ready: () => request() })
+    const laidOut = grounds && yards({ ...grounds, cars: [...(grounds.cars ?? []), ...kerbside] }, grown, tiles && { ...tiles, ready: () => request() })
+    if (laidOut) made.push(() => laidOut.dispose())
+    if (!(await next())) return
+    const posts = grounds && poles(grounds)
+    if (posts) made.push(() => posts.dispose())
+    if (!(await next())) return
+    const under = undergrowth(data, water.present, laidOut?.covered, grounds && [...rooted(beside(hedgerows(grounds.barriers, undefined, (x, z) => !!water.present && (water.present.toLand(x, z) > 0 || amongRocks(x, z))), grounds.barriers)), ...thicket().filter(({ x, z }) => !mown(x, z)), ...bedding(grounds.planting ?? { strips: [], shrubs: [] }), ...courtPlants])
+    made.push(() => under.dispose())
+    if (!(await next())) return
+    // Of the thousands of surveyed trees, those little over a pixel across are not drawn over the whole island.
+    const surveyedTrees = grown && flora(rooted(grounds ? clearOf(grove(grown), grounds.pools.map((p) => p.r), [...(grounds.cars ?? []), ...kerbside]) : grove(grown)), 0.5, 0.0032)
+    if (surveyedTrees) made.push(() => surveyedTrees.dispose())
+    if (!(await next())) return
+
+    isle = mesh
+    // The ground arrives with it: what is made ahead of need now has that to make.
+    readiedAhead = false
+    if (grounds && laidOut) {
+      yard = laidOut
       town.add(yard.group)
       // The ball fields, the courts and the playground, which come a moment later with their own data.
       town.add((pitches = fields(request)).group)
       shownLamps = grounds.lamps ?? []
-      town.add((lines = poles(grounds)).group)
+      town.add((lines = posts!).group)
       // The surveyed streets take the place of the mapped ones, and the lawns, paths and courts that of a park's one sheet.
       // The sheets still answer a click: a court opens the landmark it belongs to.
       ways.visible = !grounds.roads.length
@@ -2104,11 +2178,10 @@ export function start(
       strips.visible = false
       if (grounds.lawns) for (const land of shore ? [terrain, shore.land] : [terrain]) lawned(land, grounds.lawns, land !== terrain)
     }
-    greenery = undergrowth(data, water.present, yard?.covered, grounds && [...rooted(beside(hedgerows(grounds.barriers, undefined, (x, z) => !!water.present && (water.present.toLand(x, z) > 0 || amongRocks(x, z))), grounds.barriers)), ...thicket().filter(({ x, z }) => !mown(x, z)), ...bedding(grounds.planting ?? { strips: [], shrubs: [] }), ...courtPlants])
+    greenery = under
     town.add(greenery.group)
-    if (grown) {
-      // Of the thousands of surveyed trees, those little over a pixel across are not drawn over the whole island.
-      trees = flora(rooted(grounds ? clearOf(grove(grown), grounds.pools.map((p) => p.r), [...(grounds.cars ?? []), ...kerbside]) : grove(grown)), 0.5, 0.0032)
+    if (surveyedTrees) {
+      trees = surveyedTrees
       trees.group.name = 'Trees'
       town.add(trees.group)
     }
@@ -2363,6 +2436,7 @@ export function start(
       ease((p) => ({ ...p, turn: Math.round(p.turn / (2 * Math.PI)) * 2 * Math.PI }))
     },
     destroy() {
+      gone = true
       panel?.()
       perf?.dispose()
       walker.dispose()
