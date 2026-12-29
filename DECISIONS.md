@@ -2275,3 +2275,12 @@ Main moved by twelve pull requests while the smooth-motion work was on its branc
 - **The cap on pixels is for a moving view only** (see "One governor", above): found while looking into the same comparison, by reading the canvas's size in a 2880 by 1800 window.
 - **Tests brought in line, none skipped.** Main's test that ground squares come one after another now asks as the map asks, with a frame's allowance. This branch's test that stepped ground equals ground made at once allows for the sheet from afar, which main keeps up while squares are laid, and checks that it is put away after. The rule that the scene has one timer allows a second: the four seconds a lost graphics card is given to come back.
 
+
+## A browser test looks at the legend once the page has answered the scroll (2026-12-29)
+
+On a wide window the timeline's legend is an open panel until the reader scrolls, then folds to its pill. The page hears of a scroll in the browser's next frame, and React draws the fold in a task of its own after that frame. A test that scrolled and looked at once could find the panel still open, and its click then waited for a control the fold had hidden, until the test ran out of time. `showLegend` in `tests/browser/timeline.spec.ts` now waits before it looks: for a frame, whose callbacks run after its scroll events, and then for an idle callback, which runs once the page has run all it had queued. No length of time is waited for, and the page is not changed.
+
+- **Not a wait for the dock's `data-state`.** Where the page stands does not say which state is coming. A panel that held focus while the page scrolled stays open after focus has left it, until the next scroll (5 times of 5 here). A helper that waited for the pill wherever a scroll calls for one would wait there for good.
+- **Not a retry inside the helper.** The fold that did the harm landed after the helper had looked and returned, where a retry inside it cannot see it.
+- **Not a retry round each use of the legend.** Every box ticked and every Reset would need one, and a run that looked too soon would still spend a click's whole wait before it tried again.
+- **Not a mark on the page for tests to wait on.** The page does as designed, and the mark would be there for the tests alone.
