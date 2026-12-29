@@ -347,7 +347,10 @@ export function RecordDrawer({
               className="lmHandle"
               onClick={() => setExpanded(!expanded)}
               aria-expanded={expanded}
-              aria-label={expanded ? 'Show less of the record' : 'Show more of the record'}
+              // The handle shows one word, and its name holds that word (WCAG 2.5.3): "More" is in "Show more of
+              // the record". Drawn up, it shows "Map", which "Show less of the record" left out, so the name
+              // begins with it.
+              aria-label={expanded ? 'Map: show less of the record' : 'Show more of the record'}
             >
               <span className="lmGrip" aria-hidden="true" />
               <span className="lmHandleText" aria-hidden="true">

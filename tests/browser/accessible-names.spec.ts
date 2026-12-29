@@ -1,4 +1,4 @@
-import { test, expect, type Page } from '@playwright/test'
+import { test, expect, type Locator, type Page } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 
 // Label in Name (WCAG 2.5.3, level A): the words a link or a button shows are in the name it gives to assistive
@@ -8,6 +8,9 @@ import AxeBuilder from '@axe-core/playwright'
 // Most of them break only when an outside picture does not load. The words that stand in for the picture are then
 // shown inside a link or a button whose aria-label left them out. So each page is read twice: with every outside
 // picture refused, as on a machine that cannot reach the libraries, and with every one answered.
+//
+// The audit's sweep opens no drawer, so it missed three more of the same kind, which the second half of this file
+// holds: the numbered source links, the buttons of a photo collection and the handle of a sheet on a phone.
 
 const sizes = [
   ['desktop', { width: 1440, height: 900 }],
@@ -54,10 +57,13 @@ async function seeAll(page: Page) {
     await wait(400)
   })
 }
-/** The links and buttons whose name, by axe-core's reading, does not hold the words they show. */
-async function mismatches(page: Page, within?: string) {
+/**
+ * The links and buttons whose name, by axe-core's reading, does not hold the words they show: on the whole page, or
+ * on all of it but one part that is named and accounted for where it is left out.
+ */
+async function mismatches(page: Page, except?: string) {
   const scan = new AxeBuilder({ page }).withRules(['label-content-name-mismatch'])
-  const { violations } = await (within ? scan.include(within) : scan).analyze()
+  const { violations } = await (except ? scan.exclude(except) : scan).analyze()
   return violations.flatMap((v) => v.nodes.map((n) => n.target.join(' ')))
 }
 
@@ -272,9 +278,9 @@ test('a row of the photographs over time names its picture and the date it does 
   await expect(open).toHaveAccessibleName(
     new RegExp('^Open in the gallery · ' + literal(alt) + ' · \\S'),
   )
-  // Only the photographs. The numbered source links of the same drawer are a separate matter: "15–17" is shown and
-  // "Sources 15 to 17" is the name, which is how the range is meant to be read aloud.
-  expect(await mismatches(page, '.villagePhotos')).toEqual([])
+  // The whole page. This scan once kept to the photographs, because the numbered source links of the same drawer
+  // showed "15–17" and were named "Sources 15 to 17". They are named by what they show now.
+  expect(await mismatches(page)).toEqual([])
 })
 
 test('the unseen words of a name stay inside their button and do not widen the page', async ({
@@ -293,3 +299,201 @@ test('the unseen words of a name stay inside their button and do not widen the p
   )
   expect(sideways).toBe(0)
 })
+
+// The drawers: a record of the Village, of a place or an event on the map, and a landmark's story. Each has numbered
+// source links in its text, and a photo collection at its head: one large photograph, a row of previews and, on the
+// last preview, the count of the photographs that are not previewed.
+
+/** What the large photograph of a collection shows when it did not load (components/gallery/collection.tsx). */
+const leadMissing = 'Photograph unavailable here The description and archive record are below'
+
+/** The words a control shows: its text, without the words that are placed out of sight for its name alone. */
+async function shownWords(control: Locator) {
+  const text = await control.evaluate((node) => {
+    const texts: string[] = []
+    const walk = document.createTreeWalker(node, NodeFilter.SHOW_TEXT)
+    for (let at = walk.nextNode(); at; at = walk.nextNode())
+      if (!at.parentElement!.closest('.srOnly')) texts.push(at.textContent ?? '')
+    return texts.join(' ')
+  })
+  return text.match(/[\p{L}\p{N}]+/gu) ?? []
+}
+/** A name that holds those words, each one whole and in the order they are shown, whatever else it says. */
+const holding = (words: string[]) =>
+  new RegExp(
+    '(?<![\\p{L}\\p{N}])' + words.map(literal).join('[^\\p{L}\\p{N}]+') + '(?![\\p{L}\\p{N}])',
+    'u',
+  )
+
+const drawers: {
+  what: string
+  path: string
+  /** The pin on the home page that opens it. */
+  pin?: string
+  drawer: string
+  /** On a phone it is a sheet over the lower part of the map, with a handle that draws it up. */
+  sheet: boolean
+  /** It has more photographs than it previews, so its last preview carries a count. */
+  counted: boolean
+  /** A part of the page that the scan leaves out. */
+  except?: string
+}[] = [
+  {
+    what: 'a building of the Village',
+    path: '/village?building=bld-0005',
+    drawer: '.recordDrawer[data-building="bld-0005"]',
+    sheet: false,
+    counted: true,
+  },
+  {
+    what: 'a record with a collection',
+    path: '/explore?place=f-4c-phantom-crash-1966&year=1966',
+    drawer: '.recordDrawer[data-event="f-4c-phantom-crash-1966"]',
+    sheet: true,
+    counted: false,
+    // The marks of the year ruler under the map are another matter, and are not in the drawer. A marked year that
+    // follows a marked year shows its last two figures, "82", and is named by the year, "1982". With the ruler at
+    // 1966 that mark is on screen at a desk. It is noted in PROGRESS.md and left to its own change.
+    except: '.rulerMarks',
+  },
+  {
+    what: 'a landmark with a collection',
+    path: '/explore?landmark=davis-island-yacht-club',
+    drawer: '[data-landmark-drawer="davis-island-yacht-club"]',
+    sheet: true,
+    counted: true,
+    except: '.rulerMarks',
+  },
+  {
+    what: 'a landmark opened from the home page',
+    path: '/',
+    pin: 'roy-jenkins-pool',
+    drawer: '[data-landmark-drawer="roy-jenkins-pool"]',
+    sheet: true,
+    counted: true,
+  },
+]
+
+for (const { what, path, pin, drawer: selector, sheet, counted, except } of drawers)
+  for (const pictures of states)
+    for (const [name, size] of sizes)
+      test(`what is shown is in the name · the drawer of ${what} · pictures ${pictures} · ${name}`, async ({
+        page,
+        baseURL,
+      }) => {
+        await outside(page, baseURL!, pictures)
+        await page.emulateMedia({ reducedMotion: 'reduce' })
+        await page.setViewportSize(size)
+        await page.goto(path)
+        if (pin) await page.locator(`[data-hero-pin="${pin}"]`).click()
+        const drawer = page.locator(selector)
+        const set = drawer.locator('.pcSet')
+        await expect(set).toBeVisible()
+
+        // The handle of a sheet shows one word. Down, "More", which "Show more of the record" holds. Drawn up, "Map",
+        // which "Show less of the record" did not.
+        const handle = drawer.locator('.lmHandle')
+        if (sheet && name === 'phone') {
+          await expect(handle).toHaveText('More')
+          await expect(handle).toHaveAccessibleName('Show more of the record')
+          await handle.click()
+          await expect(handle).toHaveText('Map')
+          await expect(handle).toHaveAccessibleName('Map: show less of the record')
+        } else await expect(handle).toBeHidden()
+
+        // Every photograph of the set has been asked for, and has come or has not.
+        const buttons = set.locator('[data-photo-open]')
+        const previews = set.locator('.pcPreviews [data-photo-open]')
+        await previews.last().scrollIntoViewIfNeeded()
+        const panels = set.locator('.pcMissing')
+        if (pictures === 'refused') await expect(panels).toHaveCount(await buttons.count())
+        else {
+          await expect
+            .poll(() =>
+              set
+                .locator('img')
+                .evaluateAll((all) =>
+                  all.every(
+                    (i) =>
+                      (i as HTMLImageElement).complete && (i as HTMLImageElement).naturalWidth > 0,
+                  ),
+                ),
+            )
+            .toBe(true)
+          await expect(panels).toHaveCount(0)
+        }
+
+        // No button of the set takes an aria-label, which would name it without the words it shows. Whatever one
+        // shows, a panel's words or a count, is in its name, whole and in order.
+        for (const button of await buttons.all()) {
+          expect(await button.getAttribute('aria-label')).toBeNull()
+          const words = await shownWords(button)
+          if (pictures === 'refused') expect(words.length).toBeGreaterThan(0)
+          if (words.length) await expect(button).toHaveAccessibleName(holding(words))
+        }
+
+        // The large photograph: its place in the set, then its caption and date as they are printed under it, then
+        // the words of the panel that stands in for it.
+        const count = Number(await set.getAttribute('data-photo-count'))
+        const opens = '^Open photograph \\d+ of ' + count + ': '
+        const caption = oneLine(await set.locator('.pcLead .pcCaption').innerText())
+        const taken = oneLine(
+          await set.locator('.pcLead .pcDate').evaluate((date) => date.firstChild!.textContent),
+        )
+        await expect(set.locator('.pcLeadButton')).toHaveAccessibleName(
+          new RegExp(
+            opens +
+              literal(caption) +
+              ', ' +
+              literal(taken) +
+              (pictures === 'refused' ? ' · ' + literal(leadMissing) : '') +
+              '$',
+          ),
+        )
+
+        // The previews: each with the date printed under it. A panel shows the year alone, so its name says first
+        // what the large panel shows. The last carries the count of the photographs that are not previewed.
+        const shown = await previews.count()
+        const more = count - 1 - shown
+        expect(more > 0).toBe(counted)
+        for (let n = 0; n < shown; n++) {
+          const button = previews.nth(n)
+          const date = oneLine(
+            await button.locator('xpath=..').locator('.pcPreviewDate').innerText(),
+          )
+          const last = more > 0 && n === shown - 1
+          await expect(button.locator('.pcMore')).toHaveCount(last ? 1 : 0)
+          await expect(button).toHaveAccessibleName(
+            new RegExp(
+              opens +
+                '\\S.*, ' +
+                literal(date) +
+                (pictures === 'refused'
+                  ? ' · Photograph unavailable here · ' +
+                    (date.match(/\d{4}/)?.[0] ?? literal(date))
+                  : '') +
+                (last ? ' · \\+' + more + ' more photographs' : '') +
+                '$',
+            ),
+          )
+        }
+
+        // The numbered source links: one number is "Source 5", and a range is named as it is written, "Sources
+        // 15–17". It was named "Sources 15 to 17", which is not what the link shows. A note in a folded part of the
+        // record has no name until that part is opened, so every link's label is read, and the name of each one
+        // that is on show.
+        const notes = drawer.locator('.rdCite a')
+        const figures = (await notes.allTextContents()).map(oneLine)
+        let ranges = 0
+        for (const [n, figure] of figures.entries()) {
+          const range = /^\d+–\d+$/.test(figure)
+          const named = (range ? 'Sources ' : 'Source ') + figure
+          await expect(notes.nth(n)).toHaveAttribute('aria-label', named)
+          if (!(await notes.nth(n).isVisible())) continue
+          await expect(notes.nth(n)).toHaveAccessibleName(named)
+          if (range) ranges++
+        }
+        expect(ranges).toBeGreaterThan(0)
+
+        expect(await mismatches(page, except)).toEqual([])
+      })
