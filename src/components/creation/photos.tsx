@@ -100,6 +100,9 @@ export function Credit({ photo, full = false }: { photo: SeriesPhoto; full?: boo
   )
 }
 
+/** What a figure shows in place of a photograph that did not load. */
+const missing = 'Photograph unavailable here. Open it at its archive.'
+
 /** A photograph on the page, whole, with its credit. A click opens the viewer. */
 export function SeriesFigure({ id, eager = false, size = 'wide' }: { id: string; eager?: boolean; size?: 'wide' | 'tile' }) {
   const viewer = useContext(ViewerContext)
@@ -121,10 +124,11 @@ export function SeriesFigure({ id, eager = false, size = 'wide' }: { id: string;
           e.preventDefault()
           viewer!.open(id)
         }}
-        aria-label={'Open photograph: ' + photo.title}
+        // The words that stand in for a picture that did not load are in the name too (WCAG 2.5.3).
+        aria-label={'Open photograph: ' + photo.title + (failed ? ' · ' + missing : '')}
       >
         {failed ? (
-          <span className="seriesMissing">Photograph unavailable here. Open it at its archive.</span>
+          <span className="seriesMissing">{missing}</span>
         ) : (
           // eslint-disable-next-line @next/next/no-img-element
           <img

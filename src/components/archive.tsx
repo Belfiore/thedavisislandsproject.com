@@ -29,7 +29,10 @@ export function Photo({
     >
       <div className="photo">
         {linked ? (
-          <Link href={'/archive/' + id} aria-label={'View photograph · ' + item.title}>
+          // Named by what it holds: the picture's description, or the words that stand in for a picture that did not
+          // load. An aria-label here would hide those words from the name.
+          <Link href={'/archive/' + id}>
+            <span className="srOnly">View photograph · </span>
             {picture}
           </Link>
         ) : (

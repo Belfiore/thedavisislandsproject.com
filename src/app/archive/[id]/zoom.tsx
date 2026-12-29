@@ -12,9 +12,12 @@ export function Zoom({ id, alt }: { id: number; alt: string }) {
   const item = photograph(id)
   return (
     <>
-      <button className="enlarge" aria-label="Enlarge photograph" onClick={() => setOpen(true)}>
+      {/* Named by what it does and then by what it holds: the print's title, or the words that stand in for a print
+          that did not load. An aria-label would hide those words from the name (WCAG 2.5.3). */}
+      <button className="enlarge" onClick={() => setOpen(true)}>
+        <span className="srOnly">Enlarge photograph</span>
         <ArchiveImage id={id} eager />
-        <span>
+        <span className="enlargeIcon" aria-hidden="true">
           <Maximize2 size={18} />
         </span>
       </button>

@@ -1,3 +1,146 @@
+# Three layout faults · December 28, 2026
+
+Branch `claude/clever-pascal-0nkbcj`.
+
+1. Home timeline: tile headings were aligned to the bottom, so a two-line span lifted its era name above the others. They now align to the top. The storms era has a mat that reads "No cleared photograph yet" in place of a tall panel.
+2. Home Village strip: card titles touched their pictures. They now have 14 px above them.
+3. An open header menu was painted under the tour's sticky bar. The header now rises above it while a menu is open.
+
+# The catalog leaves every page's first load · December 29, 2026
+
+Branch `claude/exciting-heisenberg-6590vh`, from main at `ad5dc19`, the merge of pull request #119. This is finding 2 of the audit in pull request #121, which is still open: the header's search put the whole catalog in every page's first load. Nothing under `research/` was edited, nothing in `/timeline`, and no package was added.
+
+**Two things put it there, not one.** The audit named the first. Measuring found the second, which was hidden behind it.
+
+1. `src/components/header.tsx` imported the records, the photographs, the stories, the three series, the evidence and the timeline index to search them. The header is in the root layout, so their script was in every page: 444 kB, 103 gzipped.
+2. Every page also fetched all of the home page's script: 850 kB, 134 gzipped, with the Village's records (577 kB) and the catalog in it. Next's webpack build lists, for each page, the script each Client Component needs, and a component that both the root layout and the home page draw from the server is listed with the home page's. The footer's links, its invitation and the links on the not-found page were three such.
+
+The two share the catalog's own 134 kB, so the audit's "about 1.1 MB" was the two together, and the larger part of it was never the search's. Taking the imports out of the header alone left 1,459 kB of the 1,767 on `/about`.
+
+**What changed.**
+
+1. The search is `src/components/header-search.ts`, the same code moved. The header imports nothing from `@/content`. It fetches the search when Search is first pointed at, focused, pressed or opened, and the root layout works out on the server the list an open search shows before anything is typed (every place and every Island Story, 2.1 kB) and hands it to the header.
+2. The footer (`src/components/footer.tsx`) and the body of the not-found page (`src/components/missing.tsx`) are Client Components, so the root layout draws nothing from the server that the home page also draws. Their markup is as it was.
+
+**First load, before and after.** The scripts each page's own HTML names, as the audit counted them: `next build --webpack`, served by `next start`, gzip at level 9 (`scripts/first-load.mjs`, new). Main at `ad5dc19` gives the audit's figures again.
+
+| Page | Before, raw | After, raw | Before, gzipped | After, gzipped |
+|---|---|---|---|---|
+| `/about` | 1,767.2 kB | 611.2 kB | 396.8 kB | 190.4 kB |
+| `/sources` | 1,766.5 kB | 610.5 kB | 396.5 kB | 190.1 kB |
+| `/stories` | 1,769.7 kB | 613.7 kB | 397.8 kB | 191.4 kB |
+| `/places` | 1,774.6 kB | 618.6 kB | 399.3 kB | 192.9 kB |
+| `/archive` | 1,767.2 kB | 611.2 kB | 396.8 kB | 190.4 kB |
+| `/timeline` | 1,788.5 kB | 643.7 kB | 403.4 kB | 201.3 kB |
+| `/values` | 1,811.6 kB | 655.6 kB | 411.6 kB | 205.2 kB |
+| `/branding` | 1,781.0 kB | 723.0 kB | 401.6 kB | 210.2 kB |
+| `/houses` | 1,905.0 kB | 749.0 kB | 419.3 kB | 212.8 kB |
+| `/saved` | 1,771.4 kB | 765.6 kB | 398.6 kB | 227.9 kB |
+| `/storms` | 1,988.6 kB | 832.6 kB | 463.8 kB | 257.4 kB |
+| `/tour` | 2,307.8 kB | 1,151.8 kB | 550.5 kB | 344.1 kB |
+| `/` | 1,763.7 kB | 1,457.8 kB | 395.2 kB | 323.2 kB |
+| `/explore`, `/village` | 3,107.9 kB | 2,800.8 kB | 721.0 kB | 648.7 kB |
+
+Each figure counts Next's polyfills, 112.6 kB (39.5 gzipped), which the HTML names for old browsers and a current one never fetches. Without them `/about` goes from 1,654.6 kB to 498.6 (357.3 to 150.9 gzipped). Of the 1,074 pages the build prerenders, all asked for the home page's script before and one does now, the home page. The home page, the map and the Village still hold the Village's records and the catalog in their first load because their own components read them.
+
+**What a first load is not.** About half a second after a page is running, Next's router fetches ahead the pages behind the links in view, with their script. The logo links to the home page, so its script, the Village's records and the catalog among it, is still downloaded on every page: after the page answers, and not before it can. On `/about`, in the first six seconds (`scripts/later-load.mjs`, new):
+
+| | Before | After |
+|---|---|---|
+| Named in the HTML and fetched | 1,654.6 kB, 357.3 gzipped | 498.6 kB, 150.9 gzipped |
+| Fetched ahead by the router | 439.5 kB, 119.1 gzipped | 1,392.4 kB, 270.4 gzipped |
+| Together | 2,094.1 kB, 476.4 gzipped | 1,891.0 kB, 421.3 gzipped |
+| Fetched when Search is first pointed at | nothing | 206.9 kB, 56.5 gzipped |
+
+So what a page must have before it answers fell by two thirds, and what a visit downloads in all fell by a tenth. Where the router has fetched nothing ahead, the first use of Search fetches 443.6 kB (102.9 gzipped) in six scripts.
+
+**The search behaves as it did.** Compared between the build before and the build after, in a browser:
+
+- The header, the footer and the skip link as the server sends them are the same byte for byte on 15 pages, and so is the not-found page's body. The 21 links of the closed search are still in every page's HTML.
+- For 309 searches drawn from every word the search reads, and the awkward ones (nothing, spaces, a full stop, initials, an address written three ways), the results are the same markup: 1,316 result links, 7 searches with no matches.
+- The keyboard is the same: focus goes to the box, Escape empties a box that has words in it and a second Escape closes Search and gives focus back to its button, and Tab goes the same way.
+
+**While the search is on its way.** The box takes what is typed. The list stays as it is with an empty box, residents' stories wait with it, and nothing says that a word has no matches. When the search arrives the list answers what was typed. If the download fails the list gives way to "The search did not load. Check the connection, then type again.", and the next letter asks again.
+
+**Tests.** `tests/header-search.test.ts`: what each group finds, that the empty list is plain values, that nothing the header imports reaches `src/content`, and that the root layout and the home page draw no Client Component in common from the server. `tests/browser/search-load.spec.ts`: no script on `/about` or on a missing page holds any of the six sources until Search is pointed at or focused, when all six arrive; a search typed as the page becomes interactive, with the catalog held back, is answered when it comes; a failed download is said and asked for again. All four browser tests fail on main's build. `tapAsInteractive` moved from `navigation.spec.ts` to `tests/browser/interactive.ts`, which both files use.
+
+**Checks.** `npm run typecheck` is clean. `npm test`: 1,308 of 1,308 pass. `npm run build` passes. `SOFTWARE_GL=1 npm run test:e2e` on one worker, 56.7 minutes: 462 of 464 pass, the four new tests among them. On GitHub the commit before this entry (`3fe4c61`) passed all of it: `verify` and the eight browser shards. Neither of the two that failed here uses the header's search, and neither failure is this change's.
+
+1. `timeline.spec.ts:1528` at desktop size, "Reset with an era's last row near the top keeps the next era's heading in view", ran out of its 135 seconds. Run alone it does so 1 time in 10 on this build and 5 times in 40 on a build of main. The test's `showLegend` looks at the legend just after a scroll, finds it still open and returns. The legend then folds into its pill, and the click on Reset waits for a link that is no longer shown. `/timeline` and its tests were out of bounds for this change, so the test is as it was found.
+2. `values.spec.ts:132`, "on a phone the dossier is a bottom sheet and nothing overflows", typed an address and pressed Enter at once, and the page fetches its addresses after it is running. Over 20 loads of each build, Enter came 6 to 58 ms after the addresses here and 11 to 78 ms after them on main, so the test passed by that much and no more. Run alone it passed 100 times in 100 on each build. It now waits for the address to be offered before Enter, as the first search in that file already did. With the addresses held back two seconds, the old steps open nothing and the new ones open the record.
+
+**Not done.**
+
+1. **The home page's own script.** It holds the Village's record and its pictures (577 kB, 64 gzipped) because `src/components/village-media.tsx` imports them to draw the Village's cards, and the catalog (134 kB) and the landmark index (79 kB) because `src/components/landmarks/home.tsx` does. With what goes with them that is 850 kB (134 gzipped) of the home page's 1,458, and it is what the router fetches ahead on every other page. Giving those components what they draw from the server would take it off both.
+2. **A compiled index for the search.** Everything the search reads and prints is 89 rows: 20.6 kB, 7.0 gzipped. An index of that, made by the catalog, would replace the 207 to 444 kB the first use fetches now. It needs a second form of the search kept equal to the first, so it was left (see DECISIONS.md).
+3. **The logo's prefetch** was left as it is. Turning it off would save the home page's script on every other page and make the way home slower. That is the owner's choice.
+4. **The timeline test that runs out of time** (the first of the two under Checks) is left for a change that may touch `/timeline`'s tests.
+
+# Bug and performance audit · December 28, 2026
+
+Branch `claude/lucid-hypatia-ovcjhp`. The audit was made on main at `d916ca0` (pull requests 114, 115, 117 and 118 merged) and the branch was then carried onto main at `ad5dc19`, after pull request 119 was merged. Nothing under `research/` was edited, nothing in `/timeline`, and none of the Wikimedia sizing files. No package was added. The account, the tables and the ranked findings are in [docs/pull-requests/bug-perf-audit-2026-12-28](docs/pull-requests/bug-perf-audit-2026-12-28/README.md).
+
+**Not measured on a real graphics card.** The container has none. Script times are with drawing switched off (`scripts/perf-free-graphics.mjs`); contexts, buffers, textures, listeners, workers and frames are counted, which is exact anywhere. Nothing here says how long a card takes to draw a frame.
+
+**What was looked at.** `/explore`, `/village`, `/storms` and `/tour` at 1440 by 900 and 390 by 844: opening, drag, wheel zoom, turn, two finger pinch, years, map life, away and back, a hidden tab, reduced motion. Then 25 routes at both sizes for console errors, exceptions, hydration, failed requests, overflow, headings, names of controls, an axe-core scan and every internal link.
+
+**Three faults corrected, each with a test that fails on main's build.**
+1. The map kept its WebGL context after `/explore` or `/village` was left, until the browser's next collection: one context held after every visit, counted. `destroy()` now lets the context go when the canvas has left the page. None held now (`tests/browser/map-leave.spec.ts`).
+2. The rank numbers in the street table on `/values` were a grey of 2.70 to 1 on the page. They take the site's muted ink, 6.54 to 1.
+3. Each row of that table was ruled in two pieces a pixel apart, because the row's first cell was a flex box. The cell is a table cell again, with the rank and the name in a box inside it. Rows and columns did not move.
+
+**Found sound.** No buffer, texture, program, worker, listener or frame loop is left behind by any 3D page. Changing the year and turning map life on and off gathers nothing. A hidden tab and reduced motion ask for no frames. The storm replay gathers nothing in eight changes of storm and asks for no frames paused, at rest or out of sight. The tour's large map keeps 60 frames a second in a drag and a pinch at phone size. The sweep found no exception, no hydration error, no page wider than its window and no broken link in 1,417.
+
+**Written, measured and not taken.**
+1. A shadow that waits up to 120 ms while the map moves. A pinch draws the shadow map again in 44 to 59% of its frames; with the change 13 to 18%, with 16 to 20% fewer draw calls and the same picture at rest. But script time was no better with drawing off, and the longest frame of a Village pinch was longer in four of eight runs. The gain is on the card, which could not be measured, so it is kept as a patch in the pull request's folder for a trial on a phone.
+2. A clock reading kept for its second: 64 ms became 54 in a seven second pinch. Too little to carry.
+
+**Left for the owner, by weight.** The header's search puts about 1.1 MB of catalog (190 kB gzipped) into every page's first load. Opening the map blocks the page for 0.9 to 1.8 s at a time. One contrast failure left, 4.38 to 1 on the Davis house badge, which is a brand colour. Visible text missing from accessible names on picture links. Two sideways-scrolling regions that a keyboard cannot reach in Safari at phone width. The rest is in the README.
+
+**New scripts.** `scripts/perf-leaks.mjs` counts what a 3D page leaves behind. `scripts/site-sweep.mjs` is the sweep. `scripts/perf-free-graphics.mjs` gained a two finger pinch, the wait from a pointer move to its picture, and the share of frames that draw the shadow map.
+
+**Checks on the final code, on main at `ad5dc19`.** `npm run typecheck` clean. `npm test` 1,303 of 1,303. `npm run build` passes. `npm run test:e2e` with `SOFTWARE_GL=1` and no retries: 463 of 463 in 1.1 hours. Before 119 was merged the branch had 461 of 461 in 1.1 hours, and main at `d916ca0` before any change 458 of 458 in 1.0 hour. `python research/tools/validate.py`: 0 errors, 0 warnings.
+
+# Names that hold what is shown, and no box a keyboard cannot scroll · December 29, 2026
+
+Branch `claude/zealous-hawking-bj78iy`, from main at `ad5dc19`, the merge of pull request #119. Findings 5 and 6 of the audit in pull request #121, which is still open. Its `scripts/site-sweep.mjs` was run from its branch at `2a5074f` and is not part of this branch. Nothing under `research/` and nothing of the timeline was edited. No new package.
+
+**Finding 5: words on a link or button that its name left out (WCAG 2.5.3, level A).** The sweep found axe-core's `label-content-name-mismatch` on 15 page loads. Twelve of them show only when an outside picture does not load, as on the audit's machine and on this one: the words that stand in for the picture, such as "Preview unavailable · See the library record", were shown inside a link or button whose `aria-label` named the picture alone. Those are About, two stories, the overview of the stories, a record page of the archive and `/branding`, at both sizes. Three show for every reader: the Coliseum's pin on the home page, a Village card whose picture is a plate of words, and "Sort by waterfront" on a heading that reads "Water" on a phone.
+
+In each place the name now holds what is shown, whether the picture came or not.
+1. **A link or button around a print from a library** (`Photo` in `components/archive.tsx`, the Enlarge button of a record page, the Village's gallery buttons, a piece on `/branding`) has no `aria-label`. Its name is what it does, in words that are not shown, and then what it holds: the picture's description, or the stand-in's words. The stand-in (`components/print.tsx`) is named by the description and then by the words it shows.
+2. **A photograph of a story series** (`story-series-photo.tsx`, `creation/photos.tsx`) keeps its `aria-label`, and the words shown in place of a failed picture are added to it.
+3. **A Village plate** ("Street scene", "Street View") is read as it stands, then the date on it, then the caption it has no room for. The plate was hidden from assistive technology before.
+4. **A `/branding` plate** is read as it stands: kind, title, date and why there is no picture. It was marked as an image with a name of its own, which kept its words out of the link's name.
+5. **The Coliseum's pin** is named "Coliseum · 1925–67, lost landmark: open its story". Its name began "Davis Islands Coliseum", which the pin does not show. The other four pins keep the catalog's names, which hold the words on them.
+6. **The headings that sort the street table** on `/values` are named "Sort by" and the heading shown: "Sort by Waterfront" at a desk, "Sort by Water" on a phone. The chip over the map is named "Stop highlighting", the street and its count of homes.
+
+**Finding 6: boxes that scroll and that a keyboard cannot reach.** Chrome lets a keyboard into any box that scrolls. Safari does not.
+1. **The key of the `/values` map wraps** on a phone, as it does at a desk. On one line it ran 578 px off the side of a 390 px screen with its scrollbar hidden, so five of the eight colours of the first key were out of sight. It is three lines at 390 px and four at 320.
+2. **The claims tables on `/storms` fit.** Up to 520 px a storm's year goes under its name, a heading may take a second line and so may "million". Unfolded, the first table is 453 px wide: on a 390 px screen its last column, what was paid, was out of sight. Both tables now fit down to 320 px.
+3. **If a claims table is ever wider than its figure, only the table scrolls, and a keyboard can reach it.** `components/scroll-region.tsx` watches the box. While it scrolls, and only then, it takes a tab stop, the role of a group and the table's caption as its name. Where everything fits it adds nothing, so the claims tables take no tab stop at any width today.
+4. **Six more tables on the same two pages, which the sweep never opened.** The tables under a chart ("Read the replay as text", "Acres and depth at each water level", the hourly readings, all the storms, demolition permits by year, and "Show the numbers" on `/values`) are closed until asked for. Opened at 390 px, axe-core found the same fault in four of them, and in a fifth at 320 px. They cannot be folded to fit: the replay is 686 px wide. They are held by the same box, so each takes a tab stop and a name while it scrolls and none while it fits. The hourly readings are taller than their box at every width, so they take one at a desk too.
+
+**Found on the way and corrected.**
+1. **An upright tablet scrolled sideways on `/storms`.** Between 741 and about 840 px the first claims table was wider than its figure with nothing to hold it: the page was 39 px too wide at 741 and 23 at 760. The small print of a heading now goes under it up to 900 px, and the table fits.
+2. **A failed print on a record page was drawn inside the round mark.** `.enlarge span` was written for the mark in the corner and took every span in the button, so "Preview unavailable" was set in a circle 42 px wide and cut off. The rule now names the mark.
+3. **A story-series photograph that failed before the page's script ran** never showed its stand-in, only the browser's broken picture. It checks when it is first drawn, as the library prints do.
+4. **Words that are not shown must sit inside their control.** Placed against the page, the "Sort by" of the last heading of the street table stuck out of the table's own scrolling box on a 320 px phone, and the page scrolled sideways by 4 px. This was caught before it was committed, and a test holds it.
+
+**Tests.** `tests/browser/accessible-names.spec.ts`, 38 tests: each page of the finding at both sizes, once with every outside picture refused and once with every one answered, the name of the control read directly and then axe-core's rule over the whole page. `tests/browser/scroll-regions.spec.ts`, 21 tests: the claims tables at thirteen widths from 320 to 1,440 px, the table forced wider than its figure and scrolled with the arrow keys, the key of the map for each of its five colourings at 320, 390 and 640 px, and every table of `/storms` and `/values` with all of them opened, on a phone and at a desk. Against main's build 43 of the first 55 fail, and the 12 that pass are states main had right. The last four were written after that build was put away. `viewer.spec.ts` found the Enlarge button by its `aria-label`, and now finds it by its class.
+
+**Checks (December 29, 2026), on the final code, in a container with no graphics card.** `npm run typecheck` is clean. `npm test` passes 1,302 of 1,302. `npm run build` passes. `SOFTWARE_GL=1 npm run test:e2e` passes 519 of 519 at the first attempt, with one worker, in 47 minutes: the 460 of main and the 59 new ones. `python3 -m unittest discover -s tests -p 'test_*.py'` passes 20 of 20.
+
+**The sweep, on the final build.** 48 page loads, 24 routes at 1440 by 900 and 390 by 844. Neither rule is reported on any of them. On main `label-content-name-mismatch` was on 15 and `scrollable-region-focusable` on 2. `color-contrast` is on 7 and `target-size` on 4, as on main, and both are outside this work. No broken link in 1,342. A second scan of the same routes and sizes with every outside picture refused and then answered, 96 page loads, found no node for either rule, where main had 52. That scan was made before the last two changes, and the three pages they touch, `/storms`, `/values` and the home page, were scanned again after them.
+
+**A trap in the checkout.** A copy of a build left in the working folder under a name Git does not ignore (here `.next-main`, to serve main beside the branch) makes three unit tests fail with `spawnSync git ENOBUFS`: they list every file Git can see, and 11,000 more are too many for the buffer. Remove the copy, or name it `.next-fixture` or `.next-hosted`, which are ignored.
+
+**Not done.**
+1. **Two more of finding 5's kind, in drawers the sweep does not open.** The numbered source links show "15–17" and are named "Sources 15 to 17", which axe-core counts as a mismatch. It was seen in the Village drawer of a building. The pictures of a collection in a record's or a landmark's drawer (`components/gallery/collection.tsx`) are named by an `aria-label`. That one was read in the code and not run.
+2. **The `/timeline`** has pictures of the same kind and was left alone, as asked.
+3. **The contrast of the Davis house badge** and **the overlapping pins and storm dots** are left to the owner, as the audit says.
+4. **Not tried in Safari or with a screen reader.** The names were read from Chrome's accessibility tree and by axe-core. No Mac or phone was at hand.
+
 # Archive photographs at sizes Wikimedia cuts · December 28, 2026
 
 Branch `claude/magical-fermi-gq9gvv`, from main at `d916ca0`, the merge of pull request #117. The owner asked for the archive to be mended the way the tour was in #118, and gave the sizes of 29 photographs, which Wikimedia would not give to this machine.

@@ -74,7 +74,10 @@ function HeroPin({ slug, className, icon, label, phone }: (typeof heroPins)[numb
       className={'pin ' + className + (lost ? ' ghost' : '') + (phone ? '' : ' wide')}
       data-hero-pin={slug}
       aria-haspopup="dialog"
-      aria-label={`${l.name}${lost ? `, lost landmark, ${l.era_label}` : ''}: open its story`}
+      // A lost landmark's pin reads "Coliseum · 1925–67", which is not in the catalog's name for it. Its name begins
+      // with the words on the pin, as they are written there, so that they can be spoken to voice control (WCAG 2.5.3).
+      // The catalog's name holds the words on every other pin.
+      aria-label={`${lost ? name + ', lost landmark' : l.name}: open its story`}
       onClick={onClick}
     >
       {icon}
