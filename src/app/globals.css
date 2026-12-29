@@ -1458,6 +1458,22 @@ dialog::backdrop {
   display: block;
   margin-top: 14px;
 }
+/* Words for the name of a link or button and not for the eye: what the control does, before the picture it wraps.
+   The picture's own words follow in the page, so the name always holds what is shown (WCAG 2.5.3). */
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+/* The link or button is the box those words are placed in. Placed against the page instead, they escape any
+   scrolling box the control sits in, and at the edge of one they make the whole page scroll sideways. Written
+   inside :where() so that it weighs nothing: a control with a position of its own keeps it. */
+:where(a:has(> .srOnly), button:has(> .srOnly)) {
+  position: relative;
+}
 .offlinePrint {
   display: grid;
   place-items: center;

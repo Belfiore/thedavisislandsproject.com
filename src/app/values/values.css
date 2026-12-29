@@ -295,6 +295,7 @@
   box-shadow: inset 0 0 0 1px #1149331c;
 }
 .streetChip {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -751,7 +752,10 @@
   border-bottom: 1px solid var(--ink);
   padding-bottom: 8px;
 }
+/* Positioned, so that the unseen "Sort by" stays inside the button and inside the table's scrolling box. Placed
+   against the page, it stuck out past the last column on a 320 px phone and made the whole page scroll sideways. */
 .leaderboard thead button {
+  position: relative;
   font: 600 13px var(--sans);
   color: var(--muted);
   display: inline-flex;
