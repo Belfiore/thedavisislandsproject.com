@@ -28,6 +28,7 @@ import { stormVideos } from '@/content/linked-videos'
 import { memoriesByEntity } from '@/resident-stories/queries'
 import { cardWithEvent } from '@/content/timeline'
 import { timelineHref } from '@/content/timeline-index'
+import { ScrollRegion } from '@/components/scroll-region'
 import './storms.css'
 
 // Static, with resident accounts from the shared story cache (refreshed on every publish).
@@ -189,7 +190,7 @@ export default async function StormsPage() {
         <FloodExplorer />
         <details className="tableView depthTable">
           <summary>Acres and depth at each water level</summary>
-          <div className="tableScroll">
+          <ScrollRegion className="tableScroll" label="Acres and depth at each water level">
             <table>
               <thead>
                 <tr>
@@ -223,7 +224,7 @@ export default async function StormsPage() {
                 ))}
               </tbody>
             </table>
-          </div>
+          </ScrollRegion>
         </details>
         <StormSources ids={['src-1212', 'src-1207', 'src-1219']}>
           <p>

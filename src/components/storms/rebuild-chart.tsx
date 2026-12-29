@@ -2,6 +2,7 @@
 import { useState } from 'react'
 import { record, ticks, scale, cumulative, monthLabel } from '@/content/storms'
 import { useWidth, Tip, stepKeys } from './chart'
+import { ScrollRegion } from '@/components/scroll-region'
 
 const { byYear, baseline, postHelene } = record.demolitions
 const peakYear = byYear.find((r) => r.year === 2025)!
@@ -139,7 +140,7 @@ export function DemolitionsByYear() {
       </p>
       <details className="tableView">
         <summary>Demolition permits by year as a table</summary>
-        <div className="tableScroll">
+        <ScrollRegion className="tableScroll" label="Demolition permits by year">
           <table>
             <thead>
               <tr>
@@ -162,7 +163,7 @@ export function DemolitionsByYear() {
               ))}
             </tbody>
           </table>
-        </div>
+        </ScrollRegion>
       </details>
     </figure>
   )

@@ -143,3 +143,65 @@ for (const width of [320, 390, 640])
     }
     expect(await sideways(page)).toBe(0)
   })
+
+// The tables under a chart ("Read the replay as text", "Show the numbers") are closed until asked for, so the sweep
+// never saw them. Opened on a phone, several are wider than the screen, and the hourly readings are taller than
+// their box at any width.
+const boxes = '.tableScroll, .vTable > .vScroll, .ladderScroll'
+/** Each scrolling box of the page, with whether it scrolls and what a keyboard and a screen reader are given. */
+const held = (page: Page) =>
+  page.locator(boxes).evaluateAll((els) =>
+    els.map((el) => ({
+      scrolls: el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1,
+      stop: el.getAttribute('tabindex'),
+      role: el.getAttribute('role'),
+      named: !!(el.getAttribute('aria-label') || el.getAttribute('aria-labelledby')),
+    })),
+  )
+for (const [name, size] of [
+  ['phone', { width: 390, height: 844 }],
+  ['desktop', { width: 1440, height: 900 }],
+] as const)
+  for (const path of ['/storms', '/values'])
+    test(`every table that scrolls can be reached from the keyboard, and no other takes a stop · ${path} · ${name}`, async ({
+      page,
+      baseURL,
+    }) => {
+      await alone(page, baseURL!)
+      await page.setViewportSize(size)
+      await page.goto(path)
+      await page.evaluate(() =>
+        document.querySelectorAll('details').forEach((d) => (d.open = true)),
+      )
+      const want = (box: { scrolls: boolean }) =>
+        box.scrolls
+          ? { ...box, stop: '0', role: 'group', named: true }
+          : { ...box, stop: null, role: null, named: false }
+      await expect
+        .poll(async () =>
+          (await held(page)).filter((box) => JSON.stringify(box) !== JSON.stringify(want(box))),
+        )
+        .toEqual([])
+      const scrolling = (await held(page)).filter((box) => box.scrolls).length
+      if (path === '/storms') {
+        // The hourly readings are taller than their box on any screen. On a phone the replay and the depths are wider.
+        expect(scrolling).toBeGreaterThanOrEqual(name === 'phone' ? 3 : 1)
+        await expect(page.locator('.tableScroll.tall')).toHaveAccessibleName(
+          /^Hourly readings at \S/,
+        )
+        if (name === 'phone') {
+          await expect(page.locator('.theatreText > .tableScroll')).toHaveAccessibleName(
+            'The replay as text',
+          )
+          await expect(page.locator('.depthTable > .tableScroll')).toHaveAccessibleName(
+            'Acres and depth at each water level',
+          )
+        }
+      } else if (name === 'phone') {
+        expect(scrolling).toBeGreaterThanOrEqual(1)
+        await expect(page.locator('.vTable > .vScroll')).toHaveAccessibleName(
+          'Sales and prices, year by year',
+        )
+      } else expect(scrolling).toBe(0)
+      expect(await unreachable(page, 'main')).toEqual([])
+    })
