@@ -32,9 +32,9 @@ The second may well be the failure noted on December 28 as `timeline.spec.ts:440
 
 **Checks, with `SOFTWARE_GL=1`, before #122 was merged in.** `npm run typecheck` clean. `npm test` 1,302 of 1,302. `npm run build` passes. `npm run test:e2e`: 459 of 460 in one hour, the whole of `timeline.spec.ts` among them.
 
-**With #122 merged in.** `npm run build` passes, and the timeline runs in point 4 above.
+**With #122 merged in.** `npm run typecheck` clean. `npm test` 1,308 of 1,308. `npm run build` passes. `npm run test:e2e`: 464 of 464 in 55 minutes, the footer test below among them. On GitHub the pull request's checks passed at `b82aea5`: `verify` and all eight shards of the browser tests.
 
-**The one failure is not from this change.** `prefetch.spec.ts:99`, "the footer's links prefetch nothing · desktop", which runs before the timeline spec, found `/explore` prefetched. It then passed 20 times of 20 alone and 25 of 25 with its file, and it passes on GitHub for main at `cd1e3b2`. A likely cause, not confirmed: until its scripts run, the header's Explore button is a plain link to `/explore` (`NavGroup` in `site-nav.tsx`), and on a slow machine Next can see that link before it becomes a button. Every other route in the failing run is one a passing run prefetches too. It is left for a change of its own.
+**The one failure, before the merge, is not from this change.** `prefetch.spec.ts:99`, "the footer's links prefetch nothing · desktop", which runs before the timeline spec, found `/explore` prefetched. It then passed 20 times of 20 alone and 25 of 25 with its file, and it passes on GitHub for main at `cd1e3b2`. A likely cause, not confirmed: until its scripts run, the header's Explore button is a plain link to `/explore` (`NavGroup` in `site-nav.tsx`), and on a slow machine Next can see that link before it becomes a button. Every other route in the failing run is one a passing run prefetches too. It is left for a change of its own.
 
 # Three layout faults · December 28, 2026
 
