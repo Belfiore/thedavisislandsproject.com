@@ -10,10 +10,8 @@ import '@/components/old-tampa-photos.css'
 import { Header } from '@/components/header'
 import { searchCatalog } from '@/components/header-search'
 import type { Metadata, Viewport } from 'next'
-import { Brand } from '@/components/brand'
-import { FooterInvite } from '@/community/invite'
 import { FragmentHistory } from '@/components/fragment-history'
-import Link from 'next/link'
+import { Footer } from '@/components/footer'
 const title = 'The Davis Islands Project'
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? 'https://davisislandsproject.com'),
@@ -31,41 +29,9 @@ export const viewport: Viewport = { themeColor: '#114933' }
 // Worked out here, on the server, because the header is in every page's first load and the catalog
 // must not be. The header fetches the catalog's search itself when Search is first used.
 const unsearched = searchCatalog('')
-// The footer's three groups. The share link (local edition only) and the map credit sit under them.
-// The links are not prefetched. Otherwise the footer coming into view would fetch each one's page
-// data and code, Explore's included, on any page read to the end; they load when followed instead.
-const footerGroups: [string, [string, string][]][] = [
-  [
-    'Explore',
-    [
-      ['3D Map', '/explore'],
-      ['The Village', '/village'],
-      ['Places', '/places'],
-      ['Self-guided tour', '/tour'],
-      ['D. P. Davis Houses', '/houses'],
-      ['Property Values', '/values'],
-      ['Storms', '/storms'],
-    ],
-  ],
-  [
-    'Stories and archive',
-    [
-      ['Stories', '/stories'],
-      ['Island Stories', '/stories/island'],
-      ['Resident Stories', '/stories/residents'],
-      ['Archive', '/archive'],
-    ],
-  ],
-  [
-    'The project',
-    [
-      ['About', '/about'],
-      ['Historical Branding', '/branding'],
-      ['The Project’s Visual Identity', '/about/branding'],
-      ['Sources', '/sources'],
-    ],
-  ],
-]
+// The header, the fragment history and the footer are the only Client Components drawn from here,
+// and the home page must draw none of them from the server: Next's webpack build would then list
+// that component with the home page's scripts, and every page would fetch them (footer.tsx).
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" suppressHydrationWarning>
@@ -78,34 +44,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         <main id="main" tabIndex={-1}>
           {children}
         </main>
-        <footer className="siteFooter">
-          <div className="footTop">
-            <div className="footBrand">
-              <Brand inverse />
-              <p>The history of Davis Islands in old photographs, maps and stories.</p>
-            </div>
-            <nav className="footNav" aria-label="Footer">
-              {footerGroups.map(([title, links]) => (
-                <div key={title}>
-                  <h2>{title}</h2>
-                  <ul>
-                    {links.map(([label, href]) => (
-                      <li key={href}>
-                        <Link href={href} prefetch={false}>
-                          {label}
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-            </nav>
-          </div>
-          <div className="footBase">
-            <FooterInvite />
-            <a href="https://www.openstreetmap.org/copyright">Map data © OpenStreetMap contributors</a>
-          </div>
-        </footer>
+        <Footer />
       </body>
     </html>
   )
