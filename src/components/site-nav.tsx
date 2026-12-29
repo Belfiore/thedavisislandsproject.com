@@ -174,7 +174,11 @@ function NavGroup({ group, route, onNavigate }: { group: Group; route: string; o
           <ChevronDown size={16} aria-hidden className="navGroupChevron" />
         </button>
       ) : (
-        <Link className="navGroupButton" href={group.links[0].href}>
+        // Never prefetched. With scripts this link lasts one render. Where the browser drew a frame
+        // in that time, Next saw the link in view and began to prefetch Explore's page, from any
+        // page at a desk's width, for a link that was already a button (DECISIONS.md). The list's
+        // own links prefetch while the list is open.
+        <Link className="navGroupButton" href={group.links[0].href} prefetch={false}>
           {group.label}
           <ChevronDown size={16} aria-hidden className="navGroupChevron" />
         </Link>
