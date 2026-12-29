@@ -83,8 +83,9 @@ test('every published picture was verified online, credited, and never copied in
     const source = verified.get(m.asset_id)
     assert.ok(source, m.asset_id + ' is not in the research media list')
     assert.equal(source.http_status, '200', m.asset_id + ' was not verified')
-    // An address research checked, or a cut of the same Wikimedia file.
-    assert.equal(m.image_url, shownAs(source.image_url, 1280), m.asset_id + ' has an address research did not check')
+    // An address research checked, or a cut of the same Wikimedia file. That of 36 Columbia Dr is 640 wide,
+    // so 500 is the widest cut that is not the original.
+    assert.equal(m.image_url, shownAs(source.image_url, m.asset_id === 'ast-9415' ? 500 : 1280), m.asset_id + ' has an address research did not check')
     assert.match(m.image_url, /^https:\/\/(digitalcollections\.hcplc\.org|thumb\.wikimedia\.org)\//)
     assert.match(m.page_url, /^https:\/\//)
     assert.ok(m.credit.includes(m.creator), m.asset_id)
