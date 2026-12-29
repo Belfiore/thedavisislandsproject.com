@@ -12,7 +12,10 @@ import {
   type Photograph,
 } from '@/content/village'
 import { Carousel } from './carousel'
-import { CardPicture, MediaCredit, StreetButton } from './village-media'
+// From village-parts.tsx and not village-media.tsx: the strip is on the home page, and that file
+// reads the Village's records in the browser. Here the server reads them and hands each card what
+// it prints.
+import { CardPicture, MediaCredit, StreetButton } from './village-parts'
 import { cardPhoto, otherNames, streetOf } from '@/content/village-media'
 import { Print } from './print'
 

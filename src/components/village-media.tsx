@@ -1,13 +1,12 @@
 'use client'
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
-import { ArrowUpRight, Images, MapPinned, X } from 'lucide-react'
+import { useMemo, useState } from 'react'
+import { ArrowUpRight, Images, MapPinned } from 'lucide-react'
 import {
   atCaptureText,
   byDecade,
   categoryLabel,
   dateLead,
   displayTitle,
-  embedUrl,
   galleryOf,
   historyItems,
   isAerialText,
@@ -20,12 +19,13 @@ import {
   streetOf,
   streetscape,
   type Category,
-  type Licence,
   type MediaItem,
-  type StreetViewRef,
 } from '@/content/village-media'
 import { business, occupanciesOf } from '@/content/village'
 import { Print } from './print'
+// The pieces that are given all they draw, which the home page uses too, are in village-parts.tsx.
+// This file reads the Village's records, so only /explore and /village may draw from it.
+import { MediaCredit, StreetCredit, StreetEmbed } from './village-parts'
 import { Lightbox, StagePlain, ZoomImage } from './viewer/lightbox'
 import { fullResolution } from './viewer/full-resolution'
 
@@ -40,126 +40,9 @@ export const rightsText = (i: MediaItem) =>
     open: '',
   }[i.display_class]
 
-/** The credit every picture carries, linked to its source, with the licence where it has one. */
-export function MediaCredit({ credit, href, licence, rights }: { credit: string; href?: string | null; licence?: Licence | null; rights?: string }) {
-  return (
-    <span className="photoCredit mediaCredit">
-      {href ? (
-        <a href={href} target="_blank" rel="noreferrer">
-          {credit} <ArrowUpRight size={11} />
-        </a>
-      ) : (
-        credit
-      )}
-      {licence?.href ? (
-        <>
-          {' · '}
-          <a rel="license noreferrer" target="_blank" href={licence.href}>
-            {licence.name}
-          </a>
-        </>
-      ) : licence ? (
-        ' · ' + licence.name
-      ) : rights ? (
-        ' · ' + rights
-      ) : null}
-    </span>
-  )
-}
 const ItemCredit = ({ item }: { item: MediaItem }) => (
   <MediaCredit credit={item.credit} href={item.streetview ? panoUrl(item.streetview) : item.url} licence={item.licence} rights={rightsText(item)} />
 )
-
-/**
- * A live Google Street View, through the Embed API, lazy-loaded. Nothing is stored. Without a key in
- * the environment it is a link to the same view in Google Maps.
- */
-export function StreetEmbed({ sv, title, eager = false }: { sv: StreetViewRef; title: string; eager?: boolean }) {
-  const src = embedUrl(sv)
-  return src ? (
-    <iframe
-      className="streetEmbed"
-      src={src}
-      title={`${title} · ${streetCaption(sv)}`}
-      loading={eager ? 'eager' : 'lazy'}
-      // The embed key is restricted to the site's addresses, so the page's address is sent.
-      referrerPolicy="no-referrer-when-downgrade"
-      allowFullScreen
-    />
-  ) : (
-    <a className="streetEmbed streetLink" href={panoUrl(sv)} target="_blank" rel="noreferrer">
-      <MapPinned size={22} aria-hidden />
-      <span>{title}</span>
-      <small>
-        Open {streetCaption(sv)} in Google Maps <ArrowUpRight size={12} />
-      </small>
-    </a>
-  )
-}
-
-/** "Google Street View, December 2025", linked to the same view in Google Maps. */
-const StreetCredit = ({ sv }: { sv: StreetViewRef }) => (
-  <span className="photoCredit mediaCredit">
-    <a href={panoUrl(sv)} target="_blank" rel="noreferrer">
-      {streetCaption(sv)} <ArrowUpRight size={11} />
-    </a>
-  </span>
-)
-
-/** A full-window dialog. Escape and a click beside the content close it, and nothing else. */
-function Sheet({
-  label,
-  onClose,
-  onKeyDown,
-  className = '',
-  children,
-}: {
-  label: string
-  onClose: () => void
-  onKeyDown?: (e: KeyboardEvent) => void
-  className?: string
-  children: ReactNode
-}) {
-  const dialog = useRef<HTMLDialogElement>(null)
-  useEffect(() => {
-    dialog.current?.showModal()
-  }, [])
-  return (
-    <dialog
-      ref={dialog}
-      className={'photoView mediaSheet ' + className}
-      aria-label={label}
-      onClose={onClose}
-      onKeyDown={onKeyDown}
-      onClick={(e) => e.target === e.currentTarget && dialog.current?.close()}
-    >
-      <button className="sheetClose" aria-label="Close" onClick={() => dialog.current?.close()}>
-        <X size={24} />
-      </button>
-      {children}
-    </dialog>
-  )
-}
-
-/** "View street": a button that opens the building's live street view in a window of its own. */
-export function StreetButton({ sv, title, className = '' }: { sv: StreetViewRef; title: string; className?: string }) {
-  const [open, setOpen] = useState(false)
-  return (
-    <>
-      <button className={'secondary streetButton ' + className} onClick={() => setOpen(true)} aria-label={'View street · ' + title}>
-        <MapPinned size={15} aria-hidden /> <span className="streetLabel">View street</span>
-      </button>
-      {open && (
-        <Sheet label={'Street view · ' + title} onClose={() => setOpen(false)}>
-          <StreetEmbed sv={sv} title={title} eager />
-          <p>
-            <StreetCredit sv={sv} />
-          </p>
-        </Sheet>
-      )}
-    </>
-  )
-}
 
 /** The building's main photo for today: its chosen archival photograph, or a live street view. */
 export function MainPhoto({ id, title }: { id: string; title: string }) {
@@ -521,22 +404,4 @@ export function StreetscapeStrip() {
   )
 }
 
-/** The picture on a list or strip card: a photograph with its date, or a plate with the building's title. */
-export function CardPicture({ picture, name, address, eager }: { picture?: { image: string; date: string; caption: string } | null; name: string; address: string; eager?: boolean }) {
-  return (
-    <div className="photo buildingPicture">
-      {picture ? (
-        <>
-          <Print src={picture.image} alt={picture.caption || name} eager={eager} />
-          <span className="photoDate">{picture.date}</span>
-        </>
-      ) : (
-        <span className="addressPlate titlePlate" role="img" aria-label={`${name} · ${address}`}>
-          <b>{name}</b>
-          <span>{address}</span>
-        </span>
-      )}
-    </div>
-  )
-}
 export { streetOf }
