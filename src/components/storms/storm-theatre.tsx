@@ -48,6 +48,7 @@ import { stormAudio, type StormAudio } from './storm-audio'
 import { debugWanted, probe as makeProbe, overlay, type Probe } from './storm-debug'
 import { overlay as perfOverlay, perfWanted, type Stage } from '@/atlas/perf'
 import { cardName } from './storm-quality'
+import { ScrollRegion } from '@/components/scroll-region'
 import './storm-theatre.css'
 
 type Status = 'waiting' | 'loading' | 'ready' | 'lost' | 'still' | 'unsupported' | 'failed'
@@ -981,7 +982,7 @@ const ReplayTable = memo(function ReplayTable() {
   return (
     <details className="tableView theatreText">
       <summary>Read the replay as text</summary>
-      <div className="tableScroll">
+      <ScrollRegion className="tableScroll" label="The replay as text">
         <table>
           <thead>
             <tr>
@@ -1023,7 +1024,7 @@ const ReplayTable = memo(function ReplayTable() {
             )}
           </tbody>
         </table>
-      </div>
+      </ScrollRegion>
     </details>
   )
 })

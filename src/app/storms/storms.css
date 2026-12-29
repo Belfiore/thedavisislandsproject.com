@@ -836,6 +836,12 @@
   font: 600 15px var(--sans);
   margin-bottom: 10px;
 }
+/* Only the table scrolls, should it ever be wider than its figure, and a keyboard can reach it then
+   (components/scroll-region.tsx). Its caption and the note under it stay where they are. At every width: the table
+   used to be left to run off the page between 741 and about 840 px, where nothing held it. */
+.ladderScroll {
+  overflow-x: auto;
+}
 .ladder table {
   font-size: 15px;
 }
@@ -988,9 +994,6 @@
   .sourceGroups {
     grid-template-columns: minmax(0, 1fr);
   }
-  .ladder {
-    overflow-x: auto;
-  }
 }
 @media (max-width: 740px) {
   /* On a phone the map stays in view while the level, presets and readout scroll beneath it. */
@@ -1025,6 +1028,38 @@
   .ladder th,
   .ladder td {
     padding-right: 10px;
+  }
+}
+/* Between a phone and a desktop the small print of a heading goes under it. On one line the first table is about
+   750 px wide, more than its figure up to about 840 px, and on an upright tablet the whole page scrolled sideways. */
+@media (min-width: 741px) and (max-width: 900px) {
+  .ladder thead th {
+    vertical-align: bottom;
+  }
+  .ladder thead small {
+    display: block;
+    margin-left: 0;
+  }
+}
+/* On a phone the claims tables fold to fit. A storm's year goes under its name, a heading may take a second line,
+   and so may "million" in the last column. A figure with its unit stays whole. Unfolded, the first table is 453 px
+   wide: on a 390 px screen it ran 110 px off the side with its last column out of sight, in a box that Safari gives
+   a keyboard no way to scroll. From 516 px up it fits unfolded. */
+@media (max-width: 520px) {
+  .ladder th,
+  .ladder td:last-child {
+    white-space: normal;
+  }
+  .ladder th:last-child,
+  .ladder td:last-child {
+    padding-right: 0;
+  }
+  .ladder thead th {
+    vertical-align: bottom;
+  }
+  .ladder tbody th small {
+    display: block;
+    margin-left: 0;
   }
 }
 @media (prefers-reduced-motion: reduce) {

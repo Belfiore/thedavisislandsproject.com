@@ -114,7 +114,7 @@ test('the picture is at its size from the first frame, and does not shrink when 
         }
         // At each change of the page as well as each frame: the wrong size may last less than one.
         new MutationObserver(look).observe(document.body, { subtree: true, childList: true, attributes: true })
-        ;[...document.querySelectorAll('button')].find((b) => b.getAttribute('aria-label') === 'Enlarge photograph' || b.textContent?.trim() === 'Enlarge photograph')!.click()
+        ;document.querySelector<HTMLButtonElement>('button.enlarge')!.click()
         requestAnimationFrame(frame)
       }),
   )

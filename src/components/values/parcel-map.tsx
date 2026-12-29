@@ -500,7 +500,8 @@ export function ParcelMap() {
           ))}
         </ul>
         {street && (
-          <button className="streetChip" onClick={() => showStreet(null)} aria-label={'Stop highlighting ' + street}>
+          <button className="streetChip" onClick={() => showStreet(null)}>
+            <span className="vSr">Stop highlighting </span>
             {street} · {streetCount} homes <X size={14} aria-hidden="true" />
           </button>
         )}

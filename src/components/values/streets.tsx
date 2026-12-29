@@ -42,11 +42,12 @@ export function StreetLeaderboard({ streets }: { streets: StreetRow[] }) {
               </th>
               {columns.map((c) => (
                 <th key={c.key} scope="col" aria-sort={aria(c.key)} className={'num' + (c.key === 'homes' ? ' colHomes' : '')}>
-                  <button onClick={() => by(c.key)} aria-label={"Sort by " + c.label.toLowerCase()}>
+                  {/* Named by the heading that is shown: the long one, or on a phone the short one. A fixed aria-label
+                      named the long one at every width, and "Water" is not a word of "Sort by waterfront". */}
+                  <button onClick={() => by(c.key)}>
+                    <span className="vSr">Sort by </span>
                     <span className="long">{c.label}</span>
-                    <span className="short" aria-hidden="true">
-                      {c.short}
-                    </span>
+                    <span className="short">{c.short}</span>
                     {sort.key === c.key && <Arrow size={13} aria-hidden="true" />}
                   </button>
                 </th>

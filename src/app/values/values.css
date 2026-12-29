@@ -295,6 +295,7 @@
   box-shadow: inset 0 0 0 1px #1149331c;
 }
 .streetChip {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -751,7 +752,10 @@
   border-bottom: 1px solid var(--ink);
   padding-bottom: 8px;
 }
+/* Positioned, so that the unseen "Sort by" stays inside the button and inside the table's scrolling box. Placed
+   against the page, it stuck out past the last column on a 320 px phone and made the whole page scroll sideways. */
 .leaderboard thead button {
+  position: relative;
   font: 600 13px var(--sans);
   color: var(--muted);
   display: inline-flex;
@@ -1280,19 +1284,12 @@
   .valuesSearchList li small {
     text-align: left;
   }
+  /* The key wraps, as it does on a wide screen. On one line it ran 578 px off the side of a 390 px screen with its
+     scrollbar hidden: five of its eight colours were out of sight, and in Safari a keyboard could not bring them in,
+     because nothing in the key takes focus. */
   .mapLegend ul {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    scrollbar-width: none;
-    margin: 0 calc(-1 * var(--gutter));
-    padding: 0 var(--gutter);
+    gap: 5px 14px;
     font-size: 12px;
-  }
-  .mapLegend li {
-    white-space: nowrap;
-  }
-  .mapLegend ul::-webkit-scrollbar {
-    display: none;
   }
   .leaderboard th,
   .leaderboard td {
