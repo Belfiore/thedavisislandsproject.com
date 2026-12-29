@@ -1,6 +1,6 @@
 # Names that hold what is shown, in the drawers · December 29, 2026
 
-Branch `claude/laughing-clarke-9kzwrj`, on `claude/zealous-hawking-bj78iy`, which is pull request #123 and still open. It was made from that branch at `333c5d9` and holds it at `3b735e6`, which holds main at `773d2ef`, the merge of pull request #121. Until #123 is merged, this branch's pull request shows its commits too. The two of finding 5's kind that #123 left in drawers the audit's sweep does not open, and a third met while reproducing them. Nothing under `research/` and nothing of the timeline was edited: the timeline has its own viewer and does not use the numbered source links or the photo collection. No new package.
+Branch `claude/laughing-clarke-9kzwrj`, made on `claude/zealous-hawking-bj78iy`, pull request #123, at `333c5d9` while that was open, and brought up to its last commit, `3b735e6`. Main took #123 as `37bedd8` while this branch's pull request, #126, was being opened, with the same files as `3b735e6`. So against main this branch is its own ten files. The two of finding 5's kind that #123 left in drawers the audit's sweep does not open, and a third met while reproducing them. Nothing under `research/` and nothing of the timeline was edited: the timeline has its own viewer and does not use the numbered source links or the photo collection. No new package.
 
 **Reproduced first, on #123's build.** axe-core 4.14.1, `label-content-name-mismatch` alone, at 1440 by 900 and at 390 by 844, with every outside picture refused and then answered. The second case had only been read in the code. It is real.
 
@@ -27,7 +27,7 @@ How axe-core decides, read in its source: it takes the text on screen inside a c
 **Checks (December 29, 2026), in a container with no graphics card.** Main moved twice while they ran, and #123 with it, so there are three trees.
 1. **The code as first written, on #123 at `333c5d9`.** `npm run typecheck` clean. `npm test` 1,303 of 1,303, which is the 1,302 of #123 and one new. The Python tests the workflow runs, 20 of 20. `npm run build`. `SOFTWARE_GL=1 npm run test:e2e` 535 of 535 in 52.8 minutes, none flaky, which is the 519 of #123 and the 16 new.
 2. **With main at `46c1d51` merged in**, which brought pull requests #120 and #122. Typecheck clean, 1,309 of 1,309, 20 of 20, the build, and the browser suite 539 of 539 in 53.3 minutes, none flaky.
-3. **On #123 at `3b735e6`**, which brought pull request #121, and which is this branch as it stands. Typecheck clean, 1,310 of 1,310, 20 of 20, and the build. The browser suite on this tree is run by the pull request's own checks, and its result is in the pull request.
+3. **On #123 at `3b735e6`**, which brought pull request #121, which is this branch as it stands, and which is what main holds since #123 was merged. Typecheck clean, 1,310 of 1,310, 20 of 20, and the build. The browser suite on this tree is run by the pull request's own checks, and its result is in the pull request.
 
 `PROGRESS.md` and `DECISIONS.md` were the only files to settle by hand each time this branch was brought up to date. They are #123's, in its order, with this entry and this branch's change to one section added. The browser suite was run with the container's own Chromium through `CHROME_PATH`.
 
