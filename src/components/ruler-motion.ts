@@ -1,6 +1,6 @@
 // How the year ruler moves (year-ruler.tsx): where it comes to rest when it is let go, how it gives
-// at its two ends, how far a wheel turns it, and what is written on it. Pure: no page and no timer,
-// so all of it is checked without a browser (tests/year-ruler.test.ts).
+// at its two ends, how far a wheel turns it, what is written on it and what its marks are called.
+// Pure: no page and no timer, so all of it is checked without a browser (tests/year-ruler.test.ts).
 //
 // A place on the ruler is a year with a fraction: 1926.5 is halfway from 1926 to 1927.
 
@@ -72,3 +72,12 @@ export const roomFor = (years: number[]) =>
 /** What is written at each marked year: the year, or its last two figures where the year before is marked too. */
 export const markText = (years: number[]) =>
   years.map((y, i) => (years[i - 1] === y - 1 ? String(y).slice(2) : String(y)))
+
+/**
+ * What a mark is called where it is a button. What is written on it comes first, as it is written, so that
+ * someone who says the figures they see to voice control reaches it (WCAG 2.5.3). Where that is short for
+ * something, the whole of it follows: "82" for 1982 is named "82: 1982". A mark written whole, or with nothing
+ * written on it, is called by its whole name alone.
+ */
+export const markName = (written?: string, whole?: string) =>
+  written && whole && written !== whole ? `${written}: ${whole}` : whole || written

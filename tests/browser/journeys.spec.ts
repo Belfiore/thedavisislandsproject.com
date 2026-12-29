@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test'
-import { toRecord } from './timeline'
+import { record, toRecord } from './timeline'
 test('find a known address, restore a historical link and inspect the place record', async ({
   page,
 }) => {
@@ -22,7 +22,7 @@ test('find a known address, restore a historical link and inspect the place reco
   await expect(page.getByText(/Martin L. Hampton/).first()).toBeVisible()
   await page.getByRole('link', { name: /The storefronts of East Davis/ }).click()
   await page.getByRole('link', { name: /Open 1952/ }).click()
-  await expect(page.getByRole('button', { name: '1952', exact: true })).toHaveAttribute('aria-pressed', 'true')
+  await expect(record(page, '1952')).toHaveAttribute('aria-pressed', 'true')
 })
 test('orbit, zoom and select from the live WebGL scene', async ({ page }, info) => {
   await page.goto('/explore')

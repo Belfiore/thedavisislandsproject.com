@@ -1,5 +1,5 @@
 import { test, expect, type Locator, type Page } from '@playwright/test'
-import { toRecord } from './timeline'
+import { record, toRecord } from './timeline'
 
 // Archival images are served from their repositories, which a test browser may not reach. The
 // tests check the address, credit and record link of each photograph and the plate that stands in
@@ -222,12 +222,12 @@ test('a lost landmark can be seen in the last mapped year it stood, and again to
   // 1954 is the last year it stood whose land is drawn from a map of the time.
   await drawer.getByRole('button', { name: 'See it in 1954' }).click()
   await expect(page).toHaveURL(/landmark=davis-islands-coliseum&year=1954/)
-  await expect(page.getByRole('button', { name: '1954', exact: true })).toHaveAttribute('aria-pressed', 'true')
+  await expect(record(page, '1954')).toHaveAttribute('aria-pressed', 'true')
   await expect(drawer.locator('[data-year-note]')).toHaveText('Standing in 1954. Demolished 1967.')
   await expect(page.locator('[data-lm-pin="davis-islands-coliseum"]')).toHaveAttribute('data-state', 'standing')
   await drawer.getByRole('button', { name: 'See the site today' }).click()
   await expect(page).toHaveURL(/landmark=davis-islands-coliseum$/)
-  await expect(page.getByRole('button', { name: 'Today', exact: true })).toHaveAttribute('aria-pressed', 'true')
+  await expect(record(page, 'Today')).toHaveAttribute('aria-pressed', 'true')
 })
 
 test('on a phone the story is a bottom sheet that leaves the map above it free', async ({ page }) => {

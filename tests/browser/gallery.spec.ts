@@ -1,5 +1,5 @@
 import { test, expect, type Page } from '@playwright/test'
-import { toRecord } from './timeline'
+import { record, toRecord } from './timeline'
 
 // The photographs on the explorer's sheet and the full-viewport gallery they open. Archive images are
 // refused here, as the library refuses this browser, so every case also covers a failed load.
@@ -54,10 +54,7 @@ test('browsing photographs keeps the place, year, address and sidebar scroll, an
   await expect(drawer).toBeVisible()
   await expect(opener).toBeFocused()
   expect(page.url()).toBe(address)
-  await expect(page.getByRole('button', { name: '1952', exact: true })).toHaveAttribute(
-    'aria-pressed',
-    'true',
-  )
+  await expect(record(page, '1952')).toHaveAttribute('aria-pressed', 'true')
   expect(Math.abs((await legend.evaluate((l) => l.scrollTop)) - scroll)).toBeLessThan(2)
 })
 
