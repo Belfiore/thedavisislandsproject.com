@@ -1,3 +1,34 @@
+# The timeline, rebuilt as six parts · December 29, 2026
+
+Branch `claude/beautiful-hopper-e3usfd`, with main at `373d97f` (#126) merged in. No pull request yet. The brief is `docs/prompts/timeline-redesign.md`, the reading of the old page is `docs/pull-requests/timeline-redesign/audit.md`, and the choices are in `DECISIONS.md` under "The timeline is six parts with their events inside". Nothing under `research/` was edited and no package was added.
+
+| | Before | After |
+|---|---|---|
+| Events | 25 | 35 |
+| Words in the events | 583 | 3,097 |
+| Photographs | 17 | 69 |
+| Charts | 2 | 6 |
+| Videos | 0 | 12 |
+| Events with nothing to look at | 5 | 1 |
+| Lists of the periods on the page | 2 | 1 |
+
+**What changed.**
+
+1. A part opens with a band: "Part 1 of 6", its name, its dates and two or three sentences. Its events follow on the line, each marked "Event 2 of 7".
+2. Every event reads date, title, text, pictures, links, sources. The picture used to come first.
+3. One menu, on the left or in the phone's sheet, with the current part's events under it and the current event marked. "Skip to the first part" shows on keyboard focus only.
+4. Every title says what happened, and every event has 40 to 140 words, each number checked against the record.
+5. Ten new events: 1899, 1921 (two), 1954, 1985, 1986, 1989, 2007, 2023 and October 2024. Every old address still works.
+6. The homepage's sixth tile, which said "No cleared photograph yet", has one.
+
+**Not illustrated.** The Bayshore Pavilion (2007): the only photograph found, `ast-9309`, has a licence label the compiler does not accept as cleared. Four more events have films or a chart but no photograph: the C-17 (2012), Idalia (2023), Helene and Milton (2024). Three FEMA photographs of Davis Islands after Helene (`ast-13017`, `ast-13018`, `ast-13019`, public domain) could fill one of them, but this machine may not reach fema.gov or dvidshub.net, so they were not looked at and not used.
+
+**Not seen here.** Wikimedia refused this machine two photographs, `ast-13702` (the Davis house in 1952) and `ast-13716` (the airport in 2024). Their descriptions follow the ones the self-guided tour already has.
+
+**The search index** (`timeline-index.generated.json`) went from 8.3 to 11.7 kB, 3.7 kB compressed. The header fetches it only when Search is used.
+
+**Checks.** Typecheck clean, 1,310 unit tests pass, the build passes. Browser tests with no graphics card, in three runs at a time: 544 of 545 pass. The other, `day-clock.spec.ts:443` (a record opened from one at full screen on the 3D map), ran out of time under that load and then passed 4 times of 4 with less running; nothing it covers was changed here.
+
 # A timeline test that looked at the legend too soon · December 29, 2026
 
 Branch `claude/lucid-maxwell-mf9py4`, from main at `cd1e3b2`, the merge of pull request #120, with main at `46c1d51` (#122) then at `37bedd8` (#121, #123) and at `1750859` (#127) merged in. Pull request 125 to main, not merged. Only `tests/browser/timeline.spec.ts`, `DECISIONS.md` and this file changed: no page, no package, nothing under `research/`.
