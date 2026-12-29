@@ -1,3 +1,11 @@
+# Three layout faults · December 28, 2026
+
+Branch `claude/clever-pascal-0nkbcj`.
+
+1. Home timeline: tile headings were aligned to the bottom, so a two-line span lifted its era name above the others. They now align to the top. The storms era has a mat that reads "No cleared photograph yet" in place of a tall panel.
+2. Home Village strip: card titles touched their pictures. They now have 14 px above them.
+3. An open header menu was painted under the tour's sticky bar. The header now rises above it while a menu is open.
+
 # Archive photographs at sizes Wikimedia cuts · December 28, 2026
 
 Branch `claude/magical-fermi-gq9gvv`, from main at `d916ca0`, the merge of pull request #117. The owner asked for the archive to be mended the way the tour was in #118, and gave the sizes of 29 photographs, which Wikimedia would not give to this machine.
