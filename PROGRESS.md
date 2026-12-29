@@ -1,6 +1,6 @@
 # A timeline test that looked at the legend too soon · December 29, 2026
 
-Branch `claude/lucid-maxwell-mf9py4`, from main at `cd1e3b2`, the merge of pull request #120. A pull request to main, not merged. Only `tests/browser/timeline.spec.ts`, `DECISIONS.md` and this file changed: no page, no package, nothing under `research/`.
+Branch `claude/lucid-maxwell-mf9py4`, from main at `cd1e3b2`, the merge of pull request #120, with main at `46c1d51` (#122) merged in. A pull request to main, not merged. Only `tests/browser/timeline.spec.ts`, `DECISIONS.md` and this file changed: no page, no package, nothing under `research/`.
 
 **What failed.** "Reset with an era's last row near the top keeps the next era's heading in view · desktop" ran out of its 135 seconds with no graphics card: 5 runs in 40 as reported on main at `ad5dc19`, 2 in 40 here on the same commit. At phone size it did not.
 
@@ -27,10 +27,12 @@ The second may well be the failure noted on December 28 as `timeline.spec.ts:440
 1. Outside the suite, in the same browser drawn on the processor, a scroll and then the old look: the panel was seen open and then folded 17 times in 60, and 3 in 60 with four other processes busy.
 2. The same with the new wait: the fold was there every time, 760 of 760 (400 plain, 160 with the processor slowed six times, 200 with four other processes busy). After a jump to a card's address on an open page: 200 of 200, the panel still open in 10 of them when the jump returned.
 3. In the suite, on the build of `ad5dc19`: the reported test 120 of 120 at desktop size, the six tests above 25 times each at both sizes, 300 of 300, and the whole of `timeline.spec.ts` twice, 210 of 210.
-4. On the build of this branch: the reported test 100 of 100 at desktop size and 40 of 40 at phone size, with no timeout.
+4. On the build of this branch at `cd1e3b2`: the reported test 100 of 100 at desktop size and 40 of 40 at phone size, with no timeout. With main's #122 merged in: 100 of 100 at desktop size again, and the whole of `timeline.spec.ts` 105 of 105.
 5. With the rule taken out of the page (era headings left out of `keepPlace`), the test fails 6 times in 6 at its own check: the heading moved by about 350 pixels. The page was then put back.
 
-**Checks, with `SOFTWARE_GL=1`, on this branch.** `npm run typecheck` clean. `npm test` 1,302 of 1,302. `npm run build` passes. `npm run test:e2e`: 459 of 460 in one hour, the whole of `timeline.spec.ts` among them.
+**Checks, with `SOFTWARE_GL=1`, before #122 was merged in.** `npm run typecheck` clean. `npm test` 1,302 of 1,302. `npm run build` passes. `npm run test:e2e`: 459 of 460 in one hour, the whole of `timeline.spec.ts` among them.
+
+**With #122 merged in.** `npm run build` passes, and the timeline runs in point 4 above.
 
 **The one failure is not from this change.** `prefetch.spec.ts:99`, "the footer's links prefetch nothing · desktop", which runs before the timeline spec, found `/explore` prefetched. It then passed 20 times of 20 alone and 25 of 25 with its file, and it passes on GitHub for main at `cd1e3b2`. A likely cause, not confirmed: until its scripts run, the header's Explore button is a plain link to `/explore` (`NavGroup` in `site-nav.tsx`), and on a slow machine Next can see that link before it becomes a button. Every other route in the failing run is one a passing run prefetches too. It is left for a change of its own.
 
