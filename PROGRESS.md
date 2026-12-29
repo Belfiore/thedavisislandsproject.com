@@ -6,6 +6,76 @@ Branch `claude/clever-pascal-0nkbcj`.
 2. Home Village strip: card titles touched their pictures. They now have 14 px above them.
 3. An open header menu was painted under the tour's sticky bar. The header now rises above it while a menu is open.
 
+# The catalog leaves every page's first load · December 29, 2026
+
+Branch `claude/exciting-heisenberg-6590vh`, from main at `ad5dc19`, the merge of pull request #119. This is finding 2 of the audit in pull request #121, which is still open: the header's search put the whole catalog in every page's first load. Nothing under `research/` was edited, nothing in `/timeline`, and no package was added.
+
+**Two things put it there, not one.** The audit named the first. Measuring found the second, which was hidden behind it.
+
+1. `src/components/header.tsx` imported the records, the photographs, the stories, the three series, the evidence and the timeline index to search them. The header is in the root layout, so their script was in every page: 444 kB, 103 gzipped.
+2. Every page also fetched all of the home page's script: 850 kB, 134 gzipped, with the Village's records (577 kB) and the catalog in it. Next's webpack build lists, for each page, the script each Client Component needs, and a component that both the root layout and the home page draw from the server is listed with the home page's. The footer's links, its invitation and the links on the not-found page were three such.
+
+The two share the catalog's own 134 kB, so the audit's "about 1.1 MB" was the two together, and the larger part of it was never the search's. Taking the imports out of the header alone left 1,459 kB of the 1,767 on `/about`.
+
+**What changed.**
+
+1. The search is `src/components/header-search.ts`, the same code moved. The header imports nothing from `@/content`. It fetches the search when Search is first pointed at, focused, pressed or opened, and the root layout works out on the server the list an open search shows before anything is typed (every place and every Island Story, 2.1 kB) and hands it to the header.
+2. The footer (`src/components/footer.tsx`) and the body of the not-found page (`src/components/missing.tsx`) are Client Components, so the root layout draws nothing from the server that the home page also draws. Their markup is as it was.
+
+**First load, before and after.** The scripts each page's own HTML names, as the audit counted them: `next build --webpack`, served by `next start`, gzip at level 9 (`scripts/first-load.mjs`, new). Main at `ad5dc19` gives the audit's figures again.
+
+| Page | Before, raw | After, raw | Before, gzipped | After, gzipped |
+|---|---|---|---|---|
+| `/about` | 1,767.2 kB | 611.2 kB | 396.8 kB | 190.4 kB |
+| `/sources` | 1,766.5 kB | 610.5 kB | 396.5 kB | 190.1 kB |
+| `/stories` | 1,769.7 kB | 613.7 kB | 397.8 kB | 191.4 kB |
+| `/places` | 1,774.6 kB | 618.6 kB | 399.3 kB | 192.9 kB |
+| `/archive` | 1,767.2 kB | 611.2 kB | 396.8 kB | 190.4 kB |
+| `/timeline` | 1,788.5 kB | 643.7 kB | 403.4 kB | 201.3 kB |
+| `/values` | 1,811.6 kB | 655.6 kB | 411.6 kB | 205.2 kB |
+| `/branding` | 1,781.0 kB | 723.0 kB | 401.6 kB | 210.2 kB |
+| `/houses` | 1,905.0 kB | 749.0 kB | 419.3 kB | 212.8 kB |
+| `/saved` | 1,771.4 kB | 765.6 kB | 398.6 kB | 227.9 kB |
+| `/storms` | 1,988.6 kB | 832.6 kB | 463.8 kB | 257.4 kB |
+| `/tour` | 2,307.8 kB | 1,151.8 kB | 550.5 kB | 344.1 kB |
+| `/` | 1,763.7 kB | 1,457.8 kB | 395.2 kB | 323.2 kB |
+| `/explore`, `/village` | 3,107.9 kB | 2,800.8 kB | 721.0 kB | 648.7 kB |
+
+Each figure counts Next's polyfills, 112.6 kB (39.5 gzipped), which the HTML names for old browsers and a current one never fetches. Without them `/about` goes from 1,654.6 kB to 498.6 (357.3 to 150.9 gzipped). Of the 1,074 pages the build prerenders, all asked for the home page's script before and one does now, the home page. The home page, the map and the Village still hold the Village's records and the catalog in their first load because their own components read them.
+
+**What a first load is not.** About half a second after a page is running, Next's router fetches ahead the pages behind the links in view, with their script. The logo links to the home page, so its script, the Village's records and the catalog among it, is still downloaded on every page: after the page answers, and not before it can. On `/about`, in the first six seconds (`scripts/later-load.mjs`, new):
+
+| | Before | After |
+|---|---|---|
+| Named in the HTML and fetched | 1,654.6 kB, 357.3 gzipped | 498.6 kB, 150.9 gzipped |
+| Fetched ahead by the router | 439.5 kB, 119.1 gzipped | 1,392.4 kB, 270.4 gzipped |
+| Together | 2,094.1 kB, 476.4 gzipped | 1,891.0 kB, 421.3 gzipped |
+| Fetched when Search is first pointed at | nothing | 206.9 kB, 56.5 gzipped |
+
+So what a page must have before it answers fell by two thirds, and what a visit downloads in all fell by a tenth. Where the router has fetched nothing ahead, the first use of Search fetches 443.6 kB (102.9 gzipped) in six scripts.
+
+**The search behaves as it did.** Compared between the build before and the build after, in a browser:
+
+- The header, the footer and the skip link as the server sends them are the same byte for byte on 15 pages, and so is the not-found page's body. The 21 links of the closed search are still in every page's HTML.
+- For 309 searches drawn from every word the search reads, and the awkward ones (nothing, spaces, a full stop, initials, an address written three ways), the results are the same markup: 1,316 result links, 7 searches with no matches.
+- The keyboard is the same: focus goes to the box, Escape empties a box that has words in it and a second Escape closes Search and gives focus back to its button, and Tab goes the same way.
+
+**While the search is on its way.** The box takes what is typed. The list stays as it is with an empty box, residents' stories wait with it, and nothing says that a word has no matches. When the search arrives the list answers what was typed. If the download fails the list gives way to "The search did not load. Check the connection, then type again.", and the next letter asks again.
+
+**Tests.** `tests/header-search.test.ts`: what each group finds, that the empty list is plain values, that nothing the header imports reaches `src/content`, and that the root layout and the home page draw no Client Component in common from the server. `tests/browser/search-load.spec.ts`: no script on `/about` or on a missing page holds any of the six sources until Search is pointed at or focused, when all six arrive; a search typed as the page becomes interactive, with the catalog held back, is answered when it comes; a failed download is said and asked for again. All four browser tests fail on main's build. `tapAsInteractive` moved from `navigation.spec.ts` to `tests/browser/interactive.ts`, which both files use.
+
+**Checks.** `npm run typecheck` is clean. `npm test`: 1,308 of 1,308 pass. `npm run build` passes. `SOFTWARE_GL=1 npm run test:e2e` on one worker, 56.7 minutes: 462 of 464 pass, the four new tests among them. On GitHub the commit before this entry (`3fe4c61`) passed all of it: `verify` and the eight browser shards. Neither of the two that failed here uses the header's search, and neither failure is this change's.
+
+1. `timeline.spec.ts:1528` at desktop size, "Reset with an era's last row near the top keeps the next era's heading in view", ran out of its 135 seconds. Run alone it does so 1 time in 10 on this build and 5 times in 40 on a build of main. The test's `showLegend` looks at the legend just after a scroll, finds it still open and returns. The legend then folds into its pill, and the click on Reset waits for a link that is no longer shown. `/timeline` and its tests were out of bounds for this change, so the test is as it was found.
+2. `values.spec.ts:132`, "on a phone the dossier is a bottom sheet and nothing overflows", typed an address and pressed Enter at once, and the page fetches its addresses after it is running. Over 20 loads of each build, Enter came 6 to 58 ms after the addresses here and 11 to 78 ms after them on main, so the test passed by that much and no more. Run alone it passed 100 times in 100 on each build. It now waits for the address to be offered before Enter, as the first search in that file already did. With the addresses held back two seconds, the old steps open nothing and the new ones open the record.
+
+**Not done.**
+
+1. **The home page's own script.** It holds the Village's record and its pictures (577 kB, 64 gzipped) because `src/components/village-media.tsx` imports them to draw the Village's cards, and the catalog (134 kB) and the landmark index (79 kB) because `src/components/landmarks/home.tsx` does. With what goes with them that is 850 kB (134 gzipped) of the home page's 1,458, and it is what the router fetches ahead on every other page. Giving those components what they draw from the server would take it off both.
+2. **A compiled index for the search.** Everything the search reads and prints is 89 rows: 20.6 kB, 7.0 gzipped. An index of that, made by the catalog, would replace the 207 to 444 kB the first use fetches now. It needs a second form of the search kept equal to the first, so it was left (see DECISIONS.md).
+3. **The logo's prefetch** was left as it is. Turning it off would save the home page's script on every other page and make the way home slower. That is the owner's choice.
+4. **The timeline test that runs out of time** (the first of the two under Checks) is left for a change that may touch `/timeline`'s tests.
+
 # Archive photographs at sizes Wikimedia cuts · December 28, 2026
 
 Branch `claude/magical-fermi-gq9gvv`, from main at `d916ca0`, the merge of pull request #117. The owner asked for the archive to be mended the way the tour was in #118, and gave the sizes of 29 photographs, which Wikimedia would not give to this machine.
