@@ -135,6 +135,9 @@ test('on a phone the dossier is a bottom sheet and nothing overflows', async ({ 
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
   const search = page.getByRole('combobox', { name: 'Look up any address on the island' })
   await search.fill('78 adalia')
+  // The addresses are fetched once the page is running, and Enter before they have come picks
+  // nothing. As in the first search above, the address is offered before Enter is pressed.
+  await expect(page.getByRole('option').first()).toContainText('78 Adalia Ave')
   await search.press('Enter')
   const sheet = page.locator('.dossier')
   await expect(sheet.getByRole('heading', { level: 2 })).toHaveText('78 Adalia Ave')

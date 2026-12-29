@@ -1,7 +1,7 @@
 'use client'
 import Link from 'next/link'
 import { usePathname, useSearchParams } from 'next/navigation'
-import { Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import {
   Search,
   X,
@@ -18,15 +18,23 @@ import { Brand } from './brand'
 import { SiteNav } from './site-nav'
 import { AccountArea, NavAccount } from './resident-stories/account'
 import { ResidentSearchResults, useResidentSearch } from './resident-stories/search-results'
-import { findPlaces, mapUrl, photos } from '@/content/records'
-import { photoDate } from '@/content/photographs'
-import { stories } from '@/content/stories'
-import { chapterHref, chapters, series } from '@/content/creation'
-import { chapterHref as interwarHref, chapters as interwarChapters, series as interwar } from '@/content/interwar'
-import { chapterHref as afterHref, chapters as afterChapters, series as afterSeries } from '@/content/after-1945'
-import { building, occupancies } from '@/content/evidence'
-import { collection } from '@/content/photographs'
-import { cardsInYear, dateOf, timelineHref, timelineIndex } from '@/content/timeline-index'
+// Only the type. This file is in every page's first load, so it imports nothing from @/content:
+// the catalog and its search are in header-search.ts, fetched when Search is first used.
+import type { Found } from './header-search'
+type SearchCatalog = (term: string) => Found
+const nothing: Found = { places: [], businesses: [], stories: [], series: [], moments: [], prints: [] }
+// One download in a visit, shared by every use of Search. One that fails is forgotten, so the next
+// use asks again.
+let fetching: Promise<SearchCatalog> | undefined
+function fetchSearch() {
+  return (fetching ??= import('./header-search').then(
+    (module) => module.searchCatalog,
+    (error: unknown) => {
+      fetching = undefined
+      throw error
+    },
+  ))
+}
 /**
  * Reports the address's `view`. A prerendered page knows its query only in the browser, so this is
  * read apart from the header, which is never redrawn from scratch for it.
@@ -37,18 +45,11 @@ function ViewOf({ onView }: { onView: (view: string | null) => void }) {
   useLayoutEffect(() => onView(view), [view, onView])
   return null
 }
-// The island timeline's cards, each searchable by its title, its sentences, its date as the
-// timeline prints it, and every year it covers: the years whose Explore panel lists it under "This
-// year on the timeline".
-const timelineMoments = timelineIndex.map((entry) => {
-  const years: string[] = []
-  const last = Number((entry.end ?? entry.start).slice(0, 4))
-  for (let year = Number(entry.start.slice(0, 4)); year <= last; year++)
-    if (cardsInYear(year).includes(entry)) years.push(String(year))
-  const fields = [entry.title, entry.summary, dateOf(entry), ...years]
-  return { entry, fields: fields.map((text) => text.toLowerCase()) }
-})
-export function Header() {
+/**
+ * `unsearched` is what the catalog answers to an empty search box: the list an open search shows
+ * before anything is typed. The layout works it out on the server.
+ */
+export function Header({ unsearched }: { unsearched: Found }) {
   const pathname = usePathname()
   // The Village is a view of the map (`/village`, and `/explore?view=village`): there the header marks The Village.
   // Undefined until ViewOf has read the address.
@@ -57,55 +58,32 @@ export function Header() {
   const [open, toggle] = useState(false),
     [term, set] = useState('')
   const dialog = useRef<HTMLDialogElement>(null)
-  const matches = findPlaces(term)
-  const businesses = term.trim()
-    ? occupancies.filter((o) =>
-        [o.name, o.businessId, o.id].some((text) =>
-          text.toLowerCase().includes(term.trim().toLowerCase()),
-        ),
-      )
-    : []
-  const needle = term.toLowerCase().replace(/[.\s]/g, '')
-  const reads = stories.filter((s) =>
-    (s.title + ' ' + s.topic + ' ' + s.deck)
-      .toLowerCase()
-      .replace(/[.\s]/g, '')
-      .includes(needle),
-  )
-  const seriesReads = term.trim()
-    ? [
-        { href: series.href, title: series.title + ', ' + series.years, hay: series.title + ' ' + series.deck },
-        ...chapters.map((c) => ({ href: chapterHref(c), title: c.title, hay: series.title + ' ' + c.title + ' ' + c.deck })),
-        { href: interwar.href, title: interwar.title + ', ' + interwar.years, hay: interwar.title + ' ' + interwar.deck },
-        ...interwarChapters.map((c) => ({
-          href: interwarHref(c),
-          title: c.title,
-          hay: interwar.title + ' ' + c.title + ' ' + c.deck,
-        })),
-        { href: afterSeries.href, title: afterSeries.title + ', ' + afterSeries.years, hay: afterSeries.title + ' ' + afterSeries.deck },
-        ...afterChapters.map((c) => ({
-          href: afterHref(c),
-          title: c.title,
-          hay: afterSeries.title + ' ' + c.title + ' ' + c.deck,
-        })),
-      ].filter((s) => s.hay.toLowerCase().replace(/[.\s]/g, '').includes(needle))
-    : []
-  const prints = term.trim()
-    ? collection.filter((p) =>
-        (photos[p.id].join(' ') + ' ' + p.collection + ' ' + p.print + ' ' + p.negative)
-          .toLowerCase()
-          .includes(term.trim().toLowerCase()),
-      )
-    : []
-  // The whole query, never its single words: "No such place" must not find the card "A jet falls
-  // on Geneva Place".
-  const query = term.trim().toLowerCase()
-  const moments = query
-    ? timelineMoments
-        .filter((m) => m.fields.some((text) => text.includes(query)))
-        .map((m) => m.entry)
-    : []
-  const residents = useResidentSearch(term)
+  // The catalog's search, once it has arrived. `failed` is true while the last download has failed
+  // and none has succeeded since.
+  const [search, setSearch] = useState<SearchCatalog | null>(null)
+  const [failed, setFailed] = useState(false)
+  // Asks for the search, or does nothing if it is here or on its way. Called when Search is
+  // pointed at, focused or pressed, so that it is usually here before the first letter, and again
+  // when Search is opened and on every letter until it has come.
+  const load = useCallback(() => {
+    fetchSearch().then(
+      (found) => {
+        setSearch(() => found)
+        setFailed(false)
+      },
+      () => setFailed(true),
+    )
+  }, [])
+  // Something is typed and the catalog has not been asked about it yet.
+  const unanswered = !search && term.trim() !== ''
+  // It cannot be asked: the download failed. The list gives way to a line that says so.
+  const stuck = unanswered && failed
+  // Until the search has come, the list stays as it was when the box was empty. It is never said
+  // that a word has no matches before the catalog has been asked.
+  const { places, businesses, stories, series, moments, prints } = search ? search(term) : stuck ? nothing : unsearched
+  const told = useResidentSearch(term)
+  // Residents' stories wait for the catalog's answer, so the list always answers one search.
+  const residents = unanswered ? null : told
   function close() {
     dialog.current?.close()
     toggle(false)
@@ -143,7 +121,11 @@ export function Header() {
       <button
         className="searchTrigger"
         aria-label="Search"
+        onPointerEnter={load}
+        onPointerDown={load}
+        onFocus={load}
         onClick={() => {
+          load()
           toggle(false)
           set('')
           dialog.current?.showModal()
@@ -188,16 +170,20 @@ export function Header() {
               value={term}
               placeholder="Search places, businesses, stories, photos and dates"
               aria-label="Search places, businesses, stories, photos and dates"
-              onChange={(e) => set(e.target.value)}
+              onChange={(e) => {
+                if (!search) load()
+                set(e.target.value)
+              }}
             />
             <button aria-label="Close search" onClick={close}>
               <X />
             </button>
           </label>
           <div className="results" aria-live="polite">
-            {matches.length > 0 && <p className="eyebrow">Places</p>}
-            {matches.map((p) => (
-              <Link key={p.id} href={mapUrl(p)} onClick={close}>
+            {stuck && <p>The search did not load. Check the connection, then type again.</p>}
+            {places.length > 0 && <p className="eyebrow">Places</p>}
+            {places.map((p) => (
+              <Link key={p.href} href={p.href} onClick={close}>
                 <MapPin size={18} />
                 <span>
                   {p.name}
@@ -212,20 +198,20 @@ export function Header() {
                 <Store size={18} />
                 <span>
                   {o.name}
-                  <small>{o.address?.split(';')[0].split(' / ')[0] ?? building(o.buildingId).name.split(',')[0]}</small>
+                  <small>{o.where}</small>
                 </span>
                 <ArrowUpRight />
               </Link>
             ))}
-            {!!(reads.length || seriesReads.length) && <p className="eyebrow">Island Stories</p>}
-            {reads.map((s) => (
-              <Link key={s.id} href={'/stories/' + s.slug} onClick={close}>
+            {!!(stories.length || series.length) && <p className="eyebrow">Island Stories</p>}
+            {stories.map((s) => (
+              <Link key={s.slug} href={'/stories/' + s.slug} onClick={close}>
                 <BookOpen size={18} />
                 {s.title}
                 <ArrowUpRight />
               </Link>
             ))}
-            {seriesReads.map((s) => (
+            {series.map((s) => (
               <Link key={s.href} href={s.href} onClick={close}>
                 <BookOpen size={18} />
                 {s.title}
@@ -236,7 +222,7 @@ export function Header() {
             {moments.map((e) => (
               <Link
                 key={e.slug}
-                href={timelineHref(e.slug)}
+                href={e.href}
                 onClick={(ev) => {
                   close()
                   // Already on the timeline: change only the hash. The legend's ?show= stays, and
@@ -251,26 +237,24 @@ export function Header() {
                 <History size={18} />
                 <span>
                   {e.title}
-                  <small>{dateOf(e)}</small>
+                  <small>{e.date}</small>
                 </span>
                 <ArrowUpRight />
               </Link>
             ))}
             <ResidentSearchResults found={residents} term={term} onNavigate={close} />
             {prints.length > 0 && <p className="eyebrow">Photographs</p>}
-            {prints.map(({ id }) => (
-              <Link key={id} href={'/archive/' + id} onClick={close}>
+            {prints.map((p) => (
+              <Link key={p.id} href={'/archive/' + p.id} onClick={close}>
                 <Images size={18} />
                 <span>
-                  {photos[id][0]}
-                  <small>
-                    {photoDate(id)}
-                  </small>
+                  {p.title}
+                  <small>{p.date}</small>
                 </span>
                 <ArrowUpRight />
               </Link>
             ))}
-            {!matches.length && !businesses.length && !reads.length && !seriesReads.length && !prints.length && !residents?.stories.length && !moments.length && (
+            {!stuck && !places.length && !businesses.length && !stories.length && !series.length && !prints.length && !residents?.stories.length && !moments.length && (
               <p>No matches. Try “pool” or “East Davis”.</p>
             )}
           </div>
