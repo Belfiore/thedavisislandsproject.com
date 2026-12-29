@@ -1,3 +1,11 @@
+# Three layout faults · December 28, 2026
+
+Branch `claude/clever-pascal-0nkbcj`.
+
+1. Home timeline: tile headings were aligned to the bottom, so a two-line span lifted its era name above the others. They now align to the top. The storms era has a mat that reads "No cleared photograph yet" in place of a tall panel.
+2. Home Village strip: card titles touched their pictures. They now have 14 px above them.
+3. An open header menu was painted under the tour's sticky bar. The header now rises above it while a menu is open.
+
 # The catalog leaves every page's first load · December 29, 2026
 
 Branch `claude/exciting-heisenberg-6590vh`, from main at `ad5dc19`, the merge of pull request #119. This is finding 2 of the audit in pull request #121, which is still open: the header's search put the whole catalog in every page's first load. Nothing under `research/` was edited, nothing in `/timeline`, and no package was added.
