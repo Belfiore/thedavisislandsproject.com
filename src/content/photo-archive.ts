@@ -27,6 +27,14 @@ const record = data as unknown as {
 }
 
 export const archivePhotos = record.photos
+/**
+ * The credit as it is printed. A Creative Commons license asks for the photographer's name, and the
+ * credit line of a Wikimedia photograph has only the place that holds it.
+ */
+export function creditOf({ creator, credit_line, licence }: ArchivePhoto) {
+  const by = creator.replace(/ \(Wikimedia Commons\)$/, '')
+  return licence.name.startsWith('CC BY') && !credit_line.includes(by) ? `${by}, via ${credit_line}` : credit_line
+}
 export const archivePhotoCounts = record.counts
 export const archivePhotoSubjects = ['All photographs', ...Object.keys(record.counts.by_subject)]
 export const photoByAsset = (id: string) => archivePhotos.find((p) => p.asset_id === id)

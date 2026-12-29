@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { ArrowUpRight } from 'lucide-react'
-import { archivePhotos, type ArchivePhoto } from '@/content/photo-archive'
+import { archivePhotos, creditOf, type ArchivePhoto } from '@/content/photo-archive'
 import { brochurePages, brochureSource, type BrochurePage } from '@/content/brochure'
 
 // `plain` is the site's own wording, for every page but the stories (see DECISIONS.md, 2026-12-23).
@@ -32,7 +32,7 @@ export function MorePhotoCard({ photo, plain }: { photo: ArchivePhoto; plain?: b
           <ArrowUpRight size={19} />
         </Link>
       </h3>
-      <p className="credit">{photo.credit_line}</p>
+      <p className="credit">{creditOf(photo)}</p>
     </article>
   )
 }

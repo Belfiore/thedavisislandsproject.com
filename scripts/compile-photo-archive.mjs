@@ -321,6 +321,13 @@ for (const file of [
 
 const photos = [...byKey.values()].sort((a, b) => String(a.date).localeCompare(String(b.date)) || a.asset_id.localeCompare(b.asset_id))
 assert.ok(photos.length > 80, 'Expected a large rights-cleared photograph set')
+// Where research has the photographer or the license wrong, and we know how: the tour's own list of corrections.
+for (const [id, { creator, rights }] of Object.entries(json('data/tour/photo-corrections.json'))) {
+  if (!creator) continue
+  const p = photos.find((x) => x.asset_id === id)
+  assert.ok(p && rights && cleared(rights), 'No photograph or license to correct for ' + id)
+  Object.assign(p, { creator, rights_status: rights, licence: licenceOf(rights), credit_line: p.credit_line.replace(/\s*\(CC [^)]*\)\.?$/, '') })
+}
 // A photograph listed twice has one page, whose way on to the next photograph leads back to itself.
 for (const field of ['asset_id', 'source_url']) {
   const twice = photos.map((p) => p[field]).filter((v, i, all) => all.indexOf(v) !== i)
@@ -329,6 +336,8 @@ for (const field of ['asset_id', 'source_url']) {
 for (const p of photos) {
   assert.ok(p.credit_line && p.source_url && p.image_url, p.asset_id)
   assert.match(new URL(p.image_url).hostname, pictureHosts, p.asset_id)
+  // A Creative Commons license asks for the photographer's name.
+  assert.ok(!p.licence.name.startsWith('CC BY') || (p.creator && !/contributor/i.test(p.creator)), p.asset_id + ' is ' + p.licence.name + ' and names nobody')
 }
 
 const record = {

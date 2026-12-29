@@ -108,3 +108,12 @@ test('unreviewed prints are not served and a failed preview keeps its citation',
   await page.locator('.archiveSources > summary').click()
   await expect(page.locator('.archiveSources .statement').first()).toBeVisible()
 })
+test('a photograph from Wikimedia names its photographer on its page and on its card', async ({ page }) => {
+  await page.route(/wikimedia\.org/, (route) =>
+    route.fulfill({ contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600"/>' }),
+  )
+  await page.goto('/archive/ast-9316')
+  await expect(page.locator('.printDetail figcaption')).toHaveText('Eric Statzer, via Wikimedia Commons')
+  await page.goto('/archive?more=Yacht+basin')
+  await expect(page.locator('.morePrints [data-asset-id="ast-9316"] .credit')).toHaveText('Eric Statzer, via Wikimedia Commons')
+})
