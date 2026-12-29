@@ -12,13 +12,19 @@ export const cuts = [[250, 250], [330, 330], [480, 500], [800, 960], [1200, 1280
 const asked = /^(https:\/\/commons\.wikimedia\.org\/wiki\/Special:FilePath\/([^/?]+))\?width=\d+$/
 const original = /^https:\/\/upload\.wikimedia\.org\/wikipedia\/commons\/([0-9a-f]\/[0-9a-f]{2})\/([^/?]+)(?:\?.*)?$/
 
+/** The name of a Commons photograph, which all its addresses share, or nothing for a picture from elsewhere. */
+export function fileOf(url) {
+  const name = url.match(/^https:\/\/(?:commons\.wikimedia\.org\/wiki\/Special:FilePath|(?:upload|thumb)\.wikimedia\.org\/wikipedia\/commons(?:\/thumb)?\/[0-9a-f]\/[0-9a-f]{2})\/([^/?]+)/)?.[1]
+  return name && decodeURIComponent(name).replaceAll('_', ' ')
+}
+
 /** The address of a Commons photograph no wider than `want` allows, and never its original. Any other address is returned as it came. */
 export function cut(url, want) {
   const [, page, named] = url.match(asked) ?? []
   const [, folder, stored] = url.match(original) ?? []
   const name = named ?? stored
   if (!name) return url
-  const file = decodeURIComponent(name).replaceAll('_', ' ')
+  const file = fileOf(url)
   assert.ok(sizes[file], file + ' has no size in data/wikimedia-sizes.json')
   const fit = cuts.filter(([ask, sent]) => ask <= want && sent < sizes[file][0]).at(-1)
   assert.ok(fit, file + ' is smaller than any size Wikimedia cuts')
