@@ -1,6 +1,6 @@
 # Bug and performance audit · December 28, 2026
 
-Branch `claude/lucid-hypatia-ovcjhp`, from main at `d916ca0` (pull requests 114, 115, 117 and 118 merged). Nothing under `research/` was edited, nothing in `/timeline`, and none of `wikimedia.mjs`, `scripts/compile-photo-archive.mjs` or `scripts/compile-landmarks.mjs`. No package was added.
+Branch `claude/lucid-hypatia-ovcjhp`. The audit was made on main at `d916ca0` (pull requests 114, 115, 117 and 118 merged). Pull request 119, the archive's photograph sizes, was merged while it ran, and the branch was then carried onto main at `ad5dc19`. 119 changes the addresses and widths of photographs and touches none of the 3D code and nothing on `/values`, so the measurements stand as taken (the site sweep is of main before 119), and every check was run again on the code as it now is. Nothing under `research/` was edited, nothing in `/timeline`, and none of `wikimedia.mjs`, `scripts/compile-photo-archive.mjs` or `scripts/compile-landmarks.mjs`. No package was added.
 
 **Every figure here was taken in a container with no graphics card.** Chrome draws WebGL on the processor there (SwiftShader). Two kinds of figure come out of that, and they prove different things:
 
@@ -11,17 +11,17 @@ Nothing here was timed on a phone or on a computer with a card. Where a conclusi
 
 ## 1. Checks
 
-| Check | Main at `d916ca0`, before any change | This branch, final code |
-|---|---|---|
-| `npm run typecheck` | clean | clean |
-| `npm test` | 1,300 of 1,300 pass | 1,301 of 1,301 pass (the 1,300 and one added) |
-| `npm run build` | passes | passes |
-| `npm run test:e2e` | 458 of 458 pass, 1.0 hour | 461 of 461 pass, 1.1 hours (the 458 and the three added) |
-| `python research/tools/validate.py` | 0 errors, 0 warnings | 0 errors, 0 warnings (nothing under `research/` differs from main) |
+| Check | Main at `d916ca0`, before any change | This branch on `d916ca0` | This branch on main at `ad5dc19`, the final code |
+|---|---|---|---|
+| `npm run typecheck` | clean | clean | clean |
+| `npm test` | 1,300 of 1,300 pass | 1,301 of 1,301 pass | 1,303 of 1,303 pass (two tests are 119's, one is this branch's) |
+| `npm run build` | passes | passes | passes |
+| `npm run test:e2e` | 458 of 458 pass, 1.0 hour | 461 of 461 pass, 1.1 hours | 463 of 463 pass, 1.1 hours (two tests are 119's, three are this branch's) |
+| `python research/tools/validate.py` | 0 errors, 0 warnings | 0 errors, 0 warnings | 0 errors, 0 warnings (nothing under `research/` differs from main) |
 
 The browser tests ran with `SOFTWARE_GL=1`, which the suite provides for machines like this one: every wait is allowed three times as long. One worker, as the configuration sets.
 
-**Flakiness.** None was seen. The suite has no retries, and in both full runs every test passed at its first attempt. Earlier entries in `PROGRESS.md` record `journeys.spec.ts:27` failing on main in a container like this one; it passed in both runs here. The three browser tests this branch adds were also run against main's build, where each fails, which is what they are for. One more run of the suite on this branch was stopped after 46 tests, all passing, when the two fixes on `/values` were added; the run in the table is the one on the final code.
+**Flakiness.** None was seen. The suite has no retries, and in all three full runs every test passed at its first attempt. `PROGRESS.md` records `journeys.spec.ts:27` failing on main at `d916ca0` on other machines with no graphics card, and pull request 119 has since given that test the time it needs. It passed in every run here, before 119 and after. The three browser tests this branch adds were also run against main's build, where each fails, which is what they are for. One more run of the suite on this branch was stopped after 46 tests, all passing, when the two fixes on `/values` were added; it is not in the table.
 
 On GitHub the pull request's own checks run the suite again in eight shards.
 
@@ -99,7 +99,7 @@ Leaving the map is the only thing this pull request makes cheaper. A context kep
 
 All at 1440 by 900 and 390 by 844 unless it says otherwise. Free graphics unless it says counts.
 
-**`/explore`, script time.** Main keeps 60 frames a second at rest, in a drag, in a wheel zoom, in a turn and in a two finger pinch at every bookmarked view. Phone, mean of the runs taken: at rest 3.0 to 5.5 ms of script a frame; one finger drag 3.8 to 6.2 ms; pinch 7.7 to 9.8 ms. The longest frame of a pinch on main was never over 50 ms (three display frames), and most runs had no frame over 33. The tables are in [free-graphics.md](free-graphics.md).
+**`/explore`, script time.** Main keeps 59 to 60 frames a second at rest, in a drag, in a wheel zoom, in a turn and in a two finger pinch at every bookmarked view. Phone, mean of the runs taken: at rest 3.0 to 5.5 ms of script a frame; one finger drag 3.8 to 6.2 ms; pinch 7.7 to 9.8 ms. The longest frame of a pinch on main was never over 50 ms (three display frames), and most runs had no frame over 33. The tables are in [free-graphics.md](free-graphics.md).
 
 **Pinch and wheel zoom were added to the measuring script.** `scripts/perf-free-graphics.mjs` now pinches with two fingers on a phone (in twice, out twice), records how long each pointer move or wheel notch waited for its picture, and reports the share of frames that drew the shadow map. Touch input sent through the DevTools protocol reaches the page later than a real finger does, so the waits (36 to 56 ms median for touch, 14 ms for a mouse drag) are only good for comparing one build with another, not as latencies a reader would feel.
 

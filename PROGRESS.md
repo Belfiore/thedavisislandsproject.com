@@ -1,6 +1,6 @@
 # Bug and performance audit · December 28, 2026
 
-Branch `claude/lucid-hypatia-ovcjhp`, from main at `d916ca0` (pull requests 114, 115, 117 and 118 merged). Nothing under `research/` was edited, nothing in `/timeline`, and none of the Wikimedia sizing files. No package was added. The account, the tables and the ranked findings are in [docs/pull-requests/bug-perf-audit-2026-12-28](docs/pull-requests/bug-perf-audit-2026-12-28/README.md).
+Branch `claude/lucid-hypatia-ovcjhp`. The audit was made on main at `d916ca0` (pull requests 114, 115, 117 and 118 merged) and the branch was then carried onto main at `ad5dc19`, after pull request 119 was merged. Nothing under `research/` was edited, nothing in `/timeline`, and none of the Wikimedia sizing files. No package was added. The account, the tables and the ranked findings are in [docs/pull-requests/bug-perf-audit-2026-12-28](docs/pull-requests/bug-perf-audit-2026-12-28/README.md).
 
 **Not measured on a real graphics card.** The container has none. Script times are with drawing switched off (`scripts/perf-free-graphics.mjs`); contexts, buffers, textures, listeners, workers and frames are counted, which is exact anywhere. Nothing here says how long a card takes to draw a frame.
 
@@ -21,7 +21,7 @@ Branch `claude/lucid-hypatia-ovcjhp`, from main at `d916ca0` (pull requests 114,
 
 **New scripts.** `scripts/perf-leaks.mjs` counts what a 3D page leaves behind. `scripts/site-sweep.mjs` is the sweep. `scripts/perf-free-graphics.mjs` gained a two finger pinch, the wait from a pointer move to its picture, and the share of frames that draw the shadow map.
 
-**Checks on the final code.** `npm run typecheck` clean. `npm test` 1,301 of 1,301. `npm run build` passes. `npm run test:e2e` with `SOFTWARE_GL=1`: 461 of 461 in 1.1 hours, with no retries. On main before any change: 458 of 458 in 1.0 hour. `python research/tools/validate.py`: 0 errors, 0 warnings.
+**Checks on the final code, on main at `ad5dc19`.** `npm run typecheck` clean. `npm test` 1,303 of 1,303. `npm run build` passes. `npm run test:e2e` with `SOFTWARE_GL=1` and no retries: 463 of 463 in 1.1 hours. Before 119 was merged the branch had 461 of 461 in 1.1 hours, and main at `d916ca0` before any change 458 of 458 in 1.0 hour. `python research/tools/validate.py`: 0 errors, 0 warnings.
 
 # Archive photographs at sizes Wikimedia cuts · December 28, 2026
 
