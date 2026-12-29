@@ -1,6 +1,6 @@
-// The archive and the landmarks show photographs from Wikimedia Commons at sizes that it cuts, never the untouched original.
+// Every page shows its photographs from Wikimedia Commons at sizes that it cuts, never the untouched original.
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { readFileSync, readdirSync } from 'node:fs'
 import test from 'node:test'
 // @ts-expect-error: a plain ES module without types
 import { cut, cuts } from '../scripts/wikimedia.mjs'
@@ -12,11 +12,13 @@ const named = (part: string) => decodeURIComponent(part).replaceAll('_', ' ')
 /** Every address in a file that Wikimedia serves a picture from. */
 const addresses = (file: string) => readFileSync(file, 'utf8').match(/https:\/\/(?:commons\.wikimedia\.org\/wiki\/Special:FilePath|(?:upload|thumb)\.wikimedia\.org)\/[^"\\ ]+/g) ?? []
 
-test('no archive or landmark photograph asks Wikimedia for its untouched original', () => {
+test('no page asks Wikimedia for the untouched original of a photograph', () => {
   const faults = new Set<string>()
   let seen = 0
-  for (const page of ['photo-archive', 'landmarks', 'landmark-index', 'landmark-stories'])
-    for (const url of addresses(`src/content/${page}.generated.json`)) {
+  const pages = readdirSync('src/content', { recursive: true, encoding: 'utf8' }).filter((f) => f.endsWith('.json'))
+  for (const page of ['photo-archive.generated.json', 'landmark-stories.generated.json', 'creation.generated.json', 'dp-davis-houses-compiled.json']) assert.ok(pages.includes(page), page)
+  for (const page of pages)
+    for (const url of addresses('src/content/' + page)) {
       seen++
       const asked = /FilePath\/([^?]+)(?:\?width=(\d+))?$/.exec(url)
       if (!asked) {
@@ -47,6 +49,8 @@ test('a photograph is cut below its own size, and other addresses are left alone
   const yacht = '8/87/Davis_Island_Yacht_Club_in_Tampa%2C_Florida_-_Eric_Statzer.jpg'
   assert.equal(cut(stored + yacht, 1200), `https://thumb.wikimedia.org/wikipedia/commons/thumb/${yacht}/960px-${yacht.slice(5)}`)
   assert.equal(cut(stored + yacht, 480), `https://thumb.wikimedia.org/wikipedia/commons/thumb/${yacht}/500px-${yacht.slice(5)}`)
+  // Research's address for a house carries a query, which is not part of the file.
+  assert.equal(cut(stored + yacht + '?utm_content=thumbnail_unscaled', 1200), cut(stored + yacht, 1200))
   for (const other of ['https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e4/A.jpg/1280px-A.jpg', 'https://digitalcommons.usf.edu/gandy_street/2943/preview.jpg']) assert.equal(cut(other, 480), other)
   // Each is offered to the browser at the width that is sent, not the one that was asked for.
   for (const [ask, sent] of cuts) assert.equal(sourceSet('small', `${page}A.jpg?width=${ask}`), `small 480w, ${page}A.jpg?width=${ask} ${sent}w`)

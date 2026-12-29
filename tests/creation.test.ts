@@ -19,6 +19,7 @@ import {
   type Ref,
 } from '../src/content/creation'
 import { ChapterBody, SourcesDrawer, SeriesCard } from '../src/components/creation/series'
+import { shownAs } from './support/commons'
 import { SeriesViewer } from '../src/components/creation/photos'
 import { essays } from '../src/content/essays'
 import { disputes, group } from '../src/content/evidence'
@@ -210,7 +211,8 @@ test('conflicting accounts stand side by side: Davis’s disappearance and the B
 test('photographs load from their verified addresses and carry full credits and rights', () => {
   for (const a of packAssets) {
     const p = photo(a.id)
-    assert.equal(p.src, a.url, a.id + ' must use the verified URL')
+    // The verified file itself, at a size that Wikimedia cuts and that is smaller than the original.
+    assert.equal(p.src, shownAs(a.url, 1280), a.id + ' must use the verified file')
     assert.equal(p.creator, a.creator)
     assert.ok(p.date && p.repository && p.page.startsWith('https://commons.wikimedia.org/wiki/'), a.id)
   }
