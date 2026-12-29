@@ -66,19 +66,24 @@ export function runs(numbers: readonly number[]): [number, number][] {
   return out
 }
 
+/** A citation's numbers as they are written, one by one: a run of three or more is a range, "1–4". */
+const written = (numbers: readonly number[]) =>
+  runs(numbers).flatMap(([a, b]) => (b - a >= 2 ? [`${a}–${b}`] : a === b ? [String(a)] : [String(a), String(b)]))
+
 /** "1", "1, 2", "1–4, 6": a run of three or more is written as a range. */
 export function citeText(numbers: readonly number[]) {
-  return runs(numbers)
-    .flatMap(([a, b]) => (b - a >= 2 ? [`${a}–${b}`] : a === b ? [String(a)] : [String(a), String(b)]))
-    .join(', ')
+  return written(numbers).join(', ')
 }
 
-/** What a screen reader hears for a citation: "Source 2", "Sources 1, 2 and 4", "Sources 1 to 6". */
+/**
+ * What a citation is called: "Source 2", "Sources 1, 2 and 4", "Sources 1–6". Each number and each range is in the
+ * name exactly as citeText writes it, so that the figures a link shows can be said to voice control (WCAG 2.5.3).
+ * A range was once named "1 to 6", so that it would be read aloud as one. That reworded what is shown: see "A
+ * control is named by what it shows" in DECISIONS.md.
+ */
 export function citeLabel(numbers: readonly number[]) {
   if (numbers.length === 1) return `Source ${numbers[0]}`
-  const parts = runs(numbers).flatMap(([a, b]) =>
-    b - a >= 2 ? [`${a} to ${b}`] : a === b ? [String(a)] : [String(a), String(b)],
-  )
+  const parts = written(numbers)
   return 'Sources ' + (parts.length === 1 ? parts[0] : parts.slice(0, -1).join(', ') + ' and ' + parts.at(-1))
 }
 

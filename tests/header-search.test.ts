@@ -1,12 +1,11 @@
 import assert from 'node:assert/strict'
-import { existsSync, readFileSync, statSync } from 'node:fs'
-import { dirname, join, relative, resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import test from 'node:test'
-import ts from 'typescript'
 import { searchCatalog, type Found } from '../src/components/header-search'
 import { places } from '../src/content/records'
 import { stories } from '../src/content/stories'
+import { drawnFromServer, reach, root } from './support/imports'
 
 // The header's search, and where its script may travel. The search reads the whole catalog, so it
 // lives in header-search.ts, which the header fetches when Search is first used. Two rules keep the
@@ -68,61 +67,8 @@ test('the words are looked for as typed: no such place finds nothing', () => {
   assert.deepEqual(searchCatalog('  POOL '), searchCatalog('pool'))
 })
 
-// What follows reads the source's imports: those kept when the file is built, so not types, and
-// not what a file fetches later with import().
-
-const root = fileURLToPath(new URL('..', import.meta.url))
-const named = (file: string) => relative(root, file)
-
-function imports(file: string): string[] {
-  const kind = file.endsWith('x') ? ts.ScriptKind.TSX : ts.ScriptKind.TS
-  const source = ts.createSourceFile(file, readFileSync(file, 'utf8'), ts.ScriptTarget.Latest, false, kind)
-  const found: string[] = []
-  for (const statement of source.statements) {
-    if (ts.isImportDeclaration(statement)) {
-      const clause = statement.importClause
-      if (clause?.isTypeOnly) continue
-      const names = clause?.namedBindings
-      if (clause && !clause.name && names && ts.isNamedImports(names) && names.elements.length > 0 && names.elements.every((e) => e.isTypeOnly))
-        continue
-      found.push((statement.moduleSpecifier as ts.StringLiteral).text)
-    } else if (ts.isExportDeclaration(statement) && statement.moduleSpecifier && !statement.isTypeOnly)
-      found.push((statement.moduleSpecifier as ts.StringLiteral).text)
-  }
-  return found
-}
-
-/** The file an import names, or null for a package. */
-function locate(from: string, name: string) {
-  const base = name.startsWith('@/') ? join(root, 'src', name.slice(2)) : name.startsWith('.') ? resolve(dirname(from), name) : null
-  if (!base) return null
-  for (const end of ['', '.ts', '.tsx', '/index.ts', '/index.tsx'])
-    if (existsSync(base + end) && statSync(base + end).isFile()) return base + end
-  throw new Error(`${named(from)} imports ${name}, which was not found`)
-}
-
-const isClient = (file: string) =>
-  /\.tsx?$/.test(file) && /^(?:\s|\/\/[^\n]*\n|\/\*[\s\S]*?\*\/)*(['"])use client\1/.test(readFileSync(file, 'utf8'))
-
-/** Every file and package reached from `entry` by imports. With `server`, a Client Component is reached and not read further. */
-function reach(entry: string, server = false) {
-  const files = new Set<string>()
-  const packages = new Set<string>()
-  const queue = [join(root, entry)]
-  while (queue.length) {
-    const file = queue.pop()!
-    if (files.has(file)) continue
-    files.add(file)
-    if (!/\.tsx?$/.test(file) || (server && files.size > 1 && isClient(file))) continue
-    for (const name of imports(file)) {
-      const target = locate(file, name)
-      if (target) queue.push(target)
-      else packages.add(name)
-    }
-  }
-  files.delete(join(root, entry))
-  return { files: [...files].map(named).sort(), packages: [...packages].sort() }
-}
+// What follows reads the source's imports (tests/support/imports.ts): those kept when the file is
+// built, so not types, and not what a file fetches later with import().
 
 test('nothing the header imports reaches the catalog: it is in every page’s first load', () => {
   // The header, and the other Client Components the root layout and the not-found page draw.
@@ -143,15 +89,9 @@ test('the root layout and the home page draw no Client Component in common from 
   // Next's webpack build lists a Client Component that both draw from the server with the home
   // page's scripts, and then every page fetches the home page's script, the Village's records and
   // the catalog among it (src/components/footer.tsx). The not-found page is sent with every page too.
-  const client = (entry: string) => {
-    const { files, packages } = reach(entry, true)
-    // Packages whose components are Client Components. A file is one if it says so.
-    const components = packages.filter((name) => /^next\/(link|image|script|form|dynamic)$/.test(name) || name === 'lucide-react')
-    return [...files.filter((file) => isClient(join(root, file))), ...components]
-  }
-  const layout = client('src/app/layout.tsx')
-  const missing = client('src/app/not-found.tsx')
-  const home = client('src/app/page.tsx')
+  const layout = drawnFromServer('src/app/layout.tsx')
+  const missing = drawnFromServer('src/app/not-found.tsx')
+  const home = drawnFromServer('src/app/page.tsx')
   assert.deepEqual(layout, ['src/components/footer.tsx', 'src/components/fragment-history.tsx', 'src/components/header.tsx'])
   assert.deepEqual(missing, ['src/components/missing.tsx'])
   assert.ok(home.includes('next/link'), 'the home page draws links from the server, which is why the layout must not')

@@ -18,7 +18,7 @@ import {
 } from '@/content/village'
 import { cardPhoto, otherNames, streetOf } from '@/content/village-media'
 import { BuildingPicture, PhotoCredit } from './building-card'
-import { CardPicture, MediaCredit, StreetButton } from './village-media'
+import { CardPicture, MediaCredit, StreetButton } from './village-parts'
 
 /** How long a row takes to come or go. Kept under 200 ms. */
 const fade = 180

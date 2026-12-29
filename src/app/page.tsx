@@ -7,13 +7,15 @@ import { HomeInvitation } from '@/community/invite'
 import { HomeStorms } from '@/components/storms/home'
 import { HomeTimeline } from '@/components/home-timeline'
 import { IntroSplash } from '@/components/intro-splash'
-import { HeroPins, IconicPlaces, LandmarkHost } from '@/components/landmarks/home'
+import { HeroPins, IconicPlaces, LandmarkHost } from '@/components/landmarks/home-landmarks'
 import { IslandVoices } from '@/components/resident-stories/home-voices'
 import { HomeAbout, HomeWays } from '@/components/home'
 import { LeadImage } from '@/components/lead-image'
 import './home.css'
 export const metadata = { alternates: { canonical: '/' } }
 // Static. Resident stories come from the shared story cache, refreshed on every publish.
+// The records are read here, on the server. A Client Component this page draws is handed what it
+// prints and imports none of them, so they stay out of the page's script (tests/home-records.test.ts).
 // Below the hero: what the project is, four ways in, the island timeline's six eras, Island Stories,
 // Resident Stories, places, the Village, storms, and (local edition only) the invitation to share a
 // memory.
