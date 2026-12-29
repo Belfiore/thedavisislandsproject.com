@@ -1,7 +1,10 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { flingTime, give, markText, pullOf, restOf, roomFor, scaleYears, speedOf, toward, wheelYears } from '../src/components/ruler-motion'
+import { createElement as h } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { flingTime, give, markName, markText, pullOf, restOf, roomFor, scaleYears, speedOf, toward, wheelYears } from '../src/components/ruler-motion'
 import { documentedYears, firstYear, lastYear } from '../src/content/island-state'
+import { IslandDock } from '../src/atlas/island-time'
 
 test('year ruler: let go at rest it settles on the nearest year, thrown it goes on, and never past an end', () => {
   assert.equal(restOf(1926.4, 0, firstYear, lastYear), 1926)
@@ -72,4 +75,40 @@ test('year ruler: every fifth year is written, and every year with a record is m
     assert.ok(room[i] >= 1 && room[i] <= 2)
     if (i) assert.ok(room[i] / 2 + room[i - 1] / 2 <= y - documentedYears[i - 1], `${documentedYears[i - 1]} and ${y}`)
   })
+})
+
+test('year ruler: a marked year is named by what is written on it, and then in full where that is short', () => {
+  // Written whole, the year is the name. Written as two figures, they come first, as they are written, and the
+  // year follows: someone who says "82" to voice control reaches it, and so does someone who says "1982".
+  assert.equal(markName('1981', '1981'), '1981')
+  assert.equal(markName('82', '1982'), '82: 1982')
+  assert.equal(markName('Today', 'Today'), 'Today')
+  // A mark with nothing written on it has its name alone, and one with no name is called what it shows.
+  assert.equal(markName(undefined, '1982'), '1982')
+  assert.equal(markName('', '1982'), '1982')
+  assert.equal(markName('82', undefined), '82')
+  assert.equal(markName(undefined, undefined), undefined)
+
+  // The island's ruler as it is drawn: every year with a dated record is a button.
+  const html = renderToStaticMarkup(h(IslandDock, { ruler: { current: null }, year: 1950, onYear() {}, onRecord() {} }))
+  const marks = [...html.matchAll(/<button type="button" tabindex="-1"[^>]*aria-label="([^"]*)"[^>]*><b>([^<]*)<\/b>/g)].map(
+    ([, name, written]) => ({ name, written }),
+  )
+  assert.equal(marks.length, documentedYears.length)
+  const words = (text: string): string[] => text.match(/[\p{L}\p{N}]+/gu) ?? []
+  marks.forEach(({ name, written }, i) => {
+    const year = documentedYears[i]
+    const whole = year === lastYear ? 'Today' : String(year)
+    // What is shown is a word of the name, whole: "82" is no word of "1982".
+    assert.ok(written && words(name).includes(written), `"${written}" in "${name}"`)
+    // The name ends with the year, so a lookup by year finds it, and says no more than the two.
+    assert.equal(name, written === whole ? whole : `${written}: ${whole}`)
+  })
+  // The four that are written short today, by name.
+  const named = (year: number) => marks[documentedYears.indexOf(year)]
+  assert.deepEqual(
+    [1926, 1927, 1928, 1965, 1966, 1981, 1982].map((y) => named(y).name),
+    ['1926', '27: 1927', '28: 1928', '1965', '66: 1966', '1981', '82: 1982'],
+  )
+  assert.ok(marks.filter((m) => m.name !== m.written).length >= 4)
 })

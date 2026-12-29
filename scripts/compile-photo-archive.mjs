@@ -5,7 +5,7 @@
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
 import { strict as assert } from 'node:assert'
-import { cut } from './wikimedia.mjs'
+import { cut, fileOf } from './wikimedia.mjs'
 
 const root = process.env.RESEARCH_ROOT ?? 'research/'
 const out = process.env.PHOTO_ARCHIVE_OUT ?? 'src/content/photo-archive.generated.json'
@@ -203,7 +203,7 @@ for (const path of catalogs()) {
     }
     const library = (asset.url || '').match(hcplc)?.[1] || href.match(/p15391coll1:(\d+)/)?.[1]
     const usf = (asset.url || '').match(usfItem)
-    const key = library ? 'hcplc:' + library : usf ? 'usf:' + usf[1] + '/' + usf[2] : href.replace(/\?.*$/, '')
+    const key = library ? 'hcplc:' + library : usf ? 'usf:' + usf[1] + '/' + usf[2] : fileOf(href) ?? href.replace(/\?.*$/, '')
     const title = String(asset.title ?? '').trim()
     if (title.length < 8) continue
     const rawCredit =
@@ -284,13 +284,21 @@ for (const file of [
     }
     const library = href.match(/p15391coll1:(\d+)/)?.[1] || record.match(hcplc)?.[1]
     const usf = record.match(usfItem)
-    const key = library ? 'hcplc:' + library : usf ? 'usf:' + usf[1] + '/' + usf[2] : href.replace(/\?.*$/, '')
+    const key = library ? 'hcplc:' + library : usf ? 'usf:' + usf[1] + '/' + usf[2] : fileOf(href) ?? href.replace(/\?.*$/, '')
     const title = (row.caption || row.title || '').trim()
     const credit = (row.credit_line || row.credit || row.repository || '')
       .replace(/\b(?:per|org|clm|cfl)-\d{4}\b/g, '')
       .replace(/\s+/g, ' ')
       .trim()
     if (title.length < 8 || credit.length < 8) continue
+    // A Commons photograph that a catalog holds under the address that comes in any size stays as the
+    // catalog has it, with the day it was taken. The register gives the photographer, and "Wikimedia
+    // Commons contributor" names nobody.
+    const held = byKey.get(key)
+    if (held && /Special:FilePath/.test(held.image_url)) {
+      if (row.creator && !/contributor/i.test(row.creator)) held.creator = row.creator
+      continue
+    }
     byKey.set(key, {
       asset_id: row.asset_id,
       title,
@@ -313,6 +321,11 @@ for (const file of [
 
 const photos = [...byKey.values()].sort((a, b) => String(a.date).localeCompare(String(b.date)) || a.asset_id.localeCompare(b.asset_id))
 assert.ok(photos.length > 80, 'Expected a large rights-cleared photograph set')
+// A photograph listed twice has one page, whose way on to the next photograph leads back to itself.
+for (const field of ['asset_id', 'source_url']) {
+  const twice = photos.map((p) => p[field]).filter((v, i, all) => all.indexOf(v) !== i)
+  assert.deepEqual(twice, [], 'In the archive twice, by ' + field)
+}
 for (const p of photos) {
   assert.ok(p.credit_line && p.source_url && p.image_url, p.asset_id)
   assert.match(new URL(p.image_url).hostname, pictureHosts, p.asset_id)

@@ -15,6 +15,147 @@ A key pressed every 250 ms for the first 25 s of `/explore`, production build, C
 
 The longest wait did not fall, and was higher in these runs. It comes after the first 2.5 s, while the map draws and compiles its shaders, which this machine does on the processor. Not measured on a graphics card.
 
+# Each photograph once in the archive · December 29, 2026
+
+Branch `claude/magical-fermi-gq9gvv`, from main at `1750859`. The owner asked for the four doubles to go.
+
+`ast-9308`, `ast-9309` and `ast-9310` (Tampa General and its helicopter) and `ast-9316` (the Yacht Club) were in the archive twice. Research holds each in `research/waterfront/catalog/assets.json` and in `waterfront-media.csv`, with two addresses of one Commons file, and `scripts/compile-photo-archive.mjs` told photographs apart by address. It was more than clutter: the page of each led on to itself, so a reader who went through the archive by its arrows could not pass any of the four.
+
+A Commons photograph is now known by its file name, whatever its address. The entry kept is the catalog's, which has the day the photograph was taken and an address that comes in any size, with the photographer that the register names. `ast-9310` is also in `landmarks-media.csv`, under "Wikimedia Commons contributor", which is not taken for a name. The archive goes from 830 entries to 826. No photograph left it, and no other entry changed. The compiler stops if a photograph is ever listed twice again.
+
+The tour read the entry without a name, so `data/tour/photo-corrections.json` supplied three of them. Those three corrections are gone, and the tour's compiled photographs are the same, byte for byte.
+
+# The records leave the home page's script · December 29, 2026
+
+Branch `claude/cool-edison-5dbt6h`, from `claude/exciting-heisenberg-6590vh` at `ff26909`, the head of pull request #122, which was still open then and was merged while this was being checked. This is the first thing #122 left under "Not done", and it stands on #122: the rule it keeps, the test that holds the rule and the two scripts that measure are all there. Nothing under `research/` was edited, nothing in `/timeline`, and no package was added.
+
+Main was merged in twice. The first time was at `cd1e3b2`, after pull request #120 landed there while this was being measured. #120 changed the stylesheet and one line of the home page's timeline. The second was at `46c1d51`, after #122 itself landed, and it changed nothing here but the order of the entries in this file. The figures below were taken before the first merge and checked again after it, with #122 and main merged on the one side and this branch on the other: every script a page names has the same name and size as before the merge, so no figure for script moved.
+
+**What was in the script, and why.** The home page asked for 1,457.8 kB of script, and 850.0 kB of it was records: the Village's record and its pictures (576.6 kB), the catalog (134.2 kB), the landmark index (78.7 kB) and the code that goes with them. Two files marked `'use client'` imported them, and what such a file imports goes to the browser with it.
+
+1. `src/components/village-media.tsx` imports the Village's record for the galleries of `/explore` and `/village`. The home page's Village strip is drawn on the server and already handed its cards plain props, but the three pieces it draws (the picture on a card, a credit, "View street") lived in that file.
+2. `src/components/landmarks/home.tsx` imported the landmark catalog to draw five pins and ten cards, and the catalog joins the landmark index to the site's own records.
+
+Every other page paid too. The logo links home, and the router fetches the page behind a link in view, with its script.
+
+**What changed.**
+
+1. **The Village's cards.** `src/components/village-parts.tsx` (new) holds the picture on a card, the credit, "View street" and the window it opens, moved as they were. They are given all they draw and import no record. `building-card.tsx`, `building-list.tsx` and `story.tsx` import them from there. `village-media.tsx` keeps the galleries, which read the records, and draws its credits and Street Views with the same pieces.
+2. **The landmarks.** `src/components/landmarks/home-landmarks.tsx` (new, a Server Component) reads the catalog and hands each pin seven fields and each card nine, with five of its photograph, as plain rows. It also holds the list of pins, with their icons. `home.tsx` keeps the pins, the cards, the filter and the drawer's host, and imports only the catalog's types. `src/app/page.tsx` changed one import.
+3. **Three files of `src/content/` that import nothing**, in the manner of `directory-filter.ts`: `street-view.ts` (how a Street View is named and where it is shown), `landmark-status.ts` (whether a landmark stands, and how that reads) and `village-href.ts` (the Village's address on the map). Each is code moved out of `village-media.ts`, `landmark-catalog.ts` and `village.ts`, which export it again under the same names, so no other file changed what it imports.
+4. **The drawer.** A landmark's drawer is fetched when a pin or a card is first pressed, and it does read the landmark index and the catalog. It also imported `villageHref` from `village.ts`, and so the Village's whole record, for one address. It now imports it from `village-href.ts`.
+
+**First load, before and after.** As #122 measured: `next build --webpack`, served by `next start`, the scripts each page's HTML names, gzip at level 9 (`scripts/first-load.mjs`). The build before is #122's head, and it gives #122's figures again.
+
+| Page | Before, raw | After, raw | Before, gzipped | After, gzipped |
+|---|---|---|---|---|
+| `/` | 1,457.8 kB | 627.5 kB | 323.2 kB | 196.5 kB |
+| `/about` | 611.2 kB | 611.0 kB | 190.4 kB | 190.4 kB |
+| `/explore`, `/village` | 2,800.8 kB | 2,800.8 kB | 648.7 kB | 648.5 kB |
+
+Each figure counts Next's polyfills, 112.6 kB (39.5 gzipped), which a current browser never fetches. Without them the home page goes from 1,345.2 kB to 514.9 (283.7 to 157.0 gzipped). What the home page asks for beyond what every page asks for was six scripts of 850.0 kB (134.5 gzipped) and is two of 20.0 kB (7.9 gzipped). No script its HTML names holds the Village's record, its pictures, the catalog or the landmark index. The twelve other pages #122 measured are within 0.2 kB of its table, raw, and within 0.1 kB gzipped, but for `/storms`, 0.7 kB more gzipped (257.4 to 258.1), where webpack divided the same script another way.
+
+**What `/about` fetches ahead**, in its first six seconds (`scripts/later-load.mjs`):
+
+| | Before | After |
+|---|---|---|
+| Named in the HTML and fetched | 498.6 kB, 150.9 gzipped | 498.4 kB, 150.9 gzipped |
+| Fetched ahead by the router | 1,392.4 kB, 270.4 gzipped | 707.7 kB, 178.5 gzipped |
+| Together | 1,891.0 kB, 421.3 gzipped | 1,206.1 kB, 329.4 gzipped |
+| Fetched when Search is first pointed at | 206.9 kB, 56.5 gzipped | 206.9 kB, 56.5 gzipped |
+
+Of the 707.7 kB, 20.0 is the home page's. The rest belongs to the other pages behind the header's links: `/storms` (224.9 kB), `/saved` (157.9 kB, 134.2 of it the catalog), `/houses` (141.3 kB), `/branding` (115.6 kB) and `/values` (47.9 kB).
+
+**What it costs.**
+
+1. **The page's HTML is 12.9 kB larger** (166.3 kB to 179.2, and 24.7 to 27.5 gzipped). With main merged in it is 166.5 kB to 179.4, #120's line being in both. The rows the server hands the pins and cards travel in the page, where they used to be worked out in the browser from the records. The router fetches the same rows when it fetches the home page ahead: that payload went from 55.5 kB to 67.8 (10.4 to 13.3 gzipped).
+2. **A drawer opened before the router has fetched anything ahead waits for more.** The catalog and the landmark index came with the page and now come with the drawer:
+
+| First opening of a landmark on the home page | Before | After |
+|---|---|---|
+| The router has fetched the map ahead, as it has within seconds | 598.8 kB, 101.6 gzipped | 601.9 kB, 102.8 gzipped |
+| Nothing fetched ahead | 585.4 kB, 92.4 gzipped | 783.2 kB, 135.8 gzipped |
+
+Without the fourth change above the last figure was 1,391.0 kB (210.3 gzipped). The page and the drawer together, with nothing fetched ahead, went from 1,930.5 kB to 1,298.1.
+
+**What the home page still downloads.** A first load is what a page must have before it answers. Half a second later the home page's own router fetches ahead the pages behind its links, and "Explore the island" is one. The map reads all of these records for itself, so a visitor to the home page still downloads them, after the page answers and not before:
+
+| The home page's first six seconds | Before | After |
+|---|---|---|
+| Named in the HTML and fetched | 1,345.2 kB, 283.7 gzipped | 514.9 kB, 157.0 gzipped |
+| Fetched ahead by the router | 1,763.5 kB, 445.4 gzipped | 2,577.3 kB, 565.5 gzipped |
+| Together | 3,108.7 kB, 729.1 gzipped | 3,092.2 kB, 722.5 gzipped |
+
+So on the home page the gain is in how soon it answers (830 kB less script to fetch, read and run first), not in what a visit downloads. On every other page it is 685 kB less script downloaded. The figure fetched ahead before is the total less what the HTML names.
+
+**The home page is the same to the reader.** Compared between the build before and the build after, in a browser at 1440 by 900 and 390 by 844:
+
+- The page as the server sends it, with its scripts taken out and the names of its own files evened: 101.9 kB, the same byte for byte. It holds 5 pins, 10 landmark cards, 18 Village cards and 31 pictures.
+- The page after its script has run, at both sizes with the library's pictures answered and at 1440 with them refused: the same markup.
+- The band of landmarks under All, Standing and Lost. The drawer opened from a pin and from a card, with where focus and the address are after Escape. The windows of all 12 "View street" buttons. The strip after "Next buildings". All the same markup.
+- Nine screenshots, three of the whole page and six of the drawer: not one pixel differs.
+
+Outside hosts are refused on this machine, so the library's photographs were compared by what the markup asks for (address, sizes, description, lazy loading, no referrer) and not by their pixels.
+
+The comparison was made again after main was merged in, between #122 with main and this branch with main: the 34 captures of markup and the nine screenshots are the same. One capture of the build before had to be taken twice. The small picture of the map under "Where to start" is loaded lazily, and at 390 px it had arrived in one screenshot and not in the other, which two captures of that same build also show.
+
+**Tests.**
+
+- `tests/home-records.test.ts` (new) reads the imports, as `tests/header-search.test.ts` does. No Client Component the home page draws from the server reaches a file of `src/content/` or a JSON file, but for `street-view.ts` and `landmark-status.ts`, which must themselves import nothing. No file that reads the records for the page is marked `'use client'`. The only things the page's Client Components fetch later are the landmark drawer and the local edition's invitation, and the drawer does not reach the Village's record. The pins and cards print what the catalog holds. Put back six ways (the catalog imported by the pins, the Village's pictures by a card, the strip drawn from `village-media.tsx`, `'use client'` on the server's file, a record imported by `street-view.ts`, a record fetched by a card as soon as it runs), it fails each time.
+- `tests/browser/home-load.spec.ts` (new) holds the built site to it: with the router's own fetches refused, no script the home page fetches holds any of the four records, the page shows its pins and cards all the same, and the catalog and the landmark index arrive when a landmark is opened. It fails on the build before, naming the Village's script. It asks the site as a host serves it (the second of the suite's two servers), and that was learned the hard way: as first written it asked the suite's first server, the local edition, and failed there in the whole suite, here and on GitHub. See the fifth thing under "Not done".
+- The reader of imports moved from `tests/header-search.test.ts` to `tests/support/imports.ts`, and the three helpers that watch a page's scripts from `tests/browser/search-load.spec.ts` to `tests/browser/scripts.ts`, so that the new tests and #122's use the same ones. #122's tests are otherwise as they were.
+
+**Checks.** On this branch with main merged in the first time. The second merge changed no file but this one. `npm run typecheck` is clean. `npm test`: 1,313 of 1,313 pass. `npm run build` passes. `SOFTWARE_GL=1 npm run test:e2e` on one worker, one hour: 464 of 465 pass. The one that failed was this change's own new test, `home-load.spec.ts`, as first written, which asked the local edition (the fifth thing under "Not done"). Mended, it passes under the suite's own two servers with the other tests of the home page's files (`home`, `landmarks`, `buildings` and `search-load`, 35 tests in all), and it still fails when it is pointed at the local edition. The other 464 were not run again on this machine, the mend having changed that one file. On GitHub the commit with the mend (`34279e4`) passed all of it: `verify` and the eight browser shards. The commit before it (`076626f`) failed in the shard that held that test, 1 of 58, and its run was cut off by the next push with three shards unfinished. The timeline test that ran out of time for #122 passed here this time.
+
+**Not done.**
+
+1. **The home page fetches the map ahead**, 2.6 MB of script with these records in it, for "Explore the island" and the links on its cards. Whether the way into the map should be instant at that price is the owner's choice, as the logo's prefetch was in #122. The logo's now costs every other page 20 kB.
+2. **`/saved` holds the catalog** (134.2 kB, 29.6 gzipped), and the header links to it, so every page still fetches the catalog ahead. Its list could be given what it shows as the home page's cards now are. That is also why the first use of Search still fetches 206.9 kB and not 443.6.
+3. **The drawer fetches every landmark's story at once**: 388.6 kB (43.2 gzipped) for 24 landmarks, to show one.
+4. **Focus after a second drawer.** On the home page, close a drawer opened from a pin, open another from a card and close it: focus goes back to the pin, at the top of the page. `LandmarkHost` remembers what opened the first drawer and never forgets it. It is so on main and was left as it is, since this change was to alter nothing the reader meets.
+5. **On the computer that runs the local edition the home page still fetches the catalog**, once it is running and before anything is pressed. There the page draws the invitation to share a memory (`src/community/invite.tsx`, fetched apart so that a built page carries no trace of it), and the invitation's photograph is drawn by the archive's component, which reads the catalog: 134.2 kB in one more script. A hosted site never fetches the invitation, so no reader pays for it. Handing the invitation its photograph from the server would put a trace of it in the built page, which that file is written to avoid, so it was left.
+6. Carried from #122: a compiled index for the search, and the timeline test that runs out of time.
+
+# A timeline test that looked at the legend too soon · December 29, 2026
+
+Branch `claude/lucid-maxwell-mf9py4`, from main at `cd1e3b2`, the merge of pull request #120, with main at `46c1d51` (#122) then at `37bedd8` (#121, #123) and at `1750859` (#127) merged in. Pull request 125 to main, not merged. Only `tests/browser/timeline.spec.ts`, `DECISIONS.md` and this file changed: no page, no package, nothing under `research/`.
+
+**What failed.** "Reset with an era's last row near the top keeps the next era's heading in view · desktop" ran out of its 135 seconds with no graphics card: 5 runs in 40 as reported on main at `ad5dc19`, 2 in 40 here on the same commit. At phone size it did not.
+
+**Why.** On a wide window the legend is an open panel until the reader scrolls, then folds to its pill. The page hears of a scroll in the browser's next frame, and React draws the fold in a task of its own after that frame. The test scrolls and then calls `showLegend`, which looked at once. When it looked before the fold it found the panel open and returned, the panel folded, and the click on Reset waited for a hidden link until the time ran out. The page does as designed. The race was in the test.
+
+**The fix.** `showLegend` waits for the page to answer its last scroll before it looks: for a frame, whose callbacks run after its scroll events, then for an idle callback, which runs once the page has run all it had queued. No length of time is waited for. A call took 30 to 50 ms on average here and 350 ms at most; with the processor slowed six times, 160 to 290 ms and 1.1 seconds at most. No line of any test changed. The test opens the legend from its pill, as it did in the runs that passed before, and checks what it checked.
+
+**Why not wait for the dock's `data-state`.** Where the page stands does not say which state is coming. A panel that held focus while the page scrolled stays open after focus has left it, until the next scroll: 5 times of 5 here. A helper that waited for the pill there would wait for good. A retry inside the helper would not help either: the fold lands after the helper has returned. `DECISIONS.md` has the rest.
+
+**Other callers of `showLegend` and `tick`.** `tick` calls `showLegend`, so both are mended. Measured on main with a probe in the helper that was then taken out, 40 runs each at desktop size:
+
+| Test | How it scrolls before the legend | Looked too soon |
+|---|---|---|
+| Reset with an era's last row near the top (the one reported) | `scrollBy` | 2 of 40 |
+| axe finds no WCAG 2.1 A or AA problem | a jump to a card's address on a page already open | 1 of 40 |
+| Reset with every kind on | `scrollBy` | 0 of 40 |
+| Back and Forward after a search result | a search result's jump to a card | 0 of 40 |
+| the legend adds and removes the storms | the page opens at a card's address | 0 of 40 |
+| with reduced motion nothing moves | the mouse wheel, then a wait for the place | 0 of 40 |
+
+The second may well be the failure noted on December 28 as `timeline.spec.ts:440`, "once under load": that test began on line 440 then. What it said when it failed was not kept, so this is not certain. The third and fourth are open to the same race and did not lose it in 40. A page that opens at a card's address has folded by the time it is ready, 140 times of 140, so the fifth is not open to it. The other callers use the legend before anything has scrolled. A phone's legend is a sheet that Show opens, so no phone test is open to it.
+
+**How it was shown to hold.**
+1. Outside the suite, in the same browser drawn on the processor, a scroll and then the old look: the panel was seen open and then folded 17 times in 60, and 3 in 60 with four other processes busy.
+2. The same with the new wait: the fold was there every time, 760 of 760 (400 plain, 160 with the processor slowed six times, 200 with four other processes busy). After a jump to a card's address on an open page: 200 of 200, the panel still open in 10 of them when the jump returned.
+3. In the suite, on the build of `ad5dc19`: the reported test 120 of 120 at desktop size, the six tests above 25 times each at both sizes, 300 of 300, and the whole of `timeline.spec.ts` twice, 210 of 210.
+4. On the build of this branch at `cd1e3b2`: the reported test 100 of 100 at desktop size and 40 of 40 at phone size, with no timeout. With main's #122 merged in: 100 of 100 at desktop size again, and the whole of `timeline.spec.ts` 105 of 105.
+5. With the rule taken out of the page (era headings left out of `keepPlace`), the test fails 6 times in 6 at its own check: the heading moved by about 350 pixels. The page was then put back.
+
+**Checks, with `SOFTWARE_GL=1`, before #122 was merged in.** `npm run typecheck` clean. `npm test` 1,302 of 1,302. `npm run build` passes. `npm run test:e2e`: 459 of 460 in one hour, the whole of `timeline.spec.ts` among them.
+
+**With #122 merged in.** `npm run typecheck` clean. `npm test` 1,308 of 1,308. `npm run build` passes. `npm run test:e2e`: 464 of 464 in 55 minutes, the footer test below among them. On GitHub the pull request's checks passed at `b82aea5`: `verify` and all eight shards of the browser tests.
+
+**With #121 and #123 merged in as well.** Another session merged main at `37bedd8` into this branch on GitHub at 18:39 UTC. That merge was kept, not overwritten. Neither pull request touches the timeline or its tests. On that tree: `npm run build` passes, the reported test 100 of 100 at desktop size, and the whole of `timeline.spec.ts` 105 of 105. The type check, the unit tests and the whole browser suite were not run here again after it: GitHub's checks ran them on the pull request at `5e29c93`, and `verify` and all eight shards passed. Main at `1750859` (#127, nine photographs' addresses) was merged in after that, with nothing rerun here.
+
+**The one failure, before the merge, is not from this change.** `prefetch.spec.ts:99`, "the footer's links prefetch nothing · desktop", which runs before the timeline spec, found `/explore` prefetched. It then passed 20 times of 20 alone and 25 of 25 with its file, and it passes on GitHub for main at `cd1e3b2`. A likely cause, not confirmed: until its scripts run, the header's Explore button is a plain link to `/explore` (`NavGroup` in `site-nav.tsx`), and on a slow machine Next can see that link before it becomes a button. Every other route in the failing run is one a passing run prefetches too. It is left for a change of its own.
+
 # The last nine photographs at sizes Wikimedia cuts · December 29, 2026
 
 Branch `claude/magical-fermi-gq9gvv`, with main at `37bedd8` merged in. The owner asked for the nine photographs that #119 left, and gave the sizes of eight, which Wikimedia would not give to this machine.
@@ -23,7 +164,97 @@ The eight Commons photographs of the Creation series, `ast-9901` to `ast-9908`, 
 
 `tests/wikimedia.test.ts` now reads every JSON file under `src/content`, not a list of them. On the data before this change it failed on these nine and on nothing else. The check for copied house pictures knows a file by its own name, without the size before it.
 
-**Not done.** Four photographs are still in the archive twice: `ast-9308`, `ast-9309`, `ast-9310` and `ast-9316`.
+**Not done.** Four photographs are still in the archive twice: `ast-9308`, `ast-9309`, `ast-9310` and `ast-9316`. The entry above mends that.
+
+# The last two names that left out what is shown: the year ruler and the gallery's thumbnails · December 29, 2026
+
+Branch `claude/exciting-gauss-0noruo`, made on `claude/laughing-clarke-9kzwrj`, pull request #126, since #126 was still open: first on #126 at `033d950`, which was main at `37bedd8` and #126's ten files, and then brought up to #126 at `9418a3d`, which had taken main at `04e016e` with pull requests #125 and #127. This change is sixteen files. Until #126 is merged, this branch's pull request shows nineteen against main: #126's ten and these sixteen, seven of them the same files. These are the two that #126 found and did not change, and they were the last known cases of axe-core's `label-content-name-mismatch` (WCAG 2.5.3, Label in Name). Nothing under `research/` and nothing of `/timeline` was edited. `tests/browser/timeline.ts`, which is edited, is the helper for the map's year ruler and no test of the `/timeline` page uses it. No new package.
+
+**Reproduced first, on #126's build.** axe-core 4.14.1, the one rule, at 1440 by 900 and at 390 by 844, with every request that leaves the server refused or answered with a drawing.
+
+| Where | At a desk | On a phone |
+|---|---|---|
+| `/explore?place=f-4c-phantom-crash-1966&year=1966` | 1: "82" | none, the Time sheet being shut |
+| `/explore?year=1966`, the Time sheet open on a phone | 1: "82" | 1: "82" |
+| `/explore?year=1926` | 2: "27", "28" | 4: "27", "28", "66", "82" |
+| `/explore?year=1965` | 2: "66", "82" | 2: "66", "82" |
+| `/explore?year=1981` | 2: "66", "82" | 1: "82" |
+| `/explore` at today's year | none | none |
+| `/village` at three years, and at today's with the Time sheet open on a phone | none | none |
+| The gallery of `/village?building=bld-0005`, opened | 2: both thumbnails dated "1970s" | 1 or 2, as they scroll into the strip |
+| The galleries of `bld-0028` and `bld-0029`, opened on each of the two | 2 in each: the same two photographs | 2 in each |
+| The tour's viewer at `/tour#village` | 1: a thumbnail dated "1960s" | 1 |
+| The tour's viewer at `/tour#mirasol` | 1: a thumbnail dated "1960s" | 1 |
+
+So there were eight thumbnails in five galleries, and not two in one. The two photographs of the 1970s are in the galleries of three Village buildings, and the tour, which opens the same viewer, has a photograph of the 1960s at each of two stops. Every date in the compiled content was read for its form: 8,271 of them, 8,046 with a year. In 25 the year is joined to something, and every one of those is a decade, written ten ways, such as "1970s", "circa mid-1960s" and "About 1930s".
+
+One more thing about how axe-core decides, read in its source: it drops whatever stands in brackets from both the name and the words shown before it compares them. So "1982 (82)" would not have held "82".
+
+**The cures.** Both are weighed in `DECISIONS.md`, under "A control is named by what it shows".
+1. **A year written short on the ruler is named by its two figures and then by the year.** "82" is named "82: 1982", and "27", "28" and "66" likewise. The other seventeen marks are written whole and named as before. Nothing is drawn differently: the ruler was photographed on #126's build and on this one at 1926, 1966 and 1981 at both sizes, and the six pairs are the same byte for byte. Four figures were not taken because a year is 24 px wide and a year in four figures is 23 to 27 px. `markName` in `components/ruler-motion.ts` writes the name, and the ruler itself calls it (`components/year-ruler.tsx`), so no mark can be written one way and named another.
+2. **A thumbnail shows the year as its date writes it.** "1970s" for a decade, where it showed "1970". `yearWord` in `components/gallery/year-word.ts` gives the run of letters and figures that holds the year, which is a whole word of the date and so of the name. A full date still shows its year. The panel that stands in for a preview that did not load (`components/gallery/collection.tsx`) shows the same word, so one photograph is not written two ways. It fits: on a phone a thumbnail is 56 px wide and "1970s" is 27 px, 3 px from the left edge, where "1970" was 22 px.
+
+**The Village's ruler was checked and is not at fault.** It is the same component, and its marks are dots with nothing written on them, in a part kept from assistive technology. They are not buttons. A test now holds that.
+
+**Tests.**
+1. `tests/browser/accessible-names.spec.ts` has 16 more, 70 in all. Two for the ruler on `/explore`, one at each size: every mark's name is read directly, on show or not, the four short ones by name, and then the ruler is brought to 1966, 1926, 1965, 1981 and today and scanned at each, with the short marks beside the marker checked to be on show. Two for the Village's ruler. Twelve for the opened gallery (the Village building and the two tour stops, at both sizes, pictures refused and answered): every thumbnail's name, that what its corner shows is a whole word of that name, then each thumbnail dated to a decade opened, read against the caption, measured inside its thumbnail and scanned.
+2. The exception for `.rulerMarks` is gone from the table of drawers, so the scans of the two drawers on `/explore` are the whole page.
+3. `tests/year-ruler.test.ts` holds `markName` and draws the island's ruler to check all 21 marks. `tests/record-drawer.test.ts` holds `yearWord` over thirteen forms of date and draws the viewer's strip.
+4. Lookups by year: `record` in `tests/browser/timeline.ts` finds a marked year however it is written, and `yearName` is what it matches. The two assertions on `aria-label` in `year-ruler.spec.ts` use it, and so do the four lookups in `journeys.spec.ts`, `gallery.spec.ts` and `landmarks.spec.ts`, which asked for "1952", "1954" and "Today" by their exact names. Those three names did not change. They go through the helper so that a new record the year before one of them does not break a test of something else. `time-dock.spec.ts` reads the titles of the Village's dots and needed nothing.
+5. Against #126's build: 14 of the 16 new tests fail and the two for the Village's ruler pass, as they should. The scan of the event's drawer at a desk fails too, in both picture states, now that it reads the ruler. The new unit test for the ruler fails against the old component.
+
+**Checks (December 29, 2026), in a container with no graphics card.** Main moved while they ran, and #126 with it, so there are two trees. Nothing that came in touches a file this change touches.
+1. **As first written, on #126 at `033d950`.** `npm run typecheck` clean. `npm test` 1,312 of 1,312, which is the 1,310 of #126 and two new. The Python tests the workflow runs, 20 of 20. `npm run build` passes. `SOFTWARE_GL=1 npm run test:e2e` 558 of 558 in 57.4 minutes on one worker, none flaky, which is the 542 of #126 and the 16 new.
+2. **On #126 at `9418a3d`**, which brought main's #125 and #127, and which is this branch as it stands. Typecheck clean, 1,312 of 1,312, 20 of 20, and the build passes. The browser suite on this tree was still running here when this was written, and is run by the pull request's own checks. Its result is in the pull request.
+
+The browser suite was run with the container's own Chrome through `CHROME_PATH`. `PROGRESS.md` was the only file to settle by hand when the branch was brought up to date. It is #126's file, in its order, with this entry added above #126's.
+
+**Looked at outside the suite.** The one rule was run again on this build wherever it had found something on #126's: the ruler at the five years and both sizes, the drawer of the event, the Village at three years, the galleries of the three Village buildings opened on each photograph dated to a decade (in both picture states for `bld-0005`), and the tour's viewer opened at both stops. No node anywhere. The strip was photographed at 390 by 844 with its pictures answered and refused: "1970s" stands in its corner in both, and matches the "1970s" of the caption above it.
+
+**Not done.**
+1. **Not tried in Safari, with a screen reader or with voice control.** The names were read from Chrome's accessibility tree, by Playwright and by axe-core. How a screen reader says "82: 1982" was not heard.
+2. **W3C's page on this criterion is still out of reach from this container**, so the decision rests on the rule in `DECISIONS.md` and on axe-core's reading, and quotes no guidance.
+3. **A date with its year in brackets**, such as "Undated (c. 1926)", would show "1926" under a name that axe-core reads without it. No date in the content is written so today.
+
+# Names that hold what is shown, in the drawers · December 29, 2026
+
+Branch `claude/laughing-clarke-9kzwrj`, made on `claude/zealous-hawking-bj78iy`, pull request #123, at `333c5d9` while that was open, and brought up to its last commit, `3b735e6`. Main took #123 as `37bedd8` while this branch's pull request, #126, was being opened, with the same files as `3b735e6`. So against main this branch is its own ten files. The two of finding 5's kind that #123 left in drawers the audit's sweep does not open, and a third met while reproducing them. Nothing under `research/` and nothing of the timeline was edited: the timeline has its own viewer and does not use the numbered source links or the photo collection. No new package.
+
+**Reproduced first, on #123's build.** axe-core 4.14.1, `label-content-name-mismatch` alone, at 1440 by 900 and at 390 by 844, with every outside picture refused and then answered. The second case had only been read in the code. It is real.
+
+| Drawer | Pictures refused | Pictures answered |
+|---|---|---|
+| A building of the Village, `/village?building=bld-0005` | 5 at both sizes: the large photograph, the last preview, three ranges of sources | 4 at both sizes: the last preview, three ranges |
+| An event, `/explore?place=f-4c-phantom-crash-1966&year=1966` | 2: the large photograph, one range | 1: the range |
+| A landmark, `/explore?landmark=davis-island-yacht-club` | 3: the large photograph, the last preview, one range | 2: the last preview, the range |
+| A landmark opened from a pin on the home page | 2 at a desk, 1 on a phone | 1 at a desk, none on a phone |
+
+How axe-core decides, read in its source: it takes the text on screen inside a control that has an `aria-label`, whether or not that text is hidden from assistive technology, splits it and the name into words, and asks for the shown words side by side in the name, in order. So "15–17" is "15" and "17", which "Sources 15 to 17" does not hold side by side. "+13" is "13", which a name without the count does not hold. A preview's panel with a year alone often passed, because "1966" is a word of "May 26, 1966". The count is found on a phone only once the sheet is drawn up, since a sheet that is down cuts the previews off.
+
+**The cures.**
+1. **A range of sources is named as it is written.** A link that shows "15–17" is named "Sources 15–17", where it was "Sources 15 to 17". The old name was written so that a range is read aloud as a range, and it was weighed against that: see "A control is named by what it shows" in `DECISIONS.md`. One function in `components/record/sources.ts` now writes the numbers for the link and for its name. A single number is "Source 5", as before.
+2. **The buttons of a photo collection have no `aria-label`** (`components/gallery/collection.tsx`). Each begins, in words that are not shown, with what the label said: "Open photograph 3 of 17", what it is of and when. So a button whose photograph loaded is named exactly as before. Then comes whatever it shows. A large photograph that did not load: "· Photograph unavailable here The description and archive record are below". A preview that did not load: "· Photograph unavailable here · 1935", the year being all its panel shows. The last preview: "· +13 more photographs". The panel was marked as an image named by the photograph's description, which kept its own words out of the name. It is read as it stands now. Chrome's accessibility tree gives the same names as the tests read.
+3. **The handle of a sheet on a phone**, found on the way. Drawn up, it shows "Map" and was named "Show less of the record". It is named "Map: show less of the record". Down, it shows "More" and is named "Show more of the record", as before. It is in every record's and landmark's drawer on a phone, and the sweep never draws a sheet up.
+
+**Found on the way and not changed.** Both are outside the drawers, and each needs a choice about what is shown.
+1. **The year ruler under the map on `/explore`.** A marked year that follows another marked year shows its last two figures and is named by the year: "27", "28", "66" and "82" for 1927, 1928, 1966 and 1982. axe-core reports the one that is on screen, which depends on the year the ruler is at: "82" at 1966 at a desk. At today's year none is on screen, which is why the sweep did not see it. The cure is to show four figures or to put the short form in the name, and other tests find these buttons by their year.
+2. **The strip of thumbnails in the opened gallery** (`components/gallery/photo-viewer.tsx`, which the tour uses too). Each thumbnail shows the year of its date in its corner and is named with the whole date. For a decade the two differ: "1970" is shown and the name says "1970s". Two thumbnails of one Village building today. Showing "1970s" would cure it and would be truer to the record.
+
+**Tests.** `tests/browser/accessible-names.spec.ts` has 16 more, 54 in all: four drawers (a Village building, an event, a landmark on the map, a landmark from the home page), each at both sizes with pictures refused and answered. Each reads the name of every button of the collection directly, checks that the words a button shows are in its name whole and in order, reads the handle down and drawn up, reads the label of every numbered link and the name of each one on show, and then runs axe-core's rule over the whole page. On `/explore` the scan leaves out the marks of the year ruler, for the reason above, and says so. The scan of "a row of the photographs over time", which #123 kept to `.villagePhotos` because of the source links, is the whole page now. `tests/record-drawer.test.ts` holds the new name of a range, that every figure shown is a word of the name, and that the buttons of a collection carry no `aria-label` and hide nothing they show. Against #123's build, with these tests, all 16 fail and so does the widened scan: 17 of 17.
+
+**Checks (December 29, 2026), in a container with no graphics card.** Main moved twice while they ran, and #123 with it, so there are three trees.
+1. **The code as first written, on #123 at `333c5d9`.** `npm run typecheck` clean. `npm test` 1,303 of 1,303, which is the 1,302 of #123 and one new. The Python tests the workflow runs, 20 of 20. `npm run build`. `SOFTWARE_GL=1 npm run test:e2e` 535 of 535 in 52.8 minutes, none flaky, which is the 519 of #123 and the 16 new.
+2. **With main at `46c1d51` merged in**, which brought pull requests #120 and #122. Typecheck clean, 1,309 of 1,309, 20 of 20, the build, and the browser suite 539 of 539 in 53.3 minutes, none flaky.
+3. **On #123 at `3b735e6`**, which brought pull request #121, which is this branch as it stands, and which is what main holds since #123 was merged. Typecheck clean, 1,310 of 1,310, 20 of 20, and the build. The browser suite on this tree is run by the pull request's own checks, and its result is in the pull request.
+
+`PROGRESS.md` and `DECISIONS.md` were the only files to settle by hand each time this branch was brought up to date. They are #123's, in its order, with this entry and this branch's change to one section added. The browser suite was run with the container's own Chromium through `CHROME_PATH`.
+
+**Looked at outside the suite, on the first tree.** The four drawers were scanned with the sources opened at a note, with every folded part opened and as a full record, at both sizes and in both picture states: no node in any drawer. The large photograph, the row of previews and the handle were photographed on #123's build and on this one, in the Village drawer and the home page's, at both sizes and in both picture states: 18 pictures, each the same byte for byte, so nothing is drawn differently.
+
+**Not done.**
+1. **The two above**: the ruler's short years and the gallery's decade thumbnails.
+2. **Not tried in Safari, with a screen reader or with voice control.** The names were read from Chrome's accessibility tree, by Playwright and by axe-core. In particular, how each screen reader says "Sources 15–17" was not heard.
+3. **W3C's page on this criterion could not be reached from this container**, so the decision rests on the rule in `DECISIONS.md` and on axe-core's reading, and quotes no guidance.
 
 # Three layout faults · December 28, 2026
 
@@ -277,7 +508,6 @@ Branch `claude/magical-fermi-gq9gvv`, from main at `49f2795`, the merge of pull 
 
 **Not done.** The archive's own pages still asked for pictures from Wikimedia at one fixed width; the entry above mends that. A reader whose computer has no graphics card still waits about ten seconds for the atlas to answer.
 
-
 # The walking tour, one screen at a time · December 28, 2026
 
 Branch `claude/magical-fermi-gq9gvv`, from main at `128d635`, with main at `0abcfd8` (#114) merged in. Pull request [#115](https://github.com/Belfiore/thedavisislandsproject.com/pull/115). The owner asked on December 28 for it to go to the live site. Nothing under `research/` was edited. The brief is `docs/prompts/walking-tour.md`.
@@ -314,7 +544,6 @@ Branch `claude/magical-fermi-gq9gvv`, from main at `128d635`, with main at `0abc
 - Several cited sites could not be opened from here (dicivic.org, oldtampaphotos.com, tampa.gov, tgh.org, npgallery.nps.gov, tampabay.com), so their links have not been clicked. The Mirasol's status should be looked up again just before this goes live.
 - Two notes on one article disagree about the Coliseum's $100,000: the price of a sale in 1963, or what the owner later asked the City. The tour gives only the second, and the Coliseum's own page gives only the first.
 - The voice is the browser's, and many phones stop it when the screen locks. Recorded files can take its place.
-
 
 # The landmark panel's resize test waits for a slow map · December 28, 2026
 
@@ -668,7 +897,6 @@ Branch `cursor/atlas-fidelity-phase-6-eade`, from main at `09b03dd` (phase 3, pu
 
 **Checks.** `npm run typecheck` clean. `npm test` 676 of 676. `npm run build` passes, 1,088 pages. Targeted Playwright: `atlas-light`, `historical-atlas` and `map-life`, 19 of 19.
 
-
 # Villa de Leon and one residential block finished; streets, yards and gardens over the whole island · December 24, 2026
 
 Branch `claude/atlas-fidelity-2-phase-3`, from the phase 2 branch `claude/peaceful-mendel-49h9l3`. Not merged and not deployed. `/timeline` is untouched. Nothing under `research/` was edited. Phase 3 of [docs/atlas-fidelity-2-prompt.md](docs/atlas-fidelity-2-prompt.md): two places finished by hand, as the standard for the rest. The owner approved both on 2026-12-24, so phase 5, the building system, may start. Item by item in [the checklist](docs/pull-requests/atlas-fidelity-2/checklist.md).
@@ -811,7 +1039,6 @@ Read all 13 Island Stories and all 21 chapters in Creation & Land Boom, After th
 Photographs added, all already published on the site: `ast-9326` and `ast-12007` on the pool story; `ast-9302` on the hospital story; `ast-0044` and `ast-0045` on the hotel story; `ast-0033` on the making of the islands; `ast-9515` on the Islands Club chapter. No unverified or unlicensed picture was added.
 
 **Checks.** `npm run typecheck` clean. `npm test` 569 of 569. `python3 -m unittest discover -s tests -p 'test_*.py'` 11 of 11. `npm run build` passes, 259 pages. `tests/browser/stories.spec.ts`, `stories-overview.spec.ts` and `after-1945.spec.ts` passed. The county library image host did not return pictures in this environment; captions and archive links still show, and the reused series photographs fall back to “Photograph unavailable here. Open it at its archive.”
-
 
 # Day-clock bar checks: nine atlas views inside CI timing · December 23, 2026
 
@@ -2158,4 +2385,3 @@ Built on `fable/storms-3d-animation` from `main` at `65862c3`. Nothing under `re
 - **No high-water marks, island outage record or surveyed barrier line** exist in the record to check the modeled water, the lamps or the ring against (R11). Bay depths are not in the record (R12).
 - **The hospital is lit throughout Helene's flood** because its ground stays dry in the model. Whether it kept grid power is not in the record; the caption does not claim it.
 - **Flood water is never seen by day in Helene's replay,** because the surge came and went in the dark. The night is drawn lighter than a real blackout so the water can be read.
-

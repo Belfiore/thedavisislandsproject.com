@@ -1,5 +1,5 @@
 import { test, expect, type CDPSession, type Page } from '@playwright/test'
-import { openTime, record } from './timeline'
+import { openTime, record, yearName } from './timeline'
 
 // The timeline (src/components/year-ruler.tsx): one ruler of years, longer than the screen, that
 // slides under a marker in the middle. These tests move it as a reader does.
@@ -140,7 +140,7 @@ test('What is chosen while it runs is the last word: a step, a key, or the brows
   await step.dispatchEvent('click')
   await rests(page, Number(await flag(page).textContent()))
   const chosen = await stopped(page)
-  await expect(dock(page).locator('.rulerMarks button[aria-pressed="true"]')).toHaveAttribute('aria-label', String(chosen))
+  await expect(dock(page).locator('.rulerMarks button[aria-pressed="true"]')).toHaveAttribute('aria-label', yearName(String(chosen)))
   expect(Math.max(...(await seen(page)))).toBeLessThan(1997)
   // The same with the key for it.
   await page.keyboard.press('End')
@@ -150,7 +150,7 @@ test('What is chosen while it runs is the last word: a step, a key, or the brows
   await watch(page)
   await page.keyboard.press('PageUp')
   const paged = await stopped(page)
-  await expect(dock(page).locator('.rulerMarks button[aria-pressed="true"]')).toHaveAttribute('aria-label', String(paged))
+  await expect(dock(page).locator('.rulerMarks button[aria-pressed="true"]')).toHaveAttribute('aria-label', yearName(String(paged)))
   expect(Math.max(...(await seen(page)))).toBeLessThan(2017)
 
   // Back in the middle of a throw: the year before it, and the address of that year as it was.

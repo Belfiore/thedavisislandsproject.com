@@ -49,8 +49,8 @@ import {
   MainPhoto,
   PhotoTimeline,
   rightsText,
-  StreetButton,
 } from './village-media'
+import { StreetButton } from './village-parts'
 import {
   dateLead,
   galleryOf,

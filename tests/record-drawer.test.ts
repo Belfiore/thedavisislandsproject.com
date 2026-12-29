@@ -20,6 +20,8 @@ import {
 import { CitationScope, Cite, SourceNotes } from '../src/components/record/citations'
 import { RecordDrawer } from '../src/components/record/drawer'
 import { ExternalPhotos, RecordMedia } from '../src/components/record/media'
+import PhotoViewer from '../src/components/gallery/photo-viewer'
+import { yearWord } from '../src/components/gallery/year-word'
 import { Overview } from '../src/components/record/parts'
 import { otpCard } from '../src/components/record/catalog'
 import { eventDate, eventRecord } from '../src/content/event-records'
@@ -54,7 +56,7 @@ test('sources are numbered once, in the order a reader meets them', () => {
   assert.deepEqual(citeNumbers(['f', 'c', 'c', 'zz'], numbers), [1, 3])
 })
 
-test('citations read as short runs and are named for screen readers', () => {
+test('citations read as short runs, and are named by the figures they show', () => {
   assert.deepEqual(runs([1, 2, 3, 5, 7, 8]), [
     [1, 3],
     [5, 5],
@@ -63,8 +65,25 @@ test('citations read as short runs and are named for screen readers', () => {
   assert.equal(citeText([1, 2, 3, 5, 7, 8]), '1–3, 5, 7, 8')
   assert.equal(citeText([4]), '4')
   assert.equal(citeLabel([2]), 'Source 2')
-  assert.equal(citeLabel([1, 2, 3, 4]), 'Sources 1 to 4')
+  // A range is in the name as it is written on the page, dash and all (WCAG 2.5.3). "Sources 1 to 4" named a link
+  // that shows "1–4", and a name may not reword what is shown.
+  assert.equal(citeLabel([1, 2, 3, 4]), 'Sources 1–4')
   assert.match(citeLabel([1, 3]), /^Sources 1 and 3$/)
+  assert.equal(citeLabel([1, 2, 3, 5, 7, 8]), 'Sources 1–3, 5, 7 and 8')
+  // Whatever the numbers, each piece that is shown is a piece of the name, whole and in the same order.
+  const words = (text: string) => text.split(/[^0-9A-Za-z–]+/).filter(Boolean)
+  for (const numbers of [
+    [7],
+    [1, 2],
+    [1, 2, 3],
+    [8, 9, 10],
+    [1, 3, 4, 5, 9],
+    [2, 3, 4, 6, 7, 8, 9, 12],
+  ]) {
+    const shown = words(citeText(numbers))
+    const named = words(citeLabel(numbers)).filter((word) => word !== 'and')
+    assert.deepEqual(named.slice(1), shown, citeLabel(numbers))
+  }
 })
 
 test('dates are written at the precision the record gives', () => {
@@ -136,7 +155,7 @@ test('every record has the same bar, header and numbered sources', () => {
   // Citations: a run of three is one range; a source cited twice keeps its number.
   assert.match(
     html,
-    /First\.<sup class="rdCite" data-cite-text="1–3"><a href="#t-ref-1"[^>]*aria-label="Sources 1 to 3"/,
+    /First\.<sup class="rdCite" data-cite-text="1–3"><a href="#t-ref-1"[^>]*aria-label="Sources 1–3"[^>]*>1–3<\/a>/,
   )
   assert.match(html, /Second\.<sup class="rdCite" data-cite-text="2"><a href="#t-ref-2"/)
   // The list: folded, counted, numbered in reading order, each note reachable by its number.
@@ -148,6 +167,102 @@ test('every record has the same bar, header and numbered sources', () => {
     (m) => m[1] + m[2],
   )
   assert.deepEqual(notes, ['1a', '2b', '3c'])
+})
+
+test('a button that opens a photograph is named by what it holds, and takes no aria-label', () => {
+  const photo = (n: number) => ({
+    id: 'p' + n,
+    src: 'https://archive.example/' + n + '.jpg',
+    alt: 'What photograph ' + n + ' shows',
+    date: 'May ' + n + ', 1930',
+    year: 1930,
+    title: 'View ' + n,
+    credit: 'An archive',
+  })
+  // Six photographs: one leads, three are previewed, and the last preview carries the count of the other two.
+  const html = record(
+    h(RecordMedia, { title: 'A place', items: [1, 2, 3, 4, 5, 6].map(photo) }),
+    [],
+  )
+  const buttons = [
+    ...html.matchAll(/<button[^>]*data-photo-open="(p\d)"[^>]*>([\s\S]*?)<\/button>/g),
+  ]
+  assert.deepEqual(
+    buttons.map((m) => m[1]),
+    ['p1', 'p2', 'p3', 'p4'],
+  )
+  for (const [tag, id, inside] of buttons) {
+    // An aria-label would stand in for everything in the button, and so leave out any words it shows (WCAG 2.5.3).
+    assert.doesNotMatch(tag.slice(0, tag.indexOf('>')), /aria-label/, id)
+    // What the button does, where its photograph stands in the set, what it is of and when: first, and not shown.
+    const n = Number(id.slice(1))
+    assert.ok(
+      inside.startsWith(
+        `<span class="srOnly">Open photograph ${n} of 6: View ${n}, May ${n}, 1930</span>`,
+      ),
+      id,
+    )
+    // The picture adds nothing to that name, and nothing in the button is kept from it.
+    assert.match(inside, /<img [^>]*alt=""/, id)
+    assert.doesNotMatch(inside, /aria-hidden="true"[^>]*>[^<]*[0-9A-Za-z]/, id)
+  }
+  // The count is read with the words that say what it counts.
+  assert.match(
+    buttons[3][2],
+    /<span class="pcMore"><span class="srOnly"> · <\/span>\+2<span class="srOnly"> more photographs<\/span><\/span>$/,
+  )
+  for (const [, id, inside] of buttons.slice(0, 3)) assert.doesNotMatch(inside, /pcMore/, id)
+})
+
+test('a thumbnail of the opened gallery shows the year as its date writes it, a decade as a decade', () => {
+  // The year of a date, with whatever is written on to it. "1970" alone would be the year 1970, which a record
+  // dated to a decade does not say, and it is no word of a name that says "1970s" (WCAG 2.5.3).
+  const written: [string, string | undefined][] = [
+    ['1970s', '1970s'],
+    ['circa mid-1960s', '1960s'],
+    ['About 1930s', '1930s'],
+    ['c. 1920s', '1920s'],
+    ['1926', '1926'],
+    ['May 26, 1966', '1966'],
+    ['November 1926', '1926'],
+    ['c. 1925–26', '1925'],
+    ['1926–1927', '1926'],
+    ['1926?', '1926'],
+    ['1926 (catalog date)', '1926'],
+    ['Undated', undefined],
+    ['', undefined],
+  ]
+  for (const [date, word] of written) assert.equal(yearWord(date), word, date)
+
+  const dates = ['1970s', 'June 24, 1941', 'circa mid-1960s', '1926', 'Undated']
+  const items = dates.map((date, n) => ({
+    id: 'p' + (n + 1),
+    src: 'https://archive.example/' + (n + 1) + '.jpg',
+    alt: 'What photograph ' + (n + 1) + ' shows',
+    date,
+    year: Number(date.match(/\d{4}/)?.[0] ?? 0),
+    title: 'View ' + (n + 1),
+    credit: 'An archive',
+  }))
+  const html = renderToStaticMarkup(
+    h(PhotoViewer, { title: 'A place', items, index: 0, onIndex() {}, onClose() {} }),
+  )
+  const thumbs = [
+    ...html.matchAll(
+      /<button type="button"[^>]*aria-label="([^"]*)"[^>]*data-strip="(p\d)"[^>]*>[\s\S]*?<span aria-hidden="true">([^<]*)<\/span><\/button>/g,
+    ),
+  ].map(([, name, id, shown]) => ({ name, id, shown }))
+  assert.deepEqual(
+    thumbs.map((t) => t.shown),
+    ['1970s', '1941', '1960s', '1926', ''],
+  )
+  const words = (text: string): string[] => text.match(/[\p{L}\p{N}]+/gu) ?? []
+  thumbs.forEach(({ name, id, shown }, n) => {
+    // Named by where it stands, what it is of and its date as the record writes it.
+    assert.equal(name, `Photograph ${n + 1} of 5: View ${n + 1}, ${dates[n]}`, id)
+    // What its corner shows is a word of that name, whole. "1970" is no word of "1970s".
+    if (shown) assert.ok(words(name).includes(shown), `"${shown}" in "${name}"`)
+  })
 })
 
 test('a record with nothing to show draws no empty frame', () => {

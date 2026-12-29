@@ -1,6 +1,6 @@
 'use client'
 import { useEffect, useImperativeHandle, useRef, useState, type CSSProperties, type Ref, type RefObject } from 'react'
-import { flingTime, followTime, give, pullOf, restOf, roomFor, scaleYears, slop, speedOf, toward, wheelYears, type Sample } from './ruler-motion'
+import { flingTime, followTime, give, markName, pullOf, restOf, roomFor, scaleYears, slop, speedOf, toward, wheelYears, type Sample } from './ruler-motion'
 
 export type RulerMark = {
   year: number
@@ -8,7 +8,10 @@ export type RulerMark = {
   kinds: string[]
   /** Written over the dot. */
   text?: string
-  /** The mark's name where it is a button. */
+  /**
+   * What the mark stands for, in full: the year. Where the mark is a button this names it, after what is written
+   * over the dot if that is short for it (markName in ruler-motion.ts).
+   */
   name?: string
   title?: string
 }
@@ -106,7 +109,8 @@ export function YearRuler(props: RulerProps) {
                   type="button"
                   tabIndex={-1}
                   style={span(mark.year - first, room[i])}
-                  aria-label={mark.name}
+                  // What is written on the mark is in its name: one that shows "82" and is called "1982" cannot be reached by saying "82".
+                  aria-label={markName(mark.text, mark.name)}
                   aria-pressed={mark.year === year}
                   title={mark.title}
                   onClick={(e) => {

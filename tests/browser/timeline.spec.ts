@@ -75,11 +75,32 @@ const noSideScroll = async (page: Page, width: number) =>
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
 
 /**
+ * Waits until the page has answered its last scroll. The browser tells a page of a scroll in its
+ * next frame, and React draws what the page decides then in a task of its own after that frame. A
+ * wide window's legend folds to its pill that way (LegendDock in controls.tsx), so for a moment
+ * after a scroll the open panel is still there to be seen. A frame's callbacks run after its scroll
+ * events, and an idle callback only once the page has run all it had queued, so by then the panel
+ * has folded if it was going to. No length of time is waited for.
+ *
+ * The dock's data-state cannot be waited for instead, since where the page stands does not say
+ * which state is coming: a panel that held focus while the page scrolled stays open after focus
+ * has left it, until the next scroll.
+ */
+const scrollAnswered = (page: Page) =>
+  page.evaluate(
+    () =>
+      new Promise<void>((done) => requestAnimationFrame(() => requestIdleCallback(() => done()))),
+  )
+
+/**
  * Brings the legend's checkboxes into reach: the panel at the top right of a wide window (opened
- * from its pill once it has folded), or the bottom sheet a phone opens from the Show button.
+ * from its pill once it has folded), or the bottom sheet a phone opens from the Show button. It
+ * looks only once the page has answered any scroll. A panel that is about to fold is not in reach:
+ * a click on what it held would wait for it until the test ran out of time.
  */
 async function showLegend(page: Page) {
   const legend = page.locator('[data-legend]')
+  await scrollAnswered(page)
   if (await legend.isVisible()) return
   const show = page.locator('[data-show-button]')
   if (await show.isVisible()) {
