@@ -45,6 +45,16 @@ On main's build the new test fails at desktop size on the request to `/explore`.
 1. **The footer's test does not slow the processor itself.** It was left exactly as it was. The new test beside it does, and holds the cause at any speed.
 2. **No other link was changed.** A search of `src/` found no other link that an effect replaces after the first render.
 
+# Each photograph once in the archive · December 29, 2026
+
+Branch `claude/magical-fermi-gq9gvv`, from main at `1750859`. The owner asked for the four doubles to go.
+
+`ast-9308`, `ast-9309` and `ast-9310` (Tampa General and its helicopter) and `ast-9316` (the Yacht Club) were in the archive twice. Research holds each in `research/waterfront/catalog/assets.json` and in `waterfront-media.csv`, with two addresses of one Commons file, and `scripts/compile-photo-archive.mjs` told photographs apart by address. It was more than clutter: the page of each led on to itself, so a reader who went through the archive by its arrows could not pass any of the four.
+
+A Commons photograph is now known by its file name, whatever its address. The entry kept is the catalog's, which has the day the photograph was taken and an address that comes in any size, with the photographer that the register names. `ast-9310` is also in `landmarks-media.csv`, under "Wikimedia Commons contributor", which is not taken for a name. The archive goes from 830 entries to 826. No photograph left it, and no other entry changed. The compiler stops if a photograph is ever listed twice again.
+
+The tour read the entry without a name, so `data/tour/photo-corrections.json` supplied three of them. Those three corrections are gone, and the tour's compiled photographs are the same, byte for byte.
+
 # The records leave the home page's script · December 29, 2026
 
 Branch `claude/cool-edison-5dbt6h`, from `claude/exciting-heisenberg-6590vh` at `ff26909`, the head of pull request #122, which was still open then and was merged while this was being checked. This is the first thing #122 left under "Not done", and it stands on #122: the rule it keeps, the test that holds the rule and the two scripts that measure are all there. Nothing under `research/` was edited, nothing in `/timeline`, and no package was added.
@@ -184,7 +194,7 @@ The eight Commons photographs of the Creation series, `ast-9901` to `ast-9908`, 
 
 `tests/wikimedia.test.ts` now reads every JSON file under `src/content`, not a list of them. On the data before this change it failed on these nine and on nothing else. The check for copied house pictures knows a file by its own name, without the size before it.
 
-**Not done.** Four photographs are still in the archive twice: `ast-9308`, `ast-9309`, `ast-9310` and `ast-9316`.
+**Not done.** Four photographs are still in the archive twice: `ast-9308`, `ast-9309`, `ast-9310` and `ast-9316`. The entry above mends that.
 
 # Names that hold what is shown, in the drawers · December 29, 2026
 
