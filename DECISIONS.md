@@ -2290,6 +2290,24 @@ Main moved by twelve pull requests while the smooth-motion work was on its branc
 - **If it may still scroll, or has to, `ScrollRegion` holds it** (`components/scroll-region.tsx`). The tables under the charts of `/storms` and `/values` are wider than a phone and cannot be folded, and the hourly readings are a tall list in a short box. It measures the box, and while its content is wider or taller than it, gives it `tabindex="0"`, the role of a group and a name. When the content fits, all three go. A stop that does nothing is a cost to every keyboard user, at every width, for the sake of a state that may never come.
 - **A group, not a region.** A region is a landmark, and a landmark that comes and goes with the width of the window would change the outline of the page.
 
+## The map gives its graphics context up when its canvas has left the page (2026-12-28)
+
+- **What.** `destroy()` in `src/atlas/scene.ts` calls `renderer.forceContextLoss()` before `renderer.dispose()`, when the canvas is no longer on the page. Before, a map that was left deleted what it had made on the card and kept the context until the browser's next collection, which comes when the page's memory fills and not when the card's does. Counted with `scripts/perf-leaks.mjs`: one context held after every visit to `/explore` or `/village`, none now.
+- **Why only when the canvas has gone.** A context that was let go cannot draw on its canvas again. The effect that starts the map is cleaned up after React has taken the canvas off the page, so a real leaving finds it gone. A cleanup with the canvas still there (React runs effects twice in development) leaves the context alone, as before. The storm replay lets go without asking because it makes a new canvas for every attempt.
+- **Held by** `tests/browser/map-leave.spec.ts`, which keeps every context so that none can be collected and requires each to be lost, and by a line in `tests/atlas-loop.test.ts`.
+
+## The street table's rank numbers take the muted ink, and its first cell stays a cell (2026-12-28)
+
+- **Colour.** The numbers down the left of "Value by street" on `/values` had a grey of their own, `#8b9893`: 2.70 to 1 on the page at 13 px, where WCAG AA asks 4.5. They take `var(--muted)`, 6.54 to 1, which the table's headings already use. The Davis house badge on `/houses` also misses (4.38 to 1) and was left: its colours are the identity's terracotta and cream, and that is the owner's call.
+- **Layout.** A table cell laid out as a flex box is only as tall as what is in it, so its border is not its row's. Where a cell needs its contents side by side, they go in a box inside the cell (`.streetCell`).
+
+## A shadow that waits while the map moves: written, measured, not taken (2026-12-28)
+
+- **What was found.** A pinch or a wheel zoom draws the shadow map again in 44 to 59% of its frames, where a drag draws it in 3 to 7%: every builder that finishes a piece asks for the map in its own frame, and a zoom finishes pieces in most frames. The kept map of "A zoom keeps its frames" spares a zoom little.
+- **What was tried.** While the map is moving, what was just built waits up to 120 ms for the map to be drawn again, and the map is drawn in the frame the move ends in. Shadow passes in a pinch fell to 13 to 18% of frames and draw calls by 16 to 20%; the picture at rest was identical in eight views, every pixel counted.
+- **Why it is not in the code.** With drawing switched off the script's frame times were no better: the frame's building allowance takes the time that is freed. And in the Village the longest frame of a pinch was 67 ms or more in four of eight runs with the change, against none of eight without. The saving is on the card, and there was no card to measure it on. The change is kept as `docs/pull-requests/bug-perf-audit-2026-12-28/shadow-pacing.patch` for a trial on a phone.
+- **If it is taken up.** A frame that draws the shadow map after a wait should build within the least allowance: the mean cost of recent frames, which sets the allowance, no longer counts a shadow pass in every other frame.
+
 ## The header fetches the catalog's search when Search is first used (2026-12-29)
 
 The header is in the root layout, and its search read the records, the photographs, the stories, the three series, the evidence and the timeline index: 444 kB of script (103 gzipped) in every page's first load. The search is now `src/components/header-search.ts`, and the header fetches it. That was less than half of what every page carried for no use of its own. The rest is the fifth point below.
