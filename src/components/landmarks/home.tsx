@@ -2,12 +2,25 @@
 // The home page's landmarks: a few calm pins over the illustration, the band of featured places
 // below the fold, and the story drawer they both open in place. Every pin and card is a link to
 // the landmark on the 3D map, so it still works before the page's script has run.
+//
+// Each pin and card is given what it prints by the server (home-landmarks.tsx). Nothing here may
+// import the landmark catalog, only its types: what a file marked 'use client' imports goes to the
+// browser with it, and the catalog brings the landmark index and the site's own records, 213 kB of
+// script that every page would then fetch ahead for its link home. The drawer reads them, and is
+// fetched when a pin or a card is first pressed. tests/home-records.test.ts holds the line.
 import { createContext, useCallback, useContext, useState, type MouseEvent, type ReactNode } from 'react'
 import dynamic from 'next/dynamic'
 import Link from 'next/link'
-import { ArrowRight, Building2, Landmark, Navigation, Plane, Store, Waves } from 'lucide-react'
-import { catalog, exploreHref, isLost, landmarkBySlug, lifespan, type CatalogLandmark } from '@/content/landmark-catalog'
+import { ArrowRight, Navigation } from 'lucide-react'
+import type { CatalogLandmark, Cover } from '@/content/landmark-catalog'
+import { isLost, lifespan } from '@/content/landmark-status'
 import { Photo, Plate, StatusPill, setOf } from './parts'
+
+/** What a pin prints of its landmark, with its address on the 3D map. */
+export type PinLandmark = Pick<CatalogLandmark, 'slug' | 'name' | 'status' | 'year_built' | 'year_demolished' | 'era_label'> & { href: string }
+/** What a card prints of its landmark, and of the photograph on it. */
+export type CardLandmark = PinLandmark &
+  Pick<CatalogLandmark, 'address' | 'pin_summary'> & { cover: Pick<Cover, 'thumb_url' | 'image_url' | 'caption' | 'year' | 'credit_line'> | null }
 
 const StoryDrawer = dynamic(() => import('./drawer'), { ssr: false })
 
@@ -42,35 +55,15 @@ function useOpen(slug: string) {
   }
 }
 
-const heroPins: { slug: string; className: string; icon: ReactNode; label?: string; phone: boolean }[] = [
-  { slug: 'roy-jenkins-pool', className: 'swim', icon: <Waves size={17} />, label: 'Roy Jenkins Pool', phone: true },
-  { slug: 'merry-makers-club', className: 'club', icon: <Building2 size={15} />, label: 'Merry Makers Club', phone: false },
-  { slug: 'the-village-east-davis-blvd', className: 'shops', icon: <Store size={16} />, label: 'The Village', phone: true },
-  { slug: 'davis-islands-coliseum', className: 'coliseum', icon: <Landmark size={15} />, phone: false },
-  { slug: 'peter-o-knight-airport', className: 'air', icon: <Plane size={16} />, label: 'Peter O. Knight Airport', phone: true },
-]
-/**
- * Five pins on a wide screen and three on a phone, placed by hand over the illustration: it is an
- * artist's view, not the map, so a pin marks roughly where the place is drawn. The one lost
- * landmark is a ghost.
- */
-export function HeroPins() {
-  return (
-    <>
-      {heroPins.map((p) => (
-        <HeroPin key={p.slug} {...p} />
-      ))}
-    </>
-  )
-}
-function HeroPin({ slug, className, icon, label, phone }: (typeof heroPins)[number]) {
-  const l = landmarkBySlug(slug)!
+/** One pin over the illustration. Which pins there are, and where, is in home-landmarks.tsx. */
+export function HeroPin({ landmark: l, className, icon, label, phone }: { landmark: PinLandmark; className: string; icon: ReactNode; label?: string; phone: boolean }) {
+  const { slug } = l
   const onClick = useOpen(slug)
   const lost = isLost(l)
   const name = label ?? (lost ? `Coliseum · ${lifespan(l)}` : l.name)
   return (
     <a
-      href={exploreHref(slug)}
+      href={l.href}
       className={'pin ' + className + (lost ? ' ghost' : '') + (phone ? '' : ' wide')}
       data-hero-pin={slug}
       aria-haspopup="dialog"
@@ -89,20 +82,20 @@ const filters = [
   { id: 'lost', label: 'Lost · 1925–67' },
 ] as const
 type Filter = (typeof filters)[number]['id']
-const featured = catalog.filter((l) => l.hero_featured)
-// North to south, as research ordered them for the hero, with the lost ones where they stood.
-const order = (list: CatalogLandmark[]) => [...list].sort((a, b) => b.point[1] - a.point[1])
 
-/** "Iconic Places & Lost Landmarks": the ten featured landmarks, with their archival photographs. */
-export function IconicPlaces() {
+/**
+ * "Iconic Places & Lost Landmarks": the ten featured landmarks, with their archival photographs.
+ * They come in the order they are shown, with the number of landmarks in the whole catalog.
+ */
+export function LandmarkBand({ landmarks, total }: { landmarks: CardLandmark[]; total: number }) {
   const [filter, setFilter] = useState<Filter>('all')
-  const shown = order(featured).filter((l) => (filter === 'all' ? true : filter === 'lost' ? isLost(l) : !isLost(l)))
+  const shown = landmarks.filter((l) => (filter === 'all' ? true : filter === 'lost' ? isLost(l) : !isLost(l)))
   return (
     <section className="wrap featured lmBand" aria-labelledby="iconic-places">
       <div className="sectionHead">
         <h2 id="iconic-places">Iconic Places &amp; Lost Landmarks</h2>
-        <Link href="/explore" aria-label={`See all ${catalog.length} landmarks on the 3D map`}>
-          See all {catalog.length} <ArrowRight size={18} />
+        <Link href="/explore" aria-label={`See all ${total} landmarks on the 3D map`}>
+          See all {total} <ArrowRight size={18} />
         </Link>
       </div>
       <div className="lmBandIntro">
@@ -125,7 +118,7 @@ export function IconicPlaces() {
     </section>
   )
 }
-function LandmarkCard({ landmark: l }: { landmark: CatalogLandmark }) {
+function LandmarkCard({ landmark: l }: { landmark: CardLandmark }) {
   const onClick = useOpen(l.slug)
   const lost = isLost(l)
   return (
@@ -141,13 +134,13 @@ function LandmarkCard({ landmark: l }: { landmark: CatalogLandmark }) {
         </div>
         <StatusPill landmark={l} small />
         <h3>
-          <a href={exploreHref(l.slug)} onClick={onClick} aria-haspopup="dialog">
+          <a href={l.href} onClick={onClick} aria-haspopup="dialog">
             {l.name}
           </a>
         </h3>
         <p className="lmCardEra">{l.era_label}</p>
         <p className="lmCardSummary">{l.pin_summary}</p>
-        <Link className="lmCardMap" href={exploreHref(l.slug)} aria-label={`${l.name} on the 3D map`}>
+        <Link className="lmCardMap" href={l.href} aria-label={`${l.name} on the 3D map`}>
           <Navigation size={13} /> On the 3D map
         </Link>
         {l.cover && <p className="lmCardCredit">{l.cover.credit_line.replace(/\s*\((?:NoC-US|CC [^)]+)\)\.?$/, '').replace(/\.$/, '')}</p>}
