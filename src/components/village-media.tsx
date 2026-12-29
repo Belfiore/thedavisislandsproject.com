@@ -68,18 +68,21 @@ export function MainPhoto({ id, title }: { id: string; title: string }) {
   )
 }
 
-/** A small picture of an item, for the timeline, a business card or a strip. */
+/**
+ * A small picture of an item, for the timeline, a business card or a strip. A plate's words are read, not hidden:
+ * the button that wraps it is named by them.
+ */
 function Thumb({ item, title }: { item: MediaItem; title: string }) {
   if (showsImage(item)) return <Print src={item.image_url!} alt={item.caption || title} />
   if (isStreet(item))
     return (
-      <span className="thumbPlate street" aria-hidden>
-        <MapPinned size={20} />
+      <span className="thumbPlate street">
+        <MapPinned size={20} aria-hidden />
         <small>Street View</small>
       </span>
     )
   return (
-    <span className="thumbPlate" aria-hidden>
+    <span className="thumbPlate">
       <small>{categoryLabel[item.category]}</small>
     </span>
   )
@@ -91,14 +94,30 @@ const angleText = (angle: string) => {
 }
 const captionOf = (i: MediaItem) => (isStreet(i) ? streetCaption(i.streetview) + (i.streetview.angle ? ` · ${angleText(i.streetview.angle)}` : '') : i.caption)
 
+/**
+ * The button that opens the gallery at one item. It has no aria-label: its name is what it does, then what it shows
+ * in the order it shows it, then what it cannot show. So the words on a plate, a date on the picture and the words
+ * that stand in for a picture that did not load are all in the name, and can be spoken to voice control (WCAG 2.5.3).
+ * A photograph gives its caption as its description. A plate has no description, so its caption is added, with its
+ * date where the button does not show one.
+ */
+function OpenInGallery({ item, title, onOpen, dated = false }: { item: MediaItem; title: string; onOpen: (id: string) => void; dated?: boolean }) {
+  const unseen = [!dated && item.date_label, !showsImage(item) && captionOf(item)].filter(Boolean)
+  return (
+    <button className="photo mediaOpen" onClick={() => onOpen(item.asset_id)}>
+      <span className="srOnly">Open in the gallery · </span>
+      <Thumb item={item} title={title} />
+      {dated && <span className="photoDate">{dateLead(item.date_label)}</span>}
+      {unseen.length > 0 && <span className="srOnly"> · {unseen.join(' · ')}</span>}
+    </button>
+  )
+}
+
 /** One picture as a button that opens the gallery at it, with its date and credit beneath. */
 function MediaTile({ item, title, onOpen, note }: { item: MediaItem; title: string; onOpen: (id: string) => void; note?: string }) {
   return (
     <figure className="mediaTile" data-asset-id={item.asset_id} data-display={item.display_class}>
-      <button className="photo mediaOpen" aria-label={`Open in the gallery · ${item.date_label} · ${captionOf(item)}`} onClick={() => onOpen(item.asset_id)}>
-        <Thumb item={item} title={title} />
-        <span className="photoDate">{dateLead(item.date_label)}</span>
-      </button>
+      <OpenInGallery item={item} title={title} onOpen={onOpen} dated />
       <figcaption>
         {note && <span className="tileNote">{note}</span>}
         <ItemCredit item={item} />
@@ -296,9 +315,7 @@ export function PhotoTimeline({ id, title, bare = false }: { id: string; title: 
                 </li>
               ) : (
                 <li key={i.asset_id + i.category} className="mediaRow" data-asset-id={i.asset_id} data-display={i.display_class}>
-                  <button className="photo mediaOpen" aria-label={`Open in the gallery · ${i.date_label} · ${captionOf(i)}`} onClick={() => open(i.asset_id)}>
-                    <Thumb item={i} title={title} />
-                  </button>
+                  <OpenInGallery item={i} title={title} onOpen={open} />
                   <span className="mediaRowText">
                     <span className="momentKind">
                       {dateLead(i.date_label)} <span className="classTag">{categoryLabel[i.category]}</span>

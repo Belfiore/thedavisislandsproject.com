@@ -12,6 +12,7 @@
 // No picture is copied: every photograph stays a link to its repository with its credit.
 import { readFileSync, writeFileSync, existsSync } from 'node:fs'
 import { strict as assert } from 'node:assert'
+import { cut } from './wikimedia.mjs'
 import { eventDate, months } from './dates.mjs'
 
 const root = process.env.RESEARCH_ROOT ?? 'research/'
@@ -221,7 +222,7 @@ function media(m) {
     archival: !open,
     address_shown: m.address,
     page_url: safe(m.page_url, at),
-    image_url: safe(m.image_url, at),
+    image_url: cut(safe(m.image_url, at), 1200),
   }
 }
 const allMedia = mediaRows.map(media)
@@ -477,7 +478,7 @@ assert.ok(!/"(hcpa_folio|folio|status_basis|first_owner_or_occupant|owner|mailin
 assert.ok(!/confidential|redact/i.test(serial), 'A remark about a present owner reached the houses record')
 assert.ok(!/\b19[45]\d{7}\b/.test(serial), 'A folio number reached the houses record')
 assert.ok(!/AIza[\w-]{20,}|[?&]key=|\.r2\.dev|cloudflarestorage/i.test(serial), 'A key or private host reached the houses record')
-const verified = new Set(mediaRows.filter((m) => m.http_status === '200').map((m) => m.image_url))
+const verified = new Set(mediaRows.filter((m) => m.http_status === '200').map((m) => cut(m.image_url, 1200)))
 for (const m of [...houses.flatMap((h) => h.media), ...streetMedia]) assert.ok(verified.has(m.image_url), 'Unverified picture ' + m.asset_id)
 for (const h of houses) {
   if (h.tier !== 1) assert.doesNotMatch(h.name, /^D\. ?P\. Davis/, 'Only Tier 1 may be named for Davis: ' + h.id)

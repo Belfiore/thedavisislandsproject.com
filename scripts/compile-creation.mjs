@@ -11,6 +11,7 @@
 import { readFileSync, writeFileSync, existsSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { strict as assert } from 'node:assert'
+import { cut } from './wikimedia.mjs'
 import { assertNoEditorNotes, checkWording, publicConflict, readRegister, readWording } from './conflict-wording.mjs'
 
 const PACK = 'research/stories/creation-1924-1926/'
@@ -160,7 +161,7 @@ const photos = pack.assets.map((a) => {
     dateNote: a.date_assessment ?? '',
     repository: a.repository,
     identifier: a.repository_identifier,
-    src: a.url,
+    src: cut(a.url, 1200),
     page,
     rights: a.rights_status,
     rightsLabel: a.rights_status === 'public_domain' ? 'Public domain' : a.rights_status,

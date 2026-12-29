@@ -159,7 +159,7 @@ test('on a phone the sheet opens over the map, expands to read and the gallery f
   await expect(handle).toHaveAttribute('aria-expanded', 'false')
   const low = (await legend.boundingBox())!.height
   await handle.click()
-  await expect(page.getByRole('button', { name: 'Show less of the record' })).toHaveAttribute(
+  await expect(page.getByRole('button', { name: 'Map: show less of the record' })).toHaveAttribute(
     'aria-expanded',
     'true',
   )
@@ -173,7 +173,7 @@ test('on a phone the sheet opens over the map, expands to read and the gallery f
   expect(gallery.width).toBe(390)
   expect(gallery.height).toBe(844)
   await page.keyboard.press('Escape')
-  await page.getByRole('button', { name: 'Show less of the record' }).click()
+  await page.getByRole('button', { name: 'Map: show less of the record' }).click()
   await expect.poll(async () => (await legend.boundingBox())!.height).toBeLessThan(low * 1.2)
 })
 
