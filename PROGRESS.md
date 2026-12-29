@@ -76,6 +76,31 @@ So what a page must have before it answers fell by two thirds, and what a visit 
 3. **The logo's prefetch** was left as it is. Turning it off would save the home page's script on every other page and make the way home slower. That is the owner's choice.
 4. **The timeline test that runs out of time** (the first of the two under Checks) is left for a change that may touch `/timeline`'s tests.
 
+# Bug and performance audit · December 28, 2026
+
+Branch `claude/lucid-hypatia-ovcjhp`. The audit was made on main at `d916ca0` (pull requests 114, 115, 117 and 118 merged) and the branch was then carried onto main at `ad5dc19`, after pull request 119 was merged. Nothing under `research/` was edited, nothing in `/timeline`, and none of the Wikimedia sizing files. No package was added. The account, the tables and the ranked findings are in [docs/pull-requests/bug-perf-audit-2026-12-28](docs/pull-requests/bug-perf-audit-2026-12-28/README.md).
+
+**Not measured on a real graphics card.** The container has none. Script times are with drawing switched off (`scripts/perf-free-graphics.mjs`); contexts, buffers, textures, listeners, workers and frames are counted, which is exact anywhere. Nothing here says how long a card takes to draw a frame.
+
+**What was looked at.** `/explore`, `/village`, `/storms` and `/tour` at 1440 by 900 and 390 by 844: opening, drag, wheel zoom, turn, two finger pinch, years, map life, away and back, a hidden tab, reduced motion. Then 25 routes at both sizes for console errors, exceptions, hydration, failed requests, overflow, headings, names of controls, an axe-core scan and every internal link.
+
+**Three faults corrected, each with a test that fails on main's build.**
+1. The map kept its WebGL context after `/explore` or `/village` was left, until the browser's next collection: one context held after every visit, counted. `destroy()` now lets the context go when the canvas has left the page. None held now (`tests/browser/map-leave.spec.ts`).
+2. The rank numbers in the street table on `/values` were a grey of 2.70 to 1 on the page. They take the site's muted ink, 6.54 to 1.
+3. Each row of that table was ruled in two pieces a pixel apart, because the row's first cell was a flex box. The cell is a table cell again, with the rank and the name in a box inside it. Rows and columns did not move.
+
+**Found sound.** No buffer, texture, program, worker, listener or frame loop is left behind by any 3D page. Changing the year and turning map life on and off gathers nothing. A hidden tab and reduced motion ask for no frames. The storm replay gathers nothing in eight changes of storm and asks for no frames paused, at rest or out of sight. The tour's large map keeps 60 frames a second in a drag and a pinch at phone size. The sweep found no exception, no hydration error, no page wider than its window and no broken link in 1,417.
+
+**Written, measured and not taken.**
+1. A shadow that waits up to 120 ms while the map moves. A pinch draws the shadow map again in 44 to 59% of its frames; with the change 13 to 18%, with 16 to 20% fewer draw calls and the same picture at rest. But script time was no better with drawing off, and the longest frame of a Village pinch was longer in four of eight runs. The gain is on the card, which could not be measured, so it is kept as a patch in the pull request's folder for a trial on a phone.
+2. A clock reading kept for its second: 64 ms became 54 in a seven second pinch. Too little to carry.
+
+**Left for the owner, by weight.** The header's search puts about 1.1 MB of catalog (190 kB gzipped) into every page's first load. Opening the map blocks the page for 0.9 to 1.8 s at a time. One contrast failure left, 4.38 to 1 on the Davis house badge, which is a brand colour. Visible text missing from accessible names on picture links. Two sideways-scrolling regions that a keyboard cannot reach in Safari at phone width. The rest is in the README.
+
+**New scripts.** `scripts/perf-leaks.mjs` counts what a 3D page leaves behind. `scripts/site-sweep.mjs` is the sweep. `scripts/perf-free-graphics.mjs` gained a two finger pinch, the wait from a pointer move to its picture, and the share of frames that draw the shadow map.
+
+**Checks on the final code, on main at `ad5dc19`.** `npm run typecheck` clean. `npm test` 1,303 of 1,303. `npm run build` passes. `npm run test:e2e` with `SOFTWARE_GL=1` and no retries: 463 of 463 in 1.1 hours. Before 119 was merged the branch had 461 of 461 in 1.1 hours, and main at `d916ca0` before any change 458 of 458 in 1.0 hour. `python research/tools/validate.py`: 0 errors, 0 warnings.
+
 # Archive photographs at sizes Wikimedia cuts · December 28, 2026
 
 Branch `claude/magical-fermi-gq9gvv`, from main at `d916ca0`, the merge of pull request #117. The owner asked for the archive to be mended the way the tour was in #118, and gave the sizes of 29 photographs, which Wikimedia would not give to this machine.
