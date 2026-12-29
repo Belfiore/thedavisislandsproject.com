@@ -43,7 +43,10 @@ import {
 const clamp = (y: number) => Math.min(lastYear, Math.max(firstYear, y))
 const yearText = (y: number) => (y === lastYear ? 'Today' : String(y))
 const outlineYears = new Set(geoFeatures.filter((f) => f.role === 'land').map(outlineYear))
-/** The years with a dated record, as the ruler marks them. */
+/**
+ * The years with a dated record, as the ruler marks them. A year that follows a marked year is written as its last
+ * two figures, and the ruler names its button by them and then by the year: "82: 1982".
+ */
 const written = markText(documentedYears)
 const recordMarks = documentedYears.map((y, i) => ({
   year: y,
