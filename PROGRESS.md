@@ -1,3 +1,13 @@
+# Photographers named in the archive · December 29, 2026
+
+Branch `claude/magical-fermi-gq9gvv`, from main at `b9445ba`. The owner asked for the names after the work on the doubles showed that they were missing.
+
+43 Wikimedia photographs in the archive are under a Creative Commons license that asks for the photographer's name, and their credit said only "Wikimedia Commons". The names were in the data and were not printed. The photograph's page, its card and the page's description now say, for example, "Eric Statzer, via Wikimedia Commons" (`creditOf` in `src/content/photo-archive.ts`). A credit that has the name already is printed as before.
+
+`ast-9517`, the courtyard of the Spanish Apartments, had "Wikimedia Commons contributor" for a name and CC BY-SA 3.0 for a license. Research holds the same file as `ast-9905`: Ebyabe, CC BY 2.5. The tour had that correction, and the archive now takes it from the same list, `data/tour/photo-corrections.json`. It is the only entry whose data changed. The compiler stops if a photograph under such a license names nobody.
+
+**Not done.** The Spanish Apartments landmark page still shows the register's name and license for that photograph.
+
 # A click waited for the map to be built · December 29, 2026
 
 Branch `claude/amazing-babbage-713kp3`. A reported INP of 595 ms on a header link to the 3D map, 594 ms of it input delay: the main thread was busy, not the link's handler.
