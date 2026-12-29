@@ -1,0 +1,152 @@
+--- a/src/atlas/scene.ts
++++ b/src/atlas/scene.ts
+@@ -42,7 +42,7 @@
+ import { helipads } from './street/surround'
+ import { levels, lookEvery, nextFrame, startFor, tierOf } from './quality'
+ import { governor, measureDisplay, ratioFor, type Motion } from './governor'
+-import { covers, extentAfoot, extentFor, margin, serves, type Cast, type Trodden } from './shadow-frame'
++import { covers, extentAfoot, extentFor, margin, serves, waits, type Cast, type Trodden } from './shadow-frame'
+ import { bared, disposeSurfaces, grained, shared as surfaces, nowadays } from './surface'
+ import { beside, breeze, clearOf, flora, grove, leavesNight, leavesReady } from './flora'
+ import { shoulderGLSL } from './tone'
+@@ -465,7 +465,7 @@
+     if (shore?.waiting && shore.detail(sought.shoreNear, sought.shoreSharp, sought.frame, sought.eye, spared)) made = true
+     // What was finished is to be seen, and throws a shadow.
+     if (made) {
+-      fresh = true
++      grown = true
+       pending()
+     }
+     if (yard?.waiting || shore?.waiting) buildingOn = idle(buildOn)
+@@ -698,6 +698,9 @@
+   let trodden: Trodden | undefined
+   let shadowed: Cast | undefined,
+     gliding = false
++  // True when the map is stale only for what was built since it was drawn, and the display's time at which it was drawn.
++  let grown = false,
++    castAt = 0
+   let lost = false,
+     missing: ReturnType<typeof setTimeout> | undefined
+   let fresh = true,
+@@ -1138,6 +1141,8 @@
+     // be late with, and builds for twelve: still short enough for a press or a key to be answered in the next frame.
+     if (undrawn) building.begin(unshown)
+     else building.begin(software ? allowance : allowanceFor(unbuilding, allowance, allowanceWhole))
++    // Whether the shadows are already to be drawn again, for a reason other than what this frame builds.
++    const stale = fresh
+     if (around.group.visible && around.detail(!walk && camera.zoom >= 3, fine, walk ? walker.camera.position : target, walk ? 240 : span, walk ? 'street' : true, frame, building)) fresh = true
+     if (around.group.visible && around.waiting) pending()
+     // Whatever this frame builds, it builds within one allowance (budget.ts): the island's roofs a building at a time, then the
+@@ -1218,6 +1223,18 @@
+     if (street) street.group.visible = close
+     if (street && close && street.leaves(level.leaves && landed && light.map.lamps < 0.45, walk ? walker.camera.position : target, walk ? 320 : span * 1.15 + 60)) fresh = true
+     streetOverview.visible = !close
++    // What was built, in this frame or between two, casts a shadow the kept map does not hold. At rest the map is
++    // drawn again in this frame. While the map is moved it is drawn again a few times a second and in the frame the
++    // move ends in (shadow-frame.ts, `waits`): a zoom builds in most of its frames, and each drew the map again.
++    // A frame that only builds has no picture to spare, and owes the shadows to the next that is drawn.
++    if (fresh && !stale) {
++      fresh = false
++      grown = true
++    }
++    if (grown && (undrawn || !waits(gliding && !walk, shadowed, time - castAt))) {
++      fresh = true
++      grown = false
++    }
+     // After dark the surveyed lamps of the street glow, where the street itself is drawn: one mesh, made the first night it is needed.
+     const glowing = close && surveyed(view.year) && light.map.lamps > 0.01
+     if (glowing && !lamps) scene.add((lamps = lampGlow()).mesh)
+@@ -1353,6 +1370,10 @@
+     // The shadow map is drawn again when the view or the sun has moved, and not at all once the sun is down.
+     renderer.shadowMap.needsUpdate = fresh && by.casts && !holding
+     if (renderer.shadowMap.needsUpdate) perf?.shadow()
++    if (fresh && !holding) {
++      castAt = time
++      grown = false
++    }
+     // A map drawn wide for a move holds the shadows of the ground beside the view as well.
+     if (fresh && !holding) castInto(frame && gliding ? { ...frame, across: frame.across * margin, deep: frame.deep * margin } : frame, target, [...(isle?.patches ?? []), ...around.patches, ...(yard?.casting ?? []), ...(pitches?.casting ?? []), ...airfield.casting, ...south.casting, ...(decksOver?.patches ?? []), ...(landing?.patches ?? []), ...(far?.city ? [far.city.patches] : []), ...(deck ? [deck.near] : [])], walk ? 0 : texel)
+     // Shadows held for a move are still owed: they are drawn in the first frame after it.
+@@ -1404,7 +1425,7 @@
+     if (gliding && !easing && !flight) {
+       // The map has come to rest: if its shadows were drawn wide for the move, they are drawn once more, tight.
+       gliding = false
+-      if (shadowed && shadowed.extent > extentFor(span, false)) request()
++      if (grown || (shadowed && shadowed.extent > extentFor(span, false))) request()
+     }
+     // What this frame asks for (quality.ts). Something moving in the picture asks for the display's next frame, straight
+     // from this one: no timer paces it and no slow frame holds it back. With map life on and all of it out of sight, the
+--- a/src/atlas/shadow-frame.ts
++++ b/src/atlas/shadow-frame.ts
+@@ -28,6 +28,18 @@
+   return drawn.extent <= stepped(reach) * coarsest
+ }
+ 
++// A zoom builds something in most of its frames: a square of ground, a row of plants, a roof. Each piece casts a
++// shadow the kept map does not hold, and each asked for the map to be drawn again in its own frame, so a pinch on a
++// phone drew every building and tree twice in most of its frames and the kept map spared it nothing. While the map is
++// being moved, what was only just built now waits for its shadow: the map is drawn again once `patience` has passed
++// since it was last drawn, or in the frame the move ends in, whichever comes first. A map at rest is drawn again in
++// the frame a piece is finished in, as it always was, and so is one that the view has left or the sun has moved on.
++
++/** How long, in milliseconds, what was built into a moving view may wait for the map to be drawn again with its shadow in it. */
++export const patience = 120
++/** Whether a map that is stale only for what was just built may serve one more frame: only while the map is moved, and only for so long. */
++export const waits = (moving: boolean, drawn: Cast | undefined, since: number) => moving && !!drawn && drawn.extent > 0 && since >= 0 && since < patience
++
+ // On the street the map is drawn round a point a few steps ahead of the eye, and it was drawn
+ // again in every frame of a walk: the whole street a second time from the sun, for a point that
+ // had moved a hand's breadth. Now it is kept as the map's is. While the eye walks or turns it is
+--- a/tests/shadow-frame.test.ts
++++ b/tests/shadow-frame.test.ts
+@@ -1,7 +1,7 @@
+ import { test } from 'node:test'
+ import assert from 'node:assert/strict'
+ import { readFileSync } from 'node:fs'
+-import { afoot, coarsest, covers, extentAfoot, extentFor, margin, serves, stepped, stride, type Cast, type Trodden } from '../src/atlas/shadow-frame'
++import { afoot, coarsest, covers, extentAfoot, extentFor, margin, patience, serves, stepped, stride, waits, type Cast, type Trodden } from '../src/atlas/shadow-frame'
+ 
+ test('shadow map: the half-width moves in steps and a moving view is given room', () => {
+   // Three steps to a doubling, never narrower than asked.
+@@ -83,3 +83,41 @@
+   assert.doesNotMatch(scene, /const kept = !walk &&/)
+   assert.match(scene, /serves\(trodden, aim\.x, aim\.z, striding\)/)
+ })
++
++test('shadow map: what is built into a moving view waits for its shadow, a few times a second, and never at rest', () => {
++  const drawn: Cast = { across: 0, upward: 0, extent: extentFor(400, true) }
++  // At rest the map is drawn again in the frame a piece is finished in, however lately it was drawn.
++  assert.equal(waits(false, drawn, 0), false)
++  assert.equal(waits(false, drawn, 16), false)
++  // While the map is moved a kept one serves until the wait is up, and no longer.
++  assert.equal(waits(true, drawn, 0), true)
++  assert.equal(waits(true, drawn, patience - 1), true)
++  assert.equal(waits(true, drawn, patience), false)
++  assert.equal(waits(true, drawn, 5000), false)
++  // With no map drawn yet there is nothing to keep.
++  assert.equal(waits(true, undefined, 0), false)
++  assert.equal(waits(true, { ...drawn, extent: 0 }, 0), false)
++  // The wait is short: at sixty frames a second a zoom that builds in every frame draws the map in one frame of
++  // seven or eight, and a piece is never more than an eighth of a second without its shadow.
++  assert.ok(patience >= 100 && patience <= 150)
++  let draws = 0
++  for (let frame = 0, last = -Infinity; frame < 120; frame++) {
++    const time = (frame * 1000) / 60
++    if (!waits(true, drawn, time - last)) {
++      draws++
++      last = time
++    }
++  }
++  assert.ok(draws >= 14 && draws <= 18, `two seconds of a zoom that builds in every frame draw the map ${draws} times`)
++
++  const scene = readFileSync(new URL('../src/atlas/scene.ts', import.meta.url), 'utf8')
++  // The scene asks the rule only for what was built: a view that has left the map, a sun that has moved and a year
++  // that has changed set `fresh` themselves and are drawn in their own frame.
++  assert.match(scene, /const stale = fresh\n/)
++  assert.match(scene, /if \(fresh && !stale\) \{\n\s*fresh = false\n\s*grown = true\n\s*\}/)
++  assert.match(scene, /if \(grown && \(undrawn \|\| !waits\(gliding && !walk, shadowed, time - castAt\)\)\) \{\n\s*fresh = true\n\s*grown = false\n\s*\}/)
++  // What is owed is drawn in the frame the move ends in, and a frame that only builds (a processor's) does not wait.
++  assert.match(scene, /gliding = false\n\s*if \(grown \|\| \(shadowed && shadowed\.extent > extentFor\(span, false\)\)\) request\(\)/)
++  // The time the map was drawn at is taken where it is drawn, and only there.
++  assert.equal(scene.match(/castAt = time\b/g)?.length, 1)
++})

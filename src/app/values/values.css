@@ -767,6 +767,11 @@
 }
 .leaderboard tbody th {
   font-weight: 400;
+}
+/* The rank and the street's name sit side by side in a box of their own. The cell stays a table cell: laid out as a
+   flex box it was only as tall as its words, and the rule under it was drawn a pixel above the rule under the rest
+   of its row. */
+.leaderboard .streetCell {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -781,7 +786,8 @@
 }
 .rank {
   width: 20px;
-  color: #8b9893;
+  /* The site's muted ink, 6.5 to 1 on the page: the grey that was here was 2.7 to 1, too faint for 13 px figures. */
+  color: var(--muted);
   font-size: 13px;
   text-align: right;
 }

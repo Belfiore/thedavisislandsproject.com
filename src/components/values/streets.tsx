@@ -58,11 +58,13 @@ export function StreetLeaderboard({ streets }: { streets: StreetRow[] }) {
             {rows.map((s, i) => (
               <tr key={s.street} className={picked === s.street ? 'isPicked' : ''}>
                 <th scope="row">
-                  <span className="rank">{i + 1}</span>
-                  <button className="vStreetLink" onClick={() => showStreet(s.street)} aria-label={`Show ${s.street} on the map`}>
-                    {s.street}
-                    <MapPin size={14} aria-hidden="true" />
-                  </button>
+                  <span className="streetCell">
+                    <span className="rank">{i + 1}</span>
+                    <button className="vStreetLink" onClick={() => showStreet(s.street)} aria-label={`Show ${s.street} on the map`}>
+                      {s.street}
+                      <MapPin size={14} aria-hidden="true" />
+                    </button>
+                  </span>
                 </th>
                 <td className="num colHomes">{s.homes}</td>
                 <td className="num strong">

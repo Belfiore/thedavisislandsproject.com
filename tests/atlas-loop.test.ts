@@ -517,3 +517,15 @@ test('with no graphics card what moves by itself is held still, by the card’s 
   assert.match(scene, /controls\.step\(time, reduced\.matches\)/)
   assert.match(scene, /walker\.pose\(width, height, time, reduced\.matches\)/)
 })
+
+test('a scene that is destroyed gives its graphics context up, the map only once its canvas has left the page', () => {
+  const scene = readFileSync(new URL('../src/atlas/scene.ts', import.meta.url), 'utf8')
+  const storm = readFileSync(new URL('../src/components/storms/storm-scene.ts', import.meta.url), 'utf8')
+  // A browser allows a page only so many contexts, and one that is merely dropped keeps its drawing buffer until the
+  // next collection. The map lets its context go last of all, after what it made is disposed of. A canvas still on
+  // the page keeps it, since a context once lost cannot draw on that canvas again (tests/browser/map-leave.spec.ts).
+  assert.match(scene, /if \(!canvas\.isConnected\) renderer\.forceContextLoss\(\)\n\s*renderer\.dispose\(\)\n\s*\},/)
+  assert.equal(scene.match(/forceContextLoss\(\)/g)?.length, 1)
+  // The storm replay makes a new canvas for every attempt, and lets go at once.
+  assert.match(storm, /renderer\.forceContextLoss\(\)\n\s*renderer\.dispose\(\)/)
+})
