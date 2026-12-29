@@ -1278,19 +1278,12 @@
   .valuesSearchList li small {
     text-align: left;
   }
+  /* The key wraps, as it does on a wide screen. On one line it ran 578 px off the side of a 390 px screen with its
+     scrollbar hidden: five of its eight colours were out of sight, and in Safari a keyboard could not bring them in,
+     because nothing in the key takes focus. */
   .mapLegend ul {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    scrollbar-width: none;
-    margin: 0 calc(-1 * var(--gutter));
-    padding: 0 var(--gutter);
+    gap: 5px 14px;
     font-size: 12px;
-  }
-  .mapLegend li {
-    white-space: nowrap;
-  }
-  .mapLegend ul::-webkit-scrollbar {
-    display: none;
   }
   .leaderboard th,
   .leaderboard td {
