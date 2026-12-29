@@ -10,7 +10,7 @@ const sizes = JSON.parse(readFileSync(new URL('../data/wikimedia-sizes.json', im
 /** What a page asks for, and the size that is sent. */
 export const cuts = [[250, 250], [330, 330], [480, 500], [800, 960], [1200, 1280]]
 const asked = /^(https:\/\/commons\.wikimedia\.org\/wiki\/Special:FilePath\/([^/?]+))\?width=\d+$/
-const original = /^https:\/\/upload\.wikimedia\.org\/wikipedia\/commons\/([0-9a-f]\/[0-9a-f]{2})\/([^/?]+)$/
+const original = /^https:\/\/upload\.wikimedia\.org\/wikipedia\/commons\/([0-9a-f]\/[0-9a-f]{2})\/([^/?]+)(?:\?.*)?$/
 
 /** The address of a Commons photograph no wider than `want` allows, and never its original. Any other address is returned as it came. */
 export function cut(url, want) {

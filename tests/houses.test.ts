@@ -24,6 +24,7 @@ import {
   TIER3_LABEL,
 } from '../src/content/houses'
 import { eventDate } from '../src/content/creation'
+import { shownAs } from './support/commons'
 // @ts-expect-error: a plain ES module without types
 import { csv, haversine, slugOf, firstOwners } from '../scripts/compile-dp-davis-houses.mjs'
 // @ts-expect-error: a plain ES module without types
@@ -82,8 +83,9 @@ test('every published picture was verified online, credited, and never copied in
     const source = verified.get(m.asset_id)
     assert.ok(source, m.asset_id + ' is not in the research media list')
     assert.equal(source.http_status, '200', m.asset_id + ' was not verified')
-    assert.equal(m.image_url, source.image_url, m.asset_id + ' has an address research did not check')
-    assert.match(m.image_url, /^https:\/\/(digitalcollections\.hcplc\.org|thumb\.wikimedia\.org|upload\.wikimedia\.org)\//)
+    // An address research checked, or a cut of the same Wikimedia file.
+    assert.equal(m.image_url, shownAs(source.image_url, 1280), m.asset_id + ' has an address research did not check')
+    assert.match(m.image_url, /^https:\/\/(digitalcollections\.hcplc\.org|thumb\.wikimedia\.org)\//)
     assert.match(m.page_url, /^https:\/\//)
     assert.ok(m.credit.includes(m.creator), m.asset_id)
     if (m.display_class === 'open') assert.ok(m.licence?.href.startsWith('https://creativecommons.org/'), m.asset_id)
@@ -95,7 +97,8 @@ test('every published picture was verified online, credited, and never copied in
   for (const file of tracked.filter((f) => /\.(jpe?g|png|webp|gif|avif|tiff?)$/i.test(f)))
     for (const m of all) {
       assert.ok(!file.includes(m.asset_id), `${file} is a copy of ${m.asset_id}`)
-      assert.ok(!file.toLowerCase().includes(m.image_url.split('/').pop()!.split('?')[0].toLowerCase()), file)
+      // A copy would have the file's own name, without the size before it.
+      assert.ok(!file.toLowerCase().includes(m.image_url.split('/').pop()!.split('?')[0].replace(/^\d+px-/, '').toLowerCase()), file)
     }
 })
 
