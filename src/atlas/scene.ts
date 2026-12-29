@@ -2428,6 +2428,10 @@ export function start(
       posting = []
       handing.begin()
       handing.mesh.geometry.dispose()
+      // A canvas that has gone with its page gives its context up now, and not at the browser's next collection: that
+      // comes when the page's own memory fills, not the card's, and until then the context keeps its drawing buffer and
+      // counts against the few a browser allows. A canvas still on the page keeps it: one let go cannot draw there again.
+      if (!canvas.isConnected) renderer.forceContextLoss()
       renderer.dispose()
     },
   }

@@ -47,18 +47,19 @@ const withItem = (id: string | null) => {
   return window.location.pathname + (search ? '?' + search : '')
 }
 
-/** A link to an item's lightbox. A plain click opens it in place; a modified click opens a tab. */
+/**
+ * A link to an item's lightbox. A plain click opens it in place; a modified click opens a tab. It takes no
+ * aria-label: it is named by what it holds, so a plate's words are in its name (WCAG 2.5.3).
+ */
 export function ItemLink({
   id,
   sequence,
   className,
-  label,
   children,
 }: {
   id: string
   sequence?: string[]
   className?: string
-  label?: string
   children: ReactNode
 }) {
   const exhibit = useExhibit()
@@ -70,16 +71,19 @@ export function ItemLink({
     window.history.pushState(null, '', withItem(id))
   }
   return (
-    <a href={itemHref(id)} className={className} onClick={open} aria-label={label} data-item={id}>
+    <a href={itemHref(id)} className={className} onClick={open} data-item={id}>
       {children}
     </a>
   )
 }
 
-/** A typographic stand-in, used when a repository's preview cannot load. */
+/**
+ * A typographic stand-in, used when a repository's preview cannot load. Its words are read as they stand: marked as
+ * an image with a name of its own, it kept them out of the name of the link around it.
+ */
 function Plate({ item, note }: { item: BrandItem; note: string }) {
   return (
-    <span className="brandPlate" role="img" aria-label={item.title}>
+    <span className="brandPlate">
       <span className="brandPlateKind">{item.category_label}</span>
       <span className="brandPlateTitle">{item.short_title}</span>
       <span className="brandPlateDate">{item.date_label}</span>

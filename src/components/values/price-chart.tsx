@@ -4,6 +4,7 @@
 // recorded. Years with fewer than ten single-family sales are drawn as open dots, off the line.
 import { useEffect, useRef, useState } from 'react'
 import { type AnnualRow, money, count } from '@/content/property-values'
+import { ScrollRegion } from '@/components/scroll-region'
 
 type Metric = 'price' | 'ppsf' | 'volume'
 const MIN_N = 10
@@ -264,7 +265,7 @@ export function PriceChart({ annual, anchor }: { annual: AnnualRow[]; anchor: { 
       </p>
       <details className="vTable">
         <summary>Show the numbers</summary>
-        <div className="vScroll">
+        <ScrollRegion className="vScroll" label="Sales and prices, year by year">
           <table>
             <thead>
               <tr>
@@ -292,7 +293,7 @@ export function PriceChart({ annual, anchor }: { annual: AnnualRow[]; anchor: { 
                 ))}
             </tbody>
           </table>
-        </div>
+        </ScrollRegion>
       </details>
     </figure>
   )

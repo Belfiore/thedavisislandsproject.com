@@ -13,6 +13,7 @@ import {
   nearestHour,
 } from '@/content/storms'
 import { useWidth, Tip, stepKeys } from './chart'
+import { ScrollRegion } from '@/components/scroll-region'
 
 type StormKey = 'helene' | 'milton'
 const label: Record<StormKey, string> = { helene: 'Helene', milton: 'Milton' }
@@ -228,7 +229,7 @@ export function GaugeChart() {
       </p>
       <details className="tableView">
         <summary>Hourly readings at {name} as a table</summary>
-        <div className="tableScroll tall">
+        <ScrollRegion className="tableScroll tall" label={'Hourly readings at ' + name}>
           <table>
             <thead>
               <tr>
@@ -249,7 +250,7 @@ export function GaugeChart() {
               ))}
             </tbody>
           </table>
-        </div>
+        </ScrollRegion>
       </details>
     </div>
   )

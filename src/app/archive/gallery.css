@@ -183,7 +183,9 @@
   background: #eceade;
   padding: 12px;
 }
-.enlarge span {
+/* Only the mark in the corner. Written for every span, this rule also took the words that stand in for a print that
+   did not load, and drew them inside the round mark. */
+.enlarge .enlargeIcon {
   position: absolute;
   right: 22px;
   bottom: 22px;
