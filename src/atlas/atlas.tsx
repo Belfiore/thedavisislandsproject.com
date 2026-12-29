@@ -622,13 +622,16 @@ export default function Atlas({ memories }: { memories?: AtlasMemories }) {
         return r.json()
       }),
     ])
-      .then(([{ start }, geo, land]) => {
-        if (!live || !canvas.current) return
+      .then(async ([{ prepare, start }, geo, land]) => {
+        if (!live) return
+        const prepared = await prepare(geo, () => live)
+        if (!prepared || !live || !canvas.current) return
         setData(geo)
         // Selecting in the Village keeps the year on screen. Elsewhere buildings are present-day.
         engine.current = start(
           canvas.current,
           geo,
+          prepared,
           (b) => select.current(b),
           fail,
           (id) => setHovered(id ? { id, map: true } : undefined),
@@ -652,7 +655,7 @@ export default function Atlas({ memories }: { memories?: AtlasMemories }) {
         setStatus('ready')
         void isle.then(([m, trees, grounds]) => {
           if (!live || !m) return
-          engine.current?.island(
+          void engine.current?.island(
             m.islandBuildings,
             m.islandFor,
             trees?.islandTrees,
