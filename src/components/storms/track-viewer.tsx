@@ -15,6 +15,7 @@ import {
 } from '@/content/storms'
 import { stormCopy, accountWords } from '@/content/storm-copy'
 import { StormSources } from './common'
+import { ScrollRegion } from '@/components/scroll-region'
 import { StormAccounts, type StormAccountsData } from '@/components/resident-stories/storm-accounts'
 
 const status: Record<string, string> = {
@@ -231,7 +232,7 @@ export function TrackViewer({ accounts }: { accounts?: StormAccountsData } = {})
 
       <details className="tableView">
         <summary>All {storms.length} storms as a table</summary>
-        <div className="tableScroll">
+        <ScrollRegion className="tableScroll" label={`All ${storms.length} storms`}>
           <table className="stormTable">
             <thead>
               <tr>
@@ -256,7 +257,7 @@ export function TrackViewer({ accounts }: { accounts?: StormAccountsData } = {})
               ))}
             </tbody>
           </table>
-        </div>
+        </ScrollRegion>
       </details>
     </div>
   )

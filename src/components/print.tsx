@@ -1,5 +1,12 @@
 'use client'
 import { useState } from 'react'
+/**
+ * What a stand-in for a picture is called: the picture's description, then the words the stand-in shows. A link or
+ * button that wraps it takes its name from it, so the words on screen are in that name and can be spoken to voice
+ * control (WCAG 2.5.3).
+ */
+const standInName = (alt: string, shown: string) =>
+  [alt.trim().replace(/\.$/, ''), shown].filter(Boolean).join('. ')
 /** A repository's own web preview. When it cannot load, the record beside it still links out. */
 export function Print({
   src,
@@ -15,7 +22,7 @@ export function Print({
 }) {
   const [failed, setFailed] = useState<string>()
   return failed === src ? (
-    <span className="offlinePrint" role="img" aria-label={alt}>
+    <span className="offlinePrint" role="img" aria-label={standInName(alt, missing)}>
       {missing}
     </span>
   ) : (

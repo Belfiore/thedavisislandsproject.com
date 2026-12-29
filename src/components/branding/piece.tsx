@@ -26,7 +26,8 @@ export function Piece({
   const it = item(id)
   return (
     <figure className={'piece ' + className}>
-      <ItemLink id={id} sequence={sequence} className="pieceLink" label={'Open ' + it.title}>
+      <ItemLink id={id} sequence={sequence} className="pieceLink">
+        <span className="srOnly">Open </span>
         <span className="mat">
           <Artwork item={it} eager={eager} />
         </span>

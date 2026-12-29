@@ -295,6 +295,7 @@
   box-shadow: inset 0 0 0 1px #1149331c;
 }
 .streetChip {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -751,7 +752,10 @@
   border-bottom: 1px solid var(--ink);
   padding-bottom: 8px;
 }
+/* Positioned, so that the unseen "Sort by" stays inside the button and inside the table's scrolling box. Placed
+   against the page, it stuck out past the last column on a 320 px phone and made the whole page scroll sideways. */
 .leaderboard thead button {
+  position: relative;
   font: 600 13px var(--sans);
   color: var(--muted);
   display: inline-flex;
@@ -763,6 +767,11 @@
 }
 .leaderboard tbody th {
   font-weight: 400;
+}
+/* The rank and the street's name sit side by side in a box of their own. The cell stays a table cell: laid out as a
+   flex box it was only as tall as its words, and the rule under it was drawn a pixel above the rule under the rest
+   of its row. */
+.leaderboard .streetCell {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -777,7 +786,8 @@
 }
 .rank {
   width: 20px;
-  color: #8b9893;
+  /* The site's muted ink, 6.5 to 1 on the page: the grey that was here was 2.7 to 1, too faint for 13 px figures. */
+  color: var(--muted);
   font-size: 13px;
   text-align: right;
 }
@@ -1274,19 +1284,12 @@
   .valuesSearchList li small {
     text-align: left;
   }
+  /* The key wraps, as it does on a wide screen. On one line it ran 578 px off the side of a 390 px screen with its
+     scrollbar hidden: five of its eight colours were out of sight, and in Safari a keyboard could not bring them in,
+     because nothing in the key takes focus. */
   .mapLegend ul {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    scrollbar-width: none;
-    margin: 0 calc(-1 * var(--gutter));
-    padding: 0 var(--gutter);
+    gap: 5px 14px;
     font-size: 12px;
-  }
-  .mapLegend li {
-    white-space: nowrap;
-  }
-  .mapLegend ul::-webkit-scrollbar {
-    display: none;
   }
   .leaderboard th,
   .leaderboard td {
