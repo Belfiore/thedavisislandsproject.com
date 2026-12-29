@@ -17,6 +17,22 @@ test('the expanded archive holds rights-cleared photographs with credits and rep
   assert.ok(photosForLandmark('the-village-east-davis-blvd').length >= 2)
 })
 
+test('no photograph is in the archive twice, and the entry kept has the day and the photographer', () => {
+  // Research holds these four in a catalog and in a register, under two addresses of one Commons file.
+  for (const [id, date, creator] of [
+    ['ast-9308', '2009-01-03', 'FightingRaven531'],
+    ['ast-9309', '2011-01-22', 'Niteshift36'],
+    ['ast-9310', '2023-02-11', 'DanTD'],
+    ['ast-9316', '2020-01-09', 'Eric Statzer'],
+  ]) {
+    const held = archivePhotos.filter((p) => p.asset_id === id)
+    assert.deepEqual(held.map((p) => [p.date, p.creator]), [[date, creator]], id)
+  }
+  // A photograph's page leads to the one after it by its place here, so a second copy led back to itself.
+  assert.equal(new Set(archivePhotos.map((p) => p.asset_id)).size, archivePhotos.length)
+  assert.equal(new Set(archivePhotos.map((p) => p.source_url)).size, archivePhotos.length)
+})
+
 test('every Old Tampa Photos brochure gallery page is listed in published order, link only', () => {
   assert.equal(brochurePages.length, 22)
   assert.deepEqual(
