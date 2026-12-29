@@ -242,7 +242,7 @@ test('on a phone the story is a bottom sheet that leaves the map above it free',
   const handle = drawer.getByRole('button', { name: 'Show more of the record' })
   await expect(handle).toHaveAttribute('aria-expanded', 'false')
   await handle.click()
-  await expect(drawer.getByRole('button', { name: 'Show less of the record' })).toHaveAttribute('aria-expanded', 'true')
+  await expect(drawer.getByRole('button', { name: 'Map: show less of the record' })).toHaveAttribute('aria-expanded', 'true')
   await drawer.getByRole('button', { name: 'Close landmark story' }).click()
   await expect(page).toHaveURL(/\/explore\?year=1926$/)
   await expect(page.getByRole('button', { name: 'Places', exact: true })).toBeVisible()

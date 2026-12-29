@@ -1,3 +1,43 @@
+# A timeline test that looked at the legend too soon · December 29, 2026
+
+Branch `claude/lucid-maxwell-mf9py4`, from main at `cd1e3b2`, the merge of pull request #120, with main at `46c1d51` (#122) then at `37bedd8` (#121, #123) and at `1750859` (#127) merged in. Pull request 125 to main, not merged. Only `tests/browser/timeline.spec.ts`, `DECISIONS.md` and this file changed: no page, no package, nothing under `research/`.
+
+**What failed.** "Reset with an era's last row near the top keeps the next era's heading in view · desktop" ran out of its 135 seconds with no graphics card: 5 runs in 40 as reported on main at `ad5dc19`, 2 in 40 here on the same commit. At phone size it did not.
+
+**Why.** On a wide window the legend is an open panel until the reader scrolls, then folds to its pill. The page hears of a scroll in the browser's next frame, and React draws the fold in a task of its own after that frame. The test scrolls and then calls `showLegend`, which looked at once. When it looked before the fold it found the panel open and returned, the panel folded, and the click on Reset waited for a hidden link until the time ran out. The page does as designed. The race was in the test.
+
+**The fix.** `showLegend` waits for the page to answer its last scroll before it looks: for a frame, whose callbacks run after its scroll events, then for an idle callback, which runs once the page has run all it had queued. No length of time is waited for. A call took 30 to 50 ms on average here and 350 ms at most; with the processor slowed six times, 160 to 290 ms and 1.1 seconds at most. No line of any test changed. The test opens the legend from its pill, as it did in the runs that passed before, and checks what it checked.
+
+**Why not wait for the dock's `data-state`.** Where the page stands does not say which state is coming. A panel that held focus while the page scrolled stays open after focus has left it, until the next scroll: 5 times of 5 here. A helper that waited for the pill there would wait for good. A retry inside the helper would not help either: the fold lands after the helper has returned. `DECISIONS.md` has the rest.
+
+**Other callers of `showLegend` and `tick`.** `tick` calls `showLegend`, so both are mended. Measured on main with a probe in the helper that was then taken out, 40 runs each at desktop size:
+
+| Test | How it scrolls before the legend | Looked too soon |
+|---|---|---|
+| Reset with an era's last row near the top (the one reported) | `scrollBy` | 2 of 40 |
+| axe finds no WCAG 2.1 A or AA problem | a jump to a card's address on a page already open | 1 of 40 |
+| Reset with every kind on | `scrollBy` | 0 of 40 |
+| Back and Forward after a search result | a search result's jump to a card | 0 of 40 |
+| the legend adds and removes the storms | the page opens at a card's address | 0 of 40 |
+| with reduced motion nothing moves | the mouse wheel, then a wait for the place | 0 of 40 |
+
+The second may well be the failure noted on December 28 as `timeline.spec.ts:440`, "once under load": that test began on line 440 then. What it said when it failed was not kept, so this is not certain. The third and fourth are open to the same race and did not lose it in 40. A page that opens at a card's address has folded by the time it is ready, 140 times of 140, so the fifth is not open to it. The other callers use the legend before anything has scrolled. A phone's legend is a sheet that Show opens, so no phone test is open to it.
+
+**How it was shown to hold.**
+1. Outside the suite, in the same browser drawn on the processor, a scroll and then the old look: the panel was seen open and then folded 17 times in 60, and 3 in 60 with four other processes busy.
+2. The same with the new wait: the fold was there every time, 760 of 760 (400 plain, 160 with the processor slowed six times, 200 with four other processes busy). After a jump to a card's address on an open page: 200 of 200, the panel still open in 10 of them when the jump returned.
+3. In the suite, on the build of `ad5dc19`: the reported test 120 of 120 at desktop size, the six tests above 25 times each at both sizes, 300 of 300, and the whole of `timeline.spec.ts` twice, 210 of 210.
+4. On the build of this branch at `cd1e3b2`: the reported test 100 of 100 at desktop size and 40 of 40 at phone size, with no timeout. With main's #122 merged in: 100 of 100 at desktop size again, and the whole of `timeline.spec.ts` 105 of 105.
+5. With the rule taken out of the page (era headings left out of `keepPlace`), the test fails 6 times in 6 at its own check: the heading moved by about 350 pixels. The page was then put back.
+
+**Checks, with `SOFTWARE_GL=1`, before #122 was merged in.** `npm run typecheck` clean. `npm test` 1,302 of 1,302. `npm run build` passes. `npm run test:e2e`: 459 of 460 in one hour, the whole of `timeline.spec.ts` among them.
+
+**With #122 merged in.** `npm run typecheck` clean. `npm test` 1,308 of 1,308. `npm run build` passes. `npm run test:e2e`: 464 of 464 in 55 minutes, the footer test below among them. On GitHub the pull request's checks passed at `b82aea5`: `verify` and all eight shards of the browser tests.
+
+**With #121 and #123 merged in as well.** Another session merged main at `37bedd8` into this branch on GitHub at 18:39 UTC. That merge was kept, not overwritten. Neither pull request touches the timeline or its tests. On that tree: `npm run build` passes, the reported test 100 of 100 at desktop size, and the whole of `timeline.spec.ts` 105 of 105. The type check, the unit tests and the whole browser suite were not run here again after it: GitHub's checks ran them on the pull request at `5e29c93`, and `verify` and all eight shards passed. Main at `1750859` (#127, nine photographs' addresses) was merged in after that, with nothing rerun here.
+
+**The one failure, before the merge, is not from this change.** `prefetch.spec.ts:99`, "the footer's links prefetch nothing · desktop", which runs before the timeline spec, found `/explore` prefetched. It then passed 20 times of 20 alone and 25 of 25 with its file, and it passes on GitHub for main at `cd1e3b2`. A likely cause, not confirmed: until its scripts run, the header's Explore button is a plain link to `/explore` (`NavGroup` in `site-nav.tsx`), and on a slow machine Next can see that link before it becomes a button. Every other route in the failing run is one a passing run prefetches too. It is left for a change of its own.
+
 # The last nine photographs at sizes Wikimedia cuts · December 29, 2026
 
 Branch `claude/magical-fermi-gq9gvv`, with main at `37bedd8` merged in. The owner asked for the nine photographs that #119 left, and gave the sizes of eight, which Wikimedia would not give to this machine.
@@ -7,6 +47,46 @@ The eight Commons photographs of the Creation series, `ast-9901` to `ast-9908`, 
 `tests/wikimedia.test.ts` now reads every JSON file under `src/content`, not a list of them. On the data before this change it failed on these nine and on nothing else. The check for copied house pictures knows a file by its own name, without the size before it.
 
 **Not done.** Four photographs are still in the archive twice: `ast-9308`, `ast-9309`, `ast-9310` and `ast-9316`.
+
+# Names that hold what is shown, in the drawers · December 29, 2026
+
+Branch `claude/laughing-clarke-9kzwrj`, made on `claude/zealous-hawking-bj78iy`, pull request #123, at `333c5d9` while that was open, and brought up to its last commit, `3b735e6`. Main took #123 as `37bedd8` while this branch's pull request, #126, was being opened, with the same files as `3b735e6`. So against main this branch is its own ten files. The two of finding 5's kind that #123 left in drawers the audit's sweep does not open, and a third met while reproducing them. Nothing under `research/` and nothing of the timeline was edited: the timeline has its own viewer and does not use the numbered source links or the photo collection. No new package.
+
+**Reproduced first, on #123's build.** axe-core 4.14.1, `label-content-name-mismatch` alone, at 1440 by 900 and at 390 by 844, with every outside picture refused and then answered. The second case had only been read in the code. It is real.
+
+| Drawer | Pictures refused | Pictures answered |
+|---|---|---|
+| A building of the Village, `/village?building=bld-0005` | 5 at both sizes: the large photograph, the last preview, three ranges of sources | 4 at both sizes: the last preview, three ranges |
+| An event, `/explore?place=f-4c-phantom-crash-1966&year=1966` | 2: the large photograph, one range | 1: the range |
+| A landmark, `/explore?landmark=davis-island-yacht-club` | 3: the large photograph, the last preview, one range | 2: the last preview, the range |
+| A landmark opened from a pin on the home page | 2 at a desk, 1 on a phone | 1 at a desk, none on a phone |
+
+How axe-core decides, read in its source: it takes the text on screen inside a control that has an `aria-label`, whether or not that text is hidden from assistive technology, splits it and the name into words, and asks for the shown words side by side in the name, in order. So "15–17" is "15" and "17", which "Sources 15 to 17" does not hold side by side. "+13" is "13", which a name without the count does not hold. A preview's panel with a year alone often passed, because "1966" is a word of "May 26, 1966". The count is found on a phone only once the sheet is drawn up, since a sheet that is down cuts the previews off.
+
+**The cures.**
+1. **A range of sources is named as it is written.** A link that shows "15–17" is named "Sources 15–17", where it was "Sources 15 to 17". The old name was written so that a range is read aloud as a range, and it was weighed against that: see "A control is named by what it shows" in `DECISIONS.md`. One function in `components/record/sources.ts` now writes the numbers for the link and for its name. A single number is "Source 5", as before.
+2. **The buttons of a photo collection have no `aria-label`** (`components/gallery/collection.tsx`). Each begins, in words that are not shown, with what the label said: "Open photograph 3 of 17", what it is of and when. So a button whose photograph loaded is named exactly as before. Then comes whatever it shows. A large photograph that did not load: "· Photograph unavailable here The description and archive record are below". A preview that did not load: "· Photograph unavailable here · 1935", the year being all its panel shows. The last preview: "· +13 more photographs". The panel was marked as an image named by the photograph's description, which kept its own words out of the name. It is read as it stands now. Chrome's accessibility tree gives the same names as the tests read.
+3. **The handle of a sheet on a phone**, found on the way. Drawn up, it shows "Map" and was named "Show less of the record". It is named "Map: show less of the record". Down, it shows "More" and is named "Show more of the record", as before. It is in every record's and landmark's drawer on a phone, and the sweep never draws a sheet up.
+
+**Found on the way and not changed.** Both are outside the drawers, and each needs a choice about what is shown.
+1. **The year ruler under the map on `/explore`.** A marked year that follows another marked year shows its last two figures and is named by the year: "27", "28", "66" and "82" for 1927, 1928, 1966 and 1982. axe-core reports the one that is on screen, which depends on the year the ruler is at: "82" at 1966 at a desk. At today's year none is on screen, which is why the sweep did not see it. The cure is to show four figures or to put the short form in the name, and other tests find these buttons by their year.
+2. **The strip of thumbnails in the opened gallery** (`components/gallery/photo-viewer.tsx`, which the tour uses too). Each thumbnail shows the year of its date in its corner and is named with the whole date. For a decade the two differ: "1970" is shown and the name says "1970s". Two thumbnails of one Village building today. Showing "1970s" would cure it and would be truer to the record.
+
+**Tests.** `tests/browser/accessible-names.spec.ts` has 16 more, 54 in all: four drawers (a Village building, an event, a landmark on the map, a landmark from the home page), each at both sizes with pictures refused and answered. Each reads the name of every button of the collection directly, checks that the words a button shows are in its name whole and in order, reads the handle down and drawn up, reads the label of every numbered link and the name of each one on show, and then runs axe-core's rule over the whole page. On `/explore` the scan leaves out the marks of the year ruler, for the reason above, and says so. The scan of "a row of the photographs over time", which #123 kept to `.villagePhotos` because of the source links, is the whole page now. `tests/record-drawer.test.ts` holds the new name of a range, that every figure shown is a word of the name, and that the buttons of a collection carry no `aria-label` and hide nothing they show. Against #123's build, with these tests, all 16 fail and so does the widened scan: 17 of 17.
+
+**Checks (December 29, 2026), in a container with no graphics card.** Main moved twice while they ran, and #123 with it, so there are three trees.
+1. **The code as first written, on #123 at `333c5d9`.** `npm run typecheck` clean. `npm test` 1,303 of 1,303, which is the 1,302 of #123 and one new. The Python tests the workflow runs, 20 of 20. `npm run build`. `SOFTWARE_GL=1 npm run test:e2e` 535 of 535 in 52.8 minutes, none flaky, which is the 519 of #123 and the 16 new.
+2. **With main at `46c1d51` merged in**, which brought pull requests #120 and #122. Typecheck clean, 1,309 of 1,309, 20 of 20, the build, and the browser suite 539 of 539 in 53.3 minutes, none flaky.
+3. **On #123 at `3b735e6`**, which brought pull request #121, which is this branch as it stands, and which is what main holds since #123 was merged. Typecheck clean, 1,310 of 1,310, 20 of 20, and the build. The browser suite on this tree is run by the pull request's own checks, and its result is in the pull request.
+
+`PROGRESS.md` and `DECISIONS.md` were the only files to settle by hand each time this branch was brought up to date. They are #123's, in its order, with this entry and this branch's change to one section added. The browser suite was run with the container's own Chromium through `CHROME_PATH`.
+
+**Looked at outside the suite, on the first tree.** The four drawers were scanned with the sources opened at a note, with every folded part opened and as a full record, at both sizes and in both picture states: no node in any drawer. The large photograph, the row of previews and the handle were photographed on #123's build and on this one, in the Village drawer and the home page's, at both sizes and in both picture states: 18 pictures, each the same byte for byte, so nothing is drawn differently.
+
+**Not done.**
+1. **The two above**: the ruler's short years and the gallery's decade thumbnails.
+2. **Not tried in Safari, with a screen reader or with voice control.** The names were read from Chrome's accessibility tree, by Playwright and by axe-core. In particular, how each screen reader says "Sources 15–17" was not heard.
+3. **W3C's page on this criterion could not be reached from this container**, so the decision rests on the rule in `DECISIONS.md` and on axe-core's reading, and quotes no guidance.
 
 # Three layout faults · December 28, 2026
 
