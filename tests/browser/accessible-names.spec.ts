@@ -1,5 +1,6 @@
 import { test, expect, type Locator, type Page } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
+import { openTime, record, toRecord } from './timeline'
 
 // Label in Name (WCAG 2.5.3, level A): the words a link or a button shows are in the name it gives to assistive
 // technology, so that someone who says the words they see to voice control reaches it. The audit of December 28,
@@ -11,6 +12,8 @@ import AxeBuilder from '@axe-core/playwright'
 //
 // The audit's sweep opens no drawer, so it missed three more of the same kind, which the second half of this file
 // holds: the numbered source links, the buttons of a photo collection and the handle of a sheet on a phone.
+//
+// The last part holds one that is in no drawer: the marks of the year ruler under the map.
 
 const sizes = [
   ['desktop', { width: 1440, height: 900 }],
@@ -57,13 +60,11 @@ async function seeAll(page: Page) {
     await wait(400)
   })
 }
-/**
- * The links and buttons whose name, by axe-core's reading, does not hold the words they show: on the whole page, or
- * on all of it but one part that is named and accounted for where it is left out.
- */
-async function mismatches(page: Page, except?: string) {
-  const scan = new AxeBuilder({ page }).withRules(['label-content-name-mismatch'])
-  const { violations } = await (except ? scan.exclude(except) : scan).analyze()
+/** The links and buttons whose name, by axe-core's reading, does not hold the words they show, on the whole page. */
+async function mismatches(page: Page) {
+  const { violations } = await new AxeBuilder({ page })
+    .withRules(['label-content-name-mismatch'])
+    .analyze()
   return violations.flatMap((v) => v.nodes.map((n) => n.target.join(' ')))
 }
 
@@ -335,8 +336,6 @@ const drawers: {
   sheet: boolean
   /** It has more photographs than it previews, so its last preview carries a count. */
   counted: boolean
-  /** A part of the page that the scan leaves out. */
-  except?: string
 }[] = [
   {
     what: 'a building of the Village',
@@ -351,10 +350,6 @@ const drawers: {
     drawer: '.recordDrawer[data-event="f-4c-phantom-crash-1966"]',
     sheet: true,
     counted: false,
-    // The marks of the year ruler under the map are another matter, and are not in the drawer. A marked year that
-    // follows a marked year shows its last two figures, "82", and is named by the year, "1982". With the ruler at
-    // 1966 that mark is on screen at a desk. It is noted in PROGRESS.md and left to its own change.
-    except: '.rulerMarks',
   },
   {
     what: 'a landmark with a collection',
@@ -362,7 +357,6 @@ const drawers: {
     drawer: '[data-landmark-drawer="davis-island-yacht-club"]',
     sheet: true,
     counted: true,
-    except: '.rulerMarks',
   },
   {
     what: 'a landmark opened from the home page',
@@ -374,7 +368,7 @@ const drawers: {
   },
 ]
 
-for (const { what, path, pin, drawer: selector, sheet, counted, except } of drawers)
+for (const { what, path, pin, drawer: selector, sheet, counted } of drawers)
   for (const pictures of states)
     for (const [name, size] of sizes)
       test(`what is shown is in the name · the drawer of ${what} · pictures ${pictures} · ${name}`, async ({
@@ -495,5 +489,113 @@ for (const { what, path, pin, drawer: selector, sheet, counted, except } of draw
         }
         expect(ranges).toBeGreaterThan(0)
 
-        expect(await mismatches(page, except)).toEqual([])
+        // The whole page. On /explore this scan once left out the marks of the year ruler under the map, which
+        // showed "82" and were named "1982". They are named by what they show now, and are held further down.
+        expect(await mismatches(page)).toEqual([])
       })
+
+// The year ruler under the map on /explore (components/year-ruler.tsx). Every year with a dated record is a button on
+// it. A year that follows a marked year is written as its last two figures, to stand clear of the year before, and
+// was named by the year: "82" was shown and the name was "1982", which does not hold "82" as a word. It is named by
+// the figures it shows and then by the year, "82: 1982".
+//
+// axe-core reads only what is on show, and the ruler is far longer than the screen. So each mark's name is read
+// directly, on show or not, and the ruler is brought to the years that put each short mark beside the marker: 1966
+// (where "82" was first reported, at a desk), 1926 for "27" and "28", 1965 for "66", 1981 for "82", and today, where
+// no short mark is near.
+
+/** The years that are written short today, and what each is called. */
+const shortYears = [
+  ['1927', '27: 1927'],
+  ['1928', '28: 1928'],
+  ['1966', '66: 1966'],
+  ['1982', '82: 1982'],
+] as const
+/** Where the ruler is brought to, and the short marks that are then on show at both sizes. */
+const stops: [year: string, onShow: string[]][] = [
+  ['1966', []],
+  ['1926', ['1927', '1928']],
+  ['1965', ['1966']],
+  ['1981', ['1982']],
+  ['Today', []],
+]
+
+for (const [name, size] of sizes)
+  test(`what is shown is in the name · the marks of the year ruler on /explore · ${name}`, async ({
+    page,
+    baseURL,
+  }) => {
+    await outside(page, baseURL!, 'answered')
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.setViewportSize(size)
+    await page.goto('/explore?year=1966')
+    // On a phone the ruler is in the Time sheet.
+    if (name === 'phone') await openTime(page)
+    else await expect(page.getByRole('button', { name: 'Map help' })).toBeVisible()
+    const dock = page.locator('.islandDock')
+    const marks = dock.locator('.rulerMarks button')
+    await expect(marks.first()).toBeAttached()
+
+    // Every mark, wherever it is on the ruler. One written whole is named by what is written. One written as two
+    // figures is named by them and then by a year that ends in them, and that year follows the mark before it.
+    const written = await marks.locator('b').allTextContents()
+    expect(written.length).toBeGreaterThan(15)
+    let short = 0
+    for (const [n, text] of written.entries()) {
+      const mark = marks.nth(n)
+      if (/^\d\d$/.test(text)) {
+        short++
+        await expect(mark).toHaveAccessibleName(new RegExp('^' + text + ': \\d\\d' + text + '$'))
+        const year = Number((await mark.getAttribute('aria-label'))!.slice(-4))
+        const before = Number((await marks.nth(n - 1).getAttribute('aria-label'))!.slice(-4))
+        expect(year).toBe(before + 1)
+      } else {
+        expect(text).toMatch(/^(\d{4}|Today)$/)
+        await expect(mark).toHaveAccessibleName(text)
+      }
+      await expect(mark).toHaveAccessibleName(holding([text]))
+    }
+    expect(short).toBeGreaterThanOrEqual(shortYears.length)
+    // The four of today, each found by its year and called by its two figures first.
+    for (const [year, called] of shortYears) {
+      await expect(record(page, year)).toHaveAccessibleName(called)
+      await expect(record(page, year).locator('b')).toHaveText(called.slice(0, 2))
+    }
+
+    for (const [year, onShow] of stops) {
+      if (year !== '1966') await toRecord(page, year)
+      await expect(dock.locator('.dockYear')).toHaveText(year)
+      await expect(record(page, year)).toHaveAttribute('aria-pressed', 'true')
+      // The short marks beside the marker are on show, so the scan reads them.
+      for (const near of onShow) await expect(record(page, near).locator('b')).toBeInViewport()
+      // At a desk the ruler is wide enough to show "82" from 1966, which is where it was first reported.
+      if (year === '1966' && name === 'desktop')
+        await expect(record(page, '1982').locator('b')).toBeInViewport()
+      expect(await mismatches(page), 'the ruler at ' + year).toEqual([])
+    }
+  })
+
+// The Village's ruler is the same component (components/time-dock.tsx). Its marks are not buttons and have nothing
+// written on them: a dot for each kind of record, kept from assistive technology, since the slider and the keys
+// reach every year. So the rule has nothing there to read, and this holds that it stays so.
+for (const [name, size] of sizes)
+  test(`what is shown is in the name · the Village's year ruler has no marks to name · ${name}`, async ({
+    page,
+    baseURL,
+  }) => {
+    await outside(page, baseURL!, 'answered')
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.setViewportSize(size)
+    await page.goto('/village')
+    // On a phone the ruler is in the Time sheet, as the island's is.
+    if (name === 'phone') await openTime(page)
+    else await expect(page.getByRole('button', { name: 'Map help' })).toBeVisible()
+    const dock = page.locator('.timeDock')
+    await expect(dock.getByRole('slider', { name: 'Year' })).toBeVisible()
+    const marks = dock.locator('.rulerMarks')
+    await expect(marks).toHaveAttribute('aria-hidden', 'true')
+    await expect(marks.locator('button')).toHaveCount(0)
+    expect(await marks.locator('> span').count()).toBeGreaterThan(5)
+    expect(oneLine(await marks.textContent())).toBe('')
+    expect(await mismatches(page)).toEqual([])
+  })
