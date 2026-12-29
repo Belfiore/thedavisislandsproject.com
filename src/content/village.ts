@@ -280,8 +280,8 @@ export const village: Village = {
   summaries: recorded.summaries.map((s) => ({ ...s, text: summaryText[s.building] ?? s.text })),
 }
 export const first = 1925
-/** The Village view of the 3D map, on a building's record if one is given. /village is the same view. */
-export const villageHref = (building?: string) => '/explore?view=village' + (building ? '&building=' + encodeURIComponent(building) : '')
+// The Village's address on the map holds no record, so it has a file of its own (village-href.ts).
+export { villageHref } from './village-href'
 export const present = Number(village.asOf.slice(0, 4))
 
 const by = <T extends { id: string }>(rows: T[]) => new Map(rows.map((row) => [row.id, row]))

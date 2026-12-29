@@ -1,6 +1,6 @@
 # The timeline, rebuilt as six parts · December 29, 2026
 
-Branch `claude/beautiful-hopper-e3usfd`, with main at `373d97f` (#126) merged in. No pull request yet. The brief is `docs/prompts/timeline-redesign.md`, the reading of the old page is `docs/pull-requests/timeline-redesign/audit.md`, and the choices are in `DECISIONS.md` under "The timeline is six parts with their events inside". Nothing under `research/` was edited and no package was added.
+Branch `claude/beautiful-hopper-e3usfd`, with main at `373d97f` (#126) and then at `7e22bff` merged in. No pull request yet. The brief is `docs/prompts/timeline-redesign.md`, the reading of the old page is `docs/pull-requests/timeline-redesign/audit.md`, and the choices are in `DECISIONS.md` under "The timeline is six parts with their events inside". Nothing under `research/` was edited and no package was added.
 
 | | Before | After |
 |---|---|---|
@@ -27,7 +27,108 @@ Branch `claude/beautiful-hopper-e3usfd`, with main at `373d97f` (#126) merged in
 
 **The search index** (`timeline-index.generated.json`) went from 8.3 to 11.7 kB, 3.7 kB compressed. The header fetches it only when Search is used.
 
-**Checks.** Typecheck clean, 1,310 unit tests pass, the build passes. Browser tests with no graphics card, in three runs at a time: 544 of 545 pass. The other, `day-clock.spec.ts:443` (a record opened from one at full screen on the 3D map), ran out of time under that load and then passed 4 times of 4 with less running; nothing it covers was changed here.
+**Checks.** Typecheck clean, 1,310 unit tests pass, the build passes. Browser tests with no graphics card, in three runs at a time: 544 of 545 pass. The other, `day-clock.spec.ts:443` (a record opened from one at full screen on the 3D map), ran out of time under that load and then passed 4 times of 4 with less running; nothing it covers was changed here. After main at `7e22bff` was merged in: typecheck, build, all 1,316 unit tests, and the 169 browser tests of the timeline, the homepage, search, production and accessible names pass. The other browser tests were not run again on that tree.
+
+# Each photograph once in the archive · December 29, 2026
+
+Branch `claude/magical-fermi-gq9gvv`, from main at `1750859`. The owner asked for the four doubles to go.
+
+`ast-9308`, `ast-9309` and `ast-9310` (Tampa General and its helicopter) and `ast-9316` (the Yacht Club) were in the archive twice. Research holds each in `research/waterfront/catalog/assets.json` and in `waterfront-media.csv`, with two addresses of one Commons file, and `scripts/compile-photo-archive.mjs` told photographs apart by address. It was more than clutter: the page of each led on to itself, so a reader who went through the archive by its arrows could not pass any of the four.
+
+A Commons photograph is now known by its file name, whatever its address. The entry kept is the catalog's, which has the day the photograph was taken and an address that comes in any size, with the photographer that the register names. `ast-9310` is also in `landmarks-media.csv`, under "Wikimedia Commons contributor", which is not taken for a name. The archive goes from 830 entries to 826. No photograph left it, and no other entry changed. The compiler stops if a photograph is ever listed twice again.
+
+The tour read the entry without a name, so `data/tour/photo-corrections.json` supplied three of them. Those three corrections are gone, and the tour's compiled photographs are the same, byte for byte.
+
+# The records leave the home page's script · December 29, 2026
+
+Branch `claude/cool-edison-5dbt6h`, from `claude/exciting-heisenberg-6590vh` at `ff26909`, the head of pull request #122, which was still open then and was merged while this was being checked. This is the first thing #122 left under "Not done", and it stands on #122: the rule it keeps, the test that holds the rule and the two scripts that measure are all there. Nothing under `research/` was edited, nothing in `/timeline`, and no package was added.
+
+Main was merged in twice. The first time was at `cd1e3b2`, after pull request #120 landed there while this was being measured. #120 changed the stylesheet and one line of the home page's timeline. The second was at `46c1d51`, after #122 itself landed, and it changed nothing here but the order of the entries in this file. The figures below were taken before the first merge and checked again after it, with #122 and main merged on the one side and this branch on the other: every script a page names has the same name and size as before the merge, so no figure for script moved.
+
+**What was in the script, and why.** The home page asked for 1,457.8 kB of script, and 850.0 kB of it was records: the Village's record and its pictures (576.6 kB), the catalog (134.2 kB), the landmark index (78.7 kB) and the code that goes with them. Two files marked `'use client'` imported them, and what such a file imports goes to the browser with it.
+
+1. `src/components/village-media.tsx` imports the Village's record for the galleries of `/explore` and `/village`. The home page's Village strip is drawn on the server and already handed its cards plain props, but the three pieces it draws (the picture on a card, a credit, "View street") lived in that file.
+2. `src/components/landmarks/home.tsx` imported the landmark catalog to draw five pins and ten cards, and the catalog joins the landmark index to the site's own records.
+
+Every other page paid too. The logo links home, and the router fetches the page behind a link in view, with its script.
+
+**What changed.**
+
+1. **The Village's cards.** `src/components/village-parts.tsx` (new) holds the picture on a card, the credit, "View street" and the window it opens, moved as they were. They are given all they draw and import no record. `building-card.tsx`, `building-list.tsx` and `story.tsx` import them from there. `village-media.tsx` keeps the galleries, which read the records, and draws its credits and Street Views with the same pieces.
+2. **The landmarks.** `src/components/landmarks/home-landmarks.tsx` (new, a Server Component) reads the catalog and hands each pin seven fields and each card nine, with five of its photograph, as plain rows. It also holds the list of pins, with their icons. `home.tsx` keeps the pins, the cards, the filter and the drawer's host, and imports only the catalog's types. `src/app/page.tsx` changed one import.
+3. **Three files of `src/content/` that import nothing**, in the manner of `directory-filter.ts`: `street-view.ts` (how a Street View is named and where it is shown), `landmark-status.ts` (whether a landmark stands, and how that reads) and `village-href.ts` (the Village's address on the map). Each is code moved out of `village-media.ts`, `landmark-catalog.ts` and `village.ts`, which export it again under the same names, so no other file changed what it imports.
+4. **The drawer.** A landmark's drawer is fetched when a pin or a card is first pressed, and it does read the landmark index and the catalog. It also imported `villageHref` from `village.ts`, and so the Village's whole record, for one address. It now imports it from `village-href.ts`.
+
+**First load, before and after.** As #122 measured: `next build --webpack`, served by `next start`, the scripts each page's HTML names, gzip at level 9 (`scripts/first-load.mjs`). The build before is #122's head, and it gives #122's figures again.
+
+| Page | Before, raw | After, raw | Before, gzipped | After, gzipped |
+|---|---|---|---|---|
+| `/` | 1,457.8 kB | 627.5 kB | 323.2 kB | 196.5 kB |
+| `/about` | 611.2 kB | 611.0 kB | 190.4 kB | 190.4 kB |
+| `/explore`, `/village` | 2,800.8 kB | 2,800.8 kB | 648.7 kB | 648.5 kB |
+
+Each figure counts Next's polyfills, 112.6 kB (39.5 gzipped), which a current browser never fetches. Without them the home page goes from 1,345.2 kB to 514.9 (283.7 to 157.0 gzipped). What the home page asks for beyond what every page asks for was six scripts of 850.0 kB (134.5 gzipped) and is two of 20.0 kB (7.9 gzipped). No script its HTML names holds the Village's record, its pictures, the catalog or the landmark index. The twelve other pages #122 measured are within 0.2 kB of its table, raw, and within 0.1 kB gzipped, but for `/storms`, 0.7 kB more gzipped (257.4 to 258.1), where webpack divided the same script another way.
+
+**What `/about` fetches ahead**, in its first six seconds (`scripts/later-load.mjs`):
+
+| | Before | After |
+|---|---|---|
+| Named in the HTML and fetched | 498.6 kB, 150.9 gzipped | 498.4 kB, 150.9 gzipped |
+| Fetched ahead by the router | 1,392.4 kB, 270.4 gzipped | 707.7 kB, 178.5 gzipped |
+| Together | 1,891.0 kB, 421.3 gzipped | 1,206.1 kB, 329.4 gzipped |
+| Fetched when Search is first pointed at | 206.9 kB, 56.5 gzipped | 206.9 kB, 56.5 gzipped |
+
+Of the 707.7 kB, 20.0 is the home page's. The rest belongs to the other pages behind the header's links: `/storms` (224.9 kB), `/saved` (157.9 kB, 134.2 of it the catalog), `/houses` (141.3 kB), `/branding` (115.6 kB) and `/values` (47.9 kB).
+
+**What it costs.**
+
+1. **The page's HTML is 12.9 kB larger** (166.3 kB to 179.2, and 24.7 to 27.5 gzipped). With main merged in it is 166.5 kB to 179.4, #120's line being in both. The rows the server hands the pins and cards travel in the page, where they used to be worked out in the browser from the records. The router fetches the same rows when it fetches the home page ahead: that payload went from 55.5 kB to 67.8 (10.4 to 13.3 gzipped).
+2. **A drawer opened before the router has fetched anything ahead waits for more.** The catalog and the landmark index came with the page and now come with the drawer:
+
+| First opening of a landmark on the home page | Before | After |
+|---|---|---|
+| The router has fetched the map ahead, as it has within seconds | 598.8 kB, 101.6 gzipped | 601.9 kB, 102.8 gzipped |
+| Nothing fetched ahead | 585.4 kB, 92.4 gzipped | 783.2 kB, 135.8 gzipped |
+
+Without the fourth change above the last figure was 1,391.0 kB (210.3 gzipped). The page and the drawer together, with nothing fetched ahead, went from 1,930.5 kB to 1,298.1.
+
+**What the home page still downloads.** A first load is what a page must have before it answers. Half a second later the home page's own router fetches ahead the pages behind its links, and "Explore the island" is one. The map reads all of these records for itself, so a visitor to the home page still downloads them, after the page answers and not before:
+
+| The home page's first six seconds | Before | After |
+|---|---|---|
+| Named in the HTML and fetched | 1,345.2 kB, 283.7 gzipped | 514.9 kB, 157.0 gzipped |
+| Fetched ahead by the router | 1,763.5 kB, 445.4 gzipped | 2,577.3 kB, 565.5 gzipped |
+| Together | 3,108.7 kB, 729.1 gzipped | 3,092.2 kB, 722.5 gzipped |
+
+So on the home page the gain is in how soon it answers (830 kB less script to fetch, read and run first), not in what a visit downloads. On every other page it is 685 kB less script downloaded. The figure fetched ahead before is the total less what the HTML names.
+
+**The home page is the same to the reader.** Compared between the build before and the build after, in a browser at 1440 by 900 and 390 by 844:
+
+- The page as the server sends it, with its scripts taken out and the names of its own files evened: 101.9 kB, the same byte for byte. It holds 5 pins, 10 landmark cards, 18 Village cards and 31 pictures.
+- The page after its script has run, at both sizes with the library's pictures answered and at 1440 with them refused: the same markup.
+- The band of landmarks under All, Standing and Lost. The drawer opened from a pin and from a card, with where focus and the address are after Escape. The windows of all 12 "View street" buttons. The strip after "Next buildings". All the same markup.
+- Nine screenshots, three of the whole page and six of the drawer: not one pixel differs.
+
+Outside hosts are refused on this machine, so the library's photographs were compared by what the markup asks for (address, sizes, description, lazy loading, no referrer) and not by their pixels.
+
+The comparison was made again after main was merged in, between #122 with main and this branch with main: the 34 captures of markup and the nine screenshots are the same. One capture of the build before had to be taken twice. The small picture of the map under "Where to start" is loaded lazily, and at 390 px it had arrived in one screenshot and not in the other, which two captures of that same build also show.
+
+**Tests.**
+
+- `tests/home-records.test.ts` (new) reads the imports, as `tests/header-search.test.ts` does. No Client Component the home page draws from the server reaches a file of `src/content/` or a JSON file, but for `street-view.ts` and `landmark-status.ts`, which must themselves import nothing. No file that reads the records for the page is marked `'use client'`. The only things the page's Client Components fetch later are the landmark drawer and the local edition's invitation, and the drawer does not reach the Village's record. The pins and cards print what the catalog holds. Put back six ways (the catalog imported by the pins, the Village's pictures by a card, the strip drawn from `village-media.tsx`, `'use client'` on the server's file, a record imported by `street-view.ts`, a record fetched by a card as soon as it runs), it fails each time.
+- `tests/browser/home-load.spec.ts` (new) holds the built site to it: with the router's own fetches refused, no script the home page fetches holds any of the four records, the page shows its pins and cards all the same, and the catalog and the landmark index arrive when a landmark is opened. It fails on the build before, naming the Village's script. It asks the site as a host serves it (the second of the suite's two servers), and that was learned the hard way: as first written it asked the suite's first server, the local edition, and failed there in the whole suite, here and on GitHub. See the fifth thing under "Not done".
+- The reader of imports moved from `tests/header-search.test.ts` to `tests/support/imports.ts`, and the three helpers that watch a page's scripts from `tests/browser/search-load.spec.ts` to `tests/browser/scripts.ts`, so that the new tests and #122's use the same ones. #122's tests are otherwise as they were.
+
+**Checks.** On this branch with main merged in the first time. The second merge changed no file but this one. `npm run typecheck` is clean. `npm test`: 1,313 of 1,313 pass. `npm run build` passes. `SOFTWARE_GL=1 npm run test:e2e` on one worker, one hour: 464 of 465 pass. The one that failed was this change's own new test, `home-load.spec.ts`, as first written, which asked the local edition (the fifth thing under "Not done"). Mended, it passes under the suite's own two servers with the other tests of the home page's files (`home`, `landmarks`, `buildings` and `search-load`, 35 tests in all), and it still fails when it is pointed at the local edition. The other 464 were not run again on this machine, the mend having changed that one file. On GitHub the commit with the mend (`34279e4`) passed all of it: `verify` and the eight browser shards. The commit before it (`076626f`) failed in the shard that held that test, 1 of 58, and its run was cut off by the next push with three shards unfinished. The timeline test that ran out of time for #122 passed here this time.
+
+**Not done.**
+
+1. **The home page fetches the map ahead**, 2.6 MB of script with these records in it, for "Explore the island" and the links on its cards. Whether the way into the map should be instant at that price is the owner's choice, as the logo's prefetch was in #122. The logo's now costs every other page 20 kB.
+2. **`/saved` holds the catalog** (134.2 kB, 29.6 gzipped), and the header links to it, so every page still fetches the catalog ahead. Its list could be given what it shows as the home page's cards now are. That is also why the first use of Search still fetches 206.9 kB and not 443.6.
+3. **The drawer fetches every landmark's story at once**: 388.6 kB (43.2 gzipped) for 24 landmarks, to show one.
+4. **Focus after a second drawer.** On the home page, close a drawer opened from a pin, open another from a card and close it: focus goes back to the pin, at the top of the page. `LandmarkHost` remembers what opened the first drawer and never forgets it. It is so on main and was left as it is, since this change was to alter nothing the reader meets.
+5. **On the computer that runs the local edition the home page still fetches the catalog**, once it is running and before anything is pressed. There the page draws the invitation to share a memory (`src/community/invite.tsx`, fetched apart so that a built page carries no trace of it), and the invitation's photograph is drawn by the archive's component, which reads the catalog: 134.2 kB in one more script. A hosted site never fetches the invitation, so no reader pays for it. Handing the invitation its photograph from the server would put a trace of it in the built page, which that file is written to avoid, so it was left.
+6. Carried from #122: a compiled index for the search, and the timeline test that runs out of time.
 
 # A timeline test that looked at the legend too soon · December 29, 2026
 
@@ -77,7 +178,7 @@ The eight Commons photographs of the Creation series, `ast-9901` to `ast-9908`, 
 
 `tests/wikimedia.test.ts` now reads every JSON file under `src/content`, not a list of them. On the data before this change it failed on these nine and on nothing else. The check for copied house pictures knows a file by its own name, without the size before it.
 
-**Not done.** Four photographs are still in the archive twice: `ast-9308`, `ast-9309`, `ast-9310` and `ast-9316`.
+**Not done.** Four photographs are still in the archive twice: `ast-9308`, `ast-9309`, `ast-9310` and `ast-9316`. The entry above mends that.
 
 # Names that hold what is shown, in the drawers · December 29, 2026
 
@@ -371,7 +472,6 @@ Branch `claude/magical-fermi-gq9gvv`, from main at `49f2795`, the merge of pull 
 
 **Not done.** The archive's own pages still asked for pictures from Wikimedia at one fixed width; the entry above mends that. A reader whose computer has no graphics card still waits about ten seconds for the atlas to answer.
 
-
 # The walking tour, one screen at a time · December 28, 2026
 
 Branch `claude/magical-fermi-gq9gvv`, from main at `128d635`, with main at `0abcfd8` (#114) merged in. Pull request [#115](https://github.com/Belfiore/thedavisislandsproject.com/pull/115). The owner asked on December 28 for it to go to the live site. Nothing under `research/` was edited. The brief is `docs/prompts/walking-tour.md`.
@@ -408,7 +508,6 @@ Branch `claude/magical-fermi-gq9gvv`, from main at `128d635`, with main at `0abc
 - Several cited sites could not be opened from here (dicivic.org, oldtampaphotos.com, tampa.gov, tgh.org, npgallery.nps.gov, tampabay.com), so their links have not been clicked. The Mirasol's status should be looked up again just before this goes live.
 - Two notes on one article disagree about the Coliseum's $100,000: the price of a sale in 1963, or what the owner later asked the City. The tour gives only the second, and the Coliseum's own page gives only the first.
 - The voice is the browser's, and many phones stop it when the screen locks. Recorded files can take its place.
-
 
 # The landmark panel's resize test waits for a slow map · December 28, 2026
 
@@ -762,7 +861,6 @@ Branch `cursor/atlas-fidelity-phase-6-eade`, from main at `09b03dd` (phase 3, pu
 
 **Checks.** `npm run typecheck` clean. `npm test` 676 of 676. `npm run build` passes, 1,088 pages. Targeted Playwright: `atlas-light`, `historical-atlas` and `map-life`, 19 of 19.
 
-
 # Villa de Leon and one residential block finished; streets, yards and gardens over the whole island · December 24, 2026
 
 Branch `claude/atlas-fidelity-2-phase-3`, from the phase 2 branch `claude/peaceful-mendel-49h9l3`. Not merged and not deployed. `/timeline` is untouched. Nothing under `research/` was edited. Phase 3 of [docs/atlas-fidelity-2-prompt.md](docs/atlas-fidelity-2-prompt.md): two places finished by hand, as the standard for the rest. The owner approved both on 2026-12-24, so phase 5, the building system, may start. Item by item in [the checklist](docs/pull-requests/atlas-fidelity-2/checklist.md).
@@ -905,7 +1003,6 @@ Read all 13 Island Stories and all 21 chapters in Creation & Land Boom, After th
 Photographs added, all already published on the site: `ast-9326` and `ast-12007` on the pool story; `ast-9302` on the hospital story; `ast-0044` and `ast-0045` on the hotel story; `ast-0033` on the making of the islands; `ast-9515` on the Islands Club chapter. No unverified or unlicensed picture was added.
 
 **Checks.** `npm run typecheck` clean. `npm test` 569 of 569. `python3 -m unittest discover -s tests -p 'test_*.py'` 11 of 11. `npm run build` passes, 259 pages. `tests/browser/stories.spec.ts`, `stories-overview.spec.ts` and `after-1945.spec.ts` passed. The county library image host did not return pictures in this environment; captions and archive links still show, and the reused series photographs fall back to “Photograph unavailable here. Open it at its archive.”
-
 
 # Day-clock bar checks: nine atlas views inside CI timing · December 23, 2026
 
@@ -2252,4 +2349,3 @@ Built on `fable/storms-3d-animation` from `main` at `65862c3`. Nothing under `re
 - **No high-water marks, island outage record or surveyed barrier line** exist in the record to check the modeled water, the lamps or the ring against (R11). Bay depths are not in the record (R12).
 - **The hospital is lit throughout Helene's flood** because its ground stays dry in the model. Whether it kept grid power is not in the record; the caption does not claim it.
 - **Flood water is never seen by day in Helene's replay,** because the surge came and went in the dark. The night is drawn lighter than a real blackout so the water can be read.
-
