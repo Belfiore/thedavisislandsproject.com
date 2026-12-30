@@ -1,3 +1,14 @@
+# Two landmark photographs credited by name · December 30, 2026
+
+Branch `claude/magical-fermi-gq9gvv`, from main at `3625403`. The owner asked for the credit of the Spanish Apartments courtyard to be put right on its landmark page, which the entry below left.
+
+`landmarks-media.csv` credits two photographs to a "Wikimedia Commons contributor". Both lead their landmark's panel. Tampa General is also on the home page, where its card printed "Wikimedia Commons" and no name.
+
+- `ast-9517`, the courtyard of the Spanish Apartments, is now "Ebyabe / Wikimedia Commons (CC BY 2.5).", from the reviewed correction the tour and the archive already use. It had CC BY-SA 3.0.
+- `ast-9310`, Tampa General from Bayshore, is now "DanTD / Wikimedia Commons (CC BY-SA 4.0).", from the 93xx register. Its license was right.
+
+`scripts/compile-landmark-catalog.mjs` stops if a photograph credited to a contributor has no name in either place. Nothing under `research/` changed.
+
 # Photographers named in the archive · December 29, 2026
 
 Branch `claude/magical-fermi-gq9gvv`, from main at `b9445ba`. The owner asked for the names after the work on the doubles showed that they were missing.
@@ -6,7 +17,7 @@ Branch `claude/magical-fermi-gq9gvv`, from main at `b9445ba`. The owner asked fo
 
 `ast-9517`, the courtyard of the Spanish Apartments, had "Wikimedia Commons contributor" for a name and CC BY-SA 3.0 for a license. Research holds the same file as `ast-9905`: Ebyabe, CC BY 2.5. The tour had that correction, and the archive now takes it from the same list, `data/tour/photo-corrections.json`. It is the only entry whose data changed. The compiler stops if a photograph under such a license names nobody.
 
-**Not done.** The Spanish Apartments landmark page still shows the register's name and license for that photograph.
+**Not done.** The Spanish Apartments landmark page still shows the register's name and license for that photograph. The entry above mends that.
 
 # The link that stands in for a menu's button is not prefetched · December 29, 2026
 

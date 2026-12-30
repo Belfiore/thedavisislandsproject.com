@@ -204,6 +204,11 @@ test('nearby places are the three closest landmarks by great-circle distance', (
   }
 })
 
+// The photographer, and for the courtyard the license, that the Commons page of each gives.
+const credited: Record<string, string> = {
+  'ast-9517': 'Ebyabe / Wikimedia Commons (CC BY 2.5).',
+  'ast-9310': 'DanTD / Wikimedia Commons (CC BY-SA 4.0).',
+}
 test('zero missing credit lines or record links, and every picture is a verified address', () => {
   const allowedHosts = /^(digitalcollections\.hcplc\.org|upload\.wikimedia\.org|thumb\.wikimedia\.org|digitalcommons\.usf\.edu|commons\.wikimedia\.org)$/
   const seen = new Set<string>()
@@ -224,7 +229,9 @@ test('zero missing credit lines or record links, and every picture is a verified
         // shown as a cut of that same file. The Yacht Club's is 1,200 wide, so 960 is the widest that is not the original.
         assert.equal(m.image_url, shownAs(row.image_url, m.asset_id === 'ast-9316' ? 960 : 1280), m.asset_id)
         assert.equal(m.source_url, row.source_url, m.asset_id)
-        assert.equal(m.credit_line, row.credit_line, m.asset_id)
+        // Research credits two to a "contributor". They are shown under the photographer's name.
+        assert.equal(m.credit_line, credited[m.asset_id] ?? row.credit_line, m.asset_id)
+        assert.doesNotMatch(m.creator, /contributor/i, m.asset_id)
         // The smaller rendition is of the same library item, at a smaller width.
         const item = row.image_url.match(/p15391coll1:(\d+)\/full\/1200,/)?.[1]
         assert.equal(m.thumb_url, item ? `https://digitalcollections.hcplc.org/iiif/2/p15391coll1:${item}/full/480,/0/default.jpg` : shownAs(row.image_url, 500), m.asset_id)
@@ -235,6 +242,13 @@ test('zero missing credit lines or record links, and every picture is a verified
     else assert.equal(story.media.length, 0, l.slug)
   }
   for (const id of register.keys()) assert.ok(seen.has(id), id + ' is not shown')
+  const courtyard = stories['spanish-apartments'].media.find((m) => m.asset_id === 'ast-9517')!
+  assert.deepEqual([courtyard.creator, courtyard.rights_status, courtyard.licence], ['Ebyabe', 'cc_by', { name: 'CC BY 2.5', href: 'https://creativecommons.org/licenses/by/2.5/' }])
+  // Both lead their landmark. A card on the home page, as Tampa General has, prints only its cover's credit line.
+  for (const [slug, id] of [['spanish-apartments', 'ast-9517'], ['tampa-general-hospital', 'ast-9310']]) {
+    const { cover } = landmarkBySlug(slug)!
+    assert.deepEqual([cover?.asset_id, cover?.credit_line], [id, credited[id]])
+  }
   for (const id of earlier.keys()) assert.ok(seen.has(id), id + ' of 93xx is not shown')
   // Where the two batches disagree about a picture's rights, the stricter reading is published.
   for (const id of ['ast-9318', 'ast-9319', 'ast-9320', 'ast-9321'])

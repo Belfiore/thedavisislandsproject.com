@@ -191,7 +191,7 @@ Found while every stop of `/tour` was rewritten and checked. Nothing under `rese
 
 | Record | What was seen | What would help |
 |---|---|---|
-| ast-9517 | Credited to "Wikimedia Commons contributor" under CC BY-SA 3.0. The Commons page (File:Spanish_apartments_davis_island.jpg) names Ebyabe and gives CC BY 2.5. | The photographer's name and the right license. Research has both for the same file as ast-9905. The archive prints them since December 29, 2026; the Spanish Apartments landmark page still shows the register's. |
+| ast-9517 | Credited to "Wikimedia Commons contributor" under CC BY-SA 3.0. The Commons page (File:Spanish_apartments_davis_island.jpg) names Ebyabe and gives CC BY 2.5. | The photographer's name and the right license. Research has both for the same file as ast-9905. The archive prints them since December 29, 2026, and the landmark pages since December 30. ast-9905 also dates it October 29, 2006, where the register has 2007; the site still shows 2007 for ast-9517. |
 | ast-9308, ast-9310, ast-9316 | Listed twice in the archive, once without the photographer. waterfront-media.csv has the names (FightingRaven531, DanTD and Eric Statzer). A Creative Commons license asks for the name. | Joined in the archive on December 29, 2026, with ast-9309, by `scripts/compile-photo-archive.mjs`. Research still holds both rows. |
 | ast-9522 | Dated 1925. The library's record for item 4286 says April 1, 1926, and the finished Palace of Florence stands behind the crew. | The library's date. |
 | ast-9523 | Labeled as Davis's Administration Building in 1925. It shows the 1938 terminal at Peter O. Knight Airport (library item 18827, January 9, 1938). | A new title, date and landmark. |
