@@ -5,6 +5,7 @@ import dynamic from 'next/dynamic'
 import { useEffect, useRef, useState } from 'react'
 import { pictures, type Closeup, type Picture, type Shot } from '@/content/tour'
 import type { GalleryItem } from '../gallery/types'
+import { useLibraryPicture } from '../viewer/library-picture'
 
 const loadViewer = () => import('../gallery/photo-viewer')
 const PhotoViewer = dynamic(loadViewer)
@@ -15,17 +16,18 @@ export const creditOf = (p: Picture) => [p.creator && !p.credit.includes(p.creat
 
 /** A photograph that keeps its room on the page, before it loads and if it never does. `plain` where the words beside it say what it is. */
 export function Photo({ shot, part, sizes, eager, plain, className = '' }: { shot: Shot; part?: Closeup | null; sizes: string; eager?: boolean; plain?: boolean; className?: string }) {
-  const p: Closeup & { srcSet?: string } = part ?? pictures[shot.asset],
-    [lost, setLost] = useState(false)
+  const p: Closeup & { srcSet?: string } = part ?? pictures[shot.asset]
+  const picture = useLibraryPicture(p.src)
   return (
     <span className={'tourPhoto ' + className} style={{ aspectRatio: `${p.width} / ${p.height}` }}>
-      {lost ? (
+      {picture.failed ? (
         <span className="photoLost">{plain ? '' : `This photograph did not load. It shows: ${shot.alt}.`}</span>
       ) : (
         <img
-          src={p.src}
-          srcSet={p.srcSet}
-          sizes={p.srcSet && sizes}
+          key={picture.shown}
+          src={picture.shown}
+          srcSet={picture.retried ? undefined : p.srcSet}
+          sizes={p.srcSet && !picture.retried ? sizes : undefined}
           width={p.width}
           height={p.height}
           alt={plain ? '' : shot.alt}
@@ -33,7 +35,10 @@ export function Photo({ shot, part, sizes, eager, plain, className = '' }: { sho
           fetchPriority={eager ? 'high' : undefined}
           decoding="async"
           referrerPolicy="no-referrer"
-          onError={() => setLost(true)}
+          ref={(node) => {
+            if (node?.complete && node.naturalWidth === 0) picture.refuse()
+          }}
+          onError={picture.refuse}
         />
       )}
     </span>

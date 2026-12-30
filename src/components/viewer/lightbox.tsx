@@ -21,6 +21,7 @@ import {
   type ReactNode,
 } from 'react'
 import { ArrowLeft, ArrowRight, Minus, Plus, X, ZoomIn, ZoomOut } from 'lucide-react'
+import { libraryScan } from './full-resolution'
 import {
   CLICK_SCALE,
   IDENTITY,
@@ -284,6 +285,8 @@ export function ZoomImage({
   const [stage, setStage] = useState<Size | null>(null)
   const [zoomed, setZoomed] = useState(false)
   const fullState = useRef<'idle' | 'loading' | 'done'>(full && full !== src ? 'idle' : 'done')
+  /** True once a refused library enlargement has been replaced by the scan itself. */
+  const fellBack = useRef(false)
 
   const base: Base | null = natural && stage ? fit(natural, stage) : null
   const geometry = useRef<{ base: Base; stage: Size } | null>(null)
@@ -573,9 +576,15 @@ export function ZoomImage({
           if (node?.complete) {
             if (node.naturalWidth > 0) {
               if (!natural) setNatural({ w: node.naturalWidth, h: node.naturalHeight })
-            } else if (shown === src && !failed) {
-              setFailed(true)
-              onMissing?.()
+            } else if (!failed) {
+              const scan = libraryScan(src)
+              if (scan && !fellBack.current) {
+                fellBack.current = true
+                setShown(scan)
+              } else {
+                setFailed(true)
+                onMissing?.()
+              }
             }
           }
         }}
@@ -594,7 +603,13 @@ export function ZoomImage({
           setNatural({ w: n.naturalWidth, h: n.naturalHeight })
         }}
         onError={() => {
-          if (shown !== src) return setShown(src)
+          // A refused zoom file keeps the picture already shown. A refused enlargement falls back to the library's own scan.
+          if (full && shown === full && !fellBack.current && shown !== src) return setShown(src)
+          const scan = libraryScan(src)
+          if (scan && !fellBack.current) {
+            fellBack.current = true
+            return setShown(scan)
+          }
           setFailed(true)
           onMissing?.()
         }}

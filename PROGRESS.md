@@ -13,7 +13,17 @@ Branch `claude/map-life-stall`, from main at `483d142`. It takes one commit from
 - **The first picture**, about 345 ms here, and a task of about 280 ms for the far ground. Both were there before.
 - **A real graphics card.** None of this was measured on one, and the reader's own machine has not been timed.
 
-**Checks (2026-12-30).** `npm run typecheck` clean, `npm test` 1,323 of 1,323, the Python tests and the build pass. The browser suite was still running when this was written, and its result is not in yet.
+**Checks (2026-12-30).** `npm run typecheck` clean, `npm test` 1,323 of 1,323, the Python tests and the build pass. `SOFTWARE_GL=1 npm run test:e2e` 565 of 565, in eight shards, traces off. With main at `1912ddc` (#136) merged in: typecheck clean, `npm test` 1,324 of 1,324, the Python tests and the build pass.
+
+# Library scans the gallery can show · December 30, 2026
+
+Branch `cursor/spanish-apartments-gallery-89b1`, from main at `97fbdb4`. The owner found that one photograph in the Spanish Apartments gallery would not open.
+
+The gallery asks the county library for a 1,200-pixel copy. For a scan smaller than that, the library refuses the enlargement and still serves the thumbnail and the scan itself. The large view then said the photograph was unavailable, the zoom controls left, and the thumbnail strip grew into the space they had kept, so the last thumbnails came into view. Moving to the next photograph brought the controls and the shorter strip back.
+
+The viewer, the record photographs, the archive, the stories, the tour and the branding exhibit now ask for that scan when the enlargement is refused. The same refusal affected other landmark galleries, including the Country Club, the Palace of Florence, the Venetian Apartments, the bridges, the hospital, the airport and the tennis club.
+
+The courtyard print the owner sent is not in the gallery: the publication rules show only photographs held by the library, the University of South Florida or Wikimedia Commons, and no such record of this print was found. The Coliseum print is already in the Coliseum gallery as the University of South Florida photograph “Davis Islands Coliseum”.
 
 # The courtyard of the Spanish Apartments dated · December 30, 2026
 

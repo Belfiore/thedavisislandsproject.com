@@ -12,6 +12,20 @@ const wikimediaThumb =
 /** Wikimedia sends the original when it is asked for a file with no width. */
 const wikimediaPage = /^(https:\/\/commons\.wikimedia\.org\/wiki\/Special:FilePath\/[^?]+)\?width=\d+$/
 
+/**
+ * The library's own scan of a Burgert photograph. A requested width larger than that scan is refused,
+ * while the scan itself and the 480-pixel thumbnail are served. Null when `src` is already the scan,
+ * or is not a library picture.
+ */
+export function libraryScan(src: string | null | undefined): string | null {
+  if (!src) return null
+  const url = src.split('#')[0]
+  const iiif = url.match(hcplcIiif)
+  if (!iiif) return null
+  const full = iiif[1] + '/full/full/0/default.jpg'
+  return full === url ? null : full
+}
+
 /** The full-size address for `src`, or null when there is none larger that the site may use. */
 export function fullResolution(src: string | null | undefined): string | null {
   if (!src) return null

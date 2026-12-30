@@ -17,6 +17,7 @@ import { useSearchParams } from 'next/navigation'
 import { ArrowUpRight, Check, Link2 } from 'lucide-react'
 import { Lightbox, StagePlain, ZoomImage } from '@/components/viewer/lightbox'
 import { fullResolution } from '@/components/viewer/full-resolution'
+import { useLibraryPicture } from '@/components/viewer/library-picture'
 import { Reveal } from '@/components/reveal'
 import { hostOf, itemById, itemHref, items, type BrandItem } from '@/content/branding'
 
@@ -106,27 +107,27 @@ export function Artwork({
   /** Told when the repository's preview cannot load. */
   onMissing?: () => void
 }) {
-  const [failed, setFailed] = useState<string | null>(null)
-  const fail = () => {
-    setFailed(item.image_url)
-    onMissing?.()
-  }
+  const picture = useLibraryPicture(item.image_url ?? '')
+  const fail = () => picture.refuse()
+  useEffect(() => {
+    if (picture.failed) onMissing?.()
+  }, [picture.failed, onMissing])
   if (item.display === 'link_only' || !item.image_url)
     return <Plate item={item} note={'Link only · ' + hostOf(item.source_url)} />
-  if (failed === item.image_url)
+  if (picture.failed)
     return <Plate item={item} note="Preview unavailable · see the original record" />
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
-      key={item.image_url}
-      src={item.image_url}
+      key={picture.shown}
+      src={picture.shown}
       alt={item.title}
       referrerPolicy="no-referrer"
       loading={eager ? 'eager' : 'lazy'}
       decoding="async"
       // An eager image can fail before hydration, when no error handler is attached yet.
       ref={(node) => {
-        if (node?.complete && node.naturalWidth === 0 && failed !== item.image_url) fail()
+        if (node?.complete && node.naturalWidth === 0) fail()
       }}
       onError={fail}
     />
