@@ -130,7 +130,21 @@ const stricter = (a, b) => {
   return rank[a.status] >= rank[b.status] ? a : b
 }
 
-const rows = table(dir + 'landmarks-media.csv')
+// The 93xx register: what it says about the same pictures, and the ones only it has.
+const register = new Map(table(root + 'datasets/waterfront-landmarks/waterfront-media.csv').map((r) => [r.asset_id, r]))
+const corrected = JSON.parse(readFileSync('data/tour/photo-corrections.json', 'utf8'))
+/**
+ * Two Wikimedia photographs are credited to a "contributor", which names nobody, and their licenses ask for
+ * the name. It comes from the reviewed corrections, with the license where that is wrong too, or from 93xx.
+ */
+function named(r) {
+  if (!/contributor/i.test(r.creator)) return r
+  const { creator = register.get(r.asset_id)?.creator, rights = r.credit_line.match(/CC BY(?:-SA)? \d\.\d/)?.[0] } = corrected[r.asset_id] ?? {}
+  assert.ok(creator && rights, r.asset_id + ' names nobody')
+  return { ...r, creator, rights_status: rights.startsWith('CC BY-SA') ? 'cc_by_sa' : 'cc_by', credit_line: `${creator} / Wikimedia Commons (${rights}).` }
+}
+
+const rows = table(dir + 'landmarks-media.csv').map(named)
 assert.equal(rows.length, research.counts.verified_photos, 'The media list and the counts disagree')
 assert.equal(rows.length, 45, 'Expected the 45 verified landmark photographs')
 const photos = new Map()
@@ -169,8 +183,6 @@ for (const r of rows) {
   })
 }
 
-// The 93xx register: what it says about the same pictures, and the ones only it has.
-const register = new Map(table(root + 'datasets/waterfront-landmarks/waterfront-media.csv').map((r) => [r.asset_id, r]))
 const waterfrontRights = { public_domain: 'public_domain', cc_by_3_0: 'cc_by', cc_by_sa_3_0: 'cc_by_sa', cc_by_sa_4_0: 'cc_by_sa' }
 /** Every 93xx photograph of a waterfront landmark or its framing places, by asset. */
 const earlier = new Map([...waterfront.landmarks, ...waterfront.framing].flatMap((l) => l.media.map((p) => [p.asset_id, p])))
