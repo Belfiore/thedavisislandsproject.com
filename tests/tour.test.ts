@@ -142,6 +142,17 @@ test('photographs carry a year, a credit and a source, and are described', () =>
   assert.ok(pictures[cover.shot.asset])
 })
 
+test('words about a photograph that name a recent year name the one it was taken', () => {
+  for (const { slug } of stops) {
+    const pair = pairOf(slug)
+    for (const [asset, text] of [...shotsOf(slug).map((x) => [x.asset, x.caption]), ...(pair ? [[pair.now, pair.say]] : [])]) {
+      const years = text.match(/\b20\d\d\b/g)
+      assert.ok(!years || years.includes(String(pictures[asset].year)), `${slug} ${asset}, of ${pictures[asset].year}: ${text}`)
+    }
+  }
+  // The register has 2007 for the court of the Villa. Its page, and research under ast-9905, have the day.
+  assert.deepEqual([pictures['ast-9517'].date, pictures['ast-9517'].year], ['October 29, 2006', 2006])
+})
 test('no picture asks Wikimedia for its untouched original', () => {
   // Wikimedia cuts only its own sizes and rounds up. When the next one is no smaller than the picture it sends the original, from a server that turns requests away.
   const cut = [500, 960, 1280]

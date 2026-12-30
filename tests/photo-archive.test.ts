@@ -50,6 +50,10 @@ test('a photograph under a Creative Commons license is credited to the photograp
   const courtyard = photoByAsset('ast-9517')!
   assert.equal(creditOf(courtyard), 'Ebyabe, via Wikimedia Commons')
   assert.deepEqual(courtyard.licence, { name: 'CC BY 2.5', href: 'https://creativecommons.org/licenses/by/2.5/' })
+  // The register has 2007. The archive is in order of date, and stays so with the day it was taken.
+  assert.deepEqual([courtyard.date, courtyard.year], ['2006-10-29', 2006])
+  const dates = archivePhotos.map((p) => p.date)
+  assert.deepEqual(dates, [...dates].sort((a, b) => a.localeCompare(b)))
 })
 
 test('every Old Tampa Photos brochure gallery page is listed in published order, link only', () => {

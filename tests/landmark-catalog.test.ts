@@ -243,6 +243,8 @@ test('zero missing credit lines or record links, and every picture is a verified
   }
   for (const id of register.keys()) assert.ok(seen.has(id), id + ' is not shown')
   const courtyard = stories['spanish-apartments'].media.find((m) => m.asset_id === 'ast-9517')!
+  assert.deepEqual([courtyard.date, courtyard.year, courtyard.sort], ['29 October 2006', 2006, '2006-10-29'])
+  assert.equal(landmarkBySlug('spanish-apartments')!.cover!.year, 2006)
   assert.deepEqual([courtyard.creator, courtyard.rights_status, courtyard.licence], ['Ebyabe', 'cc_by', { name: 'CC BY 2.5', href: 'https://creativecommons.org/licenses/by/2.5/' }])
   // Both lead their landmark. A card on the home page, as Tampa General has, prints only its cover's credit line.
   for (const [slug, id] of [['spanish-apartments', 'ast-9517'], ['tampa-general-hospital', 'ast-9310']]) {

@@ -37,7 +37,7 @@ export const villaDeLeon: TourStop = {
   pair: {
     then: 'ast-13399',
     now: 'ast-9517',
-    say: 'Find the tower with three little arches at the top, then the balcony with three bigger ones beside it. In 2007 a tree hides part of the balcony and the walls are pink. The arches have not moved.',
+    say: 'Find the tower with three little arches at the top, then the balcony with three bigger ones beside it. In 2006 a tree hides part of the balcony and the walls are pink. The arches have not moved.',
   },
   shots: [
     {
@@ -62,7 +62,7 @@ export const villaDeLeon: TourStop = {
     },
     {
       asset: 'ast-9517',
-      caption: 'The court through the open gates in 2007. The basin of the fountain is covered in patterned tile.',
+      caption: 'The court through the open gates in 2006. The basin of the fountain is covered in patterned tile.',
       alt: 'A pink stucco building with white trim around a courtyard, with a tower, a balcony, a carved white doorway, and a fountain, seen between large trees',
     },
     {

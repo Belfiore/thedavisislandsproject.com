@@ -1,3 +1,13 @@
+# The courtyard of the Spanish Apartments dated · December 30, 2026
+
+Branch `claude/magical-fermi-gq9gvv`, from main at `f19bf0f`. The owner asked for the date to be put right after the entry below left it at 2007.
+
+- **The day.** `ast-9517` was taken October 29, 2006. Research has that for the same file as `ast-9905`, and `data/scene/looks-by-hand-2026.json` has it from the Commons page, read on December 23. The register has only the year 2007.
+- **Where it shows.** The archive, the panel and the cover of the Spanish Apartments, and the Villa de Leon stop of the tour, where two sentences also said 2007. In the archive the photograph moves up one place.
+- **How.** The day is in `data/tour/photo-corrections.json`. The archive and the landmarks take a date from there only for a photograph whose photographer is mended there too, which is this one. The other nine dates in that file are still the tour's alone.
+
+A test holds the words about each of the tour's photographs to the year it was taken. Nothing under `research/` changed.
+
 # Two landmark photographs credited by name · December 30, 2026
 
 Branch `claude/magical-fermi-gq9gvv`, from main at `3625403`. The owner asked for the credit of the Spanish Apartments courtyard to be put right on its landmark page, which the entry below left.
