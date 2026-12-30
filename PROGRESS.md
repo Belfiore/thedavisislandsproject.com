@@ -1,3 +1,20 @@
+# The longest stall while the 3D map loads, taken apart · December 30, 2026
+
+Branch `claude/map-life-stall`, from main at `483d142`. It takes one commit from pull request #116, which was closed when #117 had rebuilt the same code. The rest of #116 is dropped: main answers a hand on the map faster than that branch did.
+
+- **The stall.** With #117 and #129 in, the longest task while `/explore` loads was the making of what moves, about four seconds in: 646 to 708 ms in three runs of a production build, on a machine with no graphics card and with the draw calls stubbed so that only script is left. A press that lands in it waits for its end.
+- **Two lookups.** `life/roads.ts` asked of every point of every street whether it lies in the island's outline, edge by edge. The edges are now sorted into bands, and the street graph is made in about half the time. `lamps.ts` held each lamp against every other, and now against those near it. Both give the same answers: the graph has the same digest as main's.
+- **Five turns for one.** The far shores' grid, the boats, the street graph, the traffic and the models each have an idle moment of their own, between which the page answers (`rouse` in `scene.ts`; DECISIONS.md, "What moves is made a piece to an idle moment").
+- **After.** The five pieces took 61 to 171 ms each. The longest task of the load is now the first picture, 333 to 357 ms (368 to 410 on main in the same runs). The time lost to long tasks fell from between 2,978 and 3,392 ms to between 2,439 and 2,760.
+- **Tests.** New: the outline's bands against the whole outline, the lamps against every lamp (`tests/lamps.test.ts`), and an island handed its streets against one that makes them.
+
+### Not done, and why
+
+- **The first picture**, about 345 ms here, and a task of about 280 ms for the far ground. Both were there before.
+- **A real graphics card.** None of this was measured on one, and the reader's own machine has not been timed.
+
+**Checks (2026-12-30).** `npm run typecheck` clean, `npm test` 1,323 of 1,323, the Python tests and the build pass. The browser suite was still running when this was written, and its result is not in yet.
+
 # The courtyard of the Spanish Apartments dated · December 30, 2026
 
 Branch `claude/magical-fermi-gq9gvv`, from main at `f19bf0f`. The owner asked for the date to be put right after the entry below left it at 2007.
