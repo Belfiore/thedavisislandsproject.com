@@ -328,6 +328,10 @@ const compiled = L.map((l) => {
     })
     seen.add(extra.asset_id)
   }
+  // The 93xx register keeps its own dates (see merged), so a correction to one of its pictures has to be put there too.
+  for (const m of media)
+    if (corrected[m.asset_id]?.date)
+      assert.deepEqual([m.year, +m.sort.slice(0, 4)], Array(2).fill(corrected[m.asset_id].year), m.asset_id + ' does not have its corrected date in the panel of ' + at)
   media.sort((a, b) => a.sort.localeCompare(b.sort) || a.asset_id.localeCompare(b.asset_id))
   if (l.primary_photo_id) assert.ok(ids.includes(l.primary_photo_id), at + ': its lead photograph is not among its own')
   const lead = media.find((p) => p.asset_id === l.primary_photo_id) ?? media[0]

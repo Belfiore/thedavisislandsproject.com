@@ -110,3 +110,10 @@ test('events are a filter of the map directory, and an event opens in its own ye
   await expect(page).toHaveURL(/year=1969/)
   await expect(page.getByRole('heading', { name: 'Davis Islands Coliseum fire' })).toBeVisible()
 })
+
+test('an event’s photographs keep the library’s date beside ours, and a loose date is not made exact', async ({ page }) => {
+  await page.goto('/places/coliseum-fire-1967')
+  await expect(page.locator('body')).toContainText('Before June 1965 · Davis Islands Coliseum. The library has 1970.')
+  await page.goto('/explore?landmark=davis-islands-bridges&year=1968')
+  await expect(page.locator('.pcYearNote')).toHaveText('Photographed about 1966. The map is set to 1968.')
+})

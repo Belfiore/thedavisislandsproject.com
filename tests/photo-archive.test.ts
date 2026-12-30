@@ -65,7 +65,8 @@ test('a corrected date is the same in the archive and on the tour, and says wher
     // A day is the library's own, and needs no note. Our reading of a picture does.
     assert.equal(/^\d{4}-\d\d-\d\d$/.test(p.date), !p.date_note, id)
   }
-  for (const [id, shown] of Object.entries(pictures)) assert.equal(shown.year, photoByAsset(id)!.year, id)
+  // The tour also shows photographs taken for it, which the archive does not have.
+  for (const [id, shown] of Object.entries(pictures)) if (id.startsWith('ast-')) assert.equal(shown.year, photoByAsset(id)!.year, id)
   // The library's own records of its items 4356, 4286 and 8844.
   assert.deepEqual(['ast-9524', 'ast-9522', 'ast-9515'].map((id) => [photoByAsset(id)!.date, pictures[id].date]), [
     ['1926-11-27', 'November 27, 1926'],

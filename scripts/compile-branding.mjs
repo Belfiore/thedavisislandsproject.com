@@ -150,6 +150,7 @@ const items = rows.map((r) => {
   const shown = right.display === 'image'
   if (shown) assert.ok(text(r.image_url), 'A shown item needs an image address at ' + at)
   const cat = catalogById.get(at)
+  if (corrected[at]?.date) assert.match(corrected[at].date, /^\d{4}-\d\d-\d\d$/, at + ' is corrected to something other than a day')
   const cataloged = corrected[at]?.date ?? (cat && /as cataloged/.test(cat.date_assessment ?? '') ? cat.date_as_cataloged : '')
   const date = dateOf(r, cataloged)
   const claims = catalogClaims

@@ -557,12 +557,13 @@ function checkPhoto(p, ctx, need) {
         (period ? ` or give the period "${period}"` : ''),
     )
   } else {
-    // The day in the site's reviewed corrections comes before the catalog's: the catalog may have only a year, or the wrong one.
-    const day = [ctx.corrected[p.asset_ref]?.date, asset.date_as_cataloged].find((d) => ISO.test(d ?? ''))
-    if (day)
+    // The date in the site's reviewed corrections comes before the catalog's: the catalog may have only a year, or the wrong one.
+    const given = ctx.corrected[p.asset_ref]?.date ?? asset.date_as_cataloged ?? ''
+    const shown = ISO.test(given) ? dayText(given) : ctx.corrected[p.asset_ref]?.date
+    if (shown)
       need(
-        credit.date.includes(dayText(day)),
-        `photo ${p.asset_ref} credit.date "${credit.date}" does not give the date as catalogued, ${dayText(day)}`,
+        credit.date.includes(shown),
+        `photo ${p.asset_ref} credit.date "${credit.date}" does not give the date as catalogued, ${shown}`,
       )
   }
   need(!/^(?:photo|image|picture) of/i.test(p.alt.trim()), 'photo alt starts with "Photo of", "Image of" or "Picture of"')

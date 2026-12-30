@@ -923,7 +923,7 @@ export const essays: Record<StoryId, Passage[]> = {
       heading: 'The clubhouse date is still open',
       paragraphs: [
         'The golf course and the country club building are not the same thing. Old Tampa Photos, a secondary compilation, says the clubhouse was put up for sale in 1964 and demolished in 1966.',
-        'A University of South Florida catalog record dated 1973 shows “The Islands Restaurant at Davis Island Country Club,” with a sale sign on the lawn. The preview resembles the June 1932 Burgert photograph of the country club entrance: square tower, arched openings, arcade. That resemblance is an interpretation, not a confirmed identification. If the 1973 building is the clubhouse, the 1966 demolition date is wrong or refers to something else.',
+        'A University of South Florida catalog record dated 1973 shows “The Islands Restaurant at Davis Island Country Club,” with a sale sign on the lawn. The preview resembles the June 1932 Burgert photograph of the country club entrance: square tower, arched openings, arcade. That resemblance is an interpretation, not a confirmed identification. If it is the clubhouse, either the library’s 1973 is too late or the 1966 demolition date is wrong. This site gives the photograph as 1960s.',
         'Until the building is identified, the demolition year stays open.',
       ],
       references: ['cfl-1311'],

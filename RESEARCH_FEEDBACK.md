@@ -187,7 +187,7 @@ Found while giving the chapter drawers of the creation series and After the Boom
 
 ## The walking tour (added 2026-12-28)
 
-Found while every stop of `/tour` was rewritten and checked. Nothing under `research/` was changed. Where a photograph's date or credit is wrong in the archive and the tour prints it, the tour's own correction, with its reason, is in `data/tour/photo-corrections.json`. The archive page still shows the record as it stands, but for a photographer or a license, which it takes from the same file. Since December 30, 2026 the archive, the landmark panels and the branding page take the dates from there too, and print the library's date beside ours where the two differ.
+Found while every stop of `/tour` was rewritten and checked. Nothing under `research/` was changed. Where a photograph's date or credit is wrong in the archive and the tour prints it, the tour's own correction, with its reason, is in `data/tour/photo-corrections.json`. The archive page still shows the record as it stands, but for a photographer or a license, which it takes from the same file. Since December 30, 2026 the archive, the landmark panels, the branding page and the Village take the dates from there too. The archive and the panels print the library's date beside ours where the two differ.
 
 | Record | What was seen | What would help |
 |---|---|---|
@@ -197,8 +197,8 @@ Found while every stop of `/tour` was rewritten and checked. Nothing under `rese
 | ast-9523 | Labeled as Davis's Administration Building in 1925. It shows the 1938 terminal at Peter O. Knight Airport (library item 18827, January 9, 1938). | A new title, date and landmark. |
 | ast-9524 | Dated 1925. The library's record for item 4356 says negative 21867, taken November 27, 1926. | The library's date. The tour had "About 1927" until December 30, 2026. |
 | ast-13111 | Dated 1970. It shows the bridge finished in 1966 under construction. | A date of about 1965 or 1966. |
-| ast-13117, clm-13109 | Dated 1973. Other accounts have the country club for sale in 1964 and gone by 1966, and houses stand on the lots from 1970. | The date reviewed against cfl-1311. |
-| ast-9515 | The archive page prints only 1926, because it takes the year column of landmarks-media.csv. The catalog (`research/landmarks/catalog/assets.json`) already has November 16, 1926, and the date is written on the negative. | The full date in landmarks-media.csv too. |
+| ast-13117, clm-13109 | Dated 1973. Other accounts have the country club for sale in 1964 and gone by 1966, and houses stand on the lots from 1970. Old Tampa Photos also has "Davis Islands Country Club for sale-circa 1960- Skip Gandy" (`otp-index-inventory.json`), probably the same picture. | The two pictures compared, and the date reviewed against cfl-1311. The site has "1960s" since December 30, 2026. |
+| ast-9515 | The archive page printed only 1926 until December 30, 2026, because it took the year column of landmarks-media.csv. The catalog (`research/landmarks/catalog/assets.json`) already has November 16, 1926, and the date is written on the negative. | The full date in landmarks-media.csv too. |
 | ast-0013 | Dated February 4, 1925 on the archive page. The record's own date_assessment says that is the date of the copy negative. The view is from before October 1924. | The date of the view, marked as inferred. The archive page has printed it since December 30, 2026, with the library's date of the copy beside it. |
 | ast-13650 to ast-13654 | Dated January 1, 1970. The bowling lanes closed in May 1965 and the Coliseum burned on January 26, 1967. | "Before June 1965", marked as inferred. The site has that for ast-13652 alone. |
 | ast-13693, ast-13773, ast-13675, ast-13679, ast-13742, ast-13649 | January 1 of a year stands for "year only". Pages that print the full date show a false one. | The year alone. |

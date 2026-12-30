@@ -23,6 +23,10 @@ export const monthFirst = (date: string) =>
     '$2 $1, $3',
   )
 
+/** A date of our own reading inside a sentence: "about 1966", "before June 1965", "in the 1960s". */
+export const looselyDated = (date: string) =>
+  (/^\d/.test(date) ? 'in the ' : '') + date.replace(/^[AB]/, (c) => c.toLowerCase())
+
 /** A research photograph as the sidebar and the gallery show it. Nothing is reworded. */
 export const asItem = (m: StoryPhoto): GalleryItem => ({
   id: m.asset_id,
