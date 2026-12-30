@@ -2,7 +2,7 @@
 
 Branch `claude/magical-fermi-gq9gvv`, from main at `3625403`. The owner asked for the credit of the Spanish Apartments courtyard to be put right on its landmark page, which the entry below left.
 
-`landmarks-media.csv` credits two photographs to a "Wikimedia Commons contributor". Both are the cover of their landmark, so the home page's card printed "Wikimedia Commons" and no name.
+`landmarks-media.csv` credits two photographs to a "Wikimedia Commons contributor". Both lead their landmark's panel. Tampa General is also on the home page, where its card printed "Wikimedia Commons" and no name.
 
 - `ast-9517`, the courtyard of the Spanish Apartments, is now "Ebyabe / Wikimedia Commons (CC BY 2.5).", from the reviewed correction the tour and the archive already use. It had CC BY-SA 3.0.
 - `ast-9310`, Tampa General from Bayshore, is now "DanTD / Wikimedia Commons (CC BY-SA 4.0).", from the 93xx register. Its license was right.
