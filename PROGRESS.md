@@ -1,6 +1,6 @@
 # The timeline, rebuilt as six parts · December 29, 2026
 
-Branch `claude/beautiful-hopper-e3usfd`, with main at `373d97f` (#126) and then at `7e22bff` merged in. No pull request yet. The brief is `docs/prompts/timeline-redesign.md`, the reading of the old page is `docs/pull-requests/timeline-redesign/audit.md`, and the choices are in `DECISIONS.md` under "The timeline is six parts with their events inside". Nothing under `research/` was edited and no package was added.
+Branch `claude/beautiful-hopper-e3usfd`, with main at `373d97f` (#126) at `7e22bff` and at `3625403` (#132) merged in. The brief is `docs/prompts/timeline-redesign.md`, the reading of the old page is `docs/pull-requests/timeline-redesign/audit.md`, and the choices are in `DECISIONS.md` under "The timeline is six parts with their events inside". Nothing under `research/` was edited and no package was added.
 
 | | Before | After |
 |---|---|---|
@@ -27,7 +27,81 @@ Branch `claude/beautiful-hopper-e3usfd`, with main at `373d97f` (#126) and then 
 
 **The search index** (`timeline-index.generated.json`) went from 8.3 to 11.7 kB, 3.7 kB compressed. The header fetches it only when Search is used.
 
-**Checks.** Typecheck clean, 1,310 unit tests pass, the build passes. Browser tests with no graphics card, in three runs at a time: 544 of 545 pass. The other, `day-clock.spec.ts:443` (a record opened from one at full screen on the 3D map), ran out of time under that load and then passed 4 times of 4 with less running; nothing it covers was changed here. After main at `7e22bff` was merged in: typecheck, build, all 1,316 unit tests, and the 169 browser tests of the timeline, the homepage, search, production and accessible names pass. The other browser tests were not run again on that tree.
+**Checks.** Typecheck clean, 1,310 unit tests pass, the build passes. Browser tests with no graphics card, in three runs at a time: 544 of 545 pass. The other, `day-clock.spec.ts:443` (a record opened from one at full screen on the 3D map), ran out of time under that load and then passed 4 times of 4 with less running; nothing it covers was changed here. After main at `7e22bff` was merged in: typecheck, build, all 1,316 unit tests, and the 169 browser tests of the timeline, the homepage, search, production and accessible names pass. The other browser tests were not run again on that tree. After main at `3625403`: typecheck, build, 69 unit tests and 125 browser tests where the two meet (the timeline, the homepage, the gallery and prefetching) pass.
+
+# Photographers named in the archive · December 29, 2026
+
+Branch `claude/magical-fermi-gq9gvv`, from main at `b9445ba`. The owner asked for the names after the work on the doubles showed that they were missing.
+
+43 Wikimedia photographs in the archive are under a Creative Commons license that asks for the photographer's name, and their credit said only "Wikimedia Commons". The names were in the data and were not printed. The photograph's page, its card and the page's description now say, for example, "Eric Statzer, via Wikimedia Commons" (`creditOf` in `src/content/photo-archive.ts`). A credit that has the name already is printed as before.
+
+`ast-9517`, the courtyard of the Spanish Apartments, had "Wikimedia Commons contributor" for a name and CC BY-SA 3.0 for a license. Research holds the same file as `ast-9905`: Ebyabe, CC BY 2.5. The tour had that correction, and the archive now takes it from the same list, `data/tour/photo-corrections.json`. It is the only entry whose data changed. The compiler stops if a photograph under such a license names nobody.
+
+**Not done.** The Spanish Apartments landmark page still shows the register's name and license for that photograph.
+
+# The link that stands in for a menu's button is not prefetched · December 29, 2026
+
+Branch `claude/brave-bohr-a9mvpo`, from main at `37bedd8`. `tests/browser/prefetch.spec.ts`, "the footer's links prefetch nothing · desktop", failed once in a full run of the browser suite on a machine with no graphics card, with `/explore` among the routes prefetched, and passed every time it was run again. Nothing under `research/` was edited and no package was added. The reasoning is in DECISIONS.md, "A link that stands in for a button is not prefetched".
+
+**The cause, confirmed.** The header's Explore and Stories are buttons. Until scripts run each is a link to its group's first address, and once they run that link lasts one render (`src/components/site-nav.tsx`). Next watches every link it may prefetch, and at a desk's width the stand-in is in view. Where the browser drew a frame and reported the link in view before the button took its place, Next asked for `/explore` from the header. The footer never did.
+
+**How often.** `/no-such-page` loaded in a fresh browser each time, on a build of main at `37bedd8` and on this branch's build, with the processor slowed through Chrome's `Emulation.setCPUThrottlingRate`. The figure is the loads in which a request with `rsc: 1` went to `/explore`.
+
+| Size and processor | Before | After |
+|---|---|---|
+| 1440 by 900, as it is | 1 of 50 | 0 of 50 |
+| 1.5 times slower | 40 of 40 | 0 of 40 |
+| 2 times | 28 of 30 | 0 of 30 |
+| 3 times | 30 of 30 | 0 of 30 |
+| 4 times | 10 of 10 | 0 of 10 |
+| 6 times | 30 of 30 | 0 of 30 |
+| 10 times | 20 of 20 | 0 of 20 |
+| 20 times | 8 of 10 | 0 of 10 |
+| 40 times | 20 of 20 | 0 of 20 |
+| 390 by 844, as it is, 4 times and 20 times | 0 of 60 | 0 of 60 |
+
+At the machine's own speed the button replaced the link 10 to 16 ms after React's first commit, and the observer's report did not come in that time. Slowed four times it took 74 to 100 ms and the report came after 27 to 33.
+
+**What it fetched.** Less than was feared. No load of the 240 at a desk's width fetched a script under `/chunks/app/explore/`, and where requests were recorded by kind (210 loads) the one request was for the route's tree, 305 bytes: Next cancels a link's prefetch when the link is removed. `/stories` was never asked for, because its stand-in was gone before its turn among Next's four requests at a time. The request was still one the page should not make, and nothing but timing kept it from going on to Explore's data and script.
+
+**What changed.**
+
+1. `src/components/site-nav.tsx`: `prefetch={false}` on the link that stands in for a group's button. Without scripts it is the link it was. The lists' own links still prefetch while their list is shown.
+2. `tests/browser/prefetch.spec.ts`: a new test at both sizes, "on a slow machine a closed menu prefetches nothing, and an open one its links". With the processor slowed four times it requires that none of the six pages only the two lists link to is asked for, that none of Explore's script is fetched, that the stand-in is never handed to an IntersectionObserver while the logo is, and that an opened list prefetches its links. The footer's test is as it was.
+
+**Before and after, by the tests.** Against the two builds, each test 20 times at each size:
+
+| | Main at `37bedd8` | This branch |
+|---|---|---|
+| The new test | 40 of 40 fail | 40 of 40 pass |
+| The footer's test, processor slowed four times by a line added for the run and taken out again | 17 of 40 fail, and 16 of 40 in a second run, all 16 at desktop size | 40 of 40 pass |
+| The whole of `prefetch.spec.ts`, five times | not run | 35 of 35 pass |
+
+On main's build the new test fails at desktop size on the request to `/explore`. At phone size the stand-in is not displayed (below 1181 px the header's row gives way to the menu) and no request can be made, so there it fails on the observer alone.
+
+**Checks.** `npm run typecheck` is clean. `npm test`: 1,309 of 1,309 pass. `npm run build` passes. `SOFTWARE_GL=1 npm run test:e2e` on one worker, 1.2 hours: 528 of 528 pass, the footer's test and the new one at both sizes among them. It was run with `--trace off`, and with `CHROME_PATH` naming the Chrome already on the machine (159), because the build Playwright asks for (160) was not there. Since that build was made, only comments in the two source files, DECISIONS.md and this file have changed.
+
+**Not done.**
+
+1. **The footer's test does not slow the processor itself.** It was left exactly as it was. The new test beside it does, and holds the cause at any speed.
+2. **No other link was changed.** A search of `src/` found no other link that an effect replaces after the first render.
+
+# A click waited for the map to be built · December 29, 2026
+
+Branch `claude/amazing-babbage-713kp3`. A reported INP of 595 ms on a header link to the 3D map, 594 ms of it input delay: the main thread was busy, not the link's handler.
+
+`start()` in `src/atlas/scene.ts` made the shore, ground, docks, south end and Village surroundings in one task, and `island()` made the island's buildings, yards and plants in another. The first is now `prepare()`, which runs before `start()` and ends its task between pieces (`src/atlas/breathe.ts`). `island()` does the same, and attaches what it made only when all of it is made.
+
+A key pressed every 250 ms for the first 25 s of `/explore`, production build, Chromium drawing WebGL on the processor, three runs each. Times are how long a press waited.
+
+| | Before | After |
+|---|---|---|
+| Longest wait in the first 2.5 s | 801 to 1,032 ms | 114 to 133 ms |
+| 90th percentile | 389 to 529 ms | 201 to 263 ms |
+| Presses that waited over 500 ms | 8 to 11 | 5 to 7 |
+| Longest wait in 25 s | 891 to 1,084 ms | 1,126 to 1,264 ms |
+
+The longest wait did not fall, and was higher in these runs. It comes after the first 2.5 s, while the map draws and compiles its shaders, which this machine does on the processor. Not measured on a graphics card.
 
 # Each photograph once in the archive · December 29, 2026
 
@@ -179,6 +253,56 @@ The eight Commons photographs of the Creation series, `ast-9901` to `ast-9908`, 
 `tests/wikimedia.test.ts` now reads every JSON file under `src/content`, not a list of them. On the data before this change it failed on these nine and on nothing else. The check for copied house pictures knows a file by its own name, without the size before it.
 
 **Not done.** Four photographs are still in the archive twice: `ast-9308`, `ast-9309`, `ast-9310` and `ast-9316`. The entry above mends that.
+
+# The last two names that left out what is shown: the year ruler and the gallery's thumbnails · December 29, 2026
+
+Branch `claude/exciting-gauss-0noruo`, made on `claude/laughing-clarke-9kzwrj`, pull request #126, since #126 was still open: first on #126 at `033d950`, which was main at `37bedd8` and #126's ten files, and then brought up to #126 at `9418a3d`, which had taken main at `04e016e` with pull requests #125 and #127. This change is sixteen files. Until #126 is merged, this branch's pull request shows nineteen against main: #126's ten and these sixteen, seven of them the same files. These are the two that #126 found and did not change, and they were the last known cases of axe-core's `label-content-name-mismatch` (WCAG 2.5.3, Label in Name). Nothing under `research/` and nothing of `/timeline` was edited. `tests/browser/timeline.ts`, which is edited, is the helper for the map's year ruler and no test of the `/timeline` page uses it. No new package.
+
+**Reproduced first, on #126's build.** axe-core 4.14.1, the one rule, at 1440 by 900 and at 390 by 844, with every request that leaves the server refused or answered with a drawing.
+
+| Where | At a desk | On a phone |
+|---|---|---|
+| `/explore?place=f-4c-phantom-crash-1966&year=1966` | 1: "82" | none, the Time sheet being shut |
+| `/explore?year=1966`, the Time sheet open on a phone | 1: "82" | 1: "82" |
+| `/explore?year=1926` | 2: "27", "28" | 4: "27", "28", "66", "82" |
+| `/explore?year=1965` | 2: "66", "82" | 2: "66", "82" |
+| `/explore?year=1981` | 2: "66", "82" | 1: "82" |
+| `/explore` at today's year | none | none |
+| `/village` at three years, and at today's with the Time sheet open on a phone | none | none |
+| The gallery of `/village?building=bld-0005`, opened | 2: both thumbnails dated "1970s" | 1 or 2, as they scroll into the strip |
+| The galleries of `bld-0028` and `bld-0029`, opened on each of the two | 2 in each: the same two photographs | 2 in each |
+| The tour's viewer at `/tour#village` | 1: a thumbnail dated "1960s" | 1 |
+| The tour's viewer at `/tour#mirasol` | 1: a thumbnail dated "1960s" | 1 |
+
+So there were eight thumbnails in five galleries, and not two in one. The two photographs of the 1970s are in the galleries of three Village buildings, and the tour, which opens the same viewer, has a photograph of the 1960s at each of two stops. Every date in the compiled content was read for its form: 8,271 of them, 8,046 with a year. In 25 the year is joined to something, and every one of those is a decade, written ten ways, such as "1970s", "circa mid-1960s" and "About 1930s".
+
+One more thing about how axe-core decides, read in its source: it drops whatever stands in brackets from both the name and the words shown before it compares them. So "1982 (82)" would not have held "82".
+
+**The cures.** Both are weighed in `DECISIONS.md`, under "A control is named by what it shows".
+1. **A year written short on the ruler is named by its two figures and then by the year.** "82" is named "82: 1982", and "27", "28" and "66" likewise. The other seventeen marks are written whole and named as before. Nothing is drawn differently: the ruler was photographed on #126's build and on this one at 1926, 1966 and 1981 at both sizes, and the six pairs are the same byte for byte. Four figures were not taken because a year is 24 px wide and a year in four figures is 23 to 27 px. `markName` in `components/ruler-motion.ts` writes the name, and the ruler itself calls it (`components/year-ruler.tsx`), so no mark can be written one way and named another.
+2. **A thumbnail shows the year as its date writes it.** "1970s" for a decade, where it showed "1970". `yearWord` in `components/gallery/year-word.ts` gives the run of letters and figures that holds the year, which is a whole word of the date and so of the name. A full date still shows its year. The panel that stands in for a preview that did not load (`components/gallery/collection.tsx`) shows the same word, so one photograph is not written two ways. It fits: on a phone a thumbnail is 56 px wide and "1970s" is 27 px, 3 px from the left edge, where "1970" was 22 px.
+
+**The Village's ruler was checked and is not at fault.** It is the same component, and its marks are dots with nothing written on them, in a part kept from assistive technology. They are not buttons. A test now holds that.
+
+**Tests.**
+1. `tests/browser/accessible-names.spec.ts` has 16 more, 70 in all. Two for the ruler on `/explore`, one at each size: every mark's name is read directly, on show or not, the four short ones by name, and then the ruler is brought to 1966, 1926, 1965, 1981 and today and scanned at each, with the short marks beside the marker checked to be on show. Two for the Village's ruler. Twelve for the opened gallery (the Village building and the two tour stops, at both sizes, pictures refused and answered): every thumbnail's name, that what its corner shows is a whole word of that name, then each thumbnail dated to a decade opened, read against the caption, measured inside its thumbnail and scanned.
+2. The exception for `.rulerMarks` is gone from the table of drawers, so the scans of the two drawers on `/explore` are the whole page.
+3. `tests/year-ruler.test.ts` holds `markName` and draws the island's ruler to check all 21 marks. `tests/record-drawer.test.ts` holds `yearWord` over thirteen forms of date and draws the viewer's strip.
+4. Lookups by year: `record` in `tests/browser/timeline.ts` finds a marked year however it is written, and `yearName` is what it matches. The two assertions on `aria-label` in `year-ruler.spec.ts` use it, and so do the four lookups in `journeys.spec.ts`, `gallery.spec.ts` and `landmarks.spec.ts`, which asked for "1952", "1954" and "Today" by their exact names. Those three names did not change. They go through the helper so that a new record the year before one of them does not break a test of something else. `time-dock.spec.ts` reads the titles of the Village's dots and needed nothing.
+5. Against #126's build: 14 of the 16 new tests fail and the two for the Village's ruler pass, as they should. The scan of the event's drawer at a desk fails too, in both picture states, now that it reads the ruler. The new unit test for the ruler fails against the old component.
+
+**Checks (December 29, 2026), in a container with no graphics card.** Main moved while they ran, and #126 with it, so there are two trees. Nothing that came in touches a file this change touches.
+1. **As first written, on #126 at `033d950`.** `npm run typecheck` clean. `npm test` 1,312 of 1,312, which is the 1,310 of #126 and two new. The Python tests the workflow runs, 20 of 20. `npm run build` passes. `SOFTWARE_GL=1 npm run test:e2e` 558 of 558 in 57.4 minutes on one worker, none flaky, which is the 542 of #126 and the 16 new.
+2. **On #126 at `9418a3d`**, which brought main's #125 and #127, and which is this branch as it stands. Typecheck clean, 1,312 of 1,312, 20 of 20, and the build passes. The browser suite on this tree was still running here when this was written, and is run by the pull request's own checks. Its result is in the pull request.
+
+The browser suite was run with the container's own Chrome through `CHROME_PATH`. `PROGRESS.md` was the only file to settle by hand when the branch was brought up to date. It is #126's file, in its order, with this entry added above #126's.
+
+**Looked at outside the suite.** The one rule was run again on this build wherever it had found something on #126's: the ruler at the five years and both sizes, the drawer of the event, the Village at three years, the galleries of the three Village buildings opened on each photograph dated to a decade (in both picture states for `bld-0005`), and the tour's viewer opened at both stops. No node anywhere. The strip was photographed at 390 by 844 with its pictures answered and refused: "1970s" stands in its corner in both, and matches the "1970s" of the caption above it.
+
+**Not done.**
+1. **Not tried in Safari, with a screen reader or with voice control.** The names were read from Chrome's accessibility tree, by Playwright and by axe-core. How a screen reader says "82: 1982" was not heard.
+2. **W3C's page on this criterion is still out of reach from this container**, so the decision rests on the rule in `DECISIONS.md` and on axe-core's reading, and quotes no guidance.
+3. **A date with its year in brackets**, such as "Undated (c. 1926)", would show "1926" under a name that axe-core reads without it. No date in the content is written so today.
 
 # Names that hold what is shown, in the drawers · December 29, 2026
 

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
-import { archivePhotos, photosForLandmark } from '../src/content/photo-archive'
+import { archivePhotos, creditOf, photoByAsset, photosForLandmark } from '../src/content/photo-archive'
 import { brochurePages, brochureSource } from '../src/content/brochure'
 
 test('the expanded archive holds rights-cleared photographs with credits and repository addresses', () => {
@@ -31,6 +31,25 @@ test('no photograph is in the archive twice, and the entry kept has the day and 
   // A photograph's page leads to the one after it by its place here, so a second copy led back to itself.
   assert.equal(new Set(archivePhotos.map((p) => p.asset_id)).size, archivePhotos.length)
   assert.equal(new Set(archivePhotos.map((p) => p.source_url)).size, archivePhotos.length)
+})
+
+test('a photograph under a Creative Commons license is credited to the photographer by name', () => {
+  const asked = archivePhotos.filter((p) => p.licence.name.startsWith('CC BY'))
+  assert.ok(asked.length > 140)
+  for (const p of asked) {
+    const by = p.creator.replace(/ \(Wikimedia Commons\)$/, '')
+    assert.ok(by && !/contributor/i.test(by), p.asset_id)
+    assert.equal(creditOf(p).split(by).length, 2, p.asset_id + ': ' + creditOf(p))
+  }
+  assert.equal(creditOf(photoByAsset('ast-9316')!), 'Eric Statzer, via Wikimedia Commons')
+  assert.equal(creditOf(photoByAsset('ast-9801')!), 'Ebyabe, via Wikimedia Commons')
+  // A credit line that has the name already is printed as it is.
+  const gandy = photoByAsset('ast-13101')!
+  assert.equal(creditOf(gandy), gandy.credit_line)
+  // The register has this one without a name and under another license. Research holds the same file as ast-9905.
+  const courtyard = photoByAsset('ast-9517')!
+  assert.equal(creditOf(courtyard), 'Ebyabe, via Wikimedia Commons')
+  assert.deepEqual(courtyard.licence, { name: 'CC BY 2.5', href: 'https://creativecommons.org/licenses/by/2.5/' })
 })
 
 test('every Old Tampa Photos brochure gallery page is listed in published order, link only', () => {

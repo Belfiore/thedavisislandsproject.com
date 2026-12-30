@@ -3,6 +3,7 @@ import { useRef, useState, useTransition } from 'react'
 import dynamic from 'next/dynamic'
 import { ArrowUpRight, Images, Maximize2 } from 'lucide-react'
 import type { GalleryItem } from './types'
+import { yearWord } from './year-word'
 import { sourceSet } from '../viewer/source-set'
 import './gallery.css'
 
@@ -160,7 +161,8 @@ export function PhotoCollection({
  *
  * It is drawn only inside a button that says what the photograph is (openWords), so the picture is given no
  * description of its own, and the panel is read as it stands: it has no role and no name to put in place of its
- * words. A preview's panel shows a year and nothing else, so it says first, unseen, what the large one shows.
+ * words. A preview's panel shows the year of its date and nothing else, a decade as a decade (year-word.ts), so it
+ * says first, unseen, what the large one shows.
  */
 function Frame({ item, thumb = false, large = false }: { item: GalleryItem; thumb?: boolean; large?: boolean }) {
   const [failed, setFailed] = useState<string>()
@@ -173,7 +175,7 @@ function Frame({ item, thumb = false, large = false }: { item: GalleryItem; thum
         {!thumb && <span>{unavailable}</span>}
         <small>
           {thumb
-            ? (item.date.match(/\d{4}/)?.[0] ?? item.date)
+            ? (yearWord(item.date) ?? item.date)
             : 'The description and archive record are below'}
         </small>
       </span>

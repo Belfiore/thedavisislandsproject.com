@@ -7,7 +7,7 @@ import { ArrowLeft, ArrowRight, ArrowUpRight, Compass } from 'lucide-react'
 import { collection, photoDate } from '@/content/photographs'
 import { places, photos, archiveUrl, mapUrl, yearStops, recordAt } from '@/content/records'
 import { stories } from '@/content/stories'
-import { archivePhotos, photoByAsset } from '@/content/photo-archive'
+import { archivePhotos, creditOf, photoByAsset } from '@/content/photo-archive'
 import { Share } from '@/components/share'
 import { Save } from '@/components/bookmark'
 import { Zoom } from './zoom'
@@ -27,7 +27,7 @@ export async function generateMetadata(props: Props) {
   if (extra)
     return {
       title: extra.title,
-      description: [extra.title, extra.date, extra.credit_line].filter(Boolean).join('. '),
+      description: [extra.title, extra.date, creditOf(extra)].filter(Boolean).join('. '),
       alternates: { canonical: '/archive/' + extra.asset_id },
     }
   const item = await get(props)
@@ -66,7 +66,7 @@ export default async function ArchiveItem(props: Props) {
             <img src={extra.image_url} alt={extra.title} />
             <figcaption>
               <a href={extra.source_url} target="_blank" rel="noreferrer">
-                {extra.credit_line} <ArrowUpRight size={14} />
+                {creditOf(extra)} <ArrowUpRight size={14} />
               </a>
             </figcaption>
           </figure>
