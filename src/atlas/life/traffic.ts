@@ -156,10 +156,10 @@ const decoded = (row: number[]): Planned => {
 /**
  * Everything that moves on the streets, as streams for the list a frame fills. `dry` answers
  * whether a place is on the land, where the caller has a quicker answer than the outline. With
- * `bridges` cars come and go over them from Bayshore; without, only what stays on the island moves.
+ * `bridges` cars come and go over them from Bayshore; without, only what stays on the island moves. The scene makes the
+ * graph of the streets (`net`) in a turn of its own before this, and hands it over.
  */
-export function streetLife(data: AtlasData, dry?: (x: number, z: number) => boolean, bridges?: Bridges) {
-  const net = graph(data, dry, bridges)
+export function streetLife(data: AtlasData, dry?: (x: number, z: number) => boolean, bridges?: Bridges, net = graph(data, dry, bridges)) {
   const ways = waysOf(net.edges, table.ways)
   const tracks = tracksOf(net, ways)
   const bay = bayshore(net, tracks)

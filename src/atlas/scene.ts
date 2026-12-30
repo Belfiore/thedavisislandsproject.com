@@ -29,6 +29,8 @@ import { shopLamps } from './street/fronts'
 import { alight } from './street/hospital'
 import { present } from '../content/village'
 import { islandLife, type IslandLife } from './life'
+import { graph } from './life/planned'
+import { streetLife } from './life/traffic'
 import { simClock, stride as clockStride } from './life/schedule'
 import { waterLife, type FarWater } from './life/waterways'
 import { airLife } from './life/airways'
@@ -825,9 +827,22 @@ export function start(
     if (!more) request()
   }
   const lifeWanted = () => lively && timed && answered && town.visible && !!view && !view.walk
+  /**
+   * Makes what moves, a piece to an idle moment: together the pieces hold the page for half a second, and a press that comes
+   * then waits for all of them. Between two of them the browser answers, and none is started while the hand moves the view.
+   */
   function enliven() {
     making = 0
     if (life || !lifeWanted()) return
+    const pieces = rouse()
+    const turn = () => {
+      making = 0
+      // No longer wanted, and nothing of it is shown yet: it is made afresh when it is.
+      if (lifeWanted() && !pieces.next().done) making = idle(turn, false, true)
+    }
+    turn()
+  }
+  function* rouse(): Generator<void, void, void> {
     const shore = water.present,
       round = current.land.map((ring) => ring.map(local) as XY[])
     // The far shores as the boats need them, on a grid kept to the water round the island: its
@@ -847,15 +862,24 @@ export function start(
         south: Math.max(...zs) + around,
       })
       farWater = { field, exits: boatExits(beyond), ships: beyond.line }
+      yield
     }
     // A shadow from the air falls on the land where there is land under it, and on the water where there is not.
     const ground = (x: number, z: number) =>
       shore && shore.toLand(x, z) > 0 ? (farWater && farWater.field.toLand(x, z) <= 0 ? farTop + 0.05 : waterLevel + 0.05) : 0.72
+    // The way over the water as it is now: the boats and the streets are to have the same.
+    const over = spans
+    const boats = shore && docks ? [waterLife(round, shore, docks.plan, farWater, over)] : []
+    yield
+    const net = graph(current, undefined, over)
+    yield
+    const streets = streetLife(current, undefined, over, net)
+    yield
     const made = islandLife(
       current,
       undefined,
       [
-        ...(shore && docks ? [waterLife(round, shore, docks.plan, farWater, spans)] : []),
+        ...boats,
         airLife(current, ground, () => roofPads),
         ...(beyond ? [shipLife(beyond)] : []),
         // Who stays at a place: on the courts and the fields, at the pool, at a table, on a dock.
@@ -863,7 +887,8 @@ export function start(
         // hand is off the map, in a moment between frames, and not in the turn their code happened to arrive in.
         { streams: [], crowd: { from: 4.5, make: () => again(() => import('./life/places')).then((m) => (m ? new Promise<ReturnType<typeof m.peopleInPlaces>>((made) => void idle(() => (setTimeout(request), made(m.peopleInPlaces())), true)) : Promise.reject(Error('No people')))) } },
       ],
-      spans,
+      over,
+      streets,
     )
     // Who is about is worked out a stream at a time while nothing else is wanted, for the first picture asks for hundreds of routes at once.
     const ready = () => {
@@ -881,7 +906,7 @@ export function start(
       request()
     }
     waiting = made
-    ready()
+    making = idle(ready, false, true)
   }
   illuminate(fixedSun)
   const watcher = new IntersectionObserver(([entry]) => {

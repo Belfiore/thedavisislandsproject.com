@@ -9,6 +9,8 @@ import { instantOf } from '../src/atlas/clock'
 import type { AtlasData } from '../src/atlas/geo'
 import { islandLife, type Look } from '../src/atlas/life'
 import { within } from '../src/atlas/life/batch'
+import { graph } from '../src/atlas/life/planned'
+import { streetLife } from '../src/atlas/life/traffic'
 import { threshold } from '../src/atlas/day-rhythm'
 import { deckAt, type Bridges } from '../src/content/bridges'
 import { world, length } from '../src/atlas/street/route'
@@ -55,6 +57,19 @@ test('an island worked out a stream at a time beforehand is the same island', ()
   assert.ok(warm.census().total > 250)
   cold.dispose()
   warm.dispose()
+})
+
+test('an island handed its streets made beforehand is the island that makes its own', () => {
+  const bridges = JSON.parse(readFileSync('public/bridges.json', 'utf8')) as Bridges
+  const sim = monday + 17.2 * 3600000
+  const whole = islandLife(atlas, undefined, [], bridges),
+    pieces = islandLife(atlas, undefined, [], bridges, streetLife(atlas, undefined, bridges, graph(atlas, undefined, bridges)))
+  whole.update(sim, look)
+  pieces.update(sim, look)
+  assert.deepEqual(pieces.census(), whole.census())
+  assert.ok(pieces.census().total > 250)
+  whole.dispose()
+  pieces.dispose()
 })
 
 test('a headlight’s pool of light lies clear of a bridge’s slope', () => {

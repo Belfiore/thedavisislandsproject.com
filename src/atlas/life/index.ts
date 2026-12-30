@@ -174,9 +174,9 @@ const own = (s: Seen) => (isCar(s.model) ? s.model + carBody(s.model, s.id) : s.
  * not on the streets: the boats and the aircraft. `bridges` is the measured way over the water and
  * Bayshore beyond it (public/bridges.json): with it the cars, the walkers and the cyclists use
  * both, and without it they come and go at the map's own ends, as they did before it was measured.
+ * The scene makes the `streets` in a turn of their own before this, and hands them over.
  */
-export function islandLife(data: AtlasData, dry: ((x: number, z: number) => boolean) | undefined, more: Extra[] = [], bridges?: Bridges) {
-  const streets = streetLife(data, dry, bridges)
+export function islandLife(data: AtlasData, dry: ((x: number, z: number) => boolean) | undefined, more: Extra[] = [], bridges?: Bridges, streets = streetLife(data, dry, bridges)) {
   const streams = [...streets.streams, ...(more.length ? [paddlers()] : []), ...more.flatMap((m) => m.streams)]
   const list = census(2200)
   const forms = (kind: Craft, rig: 'bare' | 'sail' = 'bare') => boat(kind, rig)
