@@ -26,6 +26,16 @@ Branch `claude/magical-fermi-gq9gvv`, from main at `483d142`. The owner asked fo
 
 **Seen, and older than this.** A landmark's panel in a past year of the map can lead with a photograph that has no date, and then says "Photographed in 0": the Coliseum, the Mirasol and Tampa General in 1950. An undated photograph is compiled with the year 0, which `leadOf` in `src/components/landmarks/photos.ts` takes for the latest one before the map's year.
 
+# Library scans the gallery can show · December 30, 2026
+
+Branch `cursor/spanish-apartments-gallery-89b1`, from main at `97fbdb4`. The owner found that one photograph in the Spanish Apartments gallery would not open.
+
+The gallery asks the county library for a 1,200-pixel copy. For a scan smaller than that, the library refuses the enlargement and still serves the thumbnail and the scan itself. The large view then said the photograph was unavailable, the zoom controls left, and the thumbnail strip grew into the space they had kept, so the last thumbnails came into view. Moving to the next photograph brought the controls and the shorter strip back.
+
+The viewer, the record photographs, the archive, the stories, the tour and the branding exhibit now ask for that scan when the enlargement is refused. The same refusal affected other landmark galleries, including the Country Club, the Palace of Florence, the Venetian Apartments, the bridges, the hospital, the airport and the tennis club.
+
+The courtyard print the owner sent is not in the gallery: the publication rules show only photographs held by the library, the University of South Florida or Wikimedia Commons, and no such record of this print was found. The Coliseum print is already in the Coliseum gallery as the University of South Florida photograph “Davis Islands Coliseum”.
+
 # The courtyard of the Spanish Apartments dated · December 30, 2026
 
 Branch `claude/magical-fermi-gq9gvv`, from main at `f19bf0f`. The owner asked for the date to be put right after the entry below left it at 2007.

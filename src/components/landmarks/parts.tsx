@@ -1,11 +1,11 @@
 'use client'
-import { useState } from 'react'
 import './landmarks.css'
 // Only the types of the catalog: this file is drawn on the home page, and what it imports from the
 // catalog would bring the landmark index to the browser with it (landmark-status.ts).
 import type { CatalogLandmark } from '@/content/landmark-catalog'
 import { isLost, statusLabel, type LandmarkStatus } from '@/content/landmark-status'
 import { sourceSet } from '../viewer/source-set'
+import { useLibraryPicture } from '../viewer/library-picture'
 
 /** "Standing", "Transformed" or "Lost · Demolished 1967", in its own colour. */
 export function StatusPill({ landmark, small = false }: { landmark: Pick<CatalogLandmark, 'status' | 'year_demolished'>; small?: boolean }) {
@@ -79,23 +79,23 @@ export function Photo({
   /** The stand-in plate names what the photograph shows instead of the landmark. */
   caption?: { text: string; date: string }
 }) {
-  const [failed, setFailed] = useState<string>()
-  if (failed === src) return <Plate landmark={landmark} compact={compact} caption={caption} note="Photograph unavailable here" />
+  const picture = useLibraryPicture(src)
+  if (picture.failed) return <Plate landmark={landmark} compact={compact} caption={caption} note="Photograph unavailable here" />
   return (
     <img
-      key={src}
+      key={picture.shown}
       // An image that failed before hydration has no handler attached: catch it here.
       ref={(node) => {
-        if (node?.complete && node.naturalWidth === 0 && node.currentSrc) setFailed(src)
+        if (node?.complete && node.naturalWidth === 0 && node.currentSrc) picture.refuse()
       }}
-      src={src}
-      srcSet={srcSet}
+      src={picture.shown}
+      srcSet={picture.retried ? undefined : srcSet}
       sizes={sizes}
       alt={alt}
       referrerPolicy="no-referrer"
       loading={eager ? 'eager' : 'lazy'}
       decoding="async"
-      onError={() => setFailed(src)}
+      onError={picture.refuse}
     />
   )
 }
