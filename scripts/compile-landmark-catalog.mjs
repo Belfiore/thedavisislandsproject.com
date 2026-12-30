@@ -134,18 +134,23 @@ const stricter = (a, b) => {
 const register = new Map(table(root + 'datasets/waterfront-landmarks/waterfront-media.csv').map((r) => [r.asset_id, r]))
 const corrected = JSON.parse(readFileSync('data/tour/photo-corrections.json', 'utf8'))
 /**
- * Two Wikimedia photographs are credited to a "contributor", which names nobody, and their licenses ask for
- * the name. It comes from the reviewed corrections, with the license and the day where those are wrong too, or
- * from 93xx.
+ * A row with its reviewed corrections. The day a photograph was taken comes from there where the register has
+ * only a year, or the wrong one. Two Wikimedia photographs are credited to a "contributor", which names nobody,
+ * and their licenses ask for the name: that comes from there, with the license where it is wrong too, or from 93xx.
  */
-function named(r) {
+function mended(r) {
+  const fix = corrected[r.asset_id] ?? {}
+  if (fix.date) {
+    assert.match(fix.date, /^\d{4}-\d\d-\d\d$/, r.asset_id + ' is corrected to something other than a day')
+    r = { ...r, year: fix.date.slice(0, 4), taken: fix.date }
+  }
   if (!/contributor/i.test(r.creator)) return r
-  const { creator = register.get(r.asset_id)?.creator, rights = r.credit_line.match(/CC BY(?:-SA)? \d\.\d/)?.[0], date = r.year } = corrected[r.asset_id] ?? {}
+  const { creator = register.get(r.asset_id)?.creator, rights = r.credit_line.match(/CC BY(?:-SA)? \d\.\d/)?.[0] } = fix
   assert.ok(creator && rights, r.asset_id + ' names nobody')
-  return { ...r, year: date.slice(0, 4), taken: date, creator, rights_status: rights.startsWith('CC BY-SA') ? 'cc_by_sa' : 'cc_by', credit_line: `${creator} / Wikimedia Commons (${rights}).` }
+  return { ...r, creator, rights_status: rights.startsWith('CC BY-SA') ? 'cc_by_sa' : 'cc_by', credit_line: `${creator} / Wikimedia Commons (${rights}).` }
 }
 
-const rows = table(dir + 'landmarks-media.csv').map(named)
+const rows = table(dir + 'landmarks-media.csv').map(mended)
 assert.equal(rows.length, research.counts.verified_photos, 'The media list and the counts disagree')
 assert.equal(rows.length, 45, 'Expected the 45 verified landmark photographs')
 const photos = new Map()
@@ -309,6 +314,7 @@ const compiled = L.map((l) => {
       year: extra.year ?? 0,
       date: extra.year ? extra.date || String(extra.year) : extra.date ? extra.date + ' (catalog date)' : 'Date not given',
       sort: extra.year ? String(extra.year).padStart(4, '0') + '-' + (extra.date || '') : '9998',
+      ...(extra.date_note && { date_note: extra.date_note }),
       caption: extra.title,
       creator: extra.creator || extra.repository,
       repository: extra.repository,

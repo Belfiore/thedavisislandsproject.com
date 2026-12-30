@@ -246,6 +246,20 @@ test('zero missing credit lines or record links, and every picture is a verified
   assert.deepEqual([courtyard.date, courtyard.year, courtyard.sort], ['29 October 2006', 2006, '2006-10-29'])
   assert.equal(landmarkBySlug('spanish-apartments')!.cover!.year, 2006)
   assert.deepEqual([courtyard.creator, courtyard.rights_status, courtyard.licence], ['Ebyabe', 'cc_by', { name: 'CC BY 2.5', href: 'https://creativecommons.org/licenses/by/2.5/' }])
+  // The panels have the corrected dates too, with what the library says where that differs.
+  for (const [slug, id, date, year] of [
+    ['davis-islands-bridges', 'ast-9524', '27 November 1926', 1926],
+    ['dp-davis-administration-building', 'ast-9522', '1 April 1926', 1926],
+    ['palmerin-hotel', 'ast-9515', '16 November 1926', 1926],
+    ['davis-islands-bridges', 'ast-13111', 'About 1966', 1966],
+    ['davis-islands-coliseum', 'ast-13652', 'Before June 1965', 1965],
+    ['davis-islands-country-club', 'ast-13117', 'About 1964', 1964],
+    ['hotel-mirasol', 'ast-13693', '1960s', 1962],
+    ['davis-islands-coliseum', 'ast-0058', '1960s', 1960],
+  ] as const) {
+    const m = stories[slug].media.find((p) => p.asset_id === id)!
+    assert.deepEqual([m.date, m.year, !!m.date_note], [date, year, m.batch === 'archive'], id)
+  }
   // Both lead their landmark. A card on the home page, as Tampa General has, prints only its cover's credit line.
   for (const [slug, id] of [['spanish-apartments', 'ast-9517'], ['tampa-general-hospital', 'ast-9310']]) {
     const { cover } = landmarkBySlug(slug)!

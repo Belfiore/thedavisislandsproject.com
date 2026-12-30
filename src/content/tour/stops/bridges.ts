@@ -46,7 +46,7 @@ export const bridges: TourStop = {
       asset: 'ast-9524',
       caption: 'The first bridge, a long wooden trestle. Look at what there was to drive to: the hospital at the left, the Venetian to the right of the bridge, and a great deal of sand.',
       alt: 'A view over rooftops and trees to a straight wooden bridge that crosses the water to a flat, bare island with a large hospital and a few white buildings',
-      note: 'The archive dates this 1925. The hospital was not begun until March 1926 and it looks finished here, so the picture is probably from late 1926 or 1927.',
+      note: 'Some copies are labeled 1925. The library’s record says November 27, 1926, and the hospital at the left was not begun until March of that year.',
     },
     {
       asset: 'ast-13412',
@@ -67,7 +67,7 @@ export const bridges: TourStop = {
       asset: 'ast-13111',
       caption: 'The present bridge being built, with the old one still carrying cars at the right. The new road comes ashore where the Venetian stood.',
       alt: 'A high view of a curving concrete bridge under construction, with piles of lumber and a truck where it reaches land and an unfinished ramp that ends over the water’s edge',
-      note: 'The archive gives the year as 1970. The bridge was finished in 1966, so the picture is probably from 1965 or 1966.',
+      note: 'The library gives the year as 1970. The bridge was finished in 1966, so the picture is probably from 1965 or 1966.',
     },
   ],
   story: [

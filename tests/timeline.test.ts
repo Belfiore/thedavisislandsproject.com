@@ -975,6 +975,8 @@ test('the compiler stops on a card that breaks a rule', () => {
   rejects({ ...pool, conflict_refs: ['cfl-0040'] }, /shows conflict cfl-0040/)
   rejects({ ...pool, conflict_refs: ['cfl-9999'] }, /unknown conflict cfl-9999/)
   const bridge = raw('1924-11-08-wooden-bridge')
+  // The catalog has this photograph in 1925. The day in the reviewed corrections is the one asked for.
+  rejects(credited(bridge, { date: '1925' }), /does not give the date as catalogued, November 27, 1926/)
   rejects({ ...bridge, conflicts_waived: { ...bridge.conflicts_waived, 'cfl-0006': ' ' } }, /no reason/)
   // A claim tied to a level-three register entry (the waterfront batch) meets its open conflict.
   const airport = raw('1934-06-airport')

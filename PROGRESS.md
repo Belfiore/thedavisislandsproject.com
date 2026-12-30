@@ -1,3 +1,26 @@
+# Nine photographs dated the same everywhere · December 30, 2026
+
+Branch `claude/magical-fermi-gq9gvv`, from main at `483d142`. The owner asked for the archive to have the tour's dates for the nine photographs the tour had corrected. The evidence for each was read again first, and two of the tour's own dates changed.
+
+| Photograph | The archive had | Now, everywhere | The library has |
+|---|---|---|---|
+| `ast-9524`, the wooden bridge | 1925 | November 27, 1926. The tour had "About 1927" | the same |
+| `ast-9522`, the newsreel crew | 1925 | April 1, 1926 | the same |
+| `ast-9515`, the Palmerin | 1926 | November 16, 1926 | the same |
+| `ast-13111`, the bridge being built | 1970 | About 1966 | 1970 |
+| `ast-13652`, the women bowlers | January 1, 1970 | Before June 1965. The tour had "Before 1965" | 1970 |
+| `ast-13117`, the Islands Restaurant | 1973 | About 1964 (cfl-1311 is still open) | 1973 |
+| `ast-13693`, the Mirasol Apartments | January 1, 1960 | 1960s | 1960 |
+| `ast-0058`, Davis Island Super Foods | 1960 | 1960s | 1960, "circa 1960s" |
+| `ast-0013`, the two islands from the air | February 4, 1925 | Before October 1924 | February 4, 1925, for the copy |
+
+- **The three days** are from the library's own records of its items 4356, 4286 and 8844, read on December 30. Each gives the negative's number and the day it was taken.
+- **The other six** are our reading of a picture. The archive page and the landmark panel say so beside the date: what the library has, and why ours differs.
+- **Where.** The archive, the landmark panels and covers, the tour, the branding page and the timeline's card on the wooden bridge. The timeline's check now asks for the day in `data/tour/photo-corrections.json` before the catalog's.
+- **Notes on the tour** that gave the archive's old dates are reworded.
+
+**Not done.** `ast-13650`, `ast-13651`, `ast-13653` and `ast-13654` are more bowlers at the same lanes, and `ast-13112` is the same bridge being built. The archive still has 1970 for all five. Nothing under `research/` changed.
+
 # The courtyard of the Spanish Apartments dated · December 30, 2026
 
 Branch `claude/magical-fermi-gq9gvv`, from main at `f19bf0f`. The owner asked for the date to be put right after the entry below left it at 2007.

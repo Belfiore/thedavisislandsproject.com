@@ -30,6 +30,7 @@ export const asItem = (m: StoryPhoto): GalleryItem => ({
   thumb: m.thumb_url,
   alt: `${m.caption} (${monthFirst(m.date)})`,
   date: monthFirst(m.date),
+  note: m.date_note,
   year: m.year,
   title: m.caption,
   creator: m.creator,

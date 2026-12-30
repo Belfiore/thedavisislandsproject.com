@@ -65,7 +65,7 @@ export const mirasol: TourStop = {
       asset: 'ast-13693',
       caption: 'The same building in yellow, by the time it was apartments. The bench under the palm has an advertisement on its back.',
       alt: 'A color photograph of the tower and one wing, painted yellow, with tall palms along the boulevard',
-      note: 'The archive files this under 1960, but it calls the place the Mirasol Apartments, and the hotel became apartments in 1962.',
+      note: 'The library files this under 1960, but it calls the place the Mirasol Apartments, and the hotel became apartments in 1962.',
     },
   ],
   story: [
