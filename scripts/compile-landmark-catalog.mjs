@@ -135,13 +135,14 @@ const register = new Map(table(root + 'datasets/waterfront-landmarks/waterfront-
 const corrected = JSON.parse(readFileSync('data/tour/photo-corrections.json', 'utf8'))
 /**
  * Two Wikimedia photographs are credited to a "contributor", which names nobody, and their licenses ask for
- * the name. It comes from the reviewed corrections, with the license where that is wrong too, or from 93xx.
+ * the name. It comes from the reviewed corrections, with the license and the day where those are wrong too, or
+ * from 93xx.
  */
 function named(r) {
   if (!/contributor/i.test(r.creator)) return r
-  const { creator = register.get(r.asset_id)?.creator, rights = r.credit_line.match(/CC BY(?:-SA)? \d\.\d/)?.[0] } = corrected[r.asset_id] ?? {}
+  const { creator = register.get(r.asset_id)?.creator, rights = r.credit_line.match(/CC BY(?:-SA)? \d\.\d/)?.[0], date = r.year } = corrected[r.asset_id] ?? {}
   assert.ok(creator && rights, r.asset_id + ' names nobody')
-  return { ...r, creator, rights_status: rights.startsWith('CC BY-SA') ? 'cc_by_sa' : 'cc_by', credit_line: `${creator} / Wikimedia Commons (${rights}).` }
+  return { ...r, year: date.slice(0, 4), taken: date, creator, rights_status: rights.startsWith('CC BY-SA') ? 'cc_by_sa' : 'cc_by', credit_line: `${creator} / Wikimedia Commons (${rights}).` }
 }
 
 const rows = table(dir + 'landmarks-media.csv').map(named)
@@ -168,8 +169,8 @@ for (const r of rows) {
   photos.set(at, {
     asset_id: at,
     year: Number(r.year),
-    date: r.year,
-    sort: r.year,
+    date: r.taken ? dateLabel(r.taken) : r.year,
+    sort: r.taken ?? r.year,
     caption: r.caption.trim(),
     creator: r.creator.trim(),
     repository: r.repository.trim(),

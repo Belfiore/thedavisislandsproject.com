@@ -319,15 +319,17 @@ for (const file of [
   }
 }
 
-const photos = [...byKey.values()].sort((a, b) => String(a.date).localeCompare(String(b.date)) || a.asset_id.localeCompare(b.asset_id))
+const photos = [...byKey.values()]
 assert.ok(photos.length > 80, 'Expected a large rights-cleared photograph set')
 // Where research has the photographer or the license wrong, and we know how: the tour's own list of corrections.
-for (const [id, { creator, rights }] of Object.entries(json('data/tour/photo-corrections.json'))) {
+// Such a photograph takes its date from there too. The dates of the others are the tour's and stay on the tour.
+for (const [id, { creator, rights, date, year }] of Object.entries(json('data/tour/photo-corrections.json'))) {
   if (!creator) continue
   const p = photos.find((x) => x.asset_id === id)
   assert.ok(p && rights && cleared(rights), 'No photograph or license to correct for ' + id)
-  Object.assign(p, { creator, rights_status: rights, licence: licenceOf(rights), credit_line: p.credit_line.replace(/\s*\(CC [^)]*\)\.?$/, '') })
+  Object.assign(p, { creator, rights_status: rights, licence: licenceOf(rights), credit_line: p.credit_line.replace(/\s*\(CC [^)]*\)\.?$/, ''), ...(date && { date, year }) })
 }
+photos.sort((a, b) => String(a.date).localeCompare(String(b.date)) || a.asset_id.localeCompare(b.asset_id))
 // A photograph listed twice has one page, whose way on to the next photograph leads back to itself.
 for (const field of ['asset_id', 'source_url']) {
   const twice = photos.map((p) => p[field]).filter((v, i, all) => all.indexOf(v) !== i)

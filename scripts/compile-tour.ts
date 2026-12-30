@@ -226,7 +226,7 @@ function picture(asset: string): Picture {
     thumb: p.thumb_url,
     width,
     height,
-    date: mended[asset]?.date ?? day(p.date),
+    date: day(mended[asset]?.date ?? p.date),
     year: mended[asset]?.year ?? p.year,
     creator,
     credit,
