@@ -321,15 +321,23 @@ for (const file of [
 
 const photos = [...byKey.values()]
 assert.ok(photos.length > 80, 'Expected a large rights-cleared photograph set')
-// Where research has the photographer or the license wrong, and we know how: the tour's own list of corrections.
-// Such a photograph takes its date from there too. The dates of the others are the tour's and stay on the tour.
-for (const [id, { creator, rights, date, year }] of Object.entries(json('data/tour/photo-corrections.json'))) {
-  if (!creator) continue
+// Where research has the photographer, the license or the date wrong, and we know how: the same corrections as
+// the tour. Where the library that holds the photograph gives another date, `listed` says so and the page prints it.
+const corrected = json('data/tour/photo-corrections.json')
+for (const [id, { creator, rights, date, year, listed }] of Object.entries(corrected)) {
   const p = photos.find((x) => x.asset_id === id)
-  assert.ok(p && rights && cleared(rights), 'No photograph or license to correct for ' + id)
-  Object.assign(p, { creator, rights_status: rights, licence: licenceOf(rights), credit_line: p.credit_line.replace(/\s*\(CC [^)]*\)\.?$/, ''), ...(date && { date, year }) })
+  assert.ok(p, 'No photograph to correct for ' + id)
+  if (date) {
+    assert.ok(Number.isInteger(year), id + ' has a date and no year')
+    Object.assign(p, { date, year, ...(listed && { date_note: listed }) })
+  }
+  if (!creator) continue
+  assert.ok(rights && cleared(rights), 'No license to correct for ' + id)
+  Object.assign(p, { creator, rights_status: rights, licence: licenceOf(rights), credit_line: p.credit_line.replace(/\s*\(CC [^)]*\)\.?$/, '') })
 }
-photos.sort((a, b) => String(a.date).localeCompare(String(b.date)) || a.asset_id.localeCompare(b.asset_id))
+// By the date as it is written, but "About 1966" goes where 1966 does.
+const place = (p) => String(corrected[p.asset_id]?.date && !/^\d{4}-/.test(p.date) ? p.year : p.date)
+photos.sort((a, b) => place(a).localeCompare(place(b)) || a.asset_id.localeCompare(b.asset_id))
 // A photograph listed twice has one page, whose way on to the next photograph leads back to itself.
 for (const field of ['asset_id', 'source_url']) {
   const twice = photos.map((p) => p[field]).filter((v, i, all) => all.indexOf(v) !== i)

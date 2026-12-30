@@ -77,6 +77,12 @@ export default async function ArchiveItem(props: Props) {
             <dl>
               <dt>Subject</dt>
               <dd>{extra.subject}</dd>
+              {extra.date_note && (
+                <>
+                  <dt>Date</dt>
+                  <dd>{extra.date_note}</dd>
+                </>
+              )}
               <dt>Rights</dt>
               <dd>
                 {extra.licence.href ? (

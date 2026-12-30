@@ -105,6 +105,8 @@ export const landmarkCopy: Record<string, Copy> = {
   },
   'dp-davis-administration-building': {
     story: [
+      // The library's record for the one newsreel photograph (ast-9522) has the day.
+      ['Site of 1925 promotional newsreel shoots captured by the Burgert Brothers', 'The Burgert Brothers photographed a newsreel crew in front of it on April 1, 1926'],
       ['served as the on-island nerve center of Tampa\'s most audacious real estate boom.', 'was the company\'s headquarters on the island.'],
       [
         'Remarkably, the 1924–1925 building still stands on Davis Boulevard today, continuing to operate as Seaborn Day School more than a century after Davis\'s dredging crews raised the islands from Hillsborough Bay.',

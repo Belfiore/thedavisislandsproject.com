@@ -108,6 +108,14 @@ test('unreviewed prints are not served and a failed preview keeps its citation',
   await page.locator('.archiveSources > summary').click()
   await expect(page.locator('.archiveSources .statement').first()).toBeVisible()
 })
+test('a photograph we date differently from its library says so on its page', async ({ page }) => {
+  await page.goto('/archive/ast-13111')
+  await expect(page.locator('.printDetail .eyebrow')).toHaveText('About 1966')
+  await expect(page.locator('.printDetail dl')).toContainText('The library has 1970.')
+  await page.goto('/archive/ast-9524')
+  await expect(page.locator('.printDetail .eyebrow')).toHaveText('1926-11-27')
+  await expect(page.locator('.printDetail dl')).not.toContainText('The library has')
+})
 test('a photograph from Wikimedia names its photographer on its page and on its card', async ({ page }) => {
   await page.route(/wikimedia\.org/, (route) =>
     route.fulfill({ contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600"/>' }),

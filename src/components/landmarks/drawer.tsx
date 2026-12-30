@@ -41,7 +41,7 @@ import {
 } from '@/components/record/parts'
 import { otpCard } from '@/components/record/catalog'
 import type { RecordSource } from '@/components/record/sources'
-import { asItem, leadOf, monthFirst } from './photos'
+import { asItem, leadOf, looselyDated, monthFirst } from './photos'
 export { asItem, leadOf, monthFirst }
 
 /** The address of a landmark, full screen when it is shown so. */
@@ -146,7 +146,7 @@ export default function StoryDrawer({
   const leadPhoto = lead >= 0 ? story!.media[lead] : undefined
   const yearNote =
     leadPhoto && mapYear !== undefined && mapYear < present && leadPhoto.year !== mapYear
-      ? `Photographed in ${leadPhoto.year}. The map is set to ${mapYear}.`
+      ? `Photographed ${leadPhoto.date_note ? looselyDated(leadPhoto.date) : 'in ' + leadPhoto.year}. The map is set to ${mapYear}.`
       : undefined
   const place = placeOf(l)
   const lost = isLost(l)

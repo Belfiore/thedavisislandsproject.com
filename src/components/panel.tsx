@@ -95,7 +95,7 @@ const Memory = ({ slug }: { slug: string }) => (
 
 /** The photographs of the landmarks an event happened at, fetched with their stories. */
 function useLandmarkPhotos(slugs: string[]) {
-  const [items, setItems] = useState<GalleryItem[]>([])
+  const [items, setItems] = useState<(GalleryItem & { place?: string })[]>([])
   const key = slugs.join(' ')
   useEffect(() => {
     let live = true
@@ -112,7 +112,8 @@ function useLandmarkPhotos(slugs: string[]) {
           rows.flatMap(({ s, story }) =>
             (story?.media ?? []).map((m) => ({
               ...landmarkItem(m),
-              note: landmarkBySlug(s)?.name,
+              place: landmarkBySlug(s)?.name,
+              note: [landmarkBySlug(s)?.name, m.date_note].filter(Boolean).join('. '),
             })),
           ),
         )
@@ -163,7 +164,7 @@ function EventSheet({
   const ownCount = own.length
   const note =
     !ownCount && nearby.length
-      ? `These photographs show ${nearby[0].note}, where it happened.`
+      ? `These photographs show ${nearby[0].place}, where it happened.`
       : undefined
   // The overview is the catalog's own account when it has one, else research's summary of the event.
   const lead: Passage[] = told.length

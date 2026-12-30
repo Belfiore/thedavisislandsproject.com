@@ -1,3 +1,31 @@
+# Nine photographs dated the same everywhere · December 30, 2026
+
+Branch `claude/magical-fermi-gq9gvv`, from main at `483d142`. The owner asked for the archive to have the tour's dates for the nine photographs the tour had corrected. The evidence for each was read again first, and three of the tour's own dates changed.
+
+| Photograph | The archive had | Now | The library has |
+|---|---|---|---|
+| `ast-9524`, the wooden bridge | 1925 | November 27, 1926. The tour had "About 1927" | the same |
+| `ast-9522`, the newsreel crew | 1925 | April 1, 1926 | the same |
+| `ast-9515`, the Palmerin | 1926 | November 16, 1926 | the same |
+| `ast-13111`, the bridge being built | 1970 | About 1966 | 1970 |
+| `ast-13652`, the women bowlers | January 1, 1970 | Before June 1965. The tour had "Before 1965" | 1970 |
+| `ast-13117`, the Islands Restaurant | 1973 | 1960s. The tour had "About 1964" (cfl-1311 is still open) | 1973 |
+| `ast-13693`, the Mirasol Apartments | January 1, 1960 | 1960s | 1960 |
+| `ast-0058`, Davis Island Super Foods | 1960 | 1960s | 1960, "circa 1960s" |
+| `ast-0013`, the two islands from the air | February 4, 1925 | Before October 1924 | February 4, 1925, for the copy |
+
+- **The three days** are from the library's own records of its items 4356, 4286 and 8844, read on December 30. Each gives the negative's number and the day it was taken.
+- **The other six** are our reading of a picture. The archive page and the landmark panel say so beside the date: what the library has, and why ours differs.
+- **The restaurant.** "About 1964" said too much. Old Tampa Photos, which has the sale in 1964, files what is probably the same picture as circa 1960, and the owners were trying to part with the building in 1962.
+- **Where.** The archive, the landmark panels and covers, the event panels, the tour, the branding page, the Village, and two of the timeline's cards. The timeline's check now asks for the date in `data/tour/photo-corrections.json` before the catalog's.
+- **Words that gave the old dates** are changed: four notes on the tour, a key fact of the Administration Building ("1925 promotional newsreel shoots") and the golf course story, which argued from a "1973 building".
+- **On the map**, a panel says "Photographed about 1966" where the date is ours, not "in 1966".
+- **A correction that does not reach a page** now stops the build, on the landmark panels and the branding page.
+
+**Not done.** `ast-13650`, `ast-13651`, `ast-13653` and `ast-13654` are more bowlers at the same lanes, and `ast-13112` is the same bridge being built. The archive still has 1970 for all five. Nothing under `research/` changed.
+
+**Seen, and older than this.** A landmark's panel in a past year of the map can lead with a photograph that has no date, and then says "Photographed in 0": the Coliseum, the Mirasol and Tampa General in 1950. An undated photograph is compiled with the year 0, which `leadOf` in `src/components/landmarks/photos.ts` takes for the latest one before the map's year.
+
 # Library scans the gallery can show · December 30, 2026
 
 Branch `cursor/spanish-apartments-gallery-89b1`, from main at `97fbdb4`. The owner found that one photograph in the Spanish Apartments gallery would not open.

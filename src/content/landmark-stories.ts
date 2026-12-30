@@ -10,6 +10,8 @@ export type StoryPhoto = {
   /** "16 November 1926", or the year alone. */
   date: string
   sort: string
+  /** What the library that holds it says about the date, where that differs from ours. */
+  date_note?: string
   caption: string
   creator: string
   repository: string
