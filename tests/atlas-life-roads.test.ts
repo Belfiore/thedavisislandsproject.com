@@ -5,7 +5,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { local, type AtlasData } from '../src/atlas/geo'
-import { drive, driven, gates, lane, legs, network, reach, travelled, type Edge } from '../src/atlas/life/roads'
+import { drive, driven, gates, lane, legs, network, reach, travelled, within, type Edge } from '../src/atlas/life/roads'
 import { along, going, place, pose, ride, speedAt, when } from '../src/atlas/paths'
 
 const atlas = JSON.parse(readFileSync('public/atlas.json', 'utf8')) as AtlasData
@@ -141,4 +141,20 @@ test('a mover looked up from where it was last seen is where a fresh look finds 
     const s = Math.min(track.duration, Math.max(0, seconds))
     assert.ok(Math.abs(when(track, along(track, s)) - s) < 0.02, `${when(track, along(track, s))} for ${s}`)
   }
+})
+
+test('a place is on the island by the few edges beside it as it is by the whole outline', () => {
+  const ashore = within(land)
+  const points = land.flat()
+  const [xs, zs] = [0, 1].map((k) => points.map((p) => p[k]))
+  const [west, east, north, south] = [Math.min(...xs) - 30, Math.max(...xs) + 30, Math.min(...zs) - 30, Math.max(...zs) + 30]
+  // A grid over the island and the water round it, and the outline's own corners, where a band can end.
+  const asked: [number, number][] = [...points]
+  for (let x = west; x < east; x += 37.3) for (let z = north; z < south; z += 31.7) asked.push([x, z])
+  let dry = 0
+  for (const [x, z] of asked) {
+    assert.equal(ashore(x, z), onLand(x, z), `${x}, ${z}`)
+    if (ashore(x, z)) dry++
+  }
+  assert.ok(dry > 500 && dry < asked.length - 500, `${dry} of ${asked.length} on land`)
 })
