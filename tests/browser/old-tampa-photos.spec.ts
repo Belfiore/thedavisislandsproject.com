@@ -112,8 +112,19 @@ test('events are a filter of the map directory, and an event opens in its own ye
 })
 
 test('an event’s photographs keep the library’s date beside ours, and a loose date is not made exact', async ({ page }) => {
-  await page.goto('/places/coliseum-fire-1967')
-  await expect(page.locator('body')).toContainText('Before June 1965 · Davis Islands Coliseum. The library has 1970.')
+  await page.route(/usf\.edu|bepress|hcplc|wikimedia/, (route) =>
+    route.fulfill({ contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600"/>' }),
+  )
+  await page.goto('/explore?place=coliseum-fire-1967')
+  // The landmark's own photographs come after the event's, fetched with its story.
+  await expect(page.getByText('These photographs show Davis Islands Coliseum, where it happened.')).toBeVisible()
+  await page.locator('.pcLead [data-photo-open]').first().click()
+  const viewer = page.locator('dialog.photoViewer')
+  await expect(async () => {
+    await page.keyboard.press('ArrowRight')
+    await expect(viewer).toContainText('Women Bowlers, Coliseum Lanes', { timeout: 100 })
+  }).toPass()
+  await expect(viewer.locator('.pvDate')).toHaveText(/^Before June 1965 · Davis Islands Coliseum\. The library has 1970\./)
   await page.goto('/explore?landmark=davis-islands-bridges&year=1968')
   await expect(page.locator('.pcYearNote')).toHaveText('Photographed about 1966. The map is set to 1968.')
 })

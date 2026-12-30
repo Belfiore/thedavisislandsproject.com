@@ -24,6 +24,8 @@ Branch `claude/magical-fermi-gq9gvv`, from main at `483d142`. The owner asked fo
 
 **Not done.** `ast-13650`, `ast-13651`, `ast-13653` and `ast-13654` are more bowlers at the same lanes, and `ast-13112` is the same bridge being built. The archive still has 1970 for all five. Nothing under `research/` changed.
 
+**Seen, and older than this.** A landmark's panel in a past year of the map can lead with a photograph that has no date, and then says "Photographed in 0": the Coliseum, the Mirasol and Tampa General in 1950. An undated photograph is compiled with the year 0, which `leadOf` in `src/components/landmarks/photos.ts` takes for the latest one before the map's year.
+
 # The courtyard of the Spanish Apartments dated · December 30, 2026
 
 Branch `claude/magical-fermi-gq9gvv`, from main at `f19bf0f`. The owner asked for the date to be put right after the entry below left it at 2007.
