@@ -3,10 +3,11 @@
 // repository and rights under it, and opens in the site's one photo viewer (components/viewer): the
 // picture fitted whole, a click to zoom where clicked, the zoom following the mouse, Esc to zoom
 // out and Esc again to close. Without scripts the picture links to its page at the repository.
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
+import { createContext, useContext, useState, type ReactNode } from 'react'
 import { ArrowUpRight, Maximize2 } from 'lucide-react'
 import { Lightbox, ZoomImage } from '@/components/viewer/lightbox'
 import { fullResolution } from '@/components/viewer/full-resolution'
+import { useLibraryPicture } from '@/components/viewer/library-picture'
 /** The credit fields a series photograph carries, whichever series it belongs to. */
 export type SeriesPhoto = {
   id: string
@@ -106,13 +107,8 @@ const missing = 'Photograph unavailable here. Open it at its archive.'
 /** A photograph on the page, whole, with its credit. A click opens the viewer. */
 export function SeriesFigure({ id, eager = false, size = 'wide' }: { id: string; eager?: boolean; size?: 'wide' | 'tile' }) {
   const viewer = useContext(ViewerContext)
-  const [failed, setFailed] = useState(false)
-  const picture = useRef<HTMLImageElement>(null)
   const photo = viewer?.photos.find((p) => p.id === id)
-  useEffect(() => {
-    const img = picture.current
-    if (img?.complete && img.naturalWidth === 0) setFailed(true)
-  }, [id, photo?.src])
+  const picture = useLibraryPicture(photo?.src ?? '')
   if (!photo) throw new Error('A series figure needs its photograph in the chapter viewer: ' + id)
   return (
     <figure className={'seriesFigure ' + size} data-asset={id}>
@@ -125,22 +121,25 @@ export function SeriesFigure({ id, eager = false, size = 'wide' }: { id: string;
           viewer!.open(id)
         }}
         // The words that stand in for a picture that did not load are in the name too (WCAG 2.5.3).
-        aria-label={'Open photograph: ' + photo.title + (failed ? ' · ' + missing : '')}
+        aria-label={'Open photograph: ' + photo.title + (picture.failed ? ' · ' + missing : '')}
       >
-        {failed ? (
+        {picture.failed ? (
           <span className="seriesMissing">{missing}</span>
         ) : (
           // eslint-disable-next-line @next/next/no-img-element
           <img
-            ref={picture}
-            src={photo.src}
+            key={picture.shown}
+            src={picture.shown}
             alt={photo.alt}
             loading={eager ? 'eager' : 'lazy'}
             decoding="async"
             referrerPolicy="no-referrer"
-            onError={() => setFailed(true)}
+            ref={(node) => {
+              if (node?.complete && node.naturalWidth === 0) picture.refuse()
+            }}
+            onError={picture.refuse}
             onLoad={(event) => {
-              if (event.currentTarget.naturalWidth === 0) setFailed(true)
+              if (event.currentTarget.naturalWidth === 0) picture.refuse()
             }}
           />
         )}

@@ -80,6 +80,48 @@ test('focus stays inside the gallery, and a photograph that fails keeps its capt
   await expect(opener).toBeFocused()
 })
 
+test('a library photograph whose large copy is refused still opens, with the same strip and controls', async ({
+  page,
+}) => {
+  // The library serves the breakfast nook's thumbnail and its own scan, and refuses the 1,200-pixel copy
+  // the gallery asks for first. Other pictures are stood in, so the rest of the set can load.
+  const jpeg = Buffer.from(
+    '/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////wgALCAABAAEBAREA/8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQABPxA=',
+    'base64',
+  )
+  await page.route(archives, (route) => {
+    const url = route.request().url()
+    if (url.includes('p15391coll1:4247') && url.includes('/full/1200,/'))
+      return route.fulfill({ status: 403, body: 'refused' })
+    return route.fulfill({ contentType: 'image/jpeg', body: jpeg })
+  })
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/explore?landmark=spanish-apartments')
+  const drawer = page.locator('[data-landmark-drawer="spanish-apartments"]')
+  await drawer.getByRole('button', { name: /View all \d+ photographs/ }).click()
+  const gallery = page.locator('dialog.photoViewer')
+  await expect(gallery).toBeVisible()
+  const strip = gallery.locator('.pvStrip button')
+  const openCount = await strip.count()
+  expect(openCount).toBe(21)
+  for (let i = 0; i < 21; i++) {
+    if ((await gallery.locator('.lightboxCount').innerText()).startsWith('8 of')) break
+    await gallery.getByRole('button', { name: 'Next item (→)' }).click()
+  }
+  await expect(gallery.locator('.lightboxCount')).toHaveText('8 of 21')
+  await expect(gallery.locator('.pvText')).toContainText('Breakfast nook')
+  await expect(gallery.locator('.pvMissing')).toHaveCount(0)
+  await expect(gallery.locator('.lightboxStage img')).toHaveAttribute('src', /p15391coll1:4247\/full\/full\//)
+  await expect(gallery.locator('.zoomLevel')).toHaveText('100%')
+  await expect(gallery.getByRole('button', { name: 'Next item (→)' })).toBeEnabled()
+  await expect(gallery.getByRole('button', { name: 'Close viewer (Esc)' })).toBeVisible()
+  await expect(strip).toHaveCount(openCount)
+  await gallery.getByRole('button', { name: 'Next item (→)' }).click()
+  await expect(gallery.locator('.lightboxCount')).toHaveText('9 of 21')
+  await expect(strip).toHaveCount(openCount)
+  await expect(gallery.getByRole('button', { name: 'Next item (→)' })).toBeEnabled()
+})
+
 test('a landmark with one photograph has no gallery count, and one with none has no empty frame', async ({
   page,
 }) => {

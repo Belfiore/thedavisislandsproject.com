@@ -16,7 +16,7 @@ import {
   type Size,
   type View,
 } from '../src/components/viewer/zoom-math'
-import { fullResolution } from '../src/components/viewer/full-resolution'
+import { fullResolution, libraryScan } from '../src/components/viewer/full-resolution'
 
 const near = (a: number, b: number, eps = 1e-6) => assert.ok(Math.abs(a - b) <= eps, `${a} is not ${b}`)
 
@@ -140,6 +140,19 @@ test('wheel steps zoom in for a wheel up and out for a wheel down, and are cappe
   assert.ok(wheelFactor(-10, 0, true) > wheelFactor(-10, 0, false))
   // Line-mode wheels count as pixels.
   near(wheelFactor(-3, 1, false), wheelFactor(-48, 0, false))
+})
+
+test('a refused library enlargement can fall back to the scan itself', () => {
+  assert.equal(
+    libraryScan('https://digitalcollections.hcplc.org/iiif/2/p15391coll1:4247/full/1200,/0/default.jpg'),
+    'https://digitalcollections.hcplc.org/iiif/2/p15391coll1:4247/full/full/0/default.jpg',
+  )
+  assert.equal(
+    libraryScan('https://digitalcollections.hcplc.org/iiif/2/p15391coll1:4247/full/480,/0/default.jpg'),
+    'https://digitalcollections.hcplc.org/iiif/2/p15391coll1:4247/full/full/0/default.jpg',
+  )
+  assert.equal(libraryScan('https://digitalcollections.hcplc.org/iiif/2/p15391coll1:4247/full/full/0/default.jpg'), null)
+  assert.equal(libraryScan('https://commons.wikimedia.org/wiki/Special:FilePath/Villa_de_Leon.jpg?width=1200'), null)
 })
 
 test('fullResolution upgrades only to a larger size of the same file', () => {

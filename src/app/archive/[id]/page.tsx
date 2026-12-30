@@ -10,6 +10,7 @@ import { stories } from '@/content/stories'
 import { archivePhotos, creditOf, photoByAsset } from '@/content/photo-archive'
 import { Share } from '@/components/share'
 import { Save } from '@/components/bookmark'
+import { Print } from '@/components/print'
 import { Zoom } from './zoom'
 import '../gallery.css'
 type Props = { params: Promise<{ id: string }> }
@@ -63,7 +64,7 @@ export default async function ArchiveItem(props: Props) {
         </div>
         <div className="printDetail">
           <figure data-asset-id={extra.asset_id}>
-            <img src={extra.image_url} alt={extra.title} />
+            <Print src={extra.image_url} alt={extra.title} missing="Photograph unavailable here" />
             <figcaption>
               <a href={extra.source_url} target="_blank" rel="noreferrer">
                 {creditOf(extra)} <ArrowUpRight size={14} />
