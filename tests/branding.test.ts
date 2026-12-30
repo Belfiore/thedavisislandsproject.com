@@ -299,6 +299,8 @@ test('dates and titles are readable without overstating', () => {
   assert.equal(item('ast-9752').date_label, 'February 10, 1926')
   assert.equal(item('ast-9754').date_label, 'April 6, 1926')
   assert.equal(item('ast-2202').date_label, 'January 14, 1925')
+  // The dataset has 1925. The library's record has the day.
+  assert.equal(item('ast-9522').date_label, 'April 1, 1926')
   assert.equal(item('ast-9746').date_label, 'October 1924')
   // A catalog creation year research calls approximate is shown as a decade.
   assert.equal(item('ast-9703').date_label, 'c. 1920s')

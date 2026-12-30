@@ -133,6 +133,9 @@ export function dateOf(row, catalogDate) {
   return { year: null, label: era.label, sort: era.from ? era.from + 0.9 : 9999 }
 }
 
+// The day a photograph was taken, where the dataset has the year wrong (data/tour/photo-corrections.json).
+const corrected = json('data/tour/photo-corrections.json')
+
 // ── Items ────────────────────────────────────────────────────────────────────
 const catalogById = new Map(catalogAssets.map((a) => [a.id, a]))
 const items = rows.map((r) => {
@@ -147,7 +150,8 @@ const items = rows.map((r) => {
   const shown = right.display === 'image'
   if (shown) assert.ok(text(r.image_url), 'A shown item needs an image address at ' + at)
   const cat = catalogById.get(at)
-  const cataloged = cat && /as cataloged/.test(cat.date_assessment ?? '') ? cat.date_as_cataloged : ''
+  if (corrected[at]?.date) assert.match(corrected[at].date, /^\d{4}-\d\d-\d\d$/, at + ' is corrected to something other than a day')
+  const cataloged = corrected[at]?.date ?? (cat && /as cataloged/.test(cat.date_assessment ?? '') ? cat.date_as_cataloged : '')
   const date = dateOf(r, cataloged)
   const claims = catalogClaims
     .filter((c) => c.subject === at)

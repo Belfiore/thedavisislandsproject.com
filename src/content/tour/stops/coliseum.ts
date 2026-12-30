@@ -62,7 +62,7 @@ export const coliseum: TourStop = {
       asset: 'ast-13652',
       caption: 'Bowling came last. About twenty women hold hands and pose as if they were all bowling at once, and a man has walked out onto the lanes to face them.',
       alt: 'About twenty women in a row at a bowling alley, holding hands and posing as if bowling, with a man standing on the lanes in front of them',
-      note: 'The collection files this under 1970. The lanes had closed by 1965 and the building burned in 1967, so it has to be earlier.',
+      note: 'The library files this under 1970. The lanes closed in May 1965 and the building burned in January 1967, so it has to be earlier.',
     },
     {
       asset: 'ast-0057',

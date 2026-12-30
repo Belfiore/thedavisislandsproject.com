@@ -14,6 +14,10 @@ const village = JSON.parse(
   readFileSync(process.env.VILLAGE_OUT ?? 'src/content/village.generated.json', 'utf8'),
 )
 
+// A date reviewed for the whole site comes before the index's.
+const corrected = JSON.parse(readFileSync('data/tour/photo-corrections.json', 'utf8'))
+const labelOf = (i) => corrected[i.asset_id]?.date ?? (!i.date_label || /^undated$/i.test(i.date_label) ? 'Undated' : i.date_label)
+
 export const displayClasses = ['open', 'credited_link', 'streetview_live', 'aerial_crop_pending', 'restricted_reference']
 export const categories = [
   'pre_building_aerial',
@@ -94,7 +98,7 @@ function item(i, at) {
     order: i.order ?? null,
     // Research sorts undated items last with "9999". Here an undated item has no date at all.
     sort_date: /^9999/.test(i.sort_date ?? '') ? '' : (i.sort_date ?? ''),
-    date_label: !i.date_label || /^undated$/i.test(i.date_label) ? 'Undated' : i.date_label,
+    date_label: labelOf(i),
     caption: i.caption ?? '',
     category: i.category,
     display_class: i.display_class,
@@ -129,7 +133,7 @@ const buildings = index.buildings.map((b) => {
           image_url: safe(main.image_url, at + ' main'),
           url: safe(main.url, at + ' main'),
           credit: creditOf(main.credit, at + ' main'),
-          date_label: main.date_label,
+          date_label: labelOf(main),
           caption: main.caption ?? '',
           rights_status: main.rights_status,
           licence: licences[main.rights_status] ?? null,

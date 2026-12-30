@@ -7,6 +7,8 @@ export type ArchivePhoto = {
   title: string
   date: string
   year: number | null
+  /** What the library that holds it says about the date, where that differs from ours. */
+  date_note?: string
   creator: string
   repository: string
   rights_status: string

@@ -346,6 +346,7 @@ export function contextOf(inputs) {
     byClaim,
     eras: inputs.eras,
     rules: inputs.copyRules,
+    corrected: inputs.corrected,
     landmarkSlugs: new Set(landmarkList(compiled.landmarkIndex).map((l) => l.slug)),
     placeSlugs: new Set(compiled.otp.events.map((e) => e.slug)),
     houseSlugs: new Set(compiled.houses.houses.map((h) => h.slug)),
@@ -555,11 +556,16 @@ function checkPhoto(p, ctx, need) {
       `photo ${p.asset_ref} has a placeholder catalogue date: credit.date must say "Postcard, undated"` +
         (period ? ` or give the period "${period}"` : ''),
     )
-  } else if (ISO.test(asset.date_as_cataloged ?? ''))
-    need(
-      credit.date.includes(dayText(asset.date_as_cataloged)),
-      `photo ${p.asset_ref} credit.date "${credit.date}" does not give the date as catalogued, ${dayText(asset.date_as_cataloged)}`,
-    )
+  } else {
+    // The date in the site's reviewed corrections comes before the catalog's: the catalog may have only a year, or the wrong one.
+    const given = ctx.corrected[p.asset_ref]?.date ?? asset.date_as_cataloged ?? ''
+    const shown = ISO.test(given) ? dayText(given) : ctx.corrected[p.asset_ref]?.date
+    if (shown)
+      need(
+        credit.date.includes(shown),
+        `photo ${p.asset_ref} credit.date "${credit.date}" does not give the date as catalogued, ${shown}`,
+      )
+  }
   need(!/^(?:photo|image|picture) of/i.test(p.alt.trim()), 'photo alt starts with "Photo of", "Image of" or "Picture of"')
   need(
     Number.isInteger(p.width) && p.width > 0 && Number.isInteger(p.height) && p.height > 0,
@@ -1611,6 +1617,7 @@ export function loadInputs() {
     eras: read('src/content/timeline/eras.json'),
     rows: read('src/content/timeline/rows.json'),
     copyRules: read('src/content/timeline/copy-rules.json'),
+    corrected: read('data/tour/photo-corrections.json'),
     // The public wording of register entries (checkWording), shared with the chapter drawers; the
     // register itself is `register`.
     conflicts: read(WORDING),
