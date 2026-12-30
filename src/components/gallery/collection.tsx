@@ -5,6 +5,7 @@ import { ArrowUpRight, Images, Maximize2 } from 'lucide-react'
 import type { GalleryItem } from './types'
 import { yearWord } from './year-word'
 import { sourceSet } from '../viewer/source-set'
+import { useLibraryPicture } from '../viewer/library-picture'
 import './gallery.css'
 
 // The site's photo viewer is fetched the first time a photograph is opened, so the sidebar does not wait for it.
@@ -165,10 +166,10 @@ export function PhotoCollection({
  * says first, unseen, what the large one shows.
  */
 function Frame({ item, thumb = false, large = false }: { item: GalleryItem; thumb?: boolean; large?: boolean }) {
-  const [failed, setFailed] = useState<string>()
   const [ratio, setRatio] = useState<number>()
   const src = thumb ? (item.thumb ?? item.src) : item.src
-  if (failed === src)
+  const picture = useLibraryPicture(src)
+  if (picture.failed)
     return (
       <span className={'pcMissing' + (thumb ? ' thumb' : '')}>
         <span className="srOnly"> · {thumb && unavailable + ' · '}</span>
@@ -188,9 +189,9 @@ function Frame({ item, thumb = false, large = false }: { item: GalleryItem; thum
       }
     >
       <img
-        key={src}
-        src={src}
-        srcSet={thumb ? undefined : sourceSet(item.thumb, item.src)}
+        key={picture.shown}
+        src={picture.shown}
+        srcSet={thumb || picture.retried ? undefined : sourceSet(item.thumb, item.src)}
         sizes={thumb ? undefined : large ? '(max-width: 740px) 100vw, 1040px' : '(max-width: 740px) 100vw, 460px'}
         alt=""
         loading="lazy"
@@ -198,14 +199,14 @@ function Frame({ item, thumb = false, large = false }: { item: GalleryItem; thum
         referrerPolicy="no-referrer"
         ref={(node) => {
           if (!node?.complete) return
-          if (node.naturalWidth === 0 && node.currentSrc) setFailed(src)
+          if (node.naturalWidth === 0 && node.currentSrc) picture.refuse()
           else if (node.naturalWidth && !thumb && !ratio)
             setRatio(node.naturalWidth / node.naturalHeight)
         }}
         onLoad={(e) =>
           !thumb && setRatio(e.currentTarget.naturalWidth / e.currentTarget.naturalHeight)
         }
-        onError={() => setFailed(src)}
+        onError={picture.refuse}
       />
     </span>
   )
