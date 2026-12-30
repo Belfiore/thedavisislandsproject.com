@@ -15,9 +15,8 @@ import {
 } from '@/content/timeline'
 
 /**
- * The card whose photograph stands for each era, shown whole with its full credit. The storms era
- * has no cleared photograph yet, so its mat says so, as does that of any era whose card loses its
- * photograph.
+ * The card whose first photograph stands for each era, shown whole with its full credit. An era
+ * whose card loses its photograph says so on its mat.
  */
 const eraCards: Record<EraKey, string | null> = {
   before: '1874-two-islands',
@@ -25,7 +24,7 @@ const eraCards: Record<EraKey, string | null> = {
   bust: '1926-06-boom-ends',
   filling: '1945-10-22-new-owners',
   settled: '1967-01-26-coliseum-burns',
-  storms: null,
+  storms: 'today',
 }
 
 /**

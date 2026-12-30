@@ -16,11 +16,13 @@ export type Ui = {
   /** The start year of the card nearest the top, and that card's era. */
   year: string | null
   yearEra: string | null
+  /** The slug of that card, which the list of parts marks. */
+  card: string | null
   /** How many kinds of rows the legend has switched on. */
   kinds: number
 }
 
-const initial: Ui = { sheet: null, era: null, year: null, yearEra: null, kinds: 0 }
+const initial: Ui = { sheet: null, era: null, year: null, yearEra: null, card: null, kinds: 0 }
 let ui = initial
 const listeners = new Set<() => void>()
 

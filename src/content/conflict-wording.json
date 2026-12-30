@@ -132,10 +132,16 @@
   },
   "cfl-1215": {
     "status": "Open. 832 acres is the developer's announced figure, not a measured survey.",
+    "title": "How many acres were announced as finished in 1927",
+    "sides": "Life on Davis Islands said 832 acres on November 2, 1927. Other accounts and measurements range from 800 to 875 acres.",
+    "reason": "The 1927 figure was the developer’s own. The others come from the plan, later surveys and modern maps.",
     "replaces": {
-      "status": "Open. Do not publish 832 as a measured survey."
+      "status": "Open. Do not publish 832 as a measured survey.",
+      "title": "Acreage announced at completion, 1927",
+      "sides": "Life on Davis Islands, 2 November 1927: 832 acres (clm-12002). Other figures remain in cfl-0007 (800, 825, 852, 862, 875).",
+      "reason": "Developer announcement versus later surveys and modern GIS."
     },
-    "why": "The register's status ends \"Do not publish 832 as a measured survey.\", an instruction to the editors. The public status gives the finding in the words of the register's possible reason: a developer's announcement."
+    "why": "The register words this for researchers. These are the same accounts in plain words."
   },
   "cfl-2201": {
     "title": "300 lots or 306",
@@ -266,5 +272,120 @@
       "status": "Open (cannot be resolved from surviving records; present all documented accounts with their sources)."
     },
     "why": "The register words this for researchers. These are the same accounts in plain words. The rest of the register's status tells the editors to present every account with its sources, which View sources and the chapter's accounts do."
+  },
+  "cfl-0002": {
+    "title": "Which member of the Brown family owned Little Grassy Island",
+    "sides": "Kite-Powell says William C. Brown bought it in 1881. Covington names the estate of Micajay C. Brown. The seller in 1921 was Mary E. Brown.",
+    "reason": "They may be members of one family who owned it at different times.",
+    "status": "",
+    "replaces": {
+      "title": "First name of the Brown owner of Little Grassy",
+      "sides": "Kite-Powell: William C. Brown (1881 purchase). Covington: estate of Micajay C. Brown. 1921 seller: Mary E. Brown.",
+      "reason": "Could be two family members (buyer versus later estate).",
+      "status": "Open."
+    },
+    "why": "The register words this for researchers. These are the same accounts in plain words."
+  },
+  "cfl-0003": {
+    "sides": "The court record of 1934 says the Island Investment Company bought 51 percent of Davis Islands, Inc. Kite-Powell calls it the Davis Islands Investment Company, and says it later became Davis Islands, Inc.",
+    "reason": "Kite-Powell may have merged two companies.",
+    "status": "",
+    "replaces": {
+      "sides": "Hurst (1934): Island Investment Company bought 51% of Davis Islands, Inc. Kite-Powell: Davis Islands Investment Company, which later changed its name to Davis Islands, Inc.",
+      "reason": "Kite-Powell may have merged two entities.",
+      "status": "Leaning to Hurst (court record) but open."
+    },
+    "why": "The register words this for researchers. These are the same accounts in plain words."
+  },
+  "cfl-1204": {
+    "title": "Homes destroyed and homes demolished",
+    "sides": "The city counted 65 homes completely destroyed in all of Tampa by Helene and Milton. County records show 185 Davis Islands parcels with permits for full demolition since Helene.",
+    "reason": "The city counted homes destroyed at the time of the storm. Many more were flooded, judged too costly to repair and torn down later. Some of the 185 were ordinary teardowns.",
+    "status": "Both can be true. About 125 of the 185 are more than the usual number for the same length of time.",
+    "replaces": {
+      "title": "Homes destroyed versus homes demolished",
+      "sides": "City of Tampa: 65 homes completely destroyed citywide by Helene and Milton (src-1220). HCPA permits: 185 Davis Islands parcels got full-demolition permits from 26 Sep 2024 to 16 Dec 2026, about 125 above the pre-storm rate (src-1213, estimate).",
+      "reason": "\"Destroyed\" is a damage-inspection category at the time of the storm. Many more homes were flooded, judged substantially damaged (repair over 50% of value) and then torn down rather than raised or repaired. Some demolitions were ordinary teardowns.",
+      "status": "Leaning. Both can be true. Use \"demolished after the storm\" for the island count, never \"destroyed by the storm\"."
+    },
+    "why": "The register words this for researchers. These are the same accounts in plain words."
+  },
+  "cfl-1301": {
+    "title": "When the Davis Islands Civic Association began",
+    "sides": "State records show it was incorporated on May 15, 1974. A Florida Supreme Court opinion from March 16, 1956 already names it.",
+    "reason": "It probably worked for years before it was incorporated.",
+    "status": "",
+    "replaces": {
+      "title": "Davis Islands Civic Association existence before 1974 incorporation",
+      "sides": "",
+      "reason": "",
+      "status": ""
+    },
+    "why": "The register words this for researchers. These are the same accounts in plain words."
+  },
+  "cfl-1302": {
+    "title": "What happened to the 1928 bridge",
+    "sides": "Local accounts say it was torn down and replaced by two new bridges in 1966. The federal list of bridges gives 1966 for the longer bridge and 1927 for the bridge off the island.",
+    "reason": "The list may have kept the old bridge’s year after a rebuilding, or parts of the old bridge may have been used again. The bridge off the island has a prestressed concrete deck, which does not fit an unchanged bridge from 1927.",
+    "status": "",
+    "replaces": {
+      "title": "Fate of the 1928 Davis Islands Bridge in 1966 (FHWA NBI Structure 105606)",
+      "sides": "",
+      "reason": "",
+      "status": ""
+    },
+    "why": "The register words this for researchers. These are the same accounts in plain words."
+  },
+  "cfl-1303": {
+    "title": "When the golf course closed",
+    "sides": "Older accounts say it closed and was divided into lots in 1950. The Florida Supreme Court’s 1956 opinion says it ran until December 31, 1954, and that the plan of the lots was filed on April 29, 1955.",
+    "reason": "The court worked from the trial record, which also says rumors of the plan went around as early as 1950.",
+    "status": "",
+    "replaces": {
+      "title": "Davis Islands Golf Course closure and subdivision date (1950 vs. 1954-1955)",
+      "sides": "",
+      "reason": "",
+      "status": ""
+    },
+    "why": "The register words this for researchers. These are the same accounts in plain words."
+  },
+  "cfl-2209": {
+    "title": "Which lots one line of the 1925 price list means",
+    "sides": "The list gives one price for lots 10 to 17 of Block 1 and another for lot 15, which is one of them.",
+    "reason": "It may be a misprint, or an error in reading the old page.",
+    "status": "",
+    "replaces": {
+      "title": "Rows in Covington's 1925 resale table do not fit together",
+      "sides": "Covington's table (Tribune 2 Oct 1925) lists \"Lots 10-17, Block 1, $11,500 to $40,000\" and, separately, \"Lot 15, Block 1, 5,75[?] to $18,000\". Lot 15 falls inside 10-17. The second price is cut off in the OCR.",
+      "reason": "A misprint in the article or the OCR (for example \"16-17\" for \"10-17\", \"$5,750\" for \"5,75\").",
+      "status": "Open. Values kept as printed."
+    },
+    "why": "The register words this for researchers. These are the same accounts in plain words."
+  },
+  "cfl-5201": {
+    "title": "How many buildings stood by 1941",
+    "sides": "A computer reading of photographs from 1938 and 1939 finds a building on 286 parcels and could not tell on 528. Kite-Powell counted 203 buildings in the 1941 city directory.",
+    "reason": "The computer took some trees for buildings and missed some houses. A directory lists addresses, and some old houses now stand on two parcels.",
+    "status": "",
+    "replaces": {
+      "title": "Built lots in 1938-39 versus Kite-Powell's 1941 count",
+      "sides": "The aerial reading of the 1938-39 county mosaic gives 276 parcels built, plus 567 unclear (clm-5201). Kite-Powell counts 203 structures in 1941 and 115 in 1931 from city directories (directory-structure-counts.csv).",
+      "reason": "The model is weak in 1938 (leave-one-out 69%) and calls some tree clumps buildings, and it also misses houses. Some historic estates now sit on two or more parcels. Directories count listed addresses, not garages or outbuildings.",
+      "status": "Open. Both kept."
+    },
+    "why": "The register words this for researchers. These are the same accounts in plain words."
+  },
+  "cfl-7201": {
+    "title": "Why the count falls between 1976 and 1982",
+    "sides": "The reading finds a building on 1,870 parcels in 1976, on 1,830 in 1982 and on 1,887 in 1984.",
+    "reason": "The 1982 photograph is less sharp, so more parcels could not be read. Of the parcels with a building in 1976, 71 could not be read in 1982 and 3 looked empty.",
+    "status": "Most of the drop comes from the photograph and not from buildings torn down.",
+    "replaces": {
+      "title": "Built count falls between the 1976 and 1982 readings",
+      "sides": "FDOT frame HIL1774-07-20 (9 Jan 1976) reads 1,870 parcels built, 58 vacant, 58 unclear. UF flight 182 frame 52 (12 Jan 1982) reads 1,830 built, 29 vacant, 127 unclear. FDOT HIL3112-06-18 (24 Apr 1984) reads 1,887 built. Of the parcels read built in 1976, 71 read unclear in 1982 and 3 vacant.",
+      "reason": "The 1982 frame is softer and its model leaves more parcels unclear; most of the drop is unclear, not vacant. A few may be real demolitions between 1976 and 1982.",
+      "status": "Leaning: mostly a reading artifact, not a fall in buildings. Show both counts as ranges (built to built plus unclear: 1976 1,870 to 1,928; 1982 1,830 to 1,957; 1984 1,887 to 1,962)."
+    },
+    "why": "The register words this for researchers. These are the same accounts in plain words."
   }
 }

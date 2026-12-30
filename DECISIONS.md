@@ -1368,6 +1368,8 @@ The buttons were 40 px on a tablet and are 44. Seven of them in one column are o
 
 ## The island timeline has two tiers of events and one column
 
+Superseded in part on 2026-12-29 by "The timeline is six parts with their events inside", at the end of this file: there are 35 main events, and a main card is a date, a title, 40 to 140 words of text, then its photographs, films or chart, then its links. Kept as it was decided.
+
 `/timeline` tells the island's story in 25 main events, chosen and written by hand in `src/content/timeline/milestones.json`. Every other dated record the site already publishes is a compact row the reader can add. Main events are always on: they are the page. A main card is a photograph, a large title, a date line with its evidence word, one or two sentences and up to three links. A compact row is a date, a plain title, its evidence word and a link to the page that shows it.
 
 One column, with the spine on the left. Alternating cards left and right halves every photograph and makes the eye zigzag, and on a phone it collapses to one column anyway.
@@ -1388,6 +1390,8 @@ Published Resident Stories whose date is known appear under Neighbors' memories.
 
 ## A main card shows a photograph, a figure, a link out, or says a photograph is wanted
 
+Superseded in part on 2026-12-29 by "The timeline is six parts with their events inside", at the end of this file: a card holds a list of any of the four kinds of media, films included, and one with nothing to show says nothing about it. Kept as it was decided.
+
 - **Photograph:** only rights-cleared ones (public domain, no known copyright restrictions, or CC BY and CC BY-SA with attribution), shown whole on a mat, never cropped, filtered or enlarged past about one and a half times, with the full credit under it.
 - **Figure:** drawn from the record, for the two cards whose evidence is a reading: the 1957 lot count and Helene's tide gauge.
 - **Link out:** a photograph we may not show is linked at its holder (the 1966 Phantom crash, at the University of South Florida).
@@ -1406,6 +1410,8 @@ The compiler fails when a card's date disagrees with its first research event: i
 A day the accounts dispute reads as one of two days: "October 6 or 10, 1924" for the start of dredging (cfl-0008) and "October 12 or 13, 1926" for Davis lost at sea (cfl-8211). The research stores each as a range, which would otherwise read "October 6 to 10", a five-day event that never happened. The compiler allows the form only on a range between two days, on a card that shows an open conflict. The creation series still shows these two events as ranges, as it did before.
 
 ## The writing rules are checks
+
+Superseded in part on 2026-12-29 by "The timeline is six parts with their events inside", at the end of this file: a title is 4 to 14 words, and a text is one to three paragraphs of 40 to 140 words. The other checks stand. Kept as it was decided.
 
 Seb's rule of no machine-made writing is enforced by the compiler and the tests, not by review alone. A title is 2 to 6 words, with no colon, question mark or exclamation mark. A card's text is one or two sentences and 45 words at most. Every number in a card (10 or more, or with a decimal point) must appear in a claim the card cites, in the title of an event it cites or in its date, or carry a written note. The phrases in `src/content/timeline/copy-rules.json` and the em and en dashes fail the build in cards, eras, captions, alt text and link text, and a test reads every string the timeline's components can show for the same words.
 
@@ -1431,6 +1437,8 @@ Cards, rows and memories run in date order within each era, a card first on a sh
 
 ## The timeline in the rest of the site
 
+Superseded in part on 2026-12-29 by "The timeline is six parts with their events inside", at the end of this file: the index holds 35 cards in 11.7 kB (3.7 kB compressed), and all six tiles on the homepage have a photograph. Kept as it was decided.
+
 The header lists Timeline right after the Explore group. Its search has a Timeline group that matches a card's title, its sentences, its printed date or any year it covers, always the whole query, so "Phantom" finds the 1966 crash and "No such place" finds nothing. The header loads a small index of the 25 cards on every page, 8.2 kB (3.0 kB compressed); 3.6 kB of that (1.7 kB compressed) is each card's text, so the search can match its sentences. The homepage shows the six eras, five of them as photographs (no cleared photograph of the storms era exists yet, so its tile is typographic), Explore's year panel lists that year's cards, and Island Stories, the chapters of all three series (creation, After the Boom and After 1945), the storms page, the sources page and the saved shelf link to the cards they share, and a card's story link can name a chapter of any of the three.
 
 No link to the page prefetches it: not the header's Timeline link, the homepage section, the "On the island timeline" links on stories and chapters, the storms page's Helene link, Explore's year panel or the saved shelf. It is the site's largest page to prefetch (about 53 kB, and its first photograph with it), and the homepage section sits close enough to the top that every homepage visit would have fetched it. The homepage's era photographs wait until their section nears the screen, so they do not compete with the homepage's own picture.
@@ -1440,6 +1448,8 @@ No link to the page prefetches it: not the header's Timeline link, the homepage 
 A row's small photograph is a figure with its credit directly under it, as on the cards. It keeps its space, from its width and height, while it loads, and one that fails to load leaves that space with "Photograph unavailable" in it, so nothing below it moves.
 
 ## The phone sheets are modal
+
+Superseded in part on 2026-12-29 by "The timeline is six parts with their events inside", at the end of this file: the list of eras is now the list of parts and their events. Kept as it was decided.
 
 Below 1100 px the legend and the list of eras open as bottom sheets. While one is open, everything beside it is inert, as its `aria-modal` says, so focus and a screen reader stay in the sheet; Escape, Done or a tap on the scrim closes it and focus goes back to the button that opened it. A window that crosses 1100 px closes an open sheet and keeps focus on a control the reader can see. Until the page's scripts arrive, a small inline script lets Show open the legend and the era button reach the list of eras, so an early tap is not lost. The sheet it opens is modal in the same way, with the page behind it inert. It stands down once the scripts run: the legend keeps a sheet it opened, or, on a window that has grown past 1100 px in the meantime, closes it, since a wide window shows the legend as its panel.
 
@@ -2331,6 +2341,22 @@ On a wide window the timeline's legend is an open panel until the reader scrolls
 - **Not a retry inside the helper.** The fold that did the harm landed after the helper had looked and returned, where a retry inside it cannot see it.
 - **Not a retry round each use of the legend.** Every box ticked and every Reset would need one, and a run that looked too soon would still spend a click's whole wait before it tried again.
 - **Not a mark on the page for tests to wait on.** The page does as designed, and the mark would be there for the tests alone.
+
+## The timeline is six parts with their events inside (Seb, 2026-12-29)
+
+The owner could not tell whether "Before the islands, To 1923" and "1874 to 1879, Two islands in the bay" were two separate points or one inside the other, found the same menu across the top and down the left side, and asked for specific titles, more text, more photographs, videos and charts. The brief is `docs/prompts/timeline-redesign.md`, and the reading of the old page is `docs/pull-requests/timeline-redesign/audit.md`.
+
+- **A part is a band, an event is on the line.** A part opens with a tinted band the full width of the column: "Part 1 of 6", its name as the large heading, its dates and number of events, and two or three sentences. Its events follow on the line with smaller headings, each marked "Event 2 of 7".
+- **Every event has one order:** date, title, text, pictures or film or chart, links, sources. Before, the picture came first, and a reader met it without knowing what it was of. The browser test that wanted 30 percent of the first photograph in the first window now wants the first event's date and title there.
+- **One menu.** The row across the top is gone. The list on the left names the six parts and, under the part being read, its events by year and short name, with the current one marked. The phone's sheet is the same list. Without scripts the list is in the page, with every event. The short names (32 characters at most) are written by hand, since a title is too long for the list.
+- **Titles say what happened,** in 4 to 14 words: "Buyers take 300 lots in three hours, all still underwater", not "300 lots in three hours". The text is 40 to 140 words, always open, and its first sentence is at most 40 words, because search results and link previews begin with it.
+- **35 events, not 25.** Ten were added where the record supports them: 1899, 1921 (two), 1954, 1985, 1986, 1989, 2007, 2023 and October 2024. Every address (`#1929-pool`) that worked still works. The compiler holds the list to 30 to 45, so that it does not grow into the list of everything that the first design turned down.
+- **Several pictures, none enlarged.** The library's files are about 710 px wide. They are set two or three to a row, sized by their own proportions so that a row has one height, and never cropped. Every photograph states its own date, and a picture from another year says so in its caption.
+- **Films load nothing until a reader plays them.** The poster is one of the site's own cleared photographs, credited, or else a plain panel with the film's title. It is never the host's thumbnail, whose rights are not cleared and whose request would tell the host who is reading. Play puts a youtube-nocookie player in the poster's place, at the same size. A film whose owner does not allow that opens at its own site. Only films already in `src/content/linked-videos.ts` are used.
+- **Charts are drawn on the server from the record,** as SVG, with a title that states the finding and every number checked against a claim or the data file it comes from. There are six: the two islands against today's shore, parcels with a building, the gauge during Helene, high and low water in five storms, demolition permits by year, and house prices by year.
+- **"Show more events"** replaces "Show" as the name of the filter, its button and its sheet. What it does and its `?show=` address are unchanged.
+
+Considered and rejected: the text on the left with pictures on the right (a long empty column under short text, lines of 400 px, and links beside the pictures rather than after them); parts that open and close (it hides the text the owner asked to see more of, and breaks the browser's own search); and showing no text until a reader opens it, for the same reason.
 
 ## The home page's cards are given what they draw by the server (2026-12-29)
 

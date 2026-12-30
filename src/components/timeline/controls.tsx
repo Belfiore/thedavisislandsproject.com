@@ -6,10 +6,11 @@
 //   the column that folds to a pill after the first scroll; on a phone or tablet it is a bottom sheet
 //   opened from the phone bar. It keeps ?show= in the address, says what is shown in the live region,
 //   holds the reading position when rows come and go, and lands deep links on their heading.
-// - EraRail is the sticky list of eras on a wide window. An IntersectionObserver (not a scroll
-//   listener) marks the current era, and the phone bar reads the same position.
-// - PhoneBar is the sticky bar on a phone or tablet: the current year and era, which opens the list
-//   of eras, and Show, which opens the legend.
+// - EraRail is the page's one menu: the six parts, and inside the part being read its events. It is
+//   sticky at the left of a wide window. An IntersectionObserver (not a scroll listener) marks the
+//   current part and event, and the phone bar reads the same position.
+// - PhoneBar is the sticky bar on a phone or tablet: the current part and year, which opens the same
+//   list as a sheet, and More events, which opens the legend.
 //
 // While a sheet is open the rest of the page is inert. A window that crosses 1100 px keeps focus on a
 // control the reader can see. They import nothing from the server modules: the page passes the few
@@ -20,6 +21,7 @@ import {
   useRef,
   useState,
   useSyncExternalStore,
+  type MouseEvent as ReactMouseEvent,
   type ReactNode,
 } from 'react'
 import { flushSync } from 'react-dom'
@@ -42,7 +44,14 @@ import {
   type NavigationEvent,
 } from './behaviour'
 
-export type EraLabel = { key: string; title: string; span: string; firstYear: number | null }
+export type EraLabel = {
+  key: string
+  title: string
+  span: string
+  firstYear: number | null
+  /** The part's main events, in order. */
+  events: { slug: string; year: string; short: string }[]
+}
 
 const useUi = () => useSyncExternalStore(uiStore.subscribe, uiStore.get, uiStore.server)
 /** The wide layout. timeline.css uses the same query, and its exact complement below it. */
@@ -56,8 +65,8 @@ const firstShown = (box: Element | null) =>
   )
 
 function pillText(kinds: number) {
-  if (kinds === 0) return 'Show more kinds of events'
-  return kinds === 1 ? 'Show · 1 more kind' : `Show · ${kinds} more kinds`
+  if (kinds === 0) return 'Show more events'
+  return kinds === 1 ? 'More events · 1 kind on' : `More events · ${kinds} kinds on`
 }
 
 /** The legend's panel, pill and sheet around the server-rendered fieldset. */
@@ -104,6 +113,13 @@ export function LegendDock({ children }: { children: ReactNode }) {
           el.removeAttribute(name)
         document.querySelector('[data-show-button]')?.setAttribute('aria-expanded', 'false')
       }
+    }
+    // A reader who tapped the bar's button before the scripts arrived is in the list of parts the
+    // stand-in showed in the page. The sheet takes its place.
+    const early = document.querySelector('[data-early]')
+    if (early) {
+      if (!wide() && early.contains(document.activeElement)) uiStore.set({ sheet: 'eras' })
+      early.removeAttribute('data-early')
     }
     const target = hashTarget()
     if (target && !cameBack(fullLoad)) go(target)
@@ -346,6 +362,7 @@ function useReadingPosition() {
         era,
         year: card?.dataset.year ?? null,
         yearEra: card?.closest<HTMLElement>('[data-era]')?.dataset.era ?? null,
+        card: card?.dataset.card ?? null,
       })
     }
     const io = new IntersectionObserver(measure, { rootMargin: '0px 0px -65% 0px' })
@@ -372,27 +389,79 @@ function useEraJumps() {
   }, [])
 }
 
-/** The sticky list of eras on a wide window. */
+/**
+ * The six parts and, inside the part being read, its events: the same list on the rail and in the
+ * phone's sheet. The first part is open until the reader reaches one.
+ */
+function Parts({
+  eras,
+  events,
+  onPick,
+}: {
+  eras: EraLabel[]
+  /** The class of the events' list. */
+  events: string
+  onPick?: (e: ReactMouseEvent, id: string) => void
+}) {
+  const ui = useUi()
+  const open = ui.era ?? eras[0].key
+  return (
+    <ol>
+      {eras.map((e, i) => (
+        <li key={e.key} data-open={open === e.key ? '' : undefined}>
+          <a
+            href={'#era-' + e.key}
+            className="tmPartLink"
+            data-era-link={e.key}
+            aria-current={ui.era === e.key ? 'true' : undefined}
+            onClick={(ev) => onPick?.(ev, 'era-' + e.key)}
+          >
+            <span className="tmRailTitle">
+              {i + 1}. {e.title}
+            </span>{' '}
+            <span className="tmRailSpan">{e.span}</span>
+          </a>
+          <ol className={events}>
+            {e.events.map((m) => (
+              <li key={m.slug}>
+                <a
+                  href={'#' + m.slug}
+                  data-event-link={m.slug}
+                  aria-current={ui.card === m.slug && ui.era === e.key ? 'location' : undefined}
+                  onClick={(ev) => onPick?.(ev, m.slug)}
+                >
+                  <span className="tmRailYear">{m.year}</span> <span>{m.short}</span>
+                </a>
+              </li>
+            ))}
+          </ol>
+        </li>
+      ))}
+    </ol>
+  )
+}
+
+/** The page's menu: sticky at the left of a wide window. */
 export function EraRail({ eras }: { eras: EraLabel[] }) {
   const ui = useUi()
+  const rail = useRef<HTMLElement>(null)
   useReadingPosition()
   useEraJumps()
+  // A window too short for the whole list scrolls it, never the page, to keep the current event in view.
+  useEffect(() => {
+    const box = rail.current
+    const at =
+      box?.querySelector('a[aria-current="location"]') ??
+      box?.querySelector('a[aria-current="true"]')
+    if (!box || !at || box.scrollHeight <= box.clientHeight) return
+    const outer = box.getBoundingClientRect()
+    const inner = at.getBoundingClientRect()
+    if (inner.top < outer.top + 24) box.scrollTop -= outer.top + 24 - inner.top
+    else if (inner.bottom > outer.bottom - 24) box.scrollTop += inner.bottom - outer.bottom + 24
+  }, [ui.era, ui.card])
   return (
-    <nav aria-label="Timeline eras" data-era-rail className="tmRail">
-      <ol>
-        {eras.map((e) => (
-          <li key={e.key}>
-            <a
-              href={'#era-' + e.key}
-              data-era-link={e.key}
-              aria-current={ui.era === e.key ? 'true' : undefined}
-            >
-              <span className="tmRailTitle">{e.title}</span>
-              <span className="tmRailSpan">{e.span}</span>
-            </a>
-          </li>
-        ))}
-      </ol>
+    <nav aria-label="Parts of the timeline" id="eras" data-era-rail className="tmRail" ref={rail}>
+      <Parts eras={eras} events="tmRailEvents" />
     </nav>
   )
 }
@@ -413,7 +482,9 @@ export function PhoneBar({ eras }: { eras: EraLabel[] }) {
     const sheet = sheetRef.current
     if (!open || !sheet) return
     ;(
-      sheet.querySelector<HTMLElement>('a[aria-current="true"]') ?? sheet.querySelector('a')
+      sheet.querySelector<HTMLElement>('a[aria-current="location"]') ??
+      sheet.querySelector<HTMLElement>('a[aria-current="true"]') ??
+      sheet.querySelector('a')
     )?.focus()
     release.current = inertBeside(sheet)
     const onKey = (e: KeyboardEvent) => {
@@ -479,11 +550,14 @@ export function PhoneBar({ eras }: { eras: EraLabel[] }) {
           aria-describedby="tm-era-button-hint"
           onClick={() => uiStore.set({ sheet: open ? null : 'eras' })}
         >
-          <span>{(year ? year + ' · ' : '') + era.title}</span>
+          <span>
+            {`Part ${eras.indexOf(era) + 1}: ${era.title} `}
+            {year && <small>{year}</small>}
+          </span>
           <ChevronDown size={17} aria-hidden />
         </button>
         <span id="tm-era-button-hint" hidden>
-          Jump to an era
+          Go to a part or an event
         </span>
         <button
           type="button"
@@ -494,7 +568,7 @@ export function PhoneBar({ eras }: { eras: EraLabel[] }) {
           onClick={() => uiStore.set({ sheet: ui.sheet === 'legend' ? null : 'legend' })}
         >
           <SlidersHorizontal size={16} aria-hidden />
-          Show
+          More events
         </button>
       </div>
       {/* Outside the bar: its blurred background would hold a fixed sheet inside it. */}
@@ -510,29 +584,22 @@ export function PhoneBar({ eras }: { eras: EraLabel[] }) {
             tabIndex={-1}
           >
             <p className="tmSheetTitle" id="tm-era-sheet-title">
-              Jump to an era
+              Go to a part or an event
             </p>
-            <ol className="tmSheetEras">
-              {eras.map((e) => (
-                <li key={e.key}>
-                  <a
-                    href={'#era-' + e.key}
-                    aria-current={ui.era === e.key ? 'true' : undefined}
-                    onClick={(ev) => {
-                      if (ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey)
-                        return
-                      ev.preventDefault()
-                      close(false)
-                      const target = document.getElementById('era-' + e.key)
-                      if (target) go(target, { smooth: true, hash: true })
-                    }}
-                  >
-                    <span className="tmRailTitle">{e.title}</span>
-                    <span className="tmRailSpan">{e.span}</span>
-                  </a>
-                </li>
-              ))}
-            </ol>
+            <div className="tmSheetEras">
+              <Parts
+                eras={eras}
+                events="tmRailEvents"
+                onPick={(ev, id) => {
+                  if (ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey)
+                    return
+                  ev.preventDefault()
+                  close(false)
+                  const target = document.getElementById(id)
+                  if (target) go(target, { smooth: true, hash: true })
+                }}
+              />
+            </div>
             <button type="button" className="tmDone" onClick={() => close()}>
               Done
             </button>

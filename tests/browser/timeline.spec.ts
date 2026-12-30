@@ -22,8 +22,8 @@ const site = new URL(process.env.TEST_URL ?? 'http://127.0.0.1:' + (process.env.
 const off = 'http://127.0.0.1:' + (Number(process.env.TEST_PORT ?? 3131) + 1)
 const ours = (url: URL) => url.hostname === site.hostname || url.hostname === '127.0.0.1' || url.hostname === 'localhost'
 
-/** The main events: the editorial list of 25 cards. */
-const MAIN = 25
+/** The main events: the editorial list of 35 cards. */
+const MAIN = 35
 const eras = ['before', 'making', 'bust', 'filling', 'settled', 'storms']
 /** The legend's kinds that are always there. Neighbors' memories has a box only while stories can be read. */
 const kinds = ['storms', 'landmarks', 'village', 'davis', 'sky', 'law', 'maps']
@@ -105,14 +105,14 @@ async function showLegend(page: Page) {
   const show = page.locator('[data-show-button]')
   if (await show.isVisible()) {
     await show.click()
-    await expect(page.getByRole('dialog', { name: 'Show', exact: true })).toBeVisible()
+    await expect(page.getByRole('dialog', { name: 'Show more events', exact: true })).toBeVisible()
   } else await page.locator('.tmPill').click()
   await expect(legend).toBeVisible()
 }
 
 /** Closes a phone's legend sheet with Done, which hands focus back to the Show button. */
 async function closeLegend(page: Page) {
-  const sheet = page.getByRole('dialog', { name: 'Show', exact: true })
+  const sheet = page.getByRole('dialog', { name: 'Show more events', exact: true })
   if (!(await sheet.isVisible())) return
   await sheet.getByRole('button', { name: 'Done' }).click()
   await expect(sheet).toHaveCount(0)
@@ -216,7 +216,7 @@ const hasThree = (code: string) => code.includes('__THREE__') || code.includes('
 for (const size of sizes)
   test(`opens with the main events only, and nothing a reader can type into · ${size.name}`, async ({ page }) => {
     await open(page, size)
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/^Davis Islands, \d{4} to today$/)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/^The history of Davis Islands, \d{4} to today$/)
     await expect(page.locator('[data-era]')).toHaveCount(eras.length)
     expect(await page.locator('[data-era]').evaluateAll((all) => all.map((s) => s.getAttribute('data-era')))).toEqual(eras)
     await expect(page.locator('[data-card]:visible')).toHaveCount(MAIN)
@@ -225,12 +225,10 @@ for (const size of sizes)
     await expect(shownRows(page)).toHaveCount(0)
     for (const box of await page.locator('[data-legend] input[name="show"]').all()) await expect(box).not.toBeChecked()
     expect(new URL(page.url()).search).toBe('')
-    // The first photograph loads at once; every other one waits until it is near.
-    const photos = page.locator('[data-card] [data-photo-fig] img')
-    await expect(photos.first()).toHaveAttribute('loading', 'eager')
-    await expect(photos.first()).toHaveAttribute('fetchpriority', 'high')
-    for (const img of (await photos.all()).slice(1)) await expect(img).toHaveAttribute('loading', 'lazy')
-    if (size === desktop) await expect(photos.first()).toBeInViewport()
+    // The page opens on words and a chart, so every photograph waits until it is near.
+    for (const img of await page.locator('[data-card] [data-photo-fig] img').all()) await expect(img).toHaveAttribute('loading', 'lazy')
+    // One menu: the parts are listed once, on the rail, and a phone keeps them in its sheet.
+    await expect(page.locator('[data-timeline] nav')).toHaveCount(1)
     await noSideScroll(page, size.width)
     // The legend filters and nothing more: no form, no text box, no other input in the page.
     const main = page.locator('#main')
@@ -245,40 +243,65 @@ for (const size of sizes)
 
 test('the era rail jumps to an era and marks it, without adding history · desktop', async ({ page }) => {
   await open(page, desktop)
-  const rail = page.getByRole('navigation', { name: 'Timeline eras' })
+  const rail = page.getByRole('navigation', { name: 'Parts of the timeline' })
   await expect(rail).toBeVisible()
   await expect(rail.locator('a[data-era-link]')).toHaveCount(eras.length)
+  // Before the reader starts, the first part is open and lists its events; the others are closed.
+  await expect(rail.locator('a[data-event-link]')).toHaveCount(MAIN)
+  await expect(rail.locator('a[data-event-link]:visible')).toHaveCount(await page.locator('#era-before [data-card]').count())
   const entries = await page.evaluate(() => history.length)
   for (const key of ['filling', 'bust']) {
     await rail.locator(`a[data-era-link="${key}"]`).click()
     await expect(page.locator(`#era-${key}-title`)).toBeFocused()
     await expect(page).toHaveURL(new RegExp(`/timeline#era-${key}$`))
     await expect(rail.locator(`a[data-era-link="${key}"]`)).toHaveAttribute('aria-current', 'true')
-    await expect(rail.locator('a[aria-current]')).toHaveCount(1)
+    await expect(rail.locator('a[aria-current="true"]')).toHaveCount(1)
+    await expect(rail.locator('a[data-event-link]:visible')).toHaveCount(await page.locator(`#era-${key} [data-card]`).count())
     await landsNearTop(page.locator(`#era-${key}`), 60)
   }
+  // An event in the open part: a jump to its title, marked with its part.
+  await rail.locator('a[data-event-link="1929-pool"]').click()
+  await expect(card(page, '1929-pool').locator('h3')).toBeFocused()
+  await expect(page).toHaveURL(/\/timeline#1929-pool$/)
+  await expect(rail.locator('a[aria-current="location"]')).toHaveAttribute('data-event-link', '1929-pool')
+  await expect(rail.locator('a[aria-current="true"]')).toHaveAttribute('data-era-link', 'bust')
   expect(await page.evaluate(() => history.length)).toBe(entries)
+})
+
+test('the rail fits a short window and keeps the current event in view · desktop', async ({ page }) => {
+  await open(page, { name: 'desktop', width: 1280, height: 420 })
+  await card(page, '1934-06-airport').evaluate((el) => el.scrollIntoView({ behavior: 'instant' }))
+  const current = page.locator('[data-era-rail] a[aria-current="location"]')
+  await expect(current).toHaveAttribute('data-event-link', '1934-06-airport')
+  await expect(current).toBeInViewport({ ratio: 1 })
 })
 
 test('the phone era sheet jumps to an era and marks it · phone', async ({ page }) => {
   await open(page, phone)
   const button = page.locator('[data-phone-bar] button.tmBarEra')
-  await expect(button).toHaveText('1874 · Before the islands')
+  await expect(button).toHaveText('Part 1: Before the islands 1874')
   const entries = await page.evaluate(() => history.length)
   await button.click()
-  const sheet = page.getByRole('dialog', { name: 'Jump to an era' })
+  const sheet = page.getByRole('dialog', { name: 'Go to a part or an event' })
   await expect(sheet).toBeVisible()
-  await expect(sheet.getByRole('link')).toHaveCount(eras.length)
-  await sheet.getByRole('link', { name: /^Postwar building/ }).click()
+  await expect(sheet.locator('a[data-era-link]')).toHaveCount(eras.length)
+  // The part being read is open in the sheet, as on the rail.
+  await expect(sheet.locator('a[data-event-link]:visible')).toHaveCount(await page.locator('#era-before [data-card]').count())
+  await sheet.getByRole('link', { name: /^4\. Postwar building/ }).click()
   await expect(sheet).toHaveCount(0)
   await expect(page.locator('#era-filling-title')).toBeFocused()
   await expect(page).toHaveURL(/\/timeline#era-filling$/)
   await landsNearTop(page.locator('#era-filling'), 120)
   // The bar names the era and the year of the card at the top, and the sheet marks the era.
-  await expect(button).toHaveText('1945 · Postwar building')
+  await expect(button).toHaveText('Part 4: Postwar building 1945')
   await button.click()
   await expect(sheet.locator('a[aria-current="true"]')).toHaveCount(1)
-  await expect(sheet.locator('a[aria-current="true"]')).toHaveText(/^Postwar building/)
+  await expect(sheet.locator('a[aria-current="true"]')).toHaveText(/^4\. Postwar building/)
+  await sheet.locator('a[data-event-link="1954-08-10-park-auction"]').click()
+  await expect(sheet).toHaveCount(0)
+  await expect(card(page, '1954-08-10-park-auction').locator('h3')).toBeFocused()
+  await button.click()
+  await expect(sheet.locator('a[aria-current="location"]')).toHaveAttribute('data-event-link', '1954-08-10-park-auction')
   await page.keyboard.press('Escape')
   await expect(sheet).toHaveCount(0)
   await expect(button).toBeFocused()
@@ -302,7 +325,7 @@ for (const size of sizes)
     await expect(status(page)).toHaveText(`Showing ${MAIN} main events and ${storms} storms.`)
     await expect(status(page)).toHaveAttribute('aria-live', 'polite')
     expect(Math.abs((await top(phantom)) - before)).toBeLessThan(2)
-    if (size === desktop) await expect(page.locator('.tmPill')).toHaveText('Show · 1 more kind')
+    if (size === desktop) await expect(page.locator('.tmPill')).toHaveText('More events · 1 kind on')
     await page.locator('#show-storms').uncheck()
     await expect(shownRows(page)).toHaveCount(0)
     await expect(page).toHaveURL(/\/timeline#1966-05-26-phantom-crash$/)
@@ -315,7 +338,7 @@ for (const size of sizes)
       await expect(page.locator('.tmPill')).toBeFocused()
     } else {
       // The sheet keeps Tab inside it; Escape closes it and hands focus back to Show.
-      const sheet = page.getByRole('dialog', { name: 'Show', exact: true })
+      const sheet = page.getByRole('dialog', { name: 'Show more events', exact: true })
       await sheet.getByRole('button', { name: 'Done' }).focus()
       await page.keyboard.press('Tab')
       expect(await page.evaluate(() => !!document.activeElement?.closest('.tmDock[data-sheet="open"]'))).toBe(true)
@@ -364,17 +387,50 @@ for (const size of sizes)
 for (const size of sizes)
   test(`a card's photograph opens in the photo viewer, and Escape closes it · ${size.name}`, async ({ page }) => {
     await open(page, size, '/timeline#1929-pool')
-    const link = card(page, '1929-pool').locator('a[data-photo-open]')
+    const link = card(page, '1929-pool').locator('a[data-photo-open]').first()
     await link.click()
     const viewer = page.locator('dialog.lightbox[open]')
     await expect(viewer).toBeVisible()
-    await expect(viewer).toHaveAccessibleName('A pool above the street')
+    await expect(viewer).toHaveAccessibleName('The Davis Islands pool is built on Columbia Drive for $75,000')
     await expect(viewer.locator('img').first()).toBeVisible()
     await expect(viewer.locator('.pvCaption')).toContainText('Burgert Brothers')
     await expect(viewer.locator('.pvCaption')).toContainText('Tampa-Hillsborough County Public Library System')
     await page.keyboard.press('Escape')
     await expect(page.locator('dialog.lightbox[open]')).toHaveCount(0)
     await expect(link).toBeFocused()
+    // Each of the event's photographs opens as itself.
+    const second = card(page, '1929-pool').locator('a[data-photo-open]').nth(1)
+    const alt = (await second.locator('img').getAttribute('alt')) ?? ''
+    await second.click()
+    await expect(viewer.locator('img').first()).toHaveAttribute('alt', alt)
+    await page.keyboard.press('Escape')
+  })
+
+for (const size of sizes)
+  test(`a film asks its host for nothing until the reader plays it, and the player takes the poster's place · ${size.name}`, async ({ page }) => {
+    const asked: string[] = []
+    page.on('request', (r) => {
+      if (/youtube|ytimg|googlevideo/.test(new URL(r.url()).hostname)) asked.push(r.url())
+    })
+    await open(page, size, '/timeline#1934-06-airport')
+    const film = card(page, '1934-06-airport').locator('[data-video-id]')
+    const poster = film.locator('a.tmPoster')
+    await poster.scrollIntoViewIfNeeded()
+    await expect(poster).toHaveAccessibleName(/^Play video ?: \S/)
+    await expect(poster).toHaveAttribute('href', /^https:\/\/www\.youtube\.com\//)
+    // The still is one of the site's own cleared photographs, credited under it.
+    await expect(poster.locator('img')).not.toHaveAttribute('src', /ytimg|youtube/)
+    await expect(film.locator('figcaption')).toContainText('Still: ')
+    expect(asked).toEqual([])
+    const before = (await film.boundingBox())!
+    await poster.click()
+    await expect(film.locator('iframe')).toHaveAttribute('src', /^https:\/\/www\.youtube-nocookie\.com\/embed\/[\w-]+\?autoplay=1$/)
+    const after = (await film.boundingBox())!
+    expect(Math.abs(after.height - before.height)).toBeLessThan(1)
+    // A film with no still shows its title, and one that cannot play here is a link to its site.
+    const posters = page.locator('[data-video-id] a.tmPoster')
+    await expect(posters.filter({ hasText: /^Watch at its site: \S/ })).toHaveCount(1)
+    for (const one of await posters.all()) await expect(one).toHaveText(/^(Play video|Watch at its site): \S/)
   })
 
 test.describe('without scripts', () => {
@@ -391,6 +447,9 @@ test.describe('without scripts', () => {
       // No phone bar and no pill: the legend sits in the page.
       await expect(page.locator('[data-phone-bar]')).toBeHidden()
       await expect(page.locator('[data-legend]')).toBeVisible()
+      // The list of parts is in the page at every size, with every event, since nothing marks a place.
+      await expect(page.locator('#eras a[data-event-link]:visible')).toHaveCount(MAIN)
+      await expect(page.locator('#eras a[data-era-link]:visible')).toHaveCount(eras.length)
       const village = await page.locator('[data-row][data-category="village"]').count()
       expect(village).toBeGreaterThan(0)
       await page.locator('label[for="show-village"]').click()
@@ -432,10 +491,10 @@ for (const size of sizes)
     if (size === desktop) {
       const done = page.locator('.tmDock .tmDone')
       if (await done.isVisible()) await done.click()
-      await page.getByRole('navigation', { name: 'Timeline eras' }).locator('a[data-era-link="storms"]').click()
+      await page.getByRole('navigation', { name: 'Parts of the timeline' }).locator('a[data-era-link="storms"]').click()
     } else {
       await page.locator('[data-phone-bar] button.tmBarEra').click()
-      await page.getByRole('dialog', { name: 'Jump to an era' }).getByRole('link', { name: /^Storms and rebuilding/ }).click()
+      await page.getByRole('dialog', { name: 'Go to a part or an event' }).getByRole('link', { name: /^6\. Storms and rebuilding/ }).click()
     }
     // Read at once, with no waiting: the jump has already arrived.
     const arrived = await top(page.locator('#era-storms'))
@@ -460,12 +519,12 @@ for (const size of sizes)
     await ready(page)
     await showLegend(page)
     if (size === desktop) await expect(page.locator('.tmDock')).toHaveAttribute('data-state', 'open')
-    else await expect(page.getByRole('dialog', { name: 'Show', exact: true })).toBeVisible()
+    else await expect(page.getByRole('dialog', { name: 'Show more events', exact: true })).toBeVisible()
     await axe(page, 'legend open')
     if (size === phone) {
       await closeLegend(page)
       await page.locator('[data-phone-bar] button.tmBarEra').click()
-      await expect(page.getByRole('dialog', { name: 'Jump to an era' })).toBeVisible()
+      await expect(page.getByRole('dialog', { name: 'Go to a part or an event' })).toBeVisible()
       await axe(page, 'era sheet open')
       await page.keyboard.press('Escape')
     }
@@ -515,7 +574,7 @@ for (const size of sizes)
     const results = await search(page, 'Coliseum burns')
     await expect(results.locator('p.eyebrow', { hasText: /^Timeline$/ })).toBeVisible()
     const result = results.locator('a[href="/timeline#1967-01-26-coliseum-burns"]')
-    await expect(result).toContainText('The Coliseum burns')
+    await expect(result).toContainText('The empty Coliseum burns down, 41 years after it opened')
     await expect(result).toContainText('January 26, 1967')
     await result.click()
     await expect(page).toHaveURL(/\/timeline#1967-01-26-coliseum-burns$/)
@@ -537,7 +596,7 @@ for (const size of sizes)
     await tick(page, ['storms'])
     await page.goto('/timeline#1929-pool')
     await ready(page)
-    await card(page, '1929-pool').locator('a[data-photo-open]').click()
+    await card(page, '1929-pool').locator('a[data-photo-open]').first().click()
     await expect(page.locator('dialog.lightbox[open]')).toBeVisible()
     await page.keyboard.press('Escape')
     expect(await page.evaluate(() => '__THREE__' in window)).toBe(false)
@@ -612,22 +671,29 @@ test.describe('after review', () => {
     [1440, 900],
     [1366, 768],
   ])
-    test(`the first photograph is at least 30 percent in the first window at ${width} by ${height}`, async ({ page }) => {
+    test(`the first event's date and title are in the first window, before its pictures, at ${width} by ${height}`, async ({ page }) => {
       await open(page, { name: 'desktop', width, height })
-      const first = page.locator('[data-card]').first().locator('[data-photo-fig] img')
-      await expect(first).toBeVisible()
-      await expect(first).toBeInViewport({ ratio: 0.3 })
+      const first = page.locator('[data-card]').first()
+      await expect(first.locator('.tmDateLine time')).toBeInViewport({ ratio: 1 })
+      await expect(first.locator('h3')).toBeInViewport({ ratio: 0.5 })
+      // The same order for every event: date, title, text, pictures, links, sources.
+      const order = await page.locator('[data-card]').evaluateAll((all) =>
+        all.map((el) => [...el.children].map((c) => ['tmDateLine', 'tmText', 'tmMedia', 'tmLinks', 'tmKnow'].find((k) => c.classList.contains(k)) ?? c.tagName).join(' ')),
+      )
+      for (const o of order) expect(o).toMatch(/^tmDateLine H3 tmText (tmMedia )?tmLinks tmKnow$/)
     })
 
   for (const size of sizes)
-    test(`Skip to era goes to the first era's heading, past the era list and the legend · ${size.name}`, async ({ page }) => {
+    test(`Skip to the first part shows on focus and goes to its heading, past the list and the legend · ${size.name}`, async ({ page }) => {
       await open(page, size)
       const skip = page.locator('[data-timeline] > a[data-skip-era]')
       expect(await page.locator('[data-timeline]').evaluate((root) => root.firstElementChild?.hasAttribute('data-skip-era'))).toBe(true)
-      await expect(skip).toHaveText('Skip to era')
+      await expect(skip).toHaveText('Skip to the first part')
       await expect(skip).toHaveAttribute('href', '#era-before')
-      await expect(skip).toBeVisible()
+      // Clipped away until it has focus.
+      await expect(skip).toHaveCSS('clip-path', 'inset(50%)')
       await skip.focus()
+      await expect(skip).toHaveCSS('clip-path', 'none')
       await page.keyboard.press('Enter')
       await expect(page.locator('#era-before-title')).toBeFocused()
       await expect(page).toHaveURL(/\/timeline#era-before$/)
@@ -714,11 +780,11 @@ test.describe('after review', () => {
         await expect(page.locator('[data-closing] a[href="/stories/write"]')).toBeAttached({ timeout: 2000 })
       })
       await ready(page)
-      // The one invitation is at the foot of the page. A card with no photograph starts at its date.
+      // The one invitation is at the foot of the page. A card with nothing to show says nothing of it.
       await expect(page.locator('#main a[href^="/stories/write"]')).toHaveCount(1)
-      const auction = card(page, '1954-08-10-park-auction')
-      await expect(auction.locator('.tmMedia')).toHaveCount(0)
-      await expect(auction.locator('.tmDateLine')).toBeVisible()
+      const pavilion = card(page, '2007-bayshore-pavilion')
+      await expect(pavilion.locator('.tmMedia')).toHaveCount(0)
+      await expect(pavilion.locator('.tmDateLine')).toBeVisible()
       await expect(page.locator('[data-closing]').getByRole('link', { name: 'Have a photograph or a memory we are missing?' })).toHaveAttribute('href', '/stories/write')
     })
 
@@ -733,12 +799,12 @@ test.describe('after review', () => {
       await page.goto('/timeline#1928-05-16-permanent-bridge')
       await ready(page)
       const bridge = card(page, '1928-05-16-permanent-bridge')
-      await bridge.getByRole('button', { name: 'Save: The permanent bridge', exact: true }).click()
-      await expect(bridge.getByRole('button', { name: 'Saved: The permanent bridge', exact: true })).toHaveAttribute('aria-pressed', 'true')
+      await bridge.getByRole('button', { name: 'Save: A concrete bridge replaces the wooden one', exact: true }).click()
+      await expect(bridge.getByRole('button', { name: 'Saved: A concrete bridge replaces the wooden one', exact: true })).toHaveAttribute('aria-pressed', 'true')
       await page.goto('/saved')
       const entry = page.locator('#main article.entry').filter({ has: page.locator('a[href="/timeline#1928-05-16-permanent-bridge"]') })
       await expect(entry).toHaveCount(1)
-      await expect(entry).toContainText('The permanent bridge')
+      await expect(entry).toContainText('A concrete bridge replaces the wooden one')
       await expect(entry).toContainText('Timeline moment · May 16, 1928')
       await entry.locator('a[href="/timeline#1928-05-16-permanent-bridge"]').click()
       await expect(page).toHaveURL(/\/timeline#1928-05-16-permanent-bridge$/)
@@ -758,9 +824,11 @@ test.describe('after review', () => {
       await expect(tiles).toHaveCount(eras.length)
       for (const [i, key] of eras.entries())
         await expect(tiles.nth(i).locator('a.homeTimelineLink')).toHaveAttribute('href', '/timeline#era-' + key)
+      // Every era has a photograph now.
+      await expect(section).not.toContainText('No cleared photograph yet')
       // Only the tile whose photograph was taken outside its era carries the card's caption.
       await expect(section.locator('.homeTimelineCaption')).toHaveCount(1)
-      await expect(tiles.nth(0).locator('.homeTimelineCaption')).toContainText('taken before the dredging')
+      await expect(tiles.nth(0).locator('.homeTimelineCaption')).toContainText('before the dredging began')
       // A date catalogued "About 1967" reads "about 1967" after the comma.
       await expect(section).toContainText(', about 1967.')
       await expect(section).not.toContainText('About 1967')
@@ -768,7 +836,7 @@ test.describe('after review', () => {
       // or the site's own small file. Their pictures load once the section is near.
       await section.scrollIntoViewIfNeeded()
       const images = section.locator('img')
-      await expect.poll(() => images.count()).toBeGreaterThanOrEqual(4)
+      await expect.poll(() => images.count()).toBeGreaterThanOrEqual(5)
       for (const img of await images.all()) {
         const src = (await img.getAttribute('src')) ?? ''
         if (src.startsWith('https://digitalcollections.hcplc.org/')) expect(src).toMatch(/\/full\/400,\/0\/default\.jpg$/)
@@ -812,9 +880,9 @@ test.describe('after review', () => {
   test('the phone bar names its era button by what it shows and describes what it does · phone', async ({ page }) => {
     await open(page, phone)
     const button = page.locator('[data-phone-bar] button.tmBarEra')
-    await expect(button).toHaveAccessibleName('1874 · Before the islands')
+    await expect(button).toHaveAccessibleName('Part 1: Before the islands 1874')
     await expect(button).toHaveAttribute('aria-describedby', 'tm-era-button-hint')
-    await expect(button).toHaveAccessibleDescription('Jump to an era')
+    await expect(button).toHaveAccessibleDescription('Go to a part or an event')
   })
 
   for (const size of sizes)
@@ -870,7 +938,7 @@ test.describe('after review', () => {
       await expect(story).toHaveAttribute('href', '/stories/interwar-1927-1945/a-hospital-on-the-park')
       await story.click()
       await expect(page).toHaveURL(/\/stories\/interwar-1927-1945\/a-hospital-on-the-park$/)
-      const back = page.getByRole('link', { name: 'On the island timeline: A hospital on the island', exact: true })
+      const back = page.getByRole('link', { name: 'On the island timeline: Tampa opens its city hospital at the north end of Davis Islands', exact: true })
       await expect(back).toHaveAttribute('href', '/timeline#1927-hospital')
       await back.click()
       await expect(page).toHaveURL(/\/timeline#1927-hospital$/)
@@ -879,12 +947,12 @@ test.describe('after review', () => {
       await page.goto('/stories/after-1945/the-island-fills-up')
       await ready(page)
       const links = page.getByRole('link', { name: /^On the island timeline: / })
-      await expect(links).toHaveCount(2)
-      await expect(page.getByRole('link', { name: 'On the island timeline: New owners for Davis Islands, Inc.', exact: true })).toHaveAttribute(
+      await expect(links).toHaveCount(3)
+      await expect(page.getByRole('link', { name: 'On the island timeline: W. Howard Frankland and three partners buy the Davis Islands company', exact: true })).toHaveAttribute(
         'href',
         '/timeline#1945-10-22-new-owners',
       )
-      await expect(page.getByRole('link', { name: 'On the island timeline: The island fills in', exact: true })).toHaveAttribute(
+      await expect(page.getByRole('link', { name: 'On the island timeline: By 1957, most lots on the island have a building', exact: true })).toHaveAttribute(
         'href',
         '/timeline#1957-03-23-island-fills-in',
       )
@@ -1005,7 +1073,7 @@ test.describe('after review', () => {
 const readingLine = (page: Page) => page.evaluate(() => innerHeight * 0.4)
 /** True when the element, or one of its ancestors, is inert. */
 const inert = (target: Locator) => target.evaluate((el) => !!el.closest('[inert]'))
-const eraSheet = (page: Page) => page.getByRole('dialog', { name: 'Jump to an era' })
+const eraSheet = (page: Page) => page.getByRole('dialog', { name: 'Go to a part or an event' })
 
 test.describe('after the second review', () => {
   for (const size of sizes)
@@ -1050,7 +1118,7 @@ test.describe('after the second review', () => {
       await expect(page).toHaveURL(/\/timeline\?show=storms$/)
       await expect(page.locator('#show-storms')).toBeChecked()
       await expect(shownRows(page, 'storms')).toHaveCount(storms)
-      if (size === desktop) await expect(page.locator('.tmPill')).toHaveText('Show · 1 more kind')
+      if (size === desktop) await expect(page.locator('.tmPill')).toHaveText('More events · 1 kind on')
       await page.goForward()
       await expect(page).toHaveURL(/\/timeline#2024-09-26-helene$/)
       await expect(page.locator('#show-storms')).not.toBeChecked()
@@ -1063,7 +1131,7 @@ test.describe('after the second review', () => {
     await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Timeline', exact: true }).click()
     await expect(page).toHaveURL(/\/timeline$/)
     await page.locator('[data-show-button]').click()
-    const sheet = page.getByRole('dialog', { name: 'Show', exact: true })
+    const sheet = page.getByRole('dialog', { name: 'Show more events', exact: true })
     await expect(sheet).toBeVisible()
     await page.goBack()
     await expect(page).toHaveURL(/\/about$/)
@@ -1189,10 +1257,10 @@ test.describe('after the second review', () => {
       const row = rowById(page, 'evt-0010')
       await expect(row).toBeVisible()
       await expect(page.locator('[data-timeline]')).toHaveAttribute('data-js', '')
-      if (size === desktop) await page.getByRole('navigation', { name: 'Timeline eras' }).locator('a[data-era-link="filling"]').click()
+      if (size === desktop) await page.getByRole('navigation', { name: 'Parts of the timeline' }).locator('a[data-era-link="filling"]').click()
       else {
         await page.locator('[data-phone-bar] button.tmBarEra').click()
-        await eraSheet(page).getByRole('link', { name: /^Postwar building/ }).click()
+        await eraSheet(page).getByRole('link', { name: /^4\. Postwar building/ }).click()
       }
       await expect(page).toHaveURL(/\/timeline#era-filling$/)
       await expect(row).toBeHidden()
@@ -1267,7 +1335,7 @@ test.describe('after the second review', () => {
     await open(page, phone)
     const show = page.locator('[data-show-button]')
     await show.click()
-    const sheet = page.getByRole('dialog', { name: 'Show', exact: true })
+    const sheet = page.getByRole('dialog', { name: 'Show more events', exact: true })
     await expect(sheet).toBeVisible()
     for (const behind of ['header.header', '.tmHead', '[data-phone-bar]', '.tmEras', 'footer.siteFooter'])
       expect(await inert(page.locator(behind).first()), behind).toBe(true)
@@ -1313,7 +1381,7 @@ test.describe('after the second review', () => {
     })
     await page.goto('/timeline', { waitUntil: 'domcontentloaded' })
     await expect(page.locator('[data-timeline]')).not.toHaveAttribute('data-js', '')
-    // The era button goes to the list of eras at the top.
+    // The era button shows the list of parts in the page.
     await page.locator('[data-phone-bar] button.tmBarEra').click()
     await expect(page.locator('#eras a').first()).toBeFocused()
     const show = page.locator('[data-show-button]')
@@ -1326,7 +1394,7 @@ test.describe('after the second review', () => {
     release()
     await expect(page.locator('[data-timeline]')).toHaveAttribute('data-js', '')
     // Hydrated: the same sheet, now a dialog that keeps the page inert, and the address follows.
-    const sheet = page.getByRole('dialog', { name: 'Show', exact: true })
+    const sheet = page.getByRole('dialog', { name: 'Show more events', exact: true })
     await expect(sheet).toBeVisible()
     await expect(page).toHaveURL(/\/timeline\?show=storms$/)
     expect(await inert(page.locator('.tmEras'))).toBe(true)
@@ -1372,27 +1440,27 @@ test.describe('after the second review', () => {
       for (const f of found.filter((f) => !f.current)) expect(f).toEqual({ current: false, bar: others, line: 'none' })
     }
     await open(page, desktop)
-    const rail = page.getByRole('navigation', { name: 'Timeline eras' })
+    const rail = page.getByRole('navigation', { name: 'Parts of the timeline' })
     await rail.locator('a[data-era-link="filling"]').click()
     await expect(rail.locator('a[data-era-link="filling"]')).toHaveAttribute('aria-current', 'true')
-    await check(rail.locator('a'), '2px')
+    await check(rail.locator('a.tmPartLink'), '2px')
     await page.emulateMedia({ forcedColors: 'active' })
-    await check(rail.locator('a'), '2px')
+    await check(rail.locator('a.tmPartLink'), '2px')
     await page.emulateMedia({ forcedColors: 'none' })
     await page.setViewportSize({ width: phone.width, height: phone.height })
     await page.locator('[data-phone-bar] button.tmBarEra').click()
     await expect(eraSheet(page)).toBeVisible()
-    await check(eraSheet(page).getByRole('link'), '0px')
+    await check(eraSheet(page).locator('a.tmPartLink'), '0px')
   })
 
   for (const width of [320, 360])
     test(`the phone bar shows its whole year and era at ${width} px`, async ({ page }) => {
       await open(page, { name: 'phone', width, height: 740 })
       const button = page.locator('[data-phone-bar] button.tmBarEra')
-      for (const name of [/^After the bust/, /^Storms and rebuilding/]) {
+      for (const name of [/^3\. After the bust/, /^6\. Storms and rebuilding/]) {
         await button.click()
         await eraSheet(page).getByRole('link', { name }).click()
-        await expect(button).toHaveText(/^\d{4} · /)
+        await expect(button).toHaveText(/^Part \d: .+ \d{4}$/)
         const fit = await page.locator('[data-phone-bar]').evaluate((bar) => {
           const words = bar.querySelector('.tmBarEra span')!
           return { whole: words.scrollWidth <= words.clientWidth + 1, height: bar.getBoundingClientRect().height }
@@ -1414,7 +1482,7 @@ test.describe('after the second review', () => {
       await ready(page)
       const section = page.locator('section.homeTimeline')
       const mats = section.locator('.homeTimelineMat')
-      await expect(mats).toHaveCount(5)
+      await expect(mats).toHaveCount(6)
       // Each tile's photograph, from the plain picture kept for readers without scripts.
       const files = await mats.evaluateAll((all) =>
         all.map((mat) => {
@@ -1442,7 +1510,7 @@ test.describe('after the second review', () => {
         const b = (await mat.boundingBox())!
         expect(Math.abs(b.width / b.height - 5 / 4)).toBeLessThan(0.02)
       }
-      expect(new Set(asked.filter((u) => files.includes(u))).size).toBe(5)
+      expect(new Set(asked.filter((u) => files.includes(u))).size).toBe(6)
       await expect(section.locator('.homeTimelineCredit').first()).toBeVisible()
       await noSideScroll(page, size.width)
     })
@@ -1511,7 +1579,7 @@ test.describe('after the third review', () => {
       await expect(page).toHaveURL(/\/timeline$/)
       await expect(page.locator('[data-legend] input[name="show"]:checked')).toHaveCount(0)
       await expect(shownRows(page)).toHaveCount(0)
-      if (size === desktop) await expect(page.locator('.tmPill')).toHaveText('Show more kinds of events')
+      if (size === desktop) await expect(page.locator('.tmPill')).toHaveText('Show more events')
       // A row the old address held open leaves with it.
       await open(page, size, '/timeline?show=storms#evt-0010')
       await expect(rowById(page, 'evt-0010')).toBeVisible()
@@ -1541,7 +1609,7 @@ test.describe('after the third review', () => {
     await expect(page.locator('[inert]')).toHaveCount(0)
     await expect(page.locator('[data-legend]')).toBeVisible()
     // The page behind answers again.
-    await page.getByRole('navigation', { name: 'Timeline eras' }).locator('a[data-era-link="bust"]').click()
+    await page.getByRole('navigation', { name: 'Parts of the timeline' }).locator('a[data-era-link="bust"]').click()
     await expect(page).toHaveURL(/\/timeline#era-bust$/)
   })
 
@@ -1566,11 +1634,11 @@ test.describe('after the third review', () => {
       await showLegend(page)
       await page.locator('[data-legend] a[data-reset]').click()
       await expect(shownRows(page)).toHaveCount(0)
-      // The heading stays where it was, with its years and sentence, rather than the era's first
+      // The heading stays where it was, with its dates and introduction, rather than the era's first
       // card taking the row's place and pushing them above the window.
       expect(Math.abs((await top(heading)) - was)).toBeLessThan(2)
       await expect(page.locator('#era-bust .tmEraSpan')).toBeInViewport()
-      await expect(page.locator('#era-bust .tmEraSentence')).toBeInViewport()
+      await expect(page.locator('#era-bust .tmEraIntro')).toBeInViewport()
       await closeLegend(page)
     })
 
@@ -1603,7 +1671,7 @@ test.describe('after the third review', () => {
   test('focus on the legend sheet itself goes to the first box when the window crosses 1100 px · tablet', async ({ page }) => {
     await open(page, { name: 'tablet', width: 1000, height: 800 })
     await page.locator('[data-show-button]').click()
-    await expect(page.getByRole('dialog', { name: 'Show', exact: true })).toBeVisible()
+    await expect(page.getByRole('dialog', { name: 'Show more events', exact: true })).toBeVisible()
     // A tap on the sheet's own words puts focus on the sheet.
     await page.locator('#tm-legend-title').click()
     await expect(page.locator('.tmDock')).toBeFocused()
@@ -1661,7 +1729,7 @@ test.describe('after the third review', () => {
     await expect(page.locator('[data-tm-inert]').first()).toBeAttached()
     release()
     await expect(page.locator('[data-timeline]')).toHaveAttribute('data-js', '')
-    const sheet = page.getByRole('dialog', { name: 'Show', exact: true })
+    const sheet = page.getByRole('dialog', { name: 'Show more events', exact: true })
     await expect(sheet).toBeVisible()
     await expect(page.locator('[data-tm-inert]')).toHaveCount(0)
     expect(await inert(page.locator('.tmEras'))).toBe(true)

@@ -228,13 +228,13 @@ test('the guard finds the register’s notes to the editors and leaves its findi
     () => assertNoEditorNotes([keep], 'a creation chapter'),
     /^Error: The status of conflict cfl-0005, which a creation chapter shows, has the note to the editors "Keep both"\. Give the entry public wording in src\/content\/conflict-wording\.json\.$/,
   )
-  // Every register entry a chapter or the timeline shows reads without one once worded: the nine the
-  // guard would stop on are exactly the nine with public words for that reason.
+  // Every register entry a chapter or the timeline shows reads without one once worded: the
+  // eleven the guard would stop on are exactly the eleven with public words for that reason.
   const stopped = [...register.values()]
     .filter((e) => [...creationData.conflicts, ...interwarData.conflicts].some((c) => c.id === e.id) || Object.hasOwn(timelineData.conflicts, e.id))
     .filter((e) => ['title', 'sides', 'reason', 'status'].some((k) => editorNote(e[k])))
     .map((e) => e.id)
     .sort()
-  assert.deepEqual(stopped, ['cfl-0001', 'cfl-0005', 'cfl-0007', 'cfl-0012', 'cfl-0014', 'cfl-0015', 'cfl-1211', 'cfl-1215', 'cfl-9903'])
+  assert.deepEqual(stopped, ['cfl-0001', 'cfl-0005', 'cfl-0007', 'cfl-0012', 'cfl-0014', 'cfl-0015', 'cfl-1204', 'cfl-1211', 'cfl-1215', 'cfl-7201', 'cfl-9903'])
   for (const id of stopped) assert.ok(Object.hasOwn(wording, id), id)
 })
